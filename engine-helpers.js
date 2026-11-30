@@ -132,6 +132,7 @@ function snapshotState(state) {
     // After Layer 4, it persists even if changeling is later removed in Layer 6
     isAllCreatureTypes: state.isAllCreatureTypes || false,
     isAllLandTypes: state.isAllLandTypes || false,
+    allNames:   state.allNames || null,
     opponentsControlEffects: [...(state.opponentsControlEffects || [])],
     abilitiesRemovedBy305_7: state.abilitiesRemovedBy305_7 || false,
     allAbilitiesRemoved: state.allAbilitiesRemoved || false,
@@ -411,4 +412,48 @@ function _attackedPlayerId(st) {
 function _equipMayBeOnNonCreature(sourcePerm, types) {
   if (!sourcePerm || !(types || []).includes('Planeswalker')) return false;
   return (sourcePerm.printedAbilities || []).some(a => /^Equip (?:creature or )?planeswalker\b/i.test(String(a).trim()));
+}
+
+/* Card names the site has seen (CR 201.2), for "has all names of nonlegendary creature cards in
+   addition to its name" (Spy Kit). Like every creature type, the names are not listed in code:
+   each Scryfall card the site searches, fetches, adds or restores is learned here
+   (learnTypesFromCard), name -> the front face's type line. Tokens are no cards. */
+const _knownCardNames = new Map();
+function _learnCardName(card) {
+  if (!card || !card.name || typeof card.name !== 'string') return;
+  const layout = String(card.layout || '');
+  if (/token|emblem|art_series/.test(layout)) return;
+  const face = (card.card_faces && card.card_faces[0]) || card;
+  const typeLine = String(face.type_line || card.type_line || '');
+  if (!typeLine || /\bToken\b/.test(typeLine)) return;
+  const key = s => String(s).toLowerCase().replace(/\u2019/g, "'");
+  _knownCardNames.set(key(card.name), typeLine);
+  // A card of several faces has the name of each face (CR 201.4, 712.4).
+  for (const f of card.card_faces || []) if (f.name && f.type_line) _knownCardNames.set(key(f.name), String(f.type_line));
+}
+
+/* Is this the name of a card of that quality ("nonlegendary creature")? Read from the card's
+   own type line: card type words must be there, a "non" word must not. */
+function _isCardNameOfQuality(name, quality) {
+  const line = _knownCardNames.get(String(name || '').toLowerCase().replace(/\u2019/g, "'"));
+  if (!line) return false;
+  const words = (typeof quality === 'string' ? quality : '').toLowerCase().split(/\s+/).filter(Boolean);
+  const lower = line.toLowerCase();
+  return words.every(w => {
+    const neg = /^non-?(.+)$/.exec(w);
+    const word = neg ? neg[1] : w;
+    const has = new RegExp('\\b' + word.replace(/s$/, '') + '\\b').test(lower);
+    return neg ? !has : has;
+  });
+}
+
+/* Does the permanent have this name? Its own, or, with "all names of [quality] cards in
+   addition to its name" (state.allNames = the quality, layer 3), the name of any such card. */
+function _stateHasName(st, name) {
+  if (!st || name == null) return false;
+  const key = s => String(s || '').toLowerCase().replace(/\u2019/g, "'").trim();
+  const want = key(name);
+  if (!want) return false;
+  if (key(st.name) === want) return true;
+  return !!st.allNames && _isCardNameOfQuality(want, st.allNames);
 }

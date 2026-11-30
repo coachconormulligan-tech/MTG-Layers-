@@ -1,0 +1,16 @@
+{
+  "name": "Spy Kit — has all names of nonlegendary creature cards",
+  "notes": "Spy Kit was a KNOWN_ABILITY_EFFECTS entry that gave only a 'Has all card names' trait: no name was ever matched and its +1/+1 was dropped. Equipped to Kenrith, the Returned King, Kenrith is a 6/6 that also has the name Relentless Rats (a nonlegendary creature card), so Relentless Rats counts it as another creature named Relentless Rats and is 3/3. Grizzly Bears is not equipped and is unchanged.",
+  "steps": [
+    { "add": "Kenrith, the Returned King", "as": "kenrith" },
+    { "add": "Spy Kit", "as": "kit" },
+    { "add": "Relentless Rats" },
+    { "add": "Grizzly Bears" },
+    { "call": ["setTarget", "@kit", "@kenrith"] }
+  ],
+  "asserts": [
+    { "perm": "Kenrith, the Returned King", "final": { "name": "Kenrith, the Returned King", "power": 6, "toughness": 6 } },
+    { "perm": "Relentless Rats", "final": { "power": 3, "toughness": 3 } },
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2 } }
+  ]
+}

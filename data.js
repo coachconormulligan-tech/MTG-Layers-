@@ -625,14 +625,6 @@ const KNOWN_ABILITY_EFFECTS = {
 
   /* === Equipment / Trait Effects === */
 
-  /* Spy Kit: grants "has all card names" trait */
-  'equipped creature gets +1/+1 and has all names of nonlegendary creature cards in addition to its name.': [
-    { layer: '3', type: EFFECT_TYPE.ADD_ABILITY,
-      params: { ability: 'Has all card names', isTrait: true },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Equipped creature has all card names in addition to its own. (Layer 3 trait.)' },
-  ],
-
   /* === Ability-Granting Effects (Layer 6) === */
 
   /* Marvin, Murderous Mimic: gains all activated abilities of other creatures

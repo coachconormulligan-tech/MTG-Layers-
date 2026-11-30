@@ -126,7 +126,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
       if (whose === 'you control' && st.controller !== ctrlId) continue;
       if (whose === 'your opponents control' && st.controller === ctrlId) continue;
       if (namedCount[2] !== 'permanent' && !(st.types || []).includes(kindName)) continue;
-      if (String(st.name || '').toLowerCase().replace(/’/g, "'") === want) n++;
+      if (_stateHasName(st, want)) n++;
     }
     return n;
   }

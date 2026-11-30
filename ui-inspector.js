@@ -203,7 +203,7 @@ function _renderInspectorBody() {
   if (!spellPrefix) {
     html += `<div class="insp-header">
     <div class="insp-title-block">
-      <h2 class="insp-title">${_highlightChanges && result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(result.final.name)}</span>` : escapeHtml(result.final.name)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}</h2>
+      <h2 class="insp-title">${_highlightChanges && result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(result.final.name)}</span>` : escapeHtml(result.final.name)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}${_allNamesChipHtml(result.final, result.base)}</h2>
       ${perm?.illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(perm.illustrator)}</div>` : ''}
     </div>
     ${perm?.imageUri ? `<img src="${perm.imageUri}" class="insp-thumb" alt="">` : ''}
@@ -560,6 +560,58 @@ function _buildTypeLineHtml(state, baseState, highlight) {
   return left + sub;
 }
 
+/* "Has all names of nonlegendary creature cards in addition to its name" (Spy Kit): a chip
+   after the name, as the type line has "All Creature Types". Its pop-up lists the cards of
+   that quality whose names the site has seen (_knownCardNames). */
+function _allNamesQualityLabel(q) {
+  const words = typeof q === 'string' ? q.split(/\s+/).filter(Boolean) : [];
+  return ['All', ...words.map(w => w.charAt(0).toUpperCase() + w.slice(1)), 'Card Names'].join(' ');
+}
+function _allNamesChipHtml(state, baseState) {
+  if (!state || !state.allNames) return '';
+  const isNew = _highlightChanges && !(baseState && baseState.allNames);
+  return `<span class="insp-split-full-name"> and </span>`
+    + `<span class="bf-card-alltypes-chip insp-allnames-chip${isNew ? ' state-new' : ''}" `
+    + `onclick="event.stopPropagation(); openAllNamesPopup(this.dataset.quality)" `
+    + `data-quality="${escapeAttr(typeof state.allNames === 'string' ? state.allNames : '')}" `
+    + `title="Click to see the names it has">${escapeHtml(_allNamesQualityLabel(state.allNames))}</span>`;
+}
+function openAllNamesPopup(quality) {
+  const q = quality || true;
+  const names = typeof _knownCardNames !== 'undefined'
+    ? [...new Set([..._knownCardNames.keys()].filter(n => _isCardNameOfQuality(n, q)))] : [];
+  // The registry keeps names in lower case; show each as the card spells it.
+  const spelled = new Map();
+  for (const p of Battlefield.permanents || []) {
+    const d = p.scryfallData;
+    for (const n of [d && d.name, ...((d && d.card_faces) || []).map(f => f.name)]) if (n) spelled.set(n.toLowerCase().replace(/\u2019/g, "'"), n);
+  }
+  const shown = names.map(n => spelled.get(n) || n.replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase())).sort();
+  let overlay = document.getElementById('all-creature-types-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'all-creature-types-overlay';
+    overlay.className = 'modal-overlay';
+    document.body.appendChild(overlay);
+  }
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.style.display = 'none'; };
+  overlay.style.display = 'flex';
+  const grid = shown.length
+    ? `<div class="all-types-grid">${shown.map(s => `<span class="all-types-item">${escapeHtml(s)}</span>`).join('')}</div>`
+    : '<div class="dim">(none)</div>';
+  overlay.innerHTML = `
+    <div class="modal ability-popup all-types-popup">
+      <div class="modal-header">
+        <h3>${escapeHtml(_allNamesQualityLabel(quality))}</h3>
+        <button class="modal-close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section-title">Cards seen so far (${shown.length})</div>
+        ${grid}
+      </div>
+    </div>`;
+}
+
 function openAllCreatureTypesPopup(subsList, excludedList) {
   openAllTypesPopup('creature', subsList, excludedList);
 }
@@ -622,7 +674,7 @@ function _displayTraits(state) {
   const traits = [];
   if (state.isToken) traits.push('Token');
   if (state.types.includes('Land') && !state.supertypes.includes('Basic')) traits.push('Nonbasic');
-  // Custom traits (e.g. "Has all card names" from Spy Kit)
+  // Custom traits (goaded, suspected, ...)
   if (state.traits && state.traits.length) {
     for (const t of state.traits) {
       if (!traits.includes(t)) traits.push(t);

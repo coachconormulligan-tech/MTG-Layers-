@@ -1378,7 +1378,7 @@ function buildAppliesToFromText(filterText) {
   if (_namedM && _result.fn && !_result.isSelf) {
     const innerFn = _result.fn, want = _namedM[2].trim().toLowerCase().replace(/’/g, "'");
     _result.fn = (p, allStates, effectCtrl) =>
-      (String(p.name || '').toLowerCase().replace(/’/g, "'") === want) !== !!_namedM[1] && innerFn(p, allStates, effectCtrl);
+      _stateHasName(p, want) !== !!_namedM[1] && innerFn(p, allStates, effectCtrl);
   }
   if (_notOwned && _result.fn && !_result.isSelf) {
     const innerFn = _result.fn;
@@ -2814,7 +2814,7 @@ function _evaluateTriggerCondition(condText, sourceState) {
     if (isNaN(k)) return null;
     const kind = namedMatch[3], kindName = kind.charAt(0).toUpperCase() + kind.slice(1);
     const fits = s => !s.isEmblem && s.controller === sourceState.controller &&
-      String(s.name || '').toLowerCase().replace(/’/g, "'") === namedMatch[4].replace(/’/g, "'") &&
+      _stateHasName(s, namedMatch[4]) &&
       (kind === 'permanent' || (s.types || []).includes(kindName));
     let n = 0;
     for (const [, s] of Battlefield.getAllFinalStates()) if (fits(s)) n++;

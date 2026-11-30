@@ -3242,6 +3242,29 @@ function parseCardEffects(permanent, card, opts = {}) {
       { targetRestriction: fn, asLongAsCondition: gainsAllCTCond || undefined });
   }
 
+  // "[subject] [gets +1/+1 and] has all names of nonlegendary creature cards in addition to its
+  // name" (Spy Kit): layer 3, its own name kept; "named X" then reads the names too
+  // (_stateHasName). The quality is the card's own words; the boost before "and" is read apart.
+  {
+    const allNamesRe = /(?:^|[.;\n]\s*)([^.;:\n]*?)\s+(?:(?:gets?|has|have)\b[^.;:\n]*?\band\s+)?(?:has|have|gains?)\s+all\s+names\s+of\s+([a-z\s-]*?)\s*cards\s+in\s+addition\s+to\s+(?:its|their)\s+names?/gi;
+    let nm;
+    while ((nm = allNamesRe.exec(oracle)) !== null) {
+      const subject = stripDurationPrefix(nm[1].trim());
+      const pos = nm.index + nm[0].length - 1;
+      if (!subject || _isInActivatedEffect(pos) || _isInTriggeredSentence(pos)) continue;
+      const applies = buildAppliesToFromText(subject);
+      const { fn, desc, isSelf, isTargeted } = applies;
+      if (!isSelf && !fn) continue;
+      const quality = nm[2].trim().toLowerCase();
+      const eff = pushEff('3', EFFECT_TYPE.SET_NAME, { allNamesOf: quality || true },
+        { isSelf, isTargeted, fn, selfAffect: isSelf ? true : detectSelfAffect(subject) },
+        `${subject.charAt(0).toUpperCase() + subject.slice(1)} has all names of ${quality ? quality + ' ' : ''}cards in addition to its name. ${desc || ''}`.trim());
+      const cond = _getConditionForPos(nm.index);
+      if (cond) eff.asLongAsCondition = cond;
+      _applyTargetInfo(eff, applies, fn);
+    }
+  }
+
   // A group as the subject: "creatures you control have base power and toughness X/X and gain all
   // creature types" (Mirror Entity, fired), "creatures you control get +2/+0 and gain all creature
   // types" (Volatile Claws). The base P/T or boost before the "and" is read by its own parser.

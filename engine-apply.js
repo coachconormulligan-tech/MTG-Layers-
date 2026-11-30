@@ -1293,7 +1293,17 @@ function applyEffect(state, effect, context) {
         changes.push(`Name sticker: "${oldName}" \u2192 "${state.name}"`);
         break;
       }
+      // "Has all names of nonlegendary creature cards in addition to its name" (Spy Kit): its own
+      // name stays; "named X" reads both (_stateHasName).
+      if (effect.params.allNamesOf) {
+        state.allNames = effect.params.allNamesOf;
+        const _q = typeof effect.params.allNamesOf === 'string' ? effect.params.allNamesOf + ' ' : '';
+        changes.push(`Has all names of ${_q}cards in addition to its name`);
+        break;
+      }
       state.name = effect.params.name;
+      // A new name, or none, replaces the names it had, as a later effect does.
+      state.allNames = null;
       if (effect.params.noName) {
         changes.push(`Lost its name ("${oldName}")`);
         break;

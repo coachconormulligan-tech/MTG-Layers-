@@ -280,6 +280,8 @@ const _typesToConfirm = [];
 let _confirming = null;
 
 function learnTypesFromCard(card, confirmed) {
+  // (Its name too, for "all names of nonlegendary creature cards": Spy Kit.)
+  if (typeof _learnCardName === 'function') _learnCardName(card);
   // (Only Scryfall's card objects: not the cards the site makes up for abilities and copies.)
   // (A legal card is real whichever printing is in hand: an Unfinity card, a gold-bordered or
   // Magic Online printing of Taiga. Otherwise the printing has to say so.)
