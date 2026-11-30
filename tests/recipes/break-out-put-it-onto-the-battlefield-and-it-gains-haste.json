@@ -1,0 +1,18 @@
+{
+  "name": "Break Out — the card put onto the battlefield is picked and gains haste",
+  "notes": "Memory: project_break_out_put_it_and_it_gains_2026-11-29. 'You may reveal a creature card from among them. If that card has mana value 2 or less, you may put it onto the battlefield and it gains haste until end of turn.' The clause 'and it gains haste' joined to the 'put it onto the battlefield' produced nothing (sweep singleton). _resolveItPronoun now splits it off as 'Target creature with mana value 2 or less you control gains haste until end of turn', as Through the Breach's 'That creature gains haste' is a pick: the list offers only your creatures of mana value 2 or less (not Hill Giant, mana value 4, nor the opponent's Llanowar Elves).",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Llanowar Elves", "as": "elves", "controller": "p2" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Hill Giant", "as": "giant" },
+    { "add": "Break Out", "as": "bo", "spell": true },
+    { "call": ["setTarget", "@bo", "@bears"] }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Break Out" }, "are": ["Grizzly Bears"] },
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$includes": ["Haste"] } } },
+    { "perm": "Hill Giant", "final": { "abilities": { "$excludes": ["Haste"] } } },
+    { "perm": "Llanowar Elves", "final": { "abilities": { "$excludes": ["Haste"] } } }
+  ]
+}

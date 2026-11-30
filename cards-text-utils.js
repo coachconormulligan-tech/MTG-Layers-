@@ -594,6 +594,19 @@ function _resolveItPronoun(text) {
   return text.split('\n').map(line => {
     line = line.replace(/^([^."]*\btarget\s+[^.,"]*?)\s+and it (gains?|gets?)\s/i,
       (all, head, verb) => /^(?:target|up to|any number)\b/i.test(head.trim()) ? all : `${head}. It ${verb} `);
+    // "You may reveal a creature card from among them. If that card has mana value 2 or less, you
+    // may put it onto the battlefield and it gains haste until end of turn." (Break Out): the card
+    // put there is a pick of its own, as "That creature gains haste" is after "put a creature card
+    // … onto the battlefield" (below): of the kind the line named the card, with the mana value
+    // the line asks of it, under your control.
+    line = line.replace(/((?:\bif that card has ([^,.]+), )?\b(?:you may )?put (?:it|that card) onto the battlefield\b[^.,]*?)\s+and it (gains?|gets?|has)\s/i,
+      (all, head, quality, verb, off) => {
+        const kinds = [...line.slice(0, off).matchAll(/\b(?:an?|that)\s+(creature|land|artifact|enchantment|planeswalker|permanent)\s+card\b/gi)];
+        if (!kinds.length) return `${head}. It ${verb} `;
+        const mv = quality && quality.match(/^mana value (\d+) or (less|greater)$/i);
+        return `${head}. Target ${kinds[kinds.length - 1][1].toLowerCase()}` +
+          (mv ? ` with mana value ${mv[1]} or ${mv[2].toLowerCase()}` : '') + ` you control ${verb} `;
+      });
     const sentences = _splitSentencesOutsideQuotes(line);
     // "Return target creature card with mana value 3 or less from your graveyard to the
     // battlefield. It gains "…"" (Can't Stay Away): the subject is that card as the permanent it

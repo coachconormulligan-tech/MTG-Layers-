@@ -9,5 +9,4 @@ Sentences that read like a continuous effect, produced no effect, and whose word
 | Werewhat | becomes | static | If you do, that card becomes this creature's back face and that back face has nightbound. |
 | Misunderstood Trapeze Elf | gets +N/+N | static | {TK}{TK} — Whenever you cast a spell, this creature gets +X/+X until end of turn, where X is the amount of generic mana in that spell's mana cost. |
 | Mystic Doom Sandwich | gets +N/+N | static | Whenever this creature becomes blocked, it gets +1/+1 until end of turn for each creature blocking it. |
-| Break Out | has / gains | spell | If that card has mana value 2 or less, you may put it onto the battlefield and it gains haste until end of turn. |
 | Q, Stacking the Deck | has / gains | triggered | That nonland card gains "Exile a card from your hand: Create a copy of this card. You may cast the copy. Activate only during your turn and only if this card is exiled." |
