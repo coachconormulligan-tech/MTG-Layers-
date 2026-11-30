@@ -156,7 +156,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     let count = 0;
     for (const [, st] of allStates) {
       if (!st.types.includes(typeCap)) continue;
-      if (st.name === targetName) count++;
+      if (_stateHasName(st, targetName)) count++;
     }
     return count;
   }
@@ -598,7 +598,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   if (/^creatures? (?:you control )?with the same name as (?:that creature|it)$/.test(desc)) {
     for (const [, st] of pool) {
       if (youControl && st.controller !== ctrlId) continue;
-      if (st.types.includes('Creature') && st.name === selfState.name) count++;
+      if (st.types.includes('Creature') && _statesShareName(st, selfState)) count++;
     }
     return count;
   }

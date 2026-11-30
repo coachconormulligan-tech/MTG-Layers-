@@ -1316,7 +1316,6 @@ function applyEffect(state, effect, context) {
       // Gain activated (and optionally triggered) abilities from other permanents on the battlefield.
       // Param-driven so it covers both Marvin, Murderous Mimic (creatures you control, different name)
       // and Manascape Refractor (all lands on the battlefield, any controller, same name allowed).
-      const selfName = state.name;
       const selfController = state.controller;
       const _reqType = effect.params.requireType || null;       // e.g. 'Land' / 'Creature'; null = any
       const _sameController = !!effect.params.sameController;     // restrict to source's controller
@@ -1350,7 +1349,7 @@ function applyEffect(state, effect, context) {
       if (!_gatherFrom) break;
       for (const [pid, otherState] of _gatherFrom) {
         if (pid === effect.sourceId) continue; // skip self
-        if (_differentName && otherState.name === selfName) continue;
+        if (_differentName && _statesShareName(otherState, state)) continue;
         if (_reqType && !otherState.types.includes(_reqType)) continue;
         if (_sameController && otherState.controller !== selfController) continue;
         if (_opponentController && otherState.controller === selfController) continue;

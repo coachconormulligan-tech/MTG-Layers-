@@ -536,16 +536,25 @@ const CONDITION_PARSERS = [
       if (typeof Battlefield === 'undefined' || !state) return false;
       const you = ((allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state).controller;
       const name = String(state.name || '').toLowerCase();
+      // (Names are shared as CR 201.2a has it: _statesShareName, so Spy Kit's names count.)
       let n = 0;
       for (const [, s] of (allStates || [])) {
-        if (s.controller === you && (s.types || []).includes('Creature') && String(s.name || '').toLowerCase() === name) n++;
+        if (s.controller === you && (s.types || []).includes('Creature') && _statesShareName(s, state)) n++;
       }
       // (Another: the permanent itself, a creature you control, is one of them.)
-      const itself = state.controller === you && (state.types || []).includes('Creature') ? 1 : 0;
+      const itself = state.controller === you && (state.types || []).includes('Creature') && state.name ? 1 : 0;
       let same = n > itself;
-      if (!same) {
+      if (!same && name) {
         const g = _countInGraveyards('creature cards named ' + name + ' in your graveyard', you, state, { sourceId: srcId });
         same = !!g;
+      }
+      if (!same && state.allNames) {
+        // A card in the graveyard has its own name only: the permanent must have that name.
+        const mine = (_graveyardsFor({ sourceId: srcId }).find(p => p.id === you) || {}).graveyard || [];
+        same = mine.some(c => {
+          const f = c && _zoneCardFront(c);
+          return !!f && /\bCreature\b/.test(String(f.type_line || '')) && _stateHasName(state, f.name);
+        });
       }
       return m[1] === 'has' ? same : !same;
     };

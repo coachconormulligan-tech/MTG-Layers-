@@ -177,7 +177,7 @@ function renderBattlefield() {
     }
   }
 
-  const legendaryByName = new Map();
+  const legendaries = [];
   for (const p of perms) {
     // Legend rule only checks final states, and a mutate stack counts as ONE card.
     // Only the top card of a mutate stack participates in the legend rule check.
@@ -189,18 +189,21 @@ function renderBattlefield() {
       const isExempt = (st.types && st.types.some(t => legendExemptTypes.has(t)))
         || legendExemptTypes.has('Permanent')
         || (legendExemptTypes.has('Token') && p.isToken);
-      if (!isExempt) {
-        const nm = st.name;
-        // A permanent with no name shares it with nothing (Fear of Forgetting Names).
-        if (!nm) continue;
-        if (!legendaryByName.has(nm)) legendaryByName.set(nm, []);
-        legendaryByName.get(nm).push(p.id);
-      }
+      // A phased-out legend does not count against one on the battlefield (CR 702.26b).
+      if (!isExempt && !p.phasedOut) legendaries.push([p.id, st]);
     }
   }
+  // Two legendary permanents with the same name (CR 704.5j): one of the names of one is one of
+  // the names of the other (Spy Kit), and one with no name shares it with nothing
+  // (Fear of Forgetting Names). _statesShareName is the test.
   const legendViolationIds = new Set();
-  for (const [, ids] of legendaryByName) {
-    if (ids.length >= 2) ids.forEach(id => legendViolationIds.add(id));
+  for (let i = 0; i < legendaries.length; i++) {
+    for (let j = i + 1; j < legendaries.length; j++) {
+      if (_statesShareName(legendaries[i][1], legendaries[j][1])) {
+        legendViolationIds.add(legendaries[i][0]);
+        legendViolationIds.add(legendaries[j][0]);
+      }
+    }
   }
 
   const zeroToughnessIds = new Set();
@@ -423,10 +426,6 @@ function renderBattlefield() {
   {
     const phased = new Set(perms.filter(p => p.phasedOut).map(p => p.id));
     if (phased.size) {
-      for (const ids of legendaryByName.values()) {
-        const here = ids.filter(id => !phased.has(id));
-        if (here.length < 2) ids.forEach(id => legendViolationIds.delete(id));
-      }
       for (const set of [legendViolationIds, zeroToughnessIds, noLoyaltyIds, sagaFinishedIds, creatureAttachedIds, protectionUnattachedIds, illegalAuraAttachIds, equipNonCreatureIds, unattachedAuraIds]) {
         for (const id of phased) set.delete(id);
       }

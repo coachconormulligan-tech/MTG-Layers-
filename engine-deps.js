@@ -532,7 +532,6 @@ function _gatheredPermChangedByB(A, B, allStates, realPerms) {
   const sameController = !!A.params.sameController;
   const differentName = !!A.params.differentName;
   const srcState = A.sourceId ? allStates.get(A.sourceId) : null;
-  const selfName = srcState ? srcState.name : null;
   const selfController = srcState ? srcState.controller : null;
   for (const perm of realPerms) {
     if (perm.id === A.sourceId) continue;
@@ -541,7 +540,7 @@ function _gatheredPermChangedByB(A, B, allStates, realPerms) {
     if (!pState) continue;
     if (reqType && !pState.types.includes(reqType)) continue;
     if (sameController && selfController != null && pState.controller !== selfController) continue;
-    if (differentName && selfName != null && pState.name === selfName) continue;
+    if (differentName && srcState && _statesShareName(pState, srcState)) continue;
     const withB = snapshotState(pState);
     if (!effectAppliesToPerm(B, withB, perm, perm.id, allStates)) continue;
     const beforeAbilities = JSON.stringify(withB.abilities);

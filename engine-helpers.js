@@ -457,3 +457,17 @@ function _stateHasName(st, name) {
   if (key(st.name) === want) return true;
   return !!st.allNames && _isCardNameOfQuality(want, st.allNames);
 }
+
+/* Do two permanents have the same name (CR 201.2a: one of the names of one is one of the names
+   of the other)? The one test for the legend rule, Mirror Box, Marvin, "has the same name as
+   another creature". A permanent with no name shares it with nothing (Fear of Forgetting Names,
+   a face-down creature). Two with "all names of [quality] cards" share any card name both fit. */
+function _statesShareName(a, b) {
+  if (!a || !b || !a.name || !b.name) return false;
+  if (_stateHasName(a, b.name) || _stateHasName(b, a.name)) return true;
+  if (!a.allNames || !b.allNames) return false;
+  for (const name of _knownCardNames.keys()) {
+    if (_isCardNameOfQuality(name, a.allNames) && _isCardNameOfQuality(name, b.allNames)) return true;
+  }
+  return false;
+}
