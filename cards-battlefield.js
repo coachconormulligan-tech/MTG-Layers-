@@ -2219,6 +2219,8 @@ const Battlefield = {
       }
     }
     this.updateLabels();
+    // (Its blockers block nothing once the last attacker on their controller is gone.)
+    if (removingPerm && (removingPerm.traits || []).includes('Attacking')) this.syncCombat();
   },
 
   toggleTapped(id) {
@@ -2236,22 +2238,58 @@ const Battlefield = {
     }
   },
 
-  /* Toggle the 'Attacking' trait on a creature. Mutually exclusive with 'Blocking'. */
+  /* Toggle the 'Attacking' trait on a creature. Mutually exclusive with 'Blocking'. Only a
+     creature of the player whose turn it is may attack (_mayAttackState); returns false when
+     the mark is refused. */
   toggleAttacking(id) {
-    this._invalidate();
     const perm = this.getPermById(id);
-    if (perm) {
-      if (!perm.traits) perm.traits = [];
-      const isAttacking = perm.traits.includes('Attacking');
-      if (isAttacking) {
-        perm.traits = perm.traits.filter(t => t !== 'Attacking');
-        delete perm.attackingPlayerId;
-      } else {
-        // Mutually exclusive with Blocking
-        perm.traits = perm.traits.filter(t => t !== 'Blocking');
-        perm.traits.push('Attacking');
-      }
+    if (!perm) return false;
+    if (!perm.traits) perm.traits = [];
+    const isAttacking = perm.traits.includes('Attacking');
+    if (!isAttacking && !_mayAttackState(this.getAllFinalStates().get(id))) return false;
+    this._invalidate();
+    if (isAttacking) {
+      perm.traits = perm.traits.filter(t => t !== 'Attacking');
+      delete perm.attackingPlayerId;
+    } else {
+      // Mutually exclusive with Blocking
+      perm.traits = perm.traits.filter(t => t !== 'Blocking');
+      perm.traits.push('Attacking');
     }
+    this.syncCombat();
+    return true;
+  },
+
+  /* Whose turn it is (one player at most; null for nobody's): the gameState flag "Your Turn".
+     Combat that no longer holds is dropped (syncCombat). */
+  setTurnPlayer(playerId) {
+    for (const pl of this.players) if (pl.gameState) pl.gameState.isYourTurn = !!playerId && pl.id === playerId;
+    this._invalidate();
+    this.syncCombat();
+  },
+
+  /* Drop combat marks the rules no longer allow (Conor, 2026-12-05): an attacker that is not a
+     creature of the player whose turn it is, then a blocker that is not a creature, is its
+     controller's own turn's, or whose controller nothing attacks. Run after anything that
+     changes who attacks or whose turn it is. Returns true when something was dropped. */
+  syncCombat() {
+    let changed = false;
+    let states = this.getAllFinalStates();
+    for (const p of this.permanents) {
+      if (!(p.traits || []).includes('Attacking') || _mayAttackState(states.get(p.id))) continue;
+      p.traits = p.traits.filter(t => t !== 'Attacking');
+      delete p.attackingPlayerId;
+      changed = true;
+    }
+    if (changed) { this._invalidate(); states = this.getAllFinalStates(); }
+    let dropped = false;
+    for (const p of this.permanents) {
+      if (!(p.traits || []).includes('Blocking') || _mayBlockState(states.get(p.id), states)) continue;
+      p.traits = p.traits.filter(t => t !== 'Blocking');
+      dropped = true;
+    }
+    if (dropped) this._invalidate();
+    return changed || dropped;
   },
 
   /* Which player an attacking creature is attacking (the pick on the card). Any player but
@@ -2262,6 +2300,8 @@ const Battlefield = {
     if (!perm) return;
     if (playerId && playerId !== (perm.controller || perm.owner) && this.getPlayer(playerId)) perm.attackingPlayerId = playerId;
     else delete perm.attackingPlayerId;
+    // (A player no longer attacked has no blockers.)
+    this.syncCombat();
   },
 
   /* How many times a creature has attacked this turn, typed by hand: the site keeps no history
@@ -2274,22 +2314,28 @@ const Battlefield = {
     else delete perm.timesAttackedThisTurn;
   },
 
-  /* Toggle the 'Blocking' trait on a creature. Mutually exclusive with 'Attacking'. */
+  /* Toggle the 'Blocking' trait on a creature. Mutually exclusive with 'Attacking'. Only a
+     creature whose controller is being attacked, on another player's turn, may block
+     (_mayBlockState); returns false when the mark is refused. */
   toggleBlocking(id) {
-    this._invalidate();
     const perm = this.getPermById(id);
-    if (perm) {
-      if (!perm.traits) perm.traits = [];
-      const isBlocking = perm.traits.includes('Blocking');
-      if (isBlocking) {
-        perm.traits = perm.traits.filter(t => t !== 'Blocking');
-      } else {
-        // Mutually exclusive with Attacking
-        perm.traits = perm.traits.filter(t => t !== 'Attacking');
-        delete perm.attackingPlayerId;
-        perm.traits.push('Blocking');
-      }
+    if (!perm) return false;
+    if (!perm.traits) perm.traits = [];
+    const isBlocking = perm.traits.includes('Blocking');
+    if (!isBlocking) {
+      const states = this.getAllFinalStates();
+      if (!_mayBlockState(states.get(id), states)) return false;
     }
+    this._invalidate();
+    if (isBlocking) {
+      perm.traits = perm.traits.filter(t => t !== 'Blocking');
+    } else {
+      // Mutually exclusive with Attacking (never both: a blocker is not the turn player's)
+      perm.traits = perm.traits.filter(t => t !== 'Attacking');
+      delete perm.attackingPlayerId;
+      perm.traits.push('Blocking');
+    }
+    return true;
   },
 
   /* Turn a card face down as a 2/2 creature.
@@ -4382,7 +4428,12 @@ const Battlefield = {
      again: what they phased out is saved on the permanents, _applyFiredPhase.) */
   restore(data) {
     this._restoringBoard = true;
-    try { return this._restoreBoard(data); } finally { this._restoringBoard = false; }
+    let out;
+    try { out = this._restoreBoard(data); } finally { this._restoringBoard = false; }
+    // (A board saved before the combat rules, Conor 2026-12-05, may have an attacker on another
+    // player's turn or a blocker nothing attacks: dropped as it is opened.)
+    this.syncCombat();
+    return out;
   },
 
   _restoreBoard(data) {

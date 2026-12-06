@@ -1,22 +1,28 @@
 {
-  "name": "Whip Vine — \"target creature with flying blocked by this creature\" lists attacking flyers you don't control",
-  "notes": "The picker of Whip Vine's \"{T}: Tap target creature with flying blocked by this creature\" listed nothing (2026-12-05, found by the audit once it read \"blocked by\"). The board keeps no record of who blocks whom, but only an attacking creature can be blocked (CR 509.1a) and a creature you control is not blocked by your own: so an attacking creature you don't control. The chosen one gets \"Doesn't untap during its controller's untap step\" (the tap stays the player's).",
+  "name": "Whip Vine and Sworn Defender blocking — \"blocked by this creature\" is an attacker on the blocker's controller",
+  "notes": "Whip Vine's \"{T}: Tap target creature with flying blocked by this creature\" listed nothing (2026-12-05, found by the audit once it read \"blocked by\"), and Sworn Defender's \"target creature blocking or being blocked by this creature\" listed every other creature. Combat rules (Conor, 2026-12-05): only the player whose turn it is attacks; a creature blocks only when its controller is being attacked. The board keeps no record of who blocks whom, so a creature blocked by a blocking source is one attacking the source's controller (_targetInCombatWith). On the second player's turn the Angel and the Giant attack the first player and Whip Vine and Sworn Defender block: Whip Vine lists the Angel (flying), Sworn Defender both attackers; the Air Elemental stayed home. The chosen one gets \"Doesn't untap during its controller's untap step\" (the tap stays the player's).",
   "steps": [
     { "call": ["addPlayer", "Player 2"], "as": "p2" },
     { "add": "Whip Vine", "as": "vine" },
+    { "add": "Sworn Defender", "as": "sworn" },
     { "add": "Serra Angel", "controller": "p2", "as": "angel" },
-    { "call": ["toggleAttacking", "@angel"] },
     { "add": "Air Elemental", "controller": "p2", "as": "air" },
     { "add": "Hill Giant", "controller": "p2", "as": "giant" },
+    { "call": ["setTurnPlayer", "p2"] },
+    { "call": ["toggleAttacking", "@angel"] },
     { "call": ["toggleAttacking", "@giant"] },
-    { "add": "Suntail Hawk", "as": "hawk" },
-    { "call": ["toggleAttacking", "@hawk"] },
+    { "call": ["toggleBlocking", "@vine"] },
+    { "call": ["toggleBlocking", "@sworn"] },
     { "fire": "@vine", "activated": 2, "as": "a1" },
-    { "call": ["setTarget", "@a1", "@angel"] }
+    { "call": ["setTarget", "@a1", "@angel"] },
+    { "fire": "@sworn", "activated": 0, "as": "a2" },
+    { "call": ["setRefPerm", "@a2", "@giant"] }
   ],
   "asserts": [
     { "targetCandidates": { "perm": "Whip Vine (activated)" }, "are": ["Serra Angel"] },
+    { "targetCandidates": { "perm": "Sworn Defender (activated)", "kind": "ref" }, "are": ["Hill Giant", "Serra Angel"] },
     { "perm": "Serra Angel", "final": { "traits": { "$includes": ["Doesn't untap during Player 2's untap step"] } } },
-    { "perm": "Air Elemental", "final": { "traits": { "$excludes": ["Doesn't untap during Player 2's untap step"] } } }
+    { "perm": "Air Elemental", "final": { "traits": { "$excludes": ["Doesn't untap during Player 2's untap step"] } } },
+    { "perm": "Sworn Defender", "final": { "power": 2, "toughness": 4 } }
   ]
 }

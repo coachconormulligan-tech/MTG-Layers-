@@ -1,89 +1,23 @@
 {
   "name": "Blast-Furnace Hellkite — \"creatures attacking your opponents\" is the attackers, not what opponents control",
-  "notes": "Found by the subject probe (2026-10-12). Every permanent the opponent controlled gained double strike. Now only a creature that is attacking a player other than the Hellkite's controller.",
+  "notes": "Found by the subject probe (2026-10-12). Every permanent the opponent controlled gained double strike. Now only a creature that is attacking a player other than the Hellkite's controller. Combat rules (2026-12-05): only the player whose turn it is attacks, and a creature blocks only when its controller is being attacked; this board was rebuilt to fit them. On the second player's turn the Ogre attacks the third player (an opponent of the Hellkite's controller: double strike) and the Giant attacks the Hellkite's controller (none).",
   "steps": [
-    {
-      "call": [
-        "addPlayer",
-        "Second"
-      ]
-    },
-    {
-      "add": "Blast-Furnace Hellkite",
-      "as": "kite"
-    },
-    {
-      "add": "Grizzly Bears",
-      "as": "bears"
-    },
-    {
-      "add": "Gray Ogre",
-      "as": "ogre",
-      "controller": "p2"
-    },
-    {
-      "add": "Forest",
-      "as": "forest",
-      "controller": "p2"
-    },
-    {
-      "add": "Hill Giant",
-      "as": "giant",
-      "controller": "p2"
-    },
-    {
-      "call": [
-        "toggleAttacking",
-        "@bears"
-      ]
-    },
-    {
-      "call": [
-        "toggleAttacking",
-        "@giant"
-      ]
-    }
+    { "call": ["addPlayer", "Second"] },
+    { "call": ["addPlayer", "Third"] },
+    { "add": "Blast-Furnace Hellkite", "as": "kite" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Gray Ogre", "as": "ogre", "controller": "p2" },
+    { "add": "Forest", "as": "forest", "controller": "p2" },
+    { "add": "Hill Giant", "as": "giant", "controller": "p2" },
+    { "call": ["setTurnPlayer", "p2"] },
+    { "call": ["toggleAttacking", "@ogre"] },
+    { "call": ["setAttackingPlayer", "@ogre", "p3"] },
+    { "call": ["toggleAttacking", "@giant"] }
   ],
   "asserts": [
-    {
-      "perm": "Grizzly Bears",
-      "final": {
-        "abilities": {
-          "$includes": [
-            "Double strike"
-          ]
-        }
-      }
-    },
-    {
-      "perm": "Gray Ogre",
-      "final": {
-        "abilities": {
-          "$excludes": [
-            "Double strike"
-          ]
-        }
-      }
-    },
-    {
-      "perm": "Hill Giant",
-      "final": {
-        "abilities": {
-          "$excludes": [
-            "Double strike"
-          ]
-        }
-      }
-    },
-    {
-      "perm": "Forest",
-      "final": {
-        "abilities": {
-          "$excludes": [
-            "Double strike"
-          ]
-        }
-      }
-    }
+    { "perm": "Gray Ogre", "final": { "abilities": { "$includes": ["Double strike"] } } },
+    { "perm": "Hill Giant", "final": { "abilities": { "$excludes": ["Double strike"] } } },
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["Double strike"] } } },
+    { "perm": "Forest", "final": { "abilities": { "$excludes": ["Double strike"] } } }
   ]
 }

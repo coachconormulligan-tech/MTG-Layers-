@@ -261,7 +261,7 @@ function _basePTFromOtherObject(text, fullText) {
   const SELF = "this (?:card|creature|permanent)";
   const DUR = "(\\s+until end of turn)?(?:\\s+until [^.,;\\n]+)?";
   const OBJ = "(that creature|target creature)";
-  let m, ptFromRef = null, obj = null, dur = '', other = false;
+  let m, ptFromRef = null, obj = null, dur = '', other = false, restr = '';
   const whole = (re) => (m = text.match(new RegExp("(?:you may have )?" + re, 'i')));
   if (whole(`(${SELF})'s base power and toughness becomes? equal to (?:${OBJ}'s power and toughness|the power and toughness of ${OBJ}( other than ${SELF})?)${DUR}`)) {
     ptFromRef = { power: { stat: 'power', add: 0 }, toughness: { stat: 'toughness', add: 0 } };
@@ -272,14 +272,15 @@ function _basePTFromOtherObject(text, fullText) {
     obj = m[3]; dur = m[5] || '';
   } else if (whole(`(${SELF})'s base (power|toughness) becomes? equal to (\\d+) plus the (power|toughness) of (target creature)((?: (?!until\\b)[^.,;\\n]+?)?)${DUR}(?=[.,;\\n]|$)`)) {
     // "This creature's base toughness becomes equal to 1 plus the power of target creature
-    // blocking or blocked by this creature." (Sentinel). Who blocks whom is not recorded, so
-    // any other creature is offered (as for Sworn Defender).
+    // blocking or blocked by this creature." (Sentinel). The words after "target creature" are
+    // the target's (restr): who blocks whom is not recorded, so buildAppliesToFromText offers an
+    // opponent's attacking or blocking creature (as for Sworn Defender).
     ptFromRef = { power: null, toughness: null };
     ptFromRef[m[2].toLowerCase()] = { stat: m[4].toLowerCase(), add: parseInt(m[3], 10) };
-    obj = m[5]; other = /\bthis (?:card|creature|permanent)\b/i.test(m[6] || ''); dur = m[7] || '';
-  } else if (whole(`(${SELF})'s power becomes the toughness of target creature[^,.]*? minus (\\d+) until end of turn, and its toughness becomes (\\d+) plus the power of that creature until end of turn`)) {
-    ptFromRef = { power: { stat: 'toughness', add: -parseInt(m[2], 10) }, toughness: { stat: 'power', add: parseInt(m[3], 10) } };
-    obj = 'target creature'; other = true; dur = ' until end of turn';
+    obj = m[5]; other = /\bthis (?:card|creature|permanent)\b/i.test(m[6] || ''); dur = m[7] || ''; restr = (m[6] || '').trim();
+  } else if (whole(`(${SELF})'s power becomes the toughness of target creature([^,.]*?) minus (\\d+) until end of turn, and its toughness becomes (\\d+) plus the power of that creature until end of turn`)) {
+    ptFromRef = { power: { stat: 'toughness', add: -parseInt(m[3], 10) }, toughness: { stat: 'power', add: parseInt(m[4], 10) } };
+    obj = 'target creature'; other = true; dur = ' until end of turn'; restr = m[2].trim();
   }
   if (!ptFromRef) return null;
   const both = ptFromRef.power && ptFromRef.toughness;
@@ -287,7 +288,8 @@ function _basePTFromOtherObject(text, fullText) {
   const plain = both ? `${subj} has base power and toughness 0/0${dur}`
     : `${subj} has base ${ptFromRef.power ? 'power' : 'toughness'} 0${dur}`;
   const isTarget = /^target/i.test(obj);
-  const pick = { filter: 'creature', isTarget, excludeSource: other, youControl: false };
+  // ("Target creature blocking or being blocked by this creature": read as a target's words.)
+  const pick = { filter: restr ? 'target creature ' + restr : 'creature', isTarget, excludeSource: other, youControl: false };
   if (!isTarget) {
     // "that creature" is the one the trigger condition names.
     const cond = String(fullText || '').split('\n')[0];

@@ -1379,12 +1379,30 @@ function buildAppliesToFromText(filterText) {
   // land you don't control" (Herald of Leshrac's upkeep cost) must not become a filter.
   const _notYours = _tinfo.needsTargetSelection && /\s+you (?:don't|do not) control(?=\s|$)/i.test(_tinfo.cleaned);
   if (_notYours) _tinfo.cleaned = _tinfo.cleaned.replace(/\s+you (?:don't|do not) control(?=\s|$)/gi, '').trim();
-  // "Target creature with flying blocked by this creature" (Whip Vine): the board keeps no record
-  // of who blocks whom, but only an attacking creature is blocked (CR 509.1a), and never by a
-  // creature of its own controller's. (Unread, the words left nothing to pick.) Not "blocking or
-  // blocked by this creature" (Sentinel, Lesser Werewolf): a blocker is not an attacker.
-  const _blockedBySource = _tinfo.needsTargetSelection && /(?<!\bor)\s+blocked by this [\w-]+$/i.test(_tinfo.cleaned);
-  if (_blockedBySource) _tinfo.cleaned = _tinfo.cleaned.replace(/(?<!\bor)\s+blocked by this [\w-]+$/i, '').trim();
+  // A target in combat with the source: "… blocked by this creature" (Whip Vine), "… blocking or
+  // [being] blocked by this creature / it" (Sentinel, Sworn Defender, Steadfast Armasaur), "…
+  // blocking this creature / it / equipped creature / a creature you control" (Master of Arms,
+  // Plasma Caster), "… [that] it's blocking" (Goblin Snowman). Read by _targetInCombatWith from
+  // the source's own place in combat (the picker passes the source). Words after the relation
+  // are not the target's ("… minus 1 until end of turn" — Sworn Defender). (Unread, they offered
+  // every creature or none.)
+  let _combatKind = null, _combatWords = '';
+  if (_tinfo.needsTargetSelection) {
+    for (const [re, kind] of [
+      [/\s+(blocking or (?:being )?blocked by (?:this [\w-]+|it))\b.*$/i, 'either'],
+      [/\s+((?:that's |that is )?blocking equipped creature)\b.*$/i, 'blockingAttached'],
+      [/\s+((?:that's |that is )?blocking a creature you control)\b.*$/i, 'blockingYours'],
+      [/\s+((?:that's |that is )?blocking (?:this [\w-]+|it))\b.*$/i, 'blocking'],
+      [/\s+((?:that )?it(?:'s| is) blocking)\b.*$/i, 'blockedBy'],
+      [/\s+(blocked by this [\w-]+)\b.*$/i, 'blockedBy'],
+    ]) {
+      const m = _tinfo.cleaned.match(re);
+      if (!m) continue;
+      _combatKind = kind; _combatWords = m[1].toLowerCase();
+      _tinfo.cleaned = _tinfo.cleaned.slice(0, m.index).trim();
+      break;
+    }
+  }
   // "Each creature you control but don't own" (Don Andres, the Renegade): yours by a control
   // effect, added by another player.
   const _notOwned = /\s+but (?:don't|do not) own(?=[\s,]|$)/i.test(_tinfo.cleaned);
@@ -1414,11 +1432,12 @@ function buildAppliesToFromText(filterText) {
     _result.fn = (p, allStates, effectCtrl) =>
       p.controller !== (effectCtrl || p.controller) && innerFn(p, allStates, effectCtrl);
   }
-  if (_blockedBySource && _result.fn && !_result.isSelf) {
+  if (_combatKind && _result.fn && !_result.isSelf) {
     const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl) => (p.traits || []).includes('Attacking') &&
-      p.controller !== (effectCtrl || p.controller) && innerFn(p, allStates, effectCtrl);
-    if (_result.desc) _result.desc += ' blocked by this creature';
+    _result.fn = (p, allStates, effectCtrl, sourceId) => _targetInCombatWith(p, _combatKind, sourceId, allStates, effectCtrl) &&
+      innerFn(p, allStates, effectCtrl);
+    _result.combatKind = _combatKind;
+    if (_result.desc) _result.desc += ' ' + _combatWords;
   }
   // Attach targeting metadata to the result
   if (_tinfo.needsTargetSelection) {
@@ -1436,7 +1455,8 @@ function buildAppliesToFromText(filterText) {
   const rawLower = filterText.toLowerCase();
   // ("Target creature you control" is wrapped too: its fn is the target restriction, asked of
   // each candidate by the target pickers and of the fire-time snapshot by the engine.)
-  if (!_result.isOpponentsControl && !_result.isSelf &&
+  // (Not "blocking a creature you control": the creature it blocks is yours, not the target.)
+  if (!_result.isOpponentsControl && !_result.isSelf && !_result.combatKind &&
       /\byou (?:control|own)\b/.test(rawLower) && _result.fn) {
     const innerFn = _result.fn;
     _result.fn = (p, allStates, effectCtrl) => {

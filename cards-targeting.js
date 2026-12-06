@@ -257,7 +257,7 @@ function getRefCandidates(sourceId) {
     if (pick.youControl && ctrl !== sourceCtrl) return false;
     if (pick.opponentControls && ctrl === sourceCtrl) return false;
     if (oppId && ctrl !== oppId) return false;
-    if (applies.fn && !applies.isSelf && !applies.fn(fs, finalStates, sourceCtrl)) return false;
+    if (applies.fn && !applies.isSelf && !applies.fn(fs, snapStates || finalStates, sourceCtrl, sourceId)) return false;
     if (pick.isTarget) {
       const abilities = fs.abilities || [];
       if (abilities.some(a => /\bshroud\b/i.test(a))) return false;
@@ -313,6 +313,8 @@ function _restrictionState(tState, fs, t) {
     // ("Another target creature with a name sticker on it" — Baaallerina, CR 123.)
     stickers: src.stickers || t.stickers || [],
     traits: tState.traits || src.traits || t.traits || [],
+    // ("Target creature blocked by this creature" — Whip Vine: whom it attacks, _attackedPlayerId.)
+    attackingPlayerId: tState.attackingPlayerId || src.attackingPlayerId || t.attackingPlayerId || null,
     // ("Equip commander {3}" - Unstable Molecule Suit.)
     isCommander: !!src.isCommander,
   };
@@ -482,7 +484,7 @@ function _singleTargetCandidates(sourceId) {
       !e.disabled && e.targetRestriction)
     .map(e => e.targetRestriction))];
   const spellRestriction = sharedRestrictions.length >= 2
-    ? (st, states, ctrl) => sharedRestrictions.every(r => r(st, states, ctrl))
+    ? (st, states, ctrl, src) => sharedRestrictions.every(r => r(st, states, ctrl, src))
     : firstRestriction;
 
   // Check if this is an equipment source (requires creature target)
@@ -554,7 +556,7 @@ function _singleTargetCandidates(sourceId) {
     const validEquip = !isEquipment || t.id === currentTarget || (tState.types.includes('Creature') &&
       (!equipIsYours || tCtrlForEquip === sourceCtrl) &&
       (!attachRestrictions || attachRestrictions.some(r => r(_restrictionState(tState, fs, t), finalStates, sourceCtrl))));
-    const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl);
+    const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     // Shroud/hexproof prevent being targeted — but non-targeting selections bypass them
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
@@ -626,7 +628,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
     const tState = fs
       ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes, ...(liveBoard ? { traits: fs.traits || t.traits || [] } : {}) }
       : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false, ...(liveBoard ? { traits: t.traits || [] } : {}) };
-    const valid = t.id === currentVal || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl);
+    const valid = t.id === currentVal || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
     const tCtrl = t.controller || t.owner || 'player_0';
@@ -668,7 +670,7 @@ function _slottedTargetCandidates(sourceId, slot) {
     const tState = fs
       ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes }
       : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false };
-    const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl);
+    const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
     const tCtrl = t.controller || t.owner || 'player_0';
@@ -717,7 +719,7 @@ function _modalTargetCandidates(sourceId, modeIdx, slotIndex) {
     const tState = fs
       ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes }
       : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false };
-    const valid = t.id === currentTarget || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl);
+    const valid = t.id === currentTarget || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
     const tCtrl = t.controller || t.owner || 'player_0';

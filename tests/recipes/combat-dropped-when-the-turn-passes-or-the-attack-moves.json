@@ -1,0 +1,25 @@
+{
+  "name": "Combat — passing the turn drops attackers and blockers; a blocker goes when nothing attacks its controller",
+  "notes": "Conor, 2026-12-05 (see combat-only-turn-player-attacks-blockers-need-an-attacker). The first player's Bears attacked the second player and the Runeclaw Bear blocked; the Bears were then sent at the third player, so the Runeclaw Bear blocks nothing and is dropped (syncCombat). Then the turn passes to the second player: the Bears stop attacking, and the Ogre may now attack the first player and your Giant block it.",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"] },
+    { "call": ["addPlayer", "Player 3"] },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Hill Giant", "as": "giant" },
+    { "add": "Runeclaw Bear", "controller": "p2", "as": "rune" },
+    { "add": "Gray Ogre", "controller": "p2", "as": "ogre" },
+    { "call": ["toggleAttacking", "@bears"] },
+    { "call": ["setAttackingPlayer", "@bears", "p2"] },
+    { "call": ["toggleBlocking", "@rune"] },
+    { "call": ["setAttackingPlayer", "@bears", "p3"] },
+    { "call": ["setTurnPlayer", "p2"] },
+    { "call": ["toggleAttacking", "@ogre"] },
+    { "call": ["toggleBlocking", "@giant"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "traits": { "$excludes": ["Attacking"] } } },
+    { "perm": "Runeclaw Bear", "final": { "traits": { "$excludes": ["Blocking"] } } },
+    { "perm": "Gray Ogre", "final": { "traits": ["Attacking"] } },
+    { "perm": "Hill Giant", "final": { "traits": ["Blocking"] } }
+  ]
+}

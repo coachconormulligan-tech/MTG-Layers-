@@ -1,0 +1,29 @@
+{
+  "name": "Combat — only the player whose turn it is attacks; a creature blocks only when its controller is attacked",
+  "notes": "Conor, 2026-12-05: \"Attacking\" is a trait only the player whose turn it is can pick, \"Blocking\" one only a player whose turn it is not can pick, and a creature blocks only if a creature is attacking its controller. Battlefield.toggleAttacking / toggleBlocking refuse the rest (the card menu does not offer them) and syncCombat drops what no longer holds. On the first player's turn: the Bears attack the second player and the Runeclaw Bear blocks; the second player's Ogre cannot attack, your Giant cannot block, and the third player's Piker cannot block (nothing attacks the third player).",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"] },
+    { "call": ["addPlayer", "Player 3"] },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Hill Giant", "as": "giant" },
+    { "add": "Runeclaw Bear", "controller": "p2", "as": "rune" },
+    { "add": "Gray Ogre", "controller": "p2", "as": "ogre" },
+    { "add": "Goblin Piker", "controller": "p3", "as": "piker" },
+    { "add": "Forest", "as": "forest" },
+    { "call": ["toggleAttacking", "@bears"] },
+    { "call": ["setAttackingPlayer", "@bears", "p2"] },
+    { "call": ["toggleAttacking", "@ogre"] },
+    { "call": ["toggleBlocking", "@giant"] },
+    { "call": ["toggleBlocking", "@rune"] },
+    { "call": ["toggleBlocking", "@piker"] },
+    { "call": ["toggleAttacking", "@forest"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "traits": ["Attacking"] } },
+    { "perm": "Runeclaw Bear", "final": { "traits": ["Blocking"] } },
+    { "perm": "Gray Ogre", "final": { "traits": { "$excludes": ["Attacking"] } } },
+    { "perm": "Hill Giant", "final": { "traits": { "$excludes": ["Blocking"] } } },
+    { "perm": "Goblin Piker", "final": { "traits": { "$excludes": ["Blocking"] } } },
+    { "perm": "Forest", "final": { "traits": { "$excludes": ["Attacking"] } } }
+  ]
+}

@@ -63,8 +63,12 @@ function buildCardMenuItems(permId) {
 
   if (isCreature) {
     sep();
-    items.push({ label: traits.includes('Attacking') ? 'Remove attacking' : 'Mark as attacking', key: 'A', run: () => toggleAttacking(permId) });
-    items.push({ label: traits.includes('Blocking') ? 'Remove blocking' : 'Mark as blocking', key: 'B', run: () => toggleBlocking(permId) });
+    // Only the player whose turn it is attacks; a creature blocks only when its controller is
+    // being attacked (Battlefield.toggleAttacking / toggleBlocking refuse the rest).
+    const combatStates = Battlefield.getAllFinalStates();
+    const cs = combatStates.get(permId);
+    if (traits.includes('Attacking') || _mayAttackState(cs)) items.push({ label: traits.includes('Attacking') ? 'Remove attacking' : 'Mark as attacking', key: 'A', run: () => toggleAttacking(permId) });
+    if (traits.includes('Blocking') || _mayBlockState(cs, combatStates)) items.push({ label: traits.includes('Blocking') ? 'Remove blocking' : 'Mark as blocking', key: 'B', run: () => toggleBlocking(permId) });
   }
 
   sep();

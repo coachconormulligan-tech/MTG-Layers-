@@ -394,6 +394,68 @@ function _defendingPlayerIds(allStates, ctrl) {
   return ids;
 }
 
+/* Combat (Conor, 2026-12-05). Only the player whose turn it is attacks, and only with
+   creatures. A creature blocks only on another player's turn, and only if a creature is
+   attacking its controller (it must block an attacker, CR 509.1a). Battlefield.syncCombat drops
+   what breaks this; the target lists below are read from it. */
+function _turnPlayerId() {
+  const players = (typeof Battlefield !== 'undefined' && Battlefield.players) || [];
+  const pl = players.find(x => x.gameState && x.gameState.isYourTurn);
+  return pl ? pl.id : null;
+}
+function _combatCtrl(st) { return (st && (st.controller || st.owner)) || 'player_0'; }
+function _mayAttackState(st) {
+  const turn = _turnPlayerId();
+  return !!st && !!turn && (st.types || []).includes('Creature') && _combatCtrl(st) === turn;
+}
+// The attacking states whose attack is on this player.
+function _attackersOn(playerId, allStates) {
+  const states = allStates && allStates.values ? [...allStates.values()] : [];
+  return states.filter(s => s && (s.traits || []).includes('Attacking') && _attackedPlayerId(s) === playerId);
+}
+function _mayBlockState(st, allStates) {
+  const turn = _turnPlayerId();
+  const ctrl = _combatCtrl(st);
+  return !!st && (st.types || []).includes('Creature') && ctrl !== turn && _attackersOn(ctrl, allStates).length > 0;
+}
+
+/* Is the target state in combat with the source as the words say? `kind`:
+   'blockedBy' (the target is an attacker the source blocks: "blocked by this creature", "it's
+   blocking"), 'blocking' (the target blocks the source: "blocking this creature / it"), 'either',
+   'blockingAttached' (blocks what the source is attached to: "blocking equipped creature"),
+   'blockingYours' ("blocking a creature you control"). Who blocks whom is not recorded, so an
+   attacker on the blocking source's controller, or a blocker controlled by the player the source
+   attacks, is taken as in combat with it. Without a source (a caller that does not pass it), any
+   opposing attacker or blocker. */
+function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
+  const traits = (target && target.traits) || [];
+  const attacking = traits.includes('Attacking'), blocking = traits.includes('Blocking');
+  const tCtrl = _combatCtrl(target);
+  const srcPerm = sourceId && typeof Battlefield !== 'undefined' ? Battlefield.getPermById(sourceId) : null;
+  // (A fired ability is judged on the board it was fired on, as its targets are.)
+  if (srcPerm && srcPerm._firedAtStates) allStates = srcPerm._firedAtStates;
+  const get = (id) => (allStates && allStates.get && allStates.get(id)) || null;
+  if (kind === 'blockingYours') {
+    if (!blocking || !effectCtrl) return false;
+    const states = allStates && allStates.values ? [...allStates.values()] : [];
+    return states.some(s => s && _combatCtrl(s) === effectCtrl && (s.traits || []).includes('Attacking') && _attackedPlayerId(s) === tCtrl);
+  }
+  let srcId = null;
+  if (srcPerm) srcId = srcPerm.abilitySourceId || srcPerm.id;
+  if (srcId && kind === 'blockingAttached') {
+    const e = Battlefield.effects.find(x => x.sourceId === srcId && x.scope === 'targeted' && x.targetId && !x.selfTarget && !x.isSpellEffect);
+    srcId = e ? e.targetId : null;
+    if (!srcId) return false;
+  }
+  const src = srcId ? (get(srcId) || (typeof Battlefield !== 'undefined' ? Battlefield.getAllFinalStates().get(srcId) : null)) : null;
+  const wantBlocker = kind !== 'blockedBy', wantAttacker = kind === 'blockedBy' || kind === 'either';
+  if (!src) return (attacking && wantAttacker || blocking && wantBlocker) && (!effectCtrl || tCtrl !== effectCtrl);
+  const sTraits = src.traits || [];
+  if (wantAttacker && attacking && sTraits.includes('Blocking') && _attackedPlayerId(target) === _combatCtrl(src)) return true;
+  if (wantBlocker && blocking && sTraits.includes('Attacking') && tCtrl === _attackedPlayerId(src)) return true;
+  return false;
+}
+
 // The player an attacking permanent (or its state) is attacking: the one picked on the card,
 // else the first player who is not its controller. Null when it is not attacking or there is
 // no other player.

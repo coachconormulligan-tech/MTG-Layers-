@@ -1,8 +1,14 @@
 {
  "name": "\"… put counters on it instead\" — the first sentence applies only when the condition is false (Throw from the Saddle, Will of the All-Hunter, Power Plant Worker)",
- "notes": "Memory: project_audit_target_changes_nothing_2026-10-11. \"Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount.\" gave the +1/+1 to a Mount as well (and, before that, only to a Mount). When an \"instead\" sentence replaces the one before it with something that is not a continuous effect, _splitConditionalBranches (insteadOfNothing) now gives the sentence before the negated condition and drops the replacement; the counters are left to the player. Bears get the boost, the Mount and the blocking Giant do not; Power Plant Worker without the other two Workers gets +2/+2. Not for \"If a creature … would die this turn, exile it instead\" (Malicious Eclipse), which replaces an event.",
+ "notes": "Memory: project_audit_target_changes_nothing_2026-10-11. \"Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount.\" gave the +1/+1 to a Mount as well (and, before that, only to a Mount). When an \"instead\" sentence replaces the one before it with something that is not a continuous effect, _splitConditionalBranches (insteadOfNothing) now gives the sentence before the negated condition and drops the replacement; the counters are left to the player. Bears get the boost, the Mount and the blocking Giant do not; Power Plant Worker without the other two Workers gets +2/+2. Not for \"If a creature … would die this turn, exile it instead\" (Malicious Eclipse), which replaces an event. Combat rules (2026-12-05): only the player whose turn it is attacks, and a creature blocks only when its controller is being attacked; this board was rebuilt to fit them. The Giant blocks the second player's attacking Craw Wurm on that player's turn.",
  "recipe": {
   "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
    {
     "add": "Grizzly Bears",
     "as": "bears"
@@ -18,6 +24,23 @@
    {
     "add": "Runeclaw Bear",
     "as": "other"
+   },
+   {
+    "add": "Craw Wurm",
+    "as": "raider",
+    "controller": "p2"
+   },
+   {
+    "call": [
+     "setTurnPlayer",
+     "p2"
+    ]
+   },
+   {
+    "call": [
+     "toggleAttacking",
+     "@raider"
+    ]
    },
    {
     "call": [
@@ -157,7 +180,8 @@
       "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001"
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -183,7 +207,7 @@
       "legacy": "legal",
       "pauper": "legal",
       "vintage": "legal",
-      "penny": "legal",
+      "penny": "not_legal",
       "commander": "legal",
       "oathbreaker": "legal",
       "standardbrawl": "not_legal",
@@ -238,14 +262,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 8114,
-     "penny_rank": 10982,
+     "edhrec_rank": 8174,
+     "penny_rank": 11136,
      "prices": {
-      "usd": "0.22",
+      "usd": "0.24",
       "usd_foil": "3.29",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "1.97",
+      "eur": "0.18",
+      "eur_foil": "1.37",
       "tix": "0.03"
      },
      "related_uris": {
@@ -272,6 +296,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -279,6 +305,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -287,6 +314,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -295,6 +325,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -336,7 +367,8 @@
       "grid": "https://cards.scryfall.io/grid/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.webp?1783911859",
       "display": "https://cards.scryfall.io/display/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.webp?1783911859",
       "art": "https://cards.scryfall.io/art/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.webp?1783911859",
-      "crop": "https://cards.scryfall.io/crop/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.webp?1783911859"
+      "crop": "https://cards.scryfall.io/crop/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.webp?1783911859",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.jpg?1783911859"
      },
      "mana_cost": "{3}{W}",
      "cmc": 4,
@@ -374,7 +406,7 @@
      ],
      "legalities": {
       "standard": "legal",
-      "future": "legal",
+      "future": "not_legal",
       "historic": "legal",
       "timeless": "legal",
       "gladiator": "legal",
@@ -438,12 +470,12 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 18485,
+     "edhrec_rank": 18867,
      "prices": {
-      "usd": "0.15",
-      "usd_foil": "0.23",
+      "usd": "0.19",
+      "usd_foil": "0.21",
       "usd_etched": null,
-      "eur": "0.04",
+      "eur": "0.10",
       "eur_foil": "0.07",
       "tix": "0.03"
      },
@@ -471,6 +503,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -478,6 +512,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -486,6 +521,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -494,6 +532,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -535,7 +574,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
-      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018"
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
      },
      "mana_cost": "{3}{R}",
      "cmc": 4,
@@ -616,9 +656,9 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 29148,
+     "edhrec_rank": 29539,
      "prices": {
-      "usd": "0.04",
+      "usd": "0.05",
       "usd_foil": "0.83",
       "usd_etched": null,
       "eur": "0.02",
@@ -651,6 +691,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -658,6 +700,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -666,6 +709,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -674,6 +720,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -715,7 +762,8 @@
       "grid": "https://cards.scryfall.io/grid/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
       "display": "https://cards.scryfall.io/display/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
       "art": "https://cards.scryfall.io/art/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
-      "crop": "https://cards.scryfall.io/crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162"
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -796,14 +844,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 9229,
-     "penny_rank": 10859,
+     "edhrec_rank": 9324,
+     "penny_rank": 11007,
      "prices": {
-      "usd": "0.14",
-      "usd_foil": "0.51",
+      "usd": "0.18",
+      "usd_foil": "0.43",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "0.36",
+      "eur": "0.06",
+      "eur_foil": "0.35",
       "tix": "0.03"
      },
      "related_uris": {
@@ -830,6 +878,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -837,6 +887,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -845,6 +896,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -853,6 +907,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -865,41 +920,44 @@
     "id": "perm_5",
     "scryfallData": {
      "object": "card",
-     "id": "775874cc-4b78-4904-9c97-431c2e400c64",
-     "oracle_id": "d6780d29-0dd7-4f04-95b8-4ca6a55308f2",
+     "id": "3875f73d-6108-488b-bd34-4cf2c23ce6b3",
+     "oracle_id": "6a462a69-3e42-41de-a3aa-a488d9f38d69",
      "multiverse_ids": [
-      655126
+      189903
      ],
-     "mtgo_id": 124281,
-     "arena_id": 90531,
-     "tcgplayer_id": 544630,
-     "cardmarket_id": 764045,
-     "name": "Throw from the Saddle",
+     "mtgo_id": 33063,
+     "mtgo_foil_id": 33064,
+     "tcgplayer_id": 32579,
+     "cardmarket_id": 21219,
+     "name": "Craw Wurm",
      "lang": "en",
-     "released_at": "2024-04-19",
-     "uri": "https://api.scryfall.com/cards/775874cc-4b78-4904-9c97-431c2e400c64",
-     "scryfall_uri": "https://scryfall.com/card/otj/185/throw-from-the-saddle?utm_source=api",
+     "released_at": "2009-07-17",
+     "uri": "https://api.scryfall.com/cards/3875f73d-6108-488b-bd34-4cf2c23ce6b3",
+     "scryfall_uri": "https://scryfall.com/card/m10/173/craw-wurm?utm_source=api",
      "layout": "normal",
      "highres_image": true,
      "image_status": "highres_scan",
-     "image_updated_at": "2026-07-13T03:03:20Z",
+     "image_updated_at": "2026-07-13T11:32:44Z",
      "image_uris": {
-      "small": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-      "normal": "https://cards.scryfall.io/normal/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-      "large": "https://cards.scryfall.io/large/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-      "png": "https://cards.scryfall.io/png/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.png?1783911800",
-      "art_crop": "https://cards.scryfall.io/art_crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-      "border_crop": "https://cards.scryfall.io/border_crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-      "thumb": "https://cards.scryfall.io/thumb/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
-      "grid": "https://cards.scryfall.io/grid/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
-      "display": "https://cards.scryfall.io/display/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
-      "art": "https://cards.scryfall.io/art/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
-      "crop": "https://cards.scryfall.io/crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800"
+      "small": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "normal": "https://cards.scryfall.io/normal/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "large": "https://cards.scryfall.io/large/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "png": "https://cards.scryfall.io/png/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.png?1783942364",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "grid": "https://cards.scryfall.io/grid/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "display": "https://cards.scryfall.io/display/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "art": "https://cards.scryfall.io/art/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "crop": "https://cards.scryfall.io/crop/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364"
      },
-     "mana_cost": "{1}{G}",
-     "cmc": 2,
-     "type_line": "Sorcery",
-     "oracle_text": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
+     "mana_cost": "{4}{G}{G}",
+     "cmc": 6,
+     "type_line": "Creature — Wurm",
+     "oracle_text": "",
+     "power": "6",
+     "toughness": "4",
      "colors": [
       "G"
      ],
@@ -908,12 +966,12 @@
      ],
      "keywords": [],
      "legalities": {
-      "standard": "legal",
-      "future": "legal",
-      "historic": "legal",
-      "timeless": "legal",
-      "gladiator": "legal",
-      "pioneer": "legal",
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
       "modern": "legal",
       "legacy": "legal",
       "pauper": "legal",
@@ -921,21 +979,20 @@
       "penny": "legal",
       "commander": "legal",
       "oathbreaker": "legal",
-      "standardbrawl": "legal",
-      "brawl": "legal",
-      "competitivebrawl": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
       "alchemy": "not_legal",
       "paupercommander": "legal",
       "duel": "legal",
       "oldschool": "not_legal",
-      "premodern": "not_legal",
-      "predh": "not_legal",
-      "tlr": "legal"
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
      },
      "games": [
       "paper",
-      "mtgo",
-      "arena"
+      "mtgo"
      ],
      "reserved": false,
      "game_changer": false,
@@ -947,67 +1004,70 @@
      ],
      "oversized": false,
      "promo": false,
-     "reprint": false,
+     "reprint": true,
      "variation": false,
-     "set_id": "55a85ebe-644e-4bef-8be8-5290408be3d1",
-     "set": "otj",
-     "set_name": "Outlaws of Thunder Junction",
-     "set_type": "expansion",
-     "set_uri": "https://api.scryfall.com/sets/55a85ebe-644e-4bef-8be8-5290408be3d1",
-     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotj&unique=prints",
-     "scryfall_set_uri": "https://scryfall.com/sets/otj?utm_source=api",
-     "rulings_uri": "https://api.scryfall.com/cards/775874cc-4b78-4904-9c97-431c2e400c64/rulings",
-     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad6780d29-0dd7-4f04-95b8-4ca6a55308f2&unique=prints",
-     "collector_number": "185",
+     "set_id": "0dba38a9-6b9d-4768-9831-4e03e8970a0b",
+     "set": "m10",
+     "set_name": "Magic 2010",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/0dba38a9-6b9d-4768-9831-4e03e8970a0b",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am10&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m10?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3875f73d-6108-488b-bd34-4cf2c23ce6b3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6a462a69-3e42-41de-a3aa-a488d9f38d69&unique=prints",
+     "collector_number": "173",
      "digital": false,
      "rarity": "common",
-     "flavor_text": "\"A little kindness would've carried you a lot farther than those spurs.\"\n—Miriam, herd whisperer",
+     "flavor_text": "The most terrifying thing about the craw wurm is probably the horrible crashing sound it makes as it speeds through the forest. This noise is so loud it echoes through the trees and seems to come from all directions at once.",
      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-     "artist": "Eilene Cherie",
+     "artist": "Richard Sardinha",
      "artist_ids": [
-      "9f1739c4-f188-4c36-b95d-c66f0047b434"
+      "a3cce4f0-fbf5-4883-aac7-fb28b993b132"
      ],
-     "illustration_id": "c4c69095-2863-460d-8ffc-a0ce6379b9b8",
+     "illustration_id": "296615a8-58e7-4f90-9c56-01d83b85849b",
      "border_color": "black",
-     "frame": "2015",
+     "frame": "2003",
      "full_art": false,
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 18936,
-     "penny_rank": 16318,
+     "edhrec_rank": 22762,
      "prices": {
-      "usd": "0.17",
-      "usd_foil": "0.28",
+      "usd": "0.10",
+      "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "0.08",
-      "tix": "0.03"
+      "eur": "0.03",
+      "eur_foil": "0.29",
+      "tix": "0.04"
      },
      "related_uris": {
-      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=655126&printed=false",
-      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThrow%2Bfrom%2Bthe%2BSaddle",
-      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThrow%2Bfrom%2Bthe%2BSaddle",
-      "edhrec": "https://edhrec.com/route/?cc=Throw+from+the+Saddle"
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=189903&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCraw%2BWurm",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCraw%2BWurm",
+      "edhrec": "https://edhrec.com/route/?cc=Craw+Wurm"
      },
      "purchase_uris": {
-      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F544630%3Fpage%3D1",
-      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=764045&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-      "cardhoarder": "https://www.cardhoarder.com/cards/124281?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F32579%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=21219&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/33063?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
      }
     },
-    "isSpell": true,
+    "isSpell": false,
     "faceIndex": 0,
     "isToken": false,
-    "owner": "player_0",
-    "controller": "player_0",
+    "owner": "player_1",
+    "controller": "player_1",
     "timestamp": 5,
     "tapped": false,
-    "traits": [],
+    "traits": [
+     "Attacking"
+    ],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -1015,6 +1075,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -1023,325 +1084,25 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
     "modalModeCounts": null,
-    "primaryTarget": "perm_1",
+    "primaryTarget": null,
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 6,
+    "targetTs": null,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
     "choices": null,
-    "firedAtSnapshot": {
-     "states": [
-      [
-       "perm_1",
-       {
-        "name": "Grizzly Bears",
-        "types": [
-         "Creature"
-        ],
-        "supertypes": [],
-        "subtypes": [
-         "Bear"
-        ],
-        "power": 2,
-        "toughness": 2,
-        "abilities": [],
-        "colors": [
-         "G"
-        ],
-        "manaValue": 2,
-        "manaCost": "{1}{G}",
-        "isCreature": true,
-        "isToken": false,
-        "oracleText": "",
-        "hasChangeling": false,
-        "isAllCreatureTypes": false,
-        "isAllLandTypes": false,
-        "opponentsControlEffects": [],
-        "abilitiesRemovedBy305_7": false,
-        "allAbilitiesRemoved": false,
-        "oracleTextModified": false,
-        "copySource": null,
-        "cdaUserValue": null,
-        "counters": {},
-        "traits": [],
-        "allPrintedAbilities": [],
-        "conditionalAbilityIndices": null,
-        "conditionalAbilityConditions": null,
-        "sagaChapterThresholds": null,
-        "classLevelThresholds": null,
-        "classLevel": null,
-        "levelerData": null,
-        "spacecraftData": null,
-        "owner": "player_0",
-        "controller": "player_0",
-        "tapped": false,
-        "isCommander": false
-       }
-      ],
-      [
-       "perm_2",
-       {
-        "name": "Bridled Bighorn",
-        "types": [
-         "Creature"
-        ],
-        "supertypes": [],
-        "subtypes": [
-         "Sheep",
-         "Mount"
-        ],
-        "power": 3,
-        "toughness": 4,
-        "abilities": [
-         "Vigilance",
-         "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
-         "Saddle 2"
-        ],
-        "colors": [
-         "W"
-        ],
-        "manaValue": 4,
-        "manaCost": "{3}{W}",
-        "isCreature": true,
-        "isToken": false,
-        "oracleText": "Vigilance\nWhenever this creature attacks while saddled, create a 1/1 white Sheep creature token.\nSaddle 2",
-        "hasChangeling": false,
-        "isAllCreatureTypes": false,
-        "isAllLandTypes": false,
-        "opponentsControlEffects": [],
-        "abilitiesRemovedBy305_7": false,
-        "allAbilitiesRemoved": false,
-        "oracleTextModified": false,
-        "copySource": null,
-        "cdaUserValue": null,
-        "counters": {},
-        "traits": [],
-        "allPrintedAbilities": [
-         "Vigilance",
-         "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
-         "Saddle 2"
-        ],
-        "conditionalAbilityIndices": null,
-        "conditionalAbilityConditions": null,
-        "sagaChapterThresholds": null,
-        "classLevelThresholds": null,
-        "classLevel": null,
-        "levelerData": null,
-        "spacecraftData": null,
-        "owner": "player_0",
-        "controller": "player_0",
-        "tapped": false,
-        "isCommander": false
-       }
-      ],
-      [
-       "perm_3",
-       {
-        "name": "Hill Giant",
-        "types": [
-         "Creature"
-        ],
-        "supertypes": [],
-        "subtypes": [
-         "Giant"
-        ],
-        "power": 3,
-        "toughness": 3,
-        "abilities": [],
-        "colors": [
-         "R"
-        ],
-        "manaValue": 4,
-        "manaCost": "{3}{R}",
-        "isCreature": true,
-        "isToken": false,
-        "oracleText": "",
-        "hasChangeling": false,
-        "isAllCreatureTypes": false,
-        "isAllLandTypes": false,
-        "opponentsControlEffects": [],
-        "abilitiesRemovedBy305_7": false,
-        "allAbilitiesRemoved": false,
-        "oracleTextModified": false,
-        "copySource": null,
-        "cdaUserValue": null,
-        "counters": {},
-        "traits": [
-         "Blocking"
-        ],
-        "allPrintedAbilities": [],
-        "conditionalAbilityIndices": null,
-        "conditionalAbilityConditions": null,
-        "sagaChapterThresholds": null,
-        "classLevelThresholds": null,
-        "classLevel": null,
-        "levelerData": null,
-        "spacecraftData": null,
-        "owner": "player_0",
-        "controller": "player_0",
-        "tapped": false,
-        "isCommander": false
-       }
-      ],
-      [
-       "perm_4",
-       {
-        "name": "Runeclaw Bear",
-        "types": [
-         "Creature"
-        ],
-        "supertypes": [],
-        "subtypes": [
-         "Bear"
-        ],
-        "power": 2,
-        "toughness": 2,
-        "abilities": [],
-        "colors": [
-         "G"
-        ],
-        "manaValue": 2,
-        "manaCost": "{1}{G}",
-        "isCreature": true,
-        "isToken": false,
-        "oracleText": "",
-        "hasChangeling": false,
-        "isAllCreatureTypes": false,
-        "isAllLandTypes": false,
-        "opponentsControlEffects": [],
-        "abilitiesRemovedBy305_7": false,
-        "allAbilitiesRemoved": false,
-        "oracleTextModified": false,
-        "copySource": null,
-        "cdaUserValue": null,
-        "counters": {},
-        "traits": [],
-        "allPrintedAbilities": [],
-        "conditionalAbilityIndices": null,
-        "conditionalAbilityConditions": null,
-        "sagaChapterThresholds": null,
-        "classLevelThresholds": null,
-        "classLevel": null,
-        "levelerData": null,
-        "spacecraftData": null,
-        "owner": "player_0",
-        "controller": "player_0",
-        "tapped": false,
-        "isCommander": false
-       }
-      ]
-     ],
-     "perms": [
-      {
-       "id": "perm_1",
-       "name": "Grizzly Bears",
-       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-       "owner": "player_0",
-       "controller": "player_0",
-       "isToken": false,
-       "isManualEffect": false,
-       "label": null,
-       "traits": [],
-       "counters": {},
-       "printedTypes": [
-        "Creature"
-       ],
-       "printedSupertypes": [],
-       "printedSubtypes": [
-        "Bear"
-       ],
-       "printedPower": 2,
-       "printedToughness": 2,
-       "timestamp": 1
-      },
-      {
-       "id": "perm_2",
-       "name": "Bridled Bighorn",
-       "imageUri": "https://cards.scryfall.io/small/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.jpg?1783911859",
-       "owner": "player_0",
-       "controller": "player_0",
-       "isToken": false,
-       "isManualEffect": false,
-       "label": null,
-       "traits": [],
-       "counters": {},
-       "printedTypes": [
-        "Creature"
-       ],
-       "printedSupertypes": [],
-       "printedSubtypes": [
-        "Sheep",
-        "Mount"
-       ],
-       "printedPower": 3,
-       "printedToughness": 4,
-       "timestamp": 2
-      },
-      {
-       "id": "perm_3",
-       "name": "Hill Giant",
-       "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
-       "owner": "player_0",
-       "controller": "player_0",
-       "isToken": false,
-       "isManualEffect": false,
-       "label": null,
-       "traits": [
-        "Blocking"
-       ],
-       "counters": {},
-       "printedTypes": [
-        "Creature"
-       ],
-       "printedSupertypes": [],
-       "printedSubtypes": [
-        "Giant"
-       ],
-       "printedPower": 3,
-       "printedToughness": 3,
-       "timestamp": 3
-      },
-      {
-       "id": "perm_4",
-       "name": "Runeclaw Bear",
-       "imageUri": "https://cards.scryfall.io/small/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-       "owner": "player_0",
-       "controller": "player_0",
-       "isToken": false,
-       "isManualEffect": false,
-       "label": null,
-       "traits": [],
-       "counters": {},
-       "printedTypes": [
-        "Creature"
-       ],
-       "printedSupertypes": [],
-       "printedSubtypes": [
-        "Bear"
-       ],
-       "printedPower": 2,
-       "printedToughness": 2,
-       "timestamp": 4
-      }
-     ],
-     "mutateStacks": [],
-     "bestowTargets": {},
-     "activePlayerId": "player_0",
-     "players": [
-      {
-       "id": "player_0",
-       "name": "Player 1"
-      }
-     ]
-    }
+    "firedAtSnapshot": null
    },
    {
     "id": "perm_6",
@@ -1376,7 +1137,8 @@
       "grid": "https://cards.scryfall.io/grid/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
       "display": "https://cards.scryfall.io/display/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
       "art": "https://cards.scryfall.io/art/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
-      "crop": "https://cards.scryfall.io/crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800"
+      "crop": "https://cards.scryfall.io/crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -1391,7 +1153,7 @@
      "keywords": [],
      "legalities": {
       "standard": "legal",
-      "future": "legal",
+      "future": "not_legal",
       "historic": "legal",
       "timeless": "legal",
       "gladiator": "legal",
@@ -1456,14 +1218,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 18936,
-     "penny_rank": 16318,
+     "edhrec_rank": 19211,
+     "penny_rank": 16517,
      "prices": {
-      "usd": "0.17",
-      "usd_foil": "0.28",
+      "usd": "0.20",
+      "usd_foil": "0.23",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "0.08",
+      "eur": "0.15",
+      "eur_foil": "0.09",
       "tix": "0.03"
      },
      "related_uris": {
@@ -1483,13 +1245,15 @@
     "isToken": false,
     "owner": "player_0",
     "controller": "player_0",
-    "timestamp": 7,
+    "timestamp": 6,
     "tapped": false,
     "traits": [],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -1497,6 +1261,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -1505,16 +1270,20 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
     "modalModeCounts": null,
-    "primaryTarget": "perm_2",
+    "primaryTarget": "perm_1",
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 8,
+    "targetTs": 7,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
@@ -1532,8 +1301,10 @@
         "subtypes": [
          "Bear"
         ],
-        "power": 3,
-        "toughness": 3,
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
         "abilities": [],
         "colors": [
          "G"
@@ -1542,10 +1313,15 @@
         "manaCost": "{1}{G}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1553,8 +1329,12 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -1565,7 +1345,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -1582,6 +1363,8 @@
         ],
         "power": 3,
         "toughness": 4,
+        "basePower": 3,
+        "baseToughness": 4,
         "abilities": [
          "Vigilance",
          "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
@@ -1594,10 +1377,15 @@
         "manaCost": "{3}{W}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "Vigilance\nWhenever this creature attacks while saddled, create a 1/1 white Sheep creature token.\nSaddle 2",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1605,12 +1393,16 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
          "Vigilance",
          "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
          "Saddle 2"
         ],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -1621,7 +1413,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -1637,6 +1430,8 @@
         ],
         "power": 3,
         "toughness": 3,
+        "basePower": 3,
+        "baseToughness": 3,
         "abilities": [],
         "colors": [
          "R"
@@ -1645,10 +1440,15 @@
         "manaCost": "{3}{R}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1656,10 +1456,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Blocking"
         ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -1670,7 +1474,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -1686,6 +1491,8 @@
         ],
         "power": 2,
         "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
         "abilities": [],
         "colors": [
          "G"
@@ -1694,10 +1501,15 @@
         "manaCost": "{1}{G}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1705,8 +1517,12 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -1717,34 +1533,42 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
        "perm_5",
        {
-        "name": "Throw from the Saddle",
+        "name": "Craw Wurm",
         "types": [
-         "Sorcery"
+         "Creature"
         ],
         "supertypes": [],
-        "subtypes": [],
-        "power": null,
-        "toughness": null,
-        "abilities": [
-         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        "subtypes": [
+         "Wurm"
         ],
+        "power": 6,
+        "toughness": 4,
+        "basePower": 6,
+        "baseToughness": 4,
+        "abilities": [],
         "colors": [
          "G"
         ],
-        "manaValue": 2,
-        "manaCost": "{1}{G}",
-        "isCreature": false,
+        "manaValue": 6,
+        "manaCost": "{4}{G}{G}",
+        "isCreature": true,
         "isToken": false,
-        "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1752,10 +1576,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
-        "traits": [],
-        "allPrintedAbilities": [
-         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        "stickers": [],
+        "traits": [
+         "Attacking"
         ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -1763,10 +1591,11 @@
         "classLevel": null,
         "levelerData": null,
         "spacecraftData": null,
-        "owner": "player_0",
-        "controller": "player_0",
+        "owner": "player_1",
+        "controller": "player_1",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ]
      ],
@@ -1864,23 +1693,26 @@
       },
       {
        "id": "perm_5",
-       "name": "Throw from the Saddle",
-       "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-       "owner": "player_0",
-       "controller": "player_0",
+       "name": "Craw Wurm",
+       "imageUri": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+       "owner": "player_1",
+       "controller": "player_1",
        "isToken": false,
        "isManualEffect": false,
-       "isSpell": true,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Attacking"
+       ],
        "counters": {},
        "printedTypes": [
-        "Sorcery"
+        "Creature"
        ],
        "printedSupertypes": [],
-       "printedSubtypes": [],
-       "printedPower": null,
-       "printedToughness": null,
+       "printedSubtypes": [
+        "Wurm"
+       ],
+       "printedPower": 6,
+       "printedToughness": 4,
        "timestamp": 5
       }
      ],
@@ -1891,6 +1723,10 @@
       {
        "id": "player_0",
        "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
       }
      ]
     }
@@ -1899,52 +1735,51 @@
     "id": "perm_7",
     "scryfallData": {
      "object": "card",
-     "id": "aa7acbfa-ce3b-424d-886d-6865bc5fc085",
-     "oracle_id": "dec281b4-e6d6-4b78-b755-358e07eb7c06",
+     "id": "775874cc-4b78-4904-9c97-431c2e400c64",
+     "oracle_id": "d6780d29-0dd7-4f04-95b8-4ca6a55308f2",
      "multiverse_ids": [
-      479558
+      655126
      ],
-     "mtgo_id": 80085,
-     "arena_id": 71105,
-     "tcgplayer_id": 212257,
-     "cardmarket_id": 452933,
-     "name": "Will of the All-Hunter",
+     "mtgo_id": 124281,
+     "arena_id": 90531,
+     "tcgplayer_id": 544630,
+     "cardmarket_id": 764045,
+     "name": "Throw from the Saddle",
      "lang": "en",
-     "released_at": "2020-04-24",
-     "uri": "https://api.scryfall.com/cards/aa7acbfa-ce3b-424d-886d-6865bc5fc085",
-     "scryfall_uri": "https://scryfall.com/card/iko/38/will-of-the-all-hunter?utm_source=api",
+     "released_at": "2024-04-19",
+     "uri": "https://api.scryfall.com/cards/775874cc-4b78-4904-9c97-431c2e400c64",
+     "scryfall_uri": "https://scryfall.com/card/otj/185/throw-from-the-saddle?utm_source=api",
      "layout": "normal",
      "highres_image": true,
      "image_status": "highres_scan",
-     "image_updated_at": "2026-07-13T08:24:40Z",
+     "image_updated_at": "2026-07-13T03:03:20Z",
      "image_uris": {
-      "small": "https://cards.scryfall.io/small/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
-      "normal": "https://cards.scryfall.io/normal/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
-      "large": "https://cards.scryfall.io/large/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
-      "png": "https://cards.scryfall.io/png/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.png?1783931080",
-      "art_crop": "https://cards.scryfall.io/art_crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
-      "border_crop": "https://cards.scryfall.io/border_crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
-      "thumb": "https://cards.scryfall.io/thumb/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
-      "grid": "https://cards.scryfall.io/grid/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
-      "display": "https://cards.scryfall.io/display/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
-      "art": "https://cards.scryfall.io/art/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
-      "crop": "https://cards.scryfall.io/crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080"
+      "small": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+      "normal": "https://cards.scryfall.io/normal/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+      "large": "https://cards.scryfall.io/large/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+      "png": "https://cards.scryfall.io/png/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.png?1783911800",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
+      "grid": "https://cards.scryfall.io/grid/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
+      "display": "https://cards.scryfall.io/display/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
+      "art": "https://cards.scryfall.io/art/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
+      "crop": "https://cards.scryfall.io/crop/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.webp?1783911800",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800"
      },
-     "mana_cost": "{1}{W}",
+     "mana_cost": "{1}{G}",
      "cmc": 2,
-     "type_line": "Instant",
-     "oracle_text": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+     "type_line": "Sorcery",
+     "oracle_text": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
      "colors": [
-      "W"
+      "G"
      ],
      "color_identity": [
-      "W"
+      "G"
      ],
-     "keywords": [
-      "Cycling"
-     ],
+     "keywords": [],
      "legalities": {
-      "standard": "not_legal",
+      "standard": "legal",
       "future": "not_legal",
       "historic": "legal",
       "timeless": "legal",
@@ -1952,16 +1787,16 @@
       "pioneer": "legal",
       "modern": "legal",
       "legacy": "legal",
-      "pauper": "not_legal",
+      "pauper": "legal",
       "vintage": "legal",
       "penny": "legal",
       "commander": "legal",
       "oathbreaker": "legal",
-      "standardbrawl": "not_legal",
+      "standardbrawl": "legal",
       "brawl": "legal",
       "competitivebrawl": "legal",
       "alchemy": "not_legal",
-      "paupercommander": "not_legal",
+      "paupercommander": "legal",
       "duel": "legal",
       "oldschool": "not_legal",
       "premodern": "not_legal",
@@ -1969,9 +1804,9 @@
       "tlr": "legal"
      },
      "games": [
-      "arena",
       "paper",
-      "mtgo"
+      "mtgo",
+      "arena"
      ],
      "reserved": false,
      "game_changer": false,
@@ -1985,56 +1820,51 @@
      "promo": false,
      "reprint": false,
      "variation": false,
-     "set_id": "19feda43-15ab-427e-a0e4-148a4bf2b03a",
-     "set": "iko",
-     "set_name": "Ikoria: Lair of Behemoths",
+     "set_id": "55a85ebe-644e-4bef-8be8-5290408be3d1",
+     "set": "otj",
+     "set_name": "Outlaws of Thunder Junction",
      "set_type": "expansion",
-     "set_uri": "https://api.scryfall.com/sets/19feda43-15ab-427e-a0e4-148a4bf2b03a",
-     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aiko&unique=prints",
-     "scryfall_set_uri": "https://scryfall.com/sets/iko?utm_source=api",
-     "rulings_uri": "https://api.scryfall.com/cards/aa7acbfa-ce3b-424d-886d-6865bc5fc085/rulings",
-     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Adec281b4-e6d6-4b78-b755-358e07eb7c06&unique=prints",
-     "collector_number": "38",
+     "set_uri": "https://api.scryfall.com/sets/55a85ebe-644e-4bef-8be8-5290408be3d1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotj&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/otj?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/775874cc-4b78-4904-9c97-431c2e400c64/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad6780d29-0dd7-4f04-95b8-4ca6a55308f2&unique=prints",
+     "collector_number": "185",
      "digital": false,
-     "rarity": "uncommon",
-     "flavor_text": "\"It's Snapdax. You'd have a better chance of breaching a wall with a slice of bread.\"\n—Krek, daysquad captain",
+     "rarity": "common",
+     "flavor_text": "\"A little kindness would've carried you a lot farther than those spurs.\"\n—Miriam, herd whisperer",
      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-     "artist": "Viktor Titov",
+     "artist": "Eilene Cherie",
      "artist_ids": [
-      "2270c0b0-afb4-42b0-bcb6-25fe4ad6eef2"
+      "9f1739c4-f188-4c36-b95d-c66f0047b434"
      ],
-     "illustration_id": "96d4503d-1ec7-4b05-af09-bae67f225097",
+     "illustration_id": "c4c69095-2863-460d-8ffc-a0ce6379b9b8",
      "border_color": "black",
      "frame": "2015",
      "full_art": false,
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 25213,
-     "penny_rank": 15301,
-     "preview": {
-      "source": "Wizards of the Coast",
-      "source_uri": "https://www.facebook.com/MagicTheGathering.ct/photos/a.1580720992154464/2891522634407620/",
-      "previewed_at": "2020-04-03"
-     },
+     "edhrec_rank": 19211,
+     "penny_rank": 16517,
      "prices": {
-      "usd": "0.11",
-      "usd_foil": "0.14",
+      "usd": "0.20",
+      "usd_foil": "0.23",
       "usd_etched": null,
-      "eur": "0.08",
-      "eur_foil": "0.19",
+      "eur": "0.15",
+      "eur_foil": "0.09",
       "tix": "0.03"
      },
      "related_uris": {
-      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=479558&printed=false",
-      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWill%2Bof%2Bthe%2BAll-Hunter",
-      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWill%2Bof%2Bthe%2BAll-Hunter",
-      "edhrec": "https://edhrec.com/route/?cc=Will+of+the+All-Hunter"
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=655126&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThrow%2Bfrom%2Bthe%2BSaddle",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThrow%2Bfrom%2Bthe%2BSaddle",
+      "edhrec": "https://edhrec.com/route/?cc=Throw+from+the+Saddle"
      },
      "purchase_uris": {
-      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F212257%3Fpage%3D1",
-      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=452933&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-      "cardhoarder": "https://www.cardhoarder.com/cards/80085?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F544630%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=764045&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/124281?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
      }
     },
     "isSpell": true,
@@ -2042,13 +1872,15 @@
     "isToken": false,
     "owner": "player_0",
     "controller": "player_0",
-    "timestamp": 9,
+    "timestamp": 8,
     "tapped": false,
     "traits": [],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -2056,6 +1888,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -2064,16 +1897,20 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
     "modalModeCounts": null,
-    "primaryTarget": "perm_3",
+    "primaryTarget": "perm_2",
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 10,
+    "targetTs": 9,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
@@ -2093,6 +1930,8 @@
         ],
         "power": 3,
         "toughness": 3,
+        "basePower": 2,
+        "baseToughness": 2,
         "abilities": [],
         "colors": [
          "G"
@@ -2101,10 +1940,15 @@
         "manaCost": "{1}{G}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2112,8 +1956,12 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2124,7 +1972,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2141,6 +1990,8 @@
         ],
         "power": 3,
         "toughness": 4,
+        "basePower": 3,
+        "baseToughness": 4,
         "abilities": [
          "Vigilance",
          "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
@@ -2153,10 +2004,15 @@
         "manaCost": "{3}{W}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "Vigilance\nWhenever this creature attacks while saddled, create a 1/1 white Sheep creature token.\nSaddle 2",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2164,12 +2020,16 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
          "Vigilance",
          "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
          "Saddle 2"
         ],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2180,7 +2040,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2196,6 +2057,8 @@
         ],
         "power": 3,
         "toughness": 3,
+        "basePower": 3,
+        "baseToughness": 3,
         "abilities": [],
         "colors": [
          "R"
@@ -2204,10 +2067,15 @@
         "manaCost": "{3}{R}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2215,10 +2083,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Blocking"
         ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2229,7 +2101,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2245,6 +2118,8 @@
         ],
         "power": 2,
         "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
         "abilities": [],
         "colors": [
          "G"
@@ -2253,10 +2128,15 @@
         "manaCost": "{1}{G}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2264,8 +2144,12 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2276,34 +2160,42 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
        "perm_5",
        {
-        "name": "Throw from the Saddle",
+        "name": "Craw Wurm",
         "types": [
-         "Sorcery"
+         "Creature"
         ],
         "supertypes": [],
-        "subtypes": [],
-        "power": null,
-        "toughness": null,
-        "abilities": [
-         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        "subtypes": [
+         "Wurm"
         ],
+        "power": 6,
+        "toughness": 4,
+        "basePower": 6,
+        "baseToughness": 4,
+        "abilities": [],
         "colors": [
          "G"
         ],
-        "manaValue": 2,
-        "manaCost": "{1}{G}",
-        "isCreature": false,
+        "manaValue": 6,
+        "manaCost": "{4}{G}{G}",
+        "isCreature": true,
         "isToken": false,
-        "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2311,10 +2203,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
-        "traits": [],
-        "allPrintedAbilities": [
-         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        "stickers": [],
+        "traits": [
+         "Attacking"
         ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2322,10 +2218,11 @@
         "classLevel": null,
         "levelerData": null,
         "spacecraftData": null,
-        "owner": "player_0",
-        "controller": "player_0",
+        "owner": "player_1",
+        "controller": "player_1",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2339,6 +2236,8 @@
         "subtypes": [],
         "power": null,
         "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
         "abilities": [
          "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
         ],
@@ -2349,10 +2248,15 @@
         "manaCost": "{1}{G}",
         "isCreature": false,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
         "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2360,10 +2264,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
          "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
         ],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2472,23 +2380,26 @@
       },
       {
        "id": "perm_5",
-       "name": "Throw from the Saddle",
-       "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-       "owner": "player_0",
-       "controller": "player_0",
+       "name": "Craw Wurm",
+       "imageUri": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+       "owner": "player_1",
+       "controller": "player_1",
        "isToken": false,
        "isManualEffect": false,
-       "isSpell": true,
-       "label": "A",
-       "traits": [],
+       "label": null,
+       "traits": [
+        "Attacking"
+       ],
        "counters": {},
        "printedTypes": [
-        "Sorcery"
+        "Creature"
        ],
        "printedSupertypes": [],
-       "printedSubtypes": [],
-       "printedPower": null,
-       "printedToughness": null,
+       "printedSubtypes": [
+        "Wurm"
+       ],
+       "printedPower": 6,
+       "printedToughness": 4,
        "timestamp": 5
       },
       {
@@ -2500,7 +2411,7 @@
        "isToken": false,
        "isManualEffect": false,
        "isSpell": true,
-       "label": "B",
+       "label": null,
        "traits": [],
        "counters": {},
        "printedTypes": [
@@ -2510,7 +2421,7 @@
        "printedSubtypes": [],
        "printedPower": null,
        "printedToughness": null,
-       "timestamp": 7
+       "timestamp": 6
       }
      ],
      "mutateStacks": [],
@@ -2520,6 +2431,10 @@
       {
        "id": "player_0",
        "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
       }
      ]
     }
@@ -2557,7 +2472,8 @@
       "grid": "https://cards.scryfall.io/grid/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
       "display": "https://cards.scryfall.io/display/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
       "art": "https://cards.scryfall.io/art/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
-      "crop": "https://cards.scryfall.io/crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080"
+      "crop": "https://cards.scryfall.io/crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080"
      },
      "mana_cost": "{1}{W}",
      "cmc": 2,
@@ -2639,19 +2555,19 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 25213,
-     "penny_rank": 15301,
+     "edhrec_rank": 25557,
+     "penny_rank": 15506,
      "preview": {
       "source": "Wizards of the Coast",
       "source_uri": "https://www.facebook.com/MagicTheGathering.ct/photos/a.1580720992154464/2891522634407620/",
       "previewed_at": "2020-04-03"
      },
      "prices": {
-      "usd": "0.11",
-      "usd_foil": "0.14",
+      "usd": "0.14",
+      "usd_foil": "0.11",
       "usd_etched": null,
-      "eur": "0.08",
-      "eur_foil": "0.19",
+      "eur": "0.05",
+      "eur_foil": "0.15",
       "tix": "0.03"
      },
      "related_uris": {
@@ -2671,13 +2587,15 @@
     "isToken": false,
     "owner": "player_0",
     "controller": "player_0",
-    "timestamp": 11,
+    "timestamp": 10,
     "tapped": false,
     "traits": [],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -2685,6 +2603,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -2693,16 +2612,20 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
     "modalModeCounts": null,
-    "primaryTarget": "perm_4",
+    "primaryTarget": "perm_3",
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 12,
+    "targetTs": 11,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
@@ -2722,6 +2645,8 @@
         ],
         "power": 3,
         "toughness": 3,
+        "basePower": 2,
+        "baseToughness": 2,
         "abilities": [],
         "colors": [
          "G"
@@ -2730,10 +2655,15 @@
         "manaCost": "{1}{G}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2741,8 +2671,12 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2753,7 +2687,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2770,6 +2705,8 @@
         ],
         "power": 3,
         "toughness": 4,
+        "basePower": 3,
+        "baseToughness": 4,
         "abilities": [
          "Vigilance",
          "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
@@ -2782,10 +2719,15 @@
         "manaCost": "{3}{W}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "Vigilance\nWhenever this creature attacks while saddled, create a 1/1 white Sheep creature token.\nSaddle 2",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2793,12 +2735,16 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
          "Vigilance",
          "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
          "Saddle 2"
         ],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2809,7 +2755,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2825,6 +2772,8 @@
         ],
         "power": 3,
         "toughness": 3,
+        "basePower": 3,
+        "baseToughness": 3,
         "abilities": [],
         "colors": [
          "R"
@@ -2833,10 +2782,15 @@
         "manaCost": "{3}{R}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2844,10 +2798,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Blocking"
         ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2858,7 +2816,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2874,6 +2833,8 @@
         ],
         "power": 2,
         "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
         "abilities": [],
         "colors": [
          "G"
@@ -2882,10 +2843,15 @@
         "manaCost": "{1}{G}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2893,8 +2859,12 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2905,34 +2875,42 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
        "perm_5",
        {
-        "name": "Throw from the Saddle",
+        "name": "Craw Wurm",
         "types": [
-         "Sorcery"
+         "Creature"
         ],
         "supertypes": [],
-        "subtypes": [],
-        "power": null,
-        "toughness": null,
-        "abilities": [
-         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        "subtypes": [
+         "Wurm"
         ],
+        "power": 6,
+        "toughness": 4,
+        "basePower": 6,
+        "baseToughness": 4,
+        "abilities": [],
         "colors": [
          "G"
         ],
-        "manaValue": 2,
-        "manaCost": "{1}{G}",
-        "isCreature": false,
+        "manaValue": 6,
+        "manaCost": "{4}{G}{G}",
+        "isCreature": true,
         "isToken": false,
-        "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2940,10 +2918,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
-        "traits": [],
-        "allPrintedAbilities": [
-         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        "stickers": [],
+        "traits": [
+         "Attacking"
         ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -2951,10 +2933,11 @@
         "classLevel": null,
         "levelerData": null,
         "spacecraftData": null,
-        "owner": "player_0",
-        "controller": "player_0",
+        "owner": "player_1",
+        "controller": "player_1",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -2968,6 +2951,8 @@
         "subtypes": [],
         "power": null,
         "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
         "abilities": [
          "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
         ],
@@ -2978,10 +2963,15 @@
         "manaCost": "{1}{G}",
         "isCreature": false,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
         "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2989,10 +2979,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
          "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
         ],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -3009,29 +3003,35 @@
       [
        "perm_7",
        {
-        "name": "Will of the All-Hunter",
+        "name": "Throw from the Saddle",
         "types": [
-         "Instant"
+         "Sorcery"
         ],
         "supertypes": [],
         "subtypes": [],
         "power": null,
         "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
         "abilities": [
-         "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
-         "Cycling {2}"
+         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
         ],
         "colors": [
-         "W"
+         "G"
         ],
         "manaValue": 2,
-        "manaCost": "{1}{W}",
+        "manaCost": "{1}{G}",
         "isCreature": false,
         "isToken": false,
-        "oracleText": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2}",
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3039,11 +3039,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
-         "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
-         "Cycling {2}"
+         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
         ],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -3152,6 +3155,30 @@
       },
       {
        "id": "perm_5",
+       "name": "Craw Wurm",
+       "imageUri": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [
+        "Attacking"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Wurm"
+       ],
+       "printedPower": 6,
+       "printedToughness": 4,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
        "name": "Throw from the Saddle",
        "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
        "owner": "player_0",
@@ -3169,10 +3196,10 @@
        "printedSubtypes": [],
        "printedPower": null,
        "printedToughness": null,
-       "timestamp": 5
+       "timestamp": 6
       },
       {
-       "id": "perm_6",
+       "id": "perm_7",
        "name": "Throw from the Saddle",
        "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
        "owner": "player_0",
@@ -3190,10 +3217,868 @@
        "printedSubtypes": [],
        "printedPower": null,
        "printedToughness": null,
-       "timestamp": 7
+       "timestamp": 8
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_9",
+    "scryfallData": {
+     "object": "card",
+     "id": "aa7acbfa-ce3b-424d-886d-6865bc5fc085",
+     "oracle_id": "dec281b4-e6d6-4b78-b755-358e07eb7c06",
+     "multiverse_ids": [
+      479558
+     ],
+     "mtgo_id": 80085,
+     "arena_id": 71105,
+     "tcgplayer_id": 212257,
+     "cardmarket_id": 452933,
+     "name": "Will of the All-Hunter",
+     "lang": "en",
+     "released_at": "2020-04-24",
+     "uri": "https://api.scryfall.com/cards/aa7acbfa-ce3b-424d-886d-6865bc5fc085",
+     "scryfall_uri": "https://scryfall.com/card/iko/38/will-of-the-all-hunter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:24:40Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
+      "normal": "https://cards.scryfall.io/normal/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
+      "large": "https://cards.scryfall.io/large/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
+      "png": "https://cards.scryfall.io/png/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.png?1783931080",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
+      "grid": "https://cards.scryfall.io/grid/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
+      "display": "https://cards.scryfall.io/display/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
+      "art": "https://cards.scryfall.io/art/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
+      "crop": "https://cards.scryfall.io/crop/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.webp?1783931080",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Instant",
+     "oracle_text": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Cycling"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "19feda43-15ab-427e-a0e4-148a4bf2b03a",
+     "set": "iko",
+     "set_name": "Ikoria: Lair of Behemoths",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/19feda43-15ab-427e-a0e4-148a4bf2b03a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aiko&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/iko?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/aa7acbfa-ce3b-424d-886d-6865bc5fc085/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Adec281b4-e6d6-4b78-b755-358e07eb7c06&unique=prints",
+     "collector_number": "38",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"It's Snapdax. You'd have a better chance of breaching a wall with a slice of bread.\"\n—Krek, daysquad captain",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Viktor Titov",
+     "artist_ids": [
+      "2270c0b0-afb4-42b0-bcb6-25fe4ad6eef2"
+     ],
+     "illustration_id": "96d4503d-1ec7-4b05-af09-bae67f225097",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 25557,
+     "penny_rank": 15506,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.facebook.com/MagicTheGathering.ct/photos/a.1580720992154464/2891522634407620/",
+      "previewed_at": "2020-04-03"
+     },
+     "prices": {
+      "usd": "0.14",
+      "usd_foil": "0.11",
+      "usd_etched": null,
+      "eur": "0.05",
+      "eur_foil": "0.15",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=479558&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWill%2Bof%2Bthe%2BAll-Hunter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWill%2Bof%2Bthe%2BAll-Hunter",
+      "edhrec": "https://edhrec.com/route/?cc=Will+of+the+All-Hunter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F212257%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=452933&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/80085?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 12,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_4",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 13,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 3,
+        "toughness": 3,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Bridled Bighorn",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Sheep",
+         "Mount"
+        ],
+        "power": 3,
+        "toughness": 4,
+        "basePower": 3,
+        "baseToughness": 4,
+        "abilities": [
+         "Vigilance",
+         "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
+         "Saddle 2"
+        ],
+        "colors": [
+         "W"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{W}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Vigilance\nWhenever this creature attacks while saddled, create a 1/1 white Sheep creature token.\nSaddle 2",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Vigilance",
+         "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
+         "Saddle 2"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Hill Giant",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Giant"
+        ],
+        "power": 3,
+        "toughness": 3,
+        "basePower": 3,
+        "baseToughness": 3,
+        "abilities": [],
+        "colors": [
+         "R"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{R}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Blocking"
+        ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_4",
+       {
+        "name": "Runeclaw Bear",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_5",
+       {
+        "name": "Craw Wurm",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Wurm"
+        ],
+        "power": 6,
+        "toughness": 4,
+        "basePower": 6,
+        "baseToughness": 4,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 6,
+        "manaCost": "{4}{G}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Attacking"
+        ],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_6",
+       {
+        "name": "Throw from the Saddle",
+        "types": [
+         "Sorcery"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_7",
+       {
+        "name": "Throw from the Saddle",
+        "types": [
+         "Sorcery"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_8",
+       {
+        "name": "Will of the All-Hunter",
+        "types": [
+         "Instant"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
+         "Cycling {2}"
+        ],
+        "colors": [
+         "W"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{W}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2}",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
+         "Cycling {2}"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Bridled Bighorn",
+       "imageUri": "https://cards.scryfall.io/small/front/f/a/fa7bf089-fa9b-4ffc-bf84-45cd51c76463.jpg?1783911859",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Sheep",
+        "Mount"
+       ],
+       "printedPower": 3,
+       "printedToughness": 4,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Hill Giant",
+       "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [
+        "Blocking"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Giant"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Runeclaw Bear",
+       "imageUri": "https://cards.scryfall.io/small/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Craw Wurm",
+       "imageUri": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [
+        "Attacking"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Wurm"
+       ],
+       "printedPower": 6,
+       "printedToughness": 4,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Throw from the Saddle",
+       "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": "A",
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Sorcery"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 6
       },
       {
        "id": "perm_7",
+       "name": "Throw from the Saddle",
+       "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": "B",
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Sorcery"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 8
+      },
+      {
+       "id": "perm_8",
        "name": "Will of the All-Hunter",
        "imageUri": "https://cards.scryfall.io/small/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
        "owner": "player_0",
@@ -3211,7 +4096,7 @@
        "printedSubtypes": [],
        "printedPower": null,
        "printedToughness": null,
-       "timestamp": 9
+       "timestamp": 10
       }
      ],
      "mutateStacks": [],
@@ -3221,12 +4106,16 @@
       {
        "id": "player_0",
        "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
       }
      ]
     }
    },
    {
-    "id": "perm_9",
+    "id": "perm_10",
     "scryfallData": {
      "object": "card",
      "id": "99965310-e4bd-40d9-80f5-3fd1754c61c5",
@@ -3234,6 +4123,7 @@
      "multiverse_ids": [
       583821
      ],
+     "resource_id": "74B83C86B06800152124FEB75BC0A42D3FE2407E1704796DA5252F0E1CE572B8",
      "mtgo_id": 105106,
      "arena_id": 82727,
      "tcgplayer_id": 452531,
@@ -3258,7 +4148,8 @@
       "grid": "https://cards.scryfall.io/grid/front/9/9/99965310-e4bd-40d9-80f5-3fd1754c61c5.webp?1783920016",
       "display": "https://cards.scryfall.io/display/front/9/9/99965310-e4bd-40d9-80f5-3fd1754c61c5.webp?1783920016",
       "art": "https://cards.scryfall.io/art/front/9/9/99965310-e4bd-40d9-80f5-3fd1754c61c5.webp?1783920016",
-      "crop": "https://cards.scryfall.io/crop/front/9/9/99965310-e4bd-40d9-80f5-3fd1754c61c5.webp?1783920016"
+      "crop": "https://cards.scryfall.io/crop/front/9/9/99965310-e4bd-40d9-80f5-3fd1754c61c5.webp?1783920016",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/9/99965310-e4bd-40d9-80f5-3fd1754c61c5.jpg?1783920016"
      },
      "mana_cost": "{5}",
      "cmc": 5,
@@ -3362,18 +4253,18 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 19679,
+     "edhrec_rank": 19990,
      "preview": {
       "source": "Yahoo!",
       "source_uri": "https://sg.news.yahoo.com/mtg-the-brothers-war-preview-card-power-plant-worker-070724543.html",
       "previewed_at": "2022-11-02"
      },
      "prices": {
-      "usd": "0.21",
-      "usd_foil": "0.21",
+      "usd": "0.22",
+      "usd_foil": "0.22",
       "usd_etched": null,
-      "eur": "0.16",
-      "eur_foil": "0.09",
+      "eur": "0.04",
+      "eur_foil": "0.17",
       "tix": "0.03"
      },
      "related_uris": {
@@ -3393,13 +4284,15 @@
     "isToken": false,
     "owner": "player_0",
     "controller": "player_0",
-    "timestamp": 13,
+    "timestamp": 14,
     "tapped": false,
     "traits": [],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -3407,6 +4300,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -3415,6 +4309,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -3423,6 +4320,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -3434,14 +4332,14 @@
   ],
   "firedAbilities": [
    {
-    "id": "act_perm_9_0_14",
+    "id": "act_perm_10_0_15",
     "kind": "activated",
     "pseudoKind": "ability",
-    "sourceId": "perm_9",
+    "sourceId": "perm_10",
     "isCommandZone": false,
     "commanderIdx": null,
     "abilityIndex": 0,
-    "timestamp": 14,
+    "timestamp": 15,
     "effectText": "This creature gets +2/+2 until end of turn. If you control creatures named Mine Worker and Tower Worker, put two +1/+1 counters on this creature instead",
     "xValue": null,
     "hasXValue": false,
@@ -3451,13 +4349,17 @@
     "chosenColor": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "guessedTargetSubjects": [],
     "owner": "player_0",
     "controller": "player_0",
     "equipTargetId": null,
+    "attach": null,
+    "face": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
+    "forPlayerId": null,
     "firedAtStates": [
      [
       "perm_1",
@@ -3472,6 +4374,8 @@
        ],
        "power": 3,
        "toughness": 3,
+       "basePower": 2,
+       "baseToughness": 2,
        "abilities": [],
        "colors": [
         "G"
@@ -3480,10 +4384,15 @@
        "manaCost": "{1}{G}",
        "isCreature": true,
        "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
        "oracleText": "",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3491,8 +4400,12 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3520,6 +4433,8 @@
        ],
        "power": 3,
        "toughness": 4,
+       "basePower": 3,
+       "baseToughness": 4,
        "abilities": [
         "Vigilance",
         "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
@@ -3532,10 +4447,15 @@
        "manaCost": "{3}{W}",
        "isCreature": true,
        "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
        "oracleText": "Vigilance\nWhenever this creature attacks while saddled, create a 1/1 white Sheep creature token.\nSaddle 2",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3543,12 +4463,16 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "Vigilance",
         "Whenever this creature attacks while saddled, create a 1/1 white Sheep creature token.",
         "Saddle 2"
        ],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3575,6 +4499,8 @@
        ],
        "power": 3,
        "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
        "abilities": [],
        "colors": [
         "R"
@@ -3583,10 +4509,15 @@
        "manaCost": "{3}{R}",
        "isCreature": true,
        "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
        "oracleText": "",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3594,10 +4525,14 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [
         "Blocking"
        ],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3624,6 +4559,8 @@
        ],
        "power": 4,
        "toughness": 4,
+       "basePower": 2,
+       "baseToughness": 2,
        "abilities": [],
        "colors": [
         "G"
@@ -3632,10 +4569,15 @@
        "manaCost": "{1}{G}",
        "isCreature": true,
        "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
        "oracleText": "",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3643,8 +4585,12 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3661,28 +4607,35 @@
      [
       "perm_5",
       {
-       "name": "Throw from the Saddle",
+       "name": "Craw Wurm",
        "types": [
-        "Sorcery"
+        "Creature"
        ],
        "supertypes": [],
-       "subtypes": [],
-       "power": null,
-       "toughness": null,
-       "abilities": [
-        "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+       "subtypes": [
+        "Wurm"
        ],
+       "power": 6,
+       "toughness": 4,
+       "basePower": 6,
+       "baseToughness": 4,
+       "abilities": [],
        "colors": [
         "G"
        ],
-       "manaValue": 2,
-       "manaCost": "{1}{G}",
-       "isCreature": false,
+       "manaValue": 6,
+       "manaCost": "{4}{G}{G}",
+       "isCreature": true,
        "isToken": false,
-       "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3690,10 +4643,14 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
-       "traits": [],
-       "allPrintedAbilities": [
-        "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
+       "stickers": [],
+       "traits": [
+        "Attacking"
        ],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3701,8 +4658,8 @@
        "classLevel": null,
        "levelerData": null,
        "spacecraftData": null,
-       "owner": "player_0",
-       "controller": "player_0",
+       "owner": "player_1",
+       "controller": "player_1",
        "tapped": false,
        "isCommander": false
       }
@@ -3718,6 +4675,8 @@
        "subtypes": [],
        "power": null,
        "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
        "abilities": [
         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
        ],
@@ -3728,10 +4687,15 @@
        "manaCost": "{1}{G}",
        "isCreature": false,
        "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": true,
+       "isZoneCard": false,
        "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3739,10 +4703,14 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
        ],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3759,29 +4727,35 @@
      [
       "perm_7",
       {
-       "name": "Will of the All-Hunter",
+       "name": "Throw from the Saddle",
        "types": [
-        "Instant"
+        "Sorcery"
        ],
        "supertypes": [],
        "subtypes": [],
        "power": null,
        "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
        "abilities": [
-        "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
-        "Cycling {2}"
+        "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
        ],
        "colors": [
-        "W"
+        "G"
        ],
        "manaValue": 2,
-       "manaCost": "{1}{W}",
+       "manaCost": "{1}{G}",
        "isCreature": false,
        "isToken": false,
-       "oracleText": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2}",
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": true,
+       "isZoneCard": false,
+       "oracleText": "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control.",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3789,11 +4763,14 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
-        "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
-        "Cycling {2}"
+        "Target creature you control gets +1/+1 until end of turn. Put a +1/+1 counter on it instead if it's a Mount. Then it deals damage equal to its power to target creature you don't control."
        ],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3818,6 +4795,8 @@
        "subtypes": [],
        "power": null,
        "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
        "abilities": [
         "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
         "Cycling {2}"
@@ -3829,10 +4808,15 @@
        "manaCost": "{1}{W}",
        "isCreature": false,
        "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": true,
+       "isZoneCard": false,
        "oracleText": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2}",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3840,11 +4824,15 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
         "Cycling {2}"
        ],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -3861,6 +4849,68 @@
      [
       "perm_9",
       {
+       "name": "Will of the All-Hunter",
+       "types": [
+        "Instant"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
+        "Cycling {2}"
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{W}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": true,
+       "isZoneCard": false,
+       "oracleText": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.",
+        "Cycling {2}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_10",
+      {
        "name": "Power Plant Worker",
        "types": [
         "Artifact",
@@ -3872,6 +4922,8 @@
        ],
        "power": 4,
        "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 4,
        "abilities": [
         "{3}: This creature gets +2/+2 until end of turn. If you control creatures named Mine Worker and Tower Worker, put two +1/+1 counters on this creature instead. Activate only once each turn."
        ],
@@ -3880,10 +4932,15 @@
        "manaCost": "{5}",
        "isCreature": true,
        "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
        "oracleText": "{3}: This creature gets +2/+2 until end of turn. If you control creatures named Mine Worker and Tower Worker, put two +1/+1 counters on this creature instead. Activate only once each turn.",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -3891,10 +4948,14 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
+       "attackingPlayerId": null,
+       "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "{3}: This creature gets +2/+2 until end of turn. If you control creatures named Mine Worker and Tower Worker, put two +1/+1 counters on this creature instead. Activate only once each turn."
        ],
+       "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
        "sagaChapterThresholds": null,
@@ -4004,23 +5065,26 @@
       },
       {
        "id": "perm_5",
-       "name": "Throw from the Saddle",
-       "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
-       "owner": "player_0",
-       "controller": "player_0",
+       "name": "Craw Wurm",
+       "imageUri": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+       "owner": "player_1",
+       "controller": "player_1",
        "isToken": false,
        "isManualEffect": false,
-       "isSpell": true,
-       "label": "A",
-       "traits": [],
+       "label": null,
+       "traits": [
+        "Attacking"
+       ],
        "counters": {},
        "printedTypes": [
-        "Sorcery"
+        "Creature"
        ],
        "printedSupertypes": [],
-       "printedSubtypes": [],
-       "printedPower": null,
-       "printedToughness": null,
+       "printedSubtypes": [
+        "Wurm"
+       ],
+       "printedPower": 6,
+       "printedToughness": 4,
        "timestamp": 5
       },
       {
@@ -4032,6 +5096,27 @@
        "isToken": false,
        "isManualEffect": false,
        "isSpell": true,
+       "label": "A",
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Sorcery"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 6
+      },
+      {
+       "id": "perm_7",
+       "name": "Throw from the Saddle",
+       "imageUri": "https://cards.scryfall.io/small/front/7/7/775874cc-4b78-4904-9c97-431c2e400c64.jpg?1783911800",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
        "label": "B",
        "traits": [],
        "counters": {},
@@ -4042,10 +5127,10 @@
        "printedSubtypes": [],
        "printedPower": null,
        "printedToughness": null,
-       "timestamp": 7
+       "timestamp": 8
       },
       {
-       "id": "perm_7",
+       "id": "perm_8",
        "name": "Will of the All-Hunter",
        "imageUri": "https://cards.scryfall.io/small/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
        "owner": "player_0",
@@ -4063,10 +5148,10 @@
        "printedSubtypes": [],
        "printedPower": null,
        "printedToughness": null,
-       "timestamp": 9
+       "timestamp": 10
       },
       {
-       "id": "perm_8",
+       "id": "perm_9",
        "name": "Will of the All-Hunter",
        "imageUri": "https://cards.scryfall.io/small/front/a/a/aa7acbfa-ce3b-424d-886d-6865bc5fc085.jpg?1783931080",
        "owner": "player_0",
@@ -4084,10 +5169,10 @@
        "printedSubtypes": [],
        "printedPower": null,
        "printedToughness": null,
-       "timestamp": 11
+       "timestamp": 12
       },
       {
-       "id": "perm_9",
+       "id": "perm_10",
        "name": "Power Plant Worker",
        "imageUri": "https://cards.scryfall.io/small/front/9/9/99965310-e4bd-40d9-80f5-3fd1754c61c5.jpg?1783920016",
        "owner": "player_0",
@@ -4107,7 +5192,7 @@
        ],
        "printedPower": 4,
        "printedToughness": 4,
-       "timestamp": 13
+       "timestamp": 14
       }
      ],
      "mutateStacks": [],
@@ -4117,15 +5202,20 @@
       {
        "id": "player_0",
        "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
       }
      ]
     },
-    "primaryTarget": "perm_9",
+    "primaryTarget": "perm_10",
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 14,
+    "targetTs": 15,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
@@ -4136,6 +5226,28 @@
    {
     "id": "player_0",
     "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
     "gameState": {
      "handSize": 7,
      "drawsThisTurn": 0,
@@ -4160,7 +5272,7 @@
   "mutateStacks": [],
   "bestowTargets": [],
   "activePlayerId": "player_0",
-  "nextPlayerId": 1,
+  "nextPlayerId": 2,
   "explanationMode": "teaching",
   "inspectedId": null
  },
@@ -4265,6 +5377,30 @@
       "Will of the All-Hunter"
      ]
     }
+   },
+   {
+    "perm": "Craw Wurm",
+    "final": {
+     "name": "Craw Wurm",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Wurm"
+     ],
+     "power": 6,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "traits": [
+      "Attacking"
+     ]
+    },
+    "changedBy": {}
    },
    {
     "perm": "Throw from the Saddle A",

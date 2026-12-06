@@ -923,8 +923,10 @@ function interpretPhrase(phrase, env) {
     // "Target creature with flying blocked by this creature" (Whip Vine): the board keeps no record
     // of who blocks whom, but only an attacking creature can be blocked (CR 509.1a), and on the
     // two-player board an opponent's.
+    // (And only while the card blocks.)
     if ((m = tail.match(/^blocked by(?: this [a-z-]+)?\b\s*/))) {
-      clauseTests.push((st, p, ctx) => traitsOf(st, p).includes('Attacking') && ctrlOf(st, p) !== ctx.sourceCtrl);
+      clauseTests.push((st, p, ctx) => traitsOf(st, p).includes('Attacking') && ctrlOf(st, p) !== ctx.sourceCtrl &&
+        traitsOf(ctx.preStates.get(ctx.sourceId), Battlefield.getPermById(ctx.sourceId) || {}).includes('Blocking'));
       tail = tail.slice(m[0].length); continue;
     }
     if ((m = tail.match(/^with (?:a|an) \+1\/\+1 counter on it\s*/))) { clauseTests.push((st, p) => counterCount(st, p, '+1/+1') > 0); tail = tail.slice(m[0].length); continue; }
@@ -2545,14 +2547,17 @@ const FACE_TURN_RE = /\bturn\b[^.;]*\bface (?:down|up)\b/i;
 // fixed board has no stickers, so each player gets a creature with a sticker of that kind and the
 // opponent one with a sticker of another kind (CR 123).
 const STICKER_ON_RE = /\btarget\b[^.;]*\bwith (?:a|an|one or more) (?:(name|art|ability|power and toughness) )?stickers?\b/i;
-// "Target creature with flying blocked by this creature" (Whip Vine): the fixed board's only
-// attacker is yours, so the opponent gets an attacking creature with flying and one without.
+// "Target creature with flying blocked by this creature" (Whip Vine): on the opponent's turn the
+// opponent's attacking creature with flying and one without attack you, and the card blocks
+// (only the player whose turn it is attacks; a creature blocks only when its controller is
+// attacked: Battlefield.toggleAttacking / toggleBlocking).
 const BLOCKED_BY_RE = /\btarget\b[^.;]*\bblocked by this\b/i;
 function addBlockedByWitnesses(ctx) {
   const mk = (name, kw) => ({ name, layout: 'normal', type_line: 'Creature — Bird', oracle_text: kw, mana_cost: '{2}{W}', cmc: 3,
     colors: ['W'], color_identity: ['W'], keywords: kw ? [kw] : [], power: '2', toughness: '2' });
   const added = [];
   const opp = Battlefield.players[1].id;
+  Battlefield.setTurnPlayer(opp);
   Battlefield.activePlayerId = opp;
   for (const [name, kw, role] of [['Audit Raiding Bird', 'Flying', "opponent's attacking creature with flying"], ['Audit Raiding Beast', '', "opponent's attacking creature"]]) {
     const p = Battlefield.addPermanent(mk(name, kw), { suppressPrompt: true, controller: opp, owner: opp });
@@ -2561,6 +2566,7 @@ function addBlockedByWitnesses(ctx) {
     added.push(p.id);
   }
   Battlefield.activePlayerId = 'player_0';
+  Battlefield.toggleBlocking(ctx.sourceId);
   Battlefield._invalidate();
   return Object.assign({}, ctx, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard(), universe: ctx.universe.concat(added.map(x => Battlefield.getPermById(x))) });
 }

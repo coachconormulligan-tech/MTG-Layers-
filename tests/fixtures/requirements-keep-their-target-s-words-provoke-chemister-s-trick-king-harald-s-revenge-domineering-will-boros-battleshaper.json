@@ -1,6 +1,6 @@
 {
  "name": "Requirements keep their target's words — Provoke, Chemister's Trick, King Harald's Revenge, Domineering Will, Boros Battleshaper",
- "notes": "Found once the audit read \"… if able\" targets (2026-11-19). Provoke (\"Untap target creature you don't control. That creature blocks this turn if able\") listed every permanent: the pronoun antecedent reader only ran for a pronoun sentence with gets / gains / can't …. Chemister's Trick (\"Target creature you don't control gets -2/-0 … and attacks this turn if able\") listed nothing: the rule's subject was cut at \"don't\" (\"Target creature you\"); a can't-rule there was cut the same way. King Harald's Revenge (\"… target creature gets +1/+1 for each creature you control and gains trample. It must be blocked …\") listed only your creatures: the antecedent kept the predicate's \"you control\". Domineering Will (\"Target player gains control of up to three target nonattacking creatures …. They block this turn if able\") listed lands and artifacts: the antecedent began at \"target player\". Boros Battleshaper (\"up to one target creature attacks or blocks this combat if able and up to one target creature can't attack or block this combat\") had one picker for two targets; the second rule takes the position of its own target, a slot of its own.",
+ "notes": "Found once the audit read \"… if able\" targets (2026-11-19). Provoke (\"Untap target creature you don't control. That creature blocks this turn if able\") listed every permanent: the pronoun antecedent reader only ran for a pronoun sentence with gets / gains / can't …. Chemister's Trick (\"Target creature you don't control gets -2/-0 … and attacks this turn if able\") listed nothing: the rule's subject was cut at \"don't\" (\"Target creature you\"); a can't-rule there was cut the same way. King Harald's Revenge (\"… target creature gets +1/+1 for each creature you control and gains trample. It must be blocked …\") listed only your creatures: the antecedent kept the predicate's \"you control\". Domineering Will (\"Target player gains control of up to three target nonattacking creatures …. They block this turn if able\") listed lands and artifacts: the antecedent began at \"target player\". Boros Battleshaper (\"up to one target creature attacks or blocks this combat if able and up to one target creature can't attack or block this combat\") had one picker for two targets; the second rule takes the position of its own target, a slot of its own. Combat rules (2026-12-05): only the player whose turn it is attacks, and a creature blocks only when its controller is being attacked; this board was rebuilt to fit them. It is the second player's turn.",
  "recipe": {
   "steps": [
    {
@@ -29,6 +29,12 @@
     "add": "Hill Giant",
     "controller": "p2",
     "as": "giant"
+   },
+   {
+    "call": [
+     "setTurnPlayer",
+     "p2"
+    ]
    },
    {
     "call": [
@@ -188,7 +194,8 @@
       "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001"
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -214,7 +221,7 @@
       "legacy": "legal",
       "pauper": "legal",
       "vintage": "legal",
-      "penny": "legal",
+      "penny": "not_legal",
       "commander": "legal",
       "oathbreaker": "legal",
       "standardbrawl": "not_legal",
@@ -269,14 +276,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 8114,
-     "penny_rank": 10982,
+     "edhrec_rank": 8174,
+     "penny_rank": 11136,
      "prices": {
-      "usd": "0.22",
+      "usd": "0.24",
       "usd_foil": "3.29",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "1.97",
+      "eur": "0.18",
+      "eur_foil": "1.37",
       "tix": "0.03"
      },
      "related_uris": {
@@ -345,30 +352,32 @@
     "id": "perm_2",
     "scryfallData": {
      "object": "card",
-     "id": "dce15387-4114-4b3e-91aa-5b42b45c44ac",
+     "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
      "multiverse_ids": [],
+     "tcgplayer_id": 723327,
      "name": "Forest",
      "lang": "en",
-     "released_at": "2026-11-13",
-     "uri": "https://api.scryfall.com/cards/dce15387-4114-4b3e-91aa-5b42b45c44ac",
-     "scryfall_uri": "https://scryfall.com/card/trk/325/forest?utm_source=api",
+     "released_at": "2027-04-09",
+     "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311",
+     "scryfall_uri": "https://scryfall.com/card/mdd/301/forest?utm_source=api",
      "layout": "normal",
      "highres_image": true,
      "image_status": "highres_scan",
-     "image_updated_at": "2026-08-06T02:01:15Z",
+     "image_updated_at": "2026-10-09T20:38:37Z",
      "image_uris": {
-      "small": "https://cards.scryfall.io/small/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "normal": "https://cards.scryfall.io/normal/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "large": "https://cards.scryfall.io/large/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "png": "https://cards.scryfall.io/png/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.png?1785981675",
-      "art_crop": "https://cards.scryfall.io/art_crop/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "border_crop": "https://cards.scryfall.io/border_crop/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "thumb": "https://cards.scryfall.io/thumb/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "grid": "https://cards.scryfall.io/grid/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "display": "https://cards.scryfall.io/display/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "art": "https://cards.scryfall.io/art/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "crop": "https://cards.scryfall.io/crop/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675"
+      "small": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "normal": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "large": "https://cards.scryfall.io/large/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "png": "https://cards.scryfall.io/png/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.png?1791578317",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "grid": "https://cards.scryfall.io/grid/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "display": "https://cards.scryfall.io/display/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "art": "https://cards.scryfall.io/art/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "crop": "https://cards.scryfall.io/crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317"
      },
      "mana_cost": "",
      "cmc": 0,
@@ -385,11 +394,11 @@
      "all_parts": [
       {
        "object": "related_card",
-       "id": "4fae200d-5757-4924-8cf4-ab2a5ef2ccc0",
+       "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
        "component": "combo_piece",
        "name": "Forest",
        "type_line": "Basic Land — Forest",
-       "uri": "https://api.scryfall.com/cards/4fae200d-5757-4924-8cf4-ab2a5ef2ccc0"
+       "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311"
       },
       {
        "object": "related_card",
@@ -442,24 +451,25 @@
      "promo": false,
      "reprint": true,
      "variation": false,
-     "set_id": "b47039dc-da5a-448c-8feb-e77d458108a6",
-     "set": "trk",
-     "set_name": "Star Trek",
+     "set_id": "1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set": "mdd",
+     "set_name": "Marvel: Darkhold Destiny",
      "set_type": "expansion",
-     "set_uri": "https://api.scryfall.com/sets/b47039dc-da5a-448c-8feb-e77d458108a6",
-     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrk&unique=prints",
-     "scryfall_set_uri": "https://scryfall.com/sets/trk?utm_source=api",
-     "rulings_uri": "https://api.scryfall.com/cards/dce15387-4114-4b3e-91aa-5b42b45c44ac/rulings",
+     "set_uri": "https://api.scryfall.com/sets/1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amdd&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mdd?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311/rulings",
      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6&unique=prints",
-     "collector_number": "325",
+     "collector_number": "301",
      "digital": false,
      "rarity": "common",
+     "flavor_text": "\"You have only one mission, minions: protect me with your lives. In order to do this, you need to wear down Captain Britain's psyche. In order to do *that*, you need to burn down her precious lands. Am I understood?\"\n—Morgan Le Fay",
      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-     "artist": "Bastien Grivet",
+     "artist": "Samuele Bandini",
      "artist_ids": [
-      "434a6cf6-c6bf-4f87-84db-d0a902393b9e"
+      "f16f5903-990f-4ffe-88fb-fd54d0d8752b"
      ],
-     "illustration_id": "5a6bbfa9-4075-48e4-b06a-78e31477bd3f",
+     "illustration_id": "8257a642-c33f-4926-b2b1-0617a2ef48c2",
      "border_color": "black",
      "frame": "2015",
      "full_art": false,
@@ -469,6 +479,11 @@
      "promo_types": [
       "universesbeyond"
      ],
+     "preview": {
+      "source": "TheGamer",
+      "source_uri": "https://www.thegamer.com/mtg-marvel-darkhold-destiny-universes-beyond-reveal/",
+      "previewed_at": "2026-10-09"
+     },
      "prices": {
       "usd": null,
       "usd_foil": null,
@@ -483,7 +498,7 @@
       "edhrec": "https://edhrec.com/route/?cc=Forest"
      },
      "purchase_uris": {
-      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DForest%26view%3Dgrid",
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F723327%3Fpage%3D1",
       "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Forest&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
       "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Forest&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
      }
@@ -570,7 +585,8 @@
       "grid": "https://cards.scryfall.io/grid/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
       "display": "https://cards.scryfall.io/display/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
       "art": "https://cards.scryfall.io/art/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
-      "crop": "https://cards.scryfall.io/crop/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410"
+      "crop": "https://cards.scryfall.io/crop/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410"
      },
      "mana_cost": "{0}",
      "cmc": 0,
@@ -582,6 +598,24 @@
      "color_identity": [],
      "keywords": [
       "Flying"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "2f1cde8b-e73e-4cca-973c-93f3936e70e0",
+       "component": "combo_piece",
+       "name": "Emporium Thopterist",
+       "type_line": "Creature — Vedalken Artificer",
+       "uri": "https://api.scryfall.com/cards/2f1cde8b-e73e-4cca-973c-93f3936e70e0"
+      },
+      {
+       "object": "related_card",
+       "id": "051386e0-4c1c-48ed-8883-664c719cf0fe",
+       "component": "combo_piece",
+       "name": "Ornithopter",
+       "type_line": "Artifact Creature — Thopter",
+       "uri": "https://api.scryfall.com/cards/051386e0-4c1c-48ed-8883-664c719cf0fe"
+      }
      ],
      "legalities": {
       "standard": "not_legal",
@@ -649,14 +683,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 783,
-     "penny_rank": 393,
+     "edhrec_rank": 802,
+     "penny_rank": 386,
      "prices": {
-      "usd": "0.31",
-      "usd_foil": "0.38",
+      "usd": "0.46",
+      "usd_foil": "0.40",
       "usd_etched": null,
-      "eur": "0.24",
-      "eur_foil": "0.35",
+      "eur": "0.22",
+      "eur_foil": "0.40",
       "tix": "0.04"
      },
      "related_uris": {
@@ -754,7 +788,8 @@
       "grid": "https://cards.scryfall.io/grid/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
       "display": "https://cards.scryfall.io/display/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
       "art": "https://cards.scryfall.io/art/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
-      "crop": "https://cards.scryfall.io/crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162"
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -835,14 +870,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 9229,
-     "penny_rank": 10859,
+     "edhrec_rank": 9324,
+     "penny_rank": 11007,
      "prices": {
-      "usd": "0.14",
-      "usd_foil": "0.51",
+      "usd": "0.18",
+      "usd_foil": "0.43",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "0.36",
+      "eur": "0.06",
+      "eur_foil": "0.35",
       "tix": "0.03"
      },
      "related_uris": {
@@ -940,7 +975,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
-      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018"
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
      },
      "mana_cost": "{3}{R}",
      "cmc": 4,
@@ -1021,9 +1057,9 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 29148,
+     "edhrec_rank": 29539,
      "prices": {
-      "usd": "0.04",
+      "usd": "0.05",
       "usd_foil": "0.83",
       "usd_etched": null,
       "eur": "0.02",
@@ -1127,7 +1163,8 @@
       "grid": "https://cards.scryfall.io/grid/front/6/c/6c43e449-acf2-4e94-b7cf-8c84d70191da.webp?1783940032",
       "display": "https://cards.scryfall.io/display/front/6/c/6c43e449-acf2-4e94-b7cf-8c84d70191da.webp?1783940032",
       "art": "https://cards.scryfall.io/art/front/6/c/6c43e449-acf2-4e94-b7cf-8c84d70191da.webp?1783940032",
-      "crop": "https://cards.scryfall.io/crop/front/6/c/6c43e449-acf2-4e94-b7cf-8c84d70191da.webp?1783940032"
+      "crop": "https://cards.scryfall.io/crop/front/6/c/6c43e449-acf2-4e94-b7cf-8c84d70191da.webp?1783940032",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/c/6c43e449-acf2-4e94-b7cf-8c84d70191da.jpg?1783940032"
      },
      "mana_cost": "{5}{R}{W}",
      "cmc": 7,
@@ -1211,14 +1248,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 21657,
-     "penny_rank": 14591,
+     "edhrec_rank": 21957,
+     "penny_rank": 14789,
      "prices": {
       "usd": "0.26",
-      "usd_foil": "0.51",
+      "usd_foil": "0.62",
       "usd_etched": null,
-      "eur": "0.18",
-      "eur_foil": "0.58",
+      "eur": "0.23",
+      "eur_foil": "0.69",
       "tix": "0.02"
      },
      "related_uris": {
@@ -1314,7 +1351,8 @@
       "grid": "https://cards.scryfall.io/grid/front/9/d/9d0df301-737c-417b-b924-0a6ae42c77a0.webp?1783938458",
       "display": "https://cards.scryfall.io/display/front/9/d/9d0df301-737c-417b-b924-0a6ae42c77a0.webp?1783938458",
       "art": "https://cards.scryfall.io/art/front/9/d/9d0df301-737c-417b-b924-0a6ae42c77a0.webp?1783938458",
-      "crop": "https://cards.scryfall.io/crop/front/9/d/9d0df301-737c-417b-b924-0a6ae42c77a0.webp?1783938458"
+      "crop": "https://cards.scryfall.io/crop/front/9/d/9d0df301-737c-417b-b924-0a6ae42c77a0.webp?1783938458",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/d/9d0df301-737c-417b-b924-0a6ae42c77a0.jpg?1783938458"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -1392,7 +1430,7 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 16820,
+     "edhrec_rank": 17077,
      "prices": {
       "usd": null,
       "usd_foil": null,
@@ -1494,6 +1532,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1501,6 +1540,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacks or blocks if able"
         ],
@@ -1555,6 +1595,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1562,6 +1603,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -1615,6 +1657,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1622,6 +1665,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -1674,6 +1718,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1681,6 +1726,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Can't attack or block"
         ],
@@ -1733,6 +1779,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1740,6 +1787,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacking"
         ],
@@ -1796,6 +1844,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -1803,6 +1852,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -1851,7 +1901,7 @@
       {
        "id": "perm_2",
        "name": "Forest",
-       "imageUri": "https://cards.scryfall.io/small/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
+       "imageUri": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
@@ -2035,7 +2085,8 @@
       "grid": "https://cards.scryfall.io/grid/front/d/b/dbfc2748-351f-4b5d-8a7e-bc51851578bb.webp?1783940342",
       "display": "https://cards.scryfall.io/display/front/d/b/dbfc2748-351f-4b5d-8a7e-bc51851578bb.webp?1783940342",
       "art": "https://cards.scryfall.io/art/front/d/b/dbfc2748-351f-4b5d-8a7e-bc51851578bb.webp?1783940342",
-      "crop": "https://cards.scryfall.io/crop/front/d/b/dbfc2748-351f-4b5d-8a7e-bc51851578bb.webp?1783940342"
+      "crop": "https://cards.scryfall.io/crop/front/d/b/dbfc2748-351f-4b5d-8a7e-bc51851578bb.webp?1783940342",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/b/dbfc2748-351f-4b5d-8a7e-bc51851578bb.jpg?1783940342"
      },
      "mana_cost": "{U}{R}",
      "cmc": 2,
@@ -2118,13 +2169,13 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 26673,
+     "edhrec_rank": 27051,
      "prices": {
-      "usd": "0.09",
-      "usd_foil": null,
+      "usd": "0.11",
+      "usd_foil": "0.40",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "0.22",
+      "eur": "0.07",
+      "eur_foil": "0.21",
       "tix": "0.03"
      },
      "related_uris": {
@@ -2220,6 +2271,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2227,6 +2279,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacks or blocks if able"
         ],
@@ -2281,6 +2334,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2288,6 +2342,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -2341,6 +2396,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2348,6 +2404,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -2400,6 +2457,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2407,6 +2465,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Can't attack or block"
         ],
@@ -2459,6 +2518,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2466,6 +2526,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacking"
         ],
@@ -2522,6 +2583,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2529,6 +2591,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -2582,6 +2645,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -2589,6 +2653,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -2637,7 +2702,7 @@
       {
        "id": "perm_2",
        "name": "Forest",
-       "imageUri": "https://cards.scryfall.io/small/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
+       "imageUri": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
@@ -2842,7 +2907,8 @@
       "grid": "https://cards.scryfall.io/grid/front/7/1/71a659b6-c4a8-4c0a-8b2a-07b6c9e27dfc.webp?1783928210",
       "display": "https://cards.scryfall.io/display/front/7/1/71a659b6-c4a8-4c0a-8b2a-07b6c9e27dfc.webp?1783928210",
       "art": "https://cards.scryfall.io/art/front/7/1/71a659b6-c4a8-4c0a-8b2a-07b6c9e27dfc.webp?1783928210",
-      "crop": "https://cards.scryfall.io/crop/front/7/1/71a659b6-c4a8-4c0a-8b2a-07b6c9e27dfc.webp?1783928210"
+      "crop": "https://cards.scryfall.io/crop/front/7/1/71a659b6-c4a8-4c0a-8b2a-07b6c9e27dfc.webp?1783928210",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/1/71a659b6-c4a8-4c0a-8b2a-07b6c9e27dfc.jpg?1783928210"
      },
      "mana_cost": "{2}{G}",
      "cmc": 3,
@@ -2922,19 +2988,19 @@
      "textless": false,
      "booster": true,
      "story_spotlight": true,
-     "edhrec_rank": 18184,
-     "penny_rank": 14905,
+     "edhrec_rank": 18467,
+     "penny_rank": 15101,
      "preview": {
       "source": "Attack on Geek",
       "source_uri": "https://attackongeek.com/exclusive-preview-two-magic-the-gathering-kaldheim-cards/",
       "previewed_at": "2021-01-13"
      },
      "prices": {
-      "usd": "0.25",
-      "usd_foil": "0.18",
+      "usd": "0.21",
+      "usd_foil": "0.16",
       "usd_etched": null,
       "eur": "0.05",
-      "eur_foil": "0.21",
+      "eur_foil": "0.17",
       "tix": "0.03"
      },
      "related_uris": {
@@ -3030,6 +3096,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3037,6 +3104,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacks or blocks if able"
         ],
@@ -3091,6 +3159,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3098,6 +3167,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -3151,6 +3221,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3158,6 +3229,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -3210,6 +3282,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3217,6 +3290,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Can't attack or block"
         ],
@@ -3269,6 +3343,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3276,6 +3351,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacking"
         ],
@@ -3332,6 +3408,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3339,6 +3416,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -3392,6 +3470,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3399,6 +3478,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -3453,6 +3533,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3460,6 +3541,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -3508,7 +3590,7 @@
       {
        "id": "perm_2",
        "name": "Forest",
-       "imageUri": "https://cards.scryfall.io/small/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
+       "imageUri": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
@@ -3710,6 +3792,7 @@
      "multiverse_ids": [
       567536
      ],
+     "resource_id": "9199FA1D5BD68E1468113B3902335F5EE3166A92F7187E224682333C028FE542",
      "tcgplayer_id": 273878,
      "cardmarket_id": 661796,
      "name": "Domineering Will",
@@ -3732,7 +3815,8 @@
       "grid": "https://cards.scryfall.io/grid/front/e/8/e8c3836d-a08b-424c-aefe-e1585161edf7.webp?1783922474",
       "display": "https://cards.scryfall.io/display/front/e/8/e8c3836d-a08b-424c-aefe-e1585161edf7.webp?1783922474",
       "art": "https://cards.scryfall.io/art/front/e/8/e8c3836d-a08b-424c-aefe-e1585161edf7.webp?1783922474",
-      "crop": "https://cards.scryfall.io/crop/front/e/8/e8c3836d-a08b-424c-aefe-e1585161edf7.webp?1783922474"
+      "crop": "https://cards.scryfall.io/crop/front/e/8/e8c3836d-a08b-424c-aefe-e1585161edf7.webp?1783922474",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/8/e8c3836d-a08b-424c-aefe-e1585161edf7.jpg?1783922474"
      },
      "mana_cost": "{3}{U}",
      "cmc": 4,
@@ -3809,12 +3893,12 @@
      "textless": false,
      "booster": false,
      "story_spotlight": false,
-     "edhrec_rank": 8359,
+     "edhrec_rank": 8425,
      "prices": {
-      "usd": "0.74",
+      "usd": "0.84",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.85",
+      "eur": "1.04",
       "eur_foil": null,
       "tix": null
      },
@@ -3911,6 +3995,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3918,6 +4003,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacks or blocks if able"
         ],
@@ -3971,6 +4057,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -3978,6 +4065,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -4030,6 +4118,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -4037,6 +4126,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -4088,6 +4178,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -4095,6 +4186,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Can't attack or block"
         ],
@@ -4146,6 +4238,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -4153,6 +4246,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacking"
         ],
@@ -4208,6 +4302,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -4215,6 +4310,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -4267,6 +4363,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -4274,6 +4371,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -4328,6 +4426,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -4335,6 +4434,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -4387,6 +4487,7 @@
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -4394,6 +4495,7 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
@@ -4441,7 +4543,7 @@
       {
        "id": "perm_2",
        "name": "Forest",
-       "imageUri": "https://cards.scryfall.io/small/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
+       "imageUri": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
@@ -4718,6 +4820,7 @@
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -4725,6 +4828,7 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
        "attackingPlayerId": null,
        "timesAttackedThisTurn": 0,
@@ -4777,6 +4881,7 @@
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -4784,6 +4889,7 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
        "attackingPlayerId": null,
        "timesAttackedThisTurn": 0,
@@ -4837,6 +4943,7 @@
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -4844,6 +4951,7 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
        "attackingPlayerId": null,
        "timesAttackedThisTurn": 0,
@@ -4896,6 +5004,7 @@
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -4903,6 +5012,7 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
        "attackingPlayerId": null,
        "timesAttackedThisTurn": 0,
@@ -4953,6 +5063,7 @@
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -4960,6 +5071,7 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [
         "Attacking"
        ],
@@ -5016,6 +5128,7 @@
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
+       "allNames": null,
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
@@ -5023,6 +5136,7 @@
        "copySource": null,
        "cdaUserValue": null,
        "counters": {},
+       "stickers": [],
        "traits": [],
        "attackingPlayerId": null,
        "timesAttackedThisTurn": 0,
@@ -5072,7 +5186,7 @@
       {
        "id": "perm_2",
        "name": "Forest",
-       "imageUri": "https://cards.scryfall.io/small/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
+       "imageUri": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
@@ -5229,7 +5343,7 @@
      "graveyardCount": 0,
      "startingLife": 20,
      "currentLife": 20,
-     "isYourTurn": true,
+     "isYourTurn": false,
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,
@@ -5251,7 +5365,7 @@
      "graveyardCount": 0,
      "startingLife": 20,
      "currentLife": 20,
-     "isYourTurn": false,
+     "isYourTurn": true,
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,

@@ -250,7 +250,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     //     rules (engine-apply guards handle SET_PT/ADD_TYPE on non-creatures, etc.).
     if (effect.isSpellEffect && effect._firedAtStates && effect._abilityTargetRestriction) {
       const snapState = effect._firedAtStates.get(permId);
-      if (snapState && !effect._abilityTargetRestriction(snapState, allStates, ctrlForFilter)) {
+      if (snapState && !effect._abilityTargetRestriction(snapState, allStates, ctrlForFilter, effect.sourceId)) {
         return false;
       }
     }

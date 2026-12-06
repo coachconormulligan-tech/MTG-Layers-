@@ -1,6 +1,6 @@
 {
  "name": "Yare — cast while an opponent's creature attacks you, \"defending player\" is you",
- "notes": "Memory: project_audit_vocabulary_that_player_defending_player_2026-10-19. With no attacker of your own on the board, the defending player is whoever the attackers attack (_defendingPlayerIds), so Yare lists your creatures.",
+ "notes": "Memory: project_audit_vocabulary_that_player_defending_player_2026-10-19. With no attacker of your own on the board, the defending player is whoever the attackers attack (_defendingPlayerIds), so Yare lists your creatures. Combat rules (2026-12-05): only the player whose turn it is attacks, and a creature blocks only when its controller is being attacked; this board was rebuilt to fit them. It is the second player's turn.",
  "recipe": {
   "steps": [
    {
@@ -17,6 +17,12 @@
     "add": "Hill Giant",
     "as": "giant",
     "controller": "p2"
+   },
+   {
+    "call": [
+     "setTurnPlayer",
+     "p2"
+    ]
    },
    {
     "call": [
@@ -77,7 +83,8 @@
       "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001"
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -103,7 +110,7 @@
       "legacy": "legal",
       "pauper": "legal",
       "vintage": "legal",
-      "penny": "legal",
+      "penny": "not_legal",
       "commander": "legal",
       "oathbreaker": "legal",
       "standardbrawl": "not_legal",
@@ -158,14 +165,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 8114,
-     "penny_rank": 10982,
+     "edhrec_rank": 8174,
+     "penny_rank": 11136,
      "prices": {
-      "usd": "0.22",
+      "usd": "0.24",
       "usd_foil": "3.29",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "1.97",
+      "eur": "0.18",
+      "eur_foil": "1.37",
       "tix": "0.03"
      },
      "related_uris": {
@@ -192,6 +199,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -208,6 +217,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -216,6 +228,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -257,7 +270,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
-      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018"
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
      },
      "mana_cost": "{3}{R}",
      "cmc": 4,
@@ -338,9 +352,9 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 29148,
+     "edhrec_rank": 29539,
      "prices": {
-      "usd": "0.04",
+      "usd": "0.05",
       "usd_foil": "0.83",
       "usd_etched": null,
       "eur": "0.02",
@@ -373,6 +387,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -389,6 +405,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -397,6 +416,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -438,7 +458,8 @@
       "grid": "https://cards.scryfall.io/grid/front/9/a/9a14343d-c2cd-4a67-ae54-6b6a4677ca85.webp?1783947114",
       "display": "https://cards.scryfall.io/display/front/9/a/9a14343d-c2cd-4a67-ae54-6b6a4677ca85.webp?1783947114",
       "art": "https://cards.scryfall.io/art/front/9/a/9a14343d-c2cd-4a67-ae54-6b6a4677ca85.webp?1783947114",
-      "crop": "https://cards.scryfall.io/crop/front/9/a/9a14343d-c2cd-4a67-ae54-6b6a4677ca85.webp?1783947114"
+      "crop": "https://cards.scryfall.io/crop/front/9/a/9a14343d-c2cd-4a67-ae54-6b6a4677ca85.webp?1783947114",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/a/9a14343d-c2cd-4a67-ae54-6b6a4677ca85.jpg?1783947114"
      },
      "mana_cost": "{2}{W}",
      "cmc": 3,
@@ -515,12 +536,12 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 31406,
+     "edhrec_rank": 31872,
      "prices": {
-      "usd": "0.83",
+      "usd": "0.81",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.62",
+      "eur": "0.90",
       "eur_foil": null,
       "tix": "0.02"
      },
@@ -548,6 +569,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -564,6 +587,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -572,6 +598,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -603,10 +630,15 @@
         "manaCost": "{1}{G}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -614,10 +646,12 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -628,7 +662,8 @@
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -654,10 +689,15 @@
         "manaCost": "{3}{R}",
         "isCreature": true,
         "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
         "hasChangeling": false,
         "isAllCreatureTypes": false,
         "isAllLandTypes": false,
+        "allNames": null,
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
@@ -665,12 +705,14 @@
         "copySource": null,
         "cdaUserValue": null,
         "counters": {},
+        "stickers": [],
         "traits": [
          "Attacking"
         ],
         "attackingPlayerId": null,
         "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
+        "cdaAbilities": [],
         "conditionalAbilityIndices": null,
         "conditionalAbilityConditions": null,
         "sagaChapterThresholds": null,
@@ -681,7 +723,8 @@
         "owner": "player_1",
         "controller": "player_1",
         "tapped": false,
-        "isCommander": false
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ]
      ],
@@ -760,7 +803,7 @@
      "graveyardCount": 0,
      "startingLife": 20,
      "currentLife": 20,
-     "isYourTurn": true,
+     "isYourTurn": false,
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,
@@ -782,7 +825,7 @@
      "graveyardCount": 0,
      "startingLife": 20,
      "currentLife": 20,
-     "isYourTurn": false,
+     "isYourTurn": true,
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,

@@ -144,7 +144,9 @@ function toggleYourTurn() {
       }
     }
   }
+  // (Combat is the turn player's: attackers and blockers that no longer fit are dropped.)
   Battlefield._invalidate();
+  Battlefield.syncCombat();
   Battlefield.evaluate();
   renderAll();
 }

@@ -1,0 +1,23 @@
+{
+  "name": "Sentinel attacking — \"blocking or blocked by this creature\" is a blocker of the player it attacks",
+  "notes": "Sentinel's \"value from\" list offered every other creature (2026-12-05): \"blocking or blocked by this creature\" was not read. Combat rules (Conor, 2026-12-05): only the player whose turn it is attacks; a creature blocks only when its controller is being attacked. On the first player's turn Sentinel attacks the second player and the Runeclaw Bear blocks: Sentinel lists the Bear, not the Air Elemental that stayed home nor your own Grizzly Bears. Sworn Defender, in no combat, lists nothing. Sentinel's base toughness is 1 plus the Bear's power.",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"], "as": "p2" },
+    { "add": "Sentinel", "as": "sent" },
+    { "add": "Sworn Defender", "as": "sworn" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Runeclaw Bear", "controller": "p2", "as": "rune" },
+    { "add": "Air Elemental", "controller": "p2", "as": "air" },
+    { "call": ["toggleAttacking", "@sent"] },
+    { "call": ["toggleAttacking", "@bears"] },
+    { "call": ["toggleBlocking", "@rune"] },
+    { "fire": "@sent", "activated": 0, "as": "a1" },
+    { "call": ["setRefPerm", "@a1", "@rune"] },
+    { "fire": "@sworn", "activated": 0, "as": "a2" }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Sentinel (activated)", "kind": "ref" }, "are": ["Runeclaw Bear"] },
+    { "targetCandidates": { "perm": "Sworn Defender (activated)", "kind": "ref" }, "are": [] },
+    { "perm": "Sentinel", "final": { "toughness": 3 } }
+  ]
+}

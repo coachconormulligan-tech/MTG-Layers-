@@ -1,12 +1,18 @@
 {
  "name": "Blast-Furnace Hellkite — \"creatures attacking your opponents\" is the attackers, not what opponents control",
- "notes": "Found by the subject probe (2026-10-12). Every permanent the opponent controlled gained double strike. Now only a creature that is attacking a player other than the Hellkite's controller.",
+ "notes": "Found by the subject probe (2026-10-12). Every permanent the opponent controlled gained double strike. Now only a creature that is attacking a player other than the Hellkite's controller. Combat rules (2026-12-05): only the player whose turn it is attacks, and a creature blocks only when its controller is being attacked; this board was rebuilt to fit them. On the second player's turn the Ogre attacks the third player (an opponent of the Hellkite's controller: double strike) and the Giant attacks the Hellkite's controller (none).",
  "recipe": {
   "steps": [
    {
     "call": [
      "addPlayer",
      "Second"
+    ]
+   },
+   {
+    "call": [
+     "addPlayer",
+     "Third"
     ]
    },
    {
@@ -34,8 +40,21 @@
    },
    {
     "call": [
+     "setTurnPlayer",
+     "p2"
+    ]
+   },
+   {
+    "call": [
      "toggleAttacking",
-     "@bears"
+     "@ogre"
+    ]
+   },
+   {
+    "call": [
+     "setAttackingPlayer",
+     "@ogre",
+     "p3"
     ]
    },
    {
@@ -48,7 +67,7 @@
  },
  "asserts": [
   {
-   "perm": "Grizzly Bears",
+   "perm": "Gray Ogre",
    "final": {
     "abilities": {
      "$includes": [
@@ -58,7 +77,7 @@
    }
   },
   {
-   "perm": "Gray Ogre",
+   "perm": "Hill Giant",
    "final": {
     "abilities": {
      "$excludes": [
@@ -68,7 +87,7 @@
    }
   },
   {
-   "perm": "Hill Giant",
+   "perm": "Grizzly Bears",
    "final": {
     "abilities": {
      "$excludes": [
@@ -123,7 +142,8 @@
       "grid": "https://cards.scryfall.io/grid/front/0/4/04c349f2-69b1-48dd-a547-f2b55f542700.webp?1783919718",
       "display": "https://cards.scryfall.io/display/front/0/4/04c349f2-69b1-48dd-a547-f2b55f542700.webp?1783919718",
       "art": "https://cards.scryfall.io/art/front/0/4/04c349f2-69b1-48dd-a547-f2b55f542700.webp?1783919718",
-      "crop": "https://cards.scryfall.io/crop/front/0/4/04c349f2-69b1-48dd-a547-f2b55f542700.webp?1783919718"
+      "crop": "https://cards.scryfall.io/crop/front/0/4/04c349f2-69b1-48dd-a547-f2b55f542700.webp?1783919718",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/4/04c349f2-69b1-48dd-a547-f2b55f542700.jpg?1783919718"
      },
      "mana_cost": "{7}{R}{R}",
      "cmc": 9,
@@ -206,15 +226,15 @@
      "textless": false,
      "booster": false,
      "story_spotlight": false,
-     "edhrec_rank": 4204,
-     "penny_rank": 4360,
+     "edhrec_rank": 4280,
+     "penny_rank": 4397,
      "prices": {
-      "usd": "4.71",
+      "usd": "4.86",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "5.53",
+      "eur": "5.03",
       "eur_foil": null,
-      "tix": "1.38"
+      "tix": "1.37"
      },
      "related_uris": {
       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=588407&printed=false",
@@ -240,6 +260,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -256,6 +278,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -264,6 +289,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -305,7 +331,8 @@
       "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001"
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -331,7 +358,7 @@
       "legacy": "legal",
       "pauper": "legal",
       "vintage": "legal",
-      "penny": "legal",
+      "penny": "not_legal",
       "commander": "legal",
       "oathbreaker": "legal",
       "standardbrawl": "not_legal",
@@ -386,14 +413,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 8114,
-     "penny_rank": 10982,
+     "edhrec_rank": 8174,
+     "penny_rank": 11136,
      "prices": {
-      "usd": "0.22",
+      "usd": "0.24",
       "usd_foil": "3.29",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "1.97",
+      "eur": "0.18",
+      "eur_foil": "1.37",
       "tix": "0.03"
      },
      "related_uris": {
@@ -415,13 +442,13 @@
     "controller": "player_0",
     "timestamp": 2,
     "tapped": false,
-    "traits": [
-     "Attacking"
-    ],
+    "traits": [],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -438,6 +465,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -446,6 +476,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -485,7 +516,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
       "display": "https://cards.scryfall.io/display/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
       "art": "https://cards.scryfall.io/art/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
-      "crop": "https://cards.scryfall.io/crop/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828"
+      "crop": "https://cards.scryfall.io/crop/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.jpg?1783947828"
      },
      "mana_cost": "{2}{R}",
      "cmc": 3,
@@ -564,12 +596,12 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 30971,
+     "edhrec_rank": 31307,
      "prices": {
-      "usd": "0.06",
+      "usd": "0.05",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.05",
+      "eur": "0.10",
       "eur_foil": null,
       "tix": null
      },
@@ -592,11 +624,16 @@
     "controller": "player_1",
     "timestamp": 3,
     "tapped": false,
-    "traits": [],
+    "traits": [
+     "Attacking"
+    ],
+    "attackingPlayerId": "player_2",
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -613,6 +650,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -621,6 +661,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -633,30 +674,32 @@
     "id": "perm_4",
     "scryfallData": {
      "object": "card",
-     "id": "dce15387-4114-4b3e-91aa-5b42b45c44ac",
+     "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
      "multiverse_ids": [],
+     "tcgplayer_id": 723327,
      "name": "Forest",
      "lang": "en",
-     "released_at": "2026-11-13",
-     "uri": "https://api.scryfall.com/cards/dce15387-4114-4b3e-91aa-5b42b45c44ac",
-     "scryfall_uri": "https://scryfall.com/card/trk/325/forest?utm_source=api",
+     "released_at": "2027-04-09",
+     "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311",
+     "scryfall_uri": "https://scryfall.com/card/mdd/301/forest?utm_source=api",
      "layout": "normal",
      "highres_image": true,
      "image_status": "highres_scan",
-     "image_updated_at": "2026-08-06T02:01:15Z",
+     "image_updated_at": "2026-10-09T20:38:37Z",
      "image_uris": {
-      "small": "https://cards.scryfall.io/small/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "normal": "https://cards.scryfall.io/normal/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "large": "https://cards.scryfall.io/large/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "png": "https://cards.scryfall.io/png/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.png?1785981675",
-      "art_crop": "https://cards.scryfall.io/art_crop/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "border_crop": "https://cards.scryfall.io/border_crop/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.jpg?1785981675",
-      "thumb": "https://cards.scryfall.io/thumb/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "grid": "https://cards.scryfall.io/grid/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "display": "https://cards.scryfall.io/display/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "art": "https://cards.scryfall.io/art/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675",
-      "crop": "https://cards.scryfall.io/crop/front/d/c/dce15387-4114-4b3e-91aa-5b42b45c44ac.webp?1785981675"
+      "small": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "normal": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "large": "https://cards.scryfall.io/large/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "png": "https://cards.scryfall.io/png/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.png?1791578317",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "grid": "https://cards.scryfall.io/grid/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "display": "https://cards.scryfall.io/display/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "art": "https://cards.scryfall.io/art/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "crop": "https://cards.scryfall.io/crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317"
      },
      "mana_cost": "",
      "cmc": 0,
@@ -673,11 +716,11 @@
      "all_parts": [
       {
        "object": "related_card",
-       "id": "4fae200d-5757-4924-8cf4-ab2a5ef2ccc0",
+       "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
        "component": "combo_piece",
        "name": "Forest",
        "type_line": "Basic Land — Forest",
-       "uri": "https://api.scryfall.com/cards/4fae200d-5757-4924-8cf4-ab2a5ef2ccc0"
+       "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311"
       },
       {
        "object": "related_card",
@@ -730,24 +773,25 @@
      "promo": false,
      "reprint": true,
      "variation": false,
-     "set_id": "b47039dc-da5a-448c-8feb-e77d458108a6",
-     "set": "trk",
-     "set_name": "Star Trek",
+     "set_id": "1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set": "mdd",
+     "set_name": "Marvel: Darkhold Destiny",
      "set_type": "expansion",
-     "set_uri": "https://api.scryfall.com/sets/b47039dc-da5a-448c-8feb-e77d458108a6",
-     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrk&unique=prints",
-     "scryfall_set_uri": "https://scryfall.com/sets/trk?utm_source=api",
-     "rulings_uri": "https://api.scryfall.com/cards/dce15387-4114-4b3e-91aa-5b42b45c44ac/rulings",
+     "set_uri": "https://api.scryfall.com/sets/1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amdd&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mdd?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311/rulings",
      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6&unique=prints",
-     "collector_number": "325",
+     "collector_number": "301",
      "digital": false,
      "rarity": "common",
+     "flavor_text": "\"You have only one mission, minions: protect me with your lives. In order to do this, you need to wear down Captain Britain's psyche. In order to do *that*, you need to burn down her precious lands. Am I understood?\"\n—Morgan Le Fay",
      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-     "artist": "Bastien Grivet",
+     "artist": "Samuele Bandini",
      "artist_ids": [
-      "434a6cf6-c6bf-4f87-84db-d0a902393b9e"
+      "f16f5903-990f-4ffe-88fb-fd54d0d8752b"
      ],
-     "illustration_id": "5a6bbfa9-4075-48e4-b06a-78e31477bd3f",
+     "illustration_id": "8257a642-c33f-4926-b2b1-0617a2ef48c2",
      "border_color": "black",
      "frame": "2015",
      "full_art": false,
@@ -757,6 +801,11 @@
      "promo_types": [
       "universesbeyond"
      ],
+     "preview": {
+      "source": "TheGamer",
+      "source_uri": "https://www.thegamer.com/mtg-marvel-darkhold-destiny-universes-beyond-reveal/",
+      "previewed_at": "2026-10-09"
+     },
      "prices": {
       "usd": null,
       "usd_foil": null,
@@ -771,7 +820,7 @@
       "edhrec": "https://edhrec.com/route/?cc=Forest"
      },
      "purchase_uris": {
-      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DForest%26view%3Dgrid",
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F723327%3Fpage%3D1",
       "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Forest&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
       "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Forest&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
      }
@@ -788,6 +837,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -804,6 +855,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -812,6 +866,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -853,7 +908,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
-      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018"
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
      },
      "mana_cost": "{3}{R}",
      "cmc": 4,
@@ -934,9 +990,9 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 29148,
+     "edhrec_rank": 29539,
      "prices": {
-      "usd": "0.04",
+      "usd": "0.05",
       "usd_foil": "0.83",
       "usd_etched": null,
       "eur": "0.02",
@@ -969,6 +1025,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -985,6 +1043,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -993,6 +1054,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -1013,7 +1075,7 @@
      "graveyardCount": 0,
      "startingLife": 20,
      "currentLife": 20,
-     "isYourTurn": true,
+     "isYourTurn": false,
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,
@@ -1029,6 +1091,28 @@
    {
     "id": "player_1",
     "name": "Second",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_2",
+    "name": "Third",
     "gameState": {
      "handSize": 7,
      "drawsThisTurn": 0,
@@ -1053,7 +1137,7 @@
   "mutateStacks": [],
   "bestowTargets": [],
   "activePlayerId": "player_0",
-  "nextPlayerId": 2,
+  "nextPlayerId": 3,
   "explanationMode": "teaching",
   "inspectedId": null
  },
@@ -1101,18 +1185,9 @@
      "colors": [
       "G"
      ],
-     "abilities": [
-      "Double strike"
-     ],
-     "traits": [
-      "Attacking"
-     ]
+     "abilities": []
     },
-    "changedBy": {
-     "6": [
-      "Blast-Furnace Hellkite"
-     ]
-    }
+    "changedBy": {}
    },
    {
     "perm": "Gray Ogre",
@@ -1131,9 +1206,18 @@
      "colors": [
       "R"
      ],
-     "abilities": []
+     "abilities": [
+      "Double strike"
+     ],
+     "traits": [
+      "Attacking"
+     ]
     },
-    "changedBy": {}
+    "changedBy": {
+     "6": [
+      "Blast-Furnace Hellkite"
+     ]
+    }
    },
    {
     "perm": "Forest",

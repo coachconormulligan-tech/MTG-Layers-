@@ -689,8 +689,11 @@ function addWitnesses() {
       witnessIds.push(p.id);
       // An added witness in the state its subject asks for (see subjectWitness).
       const st = w[4] || {};
-      if (st.attacking) Battlefield.toggleAttacking(p.id);
-      if (st.blocking) Battlefield.toggleBlocking(p.id);
+      // (Set on both sides at once, which no game allows: only the player whose turn it is
+      // attacks, Battlefield.toggleAttacking. The probe reads words, and "attacking creatures
+      // you control" shows its "you control" only on a board where both sides attack.)
+      if (st.attacking) p.traits = (p.traits || []).filter(t => t !== 'Blocking').concat('Attacking');
+      if (st.blocking) p.traits = (p.traits || []).filter(t => t !== 'Attacking').concat('Blocking');
       if (st.tapped) Battlefield.toggleTapped(p.id);
       if (st.counter) Battlefield.addCounter(p.id, st.counter, 1);
       if (st.commander) Battlefield.commanders.push({ card: null, name: p.name, imageUri: null, castCount: 0, linkedPermId: p.id });
