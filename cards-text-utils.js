@@ -1379,6 +1379,12 @@ function buildAppliesToFromText(filterText) {
   // land you don't control" (Herald of Leshrac's upkeep cost) must not become a filter.
   const _notYours = _tinfo.needsTargetSelection && /\s+you (?:don't|do not) control(?=\s|$)/i.test(_tinfo.cleaned);
   if (_notYours) _tinfo.cleaned = _tinfo.cleaned.replace(/\s+you (?:don't|do not) control(?=\s|$)/gi, '').trim();
+  // "Target creature with flying blocked by this creature" (Whip Vine): the board keeps no record
+  // of who blocks whom, but only an attacking creature is blocked (CR 509.1a), and never by a
+  // creature of its own controller's. (Unread, the words left nothing to pick.) Not "blocking or
+  // blocked by this creature" (Sentinel, Lesser Werewolf): a blocker is not an attacker.
+  const _blockedBySource = _tinfo.needsTargetSelection && /(?<!\bor)\s+blocked by this [\w-]+$/i.test(_tinfo.cleaned);
+  if (_blockedBySource) _tinfo.cleaned = _tinfo.cleaned.replace(/(?<!\bor)\s+blocked by this [\w-]+$/i, '').trim();
   // "Each creature you control but don't own" (Don Andres, the Renegade): yours by a control
   // effect, added by another player.
   const _notOwned = /\s+but (?:don't|do not) own(?=[\s,]|$)/i.test(_tinfo.cleaned);
@@ -1407,6 +1413,12 @@ function buildAppliesToFromText(filterText) {
     const innerFn = _result.fn;
     _result.fn = (p, allStates, effectCtrl) =>
       p.controller !== (effectCtrl || p.controller) && innerFn(p, allStates, effectCtrl);
+  }
+  if (_blockedBySource && _result.fn && !_result.isSelf) {
+    const innerFn = _result.fn;
+    _result.fn = (p, allStates, effectCtrl) => (p.traits || []).includes('Attacking') &&
+      p.controller !== (effectCtrl || p.controller) && innerFn(p, allStates, effectCtrl);
+    if (_result.desc) _result.desc += ' blocked by this creature';
   }
   // Attach targeting metadata to the result
   if (_tinfo.needsTargetSelection) {

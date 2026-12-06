@@ -1,0 +1,22 @@
+{
+  "name": "Whip Vine — \"target creature with flying blocked by this creature\" lists attacking flyers you don't control",
+  "notes": "The picker of Whip Vine's \"{T}: Tap target creature with flying blocked by this creature\" listed nothing (2026-12-05, found by the audit once it read \"blocked by\"). The board keeps no record of who blocks whom, but only an attacking creature can be blocked (CR 509.1a) and a creature you control is not blocked by your own: so an attacking creature you don't control. The chosen one gets \"Doesn't untap during its controller's untap step\" (the tap stays the player's).",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"], "as": "p2" },
+    { "add": "Whip Vine", "as": "vine" },
+    { "add": "Serra Angel", "controller": "p2", "as": "angel" },
+    { "call": ["toggleAttacking", "@angel"] },
+    { "add": "Air Elemental", "controller": "p2", "as": "air" },
+    { "add": "Hill Giant", "controller": "p2", "as": "giant" },
+    { "call": ["toggleAttacking", "@giant"] },
+    { "add": "Suntail Hawk", "as": "hawk" },
+    { "call": ["toggleAttacking", "@hawk"] },
+    { "fire": "@vine", "activated": 2, "as": "a1" },
+    { "call": ["setTarget", "@a1", "@angel"] }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Whip Vine (activated)" }, "are": ["Serra Angel"] },
+    { "perm": "Serra Angel", "final": { "traits": { "$includes": ["Doesn't untap during Player 2's untap step"] } } },
+    { "perm": "Air Elemental", "final": { "traits": { "$excludes": ["Doesn't untap during Player 2's untap step"] } } }
+  ]
+}
