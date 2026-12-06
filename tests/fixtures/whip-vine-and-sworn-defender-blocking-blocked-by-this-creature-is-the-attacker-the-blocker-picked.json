@@ -1,6 +1,6 @@
 {
- "name": "Sentinel attacking — \"blocking or blocked by this creature\" is a blocker of the player it attacks",
- "notes": "Sentinel's \"value from\" list offered every other creature (2026-12-05): \"blocking or blocked by this creature\" was not read. Combat rules (Conor, 2026-12-05): only the player whose turn it is attacks; a creature blocks only when its controller is being attacked. On the first player's turn Sentinel attacks the second player and the Runeclaw Bear blocks: Sentinel lists the Bear, not the Air Elemental that stayed home nor your own Grizzly Bears. Sworn Defender, in no combat, lists nothing. Sentinel's base toughness is 1 plus the Bear's power.",
+ "name": "Whip Vine and Sworn Defender blocking — \"blocked by this creature\" is the attacker the blocker picked",
+ "notes": "Whip Vine's \"{T}: Tap target creature with flying blocked by this creature\" listed nothing (2026-12-05, found by the audit once it read \"blocked by\"), and Sworn Defender's \"target creature blocking or being blocked by this creature\" listed every other creature. Combat rules (Conor, 2026-12-05): only the player whose turn it is attacks; a creature blocks only when its controller is being attacked, and picks which attacker it blocks (Battlefield.setBlockedAttacker). On the second player's turn the Angel, the Air Elemental and the Giant attack the first player; Whip Vine blocks the Angel, Sworn Defender the Giant. Whip Vine lists the Angel only (not the Air Elemental, which flies but is not blocked by it), Sworn Defender the Giant only. The chosen one gets \"Doesn't untap during its controller's untap step\" (the tap stays the player's).",
  "recipe": {
   "steps": [
    {
@@ -11,21 +11,17 @@
     "as": "p2"
    },
    {
-    "add": "Sentinel",
-    "as": "sent"
+    "add": "Whip Vine",
+    "as": "vine"
    },
    {
     "add": "Sworn Defender",
     "as": "sworn"
    },
    {
-    "add": "Grizzly Bears",
-    "as": "bears"
-   },
-   {
-    "add": "Runeclaw Bear",
+    "add": "Serra Angel",
     "controller": "p2",
-    "as": "rune"
+    "as": "angel"
    },
    {
     "add": "Air Elemental",
@@ -33,50 +29,93 @@
     "as": "air"
    },
    {
+    "add": "Hill Giant",
+    "controller": "p2",
+    "as": "giant"
+   },
+   {
     "call": [
-     "toggleAttacking",
-     "@sent"
+     "setTurnPlayer",
+     "p2"
     ]
    },
    {
     "call": [
      "toggleAttacking",
-     "@bears"
+     "@angel"
+    ]
+   },
+   {
+    "call": [
+     "toggleAttacking",
+     "@air"
+    ]
+   },
+   {
+    "call": [
+     "toggleAttacking",
+     "@giant"
     ]
    },
    {
     "call": [
      "toggleBlocking",
-     "@rune"
+     "@vine"
     ]
    },
    {
-    "fire": "@sent",
-    "activated": 0,
+    "call": [
+     "setBlockedAttacker",
+     "@vine",
+     "@angel"
+    ]
+   },
+   {
+    "call": [
+     "toggleBlocking",
+     "@sworn"
+    ]
+   },
+   {
+    "call": [
+     "setBlockedAttacker",
+     "@sworn",
+     "@giant"
+    ]
+   },
+   {
+    "fire": "@vine",
+    "activated": 2,
     "as": "a1"
    },
    {
     "call": [
-     "setRefPerm",
+     "setTarget",
      "@a1",
-     "@rune"
+     "@angel"
     ]
    },
    {
     "fire": "@sworn",
     "activated": 0,
     "as": "a2"
+   },
+   {
+    "call": [
+     "setRefPerm",
+     "@a2",
+     "@giant"
+    ]
    }
   ]
  },
  "asserts": [
   {
    "targetCandidates": {
-    "perm": "Sentinel (activated)",
-    "kind": "ref"
+    "perm": "Whip Vine (activated)"
    },
    "are": [
-    "Runeclaw Bear"
+    "Serra Angel"
    ]
   },
   {
@@ -84,12 +123,35 @@
     "perm": "Sworn Defender (activated)",
     "kind": "ref"
    },
-   "are": []
+   "are": [
+    "Hill Giant"
+   ]
   },
   {
-   "perm": "Sentinel",
+   "perm": "Serra Angel",
    "final": {
-    "toughness": 3
+    "traits": {
+     "$includes": [
+      "Doesn't untap during Player 2's untap step"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Doesn't untap during Player 2's untap step"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sworn Defender",
+   "final": {
+    "power": 2,
+    "toughness": 4
    }
   }
  ],
@@ -100,45 +162,52 @@
     "id": "perm_1",
     "scryfallData": {
      "object": "card",
-     "id": "ffd4921f-cda5-4318-837d-a3fe4f0d9362",
-     "oracle_id": "c30e8efb-d097-4388-8d5c-1037ccc29fba",
+     "id": "4b66b9fe-47f1-4786-96d5-981d62012663",
+     "oracle_id": "4e90ddce-1765-44e4-9b3c-e576f3a1bcd4",
      "multiverse_ids": [
-      2791
+      3154
      ],
-     "tcgplayer_id": 3437,
-     "cardmarket_id": 7674,
-     "name": "Sentinel",
+     "tcgplayer_id": 81860,
+     "cardmarket_id": 7941,
+     "name": "Whip Vine",
      "lang": "en",
-     "released_at": "1995-07-01",
-     "uri": "https://api.scryfall.com/cards/ffd4921f-cda5-4318-837d-a3fe4f0d9362",
-     "scryfall_uri": "https://scryfall.com/card/chr/107/sentinel?utm_source=api",
+     "released_at": "1996-06-10",
+     "uri": "https://api.scryfall.com/cards/4b66b9fe-47f1-4786-96d5-981d62012663",
+     "scryfall_uri": "https://scryfall.com/card/all/103a/whip-vine?utm_source=api",
      "layout": "normal",
      "highres_image": true,
      "image_status": "highres_scan",
-     "image_updated_at": "2026-07-13T12:55:53Z",
+     "image_updated_at": "2026-07-13T12:52:48Z",
      "image_uris": {
-      "small": "https://cards.scryfall.io/small/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
-      "normal": "https://cards.scryfall.io/normal/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
-      "large": "https://cards.scryfall.io/large/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
-      "png": "https://cards.scryfall.io/png/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.png?1783947353",
-      "art_crop": "https://cards.scryfall.io/art_crop/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
-      "border_crop": "https://cards.scryfall.io/border_crop/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
-      "thumb": "https://cards.scryfall.io/thumb/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.webp?1783947353",
-      "grid": "https://cards.scryfall.io/grid/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.webp?1783947353",
-      "display": "https://cards.scryfall.io/display/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.webp?1783947353",
-      "art": "https://cards.scryfall.io/art/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.webp?1783947353",
-      "crop": "https://cards.scryfall.io/crop/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.webp?1783947353",
-      "jpeg": "https://cards.scryfall.io/normal/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353"
+      "small": "https://cards.scryfall.io/small/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
+      "normal": "https://cards.scryfall.io/normal/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
+      "large": "https://cards.scryfall.io/large/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
+      "png": "https://cards.scryfall.io/png/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.png?1783947168",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.webp?1783947168",
+      "grid": "https://cards.scryfall.io/grid/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.webp?1783947168",
+      "display": "https://cards.scryfall.io/display/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.webp?1783947168",
+      "art": "https://cards.scryfall.io/art/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.webp?1783947168",
+      "crop": "https://cards.scryfall.io/crop/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.webp?1783947168",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168"
      },
-     "mana_cost": "{4}",
-     "cmc": 4,
-     "type_line": "Artifact Creature — Shapeshifter",
-     "oracle_text": "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature. (This effect lasts indefinitely.)",
+     "mana_cost": "{2}{G}",
+     "cmc": 3,
+     "type_line": "Creature — Plant Wall",
+     "oracle_text": "Defender; reach (This creature can block creatures with flying.)\nYou may choose not to untap this creature during your untap step.\n{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped.",
      "power": "1",
-     "toughness": "1",
-     "colors": [],
-     "color_identity": [],
-     "keywords": [],
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Reach",
+      "Defender"
+     ],
      "legalities": {
       "standard": "not_legal",
       "future": "not_legal",
@@ -148,7 +217,7 @@
       "pioneer": "not_legal",
       "modern": "not_legal",
       "legacy": "legal",
-      "pauper": "not_legal",
+      "pauper": "legal",
       "vintage": "legal",
       "penny": "not_legal",
       "commander": "legal",
@@ -157,12 +226,12 @@
       "brawl": "not_legal",
       "competitivebrawl": "not_legal",
       "alchemy": "not_legal",
-      "paupercommander": "not_legal",
+      "paupercommander": "legal",
       "duel": "legal",
-      "oldschool": "legal",
+      "oldschool": "not_legal",
       "premodern": "legal",
       "predh": "legal",
-      "tlr": "not_legal"
+      "tlr": "legal"
      },
      "games": [
       "paper"
@@ -176,51 +245,51 @@
      ],
      "oversized": false,
      "promo": false,
-     "reprint": true,
+     "reprint": false,
      "variation": false,
-     "set_id": "985eab7d-655a-4cb0-ba74-d48c8dcfb3d4",
-     "set": "chr",
-     "set_name": "Chronicles",
-     "set_type": "masters",
-     "set_uri": "https://api.scryfall.com/sets/985eab7d-655a-4cb0-ba74-d48c8dcfb3d4",
-     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Achr&unique=prints",
-     "scryfall_set_uri": "https://scryfall.com/sets/chr?utm_source=api",
-     "rulings_uri": "https://api.scryfall.com/cards/ffd4921f-cda5-4318-837d-a3fe4f0d9362/rulings",
-     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac30e8efb-d097-4388-8d5c-1037ccc29fba&unique=prints",
-     "collector_number": "107",
+     "set_id": "64987b06-4a5c-443d-b560-ff5691744582",
+     "set": "all",
+     "set_name": "Alliances",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/64987b06-4a5c-443d-b560-ff5691744582",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aall&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/all?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4b66b9fe-47f1-4786-96d5-981d62012663/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A4e90ddce-1765-44e4-9b3c-e576f3a1bcd4&unique=prints",
+     "collector_number": "103a",
      "digital": false,
-     "rarity": "rare",
+     "rarity": "common",
      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-     "artist": "Randy Asplund-Faith",
+     "artist": "Allen Williams",
      "artist_ids": [
-      "d2da8270-bbdb-4c49-b84d-bf5a380e8a78"
+      "8a56d854-b424-45ec-9262-e993a382a961"
      ],
-     "illustration_id": "0dd7e171-0261-444f-b84c-95d8db9a4258",
-     "border_color": "white",
+     "illustration_id": "d95e9dde-d541-47fb-ba06-818dfc0b10ce",
+     "border_color": "black",
      "frame": "1993",
      "full_art": false,
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 25136,
+     "edhrec_rank": 27993,
      "prices": {
-      "usd": "0.38",
+      "usd": "0.09",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.29",
+      "eur": "0.11",
       "eur_foil": null,
       "tix": null
      },
      "related_uris": {
-      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=2791&printed=false",
-      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSentinel",
-      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSentinel",
-      "edhrec": "https://edhrec.com/route/?cc=Sentinel"
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=3154&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWhip%2BVine",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWhip%2BVine",
+      "edhrec": "https://edhrec.com/route/?cc=Whip+Vine"
      },
      "purchase_uris": {
-      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F3437%3Fpage%3D1",
-      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=7674&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Sentinel&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F81860%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=7941&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Whip+Vine&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
      }
     },
     "isSpell": false,
@@ -229,10 +298,12 @@
     "owner": "player_0",
     "controller": "player_0",
     "timestamp": 1,
-    "tapped": false,
+    "tapped": true,
     "traits": [
-     "Attacking"
+     "Blocking",
+     "Tapped"
     ],
+    "blockingId": "perm_3",
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
@@ -413,7 +484,10 @@
     "controller": "player_0",
     "timestamp": 2,
     "tapped": false,
-    "traits": [],
+    "traits": [
+     "Blocking"
+    ],
+    "blockingId": "perm_5",
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
@@ -460,144 +534,164 @@
     "id": "perm_3",
     "scryfallData": {
      "object": "card",
-     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
-     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
-     "multiverse_ids": [
-      129586
-     ],
-     "mtgo_id": 27400,
-     "mtgo_foil_id": 27401,
-     "tcgplayer_id": 15153,
-     "cardmarket_id": 16432,
-     "name": "Grizzly Bears",
+     "id": "b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d",
+     "oracle_id": "4b7ac066-e5c7-43e6-9e7e-2739b24a905d",
+     "multiverse_ids": [],
+     "resource_id": "D17BBB15FD2EA68132397D2FA0CD1DC67FE6010700317D240F763F21D4A87945",
+     "tcgplayer_id": 695524,
+     "cardmarket_id": 904192,
+     "name": "Serra Angel",
      "lang": "en",
-     "released_at": "2007-07-13",
-     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
-     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "released_at": "2026-04-24",
+     "uri": "https://api.scryfall.com/cards/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d",
+     "scryfall_uri": "https://scryfall.com/card/fdn/740/serra-angel?utm_source=api",
      "layout": "normal",
      "highres_image": true,
      "image_status": "highres_scan",
-     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_updated_at": "2026-08-24T09:18:11Z",
      "image_uris": {
-      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
-      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+      "small": "https://cards.scryfall.io/small/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091",
+      "normal": "https://cards.scryfall.io/normal/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091",
+      "large": "https://cards.scryfall.io/large/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091",
+      "png": "https://cards.scryfall.io/png/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.png?1787563091",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.webp?1787563091",
+      "grid": "https://cards.scryfall.io/grid/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.webp?1787563091",
+      "display": "https://cards.scryfall.io/display/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.webp?1787563091",
+      "art": "https://cards.scryfall.io/art/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.webp?1787563091",
+      "crop": "https://cards.scryfall.io/crop/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.webp?1787563091",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091"
      },
-     "mana_cost": "{1}{G}",
-     "cmc": 2,
-     "type_line": "Creature — Bear",
-     "oracle_text": "",
-     "power": "2",
-     "toughness": "2",
+     "mana_cost": "{3}{W}{W}",
+     "cmc": 5,
+     "type_line": "Creature — Angel",
+     "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
+     "power": "4",
+     "toughness": "4",
      "colors": [
-      "G"
+      "W"
      ],
      "color_identity": [
-      "G"
+      "W"
      ],
-     "keywords": [],
+     "keywords": [
+      "Flying",
+      "Vigilance"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d",
+       "component": "combo_piece",
+       "name": "Serra Angel",
+       "type_line": "Creature — Angel",
+       "uri": "https://api.scryfall.com/cards/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d"
+      },
+      {
+       "object": "related_card",
+       "id": "ad2bbfa1-81e0-4683-b1dc-a3aaa9837690",
+       "component": "combo_piece",
+       "name": "Treizeci, Sun of Serra",
+       "type_line": "Legendary Creature — Human Knight",
+       "uri": "https://api.scryfall.com/cards/ad2bbfa1-81e0-4683-b1dc-a3aaa9837690"
+      }
+     ],
      "legalities": {
-      "standard": "not_legal",
-      "future": "not_legal",
+      "standard": "legal",
+      "future": "legal",
       "historic": "legal",
       "timeless": "legal",
       "gladiator": "legal",
-      "pioneer": "not_legal",
+      "pioneer": "legal",
       "modern": "legal",
       "legacy": "legal",
       "pauper": "legal",
       "vintage": "legal",
-      "penny": "not_legal",
+      "penny": "legal",
       "commander": "legal",
       "oathbreaker": "legal",
-      "standardbrawl": "not_legal",
+      "standardbrawl": "legal",
       "brawl": "legal",
       "competitivebrawl": "legal",
-      "alchemy": "not_legal",
+      "alchemy": "legal",
       "paupercommander": "legal",
       "duel": "legal",
       "oldschool": "not_legal",
       "premodern": "legal",
       "predh": "legal",
-      "tlr": "legal"
+      "tlr": "not_legal"
      },
      "games": [
       "paper",
+      "arena",
       "mtgo"
      ],
      "reserved": false,
      "game_changer": false,
-     "foil": true,
+     "foil": false,
      "nonfoil": true,
      "finishes": [
-      "nonfoil",
-      "foil"
+      "nonfoil"
      ],
      "oversized": false,
      "promo": false,
      "reprint": true,
      "variation": false,
-     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
-     "set": "10e",
-     "set_name": "Tenth Edition",
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
      "set_type": "core",
-     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
-     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
-     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
-     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
-     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
-     "collector_number": "268",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A4b7ac066-e5c7-43e6-9e7e-2739b24a905d&unique=prints",
+     "collector_number": "740",
      "digital": false,
-     "rarity": "common",
-     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "rarity": "uncommon",
+     "flavor_text": "Follow the light. In its absence, follow her.",
      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-     "artist": "D. J. Cleland-Hura",
+     "artist": "Greg Staples",
      "artist_ids": [
-      "87d21070-2432-4167-8aab-5968af1c14f3"
+      "93d65564-bf00-447b-8406-e2031f03b6b1"
      ],
-     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "illustration_id": "5f5651af-22fb-4fb8-a04c-1f34b5104bd9",
      "border_color": "black",
-     "frame": "2003",
+     "frame": "2015",
      "full_art": false,
      "textless": false,
-     "booster": true,
+     "booster": false,
      "story_spotlight": false,
-     "edhrec_rank": 8174,
-     "penny_rank": 11136,
+     "promo_types": [
+      "setextension"
+     ],
+     "edhrec_rank": 9513,
+     "penny_rank": 12650,
      "prices": {
-      "usd": "0.24",
-      "usd_foil": "3.29",
+      "usd": "0.25",
+      "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.18",
-      "eur_foil": "1.37",
-      "tix": "0.03"
+      "eur": "0.68",
+      "eur_foil": null,
+      "tix": null
      },
      "related_uris": {
-      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
-      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
-      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
-      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSerra%2BAngel",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSerra%2BAngel",
+      "edhrec": "https://edhrec.com/route/?cc=Serra+Angel"
      },
      "purchase_uris": {
-      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
-      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F695524%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=904192&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Serra+Angel&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
      }
     },
     "isSpell": false,
     "faceIndex": 0,
     "isToken": false,
-    "owner": "player_0",
-    "controller": "player_0",
+    "owner": "player_1",
+    "controller": "player_1",
     "timestamp": 3,
     "tapped": false,
     "traits": [
@@ -647,195 +741,6 @@
    },
    {
     "id": "perm_4",
-    "scryfallData": {
-     "object": "card",
-     "id": "d1995238-79cc-4381-9595-71ef11ea1e36",
-     "oracle_id": "ec49dfcf-d16d-4621-af4b-4a6f09043221",
-     "multiverse_ids": [
-      383368
-     ],
-     "mtgo_id": 53290,
-     "mtgo_foil_id": 53291,
-     "tcgplayer_id": 90949,
-     "cardmarket_id": 267595,
-     "name": "Runeclaw Bear",
-     "lang": "en",
-     "released_at": "2014-07-18",
-     "uri": "https://api.scryfall.com/cards/d1995238-79cc-4381-9595-71ef11ea1e36",
-     "scryfall_uri": "https://scryfall.com/card/m15/197/runeclaw-bear?utm_source=api",
-     "layout": "normal",
-     "highres_image": true,
-     "image_status": "highres_scan",
-     "image_updated_at": "2026-07-13T10:39:22Z",
-     "image_uris": {
-      "small": "https://cards.scryfall.io/small/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-      "normal": "https://cards.scryfall.io/normal/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-      "large": "https://cards.scryfall.io/large/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-      "png": "https://cards.scryfall.io/png/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.png?1783939162",
-      "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-      "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-      "thumb": "https://cards.scryfall.io/thumb/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
-      "grid": "https://cards.scryfall.io/grid/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
-      "display": "https://cards.scryfall.io/display/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
-      "art": "https://cards.scryfall.io/art/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
-      "crop": "https://cards.scryfall.io/crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
-      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162"
-     },
-     "mana_cost": "{1}{G}",
-     "cmc": 2,
-     "type_line": "Creature — Bear",
-     "oracle_text": "",
-     "power": "2",
-     "toughness": "2",
-     "colors": [
-      "G"
-     ],
-     "color_identity": [
-      "G"
-     ],
-     "keywords": [],
-     "legalities": {
-      "standard": "not_legal",
-      "future": "not_legal",
-      "historic": "legal",
-      "timeless": "legal",
-      "gladiator": "legal",
-      "pioneer": "legal",
-      "modern": "legal",
-      "legacy": "legal",
-      "pauper": "legal",
-      "vintage": "legal",
-      "penny": "legal",
-      "commander": "legal",
-      "oathbreaker": "legal",
-      "standardbrawl": "not_legal",
-      "brawl": "legal",
-      "competitivebrawl": "legal",
-      "alchemy": "not_legal",
-      "paupercommander": "legal",
-      "duel": "legal",
-      "oldschool": "not_legal",
-      "premodern": "not_legal",
-      "predh": "legal",
-      "tlr": "legal"
-     },
-     "games": [
-      "paper",
-      "mtgo"
-     ],
-     "reserved": false,
-     "game_changer": false,
-     "foil": true,
-     "nonfoil": true,
-     "finishes": [
-      "nonfoil",
-      "foil"
-     ],
-     "oversized": false,
-     "promo": false,
-     "reprint": true,
-     "variation": false,
-     "set_id": "6ce49890-3b37-42a5-8932-dbeef1d7b62c",
-     "set": "m15",
-     "set_name": "Magic 2015",
-     "set_type": "core",
-     "set_uri": "https://api.scryfall.com/sets/6ce49890-3b37-42a5-8932-dbeef1d7b62c",
-     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am15&unique=prints",
-     "scryfall_set_uri": "https://scryfall.com/sets/m15?utm_source=api",
-     "rulings_uri": "https://api.scryfall.com/cards/d1995238-79cc-4381-9595-71ef11ea1e36/rulings",
-     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aec49dfcf-d16d-4621-af4b-4a6f09043221&unique=prints",
-     "collector_number": "197",
-     "digital": false,
-     "rarity": "common",
-     "flavor_text": "The magic of the elves leaves its mark on the forest. The magic of the forest leaves its mark on the animals who live there. The animals of the forest leave their mark on all who trespass.",
-     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
-     "artist": "Jesper Ejsing",
-     "artist_ids": [
-      "a5f8354a-8b51-4e59-96b2-0e3aeae4fa1d"
-     ],
-     "illustration_id": "0bb0db79-2039-4f8b-a8ac-d7c952f07ba5",
-     "border_color": "black",
-     "frame": "2015",
-     "full_art": false,
-     "textless": false,
-     "booster": true,
-     "story_spotlight": false,
-     "edhrec_rank": 9324,
-     "penny_rank": 11007,
-     "prices": {
-      "usd": "0.18",
-      "usd_foil": "0.43",
-      "usd_etched": null,
-      "eur": "0.06",
-      "eur_foil": "0.35",
-      "tix": "0.03"
-     },
-     "related_uris": {
-      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=383368&printed=false",
-      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRuneclaw%2BBear",
-      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRuneclaw%2BBear",
-      "edhrec": "https://edhrec.com/route/?cc=Runeclaw+Bear"
-     },
-     "purchase_uris": {
-      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F90949%3Fpage%3D1",
-      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=267595&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
-      "cardhoarder": "https://www.cardhoarder.com/cards/53290?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
-     }
-    },
-    "isSpell": false,
-    "faceIndex": 0,
-    "isToken": false,
-    "owner": "player_1",
-    "controller": "player_1",
-    "timestamp": 4,
-    "tapped": false,
-    "traits": [
-     "Blocking"
-    ],
-    "counters": {},
-    "counterTimestamps": {},
-    "isFaceDown": false,
-    "faceDownMode": null,
-    "faceDownAs": null,
-    "face": null,
-    "roomLocked": null,
-    "cdaUserValue": null,
-    "classLevel": null,
-    "hasXValue": false,
-    "xValue": null,
-    "additionalCostPaid": false,
-    "additionalCostPaid2": false,
-    "additionalCostPaidMore": [],
-    "chosenCreatureType": null,
-    "chosenColor": null,
-    "chosenCardName": null,
-    "chosenExileIndex": null,
-    "chosenLandType": null,
-    "chosenCardType": null,
-    "chosenAbilities": null,
-    "linkedCards": null,
-    "graveyardEnchant": null,
-    "enteredUnderControlOf": null,
-    "returnedPermId": null,
-    "targetOpponentPlayerId": null,
-    "targetPlayerId": null,
-    "enchantedPlayerId": null,
-    "modalModeCounts": null,
-    "primaryTarget": null,
-    "multiTarget": null,
-    "slotTargets": {},
-    "modalTargets": {},
-    "modalTargetIds": {},
-    "copySource": null,
-    "targetTs": null,
-    "slotTs": {},
-    "copyTargetPermId": null,
-    "refPermId": null,
-    "choices": null,
-    "firedAtSnapshot": null
-   },
-   {
-    "id": "perm_5",
     "scryfallData": {
      "object": "card",
      "id": "81ac7bdf-a722-4bed-b480-a1c2f80c5d64",
@@ -976,9 +881,199 @@
     "isToken": false,
     "owner": "player_1",
     "controller": "player_1",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [
+     "Attacking"
+    ],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "oracle_id": "342199e0-15b6-4824-83da-25caef2592b3",
+     "multiverse_ids": [
+      129591
+     ],
+     "mtgo_id": 27040,
+     "mtgo_foil_id": 27041,
+     "tcgplayer_id": 15162,
+     "cardmarket_id": 16376,
+     "name": "Hill Giant",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "scryfall_uri": "https://scryfall.com/card/10e/212/hill-giant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "normal": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "large": "https://cards.scryfall.io/large/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "png": "https://cards.scryfall.io/png/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.png?1783943018",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Giant",
+     "oracle_text": "",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A342199e0-15b6-4824-83da-25caef2592b3&unique=prints",
+     "collector_number": "212",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Fortunately, hill giants have large blind spots in which a human can easily hide. Unfortunately, these blind spots are beneath the bottoms of their feet.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "fd46160d-4dd0-4ab6-b452-cff004f5e6f2",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29539,
+     "prices": {
+      "usd": "0.05",
+      "usd_foil": "0.83",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.28",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129591&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "edhrec": "https://edhrec.com/route/?cc=Hill+Giant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15162%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16376&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27040?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
     "timestamp": 5,
     "tapped": false,
-    "traits": [],
+    "traits": [
+     "Attacking"
+    ],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
@@ -1024,20 +1119,20 @@
   ],
   "firedAbilities": [
    {
-    "id": "act_perm_1_0_6",
+    "id": "act_perm_1_2_6",
     "kind": "activated",
     "pseudoKind": "ability",
     "sourceId": "perm_1",
     "isCommandZone": false,
     "commanderIdx": null,
-    "abilityIndex": 0,
+    "abilityIndex": 2,
     "timestamp": 6,
-    "effectText": "This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature.",
+    "effectText": "Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped.",
     "xValue": null,
     "hasXValue": false,
     "cdaUserValue": null,
     "linkedCards": null,
-    "fullText": "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature.",
+    "fullText": "{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped.",
     "chosenColor": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
@@ -1048,6 +1143,10 @@
     "equipTargetId": null,
     "attach": null,
     "face": null,
+    "costTap": {
+     "id": "perm_1",
+     "dir": "tap"
+    },
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -1056,32 +1155,36 @@
      [
       "perm_1",
       {
-       "name": "Sentinel",
+       "name": "Whip Vine",
        "types": [
-        "Artifact",
         "Creature"
        ],
        "supertypes": [],
        "subtypes": [
-        "Shapeshifter"
+        "Plant",
+        "Wall"
        ],
        "power": 1,
-       "toughness": 1,
+       "toughness": 4,
        "basePower": 1,
-       "baseToughness": 1,
+       "baseToughness": 4,
        "abilities": [
-        "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature."
+        "Defender; reach",
+        "You may choose not to untap this creature during your untap step.",
+        "{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped."
        ],
-       "colors": [],
-       "manaValue": 4,
-       "manaCost": "{4}",
+       "colors": [
+        "G"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{G}",
        "isCreature": true,
        "isToken": false,
        "isFaceDown": false,
        "isEmblem": false,
        "isSpell": false,
        "isZoneCard": false,
-       "oracleText": "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature.",
+       "oracleText": "Defender; reach\nYou may choose not to untap this creature during your untap step.\n{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped.",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
@@ -1095,12 +1198,16 @@
        "counters": {},
        "stickers": [],
        "traits": [
-        "Attacking"
+        "Blocking"
        ],
        "attackingPlayerId": null,
+       "blockingId": "perm_3",
+       "permId": "perm_1",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
-        "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature."
+        "Defender; reach",
+        "You may choose not to untap this creature during your untap step.",
+        "{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped."
        ],
        "cdaAbilities": [],
        "conditionalAbilityIndices": null,
@@ -1159,8 +1266,12 @@
        "cdaUserValue": null,
        "counters": {},
        "stickers": [],
-       "traits": [],
+       "traits": [
+        "Blocking"
+       ],
        "attackingPlayerId": null,
+       "blockingId": "perm_5",
+       "permId": "perm_2",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "{1}: This creature's power becomes the toughness of target creature blocking or being blocked by this creature minus 1 until end of turn, and its toughness becomes 1 plus the power of that creature until end of turn."
@@ -1182,31 +1293,34 @@
      [
       "perm_3",
       {
-       "name": "Grizzly Bears",
+       "name": "Serra Angel",
        "types": [
         "Creature"
        ],
        "supertypes": [],
        "subtypes": [
-        "Bear"
+        "Angel"
        ],
-       "power": 2,
-       "toughness": 2,
-       "basePower": 2,
-       "baseToughness": 2,
-       "abilities": [],
+       "power": 4,
+       "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 4,
+       "abilities": [
+        "Flying",
+        "Vigilance"
+       ],
        "colors": [
-        "G"
+        "W"
        ],
-       "manaValue": 2,
-       "manaCost": "{1}{G}",
+       "manaValue": 5,
+       "manaCost": "{3}{W}{W}",
        "isCreature": true,
        "isToken": false,
        "isFaceDown": false,
        "isEmblem": false,
        "isSpell": false,
        "isZoneCard": false,
-       "oracleText": "",
+       "oracleText": "Flying\nVigilance",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
@@ -1223,68 +1337,13 @@
         "Attacking"
        ],
        "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_3",
        "timesAttackedThisTurn": 0,
-       "allPrintedAbilities": [],
-       "cdaAbilities": [],
-       "conditionalAbilityIndices": null,
-       "conditionalAbilityConditions": null,
-       "sagaChapterThresholds": null,
-       "classLevelThresholds": null,
-       "classLevel": null,
-       "levelerData": null,
-       "spacecraftData": null,
-       "owner": "player_0",
-       "controller": "player_0",
-       "tapped": false,
-       "isCommander": false
-      }
-     ],
-     [
-      "perm_4",
-      {
-       "name": "Runeclaw Bear",
-       "types": [
-        "Creature"
+       "allPrintedAbilities": [
+        "Flying",
+        "Vigilance"
        ],
-       "supertypes": [],
-       "subtypes": [
-        "Bear"
-       ],
-       "power": 2,
-       "toughness": 2,
-       "basePower": 2,
-       "baseToughness": 2,
-       "abilities": [],
-       "colors": [
-        "G"
-       ],
-       "manaValue": 2,
-       "manaCost": "{1}{G}",
-       "isCreature": true,
-       "isToken": false,
-       "isFaceDown": false,
-       "isEmblem": false,
-       "isSpell": false,
-       "isZoneCard": false,
-       "oracleText": "",
-       "hasChangeling": false,
-       "isAllCreatureTypes": false,
-       "isAllLandTypes": false,
-       "allNames": null,
-       "opponentsControlEffects": [],
-       "abilitiesRemovedBy305_7": false,
-       "allAbilitiesRemoved": false,
-       "oracleTextModified": false,
-       "copySource": null,
-       "cdaUserValue": null,
-       "counters": {},
-       "stickers": [],
-       "traits": [
-        "Blocking"
-       ],
-       "attackingPlayerId": null,
-       "timesAttackedThisTurn": 0,
-       "allPrintedAbilities": [],
        "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
@@ -1300,7 +1359,7 @@
       }
      ],
      [
-      "perm_5",
+      "perm_4",
       {
        "name": "Air Elemental",
        "types": [
@@ -1341,12 +1400,78 @@
        "cdaUserValue": null,
        "counters": {},
        "stickers": [],
-       "traits": [],
+       "traits": [
+        "Attacking"
+       ],
        "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_4",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "Flying"
        ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Hill Giant",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Giant"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Attacking"
+       ],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
        "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
@@ -1366,27 +1491,27 @@
      "perms": [
       {
        "id": "perm_1",
-       "name": "Sentinel",
-       "imageUri": "https://cards.scryfall.io/small/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
+       "name": "Whip Vine",
+       "imageUri": "https://cards.scryfall.io/small/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
        "isManualEffect": false,
        "label": null,
        "traits": [
-        "Attacking"
+        "Blocking"
        ],
        "counters": {},
        "printedTypes": [
-        "Artifact",
         "Creature"
        ],
        "printedSupertypes": [],
        "printedSubtypes": [
-        "Shapeshifter"
+        "Plant",
+        "Wall"
        ],
        "printedPower": 1,
-       "printedToughness": 1,
+       "printedToughness": 4,
        "timestamp": 1
       },
       {
@@ -1398,7 +1523,9 @@
        "isToken": false,
        "isManualEffect": false,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Blocking"
+       ],
        "counters": {},
        "printedTypes": [
         "Creature"
@@ -1414,10 +1541,10 @@
       },
       {
        "id": "perm_3",
-       "name": "Grizzly Bears",
-       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-       "owner": "player_0",
-       "controller": "player_0",
+       "name": "Serra Angel",
+       "imageUri": "https://cards.scryfall.io/small/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091",
+       "owner": "player_1",
+       "controller": "player_1",
        "isToken": false,
        "isManualEffect": false,
        "label": null,
@@ -1430,38 +1557,14 @@
        ],
        "printedSupertypes": [],
        "printedSubtypes": [
-        "Bear"
+        "Angel"
        ],
-       "printedPower": 2,
-       "printedToughness": 2,
+       "printedPower": 4,
+       "printedToughness": 4,
        "timestamp": 3
       },
       {
        "id": "perm_4",
-       "name": "Runeclaw Bear",
-       "imageUri": "https://cards.scryfall.io/small/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-       "owner": "player_1",
-       "controller": "player_1",
-       "isToken": false,
-       "isManualEffect": false,
-       "label": null,
-       "traits": [
-        "Blocking"
-       ],
-       "counters": {},
-       "printedTypes": [
-        "Creature"
-       ],
-       "printedSupertypes": [],
-       "printedSubtypes": [
-        "Bear"
-       ],
-       "printedPower": 2,
-       "printedToughness": 2,
-       "timestamp": 4
-      },
-      {
-       "id": "perm_5",
        "name": "Air Elemental",
        "imageUri": "https://cards.scryfall.io/small/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
        "owner": "player_1",
@@ -1469,7 +1572,9 @@
        "isToken": false,
        "isManualEffect": false,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Attacking"
+       ],
        "counters": {},
        "printedTypes": [
         "Creature"
@@ -1480,6 +1585,30 @@
        ],
        "printedPower": 4,
        "printedToughness": 4,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Hill Giant",
+       "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [
+        "Attacking"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Giant"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
        "timestamp": 5
       }
      ],
@@ -1497,27 +1626,27 @@
       }
      ]
     },
-    "primaryTarget": "perm_1",
+    "primaryTarget": "perm_3",
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 6,
+    "targetTs": 7,
     "slotTs": {},
     "copyTargetPermId": null,
-    "refPermId": "perm_4",
+    "refPermId": null,
     "choices": null
    },
    {
-    "id": "act_perm_2_0_7",
+    "id": "act_perm_2_0_8",
     "kind": "activated",
     "pseudoKind": "ability",
     "sourceId": "perm_2",
     "isCommandZone": false,
     "commanderIdx": null,
     "abilityIndex": 0,
-    "timestamp": 7,
+    "timestamp": 8,
     "effectText": "This creature's power becomes the toughness of target creature blocking or being blocked by this creature minus 1 until end of turn, and its toughness becomes 1 plus the power of that creature until end of turn.",
     "xValue": null,
     "hasXValue": false,
@@ -1542,32 +1671,36 @@
      [
       "perm_1",
       {
-       "name": "Sentinel",
+       "name": "Whip Vine",
        "types": [
-        "Artifact",
         "Creature"
        ],
        "supertypes": [],
        "subtypes": [
-        "Shapeshifter"
+        "Plant",
+        "Wall"
        ],
        "power": 1,
-       "toughness": 3,
+       "toughness": 4,
        "basePower": 1,
-       "baseToughness": 3,
+       "baseToughness": 4,
        "abilities": [
-        "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature."
+        "Defender; reach",
+        "You may choose not to untap this creature during your untap step.",
+        "{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped."
        ],
-       "colors": [],
-       "manaValue": 4,
-       "manaCost": "{4}",
+       "colors": [
+        "G"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{G}",
        "isCreature": true,
        "isToken": false,
        "isFaceDown": false,
        "isEmblem": false,
        "isSpell": false,
        "isZoneCard": false,
-       "oracleText": "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature.",
+       "oracleText": "Defender; reach\nYou may choose not to untap this creature during your untap step.\n{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped.",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
@@ -1581,12 +1714,17 @@
        "counters": {},
        "stickers": [],
        "traits": [
-        "Attacking"
+        "Blocking",
+        "Tapped"
        ],
        "attackingPlayerId": null,
+       "blockingId": "perm_3",
+       "permId": "perm_1",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
-        "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature."
+        "Defender; reach",
+        "You may choose not to untap this creature during your untap step.",
+        "{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped."
        ],
        "cdaAbilities": [],
        "conditionalAbilityIndices": null,
@@ -1598,7 +1736,7 @@
        "spacecraftData": null,
        "owner": "player_0",
        "controller": "player_0",
-       "tapped": false,
+       "tapped": true,
        "isCommander": false
       }
      ],
@@ -1645,8 +1783,12 @@
        "cdaUserValue": null,
        "counters": {},
        "stickers": [],
-       "traits": [],
+       "traits": [
+        "Blocking"
+       ],
        "attackingPlayerId": null,
+       "blockingId": "perm_5",
+       "permId": "perm_2",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "{1}: This creature's power becomes the toughness of target creature blocking or being blocked by this creature minus 1 until end of turn, and its toughness becomes 1 plus the power of that creature until end of turn."
@@ -1668,31 +1810,34 @@
      [
       "perm_3",
       {
-       "name": "Grizzly Bears",
+       "name": "Serra Angel",
        "types": [
         "Creature"
        ],
        "supertypes": [],
        "subtypes": [
-        "Bear"
+        "Angel"
        ],
-       "power": 2,
-       "toughness": 2,
-       "basePower": 2,
-       "baseToughness": 2,
-       "abilities": [],
+       "power": 4,
+       "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 4,
+       "abilities": [
+        "Flying",
+        "Vigilance"
+       ],
        "colors": [
-        "G"
+        "W"
        ],
-       "manaValue": 2,
-       "manaCost": "{1}{G}",
+       "manaValue": 5,
+       "manaCost": "{3}{W}{W}",
        "isCreature": true,
        "isToken": false,
        "isFaceDown": false,
        "isEmblem": false,
        "isSpell": false,
        "isZoneCard": false,
-       "oracleText": "",
+       "oracleText": "Flying\nVigilance",
        "hasChangeling": false,
        "isAllCreatureTypes": false,
        "isAllLandTypes": false,
@@ -1706,71 +1851,17 @@
        "counters": {},
        "stickers": [],
        "traits": [
-        "Attacking"
+        "Attacking",
+        "Doesn't untap during Player 2's untap step"
        ],
        "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_3",
        "timesAttackedThisTurn": 0,
-       "allPrintedAbilities": [],
-       "cdaAbilities": [],
-       "conditionalAbilityIndices": null,
-       "conditionalAbilityConditions": null,
-       "sagaChapterThresholds": null,
-       "classLevelThresholds": null,
-       "classLevel": null,
-       "levelerData": null,
-       "spacecraftData": null,
-       "owner": "player_0",
-       "controller": "player_0",
-       "tapped": false,
-       "isCommander": false
-      }
-     ],
-     [
-      "perm_4",
-      {
-       "name": "Runeclaw Bear",
-       "types": [
-        "Creature"
+       "allPrintedAbilities": [
+        "Flying",
+        "Vigilance"
        ],
-       "supertypes": [],
-       "subtypes": [
-        "Bear"
-       ],
-       "power": 2,
-       "toughness": 2,
-       "basePower": 2,
-       "baseToughness": 2,
-       "abilities": [],
-       "colors": [
-        "G"
-       ],
-       "manaValue": 2,
-       "manaCost": "{1}{G}",
-       "isCreature": true,
-       "isToken": false,
-       "isFaceDown": false,
-       "isEmblem": false,
-       "isSpell": false,
-       "isZoneCard": false,
-       "oracleText": "",
-       "hasChangeling": false,
-       "isAllCreatureTypes": false,
-       "isAllLandTypes": false,
-       "allNames": null,
-       "opponentsControlEffects": [],
-       "abilitiesRemovedBy305_7": false,
-       "allAbilitiesRemoved": false,
-       "oracleTextModified": false,
-       "copySource": null,
-       "cdaUserValue": null,
-       "counters": {},
-       "stickers": [],
-       "traits": [
-        "Blocking"
-       ],
-       "attackingPlayerId": null,
-       "timesAttackedThisTurn": 0,
-       "allPrintedAbilities": [],
        "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
@@ -1786,7 +1877,7 @@
       }
      ],
      [
-      "perm_5",
+      "perm_4",
       {
        "name": "Air Elemental",
        "types": [
@@ -1827,12 +1918,78 @@
        "cdaUserValue": null,
        "counters": {},
        "stickers": [],
-       "traits": [],
+       "traits": [
+        "Attacking"
+       ],
        "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_4",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
         "Flying"
        ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Hill Giant",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Giant"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Attacking"
+       ],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
        "cdaAbilities": [],
        "conditionalAbilityIndices": null,
        "conditionalAbilityConditions": null,
@@ -1852,27 +2009,29 @@
      "perms": [
       {
        "id": "perm_1",
-       "name": "Sentinel",
-       "imageUri": "https://cards.scryfall.io/small/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
+       "name": "Whip Vine",
+       "imageUri": "https://cards.scryfall.io/small/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
        "isManualEffect": false,
        "label": null,
+       "tapped": true,
        "traits": [
-        "Attacking"
+        "Blocking",
+        "Tapped"
        ],
        "counters": {},
        "printedTypes": [
-        "Artifact",
         "Creature"
        ],
        "printedSupertypes": [],
        "printedSubtypes": [
-        "Shapeshifter"
+        "Plant",
+        "Wall"
        ],
        "printedPower": 1,
-       "printedToughness": 1,
+       "printedToughness": 4,
        "timestamp": 1
       },
       {
@@ -1884,7 +2043,9 @@
        "isToken": false,
        "isManualEffect": false,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Blocking"
+       ],
        "counters": {},
        "printedTypes": [
         "Creature"
@@ -1900,10 +2061,10 @@
       },
       {
        "id": "perm_3",
-       "name": "Grizzly Bears",
-       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
-       "owner": "player_0",
-       "controller": "player_0",
+       "name": "Serra Angel",
+       "imageUri": "https://cards.scryfall.io/small/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091",
+       "owner": "player_1",
+       "controller": "player_1",
        "isToken": false,
        "isManualEffect": false,
        "label": null,
@@ -1916,38 +2077,14 @@
        ],
        "printedSupertypes": [],
        "printedSubtypes": [
-        "Bear"
+        "Angel"
        ],
-       "printedPower": 2,
-       "printedToughness": 2,
+       "printedPower": 4,
+       "printedToughness": 4,
        "timestamp": 3
       },
       {
        "id": "perm_4",
-       "name": "Runeclaw Bear",
-       "imageUri": "https://cards.scryfall.io/small/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
-       "owner": "player_1",
-       "controller": "player_1",
-       "isToken": false,
-       "isManualEffect": false,
-       "label": null,
-       "traits": [
-        "Blocking"
-       ],
-       "counters": {},
-       "printedTypes": [
-        "Creature"
-       ],
-       "printedSupertypes": [],
-       "printedSubtypes": [
-        "Bear"
-       ],
-       "printedPower": 2,
-       "printedToughness": 2,
-       "timestamp": 4
-      },
-      {
-       "id": "perm_5",
        "name": "Air Elemental",
        "imageUri": "https://cards.scryfall.io/small/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
        "owner": "player_1",
@@ -1955,7 +2092,9 @@
        "isToken": false,
        "isManualEffect": false,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Attacking"
+       ],
        "counters": {},
        "printedTypes": [
         "Creature"
@@ -1966,12 +2105,36 @@
        ],
        "printedPower": 4,
        "printedToughness": 4,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Hill Giant",
+       "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [
+        "Attacking"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Giant"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
        "timestamp": 5
       },
       {
-       "id": "act_perm_1_0_6",
-       "name": "Sentinel (activated)",
-       "imageUri": "https://cards.scryfall.io/small/front/f/f/ffd4921f-cda5-4318-837d-a3fe4f0d9362.jpg?1783947353",
+       "id": "act_perm_1_2_6",
+       "name": "Whip Vine (activated)",
+       "imageUri": "https://cards.scryfall.io/small/front/4/b/4b66b9fe-47f1-4786-96d5-981d62012663.jpg?1783947168",
        "owner": "player_0",
        "controller": "player_0",
        "isToken": false,
@@ -2011,10 +2174,10 @@
     "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 7,
+    "targetTs": 8,
     "slotTs": {},
     "copyTargetPermId": null,
-    "refPermId": null,
+    "refPermId": "perm_5",
     "choices": null
    }
   ],
@@ -2028,7 +2191,7 @@
      "graveyardCount": 0,
      "startingLife": 20,
      "currentLife": 20,
-     "isYourTurn": true,
+     "isYourTurn": false,
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,
@@ -2050,7 +2213,7 @@
      "graveyardCount": 0,
      "startingLife": 20,
      "currentLife": 20,
-     "isYourTurn": false,
+     "isYourTurn": true,
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,
@@ -2075,33 +2238,34 @@
  "expected": {
   "permanents": [
    {
-    "perm": "Sentinel",
+    "perm": "Whip Vine",
     "final": {
-     "name": "Sentinel",
+     "name": "Whip Vine",
      "controller": "player_0",
      "supertypes": [],
      "types": [
-      "Artifact",
       "Creature"
      ],
      "subtypes": [
-      "Shapeshifter"
+      "Plant",
+      "Wall"
      ],
      "power": 1,
-     "toughness": 3,
-     "colors": [],
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
      "abilities": [
-      "{0}: This creature's base toughness becomes equal to 1 plus the power of target creature blocking or blocked by this creature."
+      "Defender; reach",
+      "You may choose not to untap this creature during your untap step.",
+      "{T}: Tap target creature with flying blocked by this creature. That creature doesn't untap during its controller's untap step for as long as this creature remains tapped."
      ],
      "traits": [
-      "Attacking"
+      "Blocking",
+      "Tapped"
      ]
     },
-    "changedBy": {
-     "7b": [
-      "Sentinel (activated)"
-     ]
-    }
+    "changedBy": {}
    },
    {
     "perm": "Sworn Defender",
@@ -2116,64 +2280,55 @@
       "Human",
       "Knight"
      ],
-     "power": 1,
-     "toughness": 3,
+     "power": 2,
+     "toughness": 4,
      "colors": [
       "W"
      ],
      "abilities": [
       "{1}: This creature's power becomes the toughness of target creature blocking or being blocked by this creature minus 1 until end of turn, and its toughness becomes 1 plus the power of that creature until end of turn."
-     ]
-    },
-    "changedBy": {}
-   },
-   {
-    "perm": "Grizzly Bears",
-    "final": {
-     "name": "Grizzly Bears",
-     "controller": "player_0",
-     "supertypes": [],
-     "types": [
-      "Creature"
      ],
-     "subtypes": [
-      "Bear"
-     ],
-     "power": 2,
-     "toughness": 2,
-     "colors": [
-      "G"
-     ],
-     "abilities": [],
      "traits": [
-      "Attacking"
+      "Blocking"
      ]
     },
-    "changedBy": {}
+    "changedBy": {
+     "7b": [
+      "Sworn Defender (activated)"
+     ]
+    }
    },
    {
-    "perm": "Runeclaw Bear",
+    "perm": "Serra Angel",
     "final": {
-     "name": "Runeclaw Bear",
+     "name": "Serra Angel",
      "controller": "player_1",
      "supertypes": [],
      "types": [
       "Creature"
      ],
      "subtypes": [
-      "Bear"
+      "Angel"
      ],
-     "power": 2,
-     "toughness": 2,
+     "power": 4,
+     "toughness": 4,
      "colors": [
-      "G"
+      "W"
      ],
-     "abilities": [],
+     "abilities": [
+      "Flying",
+      "Vigilance"
+     ],
      "traits": [
-      "Blocking"
+      "Attacking",
+      "Doesn't untap during Player 2's untap step"
      ]
     },
-    "changedBy": {}
+    "changedBy": {
+     "6": [
+      "Whip Vine (activated)"
+     ]
+    }
    },
    {
     "perm": "Air Elemental",
@@ -2194,35 +2349,58 @@
      ],
      "abilities": [
       "Flying"
+     ],
+     "traits": [
+      "Attacking"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Hill Giant",
+    "final": {
+     "name": "Hill Giant",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Giant"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [],
+     "traits": [
+      "Attacking"
      ]
     },
     "changedBy": {}
    }
   ],
   "order": {
+   "6": [
+    "Whip Vine (activated)"
+   ],
    "7b": [
-    "Sentinel (activated)",
     "Sworn Defender (activated)"
    ]
   },
   "effects": [
    {
-    "source": "Sentinel (activated)",
-    "layer": "7b",
-    "type": "set_pt",
+    "source": "Whip Vine (activated)",
+    "layer": "6",
+    "type": "add_ability",
     "scope": "targeted",
-    "target": "Sentinel",
+    "target": "Serra Angel",
     "params": {
-     "ptFromRef": {
-      "power": null,
-      "toughness": {
-       "add": 1,
-       "stat": "power"
-      }
-     },
-     "refPermId": "@Runeclaw Bear",
-     "toughness": 0,
-     "toughnessOnly": true
+     "ability": "Doesn't untap during its controller's untap step",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
     }
    },
    {
@@ -2243,7 +2421,7 @@
        "stat": "power"
       }
      },
-     "refPermId": null,
+     "refPermId": "@Hill Giant",
      "toughness": 0
     }
    }

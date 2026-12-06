@@ -1,19 +1,50 @@
 {
- "name": "Barreling Attack — +1/+1 for each creature blocking it, the number entered by hand",
- "notes": "Sweep group 7 (2026-10-07). \"When that creature becomes blocked this turn, it gets +1/+1 until end of turn for each creature blocking it\" opened with \"When\", so on a spell it was skipped as a trigger. It is now read as the next thing that happens to the spell's target. Who blocks whom is not recorded, so the count is a number typed on the spell's row (params.byHandCount, kept as the row's cdaUserValue and saved with the board). Two blockers: the Bears are 4/4 with trample.",
+ "name": "Barreling Attack — +1/+1 for each creature blocking it, counted from the blocks",
+ "notes": "Sweep group 7 (2026-10-07). \"When that creature becomes blocked this turn, it gets +1/+1 until end of turn for each creature blocking it\" opened with \"When\", so on a spell it was skipped as a trigger. It is now read as the next thing that happens to the spell's target. Since 2026-12-05 (Conor) each blocker picks the attacker it blocks (Battlefield.setBlockedAttacker, the \"Blocking …\" choice on its card) and the count is the blockers on it (_computeForEachCount); before, it was typed on the spell's row. The second player's Giant and Ogre block the Bears and the Runeclaw Bear does not block: the Bears are 4/4 with trample.",
  "recipe": {
   "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
    {
     "add": "Grizzly Bears",
     "as": "bears"
    },
    {
     "add": "Hill Giant",
-    "as": "giant"
+    "as": "giant",
+    "controller": "p2"
    },
    {
     "add": "Gray Ogre",
-    "as": "ogre"
+    "as": "ogre",
+    "controller": "p2"
+   },
+   {
+    "add": "Runeclaw Bear",
+    "as": "rune",
+    "controller": "p2"
+   },
+   {
+    "call": [
+     "toggleAttacking",
+     "@bears"
+    ]
+   },
+   {
+    "call": [
+     "toggleBlocking",
+     "@giant"
+    ]
+   },
+   {
+    "call": [
+     "toggleBlocking",
+     "@ogre"
+    ]
    },
    {
     "add": "Barreling Attack",
@@ -25,13 +56,6 @@
      "setTarget",
      "@spell",
      "@bears"
-    ]
-   },
-   {
-    "call": [
-     "setCDAValue",
-     "@spell",
-     2
     ]
    }
   ]
@@ -93,7 +117,8 @@
       "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
       "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
-      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001"
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
      },
      "mana_cost": "{1}{G}",
      "cmc": 2,
@@ -119,7 +144,7 @@
       "legacy": "legal",
       "pauper": "legal",
       "vintage": "legal",
-      "penny": "legal",
+      "penny": "not_legal",
       "commander": "legal",
       "oathbreaker": "legal",
       "standardbrawl": "not_legal",
@@ -174,14 +199,14 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 8114,
-     "penny_rank": 10982,
+     "edhrec_rank": 8174,
+     "penny_rank": 11136,
      "prices": {
-      "usd": "0.22",
+      "usd": "0.24",
       "usd_foil": "3.29",
       "usd_etched": null,
-      "eur": "0.11",
-      "eur_foil": "1.97",
+      "eur": "0.18",
+      "eur_foil": "1.37",
       "tix": "0.03"
      },
      "related_uris": {
@@ -203,11 +228,15 @@
     "controller": "player_0",
     "timestamp": 1,
     "tapped": false,
-    "traits": [],
+    "traits": [
+     "Attacking"
+    ],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -215,6 +244,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -223,6 +253,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -231,6 +264,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -272,7 +306,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
       "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
-      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018"
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
      },
      "mana_cost": "{3}{R}",
      "cmc": 4,
@@ -353,9 +388,9 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 29148,
+     "edhrec_rank": 29539,
      "prices": {
-      "usd": "0.04",
+      "usd": "0.05",
       "usd_foil": "0.83",
       "usd_etched": null,
       "eur": "0.02",
@@ -377,15 +412,20 @@
     "isSpell": false,
     "faceIndex": 0,
     "isToken": false,
-    "owner": "player_0",
-    "controller": "player_0",
+    "owner": "player_1",
+    "controller": "player_1",
     "timestamp": 2,
     "tapped": false,
-    "traits": [],
+    "traits": [
+     "Blocking"
+    ],
+    "blockingId": "perm_1",
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -393,6 +433,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -401,6 +442,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -409,6 +453,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -448,7 +493,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
       "display": "https://cards.scryfall.io/display/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
       "art": "https://cards.scryfall.io/art/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
-      "crop": "https://cards.scryfall.io/crop/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828"
+      "crop": "https://cards.scryfall.io/crop/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.jpg?1783947828"
      },
      "mana_cost": "{2}{R}",
      "cmc": 3,
@@ -527,12 +573,12 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 30971,
+     "edhrec_rank": 31307,
      "prices": {
-      "usd": "0.06",
+      "usd": "0.05",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.05",
+      "eur": "0.10",
       "eur_foil": null,
       "tix": null
      },
@@ -551,15 +597,20 @@
     "isSpell": false,
     "faceIndex": 0,
     "isToken": false,
-    "owner": "player_0",
-    "controller": "player_0",
+    "owner": "player_1",
+    "controller": "player_1",
     "timestamp": 3,
     "tapped": false,
-    "traits": [],
+    "traits": [
+     "Blocking"
+    ],
+    "blockingId": "perm_1",
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -567,6 +618,7 @@
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -575,6 +627,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -583,6 +638,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -593,6 +649,193 @@
    },
    {
     "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "d1995238-79cc-4381-9595-71ef11ea1e36",
+     "oracle_id": "ec49dfcf-d16d-4621-af4b-4a6f09043221",
+     "multiverse_ids": [
+      383368
+     ],
+     "mtgo_id": 53290,
+     "mtgo_foil_id": 53291,
+     "tcgplayer_id": 90949,
+     "cardmarket_id": 267595,
+     "name": "Runeclaw Bear",
+     "lang": "en",
+     "released_at": "2014-07-18",
+     "uri": "https://api.scryfall.com/cards/d1995238-79cc-4381-9595-71ef11ea1e36",
+     "scryfall_uri": "https://scryfall.com/card/m15/197/runeclaw-bear?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:39:22Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
+      "normal": "https://cards.scryfall.io/normal/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
+      "large": "https://cards.scryfall.io/large/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
+      "png": "https://cards.scryfall.io/png/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.png?1783939162",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
+      "grid": "https://cards.scryfall.io/grid/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
+      "display": "https://cards.scryfall.io/display/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
+      "art": "https://cards.scryfall.io/art/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.webp?1783939162",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "6ce49890-3b37-42a5-8932-dbeef1d7b62c",
+     "set": "m15",
+     "set_name": "Magic 2015",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/6ce49890-3b37-42a5-8932-dbeef1d7b62c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am15&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m15?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d1995238-79cc-4381-9595-71ef11ea1e36/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aec49dfcf-d16d-4621-af4b-4a6f09043221&unique=prints",
+     "collector_number": "197",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "The magic of the elves leaves its mark on the forest. The magic of the forest leaves its mark on the animals who live there. The animals of the forest leave their mark on all who trespass.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jesper Ejsing",
+     "artist_ids": [
+      "a5f8354a-8b51-4e59-96b2-0e3aeae4fa1d"
+     ],
+     "illustration_id": "0bb0db79-2039-4f8b-a8ac-d7c952f07ba5",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 9324,
+     "penny_rank": 11007,
+     "prices": {
+      "usd": "0.18",
+      "usd_foil": "0.43",
+      "usd_etched": null,
+      "eur": "0.06",
+      "eur_foil": "0.35",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=383368&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRuneclaw%2BBear",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRuneclaw%2BBear",
+      "edhrec": "https://edhrec.com/route/?cc=Runeclaw+Bear"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F90949%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=267595&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/53290?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
     "scryfallData": {
      "object": "card",
      "id": "a3a2955e-e714-419e-9e3d-7ae3d7fae041",
@@ -624,7 +867,8 @@
       "grid": "https://cards.scryfall.io/grid/front/a/3/a3a2955e-e714-419e-9e3d-7ae3d7fae041.webp?1783947082",
       "display": "https://cards.scryfall.io/display/front/a/3/a3a2955e-e714-419e-9e3d-7ae3d7fae041.webp?1783947082",
       "art": "https://cards.scryfall.io/art/front/a/3/a3a2955e-e714-419e-9e3d-7ae3d7fae041.webp?1783947082",
-      "crop": "https://cards.scryfall.io/crop/front/a/3/a3a2955e-e714-419e-9e3d-7ae3d7fae041.webp?1783947082"
+      "crop": "https://cards.scryfall.io/crop/front/a/3/a3a2955e-e714-419e-9e3d-7ae3d7fae041.webp?1783947082",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/3/a3a2955e-e714-419e-9e3d-7ae3d7fae041.jpg?1783947082"
      },
      "mana_cost": "{2}{R}{R}",
      "cmc": 4,
@@ -702,12 +946,12 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 29357,
+     "edhrec_rank": 29874,
      "prices": {
-      "usd": "0.52",
+      "usd": "0.54",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.93",
+      "eur": "0.64",
       "eur_foil": null,
       "tix": "0.02"
      },
@@ -728,20 +972,23 @@
     "isToken": false,
     "owner": "player_0",
     "controller": "player_0",
-    "timestamp": 4,
+    "timestamp": 5,
     "tapped": false,
     "traits": [],
     "counters": {},
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
-    "cdaUserValue": 2,
+    "cdaUserValue": null,
     "classLevel": null,
     "hasXValue": false,
     "xValue": null,
     "additionalCostPaid": false,
     "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
@@ -750,6 +997,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -758,8 +1008,9 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
-    "targetTs": 5,
+    "targetTs": 6,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
@@ -779,14 +1030,54 @@
         ],
         "power": 2,
         "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
         "colors": [
          "G"
         ],
-        "abilities": [],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Attacking"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
         "owner": "player_0",
         "controller": "player_0",
-        "isToken": false
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -802,14 +1093,54 @@
         ],
         "power": 3,
         "toughness": 3,
+        "basePower": 3,
+        "baseToughness": 3,
+        "abilities": [],
         "colors": [
          "R"
         ],
-        "abilities": [],
+        "manaValue": 4,
+        "manaCost": "{3}{R}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
-        "owner": "player_0",
-        "controller": "player_0",
-        "isToken": false
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Blocking"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": "perm_1",
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ],
       [
@@ -825,14 +1156,115 @@
         ],
         "power": 2,
         "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
         "colors": [
          "R"
         ],
-        "abilities": [],
+        "manaValue": 3,
+        "manaCost": "{2}{R}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
         "oracleText": "",
-        "owner": "player_0",
-        "controller": "player_0",
-        "isToken": false
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Blocking"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_4",
+       {
+        "name": "Runeclaw Bear",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_4",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
        }
       ]
      ],
@@ -846,7 +1278,9 @@
        "isToken": false,
        "isManualEffect": false,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Attacking"
+       ],
        "counters": {},
        "printedTypes": [
         "Creature"
@@ -863,12 +1297,14 @@
        "id": "perm_2",
        "name": "Hill Giant",
        "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
-       "owner": "player_0",
-       "controller": "player_0",
+       "owner": "player_1",
+       "controller": "player_1",
        "isToken": false,
        "isManualEffect": false,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Blocking"
+       ],
        "counters": {},
        "printedTypes": [
         "Creature"
@@ -885,12 +1321,14 @@
        "id": "perm_3",
        "name": "Gray Ogre",
        "imageUri": "https://cards.scryfall.io/small/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.jpg?1783947828",
-       "owner": "player_0",
-       "controller": "player_0",
+       "owner": "player_1",
+       "controller": "player_1",
        "isToken": false,
        "isManualEffect": false,
        "label": null,
-       "traits": [],
+       "traits": [
+        "Blocking"
+       ],
        "counters": {},
        "printedTypes": [
         "Creature"
@@ -902,6 +1340,28 @@
        "printedPower": 2,
        "printedToughness": 2,
        "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Runeclaw Bear",
+       "imageUri": "https://cards.scryfall.io/small/front/d/1/d1995238-79cc-4381-9595-71ef11ea1e36.jpg?1783939162",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 4
       }
      ],
      "mutateStacks": [],
@@ -911,6 +1371,10 @@
       {
        "id": "player_0",
        "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
       }
      ]
     }
@@ -939,13 +1403,35 @@
     "graveyard": [],
     "libraryTop": null,
     "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
    }
   ],
   "exile": [],
   "mutateStacks": [],
   "bestowTargets": [],
   "activePlayerId": "player_0",
-  "nextPlayerId": 1,
+  "nextPlayerId": 2,
   "explanationMode": "teaching",
   "inspectedId": null
  },
@@ -970,6 +1456,9 @@
      ],
      "abilities": [
       "Trample"
+     ],
+     "traits": [
+      "Attacking"
      ]
     },
     "changedBy": {
@@ -985,7 +1474,7 @@
     "perm": "Hill Giant",
     "final": {
      "name": "Hill Giant",
-     "controller": "player_0",
+     "controller": "player_1",
      "supertypes": [],
      "types": [
       "Creature"
@@ -998,7 +1487,10 @@
      "colors": [
       "R"
      ],
-     "abilities": []
+     "abilities": [],
+     "traits": [
+      "Blocking"
+     ]
     },
     "changedBy": {}
    },
@@ -1006,7 +1498,7 @@
     "perm": "Gray Ogre",
     "final": {
      "name": "Gray Ogre",
-     "controller": "player_0",
+     "controller": "player_1",
      "supertypes": [],
      "types": [
       "Creature"
@@ -1018,6 +1510,30 @@
      "toughness": 2,
      "colors": [
       "R"
+     ],
+     "abilities": [],
+     "traits": [
+      "Blocking"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Runeclaw Bear",
+    "final": {
+     "name": "Runeclaw Bear",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
      ],
      "abilities": []
     },
@@ -1063,12 +1579,11 @@
     "params": {
      "basePower": 1,
      "baseToughness": 1,
-     "byHandCount": true,
      "forEachDesc": "creature blocking it",
      "isGraveyardCount": false,
      "power": 1,
      "toughness": 1,
-     "userAdjustable": true
+     "userAdjustable": false
     }
    },
    {

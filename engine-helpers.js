@@ -143,6 +143,8 @@ function snapshotState(state) {
     stickers: state.stickers ? state.stickers.slice() : [],
     traits: [...(state.traits || [])],
     attackingPlayerId: state.attackingPlayerId || null,
+    blockingId: state.blockingId || null,
+    permId: state.permId,
     timesAttackedThisTurn: state.timesAttackedThisTurn || 0,
     allPrintedAbilities: state.allPrintedAbilities ? [...state.allPrintedAbilities] : null,
     cdaAbilities: state.cdaAbilities ? [...state.cdaAbilities] : [],
@@ -420,13 +422,12 @@ function _mayBlockState(st, allStates) {
 }
 
 /* Is the target state in combat with the source as the words say? `kind`:
-   'blockedBy' (the target is an attacker the source blocks: "blocked by this creature", "it's
+   'blockedBy' (the target is the attacker the source blocks: "blocked by this creature", "it's
    blocking"), 'blocking' (the target blocks the source: "blocking this creature / it"), 'either',
    'blockingAttached' (blocks what the source is attached to: "blocking equipped creature"),
-   'blockingYours' ("blocking a creature you control"). Who blocks whom is not recorded, so an
-   attacker on the blocking source's controller, or a blocker controlled by the player the source
-   attacks, is taken as in combat with it. Without a source (a caller that does not pass it), any
-   opposing attacker or blocker. */
+   'blockingYours' ("blocking a creature you control"). Read from the blocks picked on the
+   blockers (blockingId, Battlefield.setBlockedAttacker). Without a source (a caller that does
+   not pass it), any opposing attacker or blocker. */
 function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
   const traits = (target && target.traits) || [];
   const attacking = traits.includes('Attacking'), blocking = traits.includes('Blocking');
@@ -434,11 +435,11 @@ function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
   const srcPerm = sourceId && typeof Battlefield !== 'undefined' ? Battlefield.getPermById(sourceId) : null;
   // (A fired ability is judged on the board it was fired on, as its targets are.)
   if (srcPerm && srcPerm._firedAtStates) allStates = srcPerm._firedAtStates;
-  const get = (id) => (allStates && allStates.get && allStates.get(id)) || null;
+  const get = (id) => (id && allStates && allStates.get && allStates.get(id)) || null;
   if (kind === 'blockingYours') {
     if (!blocking || !effectCtrl) return false;
-    const states = allStates && allStates.values ? [...allStates.values()] : [];
-    return states.some(s => s && _combatCtrl(s) === effectCtrl && (s.traits || []).includes('Attacking') && _attackedPlayerId(s) === tCtrl);
+    const blocked = get(target.blockingId);
+    return !!blocked && _combatCtrl(blocked) === effectCtrl;
   }
   let srcId = null;
   if (srcPerm) srcId = srcPerm.abilitySourceId || srcPerm.id;
@@ -450,9 +451,8 @@ function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
   const src = srcId ? (get(srcId) || (typeof Battlefield !== 'undefined' ? Battlefield.getAllFinalStates().get(srcId) : null)) : null;
   const wantBlocker = kind !== 'blockedBy', wantAttacker = kind === 'blockedBy' || kind === 'either';
   if (!src) return (attacking && wantAttacker || blocking && wantBlocker) && (!effectCtrl || tCtrl !== effectCtrl);
-  const sTraits = src.traits || [];
-  if (wantAttacker && attacking && sTraits.includes('Blocking') && _attackedPlayerId(target) === _combatCtrl(src)) return true;
-  if (wantBlocker && blocking && sTraits.includes('Attacking') && tCtrl === _attackedPlayerId(src)) return true;
+  if (wantAttacker && attacking && (src.traits || []).includes('Blocking') && src.blockingId === target.permId) return true;
+  if (wantBlocker && blocking && target.blockingId === srcId) return true;
   return false;
 }
 

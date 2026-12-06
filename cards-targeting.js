@@ -315,6 +315,8 @@ function _restrictionState(tState, fs, t) {
     traits: tState.traits || src.traits || t.traits || [],
     // ("Target creature blocked by this creature" — Whip Vine: whom it attacks, _attackedPlayerId.)
     attackingPlayerId: tState.attackingPlayerId || src.attackingPlayerId || t.attackingPlayerId || null,
+    blockingId: tState.blockingId || src.blockingId || t.blockingId || null,
+    permId: t.id,
     // ("Equip commander {3}" - Unstable Molecule Suit.)
     isCommander: !!src.isCommander,
   };

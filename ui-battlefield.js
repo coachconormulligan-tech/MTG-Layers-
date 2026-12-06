@@ -555,6 +555,7 @@ function renderBattlefield() {
         >Rooms ${unlockedCount}/${p.roomFaces.length}</button>`;
       })() : ''}
       ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Attacking') ? renderAttackedPlayerSelect(p) : ''}
+      ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Blocking') ? renderBlockedAttackerSelect(p) : ''}
       ${p.isToken ? '<div class="bf-card-token-badge">TOKEN</div>' : ''}
       ${_cardFs?.copySource ? '<div class="bf-card-copy-badge">COPY</div>' : ''}
       ${(p.isSpell || (p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility)) ? '<div class="bf-card-spell-badge">SPELL</div>' : ''}
@@ -1167,6 +1168,26 @@ function renderAttackedPlayerSelect(p) {
   const attacked = _attackedPlayerId(p);
   return `<select class="bf-card-attack-select" title="Which player this creature is attacking" onclick="event.stopPropagation()" onchange="setAttackingPlayer('${p.id}', this.value)">${
     others.map(pl => `<option value="${escapeAttr(pl.id)}"${pl.id === attacked ? ' selected' : ''}>Attacking ${escapeHtml(pl.name)}</option>`).join('')}</select>`;
+}
+
+// Which attacker a blocking creature blocks: the creatures attacking its controller (Conor,
+// 2026-12-05). Several may block the same attacker; "for each creature blocking it" counts them.
+function renderBlockedAttackerSelect(p) {
+  const states = Battlefield.getAllFinalStates();
+  const ids = Battlefield._attackersOnBlocker(p.id, states);
+  if (!ids.length) return '';
+  return `<select class="bf-card-attack-select" title="Which attacking creature this creature blocks" onclick="event.stopPropagation()" onchange="setBlockedAttacker('${p.id}', this.value)">${
+    ids.map(id => {
+      const a = Battlefield.getPermById(id), st = states.get(id);
+      const name = ((st && st.name) || a.name) + (a.label ? ' ' + a.label : '');
+      return `<option value="${escapeAttr(id)}"${id === p.blockingId ? ' selected' : ''}>Blocking ${escapeHtml(name)}</option>`;
+    }).join('')}</select>`;
+}
+
+function setBlockedAttacker(id, attackerId) {
+  Battlefield.setBlockedAttacker(id, attackerId);
+  Battlefield.evaluate();
+  renderAll();
 }
 
 function setAttackingPlayer(id, playerId) {

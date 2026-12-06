@@ -1,58 +1,20 @@
 {
-  "name": "Barreling Attack — +1/+1 for each creature blocking it, the number entered by hand",
-  "notes": "Sweep group 7 (2026-10-07). \"When that creature becomes blocked this turn, it gets +1/+1 until end of turn for each creature blocking it\" opened with \"When\", so on a spell it was skipped as a trigger. It is now read as the next thing that happens to the spell's target. Who blocks whom is not recorded, so the count is a number typed on the spell's row (params.byHandCount, kept as the row's cdaUserValue and saved with the board). Two blockers: the Bears are 4/4 with trample.",
+  "name": "Barreling Attack — +1/+1 for each creature blocking it, counted from the blocks",
+  "notes": "Sweep group 7 (2026-10-07). \"When that creature becomes blocked this turn, it gets +1/+1 until end of turn for each creature blocking it\" opened with \"When\", so on a spell it was skipped as a trigger. It is now read as the next thing that happens to the spell's target. Since 2026-12-05 (Conor) each blocker picks the attacker it blocks (Battlefield.setBlockedAttacker, the \"Blocking …\" choice on its card) and the count is the blockers on it (_computeForEachCount); before, it was typed on the spell's row. The second player's Giant and Ogre block the Bears and the Runeclaw Bear does not block: the Bears are 4/4 with trample.",
   "steps": [
-    {
-      "add": "Grizzly Bears",
-      "as": "bears"
-    },
-    {
-      "add": "Hill Giant",
-      "as": "giant"
-    },
-    {
-      "add": "Gray Ogre",
-      "as": "ogre"
-    },
-    {
-      "add": "Barreling Attack",
-      "as": "spell",
-      "spell": true
-    },
-    {
-      "call": [
-        "setTarget",
-        "@spell",
-        "@bears"
-      ]
-    },
-    {
-      "call": [
-        "setCDAValue",
-        "@spell",
-        2
-      ]
-    }
+    { "call": ["addPlayer", "Player 2"] },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Hill Giant", "as": "giant", "controller": "p2" },
+    { "add": "Gray Ogre", "as": "ogre", "controller": "p2" },
+    { "add": "Runeclaw Bear", "as": "rune", "controller": "p2" },
+    { "call": ["toggleAttacking", "@bears"] },
+    { "call": ["toggleBlocking", "@giant"] },
+    { "call": ["toggleBlocking", "@ogre"] },
+    { "add": "Barreling Attack", "as": "spell", "spell": true },
+    { "call": ["setTarget", "@spell", "@bears"] }
   ],
   "asserts": [
-    {
-      "perm": "Grizzly Bears",
-      "final": {
-        "power": 4,
-        "toughness": 4,
-        "abilities": {
-          "$includes": [
-            "Trample"
-          ]
-        }
-      }
-    },
-    {
-      "perm": "Hill Giant",
-      "final": {
-        "power": 3,
-        "toughness": 3
-      }
-    }
+    { "perm": "Grizzly Bears", "final": { "power": 4, "toughness": 4, "abilities": { "$includes": ["Trample"] } } },
+    { "perm": "Hill Giant", "final": { "power": 3, "toughness": 3 } }
   ]
 }

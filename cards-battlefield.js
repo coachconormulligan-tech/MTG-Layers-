@@ -2272,9 +2272,18 @@ const Battlefield = {
      creature of the player whose turn it is, then a blocker that is not a creature, is its
      controller's own turn's, or whose controller nothing attacks. Run after anything that
      changes who attacks or whose turn it is. Returns true when something was dropped. */
-  syncCombat() {
+  syncCombat(opts) {
     let changed = false;
     let states = this.getAllFinalStates();
+    if (opts && opts.fillOnly) {
+      for (const p of this.permanents) {
+        if (!(p.traits || []).includes('Blocking') || p.blockingId) continue;
+        const first = this._attackersOnBlocker(p.id, states)[0];
+        if (first) { p.blockingId = first; changed = true; }
+      }
+      if (changed) this._invalidate();
+      return changed;
+    }
     for (const p of this.permanents) {
       if (!(p.traits || []).includes('Attacking') || _mayAttackState(states.get(p.id))) continue;
       p.traits = p.traits.filter(t => t !== 'Attacking');
@@ -2286,10 +2295,43 @@ const Battlefield = {
     for (const p of this.permanents) {
       if (!(p.traits || []).includes('Blocking') || _mayBlockState(states.get(p.id), states)) continue;
       p.traits = p.traits.filter(t => t !== 'Blocking');
+      delete p.blockingId;
       dropped = true;
     }
-    if (dropped) this._invalidate();
-    return changed || dropped;
+    if (dropped) { this._invalidate(); states = this.getAllFinalStates(); }
+    // A blocker blocks one attacker on its controller (setBlockedAttacker); when that one is
+    // gone, the first other one.
+    let moved = false;
+    for (const p of this.permanents) {
+      if (!(p.traits || []).includes('Blocking')) continue;
+      const ok = this._attackersOnBlocker(p.id, states);
+      if (ok.includes(p.blockingId)) continue;
+      p.blockingId = ok[0];
+      moved = true;
+    }
+    if (moved) this._invalidate();
+    return changed || dropped || moved;
+  },
+
+  /* The attackers a blocker may block: those attacking its controller, in board order. */
+  _attackersOnBlocker(id, states) {
+    states = states || this.getAllFinalStates();
+    const ctrl = _combatCtrl(states.get(id));
+    return this.permanents.filter(q => {
+      const st = states.get(q.id);
+      return st && (st.traits || []).includes('Attacking') && _attackedPlayerId(st) === ctrl;
+    }).map(q => q.id);
+  },
+
+  /* Which attacker a blocking creature blocks (the "Blocking …" pick on its card, Conor
+     2026-12-05): one attacking its controller. Several may block the same attacker. */
+  setBlockedAttacker(id, attackerId) {
+    const perm = this.getPermById(id);
+    if (!perm || !(perm.traits || []).includes('Blocking')) return false;
+    if (!this._attackersOnBlocker(id).includes(attackerId)) return false;
+    this._invalidate();
+    perm.blockingId = attackerId;
+    return true;
   },
 
   /* Which player an attacking creature is attacking (the pick on the card). Any player but
@@ -2322,18 +2364,23 @@ const Battlefield = {
     if (!perm) return false;
     if (!perm.traits) perm.traits = [];
     const isBlocking = perm.traits.includes('Blocking');
+    let blocks = null;
     if (!isBlocking) {
       const states = this.getAllFinalStates();
       if (!_mayBlockState(states.get(id), states)) return false;
+      blocks = this._attackersOnBlocker(id, states)[0];
     }
     this._invalidate();
     if (isBlocking) {
       perm.traits = perm.traits.filter(t => t !== 'Blocking');
+      delete perm.blockingId;
     } else {
       // Mutually exclusive with Attacking (never both: a blocker is not the turn player's)
       perm.traits = perm.traits.filter(t => t !== 'Attacking');
       delete perm.attackingPlayerId;
       perm.traits.push('Blocking');
+      // It blocks the first attacker on its controller until another is picked.
+      perm.blockingId = blocks;
     }
     return true;
   },
@@ -4241,6 +4288,7 @@ const Battlefield = {
         tapped: !!p.tapped,
         traits: Array.isArray(p.traits) ? p.traits.slice() : [],
         attackingPlayerId: p.attackingPlayerId || undefined,
+        blockingId: p.blockingId || undefined,
         timesAttackedThisTurn: p.timesAttackedThisTurn || undefined,
         counters: { ...(p.counters || {}) },
         counterTimestamps: { ...(p.counterTimestamps || {}) },
@@ -4548,6 +4596,16 @@ const Battlefield = {
       for (const e of this.effects) { if (e.sourceId === np.id && !e._isCounterEffect) e.timestamp = r.timestamp; }
     }
 
+    // Which attacker each blocker blocks, once every permanent has its new id.
+    for (const r of data.perms || []) {
+      const np = r.blockingId && this.getPermById(idMap[r.id]);
+      if (np && idMap[r.blockingId]) np.blockingId = idMap[r.blockingId];
+    }
+    this._invalidate();
+    // (A board saved before blocks were picked: each blocker blocks the first attacker on its
+    // controller, before the fired abilities below take their snapshot of the board. Nothing is
+    // dropped yet: a land an ability below animates is not a creature until then.)
+    this.syncCombat({ fillOnly: true });
     // Re-add emblems (addEmblem pushes a pseudo-perm + a player.emblems entry), before the fired
     // abilities: one fired from an emblem has the emblem as its source.
     for (const pl of data.players || []) {
@@ -4794,7 +4852,8 @@ const Battlefield = {
       const snap = new Map();
       for (const [oldId, st] of f.firedAtStates) {
         const newId = idMap[oldId];
-        if (newId) snap.set(newId, st);
+        // (The ids a state names are translated too: its own, and the attacker it blocks.)
+        if (newId) snap.set(newId, Object.assign({}, st, { permId: newId, blockingId: (st && st.blockingId && idMap[st.blockingId]) || null }));
       }
       const pseudo = this.getPermById(nsId);
       if (pseudo) pseudo._firedAtStates = snap;

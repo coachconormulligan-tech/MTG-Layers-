@@ -54,6 +54,8 @@ function createBaseState(permanent) {
     stickers: (permanent.stickers || []).map(s => ({ kind: s.kind, text: s.text || '', power: s.power, toughness: s.toughness })),
     traits: [...(permanent.traits || [])], // special traits like "Has all card names"
     attackingPlayerId: permanent.attackingPlayerId || null, // the player an attacker was declared against
+    blockingId: permanent.blockingId || null, // the attacker a blocker blocks (Battlefield.setBlockedAttacker)
+    permId: permanent.id,
     timesAttackedThisTurn: permanent.timesAttackedThisTurn || 0, // typed by hand (Moraug)
     allPrintedAbilities: allPrinted, // full list including conditional for display
     cdaAbilities: [...(permanent._cdaAbilities || [])], // printed lines that are characteristic-defining abilities (label only)

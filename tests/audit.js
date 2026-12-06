@@ -923,10 +923,11 @@ function interpretPhrase(phrase, env) {
     // "Target creature with flying blocked by this creature" (Whip Vine): the board keeps no record
     // of who blocks whom, but only an attacking creature can be blocked (CR 509.1a), and on the
     // two-player board an opponent's.
-    // (And only while the card blocks.)
+    // (And only while the card blocks, the attacker it blocks.)
     if ((m = tail.match(/^blocked by(?: this [a-z-]+)?\b\s*/))) {
-      clauseTests.push((st, p, ctx) => traitsOf(st, p).includes('Attacking') && ctrlOf(st, p) !== ctx.sourceCtrl &&
-        traitsOf(ctx.preStates.get(ctx.sourceId), Battlefield.getPermById(ctx.sourceId) || {}).includes('Blocking'));
+      // (The attacker its block is on: blockingId, Battlefield.setBlockedAttacker.)
+      clauseTests.push((st, p, ctx) => { const s0 = ctx.preStates.get(ctx.sourceId);
+        return traitsOf(st, p).includes('Attacking') && traitsOf(s0, Battlefield.getPermById(ctx.sourceId) || {}).includes('Blocking') && !!s0 && s0.blockingId === p.id; });
       tail = tail.slice(m[0].length); continue;
     }
     if ((m = tail.match(/^with (?:a|an) \+1\/\+1 counter on it\s*/))) { clauseTests.push((st, p) => counterCount(st, p, '+1/+1') > 0); tail = tail.slice(m[0].length); continue; }

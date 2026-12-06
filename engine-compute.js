@@ -111,6 +111,19 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     .replace(/\s+on the battlefield$/, '')
     .replace(/,?\s*to a maximum of \d+$/, '');
 
+  // "For each creature blocking it [beyond the first]" (Rabid Elephant, Barreling Attack, Gang of
+  // Elk): the blockers whose pick is that creature (blockingId, Battlefield.setBlockedAttacker;
+  // Conor, 2026-12-05). "It" is the creature the effect is on, "this creature" the source.
+  const blockersM = rawDesc.match(/^creatures? blocking (it|that creature|this creature)\b/);
+  if (blockersM) {
+    const on = blockersM[1] === 'this creature' ? sourceState : selfState;
+    const id = on && on.permId;
+    if (!id) return 0;
+    let n = 0;
+    for (const st of allStates.values()) if (st && (st.traits || []).includes('Blocking') && st.blockingId === id) n++;
+    // ("… beyond the first" — Jungle Wurm.)
+    return /\bbeyond the first\b/.test(rawDesc) ? Math.max(0, n - 1) : n;
+  }
   // "for each other creature you control named Timberpack Wolf", "the number of creatures you
   // control named Cleric of the Forward Order": permanents of that kind by name (CR 201.4).
   // (Also "other creature on the battlefield named Relentless Rats", "other creature named Seven

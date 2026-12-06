@@ -4554,15 +4554,16 @@ function parseCardEffects(permanent, card, opts = {}) {
         let cleanTarget = countTarget;
         if (/\battacking a player\b/i.test(fullSentence)) cleanTarget = cleanTarget.replace(/\bthat player controls$/i, 'defending player controls');
         // A count the board cannot give is entered by hand on the row of the spell or ability:
-        // who blocks whom is not recorded ("for each creature blocking it [beyond the first]" —
-        // Rabid Elephant, Barreling Attack), nor which cards a spell just milled ("for each
+        // which cards a spell just milled ("for each
         // creature card put into your graveyard this way" — Song of Blood), nor what happened
         // earlier in the turn ("creatures that entered the battlefield under your control this
         // turn" — Kinbinding; "cards you've drawn this turn" — Knowledge Is Power), nor the mana
         // a spell was cast with ("colors of mana spent to cast this spell" — Roilmage's Trick).
         // ("Each time it has attacked this turn" — Moraug — differs per creature and is typed on
         // each creature instead; _computeForEachCount reads it.)
-        const byHand = /\bblocking (?:it|this creature|that creature)\b|\bthis way$|\bthis turn$|\bmana spent to cast\b/i.test(countTarget)
+        // ("For each creature blocking it" is counted from the blocks picked on the blockers,
+        // _computeForEachCount.)
+        const byHand = /\bthis way$|\bthis turn$|\bmana spent to cast\b/i.test(countTarget)
           && !/\bit has attacked this turn$/i.test(countTarget);
         const isGraveyard = !byHand && countTarget.toLowerCase().includes('graveyard');
         const _effFe = pushEff('7c', EFFECT_TYPE.MODIFY_PT, {
