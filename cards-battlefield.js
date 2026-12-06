@@ -704,6 +704,9 @@ const Battlefield = {
     let triggerSubject = 'creature'; // safe default
     let triggerHasAnother = false;
     let triggerIsSelf = false; // true when condition starts with "this creature/this permanent/this card"
+    // "Whenever equipped creature attacks, it gains deathtouch …" (Reaper's Talisman): a pronoun
+    // with no target before it is the permanent the source is attached to, not a new target.
+    let triggerAttached = null;
     if (fullText && kind === 'trigger') {
       // A modal trigger's full text carries its "• …" mode lines; the condition is in the first.
       const headLine = fullText.trim().split('\n')[0];
@@ -717,6 +720,16 @@ const Battlefield = {
       // "You may exert this creature as it attacks. When you do, it gets …": "it" is the exerter.
       if (/^this\s+(?:creature|permanent|card|token)\b/i.test(condCore) || /^you may exert this\b/i.test(condCore)) {
         triggerIsSelf = true;
+      }
+      // "Whenever this creature or equipped creature attacks, it gets +2/+0" (Chainflail Centipede):
+      // attached, the source is no creature and only the equipped one can be meant.
+      const _attM = condCore.match(/^(this\s+creature\s+or\s+)?((?:equipped|enchanted|fortified)\s+(?:creature|permanent|land|artifact))\b(?!'s)/i);
+      // ("When enchanted creature dies, … It loses "enchant creature" …" — Takklemaggot: once it
+      // has left, "it" is not that creature.)
+      const _attGone = /^(?:this\s+creature\s+or\s+)?(?:equipped|enchanted|fortified)\s+\w+\s+(?:dies|leaves\b|is put into)/i.test(condCore);
+      if (_attM && !_attGone && (!_attM[1] || this._attachedTargetOf(sourcePermId))) {
+        triggerAttached = _attM[2].toLowerCase();
+        triggerIsSelf = false;
       }
       // "another [subtype/type]" — also marks that the source itself is excluded
       const anotherMatch = condText.match(/\banother\s+((?:nontoken\s+)?[A-Za-z]\w*)/i);
@@ -843,6 +856,7 @@ const Battlefield = {
         (_, n1, n2, verb, offset, whole) => {
           const noun = (n1 || n2).toLowerCase();
           const real = targetFor(whole, offset, noun);
+          if (!real && triggerAttached && triggerAttached.endsWith(' ' + noun)) return `${triggerAttached} ${verb}`;
           if (!real) didItConversion = true;
           return `${real || 'target ' + noun} ${verb}`;
         });
@@ -868,6 +882,9 @@ const Battlefield = {
     // A pronoun subject becomes the target it stands for, or failing that a guess.
     const pronounSubject = (noun) => (_, verb, offset, whole) => {
       const real = targetFor(whole, offset, noun);
+      // (The attached permanent: "Whenever enchanted creature becomes blocked, it gets +4/+0" —
+      // Bestial Fury; "… the creature gets +2/+2" — Slab Hammer.)
+      if (!real && triggerAttached && (!noun || triggerAttached.endsWith(' ' + noun))) return `${triggerAttached} ${verb}`;
       if (!real) didItConversion = true;
       return `${real || guessTarget(triggerSubject)} ${verb}`;
     };
@@ -892,6 +909,10 @@ const Battlefield = {
       // Replace "it gets/gains/has/is/becomes/loses" → "target [subject] gets/gains/..."
       // (Not "Target opponent whose turn it is puts …" — The Beamtown Bullies.)
       parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s)\bit\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, pronounSubject(null));
+      // "Whenever enchanted creature attacks, if its power is 2 or less, it can't be blocked this
+      // turn" (Writ of Passage), "… it doesn't untap …" (Stitcher's Graft): rules about the attached one.
+      if (triggerAttached) parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s)\bit\s+(can't|doesn't|must)\b/gi,
+        (m, verb, offset, whole) => targetFor(whole, offset, null) ? m : `${triggerAttached} ${verb}`);
       const afterSubjects = parsedEffectText;
       // Replace "its power" / "its toughness" → "that creature's power"
       parsedEffectText = parsedEffectText.replace(/\bits\s+(power|toughness)\b/gi, "that creature's $1");
@@ -956,7 +977,8 @@ const Battlefield = {
     // So does "It gains this card's other abilities".
     // (A pronoun written out as its target starts its sentence with a capital: "Untap that
     // creature. Target nonlegendary creature an opponent controls gains haste" — Grishnákh.)
-    parsedEffectText = parsedEffectText.replace(/(^|\.\s+|\n)target\b/g, '$1Target');
+    // (Also after a mode's name: "Bull Rush — Equipped creature gains …" — The Spear of Leonidas.)
+    parsedEffectText = parsedEffectText.replace(/(^|\.\s+|\n|\u2014\s+)(target|equipped|enchanted|fortified)\b/g, (_, lead, w) => lead + w[0].toUpperCase() + w.slice(1));
     // A creature type the source chose as it entered is written into the fired text, as
     // _reparseWithChoices writes it into the card's: "{1}: … becomes a copy of target creature you
     // control of the chosen type" (Mirror of the Forebears) offered every creature of yours.
@@ -1179,9 +1201,7 @@ const Battlefield = {
     const _sourceAttachments = sourcePerm.printedSubtypes || [];
     const _isAttachmentSource = _sourceAttachments.includes('Aura') || _sourceAttachments.includes('Equipment') || _sourceAttachments.includes('Fortification');
     if (_isAttachmentSource) {
-      const _attachedTargetId = this.effects.find(e =>
-        e.sourceId === sourcePermId && e.scope === 'targeted' && e.targetId
-      )?.targetId;
+      const _attachedTargetId = this._attachedOfSource(sourcePermId);
       // "When this Aura enters attached to a creature, each other nontoken creature you control
       // becomes a copy of that creature" (Infinite Reflection): what is copied is what it is on.
       const _mcAttached = _attachedTargetId && /\benters attached to\b/i.test(fullText || '')
@@ -1193,20 +1213,32 @@ const Battlefield = {
           _mcAttached.params._copyTargetPermId = _attachedTargetId;
         }
       }
-      if (_attachedTargetId) {
-        const _attachmentWordRe = /\b(enchanted|equipped|fortified)\s+\w+/i;
-        for (const eff of newEffects) {
-          if (eff._autoTargetSource && eff.targetId === sourcePermId && _attachmentWordRe.test(parsedEffectText)) {
-            eff.targetId = _attachedTargetId;
-          }
-        }
-      }
+      if (_attachedTargetId) this._pinToAttached(newEffects, sourcePermId, parsedEffectText);
     }
     this.effects.push(...newEffects);
     this.updateLabels();
     // "This creature phases out", "All permanents you control phase out": done as it resolves.
     if (newEffects.some(e => e._phaseWho)) this._applyFiredPhase(pseudoPerm.id);
     return pseudoPerm;
+  },
+
+  /* What an Aura, Equipment or Fortification is attached to, as its fired abilities read it:
+     the target of its own targeted effects (the _isEquipTargetEff tracker included, for
+     Equipment with no static targeted effect: Adventuring Gear), or null. */
+  _attachedOfSource(sourcePermId) {
+    return this.effects.find(e =>
+      e.sourceId === sourcePermId && e.scope === 'targeted' && e.targetId && e.targetId !== sourcePermId && !e.selfTarget && !e._isCounterEffect
+    )?.targetId || null;
+  },
+
+  /* A fired ability of an attached source: its effects about "Enchanted / Equipped / Fortified
+     <perm>", which _pinAbilityEffectsToSource pinned to the source, go to what it is attached to.
+     Also after a re-parse (an X typed in: Pact Weapon), which pins them to the source again. */
+  _pinToAttached(effects, sourcePermId, text) {
+    // (Only a source attached to something has such a target; _addAbilityPseudo also checks its subtype.)
+    const attachedId = this._attachedOfSource(sourcePermId);
+    if (!attachedId || !/\b(?:enchanted|equipped|fortified)\s+\w+/i.test(text || '')) return;
+    for (const eff of effects) if (eff._autoTargetSource && eff.targetId === sourcePermId) eff.targetId = attachedId;
   },
 
   addTriggeredAbility(sourcePermId, abilityIdx, effectText, fullText, firedAtStates, savedGuesses) {
@@ -2125,6 +2157,7 @@ const Battlefield = {
         if (pickedTarget && eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) eff.targetId = pickedTarget.targetId;
       }
       _pinAbilityEffectsToSource(newEffects, perm.abilitySourceId);
+      this._pinToAttached(newEffects, perm.abilitySourceId, oracleText);
     } else if (perm.isSpell) {
       for (const eff of newEffects) eff.isSpellEffect = true;
     }

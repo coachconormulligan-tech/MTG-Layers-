@@ -6760,7 +6760,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "has [keyword]" / "gains [keyword]" (standalone clause)
       const hasKw = cl.match(/^(?:has|gains?)\s+(.+)$/);
       if (hasKw) {
-        const kwText = hasKw[1].trim();
+        // ("gains double strike until end of turn": the duration is no keyword's parameter.)
+        const kwText = hasKw[1].trim().replace(/\s+(?:until end of turn|until your next turn|this turn)\.?$/, '');
         // Check for quoted ability (use original-case clause for proper display)
         const origHasKw = clause.match(/^(?:has|gains?)\s+(.+)$/i);
         const origKwText = origHasKw ? origHasKw[1].trim() : kwText;
@@ -6915,7 +6916,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     } else {
       // A quoted ability read here without its closing period is the one the quoted-grant
       // parser already gave ('… and has "This creature has hexproof as long as it's untapped."').
-      const _noStop = s => String(s || '').replace(/\.\s*$/, '');
+      // (Nor one the other parser spelled with other capitals: "Double strike", "Double Strike".)
+      const _noStop = s => String(s || '').replace(/\.\s*$/, '').toLowerCase();
       for (const ab of allReplaceWith) {
         if (!effects.some(e => e.layer === '6' && _noStop(e.params.ability) === _noStop(ab) && e.sourceId === sid && e.scope === 'targeted')) {
           pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: ab }, _enchCtx,

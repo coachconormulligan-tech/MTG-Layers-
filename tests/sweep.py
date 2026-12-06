@@ -30,6 +30,11 @@ tests/sweep/report.md and tests/sweep/singletons.md. No network. Two kinds of re
      another of its kind: a word no swap of which changes who is affected was not read.
      Listed in tests/sweep/subject.md, most-played cards first; cards legal in no format are
      left out (not cards that are only unreleased yet). A check on a sentence that reaches no witness says nothing ("inert").
+     An Aura's, Equipment's or Fortification's "Enchanted / Equipped / Fortified <type> ..."
+     (and a trigger's "it" when its condition names that permanent) is judged on the same
+     board: attached to one of my witnesses, then to one of theirs, it must reach that witness
+     alone ("elsewhere" if it reaches another, "nobody" for a plain +N/+N or keyword list that
+     reaches no one), and unattached it must reach nobody (attachedFace in tests/sweep.js).
 
 A cluster shared by many cards is a generic parser gap; one that appears on a single card is
 a special-case candidate. tests/sweep.js does the parsing; this file filters and clusters.
@@ -664,11 +669,12 @@ def write_partial(partial):
                                 for n in p['names']}} for p in partial], f, indent=1, ensure_ascii=False)
 
 
-SUBJECT_VERDICTS = ('ok', 'unread', 'wrong side', 'nobody', 'inert', 'error')
-SUBJECT_FOUND = ('unread', 'wrong side', 'nobody', 'error')
+SUBJECT_VERDICTS = ('ok', 'unread', 'wrong side', 'elsewhere', 'nobody', 'inert', 'error')
+SUBJECT_FOUND = ('unread', 'wrong side', 'elsewhere', 'nobody', 'error')
 SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colour', 'card type': 'Card type',
                  'subtype': 'Subtype', 'token': 'Token', 'legendary': 'Legendary', 'has keyword': 'With keyword',
-                 'size': 'Power / toughness N', 'reach': 'Reaches somebody', 'amount': 'Amount on the board',
+                 'size': 'Power / toughness N', 'attached: yours': 'Attached to yours', 'attached: theirs': 'Attached to theirs',
+                 'unattached': 'Attached to nothing', 'reach': 'Reaches somebody', 'amount': 'Amount on the board',
                  'error': 'Error'}
 
 
@@ -695,7 +701,7 @@ def write_subject(records):
                 findings.append({'card': r['name'], 'rank': ranks.get(r['name']), 'where': s['ctx'], 'sentence': s['text'],
                                  'check': row['k'], 'word': row.get('what', ''), 'verdict': row['verdict'],
                                  'reaches': row.get('hit'), 'tried': row.get('tried'), 'reaches_after': row.get('hitAfter'),
-                                 'stand_in': row.get('standIn'), 'witness': row.get('witness'), 'amount': row.get('amount'),
+                                 'stand_in': row.get('standIn'), 'witness': row.get('witness'), 'on': row.get('on'), 'amount': row.get('amount'),
                                  'error': row.get('msg')})
     findings.sort(key=lambda f: (f['rank'] is None, f['rank'] or 0, f['card'], f['sentence']))
     kinds = sorted({k for k, _ in tally}, key=lambda k: (k != 'side', k))
@@ -716,7 +722,11 @@ def write_subject(records):
          '("for each charge counter on this artifact", "where X is the number of experience counters you have") is judged '
          'again with some of that amount set up as its own words ask (counters on the card or on the creatures it reaches, '
          'experience, commander casts, the Equipment attached, graveyard cards, a permanent of the counted kind, a count '
-         'typed in); a plain +N/+N that still reaches nobody then is a finding ("amount"). An inert check '
+         'typed in); a plain +N/+N that still reaches nobody then is a finding ("amount"). An Aura\'s, Equipment\'s or '
+         'Fortification\'s "enchanted / equipped / fortified ..." sentence (and a trigger\'s "it" when its condition names '
+         'that permanent) is judged with the card attached to one of my witnesses, then one of theirs: it must reach that '
+         'witness alone (**elsewhere** if it reaches another; **nobody** for a plain +N/+N or keyword list that reaches '
+         'no one), and attached to nothing it must reach nobody. An inert check '
          'says nothing either way. A finding means "check this card".\n',
          '%d checks on %d cards; %d findings on %d cards.%s\n' % (
              total, len(cards), len(findings), len({f['card'] for f in findings}),
@@ -737,7 +747,8 @@ def write_subject(records):
                 '%s, %s: %s' % (f['verdict'].capitalize(), subject_label(f['check']).lower(), f['word'])
             sentence = f['sentence'] + (' (judged as: %s)' % f['stand_in'] if f.get('stand_in') else '') + \
                 (' (witness added: %s)' % f['witness'] if f.get('witness') else '') + \
-                (' (amount set up: %s)' % f['amount'] if f.get('amount') else '')
+                (' (amount set up: %s)' % f['amount'] if f.get('amount') else '') + \
+                (' (attached to %s)' % f['on'] if f.get('on') else '')
             S.append('| %s | %s | %s | %s | %s | %s |' % (f['rank'] or '', md(f['card']), md(what), md(sentence),
                                                     md(f['reaches'] or ''), md(f['tried'] or '')))
     with open(os.path.join(OUT_DIR, 'subject.md'), 'w', encoding='utf-8') as f:
@@ -832,6 +843,8 @@ def main():
                                                       subject_label(row['k']).lower(), row.get('what', '')))
                     if row.get('witness'):
                         print('                      witness added to each side: %s' % row['witness'])
+                    if row.get('on'):
+                        print('                      attached to: %s, reaches %s' % (row['on'], row.get('hit')))
                     if row.get('standIn'):
                         print('                      judged as: %s' % row['standIn'])
                     if row.get('asked'):

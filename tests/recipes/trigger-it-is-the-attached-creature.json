@@ -1,0 +1,37 @@
+{
+  "name": "\"Whenever equipped / enchanted creature …, it gets / gains …\" reaches the attached creature — Reaper's Talisman, Bestial Fury, Pact Weapon, Writ of Passage, Chainflail Centipede, The Spear of Leonidas",
+  "notes": "Found by the sweep's attached-subject probe (2026-12-06). A fired trigger's \"it\" with no target before it became \"target creature\": a picker offering any creature, and nobody reached until a pick. It is now the trigger condition's \"equipped / enchanted creature\" (Bestial Fury on an opponent's creature included), also for \"it can't / doesn't\" rules (Writ of Passage) and \"the creature gets\" (Pact Weapon). Pact Weapon's X re-parses the fired ability, which had pinned its effect back to the Equipment; _pinToAttached now runs there too. \"This creature or equipped creature attacks, it gets\" (Chainflail Centipede) is the equipped creature while attached. Mode names keep the capital (\"Bull Rush — Equipped creature gains …\") and \"gains double strike until end of turn\" no longer adds a second \"Double Strike until end of turn\" ability (The Spear of Leonidas).",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"], "as": "p2" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Runeclaw Bear", "as": "rune" },
+    { "add": "Llanowar Elves", "as": "elves" },
+    { "add": "Hill Giant", "controller": "p2", "as": "giant" },
+    { "add": "Reaper's Talisman", "as": "tal" },
+    { "call": ["applyEquipAttachment", "@tal", 2, "@bears"] },
+    { "add": "Pact Weapon", "as": "pact" },
+    { "call": ["applyEquipAttachment", "@pact", 2, "@bears"] },
+    { "add": "Bestial Fury", "as": "fury" },
+    { "call": ["setTarget", "@fury", "@giant"] },
+    { "add": "Writ of Passage", "as": "writ" },
+    { "call": ["setTarget", "@writ", "@elves"] },
+    { "add": "Chainflail Centipede", "as": "centi" },
+    { "call": ["applyEquipAttachment", "@centi", 1, "@rune"] },
+    { "add": "The Spear of Leonidas", "as": "spear" },
+    { "call": ["applyEquipAttachment", "@spear", 1, "@rune"] },
+    { "fire": "@tal", "trigger": 0 },
+    { "fire": "@pact", "trigger": 1, "as": "pactFired" },
+    { "call": ["setXValue", "@pactFired", 2] },
+    { "fire": "@fury", "trigger": 2 },
+    { "fire": "@writ", "trigger": 1 },
+    { "fire": "@centi", "trigger": 0 },
+    { "fire": "@spear", "trigger": 0, "mode": 0 }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 4, "toughness": 4, "abilities": { "$includes": ["Deathtouch"] } } },
+    { "perm": "Hill Giant", "final": { "power": 7, "toughness": 3, "abilities": { "$includes": ["Trample"] } } },
+    { "perm": "Llanowar Elves", "final": { "traits": { "$includes": ["Can't be blocked"] } } },
+    { "perm": "Runeclaw Bear", "final": { "power": 4, "toughness": 2, "abilities": { "$includes": ["Double strike"], "$excludes": ["Double Strike until end of turn"] } } },
+    { "perm": "Reaper's Talisman", "final": { "abilities": { "$excludes": ["Deathtouch"] } } }
+  ]
+}

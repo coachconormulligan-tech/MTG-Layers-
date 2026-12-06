@@ -15,7 +15,9 @@
    A sentence whose removal leaves the parsed effects unchanged produced no effect.
    (5) A sentence that did produce an effect is probed part by part (see probeSentence).
    (6) A sentence whose subject is a group of permanents is probed for who it reaches, on a
-       board of witnesses (see probeSubject); rec.subject holds every check made. */
+       board of witnesses (see probeSubject); rec.subject holds every check made.
+   (7) An Aura's or Equipment's "enchanted / equipped …" sentence is probed attached to a
+       witness of each side and unattached (see attachedFace); its checks go in rec.subject. */
 
 /* ─── Engine shims (same as tests/harness.js) ─── */
 var _args;
@@ -1277,6 +1279,134 @@ function subjectFace(card, faceIndex) {
   return out;
 }
 
+/* ─── Probing "enchanted / equipped / fortified …" ───
+   The group probe above leaves out subjects that are one permanent. An Aura's, Equipment's or
+   Fortification's "Enchanted creature gets …" is judged on the same witness board: the card is
+   attached to one of my witnesses, then to one of theirs, and each time the sentence must reach
+   that witness and no other, against the same text with the sentence taken out. Unattached, it
+   must reach nobody. The witness is the first the card can be attached to (setTarget), those of
+   the subject's own card type first. A sentence of a fired ability is read the same way, the
+   card attached before it is fired; so is a trigger's "it" when its condition names the
+   enchanted or equipped permanent ("Whenever equipped creature attacks, it gets +1/+0").
+   Verdicts: ok; elsewhere (reaches a witness it is not attached to); nobody (reaches no one,
+   for a plain +N/+N or keyword list with no condition); inert (reaches no one otherwise, or the
+   card could not be attached). Bestow creatures are not Auras until bestowed and are left out. */
+const A_SUBJECT = /^(?:(?:as long as|during|if)\b[^,]*,\s*)?(?:enchanted|equipped|fortified)\s+(creature|permanent|land|artifact|enchantment|planeswalker|battle)\b(?!'s)/i;
+const A_IN_CONDITION = /\b(?:enchanted|equipped|fortified)\s+(?:creature|permanent|land|artifact|enchantment|planeswalker|battle)\b(?!'s)/i;
+const A_PREFER = { creature: ['Goblin'], permanent: ['Goblin'], land: ['Forest', 'Tower'], artifact: ['Golem', 'Gear'], enchantment: ['Nymph', 'Shrine'] };
+
+function attachedFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex);
+  const typeLine = face.type_line || card.type_line || '';
+  if (!/\b(?:Aura|Equipment|Fortification)\b/.test(typeLine) || /\b(?:Instant|Sorcery)\b/.test(typeLine)) return [];
+  const W = _stripReminderText(face.oracle_text || '');
+  const out = [];
+  if (!A_IN_CONDITION.test(W)) return out;
+  const n = W_N, WC = W_CARDS;
+  const put = (text) => addCard(withOracle(card, faceIndex, text), faceIndex, false);
+  const attach = (p, idx) => {
+    if (idx < 0) return true;
+    try {
+      // An Equipment or Fortification is attached as the Equip pop-up does it (applyEquipModal):
+      // its tracker effect holds the attachment when no static effect of its own is targeted.
+      const st = Battlefield.getAllFinalStates().get(p.id);
+      const eq = Battlefield.extractActivatedAbilities((st && st.abilities) || []).find(a => a.isEquip || a.isFortify || a.isReconfigure);
+      if (eq) Battlefield.applyEquipAttachment(p.id, eq.index, witnessIds[idx]);
+      else Battlefield.setTarget(p.id, witnessIds[idx]);
+    } catch (e) { return false; }
+    return Battlefield._attachedTo(witnessIds[idx]).includes(p.id);
+  };
+  const names = (aff) => aff.map((y, i) => y ? (i < n ? 'my ' : 'their ') + WC[i % n][0] : null).filter(Boolean).join(', ') || 'nothing';
+  const diff = (a, b) => a.slice(0, 2 * n).map((s, i) => s !== b[i]);
+  witnessBoard = true;
+  try {
+    // The witness of each side the card goes on: the subject's own card type first.
+    const noun = ((W.match(A_IN_CONDITION) || [''])[0].split(/\s+/)[1] || 'creature').toLowerCase();
+    const order = (A_PREFER[noun] || []).map(nm => WC.findIndex(w => w[0] === nm))
+      .concat(WC.map((w, i) => /Creature/.test(w[1]) ? i : -1), WC.map((_, i) => i)).filter((i, k, all) => i >= 0 && all.indexOf(i) === k);
+    const sideOf = [];
+    for (const off of [0, n]) {
+      let got = -1;
+      for (const i of order) { if (attach(put(W), i + off)) { got = i + off; break; } }
+      sideOf.push(got);
+    }
+
+    const plain = (t) => !/—/.test(t) && !/^(?:as long as|during|if)\b/i.test(t) &&
+      S_PLAIN_EFFECT.test(t.replace(/^(?:(?:enchanted|equipped|fortified)\s+\w+|it)\s+/i, '').trim());
+    // sigOf(text, idx) -> the board with the card's sentence replaced by text, attached to witness idx (-1: unattached).
+    const judge = (ctx, t, sigOf) => {
+      const rows = [];
+      for (const [k, idx] of [['attached: yours', sideOf[0]], ['attached: theirs', sideOf[1]], ['unattached', -1]]) {
+        const row = { k, what: t.match(A_IN_CONDITION) ? t.match(A_IN_CONDITION)[0] : 'it' };
+        try {
+          if (k !== 'unattached' && idx < 0) { row.verdict = 'inert'; row.hit = 'could not attach'; rows.push(row); continue; }
+          const aff = diff(sigOf(t, idx), sigOf('Draw a card.', idx));
+          row.hit = names(aff);
+          if (idx >= 0) row.on = (idx < n ? 'my ' : 'their ') + WC[idx % n][0];
+          const others = aff.some((y, i) => y && i !== idx);
+          if (k === 'unattached') row.verdict = aff.some(Boolean) ? 'elsewhere' : 'ok';
+          else row.verdict = others ? 'elsewhere' : aff[idx] ? 'ok' : plain(t) ? 'nobody' : 'inert';
+        } catch (e) { row.verdict = 'error'; row.msg = String(e && e.message); }
+        rows.push(row);
+      }
+      // Unattached says something only when attached it reached somebody.
+      const un = rows[2];
+      if (un.verdict === 'ok' && !rows.slice(0, 2).some(r => r.verdict === 'ok' || r.verdict === 'elsewhere')) un.verdict = 'inert';
+      out.push({ ctx, text: t, rows });
+    };
+
+    const lines = W.split('\n');
+    const abilityLine = new Set();
+    try {
+      for (const a of Battlefield.extractTriggeredAbilities(lines)) { abilityLine.add(a.index); if (/\n\s*•/.test(a.fullText)) a.options.forEach((_, oi) => abilityLine.add(a.index + 1 + oi)); }
+      for (const a of Battlefield.extractActivatedAbilities(lines)) abilityLine.add(a.index);
+    } catch (e) { /* classification only */ }
+
+    // Fired abilities: the card attached first, then the ability fired from it.
+    try {
+      const base0 = put(W), st0 = Battlefield.getAllFinalStates().get(base0.id);
+      const abilities = ((st0 && st0.abilities) || []).slice();
+      const jobs = [
+        ...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
+        ...Battlefield.extractActivatedAbilities(abilities)
+          .filter(a => !(a.isMonstrosity || a.isCrew || a.isSaddle || a.isEquip || a.isReconfigure || a.isFortify)).map(a => ['activated', a]),
+      ];
+      for (const [kind, ab] of jobs) {
+        const unit = ab.effectText;
+        if (!unit || (ab.options && /\n\s*•/.test(ab.fullText))) continue;
+        const cond = kind === 'trigger' && A_IN_CONDITION.test(String(ab.fullText || '').slice(0, String(ab.fullText || '').indexOf(unit)));
+        for (const s of splitSentences(unit)) {
+          const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
+          const t = unit.slice(at, s.end);
+          // ("That creature" after such a condition is the other creature: Barrow-Blade.)
+          if (!A_SUBJECT.test(t) && !(cond && /^it\s+(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|can't)\b/i.test(t))) continue;
+          judge(kind, t, (tt, idx) => {
+            const u = unit.slice(0, at) + tt + unit.slice(s.end);
+            const base = put(W);
+            attach(base, idx);
+            const states = Battlefield.getAllFinalStates();
+            return fireAbility(base, withText(ab, unit, u), kind, u, states, null, () => boardSig(base.id));
+          });
+        }
+      }
+    } catch (e) { out.push({ ctx: 'ability', text: '', rows: [{ k: 'error', what: '', verdict: 'error', msg: String(e && e.message) }] }); }
+
+    // Static sentences of the card's own text.
+    for (const s of splitSentences(W)) {
+      if (abilityLine.has(s.line)) continue;
+      const lead = W.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
+      const t = W.slice(at, s.end);
+      if (!A_SUBJECT.test(t)) continue;
+      judge('static', t, (tt, idx) => {
+        const p = put(W.slice(0, at) + tt + W.slice(s.end));
+        attach(p, idx);
+        return boardSig(p.id);
+      });
+    }
+  } finally { witnessBoard = false; }
+  return out;
+}
+
 /* ─── Main ─── */
 (function main() {
   const scripts = JSON.parse(readFile(_args[0]));
@@ -1315,6 +1445,8 @@ function subjectFace(card, faceIndex) {
       rec.nonsense = [...new Set(rec.nonsense)];
       try { const subject = subjectFace(card, fi); if (subject.length) rec.subject = subject; }
       catch (e) { rec.subject = [{ ctx: 'face', text: '', rows: [{ k: 'error', what: '', verdict: 'error', msg: String(e && e.message) }] }]; }
+      try { const att = attachedFace(card, fi); if (att.length) rec.subject = (rec.subject || []).concat(att); }
+      catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: '', verdict: 'error', msg: String(e && e.message) }] }]); }
       print('@@SWEEP ' + JSON.stringify(rec));
     }
   }
