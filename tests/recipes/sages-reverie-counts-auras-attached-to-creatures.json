@@ -1,0 +1,20 @@
+{
+ "name": "Sage's Reverie — +1/+1 for each Aura you control that's attached to a creature",
+ "notes": "Found by the audit's information-only units 2026-12-06. The count 'Aura you control that's attached to a creature' had no reader and was 0, so the enchanted creature got nothing. _computeForEachCount now counts your Auras (and/or Equipment) whose own attachment is to a creature (_attachedPermIdOf). An Aura attached to nothing, and an opponent's Aura, do not count.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "add": "Grizzly Bears" },
+  { "add": "Hill Giant" },
+  { "add": "Sage's Reverie", "as": "sr" },
+  { "call": ["setTarget", "@sr", "@Grizzly Bears"] },
+  { "add": "Rancor", "as": "ra" },
+  { "call": ["setTarget", "@ra", "@Hill Giant"] },
+  { "add": "Pacifism" },
+  { "add": "Savannah Lions", "controller": "p2" },
+  { "add": "Pacifism", "controller": "p2", "as": "pac2" },
+  { "call": ["setTarget", "@pac2", "@Savannah Lions"] }
+ ],
+ "asserts": [
+  { "perm": "Grizzly Bears", "final": { "power": 4, "toughness": 4 } }
+ ]
+}

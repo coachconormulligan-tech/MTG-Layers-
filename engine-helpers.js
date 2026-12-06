@@ -172,6 +172,19 @@ function getEffectControllerId(effect, allStates) {
   }
   return effect.ownerId || 'player_0';
 }
+/* The permanent an Aura, Equipment or Fortification is attached to: the target of its own
+   attachment link (an Aura's targeted effect, an Equipment's tracker), or null while it is
+   attached to nothing. Only links to a permanent in `allStates` count when it is given. */
+function _attachedPermIdOf(sourceId, allStates) {
+  if (typeof Battlefield === 'undefined' || !Battlefield.effects) return null;
+  const link = Battlefield.effects.find(e => e.sourceId === sourceId && e.scope === 'targeted' &&
+    e.targetId && !e.selfTarget && !e.isSpellEffect && (!allStates || allStates.has(e.targetId)));
+  return link ? link.targetId : null;
+}
+/* A rule about "enchanted / equipped creature" ("All creatures attack enchanted creature's
+   controller each combat if able" — Public Enemy) says nothing while its Aura or Equipment is
+   attached to nothing. */
+const _ATTACHED_WORDS_RE = /\b(?:enchanted|equipped|fortified) (?:creature|permanent|land|artifact|planeswalker)\b/i;
 /* The words of a trait-only effect as they read on one permanent: "Goaded" names the player
    who goaded it ("Detained" the player who detained it), and in a rule about attacking, blocking or targeting "you" is the controller
    of the effect's source, "their controller" the controller of the permanent, and "this
@@ -187,6 +200,19 @@ function _resolveTraitText(ab, effect, state) {
   if (!effect.params.traitPlayers) return ab;
   // (Nor is a creature made to attack its own controller: "Attacks you if able".)
   if (/^(?:can't attack|attacks?) (?:you|planeswalkers you control)\b/i.test(ab) && state.controller === srcCtrl) return null;
+  // "enchanted / equipped creature's controller" is the player whose permanent the source is on
+  // (Public Enemy), who is not attacked by their own creatures.
+  const attCtrlRe = /\b(?:enchanted|equipped) (?:creature|permanent)'s controller\b/gi;
+  if (attCtrlRe.test(ab)) {
+    const live = typeof Battlefield !== 'undefined' && Battlefield.getPermById ? Battlefield.getPermById(effect.sourceId) : null;
+    const onId = _attachedPermIdOf((live && live.abilitySourceId) || effect.sourceId, null);
+    const onState = onId && effect._allStates ? effect._allStates.get(onId) : null;
+    const onPerm = onId && Battlefield.getPermById ? Battlefield.getPermById(onId) : null;
+    const onCtrl = (onState && onState.controller) || (onPerm && onPerm.controller);
+    if (!onCtrl) return null;
+    if (/^(?:can't attack|attacks?) /i.test(ab) && state.controller === onCtrl) return null;
+    ab = ab.replace(attCtrlRe, name(onCtrl));
+  }
   const you = name(srcCtrl), them = name(state.controller);
   let srcName = _effectDisplayName(effect, effect._allStates);
   // A fired ability's "this creature" is the card with the ability (CR 113.7: "Target creature

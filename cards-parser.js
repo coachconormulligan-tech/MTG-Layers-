@@ -1267,10 +1267,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "As long as equipped creature is attacking, it has first strike" (Ace's Baseball Bat),
     // "equipped creature is untapped / tapped" (Sword of the Paruns), "enchanted land is
     // untapped" (Tourach's Gate), "equipped creature is a Human" (True-Faith Censer): read as
-    // "it …" against the permanent the card is attached to (the permanent being changed while
-    // it is attached to nothing). Left to the "equipped" / "enchanted" trait entries below,
-    // every such condition was true of anything wearing the card. A condition "it …" does not
-    // read keeps that old reading.
+    // "it …" against the permanent the card is attached to; while it is attached to nothing the
+    // condition is false ("untapped creatures you control get +0/+2" gave every untapped
+    // creature +0/+2 with the Sword on nobody). Left to the "equipped" / "enchanted" trait
+    // entries below, every such condition was true of anything wearing the card. A condition
+    // "it …" does not read keeps that old reading.
     const attachedSubject = ct.match(/^(?:equipped|enchanted|fortified) [\w-]+ ((?:is|isn't|has|was)\b.*)$/);
     if (attachedSubject) {
       const inner = _parseCondition('it ' + attachedSubject[1]);
@@ -1282,6 +1283,7 @@ function parseCardEffects(permanent, card, opts = {}) {
             const link = Battlefield.effects.find(e => e.sourceId === srcId && e.scope === 'targeted' &&
               e.targetId && !e.selfTarget && !e.isSpellEffect && allStates.has(e.targetId));
             if (link) on = allStates.get(link.targetId);
+            else return false;
           }
           return inner(on || state, allStates);
         };
@@ -1415,6 +1417,33 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (orMatch) {
       const subs = [orMatch[2], orMatch[3]].map(w => _parseCondition(`it is ${orMatch[1] || ''}${w}`));
       if (subs.every(Boolean)) return (state, allStates) => subs.some(c => c(state, allStates));
+    }
+    // "Equipped creature has first strike as long as it's blocking or blocked by a Goblin or Orc"
+    // (Sting, the Glinting Dagger): read off the combat on the board, the attacker a blocker
+    // blocks (blockingId, Battlefield.setBlockedAttacker) and the blockers that picked it.
+    // Dropped as unread, the first strike was always on.
+    const combatMatch = ct.match(/^it(?: is|'s) (blocking or (?:being )?blocked by|blocking|blocked by) (an? .+)$/);
+    if (combatMatch) {
+      const quality = _parseCondition('it is ' + combatMatch[2]);
+      if (!quality) return null;
+      const wantBlocking = combatMatch[1].startsWith('blocking');
+      const wantBlocked = combatMatch[1].includes('blocked by');
+      return (state, allStates) => {
+        if (!allStates) return false;
+        let myId = null;
+        for (const [id, st] of allStates) if (st === state) { myId = id; break; }
+        const traits = (st) => (st && st.traits) || [];
+        if (wantBlocking && traits(state).includes('Blocking') && state.blockingId) {
+          const att = allStates.get(state.blockingId);
+          if (att && quality(att, allStates)) return true;
+        }
+        if (wantBlocked && myId && traits(state).includes('Attacking')) {
+          for (const st of allStates.values()) {
+            if (st !== state && traits(st).includes('Blocking') && st.blockingId === myId && quality(st, allStates)) return true;
+          }
+        }
+        return false;
+      };
     }
     // Sequential branch table (CONDITION_PARSERS at module top). First non-null wins.
     // Returns null when no entry matches — "always true" semantics applied by callers.

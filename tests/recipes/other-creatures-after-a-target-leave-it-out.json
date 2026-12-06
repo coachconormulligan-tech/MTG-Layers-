@@ -1,0 +1,62 @@
+{
+ "name": "Phalanx Tactics, Sigil Blessing \u2014 \"other creatures you control\" after a target leaves the target out",
+ "notes": "Found by the audit's information-only units 2026-12-06. The group effect said 'other', which only left out the spell itself (not on the battlefield), so the target got both boosts: Grizzly Bears 5/4 from Phalanx Tactics, Hill Giant 7/7 from Sigil Blessing. In a spell or fired ability a global effect with affectsSelf false now leaves out the same source's targets (effectAppliesToPerm, engine-deps.js).",
+ "steps": [
+  {
+   "add": "Grizzly Bears"
+  },
+  {
+   "add": "Savannah Lions"
+  },
+  {
+   "add": "Hill Giant"
+  },
+  {
+   "add": "Phalanx Tactics",
+   "spell": true,
+   "as": "pt"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@pt",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Sigil Blessing",
+   "spell": true,
+   "as": "sb"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@sb",
+    "@Hill Giant"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 7,
+    "toughness": 7
+   }
+  }
+ ]
+}

@@ -328,6 +328,24 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   if (effect.scope === 'global' && effect._excludeSourceId && effect._excludeSourceId === permId) {
     return false;
   }
+  // "Target creature you control gets +2/+1 … Each other creature you control gets +1/+1"
+  // (Phalanx Tactics), "target creature you control gets +3/+3 and other creatures you control
+  // get +1/+1" (Sigil Blessing): in a spell or a fired ability, "other" after a target leaves
+  // that target out (the card an ability comes from is left out by _excludeSourceId above).
+  if (effect.scope === 'global' && effect.affectsSelf === false && typeof Battlefield !== 'undefined') {
+    const src = Battlefield.getPermById(effect.sourceId);
+    if (src && (src.isSpell || src.abilitySourceId) && Battlefield.effects.some(e =>
+      e !== effect && e.sourceId === effect.sourceId && e.scope === 'targeted' && !e.selfTarget &&
+      (e.targetId === permId || (e.targetIds && e.targetIds.includes(permId))))) return false;
+  }
+  // A rule about the enchanted or equipped creature ("All creatures attack enchanted creature's
+  // controller each combat if able" — Public Enemy) reaches nobody while its Aura or Equipment
+  // is attached to nothing.
+  if (effect.scope === 'global' && effect.params && effect.params.traitOnly &&
+      _ATTACHED_WORDS_RE.test(effect.params.ability || '')) {
+    const live = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(effect.sourceId) : null;
+    if (!_attachedPermIdOf((live && live.abilitySourceId) || effect.sourceId, allStates)) return false;
+  }
 
   // "target opponent": effect applies only to the chosen opponent's permanents.
   // If no opponent chosen yet, the effect applies to nobody.

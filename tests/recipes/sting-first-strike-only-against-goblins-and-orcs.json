@@ -1,0 +1,37 @@
+{
+ "name": "Sting, the Glinting Dagger — first strike only while blocking or blocked by a Goblin or Orc",
+ "notes": "Found by the audit's information-only units 2026-12-06. 'as long as it's blocking or blocked by a Goblin or Orc' was not read, so the condition was dropped and the equipped creature always had first strike. _parseCondition now reads 'it's blocking / blocked by / blocking or blocked by <quality>' off the board's combat: the attacker a blocker picked (blockingId) and the blockers that picked it. On the first player's turn: Grizzly Bears (Sting) is blocked by Raging Goblin, first strike; Savannah Lions (Sting) is blocked by Runeclaw Bear, none; Hill Giant (Sting) is in no combat, none; the second player's Gray Ogre (Sting) blocks Goblin Piker, first strike.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "add": "Grizzly Bears" },
+  { "add": "Savannah Lions" },
+  { "add": "Hill Giant" },
+  { "add": "Goblin Piker" },
+  { "add": "Raging Goblin", "controller": "p2" },
+  { "add": "Runeclaw Bear", "controller": "p2" },
+  { "add": "Gray Ogre", "controller": "p2" },
+  { "add": "Sting, the Glinting Dagger", "as": "s1" },
+  { "add": "Sting, the Glinting Dagger", "as": "s2" },
+  { "add": "Sting, the Glinting Dagger", "as": "s3" },
+  { "add": "Sting, the Glinting Dagger", "controller": "p2", "as": "s4" },
+  { "call": ["applyEquipAttachment", "@s1", 0, "@Grizzly Bears"] },
+  { "call": ["applyEquipAttachment", "@s2", 0, "@Savannah Lions"] },
+  { "call": ["applyEquipAttachment", "@s3", 0, "@Hill Giant"] },
+  { "call": ["applyEquipAttachment", "@s4", 0, "@Gray Ogre"] },
+  { "call": ["toggleAttacking", "@Grizzly Bears"] },
+  { "call": ["toggleAttacking", "@Savannah Lions"] },
+  { "call": ["toggleAttacking", "@Goblin Piker"] },
+  { "call": ["toggleBlocking", "@Raging Goblin"] },
+  { "call": ["setBlockedAttacker", "@Raging Goblin", "@Grizzly Bears"] },
+  { "call": ["toggleBlocking", "@Runeclaw Bear"] },
+  { "call": ["setBlockedAttacker", "@Runeclaw Bear", "@Savannah Lions"] },
+  { "call": ["toggleBlocking", "@Gray Ogre"] },
+  { "call": ["setBlockedAttacker", "@Gray Ogre", "@Goblin Piker"] }
+ ],
+ "asserts": [
+  { "perm": "Grizzly Bears", "final": { "abilities": { "$includes": ["First strike"] } } },
+  { "perm": "Savannah Lions", "final": { "abilities": { "$excludes": ["First strike"] } } },
+  { "perm": "Hill Giant", "final": { "abilities": { "$excludes": ["First strike"] } } },
+  { "perm": "Gray Ogre", "final": { "abilities": { "$includes": ["First strike"] } } }
+ ]
+}

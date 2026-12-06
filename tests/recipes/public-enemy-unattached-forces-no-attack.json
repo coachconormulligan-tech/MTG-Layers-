@@ -1,0 +1,69 @@
+{
+ "name": "Public Enemy \u2014 attached to nothing no creature must attack; attached, the enchanted creature's controller is named",
+ "notes": "Found by the audit's information-only units 2026-12-06. 'All creatures attack enchanted creature's controller each combat if able' gave every creature the trait with the Aura on nobody, and named no player. A trait-only rule about the enchanted or equipped creature now reaches nobody while its source is attached to nothing (engine-deps.js, _attachedPermIdOf), and 'enchanted creature's controller' reads as that player's name; their own creatures are not made to attack them.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears"
+  },
+  {
+   "add": "Savannah Lions",
+   "controller": "p2"
+  },
+  {
+   "add": "Public Enemy",
+   "as": "bare"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2"
+  },
+  {
+   "add": "Public Enemy",
+   "as": "on"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@on",
+    "@Hill Giant"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Attacks Player 2 each combat if able"
+    ]
+   }
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Attacks Player 2 each combat if able",
+      "Attacks enchanted creature's controller each combat if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Attacks Player 2 each combat if able"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "name": "Sword of the Paruns \u2014 attached to nothing, no creature gets +0/+2",
+ "notes": "Found by the audit's information-only units 2026-12-06. A condition about the equipped or enchanted permanent ('As long as equipped creature is untapped') fell back to the permanent being changed when the Equipment was attached to nothing, so every untapped creature you control got +0/+2 with the Sword on nobody. It is now false while unattached; equipped, the group still gets the bonus.",
+ "steps": [
+  {
+   "add": "Sword of the Paruns",
+   "as": "bare"
+  },
+  {
+   "add": "Grizzly Bears"
+  },
+  {
+   "add": "Savannah Lions"
+  },
+  {
+   "add": "Sword of the Paruns",
+   "as": "worn"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@worn",
+    1,
+    "@Savannah Lions"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  }
+ ]
+}

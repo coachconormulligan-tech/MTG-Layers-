@@ -776,6 +776,24 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     return count;
   }
 
+  // "for each Aura you control that's attached to a creature" (Sage's Reverie): your Auras /
+  // Equipment whose own attachment link is to a creature.
+  const youAttachedMatch = desc.replace(/\u2019/g, "'")
+    .match(/^(auras?|equipment|auras? and equipment)\s+you control\s+(?:that's|that is|that are)\s+attached to an?\s+(creature|permanent)\s*$/);
+  if (youAttachedMatch && allStates) {
+    const you = effect ? getEffectControllerId(effect, allStates) : (selfState && selfState.controller);
+    const kinds = youAttachedMatch[1].includes('aura') ? ['Aura'] : [];
+    if (youAttachedMatch[1].includes('equipment')) kinds.push('Equipment');
+    count = 0;
+    for (const [id, st] of allStates) {
+      if (st.controller !== you || !kinds.some(k => (st.subtypes || []).includes(k))) continue;
+      const on = _attachedPermIdOf(id, allStates);
+      const onState = on && allStates.get(on);
+      if (onState && (youAttachedMatch[2] === 'permanent' || (onState.types || []).includes('Creature'))) count++;
+    }
+    return count;
+  }
+
   // "Aura and Equipment attached to it" — count permanents of specified subtypes/types
   // that are attached (equipped/enchanting) to the target creature (selfState).
   // Used by cards like Mantle of the Ancients: "gets +1/+1 for each Aura and Equipment attached to it."
