@@ -111,6 +111,12 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     .replace(/\s+on the battlefield$/, '')
     .replace(/,?\s*to a maximum of \d+$/, '');
 
+  // "+1/+0 for each opponent you have" (Blazing Sunsteel): the players other than "you".
+  if (/^opponents? you have$/.test(rawDesc)) {
+    const players = (typeof Battlefield !== 'undefined' && Battlefield.players) || [];
+    return players.filter(p => p.id !== ctrlId).length;
+  }
+
   // "For each creature blocking it [beyond the first]" (Rabid Elephant, Barreling Attack, Gang of
   // Elk): the blockers whose pick is that creature (blockingId, Battlefield.setBlockedAttacker;
   // Conor, 2026-12-05). "It" is the creature the effect is on, "this creature" the source.
@@ -575,6 +581,26 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     const cap = s.charAt(0).toUpperCase() + s.slice(1);
     if (s.endsWith('s') && s.length > 2) return s.charAt(0).toUpperCase() + s.slice(1, -1);
     return cap;
+  }
+
+  // "for each Dwarf, Equipment, and/or Vehicle you control" (Bearded Axe), "Elf or Druid": a list
+  // of card types and subtypes, each permanent counted once.
+  const listParts = desc.split(/\s*,\s*(?:and\/or\s+|or\s+|and\s+)?|\s+and\/or\s+|\s+or\s+/).map(x => x.trim()).filter(Boolean);
+  if (listParts.length > 1 && listParts.every(x => /^[\w'-]+$/.test(x))) {
+    const checkers = listParts.map(x => {
+      if (TYPE_MAP[x]) return TYPE_MAP[x];
+      const sub = _singularize(x);
+      if (!_knownTypeWord(x) && !_knownTypeWord(sub.toLowerCase())) return null;
+      return (st) => (st.subtypes || []).includes(sub);
+    });
+    if (checkers.every(Boolean)) {
+      for (const [, st] of pool) {
+        if (youControl && st.controller !== ctrlId) continue;
+        if (opponentsControl && st.controller === ctrlId) continue;
+        if (checkers.some(fn => fn(st))) count++;
+      }
+      return count;
+    }
   }
 
   // "[type] (you control) that are [subtype] and/or [subtype]" — count permanents of the base

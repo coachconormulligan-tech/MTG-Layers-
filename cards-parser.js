@@ -98,7 +98,7 @@ const KEYWORD_LIST = [
   'backup', 'bargain', 'craft', 'descend', 'discover',
   'plot', 'saddle', 'offspring', 'impending',
   'myriad', 'changeling', 'delve', 'equip', 'fortify',
-  'melee', 'firebending', 'afflict',
+  'melee', 'firebending', 'afflict', 'poisonous',
 ];
 const KEYWORD_SET = new Set(KEYWORD_LIST);
 const PARAMETERIZED_KEYWORDS = new Set([
@@ -106,7 +106,7 @@ const PARAMETERIZED_KEYWORDS = new Set([
   'annihilator', 'modular', 'dredge', 'casualty', 'toxic', 'backup',
   'ravenous', 'squad', 'afterlife', 'tribute', 'rampage', 'flanking',
   'sunburst', 'storm', 'cascade', 'exalted', 'battle cry',
-  'exploit', 'skulk', 'enlist', 'firebending', 'equip', 'afflict',
+  'exploit', 'skulk', 'enlist', 'firebending', 'equip', 'afflict', 'poisonous',
 ]);
 
 /* Shared helpers used by _parseCondition's branch table below. */
@@ -5540,7 +5540,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "flying, haste, and indestructible" doesn't leave "and indestructible" unmatched.
     const parts = remaining.split(/,\s*(?:and\s+)?|\s+and\s+/).map(s => s.trim()).filter(s => s && s !== '\x02' && s !== '\x03');
     for (const part of parts) {
-      if (kwSet.has(part)) {
+      if (kwSet.has(part) || /^(?:(?:snow|nonbasic|legendary)\s+)?[a-z]+walk$/.test(part)) {
+        // ("nonbasic landwalk" — Trailblazer's Boots; "snow swampwalk", "desertwalk".)
         keywords.push(part.charAt(0).toUpperCase() + part.slice(1));
       } else {
         // Try two-word keywords like "first strike", "double strike", "totem armor"
@@ -6172,7 +6173,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Handle comma-separated keywords: "enchanted creature has flying, vigilance, first strike"
   // Also handles parameterized keywords: "enchanted creature has ward {2}"
   const enchantAbilityRegex = new RegExp(
-    `(?:enchanted|equipped)\\s+(?:(?:non\\w+\\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\\s+(?:has|gains?)\\s+((?:${kwPattern}|\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?(?:\\s*,\\s*(?:and\\s+)?(?:${kwPattern}|\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?)*)(?:\\s*,?\\s*and\\s+(?:${kwPattern}|\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?)?`,
+    `(?:enchanted|equipped)\\s+(?:(?:non\\w+\\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\\s+(?:has|gains?)\\s+((?:${kwPattern}|(?:(?:snow|nonbasic|legendary)\\s+)?\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?(?:\\s*,\\s*(?:and\\s+)?(?:${kwPattern}|(?:(?:snow|nonbasic|legendary)\\s+)?\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?)*)(?:\\s*,?\\s*and\\s+(?:${kwPattern}|(?:(?:snow|nonbasic|legendary)\\s+)?\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?)?`,
     'gmi'
   );
   let enchantAbMatch;

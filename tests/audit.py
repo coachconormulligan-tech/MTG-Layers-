@@ -100,7 +100,9 @@ opponent's hexproof (an Aura spell targets) and protection from the Aura (CR 702
 witness's words and the Aura's colours and types). Check 1: with nothing attached no permanent changes;
 attached to each listed permanent, that permanent changes and no other (attach-changes-nothing,
 target-changes-others), and a plain "Enchanted creature gets +N/+N / has <keywords>" shows more than
-the Enchanted trait (grant-not-applied). Words of the Aura about itself or a group are not counted.
+the Enchanted trait (grant-not-applied; a keyword may carry its number or quality: "poisonous 3",
+"nonbasic landwalk", "protection from black", isGrantKeyword in tests/audit.js). Words of the Aura
+about itself or a group are not counted.
 
 A fired "attach it / this Equipment / this Aura / <its name> to [up to one] target ..." is an ordinary
 unit (Embercleave, Felidar Umbra, the Licids): the site attaches the card to the target once it is

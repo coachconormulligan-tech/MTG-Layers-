@@ -1,0 +1,16 @@
+{
+ "name": "Trailblazer's Boots, Snake Cult Initiation — \"nonbasic landwalk\" and \"poisonous 3\" are granted",
+ "notes": "Found 2026-12-06 once the audit judged plain grants of numbered and qualified keywords (isGrantKeyword in tests/audit.js). The 'enchanted / equipped creature has <keywords>' reader took a landwalk only straight after 'has', so 'nonbasic landwalk' was missed; 'poisonous' was not in KEYWORD_LIST / PARAMETERIZED_KEYWORDS. Both now are (parseKeywordList also takes a 'snow / nonbasic / legendary <x>walk'). Virulent Sliver's 'All Sliver creatures have poisonous 1' is granted too.",
+ "steps": [
+  { "add": "Grizzly Bears" },
+  { "add": "Hill Giant" },
+  { "add": "Trailblazer's Boots", "as": "tb" },
+  { "call": ["applyEquipAttachment", "@tb", 0, "@Grizzly Bears"] },
+  { "add": "Snake Cult Initiation", "as": "sc" },
+  { "call": ["setTarget", "@sc", "@Hill Giant"] }
+ ],
+ "asserts": [
+  { "perm": "Grizzly Bears", "final": { "abilities": ["Nonbasic landwalk"] } },
+  { "perm": "Hill Giant", "final": { "abilities": ["Poisonous 3"] } }
+ ]
+}

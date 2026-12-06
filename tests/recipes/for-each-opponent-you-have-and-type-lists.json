@@ -1,0 +1,20 @@
+{
+ "name": "Blazing Sunsteel, Bearded Axe — \"for each opponent you have\", \"for each Dwarf, Equipment, and/or Vehicle you control\"",
+ "notes": "Found 2026-12-06 reviewing the audit's Aura / Equipment units whose only change was the Equipped trait. _computeForEachCount read neither count and gave 0. 'opponent(s) you have' is now the number of players other than the source's controller; a comma / and-or list of card types and subtypes counts each permanent matching any of them once. With three players Blazing Sunsteel gives +2/+0; Bearded Axe counts itself and Blazing Sunsteel (Equipment) and the Dwarf, not the opponent's Dwarf: +3/+3.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "call": ["addPlayer", "Player 3"] },
+  { "add": "Grizzly Bears" },
+  { "add": "Hill Giant" },
+  { "add": "Dwarven Blastminer" },
+  { "add": "Dwarven Blastminer", "controller": "p2", "as": "theirDwarf" },
+  { "add": "Blazing Sunsteel", "as": "bs" },
+  { "call": ["applyEquipAttachment", "@bs", 0, "@Grizzly Bears"] },
+  { "add": "Bearded Axe", "as": "ba" },
+  { "call": ["applyEquipAttachment", "@ba", 0, "@Hill Giant"] }
+ ],
+ "asserts": [
+  { "perm": "Grizzly Bears", "final": { "power": 4, "toughness": 2 } },
+  { "perm": "Hill Giant", "final": { "power": 6, "toughness": 6 } }
+ ]
+}

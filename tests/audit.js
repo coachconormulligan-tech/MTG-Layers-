@@ -2971,6 +2971,13 @@ function auditProtectedFrom(st, aura) {
 
 // "Enchanted creature gets +2/+2" / "Enchanted creature has flying and vigilance", on its own and
 // with nothing that makes it depend on the board: attaching must show more than the Enchanted trait.
+/* A keyword a plain grant may name: one of the list, or a keyword with its number ("poisonous 3",
+   "bushido 1", "rampage 2"), a landwalk of any kind ("nonbasic landwalk", "desertwalk"), or
+   protection from one quality. Words the site shows as an ability line of their own. */
+function isGrantKeyword(k) {
+  return KEYWORD_SET.has(k) || /^[a-z]+ \d+$/.test(k) || /^(?:[a-z]+ )?[a-z]*walk$/.test(k) ||
+    /^protection from (?:white|blue|black|red|green|artifacts|enchantments|creatures|everything|instants|sorceries)$/.test(k);
+}
 function plainEnchantedGrant(text, word) {
   const w = word || 'enchanted';
   for (const s of String(text).replace(/’/g, "'").split(/(?<=\.)\s+|\n/)) {
@@ -2979,13 +2986,13 @@ function plainEnchantedGrant(text, word) {
     if (/\b(?:as long as|if|for each|where x|equal to|during|unless|for as long|x\/|\/x|chosen|as though)\b/.test(l)) continue;
     let m;
     if ((m = l.match(new RegExp('^' + w + ' \\w+ gets ([+-]\\d+)/([+-]\\d+)\\.?$'))) && (+m[1] || +m[2])) return { pt: [+m[1], +m[2]] };
-    if ((m = l.match(new RegExp('^' + w + ' \\w+ (?:has|gains) ([a-z ,]+?)\\.?$')))) {
+    if ((m = l.match(new RegExp('^' + w + ' \\w+ (?:has|gains) ([a-z0-9 ,]+?)\\.?$')))) {
       const kws = m[1].split(/\s*,\s*(?:and\s+)?|\s+and\s+/).map(k => k.trim()).filter(Boolean);
-      if (kws.length && kws.every(k => KEYWORD_SET.has(k))) return { kws };
+      if (kws.length && kws.every(isGrantKeyword)) return { kws };
     }
-    if ((m = l.match(new RegExp('^' + w + ' \\w+ gets ([+-]\\d+)/([+-]\\d+) and has ([a-z ,]+?)\\.?$')))) {
+    if ((m = l.match(new RegExp('^' + w + ' \\w+ gets ([+-]\\d+)/([+-]\\d+) and has ([a-z0-9 ,]+?)\\.?$')))) {
       const kws = m[3].split(/\s*,\s*(?:and\s+)?|\s+and\s+/).map(k => k.trim()).filter(Boolean);
-      if (kws.every(k => KEYWORD_SET.has(k))) return { pt: [+m[1], +m[2]], kws };
+      if (kws.every(isGrantKeyword)) return { pt: [+m[1], +m[2]], kws };
     }
   }
   return null;
