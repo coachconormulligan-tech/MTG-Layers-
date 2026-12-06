@@ -741,7 +741,7 @@ function interpretPhrase(phrase, env) {
     .replace(/\b(power|toughness|mana value) x\b/g, '$1 ' + X_VALUE);
   let excludeSource = false;
   s = s.replace(/^(?:another|other) /, () => { excludeSource = true; return ''; });
-  const cut = s.search(/ (?:you control|you don't control|you neither own|you own|an opponent controls|your opponents control|that player controls|that opponent controls|they control|defending player controls|the active player|controlled by an? (?:player|opponent) who|that attacked|that blocked|that crewed it|that share a creature type|of the chosen type|other than|that isn't|whose controller|attacking the same|with |without )/);
+  const cut = s.search(/ (?:you control|you don't control|you neither own|you own|an opponent controls|your opponents control|that player controls|that opponent controls|they control|defending player controls|the active player|controlled by an? (?:player|opponent) who|that attacked|that blocked|that crewed it|that share a creature type|of the chosen type|other than|that isn't|whose controller|attacking the same|attached to |blocked by|with |without )/);
   const head = cut >= 0 ? s.slice(0, cut) : s;
   let tail = cut >= 0 ? s.slice(cut).trim() : '';
 
@@ -883,6 +883,50 @@ function interpretPhrase(phrase, env) {
         hasCI((Battlefield.getPermById(e.sourceId) || {}).printedSubtypes, 'aura')));
       tail = tail.slice(m[0].length); continue;
     }
+    // "Another target creature with a name sticker on it" (Baaallerina), "… with an art sticker on
+    // it" (Proficient Pyrodancer), "… with a sticker on it": a sticker of that kind on it now (CR 123).
+    if ((m = tail.match(/^with (?:a|an|one or more) (?:(name|art|ability|power and toughness) )?stickers?(?: on (?:it|them))?\s*/))) {
+      const kind = { name: 'name', art: 'art', ability: 'ability', 'power and toughness': 'pt' }[m[1] || ''] || null;
+      clauseTests.push((st, p) => ((st && st.stickers) || p.stickers || []).some(x => !kind || x.kind === kind));
+      tail = tail.slice(m[0].length); continue;
+    }
+    // "Up to one target creature with lesser power" (Rangers of Ithilien): than the source's, read
+    // on the board before the unit fired.
+    if ((m = tail.match(/^with (lesser|greater) (power|toughness|mana value)\s*/))) {
+      const [, rel, stat] = m;
+      clauseTests.push((st, p, ctx) => {
+        const st0 = ctx.preStates.get(ctx.sourceId), src = Battlefield.getPermById(ctx.sourceId) || {};
+        const owner = src.abilitySourceId ? ctx.preStates.get(src.abilitySourceId) : null;
+        const base = owner || st0;
+        const v = statValue(st, p, stat), n0 = base ? statValue(base, Battlefield.getPermById(src.abilitySourceId || ctx.sourceId) || {}, stat) : null;
+        return v !== null && n0 !== null && (rel === 'lesser' ? v < n0 : v > n0);
+      });
+      tail = tail.slice(m[0].length); continue;
+    }
+    // "Target Aura or Equipment attached to a creature you control" (Halvar, God of Battle): the
+    // permanent it is attached to now (the targeted effect it has on that permanent).
+    if ((m = tail.match(/^attached to (?:a|an) ([a-z-]+)( you control| an opponent controls| you don't control)?\s*/))) {
+      const c = wordConstraint(m[1], false);
+      if (!c) { unknown.push('attached', 'to', m[1]); break; }
+      const who = (m[2] || '').trim();
+      clauseTests.push((st, p, ctx) => {
+        const e = Battlefield.effects.find(x => x.sourceId === p.id && x.scope === 'targeted' && x.targetId && !x.selfTarget);
+        if (!e) return false;
+        const q = Battlefield.getPermById(e.targetId), qs = q && ctx.preStates.get(q.id);
+        if (!q || !qs || !c.test(qs, q)) return false;
+        if (who === 'you control') return ctrlOf(qs, q) === ctx.sourceCtrl;
+        if (who) return ctrlOf(qs, q) !== ctx.sourceCtrl;
+        return true;
+      });
+      tail = tail.slice(m[0].length); continue;
+    }
+    // "Target creature with flying blocked by this creature" (Whip Vine): the board keeps no record
+    // of who blocks whom, but only an attacking creature can be blocked (CR 509.1a), and on the
+    // two-player board an opponent's.
+    if ((m = tail.match(/^blocked by(?: this [a-z-]+)?\b\s*/))) {
+      clauseTests.push((st, p, ctx) => traitsOf(st, p).includes('Attacking') && ctrlOf(st, p) !== ctx.sourceCtrl);
+      tail = tail.slice(m[0].length); continue;
+    }
     if ((m = tail.match(/^with (?:a|an) \+1\/\+1 counter on it\s*/))) { clauseTests.push((st, p) => counterCount(st, p, '+1/+1') > 0); tail = tail.slice(m[0].length); continue; }
     if ((m = tail.match(/^with (?:a|an) counter on it\s*/))) { clauseTests.push((st, p) => anyCounter(st, p) > 0); tail = tail.slice(m[0].length); continue; }
     // "Target creature with a morph ability" (Backslide): morph or megamorph among its abilities now
@@ -898,7 +942,7 @@ function interpretPhrase(phrase, env) {
       clauseTests.push((st, p) => statValue(st, p, stat) === num);
       tail = tail.slice(m[0].length); continue;
     }
-    if ((m = tail.match(/^(with|without) ((?:[a-z' ]+?)(?:(?:,\s*|\s+or\s+|\s+and\s+)[a-z' ]+?)*)(?= you control| you don't control| an opponent controls| that player controls| they control| defending player controls| with | without |$)/))) {
+    if ((m = tail.match(/^(with|without) ((?:[a-z' ]+?)(?:(?:,\s*|\s+or\s+|\s+and\s+)[a-z' ]+?)*)(?= you control| you don't control| an opponent controls| that player controls| they control| defending player controls| with | without | blocked by\b|$)/))) {
       const without = m[1] === 'without';
       const kws = m[2].split(/,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+/).map(x => x.trim()).filter(Boolean);
       const isAnd = / and /.test(m[2]) && !/ or /.test(m[2]);
@@ -1997,6 +2041,8 @@ function auditUnit(ctx, u, fire) {
     if ((u.exchange || u.selfCopy) && u.modeIndex === undefined) ctx = addTargetingWitnesses(ctx);
     if (u.textChange && u.modeIndex === undefined) ctx = addTextChangeWitnesses(ctx);
     if (FACE_TURN_RE.test(u.text) && u.modeIndex === undefined) ctx = addFaceWitnesses(ctx, u.text);
+    if (STICKER_ON_RE.test(u.text) && u.modeIndex === undefined) ctx = addStickerWitnesses(ctx, u.text);
+    if (BLOCKED_BY_RE.test(u.text) && u.modeIndex === undefined) ctx = addBlockedByWitnesses(ctx);
     try {
       const pseudo = fire();
       if (!pseudo) return { skip: 'fire-returned-nothing' };
@@ -2495,6 +2541,51 @@ function textChangeWitnesses() {
    the board has no face-down creature and none with morph. A face-down 3/1 and a 3/1 with morph
    on each side (CR 702.37), added before the unit is fired. */
 const FACE_TURN_RE = /\bturn\b[^.;]*\bface (?:down|up)\b/i;
+// "Target creature with a name / an art sticker on it" (Baaallerina, Proficient Pyrodancer): the
+// fixed board has no stickers, so each player gets a creature with a sticker of that kind and the
+// opponent one with a sticker of another kind (CR 123).
+const STICKER_ON_RE = /\btarget\b[^.;]*\bwith (?:a|an|one or more) (?:(name|art|ability|power and toughness) )?stickers?\b/i;
+// "Target creature with flying blocked by this creature" (Whip Vine): the fixed board's only
+// attacker is yours, so the opponent gets an attacking creature with flying and one without.
+const BLOCKED_BY_RE = /\btarget\b[^.;]*\bblocked by this\b/i;
+function addBlockedByWitnesses(ctx) {
+  const mk = (name, kw) => ({ name, layout: 'normal', type_line: 'Creature — Bird', oracle_text: kw, mana_cost: '{2}{W}', cmc: 3,
+    colors: ['W'], color_identity: ['W'], keywords: kw ? [kw] : [], power: '2', toughness: '2' });
+  const added = [];
+  const opp = Battlefield.players[1].id;
+  Battlefield.activePlayerId = opp;
+  for (const [name, kw, role] of [['Audit Raiding Bird', 'Flying', "opponent's attacking creature with flying"], ['Audit Raiding Beast', '', "opponent's attacking creature"]]) {
+    const p = Battlefield.addPermanent(mk(name, kw), { suppressPrompt: true, controller: opp, owner: opp });
+    Battlefield.toggleAttacking(p.id);
+    roleOf.set(p.id, role);
+    added.push(p.id);
+  }
+  Battlefield.activePlayerId = 'player_0';
+  Battlefield._invalidate();
+  return Object.assign({}, ctx, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard(), universe: ctx.universe.concat(added.map(x => Battlefield.getPermById(x))) });
+}
+function addStickerWitnesses(ctx, text) {
+  const m = text.match(STICKER_ON_RE);
+  const kind = { name: 'name', art: 'art', ability: 'ability', 'power and toughness': 'pt' }[(m[1] || '').toLowerCase()] || 'art';
+  const other = kind === 'art' ? 'name' : 'art';
+  const mk = (name) => ({ name, layout: 'normal', type_line: 'Creature — Beast', oracle_text: '', mana_cost: '{2}{G}', cmc: 3,
+    colors: ['G'], color_identity: ['G'], keywords: [], power: '3', toughness: '1' });
+  const stk = (k) => k === 'name' ? { kind: 'name', text: 'Audit', afterWords: 0 } : k === 'pt' ? { kind: 'pt', power: 1, toughness: 1 } : k === 'ability' ? { kind: 'ability', text: 'Vigilance' } : { kind: 'art', text: 'Audit art' };
+  const want = [['Audit Stickered Beast', 'p1', 'your creature with a ' + kind + ' sticker', kind], ['Audit Labelled Beast', 'p2', "opponent's creature with a " + kind + ' sticker', kind],
+    ['Audit Decorated Beast', 'p2', "opponent's creature with a " + other + ' sticker', other]];
+  const added = [];
+  for (const [name, ctl, role, k] of want) {
+    const c = ctl === 'p2' ? Battlefield.players[1].id : 'player_0';
+    Battlefield.activePlayerId = c;
+    const p = Battlefield.addPermanent(mk(name), { suppressPrompt: true, controller: c, owner: c });
+    Battlefield.addSticker(p.id, stk(k));
+    roleOf.set(p.id, role);
+    added.push(p.id);
+  }
+  Battlefield.activePlayerId = 'player_0';
+  Battlefield._invalidate();
+  return Object.assign({}, ctx, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard(), universe: ctx.universe.concat(added.map(x => Battlefield.getPermById(x))) });
+}
 function addFaceWitnesses(ctx, text) {
   const mk = (name, oracle) => ({ name, layout: 'normal', type_line: 'Creature — Beast', oracle_text: oracle, mana_cost: '{2}{G}', cmc: 3,
     colors: ['G'], color_identity: ['G'], keywords: oracle ? ['Morph'] : [], power: '3', toughness: '1' });
@@ -2905,6 +2996,8 @@ function auditAttach(card, faceIndex, rec, face) {
   if (/^(?:player|opponent)$/.test(lower)) { auditEnchantPlayer(card, faceIndex, rec, face, text, phrase); return; }
   if (/\b(?:player|opponent)s?\b/.test(lower.replace(/\b(?:an opponent|that player) controls\b/g, ''))) { skip('attach: enchant-player'); return; }
   if (/\b(?:card|cards|graveyard|hand|library|spell)\b/.test(lower)) { skip('attach: enchant-card'); return; }
+  // ("Enchant zone" — Zone of Flame: a zone is no object on the board, CR 400.1.)
+  if (/^zones?$/.test(lower)) { skip('attach: enchant-zone'); return; }
   const u = { kind: 'attach', index: undefined, label: '', text: text.slice(0, 400), phrase, findings: [], infos: [] };
   const finding = (check, code, extra) => u.findings.push(Object.assign({ check, code }, extra || {}));
   let perm, ctx;
@@ -3904,7 +3997,7 @@ function auditFace(card, faceIndex) {
     // Casting happened in addAuditedCard; the spell's own effects are the unit's.
     // (An attach pair's witnesses come before the spell: it is cast again once they are there.)
     // (So do the face-down and morph witnesses of "turn target … face down / up": FACE_TURN_RE.)
-    if (cls.attachPair || cls.exchange || cls.selfCopy || cls.textChange || FACE_TURN_RE.test(text)) run(u, () => { Battlefield.removePermanent(perm.id); return addAuditedCard(card, faceIndex, true); });
+    if (cls.attachPair || cls.exchange || cls.selfCopy || cls.textChange || FACE_TURN_RE.test(text) || STICKER_ON_RE.test(text) || BLOCKED_BY_RE.test(text)) run(u, () => { Battlefield.removePermanent(perm.id); return addAuditedCard(card, faceIndex, true); });
     else run(u, () => perm);
     quotedLater();
     return rec;
