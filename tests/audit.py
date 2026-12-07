@@ -27,6 +27,11 @@ A unit whose own text names one permanent target ("singular") is checked twice:
   Check 1  Choosing no target changes no permanent, and choosing each listed permanent changes exactly
            that permanent. Findings: changes-with-no-target, target-changes-others,
            target-changes-nothing. (no-op-on-some, mixed-subject: information, not findings.)
+           mixed-subject: the text outside the target's own clause also names the source ("this
+           creature", its name) or a group, so changes to those are not counted against the target.
+           When it names the source and the source is picked as its own target, a pick that changed
+           the source is judged neither way (selfPickUnjudged: the change may come from the words
+           about the source), so it is not a no-op-on-some; a pick that changed nothing still is.
            A rule about attacking, blocking or being targeted that the site keeps as a trait
            ("Target creature can't block this turn", "… gets +2/+0 and can't be blocked", "Put a
            +1/+1 counter on target creature. It can't be blocked this turn") must reach the chosen
@@ -102,7 +107,15 @@ attached to each listed permanent, that permanent changes and no other (attach-c
 target-changes-others), and a plain "Enchanted creature gets +N/+N / has <keywords>" shows more than
 the Enchanted trait (grant-not-applied; a keyword may carry its number or quality: "poisonous 3",
 "nonbasic landwalk", "protection from black", isGrantKeyword in tests/audit.js). Words of the Aura
-about itself or a group are not counted.
+about itself are not counted, nor, when the Aura names a group, changes to other permanents
+(mixed-subject). A group counts only as the subject of a clause in a static line (staticGroupSubject in
+tests/audit.js, shared by the equip, crew and saddle units): "Other creatures you control get -1/-1",
+"All creatures able to block enchanted creature do so", "As long as enchanted land is a basic
+Mountain, Goblin creatures get +1/+0", "Creatures that share a color with equipped creature get
++1/+1". Not a group that is only counted ("gets +1/+1 for each creature you control"), one in a
+triggered or activated ability (neither is applied by attaching), damage ("All damage that would be
+dealt to enchanted creature ..."), "This effect doesn't remove Auras and Equipment ...", or words such
+as "each combat", "all abilities", "each opponent".
 
 A fired "attach it / this Equipment / this Aura / <its name> to [up to one] target ..." is an ordinary
 unit (Embercleave, Felidar Umbra, the Licids): the site attaches the card to the target once it is
@@ -192,7 +205,8 @@ planeswalker, a creature of each subtype the quality names), the list of getEqui
 Equip pop-up shows) must be what the line allows less the Equipment, shroud and protection from it;
 hexproof stays. Findings: equip-not-detected, single-picker-shown, empty-list, list-mismatch, blocked,
 creature-equip-not-blocked (CR 301.5c / 704.5p, also tried with the Equipment made an artifact
-creature), changes-with-no-target, target-changes-others, attach-changes-nothing, grant-not-applied.
+creature), changes-with-no-target, target-changes-others, attach-changes-nothing, grant-not-applied
+(the first two not when a static line gives a group a continuous effect, as for an Aura).
 
 A "Crew N" or "Saddle N" line names no target and is a unit of its own (kind "crew" / "saddle",
 auditCrew in tests/audit.js), read from the card's own lines: it is fired as the site fires it
@@ -202,7 +216,8 @@ ability for the line), crew-not-applied / saddle-not-applied, crew-no-trait / sa
 creature-before-crewed (a Vehicle printed without the creature type is a creature before it is crewed),
 crewed-not-artifact-creature, crewed-pt-differs (not its printed P/T, judged only when the card has no
 P/T words of its own), saddle-changes-more (the Mount changes beyond the Saddled trait),
-crew-changes-others / saddle-changes-others (unless the card's text names a group), remove-leaves-change.
+crew-changes-others / saddle-changes-others (unless a static line of the card gives a group a continuous
+effect, as for an Aura: "Pirates you control get +1/+0"), remove-leaves-change.
 
 A quoted ability that names a target ('Equipped creature has "{T}: Target creature gets -1/-1 until
 end of turn"', 'Until end of turn, each Vampire you control gains "{T}: Gain control of target

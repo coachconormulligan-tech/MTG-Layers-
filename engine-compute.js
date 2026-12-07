@@ -103,8 +103,20 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   // Resolve the SOURCE permanent's state for self-references like "counter on this creature".
   // When an effect says "for each counter on [source name]", selfState is the TARGET being
   // modified, but counters are on the SOURCE. Look up source state from allStates.
-  const sourceState = (srcPermId && allStates)
-    ? (allStates.get(srcPermId) || selfState) : selfState;
+  let sourceState = (srcPermId && allStates) ? allStates.get(srcPermId) : null;
+  // A fired ability's pseudo-permanent has no state of its own: "this creature" is the card the
+  // ability came from (CR 113.7; as it last was if it has left) and "you" the ability's controller,
+  // whoever the target is (Canopy Crawler's counters, Power Armor's lands, Kabira Outrider's party).
+  let abilityCtrl = null;
+  if (!sourceState && srcPermId && typeof Battlefield !== 'undefined') {
+    const pseudo = Battlefield.getPermById(srcPermId);
+    if (pseudo && pseudo.abilitySourceId) {
+      const cardId = _mutateTopId(pseudo.abilitySourceId);
+      sourceState = (allStates && allStates.get(cardId)) || (pseudo._firedAtStates && pseudo._firedAtStates.get(cardId)) || null;
+      abilityCtrl = pseudo.controller || null;
+    }
+  }
+  sourceState = sourceState || selfState;
 
   // "modified creature you controlled as you cast this spell" (Lethal Exploit): the spell is
   // read as it was cast (its fire-time board), so what you control.
@@ -115,7 +127,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   const opponentsControl = rawDesc.includes('your opponents control') || rawDesc.includes("opponents' control") || rawDesc.includes('opponents control');
   // "You" is the controller of the effect's source (an Aura's controller, not the enchanted
   // creature's), falling back to the permanent being modified.
-  const ctrlId = (sourceState && sourceState.controller) || (selfState && selfState.controller) || 'player_0';
+  const ctrlId = abilityCtrl || (sourceState && sourceState.controller) || (selfState && selfState.controller) || 'player_0';
 
   let desc = _plainTypeWords(forEachDesc.toLowerCase().trim())
     .replace(/\s+you control$/, '')

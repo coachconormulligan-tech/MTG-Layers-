@@ -1,0 +1,43 @@
+{
+ "name": "Canopy Crawler, Power Armor, Kabira Outrider — a fired \"for each\" count is read from the source, not the target",
+ "notes": "Found 2026-12-06 by the audit's no-op-on-some list. A fired ability's count ('+1/+1 counter on this creature', 'basic land type among lands you control', 'creature in your party') was read relative to the target: Canopy Crawler gave the counters on the target, Power Armor and Kabira Outrider counted the target's controller's lands and party. Each is now read from the ability's source and its controller, whoever the target is. Canopy Crawler has two +1/+1 counters (+2/+2); you control a Forest and an Island (+2/+2); your party is Kabira Outrider (Warrior) and Prodigal Sorcerer (Wizard) (+2/+2). The opponent's Mountain (one land type) and Cleric (one party member) are not counted.",
+ "steps": [
+  { "call": ["addPlayer", "Opponent"] },
+  { "add": "Forest" },
+  { "add": "Island" },
+  { "add": "Prodigal Sorcerer" },
+  { "add": "Mountain", "controller": "p2" },
+  { "add": "Cleric of the Forward Order", "controller": "p2" },
+  { "add": "Grizzly Bears", "as": "mineA" },
+  { "add": "Grizzly Bears", "as": "mineB" },
+  { "add": "Grizzly Bears", "as": "mineC" },
+  { "add": "Hill Giant", "controller": "p2", "as": "theirsA" },
+  { "add": "Hill Giant", "controller": "p2", "as": "theirsB" },
+  { "add": "Hill Giant", "controller": "p2", "as": "theirsC" },
+  { "add": "Canopy Crawler", "as": "crawler" },
+  { "call": ["addCounter", "@crawler", "+1/+1", 1] },
+  { "call": ["addCounter", "@crawler", "+1/+1", 1] },
+  { "add": "Power Armor", "as": "armor" },
+  { "add": "Kabira Outrider", "as": "kabira" },
+  { "fire": "@crawler", "activated": 1, "as": "f1" },
+  { "call": ["setTarget", "@f1", "@theirsA"] },
+  { "fire": "@armor", "activated": 0, "as": "f2" },
+  { "call": ["setTarget", "@f2", "@theirsB"] },
+  { "fire": "@kabira", "trigger": 0, "as": "f3" },
+  { "call": ["setTarget", "@f3", "@theirsC"] },
+  { "fire": "@crawler", "activated": 1, "as": "f4" },
+  { "call": ["setTarget", "@f4", "@mineA"] },
+  { "fire": "@armor", "activated": 0, "as": "f5" },
+  { "call": ["setTarget", "@f5", "@mineB"] },
+  { "fire": "@kabira", "trigger": 0, "as": "f6" },
+  { "call": ["setTarget", "@f6", "@mineC"] }
+ ],
+ "asserts": [
+  { "perm": "Hill Giant A", "final": { "power": 5, "toughness": 5 } },
+  { "perm": "Hill Giant B", "final": { "power": 5, "toughness": 5 } },
+  { "perm": "Hill Giant C", "final": { "power": 5, "toughness": 5 } },
+  { "perm": "Grizzly Bears A", "final": { "power": 4, "toughness": 4 } },
+  { "perm": "Grizzly Bears B", "final": { "power": 4, "toughness": 4 } },
+  { "perm": "Grizzly Bears C", "final": { "power": 4, "toughness": 4 } }
+ ]
+}

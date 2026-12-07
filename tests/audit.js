@@ -600,6 +600,49 @@ function mixedSubject(text, targetIndex, cardName, isSpell) {
   };
 }
 
+/* A unit whose text also names its source (mixed.source), with the source picked as its own target:
+   whatever the source gains then may come from the words about the source as well as from the
+   target's, so a pick that changed the source is not judged either way (neither a change of the
+   target nor a no-op: "Target creature gets -1/-1 … Put a +1/+1 counter on this creature",
+   Stensian Sanguinist, Zack Fair). A pick that changed nothing at all is still a no-op. */
+function selfPickUnjudged(mixed, tid, changed, ctx) {
+  return !!(mixed && mixed.source && tid === ctx.sourceId && changed.some(c => c.id === tid));
+}
+
+/* Does an Aura's, Equipment's or Vehicle's text give a continuous effect to a group of permanents
+   besides the one it is attached to (or that crews it)? `rest` is the text without its Enchant /
+   Equip / Crew lines. Only static lines count (a trigger or an activated ability is not applied
+   when the card is attached), and only a group that is the subject of a clause: "Other creatures
+   you control get -1/-1", "All creatures able to block enchanted creature do so", "As long as
+   equipped creature is tapped, tapped creatures you control get +2/+0", "Pirates you control get
+   +1/+0". Not a group that is only counted ("gets +1/+1 for each creature you control"), a
+   trigger's or an activated ability's ("Whenever equipped creature attacks, creatures you control
+   get …", "Sacrifice this Aura: … and other creatures … gain flying"), damage ("All damage that
+   would be dealt to enchanted creature …"), or words like "each combat", "all abilities". */
+const GROUP_NOUN_RE = /\b(?:all|each|every|other)\b.*\b(?:creatures?|permanents?|artifacts?|lands?|enchantments?|planeswalkers?|equipment|auras?|vehicles?|mounts?|tokens?|battles?)\b/;
+const GROUP_PLURAL_RE = /\b(?:creatures|permanents|artifacts|lands|enchantments|planeswalkers|auras|vehicles|mounts|tokens|battles)\b|\b(?:[\w'-]+s|equipment) (?:you control|you don't control|your opponents control|an opponent controls|opponents control|each player controls|defending player controls)\b/;
+const CLAUSE_VERB_RE = /\b(?:gets?|have|has|gains?|loses?|can't|cannot|don't|doesn't|attacks?|blocks?|are|is|becomes?|enters?)\b/;
+function staticGroupSubject(rest) {
+  const t = String(rest).replace(/["“][^"”]*["”]/g, 'QUOTED').toLowerCase().replace(/’/g, "'");
+  for (let line of t.split('\n')) {
+    line = line.trim().replace(/^[^—.:]{1,40} — /, '');                   // an ability word
+    if (/^(?:when|whenever|at)\b/.test(line) || line.includes(':')) continue;   // triggered / activated
+    for (let s of line.split(/\.\s*/)) {
+      s = s.trim().replace(/^(?:(?:for as long as|as long as|as|during|if|until)\b[^,]*,\s*)+/, '');
+      if (/^this effect\b/.test(s)) continue;           // "This effect doesn't remove Auras and Equipment you control …
+      for (const clause of s.split(/,\s*and\s+|\s+and\s+/)) {
+        const v = CLAUSE_VERB_RE.exec(clause);
+        if (!v) continue;
+        const subj = clause.slice(0, v.index).trim();
+        if (!subj || /\b(?:spells?|cards?|damage)\b/.test(subj)) continue;
+        if (/^(?:enchanted|equipped|fortified|this|~|it|its|that|target|the|a|an)\b/.test(subj)) continue;
+        if (GROUP_NOUN_RE.test(subj) || GROUP_PLURAL_RE.test(subj)) return clause;
+      }
+    }
+  }
+  return null;
+}
+
 /* ═════════════════════════ The independent phrase interpreter ═════════════════════════ */
 /* Closed vocabulary; never calls the parser. A word outside it makes the whole phrase "not
    understood". TypeCatalog (data) is used only to recognise a subtype word. */
@@ -1782,7 +1825,7 @@ function auditFired(ctx, u, id) {
       if (others.length) clean = false;
       if (!record) continue;
       u.check1.perTarget.push({ target: role, changed: changed.map(c => ({ role: c.role, what: c.what })) });
-      if (targetChanged) anyTargetChanged = true; else noOp.push(role);
+      if (targetChanged) anyTargetChanged = true; else if (!selfPickUnjudged(mixed, tid, changed, ctx)) noOp.push(role);
       if (others.length) othersSeen.push({ target: role, others: others.map(c => ({ role: c.role, what: c.what })) });
       const lacking = missingRules(u.rules, gained);
       if (targetChanged && lacking.length) ruleMissing.push({ target: role, missing: lacking, gained });
@@ -1971,7 +2014,7 @@ function auditFiredTargets(ctx, u, id) {
         if (others.length) clean = false;
         if (!record) continue;
         rec.perTarget.push({ target: role, changed: changed.map(c => ({ role: c.role, what: c.what })) });
-        if (targetChanged) anyTargetChanged = true; else noOp.push(role);
+        if (targetChanged) anyTargetChanged = true; else if (!selfPickUnjudged(mixed, tid, changed, ctx)) noOp.push(role);
         if (others.length) othersSeen.push({ target: role, others: others.map(c => ({ role: c.role, what: c.what })) });
         const lacking = missingRules(t ? t.rules : u.rules, gained);
         if (targetChanged && lacking.length) ruleMissing.push({ target: role, missing: lacking, gained });
@@ -2847,7 +2890,7 @@ function auditFiredModePair(ctx, u, id) {
       const targetChanged = changed.some(c => c.id === tid) && !(mixed[k].source && tid === ctx.sourceId);
       const others = mixed[k].group ? [] : counted.filter(c => c.id !== tid);
       rec.perTarget.push({ target: role, changed: changed.map(c => ({ role: c.role, what: c.what })) });
-      if (targetChanged) { if (!others.length) ok.push(tid); } else noOp.push(role);
+      if (targetChanged) { if (!others.length) ok.push(tid); } else if (!selfPickUnjudged(mixed[k], tid, changed, ctx)) noOp.push(role);
       if (others.length) othersSeen.push({ target: role, others: others.map(c => ({ role: c.role, what: c.what })) });
     }
     good.push(ok);
@@ -3044,9 +3087,10 @@ function auditAttach(card, faceIndex, rec, face) {
     if (names[0].indexOf(',') > 0) names.push(names[0].slice(0, names[0].indexOf(',')));
     const mixed = {
       source: SELF_WORDS.test(restLower) || names.some(n => n.length > 2 && restLower.includes(n)),
-      group: GROUP_WORDS.test(restLower) || /\b(?:creatures|permanents|lands|artifacts) (?:you control|your opponents control|an opponent controls)\b|\ball \w+s?\b|\beach (?:other )?\w+\b/.test(restLower),
+      group: !!staticGroupSubject(rest),
     };
     u.mixed = { source: false, group: mixed.group };
+    if (mixed.group) u.mixed.by = staticGroupSubject(rest);
 
     // Check 1: with nothing attached, no permanent changes.
     const noTarget = diffSummaries(ctx.beforeAura, ctx.before);
@@ -3253,8 +3297,7 @@ function auditEquip(card, faceIndex, rec, face) {
   // What else the text names besides the equipped permanent: a group ("Equipment you control",
   // "other creatures you control get …").
   const rest = text.split('\n').filter(l => !EQUIP_LINE_RE.test(l)).join('\n').replace(/["“][^"”]*["”]/g, 'QUOTED');
-  const restLower = rest.toLowerCase().replace(/’/g, "'");
-  const group = GROUP_WORDS.test(restLower) || /\b(?:creatures|permanents|lands|artifacts|equipment) (?:you control|your opponents control|an opponent controls)\b|\ball \w+s?\b|\beach (?:other )?\w+\b/.test(restLower);
+  const groupBy = staticGroupSubject(rest), group = !!groupBy;
   const grant = plainEnchantedGrant(text, lines.some(l => l.kind === 'fortify') ? 'fortified' : 'equipped');
 
   const fState = ctx.preStates.get(perm.id) || {};
@@ -3272,6 +3315,7 @@ function auditEquip(card, faceIndex, rec, face) {
       const ab = siteAbilities.find(a => !used.has(a.index) && norm(a.fullText) === norm(el.line))
         || siteAbilities.find(a => !used.has(a.index) && (el.kind === 'equip' ? a.isEquip : el.kind === 'fortify' ? a.isFortify : a.isReconfigure) && norm(a.fullText).startsWith(norm(el.line).split(/\s*[{—]/)[0]));
       u.mixed = { source: false, group };
+      if (group) u.mixed.by = groupBy;
       if (!ab) { finding('check2', 'equip-not-detected', { line: el.line }); return; }
       used.add(ab.index);
       u.abilityIndex = ab.index;
@@ -3417,8 +3461,7 @@ function auditCrew(card, faceIndex, rec, face) {
     before = summarizeBoard();
   } catch (e) { rec.errors.push(errInfo('crew add', e)); return; }
   const rest = text.split('\n').filter(l => !CREW_LINE_RE.test(l)).join('\n').replace(/["“][^"”]*["”]/g, 'QUOTED');
-  const restLower = rest.toLowerCase().replace(/’/g, "'");
-  const group = GROUP_WORDS.test(restLower) || /\b(?:vehicles|mounts|creatures|permanents) (?:you control|your opponents control)\b/.test(restLower);
+  const groupBy = staticGroupSubject(rest), group = !!groupBy;
   // P/T words of the card's own (a Vehicle that gets +N/+N or has a */* of its own) leave its P/T unjudged.
   const ownPT = /[+-]\d+\/[+-]\d+|\bpower and toughness\b|\bbase power\b|\bgets?\b/i.test(rest);
 
@@ -3434,6 +3477,7 @@ function auditCrew(card, faceIndex, rec, face) {
     const finding = (check, code, extra) => u.findings.push(Object.assign({ check, code }, extra || {}));
     try {
       u.mixed = { source: false, group };
+      if (group) u.mixed.by = groupBy;
       const ab = siteAbilities.find(a => !used.has(a.index) && (cl.kind === 'crew' ? a.isCrew && a.crewN === cl.n : a.isSaddle && a.saddleN === cl.n));
       if (!ab) { finding('check2', cl.kind + '-not-detected', { line: cl.line }); return; }
       used.add(ab.index);
