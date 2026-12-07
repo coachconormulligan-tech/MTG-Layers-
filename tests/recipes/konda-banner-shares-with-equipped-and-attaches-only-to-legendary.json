@@ -1,0 +1,23 @@
+{
+ "name": "Konda's Banner / O-Naginata / Gate Smasher — 'can be attached only to' limits the Equip list; the Banner's shared colour and type",
+ "notes": "Found by the audit's mixed-subject units 2026-12-06. 'Creatures that share a color / a creature type with equipped creature get +1/+1' reached nobody ('share' and 'color' were read as subtypes): buildAppliesToFromText marks the filter (_shareWithAttached) and effectAppliesToPerm compares with the permanent the source is attached to (the equipped creature shares with itself; nobody while unattached). '… can be attached only to a legendary creature / a creature with power 3 or greater / toughness 4 or greater' was not read: getEquipCandidates now reads it (_attachOnlyToRestriction), and the audit's equip interpreter does too.",
+ "steps": [
+  {"add": "Isamaru, Hound of Konda"},
+  {"add": "Savannah Lions"},
+  {"add": "Grizzly Bears"},
+  {"add": "Hill Giant"},
+  {"add": "Craw Wurm"},
+  {"add": "Konda's Banner", "as": "banner"},
+  {"call": ["applyEquipAttachment", "@banner", 3, "@Isamaru, Hound of Konda"]},
+  {"add": "O-Naginata"},
+  {"add": "Gate Smasher"}
+ ],
+ "asserts": [
+  {"perm": "Isamaru, Hound of Konda", "final": {"power": 4, "toughness": 4}},
+  {"perm": "Savannah Lions", "final": {"power": 3, "toughness": 2}},
+  {"perm": "Grizzly Bears", "final": {"power": 2, "toughness": 2}},
+  {"targetCandidates": {"perm": "Konda's Banner", "kind": "equip", "equip": 0}, "are": ["Isamaru, Hound of Konda"]},
+  {"targetCandidates": {"perm": "O-Naginata", "kind": "equip", "equip": 0}, "are": ["Craw Wurm", "Hill Giant", "Isamaru, Hound of Konda", "Savannah Lions"]},
+  {"targetCandidates": {"perm": "Gate Smasher", "kind": "equip", "equip": 0}, "are": ["Craw Wurm", "Isamaru, Hound of Konda"]}
+ ]
+}

@@ -7287,7 +7287,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     'detain': 'Detained', 'detains': 'Detained',
   };
   // Pattern: "[filter] is/are/becomes goaded/suspected"
-  const traitStateRegex = /\b(.+?)\s+(?:is|are|becomes?)\s+(goaded|suspected)\b/gi;
+  // ("that creature is also goaded" — Hot Pursuit.)
+  const traitStateRegex = /\b(.+?)\s+(?:is|are|becomes?)\s+(?:also\s+)?(goaded|suspected)\b/gi;
   let traitStateMatch;
   while ((traitStateMatch = traitStateRegex.exec(oracle)) !== null) {
     // The subject is the last clause before the verb, not the sentences in front of it ("You may
@@ -7305,7 +7306,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     const traitStatePos = traitStateMatch.index + traitStateMatch[0].lastIndexOf(filterText);
     const traitStateCond = _getConditionForPos(traitStatePos);
     const traitStateDesc = `${filterText} ${traitStateMatch[0].includes('are') ? 'are' : 'is'} ${traitName.toLowerCase()}.`;
-    if (/^(?:it|that (?:creature|permanent))$/i.test(filterText)) {
+    // "Suspect target creature an opponent controls. As long as this enchantment remains on the
+    // battlefield, that creature is also goaded." (Hot Pursuit, fired): "that creature" has been
+    // written out as the target's words, which name the same target, not every such creature.
+    const _sameTarget = (permanent.isSpell || permanent.isManualEffect) && /^target\s/i.test(filterText) &&
+      oracle.slice(0, traitStatePos).toLowerCase().includes(filterText.toLowerCase());
+    if (_sameTarget || /^(?:it|that (?:creature|permanent))$/i.test(filterText)) {
       // A pronoun: in a permanent's own ability it waits for the ability to be fired. Fired (or
       // in a spell) it is the target already named, or with no target the ability's source,
       // which _pinAbilityEffectsToSource fills in.
@@ -7473,6 +7479,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     for (const m of oracle.matchAll(/\bcan't\s+(attack|block|be blocked|be the targets?)\b/gi)) _ruleHits.push({ m, kind: 'cant' });
     for (const m of oracle.matchAll(/\b(must be blocked|attacks or blocks|attack or block|attacks?|blocks?)\b([^.;,\n"]*?)\s*\bif able\b/gi)) _ruleHits.push({ m, kind: 'must' });
     for (const m of oracle.matchAll(/\ball creatures able to block\s+([^.;,\n"]+?)(?:\s+(?:this turn|this combat|each combat))?\s+do so\b/gi)) _ruleHits.push({ m, kind: 'lure' });
+    // "All creatures your opponents control able to block that creature this turn do so" (You Look
+    // Upon the Tarrasque): the same requirement, its blockers named in the rule.
+    for (const m of oracle.matchAll(/\ball creatures (your opponents control|an opponent controls|defending player controls) able to block\s+([^.;,\n"]+?)(?:\s+(?:this turn|this combat|each combat))?\s+do so\b/gi)) {
+      const m2 = [m[0], m[2]]; m2.index = m.index;
+      _ruleHits.push({ m: m2, kind: 'lure', ctrl: m[1].toLowerCase() });
+    }
     // And "doesn't untap during its controller's (next) untap step" (Claustrophobia, Frost
     // Breath's "Those creatures don't untap …", Choke's "Islands don't untap during their
     // controllers' untap steps"): a rule about the permanent, not a tap (that stays the player's).
@@ -7551,7 +7563,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (!/^(?:its controller's|your)\s+(?:next\s+(?:two\s+)?)?untap steps?\b/i.test(tail)) continue;
         rule = `Doesn't untap during ${tail}`;
       } else {
-        rule = 'All creatures able to block it do so';
+        rule = hit.ctrl ? `All creatures ${hit.ctrl} able to block it do so` : 'All creatures able to block it do so';
       }
       let subj = (hit.kind === 'lure' ? cantMatch[1] : oracle.slice(contentStart, cantMatch.index)).trim().replace(/^(?:•\s*|[^—\n]*—\s*)/, '');
       // (A condition already taken out of the text leaves its comma: "Target creature … can't
@@ -8433,6 +8445,15 @@ function parseCardEffects(permanent, card, opts = {}) {
         eff.selfTarget = false;
         eff._pronounTarget = true; // same target as the sentence before, never a slot of its own
         eff.appliesTo = null;
+        // In a fired ability, "this card / this creature gets …" is the ability's source (its name
+        // is written "this card", an "it" naming the source "this creature": _resolveItToAbilitySource).
+        // It is pinned there and must stay when the target is picked (setTarget): "Target creature
+        // gets -0/-X … and this card gets +X/+0" (Drana, Kalastria Bloodchief), "This creature gets
+        // +2/+2 …. Target creature gets -2/-2" (Fleshformer) gave the target both halves.
+        if (permanent.abilitySourceId && eff._oraclePos !== undefined &&
+            /^[\s.,;]*(?:and\s+|then\s+)?this\s+[a-z]+\s+(?:gets?|gains?|has|loses?|becomes?|can't|can\b)/i.test(oracle.slice(eff._oraclePos, eff._oraclePos + 60))) {
+          eff._sourceHalf = true;
+        }
         // The pronoun takes its target's words: "Put a +1/+1 counter on target creature you
         // control. It gains hexproof until end of turn" (Snakeskin Veil). With no restriction the
         // picker offered every permanent, the opponent's and lands included.

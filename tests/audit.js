@@ -3349,8 +3349,13 @@ function auditEquip(card, faceIndex, rec, face) {
 
       const ep = equipPhrase(el);
       const interp = interpretPhrase(ep.phrase, { before: '' });
+      // "Konda's Banner can be attached only to a legendary creature" (O-Naginata: "a creature with
+      // power 3 or greater"): a limit of the card's own on every equip ability (CR 301.5c).
+      const onlyM = text.match(/\bcan be attached only to an? ([^.\n]+)/i);
+      const onlyTo = onlyM ? interpretPhrase(onlyM[1].trim(), { before: '' }) : null;
+      if (onlyTo) u.onlyTo = onlyM[1].trim();
       let expectedIds = null;
-      if (interp.unknown) u.phraseUnknown = interp.unknown;
+      if (interp.unknown || (onlyTo && onlyTo.unknown)) u.phraseUnknown = interp.unknown || onlyTo.unknown;
       else {
         expectedIds = [];
         const unjudged = [];
@@ -3358,6 +3363,7 @@ function auditEquip(card, faceIndex, rec, face) {
           if (p.id === perm.id) continue;                 // CR 301.5c: not itself
           const st = ctx.preStates.get(p.id);
           if (!st || !interp.test(st, p, ctx) || (ep.extra && !ep.extra(st, p))) continue;
+          if (onlyTo && !onlyTo.test(st, p, ctx)) continue;
           if (keywordsOf(st).includes('shroud')) continue;
           const prot = auditProtectedFrom(st, srcSt);
           if (prot === null) { unjudged.push(p.id); continue; }

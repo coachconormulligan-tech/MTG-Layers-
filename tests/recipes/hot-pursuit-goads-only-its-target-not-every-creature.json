@@ -1,0 +1,91 @@
+{
+ "name": "Hot Pursuit — its target is also goaded, not every opponent's creature",
+ "notes": "Found by the audit's mixed-subject units 2026-12-06. 'That creature is also goaded' was not read ('also' between 'is' and 'goaded'); read, the fired text's 'that creature' had been written out as 'target creature an opponent controls', which made a global goad of every opponent's creature. A trait sentence whose subject repeats an earlier 'target …' of a spell or fired ability is now that same target, with its sentence's condition ('As long as this enchantment remains on the battlefield'). The suspect lasts. (That the goad ends when Hot Pursuit leaves is not in the recipe: a saved board drops a fired ability whose source has left. Checked by hand 2026-12-06.)",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2"
+  },
+  {
+   "add": "Savannah Lions",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2"
+  },
+  {
+   "add": "Hot Pursuit",
+   "as": "hp1"
+  },
+  {
+   "fire": "@hp1",
+   "trigger": 0,
+   "as": "hp1Ab"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@hp1Ab",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Hot Pursuit",
+   "as": "hp2"
+  },
+  {
+   "fire": "@hp2",
+   "trigger": 0,
+   "as": "hp2Ab"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@hp2Ab",
+    "@Savannah Lions"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1",
+      "Suspected"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1",
+      "Suspected"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1",
+      "Suspected"
+     ]
+    }
+   }
+  }
+ ]
+}

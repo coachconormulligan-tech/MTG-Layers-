@@ -1,0 +1,22 @@
+{
+ "name": "Drana, Kalastria Bloodchief / Fleshformer — the source's own +X/+0 stays on it when the target is picked",
+ "notes": "Found by the audit's mixed-subject units 2026-12-06. In a fired ability, 'this card gets +X/+0' (Drana) or 'This creature gets +2/+2 and gains fear' (Fleshformer) was pinned to the source, but setTarget moved every pinned effect onto the picked target, so the target got both halves and the source lost its boost. The parser now marks such an effect _sourceHalf (its subject is 'this <noun>' in a fired ability), which setTarget leaves on the source.",
+ "steps": [
+  {"call": ["addPlayer", "Player 2"]},
+  {"add": "Hill Giant", "controller": "p2"},
+  {"add": "Craw Wurm", "controller": "p2"},
+  {"add": "Drana, Kalastria Bloodchief", "as": "drana"},
+  {"fire": "@drana", "activated": 1, "as": "dranaAb"},
+  {"call": ["setXValue", "@dranaAb", 2]},
+  {"call": ["setTarget", "@dranaAb", "@Hill Giant"]},
+  {"add": "Fleshformer", "as": "flesh"},
+  {"fire": "@flesh", "activated": 0, "as": "fleshAb"},
+  {"call": ["setTarget", "@fleshAb", "@Craw Wurm"]}
+ ],
+ "asserts": [
+  {"perm": "Drana, Kalastria Bloodchief", "final": {"power": 6, "toughness": 4}},
+  {"perm": "Hill Giant", "final": {"power": 3, "toughness": 1}},
+  {"perm": "Fleshformer", "final": {"power": 4, "toughness": 4, "abilities": {"$includes": ["Fear"]}}},
+  {"perm": "Craw Wurm", "final": {"power": 4, "toughness": 2, "abilities": {"$excludes": ["Fear"]}}}
+ ]
+}

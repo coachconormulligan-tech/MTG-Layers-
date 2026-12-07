@@ -1645,6 +1645,20 @@ function _buildAppliesToFromTextInner(filterText) {
       };
     }
   }
+  // "Creatures that share a color / a creature type with equipped creature get +1/+1" (Konda's
+  // Banner; "enchanted creature": Call to the Kindred's words). The filter is the words before
+  // "that"; the comparison needs the permanent the source is attached to, which the filter is not
+  // told, so the mark on fn has effectAppliesToPerm (engine-deps.js) make it. Unread, "share" and
+  // "color" were taken for subtypes and nobody got the boost.
+  const shareAttached = raw.match(/^(.+?)\s+that shares? a (color|creature type) with (equipped|enchanted) creature$/);
+  if (shareAttached) {
+    const inner = _buildAppliesToFromTextInner(shareAttached[1]);
+    if (inner && inner.fn && !inner.isSelf) {
+      const fn = (p, allStates, effectCtrl) => inner.fn(p, allStates, effectCtrl);
+      fn._shareWithAttached = shareAttached[2] === 'color' ? 'color' : 'type';
+      return Object.assign({}, inner, { fn, desc: `${inner.desc} that share a ${shareAttached[2]} with ${shareAttached[3]} creature` });
+    }
+  }
   // "Two target creatures you control that share a creature type" (Secret Tunnel): a creature that
   // shares one with another the words allow (the pair itself is the player's to pick). Unread,
   // "share" was taken for a subtype and nothing was offered. (Changeling shares any type it has: CR 205.3m's, the silver-bordered with that switch on.)

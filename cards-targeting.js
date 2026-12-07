@@ -755,6 +755,16 @@ function _equipTargetWords(ability, isFortify, perm) {
   return /\b(?:creature|planeswalker|permanent|artifact|land|enchantment|battle)s?\b/i.test(q) ? q : q + ' creature';
 }
 
+/* "Konda's Banner can be attached only to a legendary creature", O-Naginata's "… to a creature
+   with 3 or more power", Gate Smasher's "… with toughness 4 or greater" (CR 301.5c lets an
+   Equipment's own text limit what it may be attached to): the words after "only to", read as
+   "target <words>", or null. */
+function _attachOnlyToRestriction(perm) {
+  const text = String((perm && perm.oracleText) || '');
+  const m = text.match(/\bcan be attached only to an? ([^.\n]+?)\.?(?:\n|$|\.)/i);
+  return m ? _equipTargetRestriction(m[1].trim()) : null;
+}
+
 const _equipRestrictionCache = new Map();
 function _equipTargetRestriction(words) {
   if (_equipRestrictionCache.has(words)) return _equipRestrictionCache.get(words);
@@ -812,6 +822,7 @@ function getEquipCandidates(permId, abilityIdx) {
   const words = _equipTargetWords(ability, isFortify, perm);
   out.targetWords = words;
   const restriction = _equipTargetRestriction(words);
+  const onlyTo = _attachOnlyToRestriction(perm);
   const typeWanted = isFortify ? 'Land' : 'Creature';
 
   for (const p of Battlefield.permanents) {
@@ -830,6 +841,7 @@ function getEquipCandidates(permId, abilityIdx) {
       if (!restriction(_restrictionState(tState, fs, p), finalStates, sourceCtrl)) continue;
     } else if (!tState.types.includes(typeWanted)) continue;
     if (auraRestriction && !auraRestriction(tState)) continue;
+    if (onlyTo && !onlyTo(_restrictionState(tState, fs, p), finalStates, sourceCtrl)) continue;
     // A mutated permanent is equipped as its top card.
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) continue;

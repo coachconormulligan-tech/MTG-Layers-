@@ -346,6 +346,24 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     const live = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(effect.sourceId) : null;
     if (!_attachedPermIdOf((live && live.abilitySourceId) || effect.sourceId, allStates)) return false;
   }
+  // "Creatures that share a color / a creature type with equipped creature" (Konda's Banner,
+  // _shareWithAttached from buildAppliesToFromText): nobody while attached to nothing; the
+  // equipped creature itself shares its own colors and types.
+  if (effect.appliesTo && effect.appliesTo._shareWithAttached) {
+    const onId = _attachedPermIdOf(effect.sourceId, allStates);
+    const on = onId && allStates && allStates.get ? allStates.get(onId) : null;
+    if (!on) return false;
+    if (effect.appliesTo._shareWithAttached === 'color') {
+      if (!(permState.colors || []).some(c => (on.colors || []).includes(c))) return false;
+    } else {
+      const isChangeling = (s) => (s.abilities || []).some(a => /^changeling\b/i.test(a)) || s.isAllCreatureTypes;
+      const creatureTypes = (s) => (s.subtypes || []).filter(t => typeof TypeCatalog === 'undefined' || TypeCatalog.isCreatureType(t));
+      const mine = creatureTypes(permState), theirs = creatureTypes(on);
+      const shares = (isChangeling(permState) && theirs.length) || (isChangeling(on) && mine.length) ||
+        mine.some(t => theirs.includes(t));
+      if (!shares) return false;
+    }
+  }
 
   // "target opponent": effect applies only to the chosen opponent's permanents.
   // If no opponent chosen yet, the effect applies to nobody.
