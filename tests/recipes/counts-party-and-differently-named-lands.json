@@ -1,0 +1,18 @@
+{
+ "name": "Archpriest of Iona, Awakened Amalgam — \"creatures in your party\", \"differently named lands you control\"",
+ "notes": "Found 2026-12-06 by the count probe (python3 tests/sweep.py --counts): no reader took either count, so Archpriest of Iona was 0/2 and Awakened Amalgam 0/0. A party (CR 700.8) is up to one each of the creature types the card's own reminder text names (read off it, so no type is named in code), matched so that a creature of two of them fills one place; differently named lands count names. Archpriest (Cleric), Merfolk Looter (Rogue), Goblin Piker (Warrior) and a second Cleric: 3/2. Forest, Forest, Island: 2/2.",
+ "steps": [
+  { "add": "Archpriest of Iona" },
+  { "add": "Merfolk Looter" },
+  { "add": "Goblin Piker" },
+  { "add": "Cleric of the Forward Order" },
+  { "add": "Awakened Amalgam" },
+  { "add": "Forest", "as": "f1" },
+  { "add": "Forest", "as": "f2" },
+  { "add": "Island" }
+ ],
+ "asserts": [
+  { "perm": "Archpriest of Iona", "final": { "power": 3, "toughness": 2 } },
+  { "perm": "Awakened Amalgam", "final": { "power": 2, "toughness": 2 } }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "name": "Keldon Warlord, Tempest Djinn — \"non-Wall creatures you control\", \"basic Island you control\"",
+ "notes": "Found 2026-12-06 by the count probe (python3 tests/sweep.py --counts): no reader took either count; Keldon Warlord was 0/0 and Tempest Djinn 0/4. Now read as subjects are (_countGroupReader in engine-compute.js: buildAppliesToFromText, only for words of a closed vocabulary, so an unread word is never taken for a subtype the count must have). Keldon Warlord counts itself, Grizzly Bears and Tempest Djinn, not the Wall or the opponent's Bears: 3/3. Tempest Djinn counts the Island, not Tropical Island: 1/4.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "add": "Keldon Warlord" },
+  { "add": "Grizzly Bears" },
+  { "add": "Wall of Stone" },
+  { "add": "Grizzly Bears", "controller": "p2", "as": "theirBears" },
+  { "add": "Tempest Djinn" },
+  { "add": "Island" },
+  { "add": "Tropical Island" }
+ ],
+ "asserts": [
+  { "perm": "Keldon Warlord", "final": { "power": 3, "toughness": 3 } },
+  { "perm": "Tempest Djinn", "final": { "power": 1, "toughness": 4 } }
+ ]
+}

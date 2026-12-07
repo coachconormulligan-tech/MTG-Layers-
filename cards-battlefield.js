@@ -620,7 +620,9 @@ const Battlefield = {
     if (/\bX\b/.test(parsedEffectText) && firedAtStates) {
       const _whereXMatch = /,?\s*where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/i.exec(parsedEffectText);
       if (_whereXMatch) {
-        let _descRaw = _whereXMatch[1].trim().replace(/\.$/, '');
+        // ("… in your graveyard, then you may have this creature fight that creature" — Kraul
+        // Harpooner: the count ends at ", then".)
+        let _descRaw = _whereXMatch[1].trim().replace(/\.$/, '').replace(/,\s*then\b.*$/i, '');
         // "… where X is the number of colors among those creatures" (General Tazri): those are
         // the creatures the sentence's subject names ("Ally creatures you control").
         if (/\bthose (?:creatures|permanents)$/i.test(_descRaw)) {
@@ -761,8 +763,9 @@ const Battlefield = {
     // "another" or "other [thing]" in the effectText also excludes the source
     // (e.g. "another target creature", "each other creature you control").
     // ("In addition to its other types" — Liquimetal Coating — is not that "other", nor is
-    // "a creature type other than Wall" — Imagecrafter.)
-    const _effectTextForOther = parsedEffectText.replace(/\b(?:its|their|his|her|the|any)\s+other\b|\btypes?\s+other\s+than\b/gi, '');
+    // "a creature type other than Wall" — Imagecrafter, nor an "other" in a count: "it gets
+    // +1/+0 … for each other attacking Goblin" — Goblin Rabblemaster — says who is counted.)
+    const _effectTextForOther = parsedEffectText.replace(/\b(?:its|their|his|her|the|any)\s+other\b|\btypes?\s+other\s+than\b|\b(?:for each|the (?:total )?number of)\s+other\b(?!\s+target\b)/gi, '');
     const effectHasAnother = /\banother\s+(?:target\s+)?[A-Za-z]/i.test(_effectTextForOther) || /\bother\s+[A-Za-z]/i.test(_effectTextForOther);
     // "Another" in the trigger condition says who caused the trigger, not who may be targeted:
     // "Whenever this creature or another Human you control enters, target creature gains double
@@ -2058,6 +2061,10 @@ const Battlefield = {
         /\b(creatures?\b[^.]*?\byou control)\s+of the chosen (?:creature )?type\b/gi,
         `${ct} $1`
       );
+      // "the number of creatures of the chosen type on the battlefield" (Caller of the Hunt) →
+      // "Goblin creatures on the battlefield": the type before its noun, where it is read.
+      oracleText = oracleText.replace(/\b(creatures?|permanents?)\s+of the chosen (?:creature )?type\b/gi,
+        (m, noun) => `${ct} ${noun.toLowerCase()}`);
       // "of the chosen type" in other contexts → just the type name
       oracleText = oracleText.replace(/\bof the chosen (?:creature )?type\b/gi, ct);
       // "the chosen type" or "the last chosen ... creature type" standalone → type name
@@ -2123,6 +2130,9 @@ const Battlefield = {
         /(^|[.\n]\s*)((?:creatures?|permanents?)\b[^.,\n]*?)\s+of the chosen color\b/gim,
         (_, lead, noun) => `${lead}${cc.charAt(0).toUpperCase()}${cc.slice(1).toLowerCase()} ${noun.charAt(0).toLowerCase()}${noun.slice(1)}`
       );
+      // ("the number of permanents of the chosen color your opponents control" — Chameleon
+      // Spirit — likewise anywhere in a sentence.)
+      oracleText = oracleText.replace(/\b(creatures?|permanents?)\s+of the chosen color\b/gi, (m, noun) => `${cc.toLowerCase()} ${noun.toLowerCase()}`);
       oracleText = oracleText.replace(/\bthe chosen color\b/gi, cc);
       oracleText = oracleText.replace(/\bof the chosen color\b/gi, cc);
       oracleText = oracleText.replace(/(?:as [^.]*)?choose a color\.\s*/gi, '');
@@ -3951,7 +3961,8 @@ const Battlefield = {
     {
       const choiceText = resolvedForParse.oracle_text || '';
       for (const [re, needsKey, valueKey] of [
-        [/\bchoose a creature type\b[^.]*\.[^\n]*\bthat type\b|\bcreature type of your choice\b/i, 'needsChosenCreatureType', 'chosenCreatureType'],
+        // ("… for each permanent of the chosen type you control" — Pack's Disdain.)
+        [/\bchoose a creature type\b[^.]*\.[^\n]*\b(?:that|the chosen) type\b|\bcreature type of your choice\b/i, 'needsChosenCreatureType', 'chosenCreatureType'],
         [/\bchoose a basic land type\b[^.]*\.[^\n]*\bthat type\b|\bbasic land type of your choice\b/i, 'needsChosenLandType', 'chosenLandType'],
         // "Choose a nonbasic land type. Each land you control of that type …" (March from Velis Vel).
         [/\bchoose a nonbasic land type\b[^.]*\.[^\n]*\bthat type\b/i, 'needsChosenLandType', 'chosenLandType'],

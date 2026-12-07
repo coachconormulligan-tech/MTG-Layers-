@@ -1,0 +1,19 @@
+{
+ "name": "Aysen Crusader, Upriser Renegade — \"Soldiers and Warriors you control\", \"other modified creature you control\"",
+ "notes": "Found 2026-12-06 by the count probe (python3 tests/sweep.py --counts): no reader took either count and each gave 0 without a word. Now read as subjects are (_countGroupReader in engine-compute.js). Aysen Crusader counts Goblin Piker (Warrior) and Elite Vanguard (Soldier): 2 plus 2, 4/4. Upriser Renegade counts your Grizzly Bears with a +1/+1 counter, not the opponent's: 3/3.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "add": "Aysen Crusader" },
+  { "add": "Goblin Piker" },
+  { "add": "Elite Vanguard" },
+  { "add": "Upriser Renegade" },
+  { "add": "Grizzly Bears", "as": "gb" },
+  { "call": ["addCounter", "@gb", "+1/+1", 1] },
+  { "add": "Grizzly Bears", "controller": "p2", "as": "theirBears" },
+  { "call": ["addCounter", "@theirBears", "+1/+1", 1] }
+ ],
+ "asserts": [
+  { "perm": "Aysen Crusader", "final": { "power": 4, "toughness": 4 } },
+  { "perm": "Upriser Renegade", "final": { "power": 3, "toughness": 3 } }
+ ]
+}

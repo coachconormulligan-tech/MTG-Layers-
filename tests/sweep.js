@@ -1407,6 +1407,191 @@ function attachedFace(card, faceIndex) {
   return out;
 }
 
+/* ─── Count probe (python3 tests/sweep.py --counts) ───
+   Every "for each …" / "the number of …" count the parser hands to _computeForEachCount
+   (params.forEachDesc, params.useCountOf) and every "where X is the number of …" of a fired
+   ability (counted as it is fired) is read on a board where the count should not be 0: the
+   witness board on both sides, with what the count's own words ask for set up (amountSetup:
+   counters, graveyard cards, subtypes the board lacks, a commander cast, Gear attached), plus
+   cards in every hand, poison and experience counters, unequal life totals, cards in exile
+   (exiled with the card too), and, when the words ask, combat (my creatures attacking, theirs
+   blocking) and tapped permanents. The count is read with the card, its first creature
+   witness and its attacking witness as "it", and the greatest is kept. null means no reader:
+   unless the site asks for the number (byHandCount, userAdjustable, isChosenAmount), it is
+   counted as 0 without a word. 0 on this board is either an honest 0 or a wrong reader. */
+const COUNT_FLAGS = ['isGraveyardCount', 'isExileCount', 'isGreatestMV', 'isManaValueSum', 'byHandCount', 'userAdjustable',
+  'isChosenAmount', 'carrierCount', 'besideGraveyardCount'];
+const WHERE_X_RE = /,?\s*where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/i;
+
+function countUnitsOf(effs, ctx, ab, opt) {
+  const out = [];
+  for (const e of effs) {
+    const p = e.params || {};
+    for (const key of ['forEachDesc', 'useCountOf']) {
+      if (typeof p[key] !== 'string' || !p[key].trim()) continue;
+      const flags = COUNT_FLAGS.filter(f => p[f]);
+      out.push({ ctx, key, desc: p[key], type: e.type, flags, ab, opt });
+    }
+  }
+  return out;
+}
+
+function richCountBoard(perm, desc) {
+  const pls = Battlefield.players;
+  pls.forEach((pl, i) => {
+    if (!pl.gameState) return;
+    Object.assign(pl.gameState, { handSize: 3 + i, poisonCounters: 2, experienceCounters: 2, currentLife: 15 + 10 * i });
+  });
+  Battlefield.setTurnPlayer('player_0');
+  const exiled = [AMOUNT_GRAVEYARD[0], AMOUNT_GRAVEYARD[1]];
+  for (const pl of pls) for (const gc of exiled) Battlefield.addToExile(JSON.parse(JSON.stringify(gc)), { owner: pl.id, exiledWithId: perm.id });
+  const d = desc.toLowerCase();
+  // Counters of the kind the words name, on every permanent ("+1/+1 counters on creatures you control").
+  const cm = d.match(/(?:^|\s)([+-]\d+\/[+-]\d+|[a-z]+)\s+counters?\b/);
+  if (cm && !/^(?:experience|poison|energy|of|the|a|an|each|more)$/.test(cm[1])) {
+    for (const id of witnessIds) Battlefield.addCounter(id, cm[1], 1);
+    Battlefield.addCounter(perm.id, cm[1], 2);
+  }
+  // Auras and Equipment attached to each side's first creature ("Aura you control that's attached
+  // to a creature", "equipped creature you control").
+  if (/\battached\b|\bequipped\b|\benchanted\b|\bauras?\b/.test(d)) {
+    const half = witnessIds.length / 2;
+    [0, 1].forEach((side) => {
+      const ids = witnessIds.slice(side * half, (side + 1) * half), ctrl = pls[side] && pls[side].id;
+      const gear = ids.find(id => /Gear/.test((Battlefield.getPermById(id) || {}).name || ''));
+      if (gear && !_attachedPermIdOf(gear)) Battlefield.applyEquipAttachment(gear, 0, ids[0]);
+      const aura = Battlefield.addPermanent({ name: 'Witness Aura ' + ctrl, layout: 'normal', type_line: 'Enchantment — Aura', oracle_text: 'Enchant creature',
+        mana_cost: '{1}', cmc: 1, colors: ['W'], color_identity: ['W'], keywords: [] }, { suppressPrompt: true, controller: ctrl, owner: ctrl });
+      Battlefield.setTarget(aura.id, ids[0]);
+    });
+  }
+  // Counters of no named kind, modified and face-down creatures, Auras and Equipment on the card itself.
+  if (/\bcounters?\b/.test(d) && !cm) { for (const id of witnessIds) Battlefield.addCounter(id, 'charge', 1); }
+  if (/\bmodified\b/.test(d)) [0, witnessIds.length / 2].forEach(i => Battlefield.addCounter(witnessIds[i + 1], '+1/+1', 1));
+  if (/\bface-down\b/.test(d)) [0, witnessIds.length / 2].forEach(i => Battlefield.setFaceDown(witnessIds[i + 2], 'morph'));
+  if (/\battached to (?:it|him|her|this \w+)$/.test(d) && (perm.printedTypes || []).includes('Creature')) {
+    const aura = Battlefield.addPermanent({ name: 'Witness Aura Own', layout: 'normal', type_line: 'Enchantment — Aura', oracle_text: 'Enchant creature',
+      mana_cost: '{1}', cmc: 1, colors: ['W'], color_identity: ['W'], keywords: [] }, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+    Battlefield.setTarget(aura.id, perm.id);
+    const gear = witnessIds.find(id => /Gear/.test((Battlefield.getPermById(id) || {}).name || ''));
+    if (gear) Battlefield.applyEquipAttachment(gear, 0, perm.id);
+  }
+  if (/\btapped\b/.test(d)) witnessIds.forEach((id, i) => { if (i % 2 === 0) Battlefield.toggleTapped(id); });
+  if (/\battack|\bblock|\bdefending\b/.test(d)) {
+    const states = Battlefield.getAllFinalStates();
+    const mine = witnessIds.slice(0, witnessIds.length / 2), theirs = witnessIds.slice(witnessIds.length / 2);
+    for (const id of mine.concat(perm.id)) { const st = states.get(id); if (st && st.types.includes('Creature')) Battlefield.toggleAttacking(id); }
+    for (const id of theirs) {
+      const p = Battlefield.getPermById(id), st = states.get(id);
+      if (p && st && st.types.includes('Creature')) p.traits = (p.traits || []).filter(t => t !== 'Attacking').concat('Blocking');
+    }
+    Battlefield._invalidate();
+    Battlefield.syncCombat({ fillOnly: true });
+  }
+  Battlefield._invalidate();
+}
+
+function readCount(desc, key, eff, states, extraSelf) {
+  const vals = [];
+  const selves = [];
+  if (eff && eff.sourceId && states.get(eff.sourceId)) selves.push(states.get(eff.sourceId));
+  for (const id of extraSelf) if (states.get(id)) selves.push(states.get(id));
+  for (const st of selves) {
+    try { vals.push(_computeForEachCount(desc, states, st, eff)); } catch (e) { return { err: String(e && e.message) }; }
+  }
+  const nums = vals.filter(v => typeof v === 'number' && !isNaN(v));
+  return { val: nums.length ? Math.max(...nums) : null };
+}
+
+function countsFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex);
+  const typeLine = face.type_line || card.type_line || '';
+  const isSpell = /\b(instant|sorcery)\b/i.test(typeLine);
+  const W = _stripReminderText(face.oracle_text || '');
+  const rec = { name: face.name || card.name, face: faceIndex, typeLine, units: [], errors: [] };
+  if (!/\bfor each\b|\bnumber of\b|\bequal to\b|\bamong\b|\btotal\b/i.test(W)) return rec;
+  const norm = (s) => _replaceProperNounSelfRef(face.name || card.name, s, _isTokenCard(card));
+  const shortName = String(face.name || card.name).split(',')[0];
+  // The card is added with its reminder text, as the site has it: a reader may need it (a
+  // party's types are read from "Your party consists of up to one each of …").
+  const fullText = face.oracle_text || card.oracle_text || '';
+
+  // 1. Collect the counts on a plain board: the card's own effects and its fired abilities'.
+  let units = [], jobs = [];
+  try {
+    const base = addCard(withOracle(card, faceIndex, fullText), faceIndex, isSpell);
+    units = countUnitsOf(ownEffects(base), isSpell ? 'spell' : 'static', null, null);
+    const states = Battlefield.getAllFinalStates();
+    const fState = states.get(base.id);
+    const abilities = ((fState && fState.abilities) || []).slice();
+    const have = new Set(abilities.map(a => String(a).trim().toLowerCase()));
+    for (const l of W.split('\n').map(norm)) { const k = l.trim().toLowerCase(); if (k && !have.has(k) && !have.has(withX(l.trim()).toLowerCase())) abilities.push(l); }
+    jobs = [
+      ...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
+      ...Battlefield.extractActivatedAbilities(abilities)
+        .filter(a => !(a.isMonstrosity || a.isCrew || a.isSaddle || a.isEquip || a.isReconfigure || a.isFortify)).map(a => ['activated', a]),
+    ];
+    for (const [kind, ab] of jobs) {
+      for (const opt of [null].concat(ab.options || [])) {
+        const text = opt == null ? ab.effectText : opt;
+        try { units = units.concat(countUnitsOf(fireAbility(base, ab, kind, text, states, null), kind, ab, opt)); }
+        catch (e) { rec.errors.push(errInfo('fire ' + kind, e)); }
+        const wx = WHERE_X_RE.exec(text || '');
+        // (One the site asks for by hand, as the parser's _isByHandCount says, stays an X typed in.)
+        const wd = wx && wx[1].trim().replace(/\.$/, '').replace(/,\s*then\b.*$/i, '');
+        if (wx) units.push({ ctx: kind, key: 'whereX', desc: wd, type: 'fire-time X', flags: _isByHandCount(wd) ? ['byHandCount'] : [], ab, opt });
+      }
+    }
+  } catch (e) { rec.errors.push(errInfo('collect', e)); return rec; }
+
+  // A fired "where X is the number of …" that X is not counted for as it is fired keeps its
+  // count as an effect's (a graveyard count is read from the graveyards as fired): read there.
+  units = units.filter(u => u.key !== 'whereX' || !units.some(v => v !== u && v.ab === u.ab && v.key !== 'whereX' && v.desc === u.desc));
+
+  // 2. Read each distinct count on a board set up for it.
+  const seen = new Set();
+  for (const u of units) {
+    const k = [u.ctx, u.key, u.desc, u.ab ? u.ab.index : '', u.opt || ''].join('|');
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const row = { ctx: u.ctx, key: u.key, desc: u.desc, type: u.type, flags: u.flags };
+    witnessBoard = true;
+    try {
+      const setup = amountSetup('for each ' + u.desc, shortName);
+      const perm = addCard(withOracle(card, faceIndex, fullText), faceIndex, isSpell);
+      if (setup) { setup.early(perm); setup.late(perm); }
+      richCountBoard(perm, u.desc);
+      const states0 = Battlefield.getAllFinalStates();
+      const attacker = witnessIds.find(id => { const st = states0.get(id); return st && (st.traits || []).includes('Attacking'); });
+      const extraSelf = [witnessIds[0]].concat(attacker ? [attacker] : []);
+      const judge = (effs, states, srcId) => {
+        if (u.key === 'whereX') return readCount(u.desc, u.key, { sourceId: srcId }, states, extraSelf);
+        const eff = effs.find(e => e.params && e.params[u.key] === u.desc);
+        if (!eff) return { val: null, missing: true };
+        return readCount(u.desc, u.key, eff, states, extraSelf);
+      };
+      let res;
+      if (!u.ab) {
+        res = judge(ownEffects(perm), Battlefield.getAllFinalStates(), perm.id);
+      } else {
+        const text = u.opt == null ? u.ab.effectText : u.opt;
+        // A "where X" count is read off the board as the ability is fired (cards-battlefield.js),
+        // with the ability's source as "this".
+        if (u.key === 'whereX') res = judge([], Battlefield.getAllFinalStates(), perm.id);
+        else res = fireAbility(perm, u.ab, u.ctx, text, Battlefield.getAllFinalStates(), null, (pseudo) => {
+          const effs = Battlefield.effects.filter(e => pseudo && e.sourceId === pseudo.id);
+          return judge(effs, Battlefield.getAllFinalStates(), pseudo && pseudo.id);
+        });
+      }
+      Object.assign(row, res);
+      if (setup && setup.what.length) row.setup = setup.what.join('; ');
+    } catch (e) { row.err = String(e && e.message); }
+    finally { witnessBoard = false; extraW = []; }
+    rec.units.push(row);
+  }
+  return rec;
+}
+
 /* ─── Main ─── */
 (function main() {
   const scripts = JSON.parse(readFile(_args[0]));
@@ -1433,6 +1618,20 @@ function attachedFace(card, faceIndex) {
 
   print('@@KEYWORDS ' + JSON.stringify([...KEYWORD_SET]));
   const cards = JSON.parse(readFile(_args[1]));
+  if (_args[2] === 'counts') {
+    for (const card of cards) {
+      const isRoom = (card.card_faces || []).some(f => (f.type_line || '').includes('Room'));
+      const multi = card.card_faces && card.card_faces.length >= 2 && !isRoom &&
+        (TRANSFORMABLE_LAYOUTS.has(card.layout) || _hasChooseableFaces(card) || _isTransformingToken(card) || card.layout === 'battle' || card.layout === 'flip');
+      for (let fi = 0; fi < (multi ? card.card_faces.length : 1); fi++) {
+        let rec;
+        try { rec = countsFace(card, fi); }
+        catch (e) { rec = { name: card.name, face: fi, units: [], errors: [errInfo('counts', e)] }; }
+        if (rec.units.length || rec.errors.length) print('@@COUNT ' + JSON.stringify(rec));
+      }
+    }
+    return;
+  }
   for (const card of cards) {
     const isRoom = (card.card_faces || []).some(f => (f.type_line || '').includes('Room'));
     const multi = card.card_faces && card.card_faces.length >= 2 && !isRoom &&

@@ -1,0 +1,33 @@
+{
+ "name": "Caller of the Hunt, Chameleon Spirit, Skyshroud War Beast, Pack's Disdain, Eidolon of Countless Battles, Omnath — chosen type / colour / player, two counts in one sentence, a count typed by hand",
+ "notes": "Found 2026-12-06 by the count probe (python3 tests/sweep.py --counts). The chosen type and colour were written after their noun (\"creatures Goblin\", \"permanents of red\") and not read; Pack's Disdain's \"the chosen type\" was never asked for; \"the chosen player controls\" had no player list and no reader; Eidolon's \"+1/+1 for each creature you control and +1/+1 for each Aura you control\" was one unread count; \"unspent green mana you have\" gave 0 with no box to type it in. Caller (Goblin): Goblin Piker and the opponent's Raging Goblin, 2/2. Chameleon Spirit (red): the opponent's Raging Goblin, 1/1. Skyshroud War Beast (Player 2): their Tropical Island, 1/1. Pack's Disdain (Goblin) on their Grizzly Bears: one Goblin of yours, 1/1. Eidolon: creatures Eidolon, Piker, Caller, Spirit, Beast, Omnath (6) and Rancor (1), 7/7. Omnath with 3 typed in: 4/4.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "add": "Goblin Piker", "as": "gp" },
+  { "add": "Raging Goblin", "controller": "p2", "as": "theirGoblin" },
+  { "add": "Grizzly Bears", "controller": "p2", "as": "theirBears" },
+  { "add": "Tropical Island", "controller": "p2" },
+  { "add": "Caller of the Hunt", "as": "caller" },
+  { "call": ["setChosenCreatureType", "@caller", "Goblin"] },
+  { "add": "Chameleon Spirit", "as": "spirit" },
+  { "call": ["setChosenColor", "@spirit", "red"] },
+  { "add": "Skyshroud War Beast", "as": "beast" },
+  { "call": ["setTargetPlayer", "@beast", "p2"] },
+  { "add": "Omnath, Locus of Mana", "as": "omnath" },
+  { "call": ["setCDAValue", "@omnath", 3] },
+  { "add": "Eidolon of Countless Battles", "as": "eidolon" },
+  { "add": "Rancor", "as": "rancor" },
+  { "call": ["setTarget", "@rancor", "@gp"] },
+  { "add": "Pack's Disdain", "spell": true, "as": "pd" },
+  { "call": ["setChosenCreatureType", "@pd", "Goblin"] },
+  { "call": ["setTarget", "@pd", "@theirBears"] }
+ ],
+ "asserts": [
+  { "perm": "Caller of the Hunt", "final": { "power": 2, "toughness": 2 } },
+  { "perm": "Chameleon Spirit", "final": { "power": 1, "toughness": 1 } },
+  { "perm": "Skyshroud War Beast", "final": { "power": 1, "toughness": 1 } },
+  { "perm": "Grizzly Bears", "final": { "power": 1, "toughness": 1 } },
+  { "perm": "Eidolon of Countless Battles", "final": { "power": 7, "toughness": 7 } },
+  { "perm": "Omnath, Locus of Mana", "final": { "power": 4, "toughness": 4 } }
+ ]
+}

@@ -81,6 +81,15 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   // A mutated permanent counts once, as its top card, and a card under it that says "this
   // creature" or "other" means the whole permanent, read from the top card's state.
   const srcPermId = effect && effect.sourceId ? _mutateTopId(effect.sourceId) : null;
+  // "for each permanent of the chosen type you control" (Pack's Disdain): the creature type its
+  // source chose, written in front of the noun as the parser's own substitution does.
+  if (/\bof the chosen (?:creature )?type\b/i.test(forEachDesc) && srcPermId && typeof Battlefield !== 'undefined') {
+    const chooser = Battlefield.getPermById(srcPermId);
+    const ct = chooser && chooser.chosenCreatureType;
+    if (!ct) return null;
+    forEachDesc = forEachDesc.replace(/^(.*?)\s*\b(creatures?|permanents?)\s+of the chosen (?:creature )?type\b/i, (m, pre, noun) => `${pre ? pre + ' ' : ''}${ct} ${noun}`)
+      .replace(/\bof the chosen (?:creature )?type\b/i, ct);
+  }
   const fullStates = allStates;
   allStates = _permanentStates(allStates);
   if (selfState && allStates !== fullStates) {
@@ -97,6 +106,9 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   const sourceState = (srcPermId && allStates)
     ? (allStates.get(srcPermId) || selfState) : selfState;
 
+  // "modified creature you controlled as you cast this spell" (Lethal Exploit): the spell is
+  // read as it was cast (its fire-time board), so what you control.
+  forEachDesc = forEachDesc.replace(/\byou controlled as you cast this spell$/i, 'you control');
   // Detect "you control" / "your opponents control" before stripping them from desc.
   const rawDesc = forEachDesc.toLowerCase().trim();
   const youControl = rawDesc.includes('you control');
@@ -111,6 +123,13 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     .replace(/\s+on the battlefield$/, '')
     .replace(/,?\s*to a maximum of \d+$/, '');
 
+  // "for each opponent whose life total is less than half their starting life total" (Anya,
+  // Merciless Angel): each player's life against the starting life on their game state.
+  if (/^opponents? whose life total is less than half their starting life total$/.test(rawDesc)) {
+    const players = (typeof Battlefield !== 'undefined' && Battlefield.players) || [];
+    return players.filter(p => p.id !== ctrlId && p.gameState &&
+      (p.gameState.currentLife != null ? p.gameState.currentLife : 20) * 2 < (p.gameState.startingLife || 20)).length;
+  }
   // "+1/+0 for each opponent you have" (Blazing Sunsteel): the players other than "you".
   if (/^opponents? you have$/.test(rawDesc)) {
     const players = (typeof Battlefield !== 'undefined' && Battlefield.players) || [];
@@ -181,11 +200,12 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   }
 
   // "supertype, card type, and subtype it has" — count type categories on the target itself (e.g. Embiggen)
-  if (/\bit\s+has\b/.test(desc) && (/\bsupertype\b/.test(desc) || /\bcard\s+type\b/.test(desc) || /\bsubtype\b/.test(desc))) {
+  // (Plural too: "supertypes, card types, and subtypes it has" — Unique Charmed Pants.)
+  if (/\bit\s+has\b/.test(desc) && /\b(?:supertypes?|card\s+types?|subtypes?)\b/.test(desc)) {
     let total = 0;
-    if (/\bsupertype\b/.test(desc)) total += (selfState.supertypes || []).length;
-    if (/\bcard\s+type\b/.test(desc)) total += (selfState.types || []).length;
-    if (/\bsubtype\b/.test(desc)) {
+    if (/\bsupertypes?\b/.test(desc)) total += (selfState.supertypes || []).length;
+    if (/\bcard\s+types?\b/.test(desc)) total += (selfState.types || []).length;
+    if (/\bsubtypes?\b/.test(desc)) {
       // Subtypes are now materialized into state.subtypes when gainsAllCreatureTypes
       // applies, so the simple count works for Changeling-granted permanents too.
       total += (selfState.subtypes || []).length;
@@ -286,7 +306,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
 
   // "… cards you own in exile and in your graveyard" for an effect not flagged as an exile count
   // (Candlekeep Inspiration's base power and toughness).
-  if (/\byou own in exile\b/.test(rawDesc)) {
+  if (/\bown in exile\b/.test(rawDesc)) {
     const owned = _countOwnedInExile(forEachDesc, ctrlId, selfState, effect);
     if (owned !== null) return owned;
   }
@@ -322,6 +342,12 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
       }
     }
     return _countInGraveyards(forEachDesc, you, selfState, effect);   // null: entered by hand
+  }
+  // "for each card exiled with it" (Lumbering Battlement): the exile cards its source keeps.
+  if (/^cards? exiled with (?:it|this [a-z]+)$/.test(rawDesc) && srcPermId && typeof Battlefield !== 'undefined') {
+    const holder = Battlefield.getPermById(srcPermId);
+    const id = (holder && holder.abilitySourceId) || srcPermId;
+    return (Battlefield.exile || []).filter(e => e.exiledWithId === id).length;
   }
 
   // Life-total expressions ("your life total", "20 minus the highest life total among players").
@@ -376,7 +402,8 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   // <group>" (Chong and Lily: "lore counter among Sagas you control"), "creature types among
   // <group>" (Captain Jonathan Archer: "non-Borg creatures you control"). The group is read as a
   // subject is (buildAppliesToFromText), "you control" meaning the effect's controller.
-  const amongMatch = rawDesc.match(/^(?:colou?rs?|creature types?|(?:(?:an?|one)\s+)?(?:([+-]\d+\/[+-]\d+|[a-z]+)\s+)?counters?)\s+among\s+(.+)$/);
+  // ("Different kinds of counters among permanents you control": Perrie, the Pulverizer.)
+  const amongMatch = rawDesc.match(/^(?:colou?rs?|creature types?|different kinds of counters|(?:(?:an?|one)\s+)?(?:([+-]\d+\/[+-]\d+|[a-z]+)\s+)?counters?)\s+among\s+(.+)$/);
   if (amongMatch && typeof buildAppliesToFromText === 'function') {
     const group = buildAppliesToFromText(amongMatch[2].replace(/\s+on the battlefield$/, ''));
     if (group && group.fn && !group.isSelf && !group.needsTargetSelection) {
@@ -390,6 +417,11 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
         const found = new Set();
         for (const [, st] of inGroup) for (const s of (st.subtypes || [])) if (TypeCatalog.isCreatureType(s)) found.add(s);
         return found.size;
+      }
+      if (/^different kinds/.test(rawDesc)) {
+        const kinds = new Set();
+        for (const [, st] of inGroup) for (const [k, n] of Object.entries(st.counters || {})) if (n > 0) kinds.add(k);
+        return kinds.size;
       }
       const kind = amongMatch[1];
       let total = 0;
@@ -607,10 +639,11 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   // type matching ANY of the listed subtypes, each counted once. The "and/or" wording exists
   // precisely so a permanent carrying several of the listed subtypes isn't double-counted.
   // e.g. The Mycotyrant: "creatures you control that are Fungi and/or Saprolings".
-  const thatAreMatch = desc.match(/^(creatures?|permanents?|artifacts?|enchantments?|lands?|planeswalkers?)\s+(?:you control\s+|your opponents control\s+)?that\s+are\s+(.+)$/);
+  // ("… that is an Insect, Rat, Spider, or Squirrel" — Swarmyard Massacre — likewise.)
+  const thatAreMatch = desc.match(/^(creatures?|permanents?|artifacts?|enchantments?|lands?|planeswalkers?)\s+(?:you control\s+|your opponents control\s+)?that\s+(?:are|is\s+an?)\s+(.+)$/);
   if (thatAreMatch) {
     const baseCheck = TYPE_MAP[thatAreMatch[1]];
-    const subParts = thatAreMatch[2].split(/\s+and\/or\s+|\s+and\s+|\s+or\s+/)
+    const subParts = thatAreMatch[2].split(/\s*,\s*(?:and\/or\s+|or\s+|and\s+)?|\s+and\/or\s+|\s+and\s+|\s+or\s+/).filter(Boolean)
       .map(s => _singularize(s.trim())).filter(Boolean);
     if (baseCheck && subParts.length) {
       for (const [, st] of pool) {
@@ -624,12 +657,16 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
 
   // "Other creature on the battlefield that shares at least one creature type with it" (Coat of
   // Arms): creatures sharing a creature type with the permanent being modified.
-  if (/^creatures? (?:on the battlefield )?that shares? (?:at least one|a) creature type with (?:it|that creature)$/.test(desc)) {
+  // (Any group in front: "other attacking creature that shares …" — Shared Animosity; "other
+  // creature you control that shares …" — Stoneforge Masterwork.)
+  const sharesMatch = rawDesc.replace(/^other\s+/, '').match(/^(.+?) that shares? (?:at least one|a) creature type with (?:it|that creature)$/);
+  const sharesGroup = sharesMatch && _countGroupReader(sharesMatch[1]);
+  if (sharesGroup) {
     const own = new Set(selfState.subtypes || []);
     for (const [, st] of pool) {
-      if (youControl && st.controller !== ctrlId) continue;
-      if (opponentsControl && st.controller === ctrlId) continue;
-      if (st.types.includes('Creature') && (st.subtypes || []).some(s => own.has(s) && (!TypeCatalog.creatureTypes.size || TypeCatalog.isCreatureType(s)))) count++;
+      let inGroup = false;
+      try { inGroup = sharesGroup.fn(st, allStates, ctrlId); } catch (e) { inGroup = false; }
+      if (inGroup && st.types.includes('Creature') && (st.subtypes || []).some(s => own.has(s) && (!TypeCatalog.creatureTypes.size || TypeCatalog.isCreatureType(s)))) count++;
     }
     return count;
   }
@@ -752,6 +789,19 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
       for (const n of Object.values(counters)) total += n;
       return total;
     }
+    // "counters on permanents you control" (Hydra Trainer), "+1/+1 counters on creatures you
+    // control": every counter of that kind on the group.
+    const holders = _countGroupReader(holderText);
+    if (holders) {
+      const kind = onCounterMatch[1];
+      let total = 0;
+      for (const [, st] of allStates) {
+        let inGroup = false;
+        try { inGroup = holders.fn(st, allStates, ctrlId); } catch (e) { inGroup = false; }
+        if (inGroup) for (const [k, n] of Object.entries(st.counters || {})) if (!kind || k === kind) total += n;
+      }
+      return total;
+    }
   }
 
   // Specific counter type on self: "+1/+1 counters on it" / "+1/+1 counter on this card"
@@ -871,6 +921,62 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     }
   }
 
+  // "for each creature in your party" (Archpriest of Iona): up to one each of the party's
+  // creature types among creatures you control (CR 700.8), as many as can be matched. The types
+  // are read off the card's own reminder text, so none is named here.
+  const partyTypes = /^creatures? in your party$/.test(rawDesc) ? _partyTypesOf(srcPermId) : null;
+  if (partyTypes) {
+    const slots = partyTypes.map(() => null);
+    const mine = [...allStates].filter(([, st]) => st.controller === ctrlId && st.types.includes('Creature'));
+    const place = (i, seen) => {
+      const subs = mine[i][1].subtypes || [];
+      for (let k = 0; k < slots.length; k++) {
+        if (!subs.includes(partyTypes[k]) || seen.has(k)) continue;
+        seen.add(k);
+        if (slots[k] === null || place(slots[k], seen)) { slots[k] = i; return true; }
+      }
+      return false;
+    };
+    for (let i = 0; i < mine.length; i++) place(i, new Set());
+    return slots.filter(x => x !== null).length;
+  }
+  // "for each creature it is blocking" (Guardian of the Gateless): the attacker it blocks.
+  if (/^creatures? (?:it|that creature) is blocking$/.test(rawDesc)) {
+    return (selfState.traits || []).includes('Blocking') && selfState.blockingId ? 1 : 0;
+  }
+  // "the number of times this creature has mutated" (Huntmaster Liger): the cards under its top.
+  if (/^times? this creature has mutated$/.test(rawDesc) && srcPermId && typeof Battlefield !== 'undefined') {
+    const stack = Battlefield.getStack && Battlefield.getStack(srcPermId);
+    return stack ? Math.max(0, stack.length - 1) : 0;
+  }
+  // "differently named lands you control" (Awakened Amalgam): the names among the group.
+  const namedGroupMatch = desc.match(/^differently named (.+)$/);
+  const namedGroup = namedGroupMatch && _countGroupReader(rawDesc.replace(/^differently named\s+/, ''));
+  if (namedGroup) {
+    const names = new Set();
+    for (const [, st] of pool) {
+      let inGroup = false;
+      try { inGroup = namedGroup.fn(st, allStates, ctrlId); } catch (e) { inGroup = false; }
+      if (inGroup) names.add(String(st.name || '').toLowerCase());
+    }
+    return names.size;
+  }
+  // "… the chosen player controls" (Skyshroud War Beast), "… that player controls" (Dark
+  // Salvation): the player picked on the source; nobody while none is.
+  const pickedMatch = rawDesc.replace(/^other\s+/, '').match(/^(.+?) (?:the chosen|that|target) (?:player|opponent) controls$/);
+  const pickedGroup = pickedMatch && _countGroupReader(pickedMatch[1]);
+  if (pickedGroup) {
+    const holder = srcPermId && typeof Battlefield !== 'undefined' ? Battlefield.getPermById(srcPermId) : null;
+    const picked = holder && (holder._targetOpponentPlayerId || holder._targetPlayerId || holder._enchantedPlayerId);
+    if (!picked) return 0;
+    for (const [, st] of pool) {
+      let inGroup = false;
+      try { inGroup = pickedGroup.fn(st, allStates, ctrlId); } catch (e) { inGroup = false; }
+      if (inGroup && st.controller === picked) count++;
+    }
+    return count;
+  }
+
   // --- Bare subtype: "merfolk", "goblin", "elves", "humans", etc. ---
   const irregularLookup = IRREGULAR_PLURAL_MAP_LOCAL[desc];
   const subtype = irregularLookup || (desc.charAt(0).toUpperCase() + desc.slice(1));
@@ -886,7 +992,87 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     if (count > 0) return count;
   }
 
+  // Any other group of permanents in words a subject is read in (buildAppliesToFromText):
+  // "creature you control with power 4 or greater", "modified creatures you control", "non-Wall
+  // creatures", "untapped artifacts, creatures, and lands you control", "other attacking Goblin",
+  // "face-down creatures on the battlefield", "Soldiers and Warriors"; "… you control but don't
+  // own" (Herald of Leshrac) is the permanents of yours another player owns.
+  const notOwned = /\s+but (?:don't|do not) own$/.test(rawDesc);
+  const group = _countGroupReader(rawDesc.replace(/^other\s+/, '').replace(/\s+but (?:don't|do not) own$/, ''));
+  if (group) {
+    count = 0;
+    for (const [, st] of pool) {
+      if (notOwned && st.owner === ctrlId) continue;
+      let inGroup = false;
+      try { inGroup = group.fn(st, allStates, ctrlId); } catch (e) { inGroup = false; }
+      if (inGroup) count++;
+    }
+    return count;
+  }
+
   return null; // couldn't auto-compute; fall back to user input
+}
+
+/* The creature types of a party, from the reminder text of the card with the count ("Your party
+   consists of up to one each of …", CR 700.8a; a fired ability's or spell's source card), or
+   null when the card does not print it. */
+function _partyTypesOf(permId) {
+  if (!permId || typeof Battlefield === 'undefined') return null;
+  let perm = Battlefield.getPermById(permId);
+  if (perm && perm.abilitySourceId) perm = Battlefield.getPermById(perm.abilitySourceId) || perm;
+  const card = perm && (perm.scryfallData || perm.originalCard);
+  if (!card) return null;
+  const text = [card.oracle_text || ''].concat((card.card_faces || []).map(f => f.oracle_text || '')).join('\n');
+  const m = text.match(/\bparty consists of up to one each of ([^.)]+)/i);
+  if (!m) return null;
+  const types = m[1].split(/\s*,\s*(?:and\s+)?|\s+and\s+/).map(t => t.trim()).filter(Boolean);
+  return types.length ? types : null;
+}
+
+/* A count's group of permanents, read as a subject is (buildAppliesToFromText), when every word
+   of it is one that reader reads: card types, subtypes, colours, supertypes, token, the states
+   (attacking, blocking, tapped, untapped, modified, face-down), "non-" words, controller phrases,
+   "on the battlefield", "with power / toughness / mana value N or greater / less" and "with
+   <keyword>". Any other word the subject reader would take as a subtype the permanent must have,
+   so an unread count would pass for an honest 0 ("cards revealed this way"); those get null. */
+const _GROUP_COUNT_WORDS = new Set(['artifact', 'creature', 'enchantment', 'land', 'planeswalker', 'permanent', 'battle',
+  'token', 'nontoken', 'attacking', 'blocking', 'tapped', 'untapped', 'modified', 'face-down', 'face-up',
+  'legendary', 'basic', 'snow', 'white', 'blue', 'black', 'red', 'green', 'colorless', 'multicolored', 'monocolored',
+  'and', 'or', 'and/or']);
+// (Read once per wording: counts are read in the engine's innermost loops. Learning a type
+// starts the cache afresh.)
+const _countGroupCache = new Map();
+function _countGroupReader(text) {
+  if (typeof buildAppliesToFromText !== 'function') return null;
+  const t = String(text || '').toLowerCase().replace(/\u2019/g, "'").trim();
+  const key = t + '|' + ((typeof TypeCatalog !== 'undefined' && TypeCatalog.creatureTypes && TypeCatalog.creatureTypes.size) || 0);
+  if (_countGroupCache.has(key)) return _countGroupCache.get(key);
+  const g = _countGroupReaderUncached(t);
+  if (_countGroupCache.size > 2000) _countGroupCache.clear();
+  _countGroupCache.set(key, g);
+  return g;
+}
+function _countGroupReaderUncached(t) {
+  let rest = ' ' + t + ' ';
+  rest = rest.replace(/\s(?:you control|your opponents control|an opponent controls|you don't control|on the battlefield)(?=\s)/g, ' ')
+    .replace(/\swith (?:base )?(?:power|toughness|mana value)(?: or (?:power|toughness))? \d+ or (?:greater|less|more|fewer)(?=\s)/g, ' ');
+  const kw = rest.match(/\swith ([a-z ,/]+?)\s*$/);
+  if (kw) {
+    const kws = kw[1].split(/\s*,\s*(?:(?:and\/)?or\s+)?|\s+and\/or\s+|\s+or\s+/).filter(Boolean);
+    if (!kws.every(k => _COUNT_FILTER_KEYWORDS.has(k))) return null;
+    rest = rest.slice(0, kw.index) + ' ';
+  }
+  const known = (w) => {
+    const sing = w.replace(/s$/, '');
+    return _GROUP_COUNT_WORDS.has(w) || _GROUP_COUNT_WORDS.has(sing) || !!_knownTypeWord(w);
+  };
+  const words = rest.split(/[\s,]+/).filter(Boolean);
+  if (!words.length || !words.every(w => known(w) || (/^non-?(.+)$/.test(w) && known(w.replace(/^non-?/, ''))))) return null;
+  // A group of permanents: at least one card type, subtype or "permanent"/"token" word.
+  if (words.every(w => /^(?:and|or|and\/or|attacking|blocking|tapped|untapped|modified|face-down|face-up|legendary|basic|snow|white|blue|black|red|green|colorless|multicolored|monocolored)$/.test(w))) return null;
+  const g = buildAppliesToFromText(t.replace(/\s+on the battlefield\b/g, ''));
+  if (!g || !g.fn || g.isSelf || g.needsTargetSelection || g.isTargeted) return null;
+  return g;
 }
 
 // Keywords a count may ask for with "with <keyword>" (as in buildAppliesToFromText's filters).
@@ -1295,8 +1481,11 @@ function _zoneCardsMatching(what, entries, modified, effect) {
 function _countOwnedInExile(text, you, modified, effect) {
   if (typeof Battlefield === 'undefined') return null;
   const t = String(text || '').toLowerCase().replace(/’/g, "'").trim();
-  const m = t.match(/^(.+?) you own in exile( and in your graveyard)?(?: that (.+))?$/);
+  // ("… your opponents own in exile": Umbris, Fear Manifest.)
+  const m = t.match(/^(.+?) (you|your opponents|opponents) own in exile( and in your graveyard)?(?: that (.+))?$/);
   if (!m) return null;
+  const theirs = m[2] !== 'you';
+  m.splice(2, 1);
   let what = m[1];
   if (m[3]) {
     // "that are instant cards, are sorcery cards, and/or have an Adventure": a quality list.
@@ -1307,9 +1496,10 @@ function _countOwnedInExile(text, you, modified, effect) {
   }
   const entries = [];
   for (const e of (Array.isArray(Battlefield.exile) ? Battlefield.exile : [])) {
-    if ((e.owner || Battlefield.activePlayerId) !== you) continue;
+    const owner = e.owner || Battlefield.activePlayerId;
+    if (theirs ? owner === you : owner !== you) continue;
     const c = e.card || e;
-    entries.push({ card: e.isFaceDown ? { name: '', type_line: '', oracle_text: '', colors: [] } : _zoneCardFront(c), raw: e.isFaceDown ? {} : c, owner: you });
+    entries.push({ card: e.isFaceDown ? { name: '', type_line: '', oracle_text: '', colors: [] } : _zoneCardFront(c), raw: e.isFaceDown ? {} : c, owner });
   }
   if (m[2]) {
     for (const p of _graveyardsFor(effect)) if (p.id === you) for (const c of (p.graveyard || [])) if (c) entries.push({ card: _zoneCardFront(c), raw: c, owner: p.id });

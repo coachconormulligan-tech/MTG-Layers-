@@ -41,6 +41,33 @@ const _UNSEEN_CARD_CONDITION_RE = new RegExp(
 /* Table of simple "is X" / "isn't X" trait conditions. Iterated by _parseCondition so the
    13 sequential if-statements collapse to one loop. Order within the table preserves the
    source order (no patterns here overlap, but keeping the order makes intent clearer). */
+/* A count the board cannot give, entered by hand on the row of the spell, ability or card: which
+   cards a spell just milled ("for each creature card put into your graveyard this way" — Song of
+   Blood), what happened earlier in the turn ("creatures that entered the battlefield under your
+   control this turn" — Kinbinding; "cards you've drawn this turn" — Knowledge Is Power, Duelist
+   of the Mind), the mana a spell was cast with or a player has ("colors of mana spent to cast
+   this spell" — Roilmage's Trick; "unspent green mana you have" — Omnath, Locus of Mana), what
+   was done as it entered ("Forests sacrificed as it entered" — Wood Elemental), who has left the
+   game (Rampant Frogantua), the counters removed as a cost ("Remove any number of ki counters:
+   For each counter removed, …" — Blademane Baku) and a die's results (Celebr-8000). ("Each time it has attacked this turn" — Moraug — differs per
+   creature and is typed on each creature instead. Starlight Spectacular's "for each creature
+   chosen before it" differs per creature too, and no one number can stand for it.) */
+const _BY_HAND_COUNT_RE = /\bthis way$|\bthis turn$|\bspent to cast\b|\bunspent\b|\bas (?:it|this \w+) entered$|\bhas lost the game$|^counters? removed$|^results? of \d+$/i;
+function _isByHandCount(t) {
+  return _BY_HAND_COUNT_RE.test(String(t || '').trim()) && !/\bit has attacked this turn$/i.test(String(t || '').trim());
+}
+
+/* "… the number of creatures the chosen player controls" after "As this creature enters, choose
+   a player / an opponent" (Lost Order of Jarkeld, Skyshroud War Beast, Pallimud): the player
+   list on the card, as Sewer Nemesis has it for "the chosen player's graveyard". */
+function _flagChosenPlayerCount(permanent, countTarget, oracle) {
+  if (!permanent || permanent.isManualEffect || !/\bthe chosen player controls$/i.test(String(countTarget || '').trim())) return;
+  const opp = /\bchoose an opponent\b/i.test(oracle || '');
+  permanent._targetsChosenPlayer = true;
+  permanent._playerPickLabel = opp ? 'chosen opponent' : 'chosen player';
+  if (opp) permanent._chosenPlayerNotYou = 'chosen opponent';
+}
+
 const SIMPLE_TRAIT_CONDITIONS = [
   { re: /\bis legendary\b/, fn: s => s.supertypes.includes('Legendary') },
   { re: _typeCondition('is a creature'), fn: s => s.types.includes('Creature') },
@@ -4539,6 +4566,13 @@ function parseCardEffects(permanent, card, opts = {}) {
         countTarget = countTarget.replace(/,?\s+and\s+(?:is|are|has|have|gains?|gets?|loses?|can't|cannot|can|must|doesn't|don't|attacks?|blocks?)\b.*$/i, '').trim();
         // "… in your graveyard, then you may have this creature fight …" (Kraul Harpooner).
         countTarget = countTarget.replace(/(\bgraveyards?),\s+then\b.*$/i, '$1');
+        // "For each counter removed this way, this creature gets +1/+0" (Hex Parasite), "For each
+        // card discarded this way, creatures you control get +1/+0" (Pyretic Charge): the count
+        // comes first and ends at the comma before the boost's clause.
+        const _ptInCount = countTarget.search(/[+-]\d+\/[+-]\d+/);
+        if (_ptInCount > 0 && countTarget.lastIndexOf(',', _ptInCount) > 0 && !/\sand\s+[+-]\d+\/[+-]\d+\s+for each\s/i.test(countTarget)) {
+          countTarget = countTarget.slice(0, countTarget.lastIndexOf(',', _ptInCount)).trim();
+        }
         // ", plus 3": what _normalizeWhereXIs writes for "where X is 3 plus the number of …"
         // (Muscle Burst, Kjeldoran War Cry, Ancestral Anger).
         let forEachOffset = 0;
@@ -4551,27 +4585,33 @@ function parseCardEffects(permanent, card, opts = {}) {
           maxCount = parseInt(maxMatch[1]);
           countTarget = countTarget.replace(/,?\s*to a maximum of \d+/i, '').trim();
         }
-        // Handle "for each X and each Y" or "for each X you control and each Y in your graveyard"
-        const andEachParts = countTarget.split(/\s+and\s+(?:each|every)\s+/i);
+        // Handle "for each X and each Y" or "for each X you control and each Y in your graveyard",
+        // and "+1/+1 for each creature you control and +1/+1 for each Aura you control" (Eidolon
+        // of Countless Battles), each count with its own boost.
+        const _ptParts = countTarget.split(/\s+and\s+(?=[+-]\d+\/[+-]\d+\s+for each\s)/i);
+        const andEachParts = (_ptParts.length > 1 ? _ptParts : countTarget.split(/\s+and\s+(?:each|every)\s+/i)).map((x, i) => {
+          const own = i ? x.match(/^([+-]\d+)\/([+-]\d+)\s+for each\s+(.+)$/i) : null;
+          return own ? { text: own[3], p: parseInt(own[1]), t: parseInt(own[2]) } : { text: x, p: parseInt(boostMatch[2]), t: parseInt(boostMatch[3]) };
+        });
         if (andEachParts.length > 1) {
-          const hasGraveyardPart = andEachParts.some(p => /graveyard/i.test(p));
-          for (const part of andEachParts) {
+          const hasGraveyardPart = andEachParts.some(p => /graveyard/i.test(p.text));
+          for (const { text: part, p: _pp, t: _pt } of andEachParts) {
             // Keep "you control" in forEachDesc so _computeForEachCount filters by controller.
             const cleanPart = part.trim();
             const isGraveyard = part.toLowerCase().includes('graveyard');
             const _eff = pushEff('7c', EFFECT_TYPE.MODIFY_PT, {
-                power: parseInt(boostMatch[2]),
-                toughness: parseInt(boostMatch[3]),
+                power: _pp,
+                toughness: _pt,
                 userAdjustable: isGraveyard,
                 isGraveyardCount: isGraveyard,
                 // (The number typed on such a card is its graveyard part's alone: Desmond Miles.)
                 ...(!isGraveyard && hasGraveyardPart ? { besideGraveyardCount: true } : {}),
-                basePower: parseInt(boostMatch[2]),
-                baseToughness: parseInt(boostMatch[3]),
+                basePower: _pp,
+                baseToughness: _pt,
                 forEachDesc: cleanPart,
                 maxCount,
               }, _ctx,
-              `Gets ${boostMatch[2]}/${boostMatch[3]} for each ${cleanPart}. ${rcpt.desc}`);
+              `Gets ${_pp >= 0 ? '+' : ''}${_pp}/${_pt >= 0 ? '+' : ''}${_pt} for each ${cleanPart}. ${rcpt.desc}`);
             _applyTargetInfo(_eff, rcpt.build, rcpt.fn);
           }
           return;
@@ -4582,18 +4622,10 @@ function parseCardEffects(permanent, card, opts = {}) {
         // Keep "in your graveyard" too: whose graveyard it is is read from it (_countInGraveyards).
         let cleanTarget = countTarget;
         if (/\battacking a player\b/i.test(fullSentence)) cleanTarget = cleanTarget.replace(/\bthat player controls$/i, 'defending player controls');
-        // A count the board cannot give is entered by hand on the row of the spell or ability:
-        // which cards a spell just milled ("for each
-        // creature card put into your graveyard this way" — Song of Blood), nor what happened
-        // earlier in the turn ("creatures that entered the battlefield under your control this
-        // turn" — Kinbinding; "cards you've drawn this turn" — Knowledge Is Power), nor the mana
-        // a spell was cast with ("colors of mana spent to cast this spell" — Roilmage's Trick).
-        // ("Each time it has attacked this turn" — Moraug — differs per creature and is typed on
-        // each creature instead; _computeForEachCount reads it.)
-        // ("For each creature blocking it" is counted from the blocks picked on the blockers,
-        // _computeForEachCount.)
-        const byHand = /\bthis way$|\bthis turn$|\bmana spent to cast\b/i.test(countTarget)
-          && !/\bit has attacked this turn$/i.test(countTarget);
+        // A count the board cannot give is entered by hand on the row of the spell or ability
+        // (_isByHandCount). ("For each creature blocking it" is counted from the blocks picked on
+        // the blockers, _computeForEachCount.)
+        const byHand = _isByHandCount(countTarget);
         const isGraveyard = !byHand && countTarget.toLowerCase().includes('graveyard');
         const _effFe = pushEff('7c', EFFECT_TYPE.MODIFY_PT, {
             power: parseInt(boostMatch[2]),
@@ -5207,8 +5239,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     const isGraveyard = countTarget.toLowerCase().includes('graveyard') || countTarget.toLowerCase().includes('exile');
     const cleanTarget = countTarget.replace(/\s+you control$/i, '');   // (whose graveyard stays)
     const cdaPlusCond = _getConditionForPos(cdaPlusMatch.index);
+    _flagChosenPlayerCount(permanent, countTarget, oracle);
     pushEff('7a', EFFECT_TYPE.CDA_PT,
-      { userAdjustable: isGraveyard, isGraveyardCount: isGraveyard, forEachDesc: cleanTarget, compute: null, cdaBaseValue: baseVal,
+      { userAdjustable: isGraveyard || _isByHandCount(cleanTarget), isGraveyardCount: isGraveyard, forEachDesc: cleanTarget, compute: null, cdaBaseValue: baseVal,
         ...(cdaPlusMatch[2] ? { cdaMultiplier: 2 } : {}) },
       _cdaSelfCtx,
       `P/T equal to ${baseVal} plus ${cdaPlusMatch[2] ? 'twice ' : ''}the number of ${countTarget}.`,
@@ -5242,7 +5275,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const isGraveyard = isExileCount || isGraveyardCount;
     const cleanTarget = countTarget.replace(/\s+you control$/i, '');   // (whose graveyard stays)
     pushEff('7a', EFFECT_TYPE.CDA_PT,
-      { userAdjustable: isGraveyard, isGraveyardCount, isExileCount, forEachDesc: cleanTarget, compute: null, toughBonus: bonusVal },
+      { userAdjustable: isGraveyard || _isByHandCount(cleanTarget), isGraveyardCount, isExileCount, forEachDesc: cleanTarget, compute: null, toughBonus: bonusVal },
       _cdaSelfCtx,
       `Power equal to the number of ${countTarget}. Toughness is that plus ${bonusVal}.`);
   }
@@ -5348,12 +5381,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     // counts by controller and by whose graveyard it is.
     // "As this creature enters, choose a player. … cards in the chosen player's graveyard"
     // (Sewer Nemesis): the player list, with any player on it.
+    _flagChosenPlayerCount(permanent, countTarget, oracle);
     if (_ceIsGrave && /\bthe chosen player's graveyard$/i.test(countTarget) && !permanent.isManualEffect) {
       permanent._targetsChosenPlayer = true;
       permanent._playerPickLabel = 'chosen player';
     }
     pushEff('7a', EFFECT_TYPE.CDA_PT,
-      { userAdjustable: isGraveyard, isGraveyardCount: _ceIsGrave, isExileCount: _ceIsExile, forEachDesc: countTarget, compute: null,
+      { userAdjustable: isGraveyard || _isByHandCount(countTarget), isGraveyardCount: _ceIsGrave, isExileCount: _ceIsExile, forEachDesc: countTarget, compute: null,
         ...(cdaEqualMatch[1] ? { cdaMultiplier: 2 } : {}) },
       _cdaSelfCtx,
       `P/T equal to ${cdaEqualMatch[1] ? 'twice ' : ''}the number of ${countTarget}.`);
@@ -5413,13 +5447,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Keep "you control" in forEachDesc so _computeForEachCount filters by controller.
     // "… in the chosen player's graveyard" after "As this creature enters, choose an opponent"
     // (Haunting Apparition): the player list, as Sewer Nemesis has it.
+    _flagChosenPlayerCount(permanent, countTarget, oracle);
     if (_coIsGrave && /\bthe chosen player's graveyard$/i.test(countTarget) && !permanent.isManualEffect) {
       permanent._targetsChosenPlayer = true;
       permanent._playerPickLabel = /\bchoose an opponent\b/i.test(oracle) ? 'chosen opponent' : 'chosen player';
       if (/\bchoose an opponent\b/i.test(oracle)) permanent._chosenPlayerNotYou = 'chosen opponent';
     }
     pushEff('7a', EFFECT_TYPE.CDA_PT,
-      { ..._charParams, userAdjustable: isGraveyard, isGraveyardCount: _coIsGrave, isExileCount: _coIsExile, forEachDesc: countTarget, compute: null,
+      { ..._charParams, userAdjustable: isGraveyard || _isByHandCount(countTarget), isGraveyardCount: _coIsGrave, isExileCount: _coIsExile, forEachDesc: countTarget, compute: null,
         ...(_scBase ? { cdaBaseValue: _scBase } : {}) },
       _cdaSelfCtx,
       `${whichChar === 'toughness' ? 'Toughness' : 'Power'} equal to ${_scBase ? _scBase + ' plus ' : ''}the number of ${countTarget}.`);

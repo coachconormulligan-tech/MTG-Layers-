@@ -1,0 +1,27 @@
+{
+ "name": "Goblin Rabblemaster, Shared Animosity, Stoneforge Masterwork — \"other attacking Goblin\", \"other attacking creature / other creature you control that shares a creature type with it\"",
+ "notes": "Found 2026-12-06 by the count probe (python3 tests/sweep.py --counts). _computeForEachCount had no reader for a state word in front of a subtype (\"other attacking Goblin\") or for any group in front of \"that shares a creature type with it\" but plain \"creatures [on the battlefield]\": all three gave +0 without a word. Now any group a subject is read in (_countGroupReader, buildAppliesToFromText behind a closed vocabulary) is counted. Rabblemaster's fired \"it gets\" was also left without its target (the \"other\" of the count was read as \"another target\", cards-battlefield.js _effectTextForOther); it is the source again. Rabblemaster attacks with Raging Goblin and Grizzly Bears (Goblin Piker stays home): +1/+0. Shared Animosity's trigger on Raging Goblin: Rabblemaster shares Goblin and attacks, +1/+0. Stoneforge Masterwork on Goblin Piker: Rabblemaster and Raging Goblin of yours share Goblin, the opponent's Goblin does not count: +2/+2.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "call": ["setTurnPlayer", "p1"] },
+  { "add": "Goblin Rabblemaster", "as": "gr" },
+  { "add": "Raging Goblin", "as": "rg" },
+  { "add": "Goblin Piker", "as": "gp" },
+  { "add": "Grizzly Bears", "as": "gb" },
+  { "add": "Raging Goblin", "controller": "p2", "as": "theirGoblin" },
+  { "call": ["toggleAttacking", "@gr"] },
+  { "call": ["toggleAttacking", "@rg"] },
+  { "call": ["toggleAttacking", "@gb"] },
+  { "fire": "@gr", "trigger": 2, "as": "grTrigger" },
+  { "add": "Shared Animosity", "as": "sa" },
+  { "fire": "@sa", "trigger": 0, "as": "saTrigger" },
+  { "call": ["setTarget", "@saTrigger", "@rg"] },
+  { "add": "Stoneforge Masterwork", "as": "sm" },
+  { "call": ["applyEquipAttachment", "@sm", 1, "@gp"] }
+ ],
+ "asserts": [
+  { "perm": "Goblin Rabblemaster", "final": { "power": 3, "toughness": 2 } },
+  { "perm": "Raging Goblin", "final": { "power": 2, "toughness": 1 } },
+  { "perm": "Goblin Piker", "final": { "power": 4, "toughness": 3 } }
+ ]
+}

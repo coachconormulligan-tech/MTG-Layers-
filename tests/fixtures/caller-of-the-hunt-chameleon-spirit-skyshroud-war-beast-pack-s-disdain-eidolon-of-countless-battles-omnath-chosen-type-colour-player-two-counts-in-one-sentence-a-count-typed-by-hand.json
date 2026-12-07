@@ -1,0 +1,3645 @@
+{
+ "name": "Caller of the Hunt, Chameleon Spirit, Skyshroud War Beast, Pack's Disdain, Eidolon of Countless Battles, Omnath — chosen type / colour / player, two counts in one sentence, a count typed by hand",
+ "notes": "Found 2026-12-06 by the count probe (python3 tests/sweep.py --counts). The chosen type and colour were written after their noun (\"creatures Goblin\", \"permanents of red\") and not read; Pack's Disdain's \"the chosen type\" was never asked for; \"the chosen player controls\" had no player list and no reader; Eidolon's \"+1/+1 for each creature you control and +1/+1 for each Aura you control\" was one unread count; \"unspent green mana you have\" gave 0 with no box to type it in. Caller (Goblin): Goblin Piker and the opponent's Raging Goblin, 2/2. Chameleon Spirit (red): the opponent's Raging Goblin, 1/1. Skyshroud War Beast (Player 2): their Tropical Island, 1/1. Pack's Disdain (Goblin) on their Grizzly Bears: one Goblin of yours, 1/1. Eidolon: creatures Eidolon, Piker, Caller, Spirit, Beast, Omnath (6) and Rancor (1), 7/7. Omnath with 3 typed in: 4/4.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Goblin Piker",
+    "as": "gp"
+   },
+   {
+    "add": "Raging Goblin",
+    "controller": "p2",
+    "as": "theirGoblin"
+   },
+   {
+    "add": "Grizzly Bears",
+    "controller": "p2",
+    "as": "theirBears"
+   },
+   {
+    "add": "Tropical Island",
+    "controller": "p2"
+   },
+   {
+    "add": "Caller of the Hunt",
+    "as": "caller"
+   },
+   {
+    "call": [
+     "setChosenCreatureType",
+     "@caller",
+     "Goblin"
+    ]
+   },
+   {
+    "add": "Chameleon Spirit",
+    "as": "spirit"
+   },
+   {
+    "call": [
+     "setChosenColor",
+     "@spirit",
+     "red"
+    ]
+   },
+   {
+    "add": "Skyshroud War Beast",
+    "as": "beast"
+   },
+   {
+    "call": [
+     "setTargetPlayer",
+     "@beast",
+     "p2"
+    ]
+   },
+   {
+    "add": "Omnath, Locus of Mana",
+    "as": "omnath"
+   },
+   {
+    "call": [
+     "setCDAValue",
+     "@omnath",
+     3
+    ]
+   },
+   {
+    "add": "Eidolon of Countless Battles",
+    "as": "eidolon"
+   },
+   {
+    "add": "Rancor",
+    "as": "rancor"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@rancor",
+     "@gp"
+    ]
+   },
+   {
+    "add": "Pack's Disdain",
+    "spell": true,
+    "as": "pd"
+   },
+   {
+    "call": [
+     "setChosenCreatureType",
+     "@pd",
+     "Goblin"
+    ]
+   },
+   {
+    "call": [
+     "setTarget",
+     "@pd",
+     "@theirBears"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Caller of the Hunt",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Chameleon Spirit",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Skyshroud War Beast",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Eidolon of Countless Battles",
+   "final": {
+    "power": 7,
+    "toughness": 7
+   }
+  },
+  {
+   "perm": "Omnath, Locus of Mana",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "083ec3e7-950c-4e9d-aba5-02ed13d723f0",
+     "oracle_id": "50608184-90d3-43d2-a221-deb186c78323",
+     "multiverse_ids": [
+      221199
+     ],
+     "resource_id": "C38A9AFFDAD396FD4F81198F6D6CAF5025B75E8200B6DFE38B133AE8D0217ADC",
+     "mtgo_id": 41147,
+     "mtgo_foil_id": 41148,
+     "tcgplayer_id": 47244,
+     "cardmarket_id": 247905,
+     "name": "Goblin Piker",
+     "lang": "en",
+     "released_at": "2011-07-15",
+     "uri": "https://api.scryfall.com/cards/083ec3e7-950c-4e9d-aba5-02ed13d723f0",
+     "scryfall_uri": "https://scryfall.com/card/m12/141/goblin-piker?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:11:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.jpg?1783941070",
+      "normal": "https://cards.scryfall.io/normal/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.jpg?1783941070",
+      "large": "https://cards.scryfall.io/large/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.jpg?1783941070",
+      "png": "https://cards.scryfall.io/png/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.png?1783941070",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.jpg?1783941070",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.jpg?1783941070",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.webp?1783941070",
+      "grid": "https://cards.scryfall.io/grid/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.webp?1783941070",
+      "display": "https://cards.scryfall.io/display/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.webp?1783941070",
+      "art": "https://cards.scryfall.io/art/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.webp?1783941070",
+      "crop": "https://cards.scryfall.io/crop/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.webp?1783941070",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.jpg?1783941070"
+     },
+     "mana_cost": "{1}{R}",
+     "cmc": 2,
+     "type_line": "Creature — Goblin Warrior",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5cdd2643-229c-4441-a62a-c34e4b531e1c",
+     "set": "m12",
+     "set_name": "Magic 2012",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/5cdd2643-229c-4441-a62a-c34e4b531e1c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am12&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m12?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/083ec3e7-950c-4e9d-aba5-02ed13d723f0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A50608184-90d3-43d2-a221-deb186c78323&unique=prints",
+     "collector_number": "141",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Once he'd worked out which end of the thing was sharp, he was promoted to guard duty.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "DiTerlizzi",
+     "artist_ids": [
+      "ed44dce4-30cf-4c2c-b2e1-a19ba2295690"
+     ],
+     "illustration_id": "71c18550-7b9e-4974-94a7-73f32a279f23",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 26322,
+     "prices": {
+      "usd": "0.09",
+      "usd_foil": "0.22",
+      "usd_etched": null,
+      "eur": "0.07",
+      "eur_foil": "0.19",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=221199&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGoblin%2BPiker",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGoblin%2BPiker",
+      "edhrec": "https://edhrec.com/route/?cc=Goblin+Piker"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F47244%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=247905&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/41147?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "3480927c-10da-4817-9954-10aea2bc7100",
+     "oracle_id": "30997b43-fc13-41d3-8064-1ccc2cb6fd2b",
+     "multiverse_ids": [],
+     "arena_id": 68784,
+     "name": "Raging Goblin",
+     "lang": "en",
+     "released_at": "2018-07-14",
+     "uri": "https://api.scryfall.com/cards/3480927c-10da-4817-9954-10aea2bc7100",
+     "scryfall_uri": "https://scryfall.com/card/oana/43/raging-goblin?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-07-13T09:20:05Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "normal": "https://cards.scryfall.io/normal/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "large": "https://cards.scryfall.io/large/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "png": "https://cards.scryfall.io/png/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.png?1783934405",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "grid": "https://cards.scryfall.io/grid/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "display": "https://cards.scryfall.io/display/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "art": "https://cards.scryfall.io/art/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "crop": "https://cards.scryfall.io/crop/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405"
+     },
+     "mana_cost": "{R}",
+     "cmc": 1,
+     "type_line": "Creature — Goblin Berserker",
+     "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Haste"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b6072801-1d75-48e6-bdc1-f9c19ed48ecc",
+     "set": "oana",
+     "set_name": "Arena New Player Experience Cards",
+     "set_type": "starter",
+     "set_uri": "https://api.scryfall.com/sets/b6072801-1d75-48e6-bdc1-f9c19ed48ecc",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aoana&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/oana?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3480927c-10da-4817-9954-10aea2bc7100/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A30997b43-fc13-41d3-8064-1ccc2cb6fd2b&unique=prints",
+     "collector_number": "43",
+     "digital": true,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jakub Kasper",
+     "artist_ids": [
+      "36901417-ce61-4636-8b77-6db14a9cb68a"
+     ],
+     "illustration_id": "f470d448-7855-48b6-bce6-387cf23d734e",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 16469,
+     "penny_rank": 7203,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRaging%2BGoblin",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRaging%2BGoblin",
+      "edhrec": "https://edhrec.com/route/?cc=Raging+Goblin"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8174,
+     "penny_rank": 11136,
+     "prices": {
+      "usd": "0.24",
+      "usd_foil": "3.29",
+      "usd_etched": null,
+      "eur": "0.18",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "47033ba4-8f26-4a6b-97bd-5b366327325e",
+     "oracle_id": "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73",
+     "multiverse_ids": [
+      383138
+     ],
+     "mtgo_id": 53093,
+     "mtgo_foil_id": 53094,
+     "name": "Tropical Island",
+     "lang": "en",
+     "released_at": "2014-06-16",
+     "uri": "https://api.scryfall.com/cards/47033ba4-8f26-4a6b-97bd-5b366327325e",
+     "scryfall_uri": "https://scryfall.com/card/vma/321/tropical-island?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:40:16Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.jpg?1783939216",
+      "normal": "https://cards.scryfall.io/normal/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.jpg?1783939216",
+      "large": "https://cards.scryfall.io/large/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.jpg?1783939216",
+      "png": "https://cards.scryfall.io/png/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.png?1783939216",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.jpg?1783939216",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.jpg?1783939216",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.webp?1783939216",
+      "grid": "https://cards.scryfall.io/grid/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.webp?1783939216",
+      "display": "https://cards.scryfall.io/display/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.webp?1783939216",
+      "art": "https://cards.scryfall.io/art/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.webp?1783939216",
+      "crop": "https://cards.scryfall.io/crop/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.webp?1783939216",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.jpg?1783939216"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land — Forest Island",
+     "oracle_text": "({T}: Add {G} or {U}.)",
+     "colors": [],
+     "color_identity": [
+      "G",
+      "U"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G",
+      "U"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "40cc6b1c-8f3d-4128-97ac-33381868ddd2",
+       "component": "combo_piece",
+       "name": "Shoreline Scout",
+       "type_line": "Creature — Merfolk Scout",
+       "uri": "https://api.scryfall.com/cards/40cc6b1c-8f3d-4128-97ac-33381868ddd2"
+      },
+      {
+       "object": "related_card",
+       "id": "47033ba4-8f26-4a6b-97bd-5b366327325e",
+       "component": "combo_piece",
+       "name": "Tropical Island",
+       "type_line": "Land — Forest Island",
+       "uri": "https://api.scryfall.com/cards/47033ba4-8f26-4a6b-97bd-5b366327325e"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "mtgo"
+     ],
+     "reserved": true,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a944551a-73fa-41cd-9159-e8d0e4674403",
+     "set": "vma",
+     "set_name": "Vintage Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/a944551a-73fa-41cd-9159-e8d0e4674403",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Avma&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/vma?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/47033ba4-8f26-4a6b-97bd-5b366327325e/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A74b7fe23-5d3a-4092-8d78-7c0eba8f6f73&unique=prints",
+     "collector_number": "321",
+     "digital": true,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Franz Vohwinkel",
+     "artist_ids": [
+      "3a243c17-3baa-4b53-9599-645311cd7d3d"
+     ],
+     "illustration_id": "5a843e64-8099-4164-9c22-ce146cb5fcc2",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 351,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": "12.50"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=383138&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTropical%2BIsland",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTropical%2BIsland",
+      "edhrec": "https://edhrec.com/route/?cc=Tropical+Island"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DTropical%2BIsland%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Tropical+Island&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/53093?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "c0e8e1cf-0a47-4ce4-889a-091229d0e466",
+     "oracle_id": "2ad60059-7a29-40a8-b595-3932f1222d33",
+     "multiverse_ids": [
+      19730
+     ],
+     "mtgo_id": 13117,
+     "mtgo_foil_id": 13118,
+     "tcgplayer_id": 6451,
+     "cardmarket_id": 11606,
+     "name": "Caller of the Hunt",
+     "lang": "en",
+     "released_at": "1999-10-04",
+     "uri": "https://api.scryfall.com/cards/c0e8e1cf-0a47-4ce4-889a-091229d0e466",
+     "scryfall_uri": "https://scryfall.com/card/mmq/233/caller-of-the-hunt?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:32:08Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.jpg?1783945928",
+      "normal": "https://cards.scryfall.io/normal/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.jpg?1783945928",
+      "large": "https://cards.scryfall.io/large/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.jpg?1783945928",
+      "png": "https://cards.scryfall.io/png/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.png?1783945928",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.jpg?1783945928",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.jpg?1783945928",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.webp?1783945928",
+      "grid": "https://cards.scryfall.io/grid/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.webp?1783945928",
+      "display": "https://cards.scryfall.io/display/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.webp?1783945928",
+      "art": "https://cards.scryfall.io/art/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.webp?1783945928",
+      "crop": "https://cards.scryfall.io/crop/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.webp?1783945928",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.jpg?1783945928"
+     },
+     "mana_cost": "{2}{G}",
+     "cmc": 3,
+     "type_line": "Creature — Human",
+     "oracle_text": "As an additional cost to cast this spell, choose a creature type.\nCaller of the Hunt's power and toughness are each equal to the number of creatures of the chosen type on the battlefield.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "385e11a4-492b-4d07-b4a6-a1409ef829b8",
+     "set": "mmq",
+     "set_name": "Mercadian Masques",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/385e11a4-492b-4d07-b4a6-a1409ef829b8",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ammq&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mmq?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c0e8e1cf-0a47-4ce4-889a-091229d0e466/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A2ad60059-7a29-40a8-b595-3932f1222d33&unique=prints",
+     "collector_number": "233",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Clyde Caldwell",
+     "artist_ids": [
+      "3cf3f299-a2c1-4b15-9363-2c89df14afe7"
+     ],
+     "illustration_id": "ac8d0e94-fbec-48e3-9d0e-ed539f28f0ab",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 22060,
+     "prices": {
+      "usd": "1.05",
+      "usd_foil": "25.64",
+      "usd_etched": null,
+      "eur": "0.86",
+      "eur_foil": "11.93",
+      "tix": "0.22"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=19730&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCaller%2Bof%2Bthe%2BHunt",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCaller%2Bof%2Bthe%2BHunt",
+      "edhrec": "https://edhrec.com/route/?cc=Caller+of+the+Hunt"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F6451%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=11606&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/13117?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": "Goblin",
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "05972ea2-b0bc-40fd-bce4-07eebdb150d5",
+     "oracle_id": "9ae547df-d280-41fb-81b4-24e52d60c25b",
+     "multiverse_ids": [
+      19800
+     ],
+     "mtgo_id": 13671,
+     "mtgo_foil_id": 13672,
+     "tcgplayer_id": 6465,
+     "cardmarket_id": 11438,
+     "name": "Chameleon Spirit",
+     "lang": "en",
+     "released_at": "1999-10-04",
+     "uri": "https://api.scryfall.com/cards/05972ea2-b0bc-40fd-bce4-07eebdb150d5",
+     "scryfall_uri": "https://scryfall.com/card/mmq/65/chameleon-spirit?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:32:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.jpg?1783945969",
+      "normal": "https://cards.scryfall.io/normal/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.jpg?1783945969",
+      "large": "https://cards.scryfall.io/large/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.jpg?1783945969",
+      "png": "https://cards.scryfall.io/png/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.png?1783945969",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.jpg?1783945969",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.jpg?1783945969",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.webp?1783945969",
+      "grid": "https://cards.scryfall.io/grid/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.webp?1783945969",
+      "display": "https://cards.scryfall.io/display/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.webp?1783945969",
+      "art": "https://cards.scryfall.io/art/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.webp?1783945969",
+      "crop": "https://cards.scryfall.io/crop/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.webp?1783945969",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.jpg?1783945969"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Illusion Spirit",
+     "oracle_text": "As this creature enters, choose a color.\nChameleon Spirit's power and toughness are each equal to the number of permanents of the chosen color your opponents control.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "385e11a4-492b-4d07-b4a6-a1409ef829b8",
+     "set": "mmq",
+     "set_name": "Mercadian Masques",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/385e11a4-492b-4d07-b4a6-a1409ef829b8",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ammq&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mmq?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/05972ea2-b0bc-40fd-bce4-07eebdb150d5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9ae547df-d280-41fb-81b4-24e52d60c25b&unique=prints",
+     "collector_number": "65",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Bradley Williams",
+     "artist_ids": [
+      "24d81dfa-3745-4386-93f8-7e67dddb3c8a"
+     ],
+     "illustration_id": "6f895e45-3faa-4724-93df-b16e0bda5189",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 25264,
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "1.62",
+      "usd_etched": null,
+      "eur": "0.16",
+      "eur_foil": "1.55",
+      "tix": "0.06"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=19800&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DChameleon%2BSpirit",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DChameleon%2BSpirit",
+      "edhrec": "https://edhrec.com/route/?cc=Chameleon+Spirit"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F6465%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=11438&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/13671?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": "red",
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_7",
+    "scryfallData": {
+     "object": "card",
+     "id": "19d809c1-e674-40b8-816d-c45d77c66722",
+     "oracle_id": "c6ad434b-6e34-439b-8046-f0047c06e371",
+     "multiverse_ids": [
+      5231
+     ],
+     "mtgo_id": 10485,
+     "mtgo_foil_id": 10486,
+     "tcgplayer_id": 4402,
+     "cardmarket_id": 9352,
+     "name": "Skyshroud War Beast",
+     "lang": "en",
+     "released_at": "1998-06-15",
+     "uri": "https://api.scryfall.com/cards/19d809c1-e674-40b8-816d-c45d77c66722",
+     "scryfall_uri": "https://scryfall.com/card/exo/124/skyshroud-war-beast?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:41:42Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.jpg?1783946502",
+      "normal": "https://cards.scryfall.io/normal/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.jpg?1783946502",
+      "large": "https://cards.scryfall.io/large/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.jpg?1783946502",
+      "png": "https://cards.scryfall.io/png/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.png?1783946502",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.jpg?1783946502",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.jpg?1783946502",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.webp?1783946502",
+      "grid": "https://cards.scryfall.io/grid/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.webp?1783946502",
+      "display": "https://cards.scryfall.io/display/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.webp?1783946502",
+      "art": "https://cards.scryfall.io/art/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.webp?1783946502",
+      "crop": "https://cards.scryfall.io/crop/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.webp?1783946502",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.jpg?1783946502"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Beast",
+     "oracle_text": "Trample\nAs this creature enters, choose an opponent.\nSkyshroud War Beast's power and toughness are each equal to the number of nonbasic lands the chosen player controls.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Trample"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "1401f7af-2e71-476d-9813-991084ed0bb9",
+     "set": "exo",
+     "set_name": "Exodus",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1401f7af-2e71-476d-9813-991084ed0bb9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aexo&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/exo?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/19d809c1-e674-40b8-816d-c45d77c66722/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac6ad434b-6e34-439b-8046-f0047c06e371&unique=prints",
+     "collector_number": "124",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jim Nelson",
+     "artist_ids": [
+      "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+     ],
+     "illustration_id": "be29b567-7e3a-492f-b6eb-208fc18488c7",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 27485,
+     "penny_rank": 13950,
+     "prices": {
+      "usd": "0.47",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.53",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=5231&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSkyshroud%2BWar%2BBeast",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSkyshroud%2BWar%2BBeast",
+      "edhrec": "https://edhrec.com/route/?cc=Skyshroud+War+Beast"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F4402%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=9352&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/10485?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": "player_1",
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_8",
+    "scryfallData": {
+     "object": "card",
+     "id": "acf0cab3-da50-4561-8797-cd179af39216",
+     "oracle_id": "9da896e1-2256-425b-b801-1ae6f0470559",
+     "multiverse_ids": [
+      627774
+     ],
+     "resource_id": "8CD7439410DD1AE492B257A97A7485CEDD1D7989524F0253FD9EC248C0CDA3A3",
+     "mtgo_id": 114849,
+     "tcgplayer_id": 503422,
+     "cardmarket_id": 721862,
+     "name": "Omnath, Locus of Mana",
+     "lang": "en",
+     "released_at": "2023-08-04",
+     "uri": "https://api.scryfall.com/cards/acf0cab3-da50-4561-8797-cd179af39216",
+     "scryfall_uri": "https://scryfall.com/card/cmm/310/omnath-locus-of-mana?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:07:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.jpg?1783915624",
+      "normal": "https://cards.scryfall.io/normal/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.jpg?1783915624",
+      "large": "https://cards.scryfall.io/large/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.jpg?1783915624",
+      "png": "https://cards.scryfall.io/png/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.png?1783915624",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.jpg?1783915624",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.jpg?1783915624",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.webp?1783915624",
+      "grid": "https://cards.scryfall.io/grid/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.webp?1783915624",
+      "display": "https://cards.scryfall.io/display/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.webp?1783915624",
+      "art": "https://cards.scryfall.io/art/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.webp?1783915624",
+      "crop": "https://cards.scryfall.io/crop/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.webp?1783915624",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.jpg?1783915624"
+     },
+     "mana_cost": "{2}{G}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Elemental",
+     "oracle_text": "You don't lose unspent green mana as steps and phases end.\nOmnath gets +1/+1 for each unspent green mana you have.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set": "cmm",
+     "set_name": "Commander Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/acf0cab3-da50-4561-8797-cd179af39216/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9da896e1-2256-425b-b801-1ae6f0470559&unique=prints",
+     "collector_number": "310",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "It gathers against the coming storm.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mike Bierek",
+     "artist_ids": [
+      "e5f52ef5-1a2e-4128-90b0-ccc71cd47ea7"
+     ],
+     "illustration_id": "99ba9099-dcbf-4bb4-8360-a0b1f8eb724e",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3737,
+     "penny_rank": 12243,
+     "prices": {
+      "usd": "3.72",
+      "usd_foil": "5.15",
+      "usd_etched": null,
+      "eur": "1.62",
+      "eur_foil": "2.33",
+      "tix": "0.27"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=627774&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DOmnath%252C%2BLocus%2Bof%2BMana",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DOmnath%252C%2BLocus%2Bof%2BMana",
+      "edhrec": "https://edhrec.com/route/?cc=Omnath%2C+Locus+of+Mana"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F503422%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=721862&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/114849?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 8,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": 3,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_9",
+    "scryfallData": {
+     "object": "card",
+     "id": "4ad6fcb1-7c35-4111-8f1e-d18a2fae5638",
+     "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
+     "multiverse_ids": [],
+     "resource_id": "C21920A600304B0A06EB245C11D066DE01F4D6B6A0BE81A993393BC5541E260E",
+     "mtgo_id": 148759,
+     "tcgplayer_id": 687405,
+     "cardmarket_id": 881466,
+     "name": "Eidolon of Countless Battles",
+     "lang": "en",
+     "released_at": "2026-04-24",
+     "uri": "https://api.scryfall.com/cards/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638",
+     "scryfall_uri": "https://scryfall.com/card/soc/144/eidolon-of-countless-battles?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:50:08Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.jpg?1783903808",
+      "normal": "https://cards.scryfall.io/normal/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.jpg?1783903808",
+      "large": "https://cards.scryfall.io/large/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.jpg?1783903808",
+      "png": "https://cards.scryfall.io/png/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.png?1783903808",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.jpg?1783903808",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.jpg?1783903808",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.webp?1783903808",
+      "grid": "https://cards.scryfall.io/grid/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.webp?1783903808",
+      "display": "https://cards.scryfall.io/display/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.webp?1783903808",
+      "art": "https://cards.scryfall.io/art/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.webp?1783903808",
+      "crop": "https://cards.scryfall.io/crop/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.webp?1783903808",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.jpg?1783903808"
+     },
+     "mana_cost": "{1}{W}{W}",
+     "cmc": 3,
+     "type_line": "Enchantment Creature — Spirit",
+     "oracle_text": "Bestow {2}{W}{W} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nThis creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Bestow"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "97fab8d1-480a-419d-ab14-663968e29b9c",
+     "set": "soc",
+     "set_name": "Secrets of Strixhaven Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/97fab8d1-480a-419d-ab14-663968e29b9c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asoc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/soc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A441b51b0-ecd0-466d-9ca8-e754eb563aec&unique=prints",
+     "collector_number": "144",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Raymond Swanland",
+     "artist_ids": [
+      "e956bacc-077d-4c12-b6bc-ba798b718af9"
+     ],
+     "illustration_id": "2995fefc-15c0-4ff1-91f6-a2075a208f7b",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 3511,
+     "penny_rank": 6581,
+     "prices": {
+      "usd": "0.28",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.25",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEidolon%2Bof%2BCountless%2BBattles",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEidolon%2Bof%2BCountless%2BBattles",
+      "edhrec": "https://edhrec.com/route/?cc=Eidolon+of+Countless+Battles"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F687405%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=881466&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/148759?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 9,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_10",
+    "scryfallData": {
+     "object": "card",
+     "id": "86d6b411-4a31-4bfc-8dd6-e19f553bb29b",
+     "oracle_id": "9d2d6479-531c-4ce1-b52b-00e36fa63b64",
+     "multiverse_ids": [
+      571489
+     ],
+     "mtgo_id": 101796,
+     "tcgplayer_id": 276905,
+     "cardmarket_id": 665149,
+     "name": "Rancor",
+     "lang": "en",
+     "released_at": "2022-07-08",
+     "uri": "https://api.scryfall.com/cards/86d6b411-4a31-4bfc-8dd6-e19f553bb29b",
+     "scryfall_uri": "https://scryfall.com/card/2x2/156/rancor?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:51:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864",
+      "normal": "https://cards.scryfall.io/normal/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864",
+      "large": "https://cards.scryfall.io/large/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864",
+      "png": "https://cards.scryfall.io/png/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.png?1783921864",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.webp?1783921864",
+      "grid": "https://cards.scryfall.io/grid/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.webp?1783921864",
+      "display": "https://cards.scryfall.io/display/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.webp?1783921864",
+      "art": "https://cards.scryfall.io/art/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.webp?1783921864",
+      "crop": "https://cards.scryfall.io/crop/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.webp?1783921864",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5a645837-b050-449f-ac90-1e7ccbf45031",
+     "set": "2x2",
+     "set_name": "Double Masters 2022",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/5a645837-b050-449f-ac90-1e7ccbf45031",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2x2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2x2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/86d6b411-4a31-4bfc-8dd6-e19f553bb29b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9d2d6479-531c-4ce1-b52b-00e36fa63b64&unique=prints",
+     "collector_number": "156",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Hatred outlives the hateful.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "58619744-13a3-40a0-88d7-940cd556f2d2",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 881,
+     "preview": {
+      "source": "Jogos Phyrexianos",
+      "source_uri": "https://www.youtube.com/watch?v=YCWJgpZ-AtA",
+      "previewed_at": "2022-06-22"
+     },
+     "prices": {
+      "usd": "1.85",
+      "usd_foil": "1.78",
+      "usd_etched": null,
+      "eur": "1.61",
+      "eur_foil": "1.85",
+      "tix": "0.05"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=571489&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRancor",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRancor",
+      "edhrec": "https://edhrec.com/route/?cc=Rancor"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F276905%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=665149&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/101796?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 10,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 11,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_11",
+    "scryfallData": {
+     "object": "card",
+     "id": "79713cf7-2715-44cc-9f15-4c809b82efb6",
+     "oracle_id": "8b5659bd-a272-44cd-811f-9feec7d9825f",
+     "multiverse_ids": [
+      153165
+     ],
+     "mtgo_id": 29188,
+     "mtgo_foil_id": 29189,
+     "tcgplayer_id": 18034,
+     "cardmarket_id": 18902,
+     "name": "Pack's Disdain",
+     "lang": "en",
+     "released_at": "2008-02-01",
+     "uri": "https://api.scryfall.com/cards/79713cf7-2715-44cc-9f15-4c809b82efb6",
+     "scryfall_uri": "https://scryfall.com/card/mor/73/packs-disdain?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:39:51Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.jpg?1783942791",
+      "normal": "https://cards.scryfall.io/normal/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.jpg?1783942791",
+      "large": "https://cards.scryfall.io/large/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.jpg?1783942791",
+      "png": "https://cards.scryfall.io/png/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.png?1783942791",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.jpg?1783942791",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.jpg?1783942791",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.webp?1783942791",
+      "grid": "https://cards.scryfall.io/grid/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.webp?1783942791",
+      "display": "https://cards.scryfall.io/display/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.webp?1783942791",
+      "art": "https://cards.scryfall.io/art/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.webp?1783942791",
+      "crop": "https://cards.scryfall.io/crop/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.webp?1783942791",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/9/79713cf7-2715-44cc-9f15-4c809b82efb6.jpg?1783942791"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Instant",
+     "oracle_text": "Choose a creature type. Target creature gets -1/-1 until end of turn for each permanent of the chosen type you control.",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c41550df-7b41-41a3-85ab-8612eb2f168f",
+     "set": "mor",
+     "set_name": "Morningtide",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/c41550df-7b41-41a3-85ab-8612eb2f168f",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amor&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mor?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/79713cf7-2715-44cc-9f15-4c809b82efb6/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8b5659bd-a272-44cd-811f-9feec7d9825f&unique=prints",
+     "collector_number": "73",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Like the sun to a flower, the adoring gaze of the tribe is sustenance to an elf. To be shunned is to wither.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Pete Venters",
+     "artist_ids": [
+      "d54c4a1a-c0c5-4834-84db-125d341f3ad8"
+     ],
+     "illustration_id": "b8e1eefb-d5b1-4a69-a307-e2a1b42c674e",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 20357,
+     "penny_rank": 16198,
+     "prices": {
+      "usd": "0.13",
+      "usd_foil": "0.29",
+      "usd_etched": null,
+      "eur": "0.12",
+      "eur_foil": "0.39",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=153165&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPack%2527s%2BDisdain",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPack%2527s%2BDisdain",
+      "edhrec": "https://edhrec.com/route/?cc=Pack%27s+Disdain"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F18034%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=18902&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/29188?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 12,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": "Goblin",
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_3",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 13,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Goblin Piker",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Goblin",
+         "Warrior"
+        ],
+        "power": 4,
+        "toughness": 1,
+        "basePower": 2,
+        "baseToughness": 1,
+        "abilities": [
+         "Trample"
+        ],
+        "colors": [
+         "R"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{R}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Enchanted"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Raging Goblin",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Goblin",
+         "Berserker"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "Haste"
+        ],
+        "colors": [
+         "R"
+        ],
+        "manaValue": 1,
+        "manaCost": "{R}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Haste",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Haste"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_4",
+       {
+        "name": "Tropical Island",
+        "types": [
+         "Land"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Forest",
+         "Island"
+        ],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "{T}: Add {G}.",
+         "{T}: Add {U}."
+        ],
+        "colors": [],
+        "manaValue": 0,
+        "manaCost": "",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_4",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "{T}: Add {G}.",
+         "{T}: Add {U}."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_5",
+       {
+        "name": "Caller of the Hunt",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Human"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [
+         "As an additional cost to cast this spell, choose a creature type.",
+         "This card's power and toughness are each equal to the number of creatures of the chosen type on the battlefield."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 3,
+        "manaCost": "{2}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Caller of the Hunt's power and toughness are each equal to the number of Goblin creatures on the battlefield.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_5",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "As an additional cost to cast this spell, choose a creature type.",
+         "This card's power and toughness are each equal to the number of creatures of the chosen type on the battlefield."
+        ],
+        "cdaAbilities": [
+         "This card's power and toughness are each equal to the number of creatures of the chosen type on the battlefield."
+        ],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_6",
+       {
+        "name": "Chameleon Spirit",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Illusion",
+         "Spirit"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "As this creature enters, choose a color.",
+         "This card's power and toughness are each equal to the number of permanents of the chosen color your opponents control."
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Chameleon Spirit's power and toughness are each equal to the number of red permanents your opponents control.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_6",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "As this creature enters, choose a color.",
+         "This card's power and toughness are each equal to the number of permanents of the chosen color your opponents control."
+        ],
+        "cdaAbilities": [
+         "This card's power and toughness are each equal to the number of permanents of the chosen color your opponents control."
+        ],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_7",
+       {
+        "name": "Skyshroud War Beast",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Beast"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "Trample",
+         "As this creature enters, choose an opponent.",
+         "This card's power and toughness are each equal to the number of nonbasic lands the chosen player controls."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Trample\nAs this creature enters, choose an opponent.\nThis card's power and toughness are each equal to the number of nonbasic lands the chosen player controls.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_7",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Trample",
+         "As this creature enters, choose an opponent.",
+         "This card's power and toughness are each equal to the number of nonbasic lands the chosen player controls."
+        ],
+        "cdaAbilities": [
+         "This card's power and toughness are each equal to the number of nonbasic lands the chosen player controls."
+        ],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_8",
+       {
+        "name": "Omnath, Locus of Mana",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [
+         "Legendary"
+        ],
+        "subtypes": [
+         "Elemental"
+        ],
+        "power": 4,
+        "toughness": 4,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "You don't lose unspent green mana as steps and phases end.",
+         "This card gets +1/+1 for each unspent green mana you have."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 3,
+        "manaCost": "{2}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "You don't lose unspent green mana as steps and phases end.\nThis card gets +1/+1 for each unspent green mana you have.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": 3,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_8",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "You don't lose unspent green mana as steps and phases end.",
+         "This card gets +1/+1 for each unspent green mana you have."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_9",
+       {
+        "name": "Eidolon of Countless Battles",
+        "types": [
+         "Enchantment",
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Spirit"
+        ],
+        "power": 7,
+        "toughness": 7,
+        "basePower": 0,
+        "baseToughness": 0,
+        "abilities": [
+         "Bestow {2}{W}{W}",
+         "This creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control."
+        ],
+        "colors": [
+         "W"
+        ],
+        "manaValue": 3,
+        "manaCost": "{1}{W}{W}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Bestow {2}{W}{W}\nThis creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_9",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Bestow {2}{W}{W}",
+         "This creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_10",
+       {
+        "name": "Rancor",
+        "types": [
+         "Enchantment"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Aura"
+        ],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Enchant creature",
+         "Enchanted creature gets +2/+0 and has trample.",
+         "When this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 1,
+        "manaCost": "{G}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_10",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Enchant creature",
+         "Enchanted creature gets +2/+0 and has trample.",
+         "When this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Goblin Piker",
+       "imageUri": "https://cards.scryfall.io/small/front/0/8/083ec3e7-950c-4e9d-aba5-02ed13d723f0.jpg?1783941070",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Goblin",
+        "Warrior"
+       ],
+       "printedPower": 2,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Raging Goblin",
+       "imageUri": "https://cards.scryfall.io/small/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Goblin",
+        "Berserker"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Tropical Island",
+       "imageUri": "https://cards.scryfall.io/small/front/4/7/47033ba4-8f26-4a6b-97bd-5b366327325e.jpg?1783939216",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Land"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Forest",
+        "Island"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Caller of the Hunt",
+       "imageUri": "https://cards.scryfall.io/small/front/c/0/c0e8e1cf-0a47-4ce4-889a-091229d0e466.jpg?1783945928",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Chameleon Spirit",
+       "imageUri": "https://cards.scryfall.io/small/front/0/5/05972ea2-b0bc-40fd-bce4-07eebdb150d5.jpg?1783945969",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Illusion",
+        "Spirit"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 6
+      },
+      {
+       "id": "perm_7",
+       "name": "Skyshroud War Beast",
+       "imageUri": "https://cards.scryfall.io/small/front/1/9/19d809c1-e674-40b8-816d-c45d77c66722.jpg?1783946502",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Beast"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 7
+      },
+      {
+       "id": "perm_8",
+       "name": "Omnath, Locus of Mana",
+       "imageUri": "https://cards.scryfall.io/small/front/a/c/acf0cab3-da50-4561-8797-cd179af39216.jpg?1783915624",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Elemental"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 8
+      },
+      {
+       "id": "perm_9",
+       "name": "Eidolon of Countless Battles",
+       "imageUri": "https://cards.scryfall.io/small/front/4/a/4ad6fcb1-7c35-4111-8f1e-d18a2fae5638.jpg?1783903808",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Spirit"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 9,
+       "hasBestow": true
+      },
+      {
+       "id": "perm_10",
+       "name": "Rancor",
+       "imageUri": "https://cards.scryfall.io/small/front/8/6/86d6b411-4a31-4bfc-8dd6-e19f553bb29b.jpg?1783921864",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Aura"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 10
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Goblin Piker",
+    "final": {
+     "name": "Goblin Piker",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Goblin",
+      "Warrior"
+     ],
+     "power": 4,
+     "toughness": 1,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Trample"
+     ],
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Rancor"
+     ],
+     "7c": [
+      "Rancor"
+     ]
+    }
+   },
+   {
+    "perm": "Raging Goblin",
+    "final": {
+     "name": "Raging Goblin",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Goblin",
+      "Berserker"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Haste"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": []
+    },
+    "changedBy": {
+     "7c": [
+      "Pack's Disdain"
+     ]
+    }
+   },
+   {
+    "perm": "Tropical Island",
+    "final": {
+     "name": "Tropical Island",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Forest",
+      "Island"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {G}.",
+      "{T}: Add {U}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Caller of the Hunt",
+    "final": {
+     "name": "Caller of the Hunt",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "As an additional cost to cast this spell, choose a creature type.",
+      "This card's power and toughness are each equal to the number of creatures of the chosen type on the battlefield."
+     ]
+    },
+    "changedBy": {
+     "7a": [
+      "Caller of the Hunt"
+     ]
+    }
+   },
+   {
+    "perm": "Chameleon Spirit",
+    "final": {
+     "name": "Chameleon Spirit",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Illusion",
+      "Spirit"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "As this creature enters, choose a color.",
+      "This card's power and toughness are each equal to the number of permanents of the chosen color your opponents control."
+     ]
+    },
+    "changedBy": {
+     "7a": [
+      "Chameleon Spirit"
+     ]
+    }
+   },
+   {
+    "perm": "Skyshroud War Beast",
+    "final": {
+     "name": "Skyshroud War Beast",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Beast"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Trample",
+      "As this creature enters, choose an opponent.",
+      "This card's power and toughness are each equal to the number of nonbasic lands the chosen player controls."
+     ]
+    },
+    "changedBy": {
+     "7a": [
+      "Skyshroud War Beast"
+     ]
+    }
+   },
+   {
+    "perm": "Omnath, Locus of Mana",
+    "final": {
+     "name": "Omnath, Locus of Mana",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "You don't lose unspent green mana as steps and phases end.",
+      "This card gets +1/+1 for each unspent green mana you have."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Omnath, Locus of Mana"
+     ]
+    }
+   },
+   {
+    "perm": "Eidolon of Countless Battles",
+    "final": {
+     "name": "Eidolon of Countless Battles",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment",
+      "Creature"
+     ],
+     "subtypes": [
+      "Spirit"
+     ],
+     "power": 7,
+     "toughness": 7,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Bestow {2}{W}{W}",
+      "This creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Eidolon of Countless Battles",
+      "Eidolon of Countless Battles"
+     ]
+    }
+   },
+   {
+    "perm": "Rancor",
+    "final": {
+     "name": "Rancor",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "Enchanted creature gets +2/+0 and has trample.",
+      "When this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Pack's Disdain",
+    "final": {
+     "name": "Pack's Disdain",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Choose a creature type. Target creature gets -1/-1 until end of turn for each permanent of the chosen type you control."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Rancor"
+   ],
+   "7a": [
+    "Caller of the Hunt",
+    "Chameleon Spirit",
+    "Skyshroud War Beast"
+   ],
+   "7c": [
+    "Omnath, Locus of Mana",
+    "Eidolon of Countless Battles",
+    "Eidolon of Countless Battles",
+    "Rancor",
+    "Pack's Disdain"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Caller of the Hunt",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "Goblin creatures on the battlefield",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Chameleon Spirit",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "red permanents your opponents control",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Skyshroud War Beast",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "nonbasic lands the chosen player controls",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Omnath, Locus of Mana",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": 1,
+     "baseToughness": 1,
+     "byHandCount": true,
+     "forEachDesc": "unspent green mana you have",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 1,
+     "userAdjustable": true
+    }
+   },
+   {
+    "source": "Eidolon of Countless Battles",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": 1,
+     "baseToughness": 1,
+     "forEachDesc": "creature you control",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Eidolon of Countless Battles",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": 1,
+     "baseToughness": 1,
+     "forEachDesc": "Aura you control",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Rancor",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Goblin Piker",
+    "params": {
+     "power": 2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Rancor",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Goblin Piker",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Pack's Disdain",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "basePower": -1,
+     "baseToughness": -1,
+     "forEachDesc": "Goblin permanent you control",
+     "isGraveyardCount": false,
+     "power": -1,
+     "toughness": -1,
+     "userAdjustable": false
+    }
+   }
+  ]
+ }
+}

@@ -128,13 +128,16 @@ def load_cards(only=None, limit=None, fields=CARD_FIELDS):
     return cards, skipped
 
 
+MODE = []   # ['counts'] for the count probe (--counts)
+
+
 def run_engine(cards, workdir, tag, timeout):
     """Returns (records, keywords, finished_cleanly)."""
     path = os.path.join(workdir, 'cards-%s.json' % tag)
     with open(path, 'w') as f:
         json.dump(cards, f)
     try:
-        proc = subprocess.run(engine_cmd() + [os.path.join(workdir, 'scripts.json'), path], cwd=ROOT,
+        proc = subprocess.run(engine_cmd() + [os.path.join(workdir, 'scripts.json'), path] + MODE, cwd=ROOT,
                               capture_output=True, text=True, timeout=timeout)
         out, ok = proc.stdout, proc.returncode == 0
     except subprocess.TimeoutExpired as e:
@@ -143,7 +146,7 @@ def run_engine(cards, workdir, tag, timeout):
             out = out.decode('utf-8', 'replace')
     records, keywords = [], None
     for line in out.splitlines():
-        if line.startswith('@@SWEEP '):
+        if line.startswith('@@SWEEP ') or line.startswith('@@COUNT '):
             try:
                 records.append(json.loads(line[8:]))
             except ValueError:
@@ -168,7 +171,7 @@ def run_chunk(args):
             records.extend(recs)
         else:
             records.append({'name': c['name'], 'face': 0, 'layout': c.get('layout'), 'typeLine': c.get('type_line', ''),
-                            'nEffects': 0, 'nonsense': [], 'sentences': [],
+                            'nEffects': 0, 'nonsense': [], 'sentences': [], 'units': [],
                             'errors': [{'stage': 'whole card', 'where': '',
                                         'msg': 'Engine hung (over %ds) or died while parsing this card' % CARD_TIMEOUT}]})
     return records, keywords
@@ -803,17 +806,103 @@ def cmd_diff(before_path):
     return 0
 
 
+# ───────────────────────────── the count probe ─────────────────────────────
+
+COUNT_BY_HAND = {'byHandCount', 'userAdjustable', 'isChosenAmount'}
+
+
+def count_verdict(u):
+    if u.get('err'):
+        return 'error'
+    if u.get('missing'):
+        return 'missing'
+    v = u.get('val')
+    if v is None:
+        if COUNT_BY_HAND & set(u.get('flags') or ()):
+            return 'by hand'
+        if 'isGraveyardCount' in (u.get('flags') or ()):
+            return 'typed (graveyard)'
+        return 'unread'
+    return 'zero' if v == 0 else 'read'
+
+
+def count_shape(desc):
+    t = re.sub(r'[+-]\d+/[+-]\d+', '<P/T>', desc)
+    t = re.sub(r'\b\d+\b', 'N', t)
+    t = re.sub(r"\b[A-Z][\w'\u2019-]*(?:\s+[A-Z][\w'\u2019-]*)*", '<Name>', t)
+    t = re.sub(r'\b(white|blue|black|red|green|colorless|multicolored)\b', '<color>', t, flags=re.I)
+    t = re.sub(r'\b(artifacts?|creatures?|enchantments?|lands?|planeswalkers?|permanents?|battles?)\b', '<type>', t, flags=re.I)
+    t = re.sub(r'\b(\w+) counters?\b', '<kind> counter', t)
+    return t.lower()
+
+
+def cmd_counts(only, limit):
+    cards, _ = load_cards(only=set(only) if only else None, limit=limit)
+    MODE.append('counts')
+    records, _ = run_sweep(cards)
+    rows = []
+    for r in records:
+        for u in r.get('units', ()):
+            rows.append(dict(u, card=r['name'], verdict=count_verdict(u)))
+        for e in r.get('errors', ()):
+            rows.append({'card': r['name'], 'ctx': e.get('stage'), 'desc': '', 'verdict': 'error', 'err': e.get('msg')})
+    if only:
+        for x in rows:
+            print('%-18s %-9s %-11s %s = %s%s%s' % (x['verdict'].upper() if x['verdict'] in ('unread', 'zero', 'error', 'missing') else x['verdict'],
+                  x.get('ctx'), x.get('key', ''), x.get('desc'), x.get('val'),
+                  ('  [' + ', '.join(x.get('flags') or ()) + ']') if x.get('flags') else '',
+                  ('  (set up: %s)' % x['setup']) if x.get('setup') else '') + (('  ' + x['err']) if x.get('err') else ''))
+        return 0
+    legal = set()
+    ranks = load_ranks(legal)
+    tally = collections.Counter(x['verdict'] for x in rows)
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(os.path.join(OUT_DIR, 'counts-raw.json'), 'w') as f:
+        json.dump(rows, f, indent=0)
+    out = ['# Counts no reader takes', '',
+           'Every "for each" / "the number of" count the parser produces, read by `_computeForEachCount` on a board '
+           'set up for it (`python3 tests/sweep.py --counts`; see "Count probe" in tests/sweep.js). '
+           '**unread**: no reader, counted as 0 without a word. **zero**: 0 on a board where it should not be '
+           '(an honest 0 the board lacks, or a wrong reader). Cards legal in no format are left out. Most-played first.', '',
+           'Totals: ' + ', '.join('%s %d' % kv for kv in tally.most_common()), '']
+    for verdict in ('unread', 'zero', 'missing', 'error'):
+        clusters = collections.defaultdict(list)
+        for x in rows:
+            if x['verdict'] == verdict and x['card'] in legal | set(x['card'].split(' // ')) & legal:
+                clusters[count_shape(x.get('desc') or x.get('err') or '')].append(x)
+        if not clusters:
+            continue
+        def best(xs):
+            return min(ranks.get(x['card'], 10 ** 9) for x in xs)
+        out += ['## %s (%d shapes, %d counts)' % (verdict, len(clusters), sum(len(v) for v in clusters.values())), '']
+        for shape, xs in sorted(clusters.items(), key=lambda kv: (best(kv[1]), -len(kv[1]))):
+            xs.sort(key=lambda x: ranks.get(x['card'], 10 ** 9))
+            out.append('- `%s` (%d): %s' % (md(shape), len(xs), '; '.join(
+                '%s [%s] "%s"%s' % (md(x['card']), x.get('ctx'), md(x.get('desc') or ''), (' ' + md(x['err'])) if x.get('err') else '')
+                for x in xs[:4])))
+        out.append('')
+    open(os.path.join(OUT_DIR, 'counts.md'), 'w').write('\n'.join(out) + '\n')
+    print('Counts: ' + ', '.join('%s %d' % kv for kv in tally.most_common()))
+    print('Wrote tests/sweep/counts.md, counts-raw.json')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--report', action='store_true', help='Rebuild the report from the last run without re-parsing')
     ap.add_argument('--only', nargs='+', metavar='NAME', help='Sweep only these cards and print the result')
     ap.add_argument('--limit', type=int, help='Sweep only the first N cards')
+    ap.add_argument('--counts', action='store_true', help='Read every "for each" / "number of" count on a board '
+                    'set up for it and list the ones no reader takes (tests/sweep/counts.md); with --only, print them')
     ap.add_argument('--diff', metavar='RAW', help='List cards whose parsed effects differ from a saved copy of an '
                     'earlier run (copy %s aside before changing the parser)' % RAW)
     args = ap.parse_args()
 
     if args.diff:
         return cmd_diff(args.diff)
+
+    if args.counts:
+        return cmd_counts(args.only, args.limit)
 
     if args.only:
         cards, _ = load_cards(only=set(args.only))
