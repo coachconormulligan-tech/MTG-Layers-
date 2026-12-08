@@ -1,0 +1,25 @@
+{
+ "name": "Splintering Wind — the token's abilities stay off the damaged creature",
+ "notes": "Found 2026-12-08. 'This enchantment deals 1 damage to target creature. Create a 1/1 green Splinter creature token. It has flying and \"Cumulative upkeep {G}.\"' rewrote 'It' as the target, so the target gained flying and cumulative upkeep. An 'it' right after a 'create … token' sentence is the token, which the site does not create (_addAbilityPseudo's pronounSubject; the have-ability parser's guard now covers spells and fired abilities too).",
+ "steps": [
+  {
+   "add": "Splintering Wind",
+   "as": "sw"
+  },
+  {
+   "add": "Grizzly Bears"
+  },
+  {
+   "fire": "@sw",
+   "activated": 0
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

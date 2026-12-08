@@ -1,0 +1,45 @@
+{
+ "name": "Woodcaller Automaton — the land is a creature with the Automaton's power and toughness",
+ "notes": "Found 2026-12-08. '… becomes a Treefolk creature with haste and base power and toughness equal to this creature's power and toughness' made the land a 0/0: the 'with … base power and toughness equal to' wording was not read. It is now locked as the trigger is fired (_lockFireTimeBasePT) as 'becomes an 8/8 Treefolk creature with haste'.",
+ "steps": [
+  {
+   "add": "Woodcaller Automaton",
+   "as": "wa"
+  },
+  {
+   "add": "Forest"
+  },
+  {
+   "fire": "@wa",
+   "trigger": 1,
+   "as": "waAb"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@waAb",
+    "@Forest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "power": 8,
+    "toughness": 8,
+    "types": {
+     "$includes": [
+      "Land",
+      "Creature"
+     ]
+    },
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  }
+ ]
+}

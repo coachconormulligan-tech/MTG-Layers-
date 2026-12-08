@@ -1,0 +1,75 @@
+{
+ "name": "Ogre Geargrabber — the Equipment it takes is attached to it",
+ "notes": "Found 2026-12-08. 'Gain control of target Equipment an opponent controls until end of turn. Attach it to this creature.' took control but attached nothing. An 'attach it to this creature' after a 'target Equipment / Aura' is now an attach marker sharing that target's pick (_attachToSource), done by _applyFiredAttach and undone when the ability is removed. A card returned from a graveyard (Auriok Survivors) is not read.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Ogre Geargrabber",
+   "as": "og"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2"
+  },
+  {
+   "add": "Bonesplitter",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@Bonesplitter",
+    1,
+    "@Hill Giant"
+   ]
+  },
+  {
+   "fire": "@og",
+   "trigger": 0,
+   "as": "ogAb"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@ogAb",
+    "@Bonesplitter"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ogre Geargrabber",
+   "final": {
+    "power": 6,
+    "toughness": 4,
+    "traits": {
+     "$includes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Bonesplitter",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

@@ -537,6 +537,11 @@ function _lockFireTimeBasePT(text, states, sourceId) {
   text = text
     .replace(new RegExp("\\b(base power and toughness\\b[^.\\n]*?\\bbecomes?) equal to " + SELF + " power and toughness\\b", 'gi'), `$1 ${p}/${t}`)
     .replace(new RegExp("\\b(base power and toughness\\b[^.\\n]*?\\bbecomes?) equal to " + SELF + " power\\b", 'gi'), `$1 ${p}/${p}`)
+    // "It becomes a Treefolk creature with haste and base power and toughness equal to this
+    // creature's power and toughness" (Woodcaller Automaton): as the ability resolves, written
+    // as the usual "becomes an 8/8 Treefolk creature with haste".
+    .replace(new RegExp("\\b(becomes?) an? ([^.,\\n]*?) with (?:([^.\\n]*?),? and )?base power and toughness equal to " + SELF + " power and toughness\\b", 'gi'),
+      (_, verb, what, rest) => `${verb} ${/^(?:8|11|18)\b/.test(String(p)) ? 'an' : 'a'} ${p}/${t} ${what}${rest ? ' with ' + rest : ''}`)
     .replace(/\bIts (base power and toughness) becomes? (\d+\/\d+)/g, 'It has $1 $2')
     .replace(/\bits (base power and toughness) becomes? (\d+\/\d+)/g, 'it has $1 $2');
   const single = new RegExp("\\b(?:you may have )?(this (?:card|creature|permanent))'s base (power|toughness) becomes? (?:equal to )?(?:(\\d+) plus )?the (number of|greatest power among) ([^.;\\n]+?)(?=\\s+until\\b|[.;\\n]|$)", 'gi');

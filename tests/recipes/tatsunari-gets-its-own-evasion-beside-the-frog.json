@@ -1,0 +1,47 @@
+{
+ "name": "Tatsunari, Toad Rider — Tatsunari gets the evasion too, not only the Frog",
+ "notes": "Found 2026-12-08. 'Tatsunari and target Frog you control can't be blocked this turn except by creatures with flying or reach': the half pinned to Tatsunari (_sourceHalf) was refused by the fired ability's fire-time target check (_abilityTargetRestriction, 'Frog you control'), which is stamped on every effect of the ability. The half pinned to the source is not the target and skips that check (engine-deps.js).",
+ "steps": [
+  {
+   "add": "Tatsunari, Toad Rider",
+   "as": "ta"
+  },
+  {
+   "add": "Spore Frog"
+  },
+  {
+   "fire": "@ta",
+   "activated": 1,
+   "as": "taAb"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@taAb",
+    "@Spore Frog"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tatsunari, Toad Rider",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't be blocked except by creatures with flying or reach"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Spore Frog",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't be blocked except by creatures with flying or reach"
+     ]
+    }
+   }
+  }
+ ]
+}

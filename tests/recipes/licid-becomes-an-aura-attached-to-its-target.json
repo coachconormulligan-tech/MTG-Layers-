@@ -1,0 +1,107 @@
+{
+ "name": "Licids — the Licid becomes an Aura attached to its target",
+ "notes": "Found reviewing the audit's mixed-subject units 2026-12-08. 'This creature loses this ability and becomes an Aura enchantment with enchant creature. Attach it to target creature.' left the Licid a creature: the type change had the subject 'this creature loses this ability and' (not self, so global, reaching nobody), and 'loses this ability and becomes …' was read as losing two abilities named 'This ability' and 'Becomes an aura …', aimed at the target. Now the Licid becomes an Enchantment — Aura with Enchant creature and loses the ability it fired; a Licid with no 'enchanted creature' ability of its own (Nurturing Licid) gets an attachment holder so the target is still enchanted.",
+ "steps": [
+  {
+   "add": "Tempting Licid",
+   "as": "tl"
+  },
+  {
+   "add": "Nurturing Licid",
+   "as": "nl"
+  },
+  {
+   "add": "Grizzly Bears"
+  },
+  {
+   "add": "Hill Giant"
+  },
+  {
+   "add": "Savannah Lions"
+  },
+  {
+   "fire": "@tl",
+   "activated": 0,
+   "as": "tlAb"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@tlAb",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "fire": "@nl",
+   "activated": 0,
+   "as": "nlAb"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@nlAb",
+    "@Hill Giant"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tempting Licid",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Aura"
+    ],
+    "abilities": [
+     "All creatures able to block enchanted creature do so.",
+     "Enchant Creature"
+    ]
+   }
+  },
+  {
+   "perm": "Nurturing Licid",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Aura"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Enchanted",
+      "All creatures able to block it do so"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Enchanted",
+      "All creatures able to block it do so"
+     ]
+    }
+   }
+  }
+ ]
+}

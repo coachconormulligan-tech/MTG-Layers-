@@ -404,7 +404,11 @@ const Battlefield = {
           // types counts too: "target artifact, creature, or land you control" (Bazaar Trader).
           const orInTarget = parts.length === 2 && /\btarget\s+(?:[a-z-]+,\s+)*[^,.;"]*,?$/i.test(parts[0]) &&
             !/\btarget\b|\bdamage\b/i.test(parts[1].split(/[.;]/)[0]) && !/^[\dx+\-]/i.test(parts[1].trim());
-          const orIsNoChoice = parts.length === 2 && ((parts[0].match(/"/g) || []).length % 2 === 1 ||
+          // Nor the "or" of a delayed trigger's event: "When The Pandorica becomes untapped or
+          // leaves the battlefield, that permanent phases in" offered "becomes leaves the
+          // battlefield" (also Coffin Queen).
+          const orInTrigger = /\b(?:when|whenever)\s+[^.;]*$/i.test(subj);
+          const orIsNoChoice = parts.length === 2 && (orInTrigger || (parts[0].match(/"/g) || []).length % 2 === 1 ||
             /\b(?:attack|block|color)$/i.test(parts[0].trim()) || orInTarget);
           if (parts.length === 2 && !orIsNoChoice) {
             const opt1 = `${subj}${verb} ${parts[0].trim()}${tail}`.replace(/\s+/g, ' ').trim();
@@ -883,7 +887,10 @@ const Battlefield = {
     // "Target creature …. If it's a Vampire, it also gains lifelink": the rider is about that target.
     parsedEffectText = _resolveRiderSubjectToTarget(parsedEffectText);
     // A pronoun subject becomes the target it stands for, or failing that a guess.
-    const pronounSubject = (noun) => (_, verb, offset, whole) => {
+    const pronounSubject = (noun) => (match, verb, offset, whole) => {
+      // "Create a 1/1 green Splinter creature token. It has flying …" (Splintering Wind): the
+      // token just made, which the site does not create; left as written (the parser skips it).
+      if (/\bcreates?\b[^.]*\btokens?\b[^.]*\.\s*$/i.test(whole.slice(0, offset))) return match;
       const real = targetFor(whole, offset, noun);
       // (The attached permanent: "Whenever enchanted creature becomes blocked, it gets +4/+0" —
       // Bestial Fury; "… the creature gets +2/+2" — Slab Hammer.)
@@ -1219,6 +1226,22 @@ const Battlefield = {
       if (_attachedTargetId) this._pinToAttached(newEffects, sourcePermId, parsedEffectText);
     }
     this.effects.push(...newEffects);
+    // A source the ability attaches ("… becomes an Aura enchantment … Attach it to target
+    // creature" — a Licid) that has no targeted effect of its own (Nurturing Licid's ability is
+    // an activated one) gets a holder, as an Equipment gets its tracker, so the attachment is
+    // kept, shown and saved. Made now, so a restore has it before the Licid's target is set back.
+    if (newEffects.some(e => e._attachMarker === 'attach') && !newEffects.some(e => e._attachMarker === 'attachment')) {
+      const src = this.getPermById(sourcePermId);
+      const holds = this.effects.some(e => e.sourceId === sourcePermId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect);
+      if (src && !holds && !(src.printedSubtypes || []).includes('Equipment')) {
+        this.effects.push({
+          id: sourcePermId + '_attach_holder', layer: '7c', type: EFFECT_TYPE.MODIFY_PT,
+          params: { power: 0, toughness: 0 }, scope: 'targeted', selfTarget: false,
+          _isAttachHolder: true, targetId: null, sourceId: sourcePermId, sourceName: src.name,
+          timestamp: src.timestamp, desc: 'Aura attachment holder',
+        });
+      }
+    }
     this.updateLabels();
     // "This creature phases out", "All permanents you control phase out": done as it resolves.
     if (newEffects.some(e => e._phaseWho)) this._applyFiredPhase(pseudoPerm.id);
@@ -2654,7 +2677,8 @@ const Battlefield = {
     const whatEff = marks.find(e => e._attachMarker === 'attachment');
     const toEff = marks.find(e => e._attachMarker === 'attach');
     const what = whatEff ? whatEff.targetId : pseudo.abilitySourceId;
-    const to = toEff ? toEff.targetId : null;
+    // ("Attach it to this creature" — Ogre Geargrabber: the source is what it is attached to.)
+    const to = toEff ? toEff.targetId : whatEff && whatEff._attachToSource ? pseudo.abilitySourceId : null;
     const made = pseudo._attach;
     if (made && (made.what !== what || made.to !== to)) {
       this._undoFiredAttach(pseudo);

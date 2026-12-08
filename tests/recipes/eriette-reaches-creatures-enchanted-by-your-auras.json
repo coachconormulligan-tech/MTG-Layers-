@@ -1,0 +1,82 @@
+{
+ "name": "Eriette of the Charmed Apple — only creatures enchanted by your Auras can't attack you",
+ "notes": "Found 2026-12-08 (sweep diff of the 'that are enchanted' trait fix). 'Each creature that's enchanted by an Aura you control' was read as subtypes ('That'', 'By') and the 'you control' wrapper kept it to your own creatures. buildAppliesToFromText now reads 'that's / that are enchanted by an Aura you control' (an Aura of the effect's controller is attached to it), and the Aura's 'you control' no longer restricts the creature.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Eriette of the Charmed Apple"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2"
+  },
+  {
+   "add": "Savannah Lions",
+   "controller": "p2"
+  },
+  {
+   "add": "Pacifism",
+   "as": "mine"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@mine",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Pacifism",
+   "as": "theirs",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@theirs",
+    "@Hill Giant"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't attack Player 1 or planeswalkers Player 1 controls"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack Player 1 or planeswalkers Player 1 controls"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack Player 1 or planeswalkers Player 1 controls"
+     ]
+    }
+   }
+  }
+ ]
+}

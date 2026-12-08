@@ -374,7 +374,9 @@ function classifyAt(lower, idx, end, opts) {
   // as an equip does (auditFace decides whether "it" is the card itself: attachIsSource).
   const attachM = clauseBefore.match(/\battach (it|this [a-z]+|~|[a-z][^.;,]*?) to (?:up to one )?(?:another )?$/);
   const attaches = attachM && !/\btarget\b/.test(attachM[1]) ? attachM[1] : null;
-  const pronounEffect = keepsTarget && (opts.plural ? LATER_PLURAL_PRONOUN_EFFECT : LATER_PRONOUN_EFFECT).test(verbAfter);
+  // (Not an "it" right after "Create a … token.": the token — Splintering Wind.)
+  const pronounM = keepsTarget ? (opts.plural ? LATER_PLURAL_PRONOUN_EFFECT : LATER_PRONOUN_EFFECT).exec(verbAfter) : null;
+  const pronounEffect = !!pronounM && !/\bcreates?\b[^.]*\btokens?\b[^.]*$/.test(verbAfter.slice(0, pronounM.index));
   const traitVerb = clauseBefore.match(TRAIT_VERB_BEFORE);
   // "Target creature attacks / blocks this creature this turn if able", "… must be blocked this
   // turn if able", "you may have target creature block it this turn if able", and "All creatures

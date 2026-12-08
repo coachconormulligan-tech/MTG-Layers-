@@ -4090,7 +4090,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "noncreature artifact loses all abilities and" instead of "noncreature artifact".
     // Strip the "loses ... and" suffix to recover the actual subject filter.
     let _stSubjectText = filterText;
-    const losesAbilitiesAndMatch = filterText.match(/^(.+?)\s+loses\s+all\s+(?:its\s+)?abilities\s+and\s*$/i);
+    // ("This creature loses this ability and becomes an Aura enchantment" — the Licids, fired.)
+    const losesAbilitiesAndMatch = filterText.match(/^(.+?)\s+loses\s+(?:all\s+(?:its\s+)?abilities|this\s+ability)\s+and\s*$/i);
     if (losesAbilitiesAndMatch) {
       _stSubjectText = losesAbilitiesAndMatch[1].trim();
     }
@@ -4232,7 +4233,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
 
     // "loses all [its] abilities and is ..." → Layer 6 REMOVE_ABILITIES on the same subject.
-    if (losesAbilitiesAndMatch || _stLosesAllAbilities) {
+    if ((losesAbilitiesAndMatch && /\bloses\s+all\b/i.test(losesAbilitiesAndMatch[0])) || _stLosesAllAbilities) {
       pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, _stCtx,
         `${_stSubjectText} loses all abilities. ${desc}`);
     }
@@ -4331,6 +4332,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // permanent in its first layer, all subsequent parts also apply to that permanent.
     for (let ei = setTypeEffCountBefore; ei < effects.length; ei++) {
       effects[ei].abilityGroupId = _stAbilityGroupId;
+      // In a fired ability, "This creature … becomes an Aura enchantment" (the Licids) is the
+      // ability's source: its position lets the pronoun step below pin it there (_sourceHalf).
+      if (_stSelfTarget && permanent.abilitySourceId && effects[ei]._oraclePos === undefined) effects[ei]._oraclePos = setTypeMatch.index;
       // "Each creature target player controls … becomes a blue Frog" (Polymorphist's Jest):
       // scoped to the chosen player, as the boost and lose-all parsers do.
       if (_stApplies.isTargetPlayerControl && effects[ei].scope === 'global') {
@@ -5717,9 +5721,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "II — Create a 3/3 green Dinosaur creature token with trample. It gains haste" (Welcome
       // to . . .): on a permanent's own line "it" is the token just made, not the permanent.
       // (The lazy capture may hold that sentence itself, or the text before the match may.)
-      if (!permanent.isSpell && !permanent.isManualEffect &&
-          (/\bcreates?\b[^.]*\btokens?\b[^.]*\.\s+it$/i.test(haveMatch[1].trim()) ||
-           /\bcreates?\b[^.\n]*\btokens?\b[^.\n]*\.\s*$/i.test(textBefore))) continue;
+      // So in a spell or fired ability: "This enchantment deals 1 damage to target creature.
+      // Create a 1/1 green Splinter creature token. It has flying …" (Splintering Wind) gave the
+      // target the token's abilities.
+      if (/\bcreates?\b[^.]*\btokens?\b[^.]*\.\s+it$/i.test(haveMatch[1].trim()) ||
+          /\bcreates?\b[^.\n]*\btokens?\b[^.\n]*\.\s*$/i.test(textBefore)) continue;
       const chooseItMatch = lastSentence.match(/^(?:choose\s+(?:a|an|one)|target)\s+([\w][\w\s]*?)(?:\s+you\s+(?:control|own))?$/i);
       if (chooseItMatch) filterText = 'target ' + chooseItMatch[1].trim();
     }
@@ -6289,6 +6295,20 @@ function parseCardEffects(permanent, card, opts = {}) {
       // (Spectacular Pileup): what happens next is not part of what is lost.
       .replace(/,\s+then\s+.*$/, '')
       .replace(/\s+(?:until end of turn|until your next turn|for as long as[^.]*)\s*$/, '');
+    // "This creature loses this ability and becomes an Aura enchantment …" (the Licids, fired):
+    // the ability fired, as its source has it, and nothing after "and".
+    if (/^this ability\b/.test(lostText)) {
+      if (!permanent.abilitySourceId || !permanent.abilityFullText) continue;
+      const _ltaResult = buildAppliesToFromText(filterText);
+      const { fn, desc, isSelf, isTargeted } = _ltaResult;
+      if (!isSelf) continue;
+      const eff = pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, { specificAbilities: [String(permanent.abilityFullText).trim()] },
+        { isSelf, isTargeted, fn, selfAffect: true },
+        `${filterText} loses this ability. ${desc}`, { _oraclePos: losesSpecificMatch.index });
+      const matchCond = _getConditionForPos(losesSpecificMatch.index);
+      if (matchCond) eff.asLongAsCondition = matchCond;
+      continue;
+    }
     // Skip if this looks like "loses all abilities" or "loses all creature types"
     if (lostText.includes('all ')) continue;
     // 'has "… you don't lose this mana as steps and phases end."' (Mark of Sakiko): words of a
@@ -7459,6 +7479,24 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (!isSelf) continue;
       mkMarker(toBuilt, toText, 'attach', attM.index);
     }
+    // "Gain control of target Equipment an opponent controls until end of turn. Attach it to this
+    // creature." (Ogre Geargrabber): the target named before is attached to the ability's source.
+    // One marker, the same pick as that target (_pronounTarget: no picker of its own).
+    const attachToSelfRe = /\battach\s+(?:it|that (?:equipment|aura))\s+to\s+([^.;]+?)\s*(?=[.;]|$)/gi;
+    while ((attM = attachToSelfRe.exec(oracle)) !== null) {
+      if ((oracle.slice(0, attM.index).match(/"/g) || []).length % 2) continue;
+      if (!_attSrc || !_attSelfRe.test(attM[1].trim())) continue;
+      const tm = oracle.slice(0, attM.index).match(/.*\b(target\s+(?:equipment|aura)\b[^.;]*?)(?=\s+until\b|[.;]|$)/i);
+      // (Not a card returned from a graveyard — Auriok Survivors: the site does not return it.)
+      if (!tm || /\bcards?\b/i.test(tm[1])) continue;
+      const whatBuilt = buildAppliesToFromText(tm[1]);
+      if (!whatBuilt.isSpellTarget) continue;
+      const eff = pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 },
+        { appliesTo: null, scope: 'targeted', selfTarget: false },
+        `Attach ${tm[1].replace(/^target\s+/i, 'the ')} to ${attM[1].trim()}.`,
+        { _oraclePos: attM.index, _attachMarker: 'attachment', _attachToSource: true, _pronounTarget: true });
+      eff.targetRestriction = whatBuilt.fn || null;
+    }
   }
 
   // --- Rules about attacking, blocking and being targeted, kept as traits ---
@@ -7649,7 +7687,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       subj = subj.replace(/^(?:then|and)\s+/i, '')
         // ("Target creature you don't control gets -2/-0 … and attacks this turn if able" —
         // Chemister's Trick: "don't control" is the subject's.)
-        .replace(/,?\s+(?:(?:and|also|each|both)\s+)*(?:gets?|gains?|has|have|is|are|becomes?|loses?|deals?|enters?|attacks?|blocks?|can|can't|must|doesn't(?!\s+control)|don't(?!\s+control)|untaps?|fights?|phases?)\b.*$/i, '')
+        // (Not the verb of the subject's own "that" clause: "Creatures you control that are
+        // enchanted get +1/+1 and can't be blocked except by …" — Infiltrator's Magemark.)
+        .replace(/,?(?<!\b(?:that|which|who))\s+(?:(?:and|also|each|both)\s+)*(?:gets?|gains?|has|have|is|are|becomes?|loses?|deals?|enters?|attacks?|blocks?|can|can't|must|doesn't(?!\s+control)|don't(?!\s+control)|untaps?|fights?|phases?)\b.*$/i, '')
         .replace(/,?\s+(?:and|also)$/i, '').trim();
       if (!subj || /\b(?:that|which|who)$/i.test(subj)) continue;
       // A player is not a permanent ("You can't attack that player this turn" — Call for Aid),

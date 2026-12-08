@@ -248,7 +248,10 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     //     all subsequent layers of this ability for this permanent — total block).
     //   • Snapshot says qualified → proceed; each effect applies per its own current-state
     //     rules (engine-apply guards handle SET_PT/ADD_TYPE on non-creatures, etc.).
-    if (effect.isSpellEffect && effect._firedAtStates && effect._abilityTargetRestriction) {
+    // Not for the half pinned to the ability's own source: "Tatsunari and target Frog you control
+    // can't be blocked …" — Tatsunari is no Frog, and was never the target.
+    if (effect.isSpellEffect && effect._firedAtStates && effect._abilityTargetRestriction &&
+        !(effect._sourceHalf && effect._autoTargetSource)) {
       const snapState = effect._firedAtStates.get(permId);
       if (snapState && !effect._abilityTargetRestriction(snapState, allStates, ctrlForFilter, effect.sourceId)) {
         return false;

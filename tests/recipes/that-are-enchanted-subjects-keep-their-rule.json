@@ -1,0 +1,52 @@
+{
+ "name": "Infiltrator's Magemark, Song of Serenity — a 'that are enchanted' subject keeps its rule",
+ "notes": "Found 2026-12-08. In the trait reader the subject was cut at its first verb, which for 'Creatures you control that are enchanted get +1/+1 and can't be blocked except by creatures with defender' was the 'are' of the subject's own clause, leaving 'Creatures you control that', which was refused: the evasion was dropped. Song of Serenity's 'Creatures that are enchanted can't attack or block' was dropped the same way.",
+ "steps": [
+  {
+   "add": "Grizzly Bears"
+  },
+  {
+   "add": "Hill Giant"
+  },
+  {
+   "add": "Infiltrator's Magemark",
+   "as": "im"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@im",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Song of Serenity"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "traits": {
+     "$includes": [
+      "Can't be blocked except by creatures with defender",
+      "Can't attack or block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't be blocked except by creatures with defender",
+      "Can't attack or block"
+     ]
+    }
+   }
+  }
+ ]
+}

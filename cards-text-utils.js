@@ -1456,8 +1456,9 @@ function buildAppliesToFromText(filterText) {
   // ("Target creature you control" is wrapped too: its fn is the target restriction, asked of
   // each candidate by the target pickers and of the fire-time snapshot by the engine.)
   // (Not "blocking a creature you control": the creature it blocks is yours, not the target.)
+  // (Not "enchanted by an Aura you control": the Aura is yours, not the creature — Eriette.)
   if (!_result.isOpponentsControl && !_result.isSelf && !_result.combatKind &&
-      /\byou (?:control|own)\b/.test(rawLower) && _result.fn) {
+      /\byou (?:control|own)\b/.test(rawLower.replace(/\benchanted by (?:an|one or more) auras? you control\b/g, 'enchanted')) && _result.fn) {
     const innerFn = _result.fn;
     _result.fn = (p, allStates, effectCtrl) => {
       if (effectCtrl && p.controller !== effectCtrl) return false;
@@ -1657,6 +1658,30 @@ function _buildAppliesToFromTextInner(filterText) {
       const fn = (p, allStates, effectCtrl) => inner.fn(p, allStates, effectCtrl);
       fn._shareWithAttached = shareAttached[2] === 'color' ? 'color' : 'type';
       return Object.assign({}, inner, { fn, desc: `${inner.desc} that share a ${shareAttached[2]} with ${shareAttached[3]} creature` });
+    }
+  }
+  // "Each creature that's enchanted by an Aura you control" (Eriette of the Charmed Apple), "…
+  // your opponents control that's enchanted by an Aura you control" (Kaima): an Aura of that
+  // controller is attached to it. Unread, the words were taken for subtypes and nobody was reached.
+  const byYourAura = raw.match(/^(.+?)\s+that(?:'s| is| are)\s+enchanted by (?:an|one or more) auras? you control$/);
+  if (byYourAura) {
+    const inner = _buildAppliesToFromTextInner(byYourAura[1].replace(/^each\s+/, ''));
+    if (inner && inner.fn && !inner.isSelf) {
+      return Object.assign({}, inner, {
+        fn: (p, allStates, effectCtrl) => {
+          if (!p || !inner.fn(p, allStates, effectCtrl) || typeof Battlefield === 'undefined') return false;
+          const you = effectCtrl || 'player_0';
+          const pid = p.permId || _permIdOfState(allStates, p);
+          return Battlefield.permanents.some(a => {
+            if (a.isManualEffect) return false;
+            const st = allStates && allStates.get ? allStates.get(a.id) : null;
+            const subs = (st && st.subtypes) || a.printedSubtypes || [];
+            const ctrl = (st && st.controller) || a.controller;
+            return subs.includes('Aura') && ctrl === you && pid && Battlefield._attachedTargetOf(a.id) === pid;
+          });
+        },
+        desc: `${inner.desc} enchanted by an Aura you control`,
+      });
     }
   }
   // "Two target creatures you control that share a creature type" (Secret Tunnel): a creature that
