@@ -1,0 +1,26 @@
+{
+  "name": "Kaima, the Fractured Calm — fired, goads only the opponents' creatures enchanted by your Auras",
+  "notes": "Checked 2026-12-08 against the 'that's enchanted by an Aura you control' reader added for Eriette (c4cab60). Board: my Pacifism on their Grizzly Bears, their Pacifism on their Hill Giant, my Pacifism on my own Elvish Mystic, and their Savannah Lions with no Aura. Not fired, nothing is goaded (the end-step trigger waits to be fired). Fired, only Grizzly Bears is goaded: their own Aura does not count, my creature is not 'your opponents control', and an unenchanted creature is left alone. The +1/+1 counters stay the player's.",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"] },
+    { "add": "Kaima, the Fractured Calm", "as": "kaima" },
+    { "add": "Grizzly Bears", "controller": "p2" },
+    { "add": "Hill Giant", "controller": "p2" },
+    { "add": "Savannah Lions", "controller": "p2" },
+    { "add": "Elvish Mystic" },
+    { "add": "Pacifism", "as": "mine" },
+    { "call": ["setTarget", "@mine", "@Grizzly Bears"] },
+    { "add": "Pacifism", "as": "theirs", "controller": "p2" },
+    { "call": ["setTarget", "@theirs", "@Hill Giant"] },
+    { "add": "Pacifism", "as": "mineOnMine" },
+    { "call": ["setTarget", "@mineOnMine", "@Elvish Mystic"] },
+    { "fire": "@kaima", "trigger": 0, "as": "kt" }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "traits": { "$includes": ["Goaded by Player 1"] } } },
+    { "perm": "Hill Giant", "final": { "traits": { "$excludes": ["Goaded by Player 1"] } } },
+    { "perm": "Savannah Lions", "final": { "traits": { "$excludes": ["Goaded by Player 1"] } } },
+    { "perm": "Elvish Mystic", "final": { "traits": { "$excludes": ["Goaded by Player 1"] } } },
+    { "perm": "Kaima, the Fractured Calm", "final": { "power": 3 } }
+  ]
+}

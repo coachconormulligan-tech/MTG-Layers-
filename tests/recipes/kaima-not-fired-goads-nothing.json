@@ -1,0 +1,107 @@
+{
+  "name": "Kaima, the Fractured Calm \u2014 not fired, goads nothing",
+  "notes": "Checked 2026-12-08. The end-step goad is Kaima's own trigger, so it waits to be fired (Conor's rule: goad is never static in a permanent's own ability). Same board as kaima-goads-opponents-creatures-enchanted-by-your-auras, without the fire step.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Player 2"
+      ]
+    },
+    {
+      "add": "Kaima, the Fractured Calm",
+      "as": "kaima"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "controller": "p2"
+    },
+    {
+      "add": "Savannah Lions",
+      "controller": "p2"
+    },
+    {
+      "add": "Elvish Mystic"
+    },
+    {
+      "add": "Pacifism",
+      "as": "mine"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@mine",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Pacifism",
+      "as": "theirs",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@theirs",
+        "@Hill Giant"
+      ]
+    },
+    {
+      "add": "Pacifism",
+      "as": "mineOnMine"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@mineOnMine",
+        "@Elvish Mystic"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Goaded by Player 1"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Goaded by Player 1"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Savannah Lions",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Goaded by Player 1"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Elvish Mystic",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Goaded by Player 1"
+          ]
+        }
+      }
+    }
+  ]
+}
