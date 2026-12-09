@@ -31,6 +31,16 @@ function _throughSentenceEnd(text, from, matchEnd) {
   return text.substring(from, eol < 0 ? text.length : eol);
 }
 
+/* Shared: whether a sentence-anchored match's optional "you control" group took those words from
+   right after its subject (group 1), as in "Creatures you control are …". Never a test of the
+   whole match: a lazy subject can start sentences earlier, and their "you control" is not this
+   subject's ("… untap another target creature you control. Until end of turn, that creature has
+   base power and toughness 4/4" — Taranika). */
+function _youStrippedAfterSubject(m, words = 'control|own') {
+  const after = m[0].slice(m[0].indexOf(m[1]) + m[1].length);
+  return new RegExp(`^\\s+you (?:${words})\\b`, 'i').test(after);
+}
+
 /* A card type that goes on to "card" is a card's, never the permanent's: "there is a land card in
    your graveyard" (Murasa Behemoth), "the top card of your library is an artifact or creature
    card" (Skill Borrower). The parsers of those zones read that card (CONDITION_PARSERS). */
@@ -3201,10 +3211,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     // not a separate Layer-4 supertype change.
     const _asStart = addSupertypeMatch.index, _asEnd = addSupertypeMatch.index + addSupertypeMatch[0].length;
     if (copyClauseSpans.some(r => _asStart < r.end && _asEnd > r.start)) continue;
-    let filterText = addSupertypeMatch[1].trim();
+    // The subject is in the supertype's own sentence: the lazy match can start sentences earlier.
+    let filterText = addSupertypeMatch[1].trim().split(/\.\s+/).pop().trim();
+    const _asSubjPos = addSupertypeMatch.index + addSupertypeMatch[0].indexOf(addSupertypeMatch[1]) + addSupertypeMatch[1].lastIndexOf(filterText);
+    // "If that card is snow, …" (Scrying Sheets) is a condition, not a supertype change.
+    if (/^(?:then\s+)?if\b/i.test(filterText)) continue;
     filterText = filterText.replace(/\s+and\s+land\s+cards?\s+in\s+your\s+library\b.*$/i, '').trim();
     if (!filterText || !filterReferencesPermanents(filterText)) continue;
-    if (/\byou (?:control|own)\b/i.test(addSupertypeMatch[0]) && !/\byou (?:control|own)\b/i.test(filterText)) {
+    if (_youStrippedAfterSubject(addSupertypeMatch) && !/\byou (?:control|own)\b/i.test(filterText)) {
       filterText += ' you control';
     }
     const parsedSupertype = SUPERTYPE_BY_WORD[addSupertypeMatch[2].toLowerCase()];
@@ -3214,7 +3228,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       { supertypes: [parsedSupertype] },
       { isSelf, isTargeted, fn, selfAffect: isSelf ? true : detectSelfAffect(filterText) },
       `${filterText} are ${parsedSupertype}. ${desc}`,
-      { _oraclePos: addSupertypeMatch.index });
+      { _oraclePos: _asSubjPos });
     _applyTargetInfo(eff, { isSpellTarget: !!needsTargetSelection, maxTargets: maxTargets || 1 }, fn);
     copyClauseSpans.push({ start: addSupertypeMatch.index, end: addSupertypeMatch.index + addSupertypeMatch[0].length });
   }
@@ -3228,13 +3242,19 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Layer-4 supertype change.
     const _rsStart = removeSupertypeMatch.index, _rsEnd = removeSupertypeMatch.index + removeSupertypeMatch[0].length;
     if (copyClauseSpans.some(r => _rsStart < r.end && _rsEnd > r.start)) continue;
-    const filterText = removeSupertypeMatch[1].trim();
+    const _rsSpan = removeSupertypeMatch[1].trim();
+    // The subject is in the supertype's own sentence: the lazy match can start sentences earlier
+    // ("Return target creature card … to the battlefield. Then if the gift was promised and that
+    // creature isn't legendary, create a token …" — Coiling Rebirth, whose "if" is a condition).
+    const filterText = _rsSpan.split(/\.\s+/).pop().trim();
+    const _rsSubjPos = removeSupertypeMatch.index + removeSupertypeMatch[0].indexOf(removeSupertypeMatch[1]) + removeSupertypeMatch[1].lastIndexOf(filterText);
+    if (/^(?:then\s+)?if\b/i.test(filterText)) continue;
     if (!filterText || !filterReferencesPermanents(filterText)) continue;
     // "Create a … token that's a copy of that creature, except it's not legendary" (Delina, Wild
     // Mage) describes the token, not anything on the battlefield.
     // The rest of that sentence ("…, is a Reflection in addition to its other types, and has
     // haste" — The Apprentice's Folly) is about the token too.
-    if (/\bcreates?\b[^.]*\btokens?\b/i.test(filterText)) {
+    if (/\bcreates?\b[^.]*\btokens?\b/i.test(_rsSpan)) {
       const _sentenceEnd = oracle.indexOf('.', _rsEnd);
       copyClauseSpans.push({ start: _rsStart, end: _sentenceEnd < 0 ? oracle.length : _sentenceEnd });
       continue;
@@ -3246,7 +3266,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       { supertypes: [parsedSupertype] },
       { isSelf, isTargeted, fn, selfAffect: isSelf ? true : detectSelfAffect(filterText) },
       `${filterText} isn't ${parsedSupertype}. ${desc}`,
-      { _oraclePos: removeSupertypeMatch.index });
+      { _oraclePos: _rsSubjPos });
     _applyTargetInfo(eff, { isSpellTarget: !!needsTargetSelection, maxTargets: maxTargets || 1 }, fn);
     copyClauseSpans.push({ start: removeSupertypeMatch.index, end: removeSupertypeMatch.index + removeSupertypeMatch[0].length });
   }
@@ -3604,7 +3624,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/\bhave\s+base\s+power\s+and\s+toughness\b/i.test(filterText)) continue;
     // Multiplayer: restore "you control" stripped by optional regex group
     let addTypeFilterText = filterText;
-    if (/\byou (?:control|own)\b/i.test(addTypeMatch[0]) && !/\byou (?:control|own)\b/i.test(addTypeFilterText)) {
+    if (_youStrippedAfterSubject(addTypeMatch) && !/\byou (?:control|own)\b/i.test(addTypeFilterText)) {
       addTypeFilterText += ' you control';
     }
     addTypeFilterText = stripDurationPrefix(addTypeFilterText)
@@ -4121,7 +4141,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     ).trim();
 
     // Multiplayer: restore "you control" stripped by optional regex group
-    if (/\byou (?:control|own)\b/i.test(setTypeMatch[0]) && !/\byou (?:control|own)\b/i.test(_stSubjectText)) {
+    if (_youStrippedAfterSubject(setTypeMatch) && !/\byou (?:control|own)\b/i.test(_stSubjectText)) {
       _stSubjectText += ' you control';
     }
     const _stApplies = buildAppliesToFromText(_stSubjectText);
@@ -4876,7 +4896,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Spell path: "burn spells you cast are white"
     if (!filterReferencesPermanents(csFilterText) && filterReferencesSpells(csFilterText)) {
       let csSpellFilter = csFilterText;
-      if (/\byou (?:cast|control)\b/i.test(colorSetMatch[0]) && !/\byou (?:cast|control)\b/i.test(csSpellFilter)) {
+      if (_youStrippedAfterSubject(colorSetMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(csSpellFilter)) {
         csSpellFilter += ' you cast';
       }
       const csSpellApplies = buildSpellAppliesToFromText(csSpellFilter);
@@ -4897,7 +4917,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const csColor = colorSetMatch[2].toLowerCase();
     // Multiplayer: restore "you control" stripped by optional regex group
     let csSubjectText = csFilterText;
-    if (/\byou (?:control|own)\b/i.test(colorSetMatch[0]) && !/\byou (?:control|own)\b/i.test(csSubjectText)) {
+    if (_youStrippedAfterSubject(colorSetMatch) && !/\byou (?:control|own)\b/i.test(csSubjectText)) {
       csSubjectText += ' you control';
     }
     const { fn: csFn, desc: csDesc, isSelf: csIsSelf, isTargeted: csIsTargeted } = buildAppliesToFromText(csSubjectText);
@@ -4924,7 +4944,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     if (!filterReferencesPermanents(acFilterText)) continue;
     let acSubjectText = acFilterText;
-    if (/\byou (?:control|own)\b/i.test(allColorsMatch[0]) && !/\byou (?:control|own)\b/i.test(acSubjectText)) {
+    if (_youStrippedAfterSubject(allColorsMatch) && !/\byou (?:control|own)\b/i.test(acSubjectText)) {
       acSubjectText += ' you control';
     }
     const { fn: acFn, desc: acDesc, isSelf: acIsSelf, isTargeted: acIsTargeted } = buildAppliesToFromText(acSubjectText);
@@ -4961,7 +4981,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Spell path
     if (!filterReferencesPermanents(acAddFilterText) && filterReferencesSpells(acAddFilterText)) {
       let acAddSpellFilter = acAddFilterText;
-      if (/\byou (?:cast|control)\b/i.test(addColorMatch[0]) && !/\byou (?:cast|control)\b/i.test(acAddSpellFilter)) {
+      if (_youStrippedAfterSubject(addColorMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(acAddSpellFilter)) {
         acAddSpellFilter += ' you cast';
       }
       const acAddSpellApplies = buildSpellAppliesToFromText(acAddSpellFilter);
@@ -4974,7 +4994,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (!filterReferencesPermanents(acAddFilterText)) continue;
     // Permanent path
     let acAddSubjectText = acAddFilterText;
-    if (/\byou (?:control|own)\b/i.test(addColorMatch[0]) && !/\byou (?:control|own)\b/i.test(acAddSubjectText)) {
+    if (_youStrippedAfterSubject(addColorMatch) && !/\byou (?:control|own)\b/i.test(acAddSubjectText)) {
       acAddSubjectText += ' you control';
     }
     const { fn: acAddFn, desc: acAddDesc, isSelf: acAddIsSelf, isTargeted: acAddIsTargeted } = buildAppliesToFromText(acAddSubjectText);
@@ -5102,7 +5122,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _gbpPTPos = generalBasePTMatch.index + generalBasePTMatch[0].search(/base\s+power/i);
     if (addTypeMatchRanges.some(r => r.setPT && _gbpPTPos >= r.start && _gbpPTPos < r.end)) continue;
     // Multiplayer: restore "you control" stripped by optional regex group
-    const gbpSubjectText = (/\byou (?:control|own)\b/i.test(generalBasePTMatch[0]) && !/\byou (?:control|own)\b/i.test(gbpFilterText))
+    const gbpSubjectText = (_youStrippedAfterSubject(generalBasePTMatch) && !/\byou (?:control|own)\b/i.test(gbpFilterText))
       ? gbpFilterText + ' you control' : gbpFilterText;
     const gbpApplies = buildAppliesToFromText(gbpSubjectText);
     const gbpSelf = gbpApplies.isSelf ? true : detectSelfAffect(gbpFilterText);
@@ -5206,7 +5226,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (!filterReferencesPermanents(etcFilterRaw)) continue;
     if (/^when(?:ever)?|^at\b/i.test(etcFilterRaw)) continue;
     // Re-append "you control" if the optional regex group stripped it from the subject
-    const etcSubjectText = (/\byou (?:control|own)\b/i.test(equalToCountMatch[0]) && !/\byou (?:control|own)\b/i.test(etcFilterRaw))
+    const etcSubjectText = (_youStrippedAfterSubject(equalToCountMatch) && !/\byou (?:control|own)\b/i.test(etcFilterRaw))
       ? etcFilterRaw + ' you control' : etcFilterRaw;
     const etcCountOf = equalToCountMatch[2].trim();
     const etcApplies = buildAppliesToFromText(etcSubjectText);
@@ -5769,7 +5789,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (!filterReferencesPermanents(filterText) && filterReferencesSpells(filterText)) {
       // "you cast" is often consumed by the regex group; restore it for the appliesTo builder
       let spellFilterText = filterText;
-      if (/\byou (?:cast|control)\b/i.test(haveMatch[0]) && !/\byou (?:cast|control)\b/i.test(spellFilterText)) {
+      if (_youStrippedAfterSubject(haveMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(spellFilterText)) {
         spellFilterText += ' you cast';
       }
       const spellApplies = buildSpellAppliesToFromText(spellFilterText);

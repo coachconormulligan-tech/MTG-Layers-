@@ -1,0 +1,16 @@
+{
+  "name": "Double Jump, Valkyrie's Call — a pronoun keeps its target's \"you control\", and no other sentence's",
+  "notes": "2026-12-09, with the Coiling Rebirth fix. Ten parser sections put back a \"you control\" the regex's optional group took if those words were anywhere in the lazily matched span, so an earlier sentence's \"you control\" reached a later subject. They now ask _youStrippedAfterSubject (cards-parser.js): only the words right after the subject count. Double Jump (\"Put a flying counter on target creature you control. Until end of turn, it has base power and toughness 5/5\") had relied on that, because _resolveItPronoun (cards-text-utils.js) rewrote \"it\" as \"Target creature\" without the target's controller words; it now carries \"you control\" / \"you own\" from the target phrase, so the picker still lists only your creatures. Valkyrie's Call's fired trigger (\"… a nontoken, non-Angel creature you control dies, return that card to the battlefield under its owner's control … It has flying\") took \"you control\" from its trigger condition; the card returns under its owner's control, so any creature may be picked.",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"] },
+    { "add": "Grizzly Bears" },
+    { "add": "Runeclaw Bear", "controller": "p2" },
+    { "add": "Double Jump", "spell": true },
+    { "add": "Valkyrie's Call", "as": "vc" },
+    { "fire": "@vc", "trigger": 0 }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Double Jump" }, "are": ["Grizzly Bears"] },
+    { "targetCandidates": { "perm": "Valkyrie's Call (trigger)" }, "are": ["Grizzly Bears", "Runeclaw Bear"] }
+  ]
+}

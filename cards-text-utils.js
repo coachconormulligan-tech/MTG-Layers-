@@ -637,20 +637,27 @@ function _resolveItPronoun(text) {
       }
       if (m[3] && !_IT_TYPE_NOUN_RE.test(m[3])) continue;
       let noun = m[3] ? m[3].toLowerCase() : null;
-      let returned = null;
+      let returned = null, ctrl = '';
       if (!noun) {
         for (let j = i - 1; j >= 0 && !noun; j--) {
           const prev = sentences[j];
           if (/\bcreates?\b[^.]*\btokens?\b|\bcopy target\b/i.test(prev)) break;
           const t = prev.match(/\b(?:target|an?|that)\s+(?:[\w'-]+\s+){0,4}?(creature|land|artifact|enchantment|planeswalker|permanent)\b/i);
-          if (t) { noun = t[1].toLowerCase(); returned = returnedIn(j); }
+          if (t) {
+            noun = t[1].toLowerCase(); returned = returnedIn(j);
+            // The target's own controller words go with it ("Put a flying counter on target
+            // creature you control. Until end of turn, it has base power and toughness 5/5" —
+            // Double Jump; Awakening of Vitu-Ghazi).
+            const c = /\btarget\b/i.test(t[0]) && prev.slice(t.index + t[0].length).match(/^\s+(you (?:control|own))\b/i);
+            if (c) ctrl = ' ' + c[1].toLowerCase();
+          }
         }
       } else if (_IT_TYPE_NOUN_RE.test(noun)) {
         returned = returnedIn(i - 1);
       }
       if (!noun) continue;
       const lead = m[1] || '';
-      sentences[i] = lead + (lead ? 't' : 'T') + (returned ? returned.slice(1) : 'arget ' + noun) + ' ' + rest;
+      sentences[i] = lead + (lead ? 't' : 'T') + (returned ? returned.slice(1) : 'arget ' + noun + ctrl) + ' ' + rest;
     }
     return sentences.join(' ');
   }).join('\n');

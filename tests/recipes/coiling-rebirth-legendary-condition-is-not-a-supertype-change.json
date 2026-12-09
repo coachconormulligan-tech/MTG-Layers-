@@ -1,0 +1,12 @@
+{
+  "name": "Coiling Rebirth — \"if … that creature isn't legendary\" is a condition, not a supertype change",
+  "notes": "Found 2026-12-09 looking for parser sections that read from a lazily matched span (the class of the Phabine boost-count fix). removeSupertypeRegex's lazy subject started at the first sentence, so the subject was \"Return target creature card from your graveyard to the battlefield. Then if the gift was promised and that creature\": a global layer-4 effect took Legendary from every permanent. Both supertype sections (cards-parser.js) now take the subject from the supertype's own sentence and skip one that opens with \"if\" / \"then if\".",
+  "steps": [
+    { "add": "Isamaru, Hound of Konda" },
+    { "add": "Coiling Rebirth", "spell": true }
+  ],
+  "asserts": [
+    { "perm": "Isamaru, Hound of Konda", "final": { "supertypes": ["Legendary"] } },
+    { "noEffect": { "source": "Coiling Rebirth", "layer": "4" } }
+  ]
+}
