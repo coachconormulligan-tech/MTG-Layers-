@@ -611,6 +611,15 @@ function selfPickUnjudged(mixed, tid, changed, ctx) {
   return !!(mixed && mixed.source && tid === ctx.sourceId && changed.some(c => c.id === tid));
 }
 
+/* The ability changed its own card with no target picked ("Target creature gets -X/-X and this
+   creature gets +X/+0", Drana, Kalastria Bloodchief; Fleshformer), but with another permanent
+   picked the card is back as it was: the source's half followed the pick. Picking the card itself
+   is not judged. A finding whatever mixedSubject says, as mixed-subject only stops the source's
+   changes from counting against the target. */
+function sourceChangeLost(ctx, noTargetChanged, tid, changed) {
+  return tid !== ctx.sourceId && noTargetChanged.some(c => c.id === ctx.sourceId) && !changed.some(c => c.id === ctx.sourceId);
+}
+
 /* Does an Aura's, Equipment's or Vehicle's text give a continuous effect to a group of permanents
    besides the one it is attached to (or that crews it)? `rest` is the text without its Enchant /
    Equip / Crew lines. Only static lines count (a trigger or an activated ability is not applied
@@ -1832,11 +1841,13 @@ function auditFired(ctx, u, id) {
       const lacking = missingRules(u.rules, gained);
       if (targetChanged && lacking.length) ruleMissing.push({ target: role, missing: lacking, gained });
       if (targetChanged && u.rules && gained.some(namesFiredPseudo)) ruleNamesPseudo.push({ target: role, gained });
+      if (sourceChangeLost(ctx, noTargetChanged, tid, changed)) sourceLost.push(role);
     }
     return ok && clean;
   };
-  const ruleMissing = [], ruleNamesPseudo = [];
+  const ruleMissing = [], ruleNamesPseudo = [], sourceLost = [];
   tryTargets(tryIds, before, true);
+  if (sourceLost.length) finding('check1', 'source-change-lost-on-pick', { source: noTargetChanged.filter(c => c.id === ctx.sourceId).map(c => c.what).join('; '), examples: sourceLost.slice(0, 3), count: sourceLost.length });
   if (othersSeen.length) finding('check1', 'target-changes-others', { examples: othersSeen.slice(0, 3), count: othersSeen.length });
   if (ruleMissing.length) finding('check1', 'rule-trait-missing', { examples: ruleMissing.slice(0, 3), count: ruleMissing.length });
   if (ruleNamesPseudo.length) finding('check1', 'rule-trait-names-ability', { examples: ruleNamesPseudo.slice(0, 3), count: ruleNamesPseudo.length });
@@ -2021,11 +2032,13 @@ function auditFiredTargets(ctx, u, id) {
         const lacking = missingRules(t ? t.rules : u.rules, gained);
         if (targetChanged && lacking.length) ruleMissing.push({ target: role, missing: lacking, gained });
         if (targetChanged && (t ? t.rules : u.rules) && gained.some(namesFiredPseudo)) ruleNamesPseudo.push({ target: role, gained });
+        if (sourceChangeLost(ctx, noTargetChanged, tid, changed)) sourceLost.push(role);
       }
       return ok && clean;
     };
-    const ruleMissing = [], ruleNamesPseudo = [];
+    const ruleMissing = [], ruleNamesPseudo = [], sourceLost = [];
     tryTargets(tryIds, before, true);
+    if (sourceLost.length) finding('check1', 'source-change-lost-on-pick', { slot: label, source: noTargetChanged.filter(c => c.id === ctx.sourceId).map(c => c.what).join('; '), examples: sourceLost.slice(0, 3), count: sourceLost.length });
     if (othersSeen.length) finding('check1', 'target-changes-others', { slot: label, examples: othersSeen.slice(0, 3), count: othersSeen.length });
     if (ruleMissing.length) finding('check1', 'rule-trait-missing', { slot: label, examples: ruleMissing.slice(0, 3), count: ruleMissing.length });
     if (ruleNamesPseudo.length) finding('check1', 'rule-trait-names-ability', { slot: label, examples: ruleNamesPseudo.slice(0, 3), count: ruleNamesPseudo.length });

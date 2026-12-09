@@ -26,7 +26,9 @@ A unit whose own text names one permanent target ("singular") is checked twice:
            (player-list-mismatch); the first copy candidate, or the opponent, is then picked for Check 1.
   Check 1  Choosing no target changes no permanent, and choosing each listed permanent changes exactly
            that permanent. Findings: changes-with-no-target, target-changes-others,
-           target-changes-nothing. (no-op-on-some, mixed-subject: information, not findings.)
+           target-changes-nothing, source-change-lost-on-pick (the fired ability changed its own
+           card with no target, and picking another permanent took that change away: the card's
+           half followed the pick, Drana, Kalastria Bloodchief). (no-op-on-some, mixed-subject: information, not findings.)
            mixed-subject: the text outside the target's own clause also names the source ("this
            creature", its name) or a group, so changes to those are not counted against the target.
            When it names the source and the source is picked as its own target, a pick that changed
@@ -312,6 +314,7 @@ CODES = [
     ('changes-with-no-target', 'With no target chosen, some permanent changes.'),
     ('target-changes-others', 'With a target chosen, a permanent other than the target changes.'),
     ('target-changes-nothing', 'Choosing any listed target changes nothing.'),
+    ('source-change-lost-on-pick', 'With no target chosen the ability changes its own card, but with another permanent chosen the card is back as it was.'),
     ('rule-trait-missing', 'The target\'s words say it "can\'t attack / block / be blocked / be the target", but the chosen target gets no "Can\'t ..." trait saying so.'),
     ('rule-trait-names-ability', 'A "Can\'t ..." trait of the target names the fired ability ("... (activated)") instead of the card with the ability.'),
     ('second-pick-changes-nothing', 'Of an "up to N" picker, a target chosen in the second pick (with one in the first) changes nothing.'),
@@ -561,6 +564,8 @@ def _finding_detail(f):
                          for e in f.get('examples', [])[:2])
     if c == 'target-changes-nothing':
         return 'tried %d' % f.get('tried', 0)
+    if c == 'source-change-lost-on-pick':
+        return 'source with no target: %s; lost with %s chosen' % (f.get('source', ''), ', '.join(f.get('examples', [])))
     if c == 'crash':
         e = f.get('error', {})
         return '%s: %s (%s)' % (e.get('stage', ''), e.get('msg', ''), e.get('where', ''))
