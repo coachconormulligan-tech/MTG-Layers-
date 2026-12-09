@@ -1,0 +1,17 @@
+{
+  "name": "Phabine, Become the Avalanche — the boost's count comes from its own sentence",
+  "notes": "Found by the sweep's count probe (2026-12-09). The boost regex's lazy match can start sentences before the \"+N/+N\", and the \"for each\" was read from that whole span, so an earlier sentence's count was taken: Phabine's fired Parley trigger counted \"land card revealed this way, you create ... token\" (unread, 0) and Become the Avalanche counted the creatures with power 4 or greater of its draw sentence. The count is now read from the boost's own sentence (fullSentence from _boostSentPos, cards-parser.js): Phabine's nonland cards are typed in by hand, Become the Avalanche counts the cards in your hand.",
+  "steps": [
+    { "add": "Phabine, Boss's Confidant", "as": "ph" },
+    { "add": "Grizzly Bears" },
+    { "fire": "@ph", "trigger": 1, "as": "t" },
+    { "call": ["setCDAValue", "@t", 2] },
+    { "add": "Hill Giant", "as": "giant" },
+    { "call": ["updateGameState", "handSize", 3] },
+    { "add": "Become the Avalanche", "spell": true }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 7, "toughness": 7 } },
+    { "perm": "Hill Giant", "final": { "power": 6, "toughness": 6 } }
+  ]
+}

@@ -4542,7 +4542,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_isInActivatedEffect(_boostSentPos)) continue;
     const boostMatchCond = _getConditionForPos(_boostSentPos);
     const boostEffCountBefore = effects.length;
-    const fullSentence = _throughSentenceEnd(oracle, boostMatch.index, boostMatch.index + boostMatch[0].length) || boostMatch[0];
+    // The boost's own sentence: a lazy match can start sentences earlier, and an earlier "for
+    // each" is not this count ("For each land card revealed this way, you create … token. Then
+    // creatures you control get +1/+1 … for each nonland card revealed this way." — Phabine).
+    const fullSentence = _throughSentenceEnd(oracle, _boostSentPos, boostMatch.index + boostMatch[0].length) || boostMatch[0];
     const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets: _maxTgts, isTargetPlayerControl: _boostTPC } = buildAppliesToFromText(filterText);
     const _buildResult = { isSpellTarget: !!needsTargetSelection, maxTargets: _maxTgts || 1, isTargetPlayerControl: !!_boostTPC };
     const _needsTarget = isTargeted;
