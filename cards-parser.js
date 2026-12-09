@@ -768,6 +768,23 @@ const CONDITION_PARSERS = [
 
     // Build a per-state predicate from the captured word(s).
     let pred = null;
+    // A first word that is no colour, card type or subtype ("you control a transformed permanent",
+    // Oculus Whelp) is read as a count's group is (_countGroupReader: a closed vocabulary of states
+    // and qualities), not taken for a subtype nothing has.
+    const groupText = (ct.match(/^you control (?:a|an|another) (.+)$/) || [])[1];
+    if (groupText && !isLegendary && !COLOR_NAMES[word] && !normalizeTypeWord(word) && !LAND_SUBTYPE_WORDS[word]
+        && !_knownTypeWord(word) && typeof _countGroupReader === 'function') {
+      const g = _countGroupReader(groupText + ' you control');
+      if (g) {
+        return (state, allStates) => {
+          if (!allStates) return true;
+          const inGroup = (s) => { try { return !!g.fn(s, allStates, state.controller); } catch (e) { return false; } };
+          let count = 0;
+          for (const [, s] of allStates) if (!s.isEmblem && !s.isZoneCard && !s.isSpell && inGroup(s)) count++;
+          return count >= (isAnother && inGroup(state) ? 2 : 1);
+        };
+      }
+    }
     if (COLOR_NAMES[word]) {
       const cCode = COLOR_NAMES[word];
       const t2 = word2 ? normalizeTypeWord(word2) : null;

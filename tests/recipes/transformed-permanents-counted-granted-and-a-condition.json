@@ -1,0 +1,22 @@
+{
+ "name": "Mutagen Connoisseur, Gargantuan Slabhorn, Oculus Whelp — \"transformed permanent(s) you control\"",
+ "notes": "Found 2026-12-09 by the count probe (python3 tests/sweep.py --counts): \"transformed\" was no state, so the count reader left Mutagen Connoisseur's \"for each transformed permanent you control\" unread (+0), Slabhorn's \"Other transformed permanents you control\" read it as a subtype and reached nobody, and Oculus Whelp's \"As long as you control a transformed permanent\" was never true. A transformed permanent is a transforming card or token with its back face up (state isTransformed). Mine: Delver of Secrets turned to Insectile Aberration, an unturned Delver, Invasion of Pyrulea turned to Gargantuan Slabhorn; theirs: Thing in the Ice turned to Awoken Horror. Connoisseur counts Aberration and Slabhorn, 2/5. Slabhorn gives trample and ward {2} to my Aberration only. Whelp has its quoted ability.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "add": "Mutagen Connoisseur" },
+  { "add": "Oculus Whelp" },
+  { "add": "Delver of Secrets", "as": "d1" },
+  { "add": "Delver of Secrets" },
+  { "add": "Thing in the Ice", "controller": "p2", "as": "d3" },
+  { "add": "Invasion of Pyrulea", "as": "inv" },
+  { "call": ["flipCard", "@d1"] },
+  { "call": ["flipCard", "@d3"] },
+  { "call": ["flipCard", "@inv"] }
+ ],
+ "asserts": [
+  { "perm": "Mutagen Connoisseur", "final": { "power": 2, "toughness": 5 } },
+  { "perm": "Oculus Whelp", "final": { "abilities": ["Flying", "When this creature dies, draw a card."] } },
+  { "perm": "Insectile Aberration", "final": { "abilities": ["Flying", "Trample", "Ward {2}"] } },
+  { "perm": "Delver of Secrets", "final": { "power": 1, "toughness": 1 } }
+ ]
+}

@@ -3707,7 +3707,9 @@ const Battlefield = {
     
     // Re-sync counter effects since types may have changed
     this._syncCounterEffects(permId);
-    this._invalidate();
+    // The name changed: A/B labels are per name and controller (one Delver turned leaves the
+    // other two Delvers A and B, and the Aberration unlabelled). updateLabels invalidates.
+    this.updateLabels();
   },
 
   /* Switch a chooseable-face (split/aftermath) card to a specific face. */

@@ -1048,7 +1048,7 @@ function _partyTypesOf(permId) {
    <keyword>". Any other word the subject reader would take as a subtype the permanent must have,
    so an unread count would pass for an honest 0 ("cards revealed this way"); those get null. */
 const _GROUP_COUNT_WORDS = new Set(['artifact', 'creature', 'enchantment', 'land', 'planeswalker', 'permanent', 'battle',
-  'token', 'nontoken', 'attacking', 'blocking', 'tapped', 'untapped', 'modified', 'face-down', 'face-up',
+  'token', 'nontoken', 'attacking', 'blocking', 'tapped', 'untapped', 'modified', 'face-down', 'face-up', 'transformed',
   'legendary', 'basic', 'snow', 'white', 'blue', 'black', 'red', 'green', 'colorless', 'multicolored', 'monocolored',
   'and', 'or', 'and/or']);
 // (Read once per wording: counts are read in the engine's innermost loops. Learning a type
@@ -1081,7 +1081,7 @@ function _countGroupReaderUncached(t) {
   const words = rest.split(/[\s,]+/).filter(Boolean);
   if (!words.length || !words.every(w => known(w) || (/^non-?(.+)$/.test(w) && known(w.replace(/^non-?/, ''))))) return null;
   // A group of permanents: at least one card type, subtype or "permanent"/"token" word.
-  if (words.every(w => /^(?:and|or|and\/or|attacking|blocking|tapped|untapped|modified|face-down|face-up|legendary|basic|snow|white|blue|black|red|green|colorless|multicolored|monocolored)$/.test(w))) return null;
+  if (words.every(w => /^(?:and|or|and\/or|attacking|blocking|tapped|untapped|modified|face-down|face-up|transformed|legendary|basic|snow|white|blue|black|red|green|colorless|multicolored|monocolored)$/.test(w))) return null;
   const g = buildAppliesToFromText(t.replace(/\s+on the battlefield\b/g, ''));
   if (!g || !g.fn || g.isSelf || g.needsTargetSelection || g.isTargeted) return null;
   return g;

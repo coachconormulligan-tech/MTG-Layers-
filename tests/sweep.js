@@ -1436,7 +1436,73 @@ function countUnitsOf(effs, ctx, ab, opt) {
   return out;
 }
 
-function richCountBoard(perm, desc) {
+// What a count's own words name that the witness board lacks, put on each side (and, for a
+// graveyard count, in each graveyard), read from the words and never from the parser:
+// "named <name>" (the card itself when it is its own name), "<type / subtype> card(s) in …
+// graveyard(s)", "card with <keyword>", "<colour> mana symbols", "snow lands", "that shares a
+// creature type with it" (a second Goblin beside the first witness), "you control but don't own".
+function countKindSetup(perm, desc, ownCard) {
+  const d = desc.toLowerCase(), sides = Battlefield.players.map(pl => pl.id);
+  const typeWords = (d.match(/\b(?:creature|artifact|enchantment|land|planeswalker|instant|sorcery|battle)s?\b/g) || []).map(w => w.replace(/s$/, ''));
+  const cap = (w) => w[0].toUpperCase() + w.slice(1);
+  const subs = [];
+  for (const m of desc.matchAll(/[A-Z][A-Za-z'\-]*/g)) {
+    for (const s of [m[0], _ownSingular(m[0])]) if (_subtypeOf(s) || (TypeCatalog.spellTypes && TypeCatalog.spellTypes.has(s))) { subs.push(s); break; }
+  }
+  const named = (desc.match(/\bnamed\s+(.+?)(?=\s+(?:you control|in (?:your|all|each|a)\b|on the battlefield|that|your opponents)|$)/) || [])[1];
+  const make = (name, side, inGrave) => {
+    if (named && ownCard && named === (ownCard.name || '').split(' // ')[0]) return JSON.parse(JSON.stringify(ownCard));
+    let types = typeWords.length ? typeWords.map(cap) : [];
+    const sub = subs.find(s => s !== named);
+    const kind = sub && (_subtypeOf(sub) || 'spellTypes');
+    if (sub && !types.length) types = [{ creatureTypes: 'Creature', landTypes: 'Land', artifactTypes: 'Artifact', enchantmentTypes: 'Enchantment', spellTypes: 'Sorcery' }[kind]];
+    if (!types.length) types = [inGrave ? 'Sorcery' : 'Creature'];
+    const snow = /(?<!non)\bsnow\b/.test(d) ? 'Snow ' : '';
+    const kw = (d.match(/\bwith (cycling|flashback|flying|trample|haste)\b/) || [])[1];
+    const black = /\bblack mana symbols?\b/.test(d);
+    const c = { name, layout: 'normal', type_line: snow + types.join(' ') + (sub ? ' — ' + sub : ''), oracle_text: kw ? cap(kw) + (kw === 'cycling' || kw === 'flashback' ? ' {2}' : '') : '',
+      mana_cost: types.includes('Land') ? '' : black ? '{1}{B}{B}' : '{2}', cmc: types.includes('Land') ? 0 : 3, colors: black ? ['B'] : [], color_identity: black ? ['B'] : [], keywords: kw ? [cap(kw)] : [] };
+    if (types.includes('Creature')) { c.power = '2'; c.toughness = '2'; }
+    return c;
+  };
+  const wantGrave = /\bgraveyards?\b/.test(d) && (named || subs.length || /\b(?:sorcery|instant|enchantment|artifact|creature|land)\s+cards?\b|\bcards? with\b|\bmana symbols?\b/.test(d));
+  if (wantGrave) {
+    for (const side of sides) for (let i = 0; i < 2; i++) Battlefield.addToGraveyard(side, make(named || 'Count Card ' + i, side, true));
+    for (const p of Battlefield.permanents) if (p._firedAtGraveyards) p._firedAtGraveyards = _snapshotGraveyards();
+  }
+  const onBoard = !/\bgraveyards?\b|\bexile\b/.test(d);
+  const was = Battlefield.activePlayerId;
+  if (onBoard && (named || /(?<!non)\bsnow\b/.test(d))) {
+    for (const side of sides) {
+      Battlefield.activePlayerId = side;
+      for (let i = 0; i < 2; i++) Battlefield.addPermanent(make(named || 'Count Snow ' + i, side, false), { suppressPrompt: true, controller: side, owner: side });
+    }
+  }
+  // "Officer token you control", "Blood token defending player controls": tokens of that subtype.
+  const tokSub = onBoard && /\btokens?\b/.test(d) && subs[0];
+  if (tokSub) {
+    const kind = _subtypeOf(tokSub);
+    const type = { creatureTypes: 'Creature', landTypes: 'Land', artifactTypes: 'Artifact', enchantmentTypes: 'Enchantment' }[kind];
+    if (type) for (const side of sides) {
+      Battlefield.activePlayerId = side;
+      Battlefield.addPermanent(witnessCard(['Count ' + tokSub + ' Token', 'Token ' + type + ' — ' + tokSub, [], ''], side), { suppressPrompt: true, controller: side, owner: side, isToken: true });
+    }
+  }
+  if (/\bshares? a creature type with\b/.test(d)) {
+    for (const side of sides) {
+      Battlefield.activePlayerId = side;
+      Battlefield.addPermanent(witnessCard(['Kin Goblin', 'Creature — Goblin', ['R'], ''], side), { suppressPrompt: true, controller: side, owner: side });
+    }
+  }
+  if (/\byou control but don'?t own\b/.test(d) && sides.length > 1) {
+    Battlefield.activePlayerId = sides[0];
+    Battlefield.addPermanent(make('Borrowed ' + (typeWords[0] || 'permanent'), sides[0], false), { suppressPrompt: true, controller: sides[0], owner: sides[1] });
+  }
+  Battlefield.activePlayerId = was;
+  Battlefield._invalidate();
+}
+
+function richCountBoard(perm, desc, ownCard) {
   const pls = Battlefield.players;
   pls.forEach((pl, i) => {
     if (!pl.gameState) return;
@@ -1477,6 +1543,7 @@ function richCountBoard(perm, desc) {
     if (gear) Battlefield.applyEquipAttachment(gear, 0, perm.id);
   }
   if (/\btapped\b/.test(d)) witnessIds.forEach((id, i) => { if (i % 2 === 0) Battlefield.toggleTapped(id); });
+  countKindSetup(perm, desc, ownCard);
   if (/\battack|\bblock|\bdefending\b/.test(d)) {
     const states = Battlefield.getAllFinalStates();
     const mine = witnessIds.slice(0, witnessIds.length / 2), theirs = witnessIds.slice(witnessIds.length / 2);
@@ -1560,7 +1627,7 @@ function countsFace(card, faceIndex) {
       const setup = amountSetup('for each ' + u.desc, shortName);
       const perm = addCard(withOracle(card, faceIndex, fullText), faceIndex, isSpell);
       if (setup) { setup.early(perm); setup.late(perm); }
-      richCountBoard(perm, u.desc);
+      richCountBoard(perm, u.desc, withOracle(card, faceIndex, fullText));
       const states0 = Battlefield.getAllFinalStates();
       const attacker = witnessIds.find(id => { const st = states0.get(id); return st && (st.traits || []).includes('Attacking'); });
       const extraSelf = [witnessIds[0]].concat(attacker ? [attacker] : []);

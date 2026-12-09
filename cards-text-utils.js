@@ -2259,6 +2259,7 @@ function _buildAppliesToFromTextInner(filterText) {
   let requireTapped = false;
   let requireFaceDown = null; // true: "face-down", false: "face-up"
   let requireStickered = false; // "a stickered permanent" (CR 123.4)
+  let requireTransformed = false; // "transformed permanents": back face up
   let requireUntapped = false;
   let baseTypeWord = null;
   let hasNegation = false;
@@ -2340,6 +2341,10 @@ function _buildAppliesToFromTextInner(filterText) {
     } else if (word === 'face-down' || word === 'face-up') {
       // "Target face-down creature" (Ixidor, Reality Sculptor; Break Open).
       requireFaceDown = word === 'face-down' ? true : false;
+    } else if (word === 'transformed' && !isNeg) {
+      // "Other transformed permanents you control" (Gargantuan Slabhorn), "for each transformed
+      // permanent you control" (Mutagen Connoisseur).
+      requireTransformed = true;
     } else if (word === 'stickered' && !isNeg) {
       // "As long as you control a stickered permanent" (Scared Stiff, CR 123.4).
       requireStickered = true;
@@ -2405,7 +2410,7 @@ function _buildAppliesToFromTextInner(filterText) {
   // If we parsed multiple qualifiers, build a composite filter
   if (requiredTypes.length > 0 || requiredSubtypes.length > 0 || requiredSupertypes.length > 0 ||
       requiredColors.length > 0 || negatedColors.length > 0 || requiredTraits.length > 0 || negatedTraits.length > 0 ||
-      negatedTypes.length > 0 || negatedSubtypes.length > 0 || negatedSupertypes.length > 0 || requireNontoken || requireToken || requireCommander || requireTapped || requireUntapped || requireFaceDown !== null || requireStickered) {
+      negatedTypes.length > 0 || negatedSubtypes.length > 0 || negatedSupertypes.length > 0 || requireNontoken || requireToken || requireCommander || requireTapped || requireUntapped || requireFaceDown !== null || requireStickered || requireTransformed) {
     const checks = [];
     const descParts = [];
 
@@ -2483,6 +2488,10 @@ function _buildAppliesToFromTextInner(filterText) {
     if (requireStickered) {
       checks.push((p) => !!(p.stickers && p.stickers.length));
       descParts.push('stickered');
+    }
+    if (requireTransformed) {
+      checks.push((p) => !!p.isTransformed);
+      descParts.push('transformed');
     }
 
     if (checks.length > 0) {

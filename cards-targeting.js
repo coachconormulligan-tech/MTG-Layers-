@@ -310,6 +310,8 @@ function _restrictionState(tState, fs, t) {
     isFaceDown: src.isFaceDown !== undefined ? !!src.isFaceDown : !!t.isFaceDown,
     // ("Enchant tapped creature" — Entangling Vines, Glimmerdust Nap.)
     tapped: src.tapped ?? !!t.tapped,
+    // ("Target transformed Phyrexian token you control" — Incubation Triformer.)
+    isTransformed: src.isTransformed !== undefined ? !!src.isTransformed : _isTransformedPerm(t),
     // ("Another target creature with a name sticker on it" — Baaallerina, CR 123.)
     stickers: src.stickers || t.stickers || [],
     traits: tState.traits || src.traits || t.traits || [],

@@ -1,0 +1,1764 @@
+{
+ "name": "Mutagen Connoisseur, Gargantuan Slabhorn, Oculus Whelp — \"transformed permanent(s) you control\"",
+ "notes": "Found 2026-12-09 by the count probe (python3 tests/sweep.py --counts): \"transformed\" was no state, so the count reader left Mutagen Connoisseur's \"for each transformed permanent you control\" unread (+0), Slabhorn's \"Other transformed permanents you control\" read it as a subtype and reached nobody, and Oculus Whelp's \"As long as you control a transformed permanent\" was never true. A transformed permanent is a transforming card or token with its back face up (state isTransformed). Mine: Delver of Secrets turned to Insectile Aberration, an unturned Delver, Invasion of Pyrulea turned to Gargantuan Slabhorn; theirs: Thing in the Ice turned to Awoken Horror. Connoisseur counts Aberration and Slabhorn, 2/5. Slabhorn gives trample and ward {2} to my Aberration only. Whelp has its quoted ability.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Mutagen Connoisseur"
+   },
+   {
+    "add": "Oculus Whelp"
+   },
+   {
+    "add": "Delver of Secrets",
+    "as": "d1"
+   },
+   {
+    "add": "Delver of Secrets"
+   },
+   {
+    "add": "Thing in the Ice",
+    "controller": "p2",
+    "as": "d3"
+   },
+   {
+    "add": "Invasion of Pyrulea",
+    "as": "inv"
+   },
+   {
+    "call": [
+     "flipCard",
+     "@d1"
+    ]
+   },
+   {
+    "call": [
+     "flipCard",
+     "@d3"
+    ]
+   },
+   {
+    "call": [
+     "flipCard",
+     "@inv"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Mutagen Connoisseur",
+   "final": {
+    "power": 2,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Oculus Whelp",
+   "final": {
+    "abilities": [
+     "Flying",
+     "When this creature dies, draw a card."
+    ]
+   }
+  },
+  {
+   "perm": "Insectile Aberration",
+   "final": {
+    "abilities": [
+     "Flying",
+     "Trample",
+     "Ward {2}"
+    ]
+   }
+  },
+  {
+   "perm": "Delver of Secrets",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "4a84b6d7-3944-4223-ac16-aa5e59ac84cb",
+     "oracle_id": "07b4f5b5-47ef-43a5-af71-51693d775d4b",
+     "multiverse_ids": [
+      607319
+     ],
+     "mtgo_id": 110410,
+     "arena_id": 84555,
+     "tcgplayer_id": 490633,
+     "cardmarket_id": 704063,
+     "name": "Mutagen Connoisseur",
+     "lang": "en",
+     "released_at": "2023-04-21",
+     "uri": "https://api.scryfall.com/cards/4a84b6d7-3944-4223-ac16-aa5e59ac84cb",
+     "scryfall_uri": "https://scryfall.com/card/mom/248/mutagen-connoisseur?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:29:01Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.jpg?1783916941",
+      "normal": "https://cards.scryfall.io/normal/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.jpg?1783916941",
+      "large": "https://cards.scryfall.io/large/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.jpg?1783916941",
+      "png": "https://cards.scryfall.io/png/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.png?1783916941",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.jpg?1783916941",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.jpg?1783916941",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.webp?1783916941",
+      "grid": "https://cards.scryfall.io/grid/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.webp?1783916941",
+      "display": "https://cards.scryfall.io/display/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.webp?1783916941",
+      "art": "https://cards.scryfall.io/art/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.webp?1783916941",
+      "crop": "https://cards.scryfall.io/crop/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.webp?1783916941",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/a/4a84b6d7-3944-4223-ac16-aa5e59ac84cb.jpg?1783916941"
+     },
+     "mana_cost": "{1}{G}{U}",
+     "cmc": 3,
+     "type_line": "Creature — Vedalken Mutant",
+     "oracle_text": "Flying, vigilance\nThis creature gets +1/+0 for each transformed permanent you control.",
+     "power": "0",
+     "toughness": "5",
+     "colors": [
+      "G",
+      "U"
+     ],
+     "color_identity": [
+      "G",
+      "U"
+     ],
+     "keywords": [
+      "Flying",
+      "Vigilance",
+      "Transform"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set": "mom",
+     "set_name": "March of the Machine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4a84b6d7-3944-4223-ac16-aa5e59ac84cb/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A07b4f5b5-47ef-43a5-af71-51693d775d4b&unique=prints",
+     "collector_number": "248",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Much to the Phyrexians' delight, sheer curiosity drove many to willingly surrender to *compleation*.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Alex Brock",
+     "artist_ids": [
+      "ce381d25-868c-4f13-b1e9-e7cd2f67e994"
+     ],
+     "illustration_id": "91346d5b-a44a-4129-bf3a-39e40e8843f7",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29769,
+     "penny_rank": 11932,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2023-03-31"
+     },
+     "prices": {
+      "usd": "0.10",
+      "usd_foil": "0.09",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.06",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=607319&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMutagen%2BConnoisseur",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMutagen%2BConnoisseur",
+      "edhrec": "https://edhrec.com/route/?cc=Mutagen+Connoisseur"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F490633%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=704063&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/110410?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "58b35399-79af-49fa-989e-867a85320cc2",
+     "oracle_id": "89ff1b0a-0cf3-455e-a381-1d93ef86a41b",
+     "multiverse_ids": [
+      607095
+     ],
+     "mtgo_id": 109962,
+     "arena_id": 84331,
+     "tcgplayer_id": 491364,
+     "cardmarket_id": 704336,
+     "name": "Oculus Whelp",
+     "lang": "en",
+     "released_at": "2023-04-21",
+     "uri": "https://api.scryfall.com/cards/58b35399-79af-49fa-989e-867a85320cc2",
+     "scryfall_uri": "https://scryfall.com/card/mom/69/oculus-whelp?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:30:31Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.jpg?1783917031",
+      "normal": "https://cards.scryfall.io/normal/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.jpg?1783917031",
+      "large": "https://cards.scryfall.io/large/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.jpg?1783917031",
+      "png": "https://cards.scryfall.io/png/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.png?1783917031",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.jpg?1783917031",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.jpg?1783917031",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.webp?1783917031",
+      "grid": "https://cards.scryfall.io/grid/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.webp?1783917031",
+      "display": "https://cards.scryfall.io/display/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.webp?1783917031",
+      "art": "https://cards.scryfall.io/art/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.webp?1783917031",
+      "crop": "https://cards.scryfall.io/crop/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.webp?1783917031",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/8/58b35399-79af-49fa-989e-867a85320cc2.jpg?1783917031"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Phyrexian Dragon",
+     "oracle_text": "Flying\nAs long as you control a transformed permanent, this creature has \"When this creature dies, draw a card.\"",
+     "power": "3",
+     "toughness": "2",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Flying",
+      "Transform"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set": "mom",
+     "set_name": "March of the Machine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/58b35399-79af-49fa-989e-867a85320cc2/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A89ff1b0a-0cf3-455e-a381-1d93ef86a41b&unique=prints",
+     "collector_number": "69",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Even before Phyrexia's forces arrived on Tarkir, Silumgar's draconic brood had a discerning eye for valuables.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Donato Giancola",
+     "artist_ids": [
+      "90332db2-aecb-4d79-917b-95cbeb8d0cb6"
+     ],
+     "illustration_id": "d2035498-73b3-4fd7-b323-e4279c8815fd",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28740,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/videos/1784560985",
+      "previewed_at": "2023-04-04"
+     },
+     "prices": {
+      "usd": "0.16",
+      "usd_foil": "0.19",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "0.05",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=607095&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DOculus%2BWhelp",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DOculus%2BWhelp",
+      "edhrec": "https://edhrec.com/route/?cc=Oculus+Whelp"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F491364%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=704336&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/109962?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "6904ea20-e504-47da-95a0-08739fdde260",
+     "oracle_id": "edd531b9-f615-4399-8c8c-1c5e18c4acbf",
+     "multiverse_ids": [
+      685883
+     ],
+     "mtgo_id": 135494,
+     "tcgplayer_id": 609611,
+     "cardmarket_id": 804969,
+     "name": "Delver of Secrets // Insectile Aberration",
+     "lang": "en",
+     "released_at": "2025-01-24",
+     "uri": "https://api.scryfall.com/cards/6904ea20-e504-47da-95a0-08739fdde260",
+     "scryfall_uri": "https://scryfall.com/card/inr/60/delver-of-secrets-insectile-aberration?utm_source=api",
+     "layout": "transform",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:02:53Z",
+     "cmc": 1,
+     "type_line": "Creature — Human Wizard // Creature — Human Insect",
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Flying",
+      "Transform"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Delver of Secrets",
+       "mana_cost": "{U}",
+       "type_line": "Creature — Human Wizard",
+       "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.",
+       "colors": [
+        "U"
+       ],
+       "power": "1",
+       "toughness": "1",
+       "artist": "Nils Hamm",
+       "artist_id": "c540d1fc-1500-457f-93cf-d6069ee66546",
+       "illustration_id": "1c2fee9b-89ea-4ab1-a751-451c3cd65a88",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "normal": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "large": "https://cards.scryfall.io/large/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "png": "https://cards.scryfall.io/png/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.png?1783908173",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "thumb": "https://cards.scryfall.io/thumb/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "grid": "https://cards.scryfall.io/grid/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "display": "https://cards.scryfall.io/display/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "art": "https://cards.scryfall.io/art/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "crop": "https://cards.scryfall.io/crop/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "jpeg": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173"
+       }
+      },
+      {
+       "object": "card_face",
+       "name": "Insectile Aberration",
+       "mana_cost": "",
+       "type_line": "Creature — Human Insect",
+       "oracle_text": "Flying",
+       "colors": [
+        "U"
+       ],
+       "color_indicator": [
+        "U"
+       ],
+       "power": "3",
+       "toughness": "2",
+       "flavor_text": "\"Unfortunately, all my test animals have died or escaped, so I shall be the final subject. I feel no fear. This is a momentous night.\"\n—Laboratory notes, final entry",
+       "artist": "Nils Hamm",
+       "artist_id": "c540d1fc-1500-457f-93cf-d6069ee66546",
+       "illustration_id": "c2b5f731-771b-4949-90f3-0ad40d676100",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "normal": "https://cards.scryfall.io/normal/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "large": "https://cards.scryfall.io/large/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "png": "https://cards.scryfall.io/png/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.png?1783908173",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "thumb": "https://cards.scryfall.io/thumb/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "grid": "https://cards.scryfall.io/grid/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "display": "https://cards.scryfall.io/display/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "art": "https://cards.scryfall.io/art/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "crop": "https://cards.scryfall.io/crop/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "jpeg": "https://cards.scryfall.io/normal/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173"
+       }
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "99ce1bee-8f95-4284-8e06-9de9bfcb53b5",
+       "component": "combo_piece",
+       "name": "Innistrad Checklist",
+       "type_line": "Card",
+       "uri": "https://api.scryfall.com/cards/99ce1bee-8f95-4284-8e06-9de9bfcb53b5"
+      },
+      {
+       "object": "related_card",
+       "id": "871c4ccc-5a14-4583-b4c7-6f2d2aeb8253",
+       "component": "combo_piece",
+       "name": "Delver of Secrets // Insectile Aberration",
+       "type_line": "Creature — Human Wizard // Creature — Human Insect",
+       "uri": "https://api.scryfall.com/cards/871c4ccc-5a14-4583-b4c7-6f2d2aeb8253"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set": "inr",
+     "set_name": "Innistrad Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ainr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/inr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6904ea20-e504-47da-95a0-08739fdde260/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aedd531b9-f615-4399-8c8c-1c5e18c4acbf&unique=prints",
+     "collector_number": "60",
+     "digital": false,
+     "rarity": "common",
+     "artist": "Nils Hamm",
+     "artist_ids": [
+      "c540d1fc-1500-457f-93cf-d6069ee66546"
+     ],
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16374,
+     "penny_rank": 178,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2025-01-07"
+     },
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "0.33",
+      "usd_etched": null,
+      "eur": "0.54",
+      "eur_foil": "0.51",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=685883&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDelver%2Bof%2BSecrets%2B%252F%252F%2BInsectile%2BAberration",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDelver%2Bof%2BSecrets%2B%252F%252F%2BInsectile%2BAberration",
+      "edhrec": "https://edhrec.com/route/?cc=Delver+of+Secrets"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F609611%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=804969&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/135494?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 1,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "6904ea20-e504-47da-95a0-08739fdde260",
+     "oracle_id": "edd531b9-f615-4399-8c8c-1c5e18c4acbf",
+     "multiverse_ids": [
+      685883
+     ],
+     "mtgo_id": 135494,
+     "tcgplayer_id": 609611,
+     "cardmarket_id": 804969,
+     "name": "Delver of Secrets // Insectile Aberration",
+     "lang": "en",
+     "released_at": "2025-01-24",
+     "uri": "https://api.scryfall.com/cards/6904ea20-e504-47da-95a0-08739fdde260",
+     "scryfall_uri": "https://scryfall.com/card/inr/60/delver-of-secrets-insectile-aberration?utm_source=api",
+     "layout": "transform",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:02:53Z",
+     "cmc": 1,
+     "type_line": "Creature — Human Wizard // Creature — Human Insect",
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Flying",
+      "Transform"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Delver of Secrets",
+       "mana_cost": "{U}",
+       "type_line": "Creature — Human Wizard",
+       "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.",
+       "colors": [
+        "U"
+       ],
+       "power": "1",
+       "toughness": "1",
+       "artist": "Nils Hamm",
+       "artist_id": "c540d1fc-1500-457f-93cf-d6069ee66546",
+       "illustration_id": "1c2fee9b-89ea-4ab1-a751-451c3cd65a88",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "normal": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "large": "https://cards.scryfall.io/large/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "png": "https://cards.scryfall.io/png/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.png?1783908173",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "thumb": "https://cards.scryfall.io/thumb/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "grid": "https://cards.scryfall.io/grid/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "display": "https://cards.scryfall.io/display/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "art": "https://cards.scryfall.io/art/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "crop": "https://cards.scryfall.io/crop/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "jpeg": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173"
+       }
+      },
+      {
+       "object": "card_face",
+       "name": "Insectile Aberration",
+       "mana_cost": "",
+       "type_line": "Creature — Human Insect",
+       "oracle_text": "Flying",
+       "colors": [
+        "U"
+       ],
+       "color_indicator": [
+        "U"
+       ],
+       "power": "3",
+       "toughness": "2",
+       "flavor_text": "\"Unfortunately, all my test animals have died or escaped, so I shall be the final subject. I feel no fear. This is a momentous night.\"\n—Laboratory notes, final entry",
+       "artist": "Nils Hamm",
+       "artist_id": "c540d1fc-1500-457f-93cf-d6069ee66546",
+       "illustration_id": "c2b5f731-771b-4949-90f3-0ad40d676100",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "normal": "https://cards.scryfall.io/normal/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "large": "https://cards.scryfall.io/large/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "png": "https://cards.scryfall.io/png/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.png?1783908173",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+        "thumb": "https://cards.scryfall.io/thumb/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "grid": "https://cards.scryfall.io/grid/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "display": "https://cards.scryfall.io/display/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "art": "https://cards.scryfall.io/art/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "crop": "https://cards.scryfall.io/crop/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.webp?1783908173",
+        "jpeg": "https://cards.scryfall.io/normal/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173"
+       }
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "99ce1bee-8f95-4284-8e06-9de9bfcb53b5",
+       "component": "combo_piece",
+       "name": "Innistrad Checklist",
+       "type_line": "Card",
+       "uri": "https://api.scryfall.com/cards/99ce1bee-8f95-4284-8e06-9de9bfcb53b5"
+      },
+      {
+       "object": "related_card",
+       "id": "871c4ccc-5a14-4583-b4c7-6f2d2aeb8253",
+       "component": "combo_piece",
+       "name": "Delver of Secrets // Insectile Aberration",
+       "type_line": "Creature — Human Wizard // Creature — Human Insect",
+       "uri": "https://api.scryfall.com/cards/871c4ccc-5a14-4583-b4c7-6f2d2aeb8253"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set": "inr",
+     "set_name": "Innistrad Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ainr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/inr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6904ea20-e504-47da-95a0-08739fdde260/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aedd531b9-f615-4399-8c8c-1c5e18c4acbf&unique=prints",
+     "collector_number": "60",
+     "digital": false,
+     "rarity": "common",
+     "artist": "Nils Hamm",
+     "artist_ids": [
+      "c540d1fc-1500-457f-93cf-d6069ee66546"
+     ],
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16374,
+     "penny_rank": 178,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2025-01-07"
+     },
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "0.33",
+      "usd_etched": null,
+      "eur": "0.54",
+      "eur_foil": "0.51",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=685883&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDelver%2Bof%2BSecrets%2B%252F%252F%2BInsectile%2BAberration",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDelver%2Bof%2BSecrets%2B%252F%252F%2BInsectile%2BAberration",
+      "edhrec": "https://edhrec.com/route/?cc=Delver+of+Secrets"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F609611%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=804969&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/135494?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "7269d533-cb3f-498e-b97f-eb6c49e170c3",
+     "oracle_id": "f2c10591-4c0c-4286-af91-e8d8d10a4c9d",
+     "multiverse_ids": [
+      685919
+     ],
+     "mtgo_id": 135566,
+     "tcgplayer_id": 609701,
+     "cardmarket_id": 804974,
+     "name": "Thing in the Ice // Awoken Horror",
+     "lang": "en",
+     "released_at": "2025-01-24",
+     "uri": "https://api.scryfall.com/cards/7269d533-cb3f-498e-b97f-eb6c49e170c3",
+     "scryfall_uri": "https://scryfall.com/card/inr/91/thing-in-the-ice-awoken-horror?utm_source=api",
+     "layout": "transform",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:02:38Z",
+     "cmc": 2,
+     "type_line": "Creature — Horror // Creature — Kraken Horror",
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Transform",
+      "Defender"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Thing in the Ice",
+       "mana_cost": "{1}{U}",
+       "type_line": "Creature — Horror",
+       "oracle_text": "Defender\nThis creature enters with four ice counters on it.\nWhenever you cast an instant or sorcery spell, remove an ice counter from this creature. Then if it has no ice counters on it, transform it.",
+       "colors": [
+        "U"
+       ],
+       "power": "0",
+       "toughness": "4",
+       "artist": "Svetlin Velinov",
+       "artist_id": "ffd063ae-c097-4f26-b2e6-b1e2137708bc",
+       "illustration_id": "3f33b99f-86d5-4d4b-a640-f408b8cf7c6f",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "normal": "https://cards.scryfall.io/normal/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "large": "https://cards.scryfall.io/large/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "png": "https://cards.scryfall.io/png/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.png?1783908158",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "thumb": "https://cards.scryfall.io/thumb/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "grid": "https://cards.scryfall.io/grid/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "display": "https://cards.scryfall.io/display/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "art": "https://cards.scryfall.io/art/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "crop": "https://cards.scryfall.io/crop/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "jpeg": "https://cards.scryfall.io/normal/front/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158"
+       }
+      },
+      {
+       "object": "card_face",
+       "name": "Awoken Horror",
+       "mana_cost": "",
+       "type_line": "Creature — Kraken Horror",
+       "oracle_text": "When this creature transforms into Awoken Horror, return all non-Horror creatures to their owners' hands.",
+       "colors": [
+        "U"
+       ],
+       "color_indicator": [
+        "U"
+       ],
+       "power": "7",
+       "toughness": "8",
+       "flavor_text": "\"It serves as evidence of the ancient power of the deep, a reminder that the sea is the only thing worthy of reverence.\"\n—Runo Stromkirk",
+       "artist": "Svetlin Velinov",
+       "artist_id": "ffd063ae-c097-4f26-b2e6-b1e2137708bc",
+       "illustration_id": "686a0e8e-db23-4ca8-bd30-db7777db7e45",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "normal": "https://cards.scryfall.io/normal/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "large": "https://cards.scryfall.io/large/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "png": "https://cards.scryfall.io/png/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.png?1783908158",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158",
+        "thumb": "https://cards.scryfall.io/thumb/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "grid": "https://cards.scryfall.io/grid/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "display": "https://cards.scryfall.io/display/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "art": "https://cards.scryfall.io/art/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "crop": "https://cards.scryfall.io/crop/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.webp?1783908158",
+        "jpeg": "https://cards.scryfall.io/normal/back/7/2/7269d533-cb3f-498e-b97f-eb6c49e170c3.jpg?1783908158"
+       }
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "4825c59d-9e27-4a12-ba84-642b8540e573",
+       "component": "combo_piece",
+       "name": "Shadows Over Innistrad Checklist 2",
+       "type_line": "Card",
+       "uri": "https://api.scryfall.com/cards/4825c59d-9e27-4a12-ba84-642b8540e573"
+      },
+      {
+       "object": "related_card",
+       "id": "fba276b0-c646-441e-9e13-869bba2798fd",
+       "component": "combo_piece",
+       "name": "Thing in the Ice // Awoken Horror",
+       "type_line": "Creature — Horror // Creature — Kraken Horror",
+       "uri": "https://api.scryfall.com/cards/fba276b0-c646-441e-9e13-869bba2798fd"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set": "inr",
+     "set_name": "Innistrad Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ainr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/inr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7269d533-cb3f-498e-b97f-eb6c49e170c3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af2c10591-4c0c-4286-af91-e8d8d10a4c9d&unique=prints",
+     "collector_number": "91",
+     "digital": false,
+     "rarity": "rare",
+     "artist": "Svetlin Velinov",
+     "artist_ids": [
+      "ffd063ae-c097-4f26-b2e6-b1e2137708bc"
+     ],
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6672,
+     "penny_rank": 1588,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2025-01-07"
+     },
+     "prices": {
+      "usd": "0.83",
+      "usd_foil": "0.99",
+      "usd_etched": null,
+      "eur": "0.61",
+      "eur_foil": "1.08",
+      "tix": "0.19"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=685919&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThing%2Bin%2Bthe%2BIce%2B%252F%252F%2BAwoken%2BHorror",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThing%2Bin%2Bthe%2BIce%2B%252F%252F%2BAwoken%2BHorror",
+      "edhrec": "https://edhrec.com/route/?cc=Thing+in+the+Ice"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F609701%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=804974&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/135566?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 1,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "50180fda-6d67-41e9-8b2b-2e7c5876b8ab",
+     "oracle_id": "323437f5-cc6c-4579-b591-499476dffb3c",
+     "multiverse_ids": [
+      607308,
+      607309
+     ],
+     "mtgo_id": 110388,
+     "arena_id": 84544,
+     "tcgplayer_id": 491208,
+     "cardmarket_id": 704449,
+     "name": "Invasion of Pyrulea // Gargantuan Slabhorn",
+     "lang": "en",
+     "released_at": "2023-04-21",
+     "uri": "https://api.scryfall.com/cards/50180fda-6d67-41e9-8b2b-2e7c5876b8ab",
+     "scryfall_uri": "https://scryfall.com/card/mom/240/invasion-of-pyrulea-gargantuan-slabhorn?utm_source=api",
+     "layout": "transform",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:29:09Z",
+     "cmc": 2,
+     "type_line": "Battle — Siege // Creature — Beast",
+     "color_identity": [
+      "G",
+      "U"
+     ],
+     "keywords": [
+      "Transform",
+      "Trample",
+      "Ward",
+      "Scry"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Invasion of Pyrulea",
+       "mana_cost": "{G}{U}",
+       "type_line": "Battle — Siege",
+       "oracle_text": "(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)\nWhen this Siege enters, scry 3, then reveal the top card of your library. If it's a land or double-faced card, draw a card.",
+       "colors": [
+        "G",
+        "U"
+       ],
+       "defense": "4",
+       "artist": "Nicholas Gregory",
+       "artist_id": "a1bba8ff-63b4-4786-b1c4-f1bfe5d3ab1c",
+       "illustration_id": "135e51db-a31d-4198-9ebd-eb712d5c28f3",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "normal": "https://cards.scryfall.io/normal/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "large": "https://cards.scryfall.io/large/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "png": "https://cards.scryfall.io/png/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.png?1783916949",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "thumb": "https://cards.scryfall.io/thumb/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "grid": "https://cards.scryfall.io/grid/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "display": "https://cards.scryfall.io/display/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "art": "https://cards.scryfall.io/art/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "crop": "https://cards.scryfall.io/crop/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "jpeg": "https://cards.scryfall.io/normal/front/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949"
+       }
+      },
+      {
+       "object": "card_face",
+       "name": "Gargantuan Slabhorn",
+       "mana_cost": "",
+       "type_line": "Creature — Beast",
+       "oracle_text": "Trample, ward {2}\nOther transformed permanents you control have trample and ward {2}.",
+       "colors": [
+        "G",
+        "U"
+       ],
+       "color_indicator": [
+        "G",
+        "U"
+       ],
+       "power": "4",
+       "toughness": "4",
+       "flavor_text": "To the slabhorn, the branches of the Invasion Tree were as brittle as the stems of a Pyrulean fern.",
+       "artist": "Nicholas Gregory",
+       "artist_id": "a1bba8ff-63b4-4786-b1c4-f1bfe5d3ab1c",
+       "illustration_id": "593fdb79-fcaf-4ccf-921a-890c2845aad4",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "normal": "https://cards.scryfall.io/normal/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "large": "https://cards.scryfall.io/large/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "png": "https://cards.scryfall.io/png/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.png?1783916949",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949",
+        "thumb": "https://cards.scryfall.io/thumb/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "grid": "https://cards.scryfall.io/grid/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "display": "https://cards.scryfall.io/display/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "art": "https://cards.scryfall.io/art/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "crop": "https://cards.scryfall.io/crop/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.webp?1783916949",
+        "jpeg": "https://cards.scryfall.io/normal/back/5/0/50180fda-6d67-41e9-8b2b-2e7c5876b8ab.jpg?1783916949"
+       }
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set": "mom",
+     "set_name": "March of the Machine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/50180fda-6d67-41e9-8b2b-2e7c5876b8ab/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A323437f5-cc6c-4579-b591-499476dffb3c&unique=prints",
+     "collector_number": "240",
+     "digital": false,
+     "rarity": "uncommon",
+     "artist": "Nicholas Gregory",
+     "artist_ids": [
+      "a1bba8ff-63b4-4786-b1c4-f1bfe5d3ab1c"
+     ],
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 20212,
+     "penny_rank": 7915,
+     "preview": {
+      "source": "Shivam Bhatt",
+      "source_uri": "https://twitter.com/ghirapurigears/status/1642989206644613121",
+      "previewed_at": "2023-04-03"
+     },
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": "0.35",
+      "usd_etched": null,
+      "eur": "0.05",
+      "eur_foil": "0.28",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=607308&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DInvasion%2Bof%2BPyrulea%2B%252F%252F%2BGargantuan%2BSlabhorn",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DInvasion%2Bof%2BPyrulea%2B%252F%252F%2BGargantuan%2BSlabhorn",
+      "edhrec": "https://edhrec.com/route/?cc=Invasion+of+Pyrulea"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F491208%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=704449&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/110388?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 1,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Mutagen Connoisseur",
+    "final": {
+     "name": "Mutagen Connoisseur",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Vedalken",
+      "Mutant"
+     ],
+     "power": 2,
+     "toughness": 5,
+     "colors": [
+      "G",
+      "U"
+     ],
+     "abilities": [
+      "Flying, vigilance",
+      "This creature gets +1/+0 for each transformed permanent you control."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Mutagen Connoisseur"
+     ]
+    }
+   },
+   {
+    "perm": "Oculus Whelp",
+    "final": {
+     "name": "Oculus Whelp",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Phyrexian",
+      "Dragon"
+     ],
+     "power": 3,
+     "toughness": 2,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Flying",
+      "When this creature dies, draw a card."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Oculus Whelp"
+     ]
+    }
+   },
+   {
+    "perm": "Insectile Aberration",
+    "final": {
+     "name": "Insectile Aberration",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Insect"
+     ],
+     "power": 3,
+     "toughness": 2,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Flying",
+      "Trample",
+      "Ward {2}"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Gargantuan Slabhorn",
+      "Gargantuan Slabhorn"
+     ]
+    }
+   },
+   {
+    "perm": "Delver of Secrets",
+    "final": {
+     "name": "Delver of Secrets",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Wizard"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Awoken Horror",
+    "final": {
+     "name": "Awoken Horror",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Kraken",
+      "Horror"
+     ],
+     "power": 7,
+     "toughness": 8,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "When this creature transforms into this card, return all non-Horror creatures to their owners' hands."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Gargantuan Slabhorn",
+    "final": {
+     "name": "Gargantuan Slabhorn",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Beast"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G",
+      "U"
+     ],
+     "abilities": [
+      "Trample, ward {2}",
+      "Other transformed permanents you control have trample and ward {2}."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Oculus Whelp",
+    "Gargantuan Slabhorn",
+    "Gargantuan Slabhorn"
+   ],
+   "7c": [
+    "Mutagen Connoisseur"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Mutagen Connoisseur",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": 1,
+     "baseToughness": 0,
+     "forEachDesc": "transformed permanent you control",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 0,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Oculus Whelp",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "When this creature dies, draw a card."
+    }
+   },
+   {
+    "source": "Gargantuan Slabhorn",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Gargantuan Slabhorn",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Ward {2}"
+    }
+   }
+  ]
+ }
+}

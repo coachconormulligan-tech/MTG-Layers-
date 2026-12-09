@@ -1,0 +1,16 @@
+{
+ "name": "Mutagen Connoisseur, Oculus Whelp — only the opponent's permanent is transformed",
+ "notes": "The other half of the transformed recipe (2026-12-09): my Delver of Secrets is front face up, the opponent's is turned. Connoisseur stays 0/5 and Whelp has no quoted ability, since a transformed permanent the opponent controls is not one you control and a front face up card is not transformed.",
+ "steps": [
+  { "call": ["addPlayer", "Player 2"] },
+  { "add": "Mutagen Connoisseur" },
+  { "add": "Oculus Whelp" },
+  { "add": "Delver of Secrets" },
+  { "add": "Delver of Secrets", "controller": "p2", "as": "d3" },
+  { "call": ["flipCard", "@d3"] }
+ ],
+ "asserts": [
+  { "perm": "Mutagen Connoisseur", "final": { "power": 0, "toughness": 5 } },
+  { "perm": "Oculus Whelp", "final": { "abilities": ["Flying"] } }
+ ]
+}

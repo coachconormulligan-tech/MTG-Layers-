@@ -1,5 +1,12 @@
 /* engine-state.js — base state factory for permanents. */
 
+function _isTransformedPerm(permanent) {
+  if (!permanent || permanent.isFaceDown || (permanent.activeFaceIndex || 0) !== 1) return false;
+  const card = permanent.scryfallData;
+  if (!card || !card.card_faces) return false;
+  return card.layout === 'transform' || (typeof _isTransformingToken === 'function' && _isTransformingToken(card));
+}
+
 /* [KEY: STATE]  —  Construct mutable state; snapshot for deep clone */
 function createBaseState(permanent) {
   const allPrinted = [...(permanent.printedAbilities || [])];
@@ -36,6 +43,9 @@ function createBaseState(permanent) {
     isCreature: permanent.printedTypes.includes('Creature'),
     isToken:    permanent.isToken || false,
     isFaceDown: !!permanent.isFaceDown, // "target face-down creature" (Ixidor, Reality Sculptor)
+    // "Transformed permanent" (Mutagen Connoisseur, Gargantuan Slabhorn): a transforming card or
+    // token with its back face up. Not a modal double-faced card, which never transforms.
+    isTransformed: _isTransformedPerm(permanent),
     isEmblem:   permanent.isEmblem || false, // an emblem's state: no permanent, so no count sees it (CR 114.5)
     isZoneCard: permanent.isZoneCard || false, // a graveyard / exile / command-zone card on computeZoneCardState's board: no permanent either
     oracleText: permanent.oracleText || '',
