@@ -1,17 +1,11 @@
-/* ui-modal-analyze.js — "Analyze abilities" popup.
+/* ui-modal-analyze.js — "Analyze abilities" popup (card menu "Analyze"): the inverse of the main inspector.
+   Given ONE ability, which CR 613 layer does each part of it apply in, and which does it start in.
 
-   Right-click a battlefield card -> "Analyze" in the card menu (ui-card-menu.js) -> a two-pane
-   popup that teaches the inverse of the main inspector: given ONE ability, which
-   CR 613 layer does each part of it apply in, and which layer does it start in.
+   Left pane: card image + oracle text, each static layered ability highlighted and clickable. Right pane: the
+   selected ability broken into per-layer rows, color-matched to the highlighted fragments, hover-linked.
 
-   Left pane: card image + oracle text, each static layered ability highlighted
-   and clickable. Right pane: the selected ability broken into per-layer rows,
-   color-matched to the highlighted text fragments, with hover-linking between
-   a phrase and its layer row.
-
-   Pure presentation over already-parsed effect data (Battlefield.effects). The
-   engine is never touched. Fragment location is best-effort: when a phrase can't
-   be located the layer row still renders, just without an inline highlight. */
+   Pure presentation over parsed effect data (Battlefield.effects). Fragment location is best-effort: a phrase
+   that can't be located still gets its layer row, without an inline highlight. */
 
 function _aaLayerIndex(layerId) {
   const i = LAYERS.findIndex(l => l.id === layerId);
@@ -22,9 +16,6 @@ function _aaLayerName(layerId) {
   return l ? l.name : layerId;
 }
 
-/* ============================================================================
-   The popup
-   ========================================================================= */
 let _aaState = null;
 
 function openAnalyzeAbilities(permId) {
@@ -35,12 +26,10 @@ function openAnalyzeAbilities(permId) {
   const oracle = perm.oracleText || '';
   const abilities = _aaSplitAbilities(oracle);
   _aaAssignEffects(abilities, effects, oracle);
-  // Static effects cover continuous abilities (Bello). Also analyze activated /
-  // triggered abilities (Kenrith) — parse each one's effect to show which layer
-  // it lands in WHEN IT RESOLVES.
+  // Also activated / triggered abilities (Kenrith): the layer each lands in WHEN IT RESOLVES
   _aaAttachResolvedAbilities(perm, abilities);
 
-  // Prefer the first ability with a layer breakdown; else the first one-shot ability.
+  // The first ability with a layer breakdown, else the first one-shot ability
   let selectedIdx = abilities.findIndex(a => a.effects.length > 0);
   if (selectedIdx === -1) selectedIdx = abilities.findIndex(a => a.isAbility);
   _aaState = { perm, abilities, selectedIdx };
@@ -73,11 +62,8 @@ function closeAnalyzeAbilities() {
   _aaState = null;
 }
 
-/* ----------------------------------------------------------------------------
-   Split oracle text into ability blocks (one per non-empty line). Each block
-   keeps its [start,end) char span over the oracle string so _oraclePos-tagged
-   effects can be assigned by position.
-   ------------------------------------------------------------------------- */
+/* Split oracle text into ability blocks (one per non-empty line), each with its [start,end) char span
+   so _oraclePos-tagged effects can be assigned by position. */
 function _aaSplitAbilities(oracle) {
   const blocks = [];
   let pos = 0;
@@ -90,10 +76,9 @@ function _aaSplitAbilities(oracle) {
   return blocks;
 }
 
-/* Oracle line index for a regex match position. Skips forward over whitespace /
-   sentence punctuation so a position landing on the '\n' separator (a common
-   boost/haveAbility match index) snaps to the following line's content — the
-   same approach the parser uses for modal-mode tagging (cards-parser.js:4582). */
+/* Oracle line index for a regex match position. Skips forward over whitespace / sentence punctuation so a
+   position on the '\n' separator (a common boost/haveAbility match index) snaps to the next line, as the
+   parser does for modal-mode tagging. */
 function _aaLineIndexForPos(oracle, pos) {
   let adj = pos;
   while (adj < oracle.length && /[.\s;]/.test(oracle[adj])) adj++;
@@ -118,9 +103,8 @@ function _aaEffectTokens(eff) {
   return toks;
 }
 
-/* Assign every effect to one ability block. Effects that share an abilityGroupId
-   are kept together. Preference: _oraclePos within a block, else best token
-   overlap, else the first block. */
+/* Assign every effect to one ability block; effects sharing an abilityGroupId stay together.
+   Preference: _oraclePos within a block, else best token overlap, else the first block. */
 function _aaAssignEffects(abilities, effects, oracle) {
   if (!abilities.length) return;
 
@@ -159,29 +143,25 @@ function _aaAssignEffects(abilities, effects, oracle) {
   }
 }
 
-/* ----------------------------------------------------------------------------
-   Activated / triggered abilities (Kenrith). Static effects only cover
-   continuous abilities; an activated ability's effect creates its continuous
-   effect WHEN IT RESOLVES, so we parse each ability's effect text read-only
-   (the same parse the engine runs when firing) to discover its layer(s).
-   ------------------------------------------------------------------------- */
+/* Activated / triggered abilities (Kenrith) create their continuous effect WHEN THEY RESOLVE, so each
+   ability's effect text is parsed read-only (as the engine does when firing) to find its layer(s). */
 function _aaAttachResolvedAbilities(perm, abilities) {
   const printed = perm.printedAbilities || [];
   if (!printed.length) return;
 
-  let abList = [];
-  try {
-    abList = abList.concat((Battlefield.extractActivatedAbilities(printed) || []).map(a => ({ ...a, _kind: 'activated' })));
-  } catch (e) { /* ignore */ }
-  try {
-    abList = abList.concat((Battlefield.extractTriggeredAbilities(printed) || []).map(a => ({ ...a, _kind: 'triggered' })));
-  } catch (e) { /* ignore */ }
+  const abList = [];
+  for (const kind of ['activated', 'triggered']) {
+    try {
+      const found = kind === 'activated' ? Battlefield.extractActivatedAbilities(printed) : Battlefield.extractTriggeredAbilities(printed);
+      abList.push(...(found || []).map(a => ({ ...a, _kind: kind })));
+    } catch (e) { /* ignore */ }
+  }
 
   for (const ab of abList) {
     const et = String(ab.effectText || '').trim().replace(/\.$/, '');
     if (!et) continue;
     const probe = et.slice(0, Math.min(et.length, 40));
-    // Only consider blocks that have no static effect yet (don't clobber Bello-style blocks).
+    // Only blocks with no static effect yet (don't clobber Bello-style blocks)
     const block = abilities.find(b => b.effects.length === 0 && b.text.includes(probe));
     if (!block || block._resolvedDone) continue;
     block._resolvedDone = true;
@@ -195,9 +175,8 @@ function _aaAttachResolvedAbilities(perm, abilities) {
   }
 }
 
-/* Read-only parse of one ability's effect text into layered effects. Builds a
-   throwaway pseudo-permanent and calls parseCardEffects (which returns an array
-   and does NOT mutate Battlefield.effects). Mirrors cards-battlefield.js:506-517. */
+/* Read-only parse of one ability's effect text into layered effects: a throwaway pseudo-permanent through
+   parseCardEffects (which does not mutate Battlefield.effects). */
 function _aaParseAbilityEffects(perm, effectText) {
   const out = [];
   const fakeCard = { name: perm.name, oracle_text: effectText, type_line: 'Instant', colors: perm.printedColors || [], cmc: 0 };
@@ -212,9 +191,8 @@ function _aaParseAbilityEffects(perm, effectText) {
   try { parsed = (parseCardEffects(pseudo, fakeCard) || []).filter(e => e.layer); } catch (e) { parsed = []; }
   parsed.forEach((e, i) => out.push({ ...e, id: '_aa_res_' + i, _resolved: true }));
 
-  // The parser models counter placement as counter state, not a continuous effect,
-  // so "put a +1/+1 counter on …" yields nothing. Synthesize it: +N/+N counters apply
-  // in Layer 7c (CR 613.4c); keyword counters grant an ability in Layer 6.
+  // The parser models counters as state, so "put a +1/+1 counter on …" yields nothing: synthesize it
+  // (+N/+N counters in Layer 7c, CR 613.4c; keyword counters grant an ability in Layer 6)
   const ceff = _aaCounterAbilityEffect(effectText);
   if (ceff && !out.some(e => e.type === ceff.type)) out.push(ceff);
   return out;
@@ -230,9 +208,7 @@ function _aaCounterAbilityEffect(effectText) {
   return { id: '_aa_res_ctr', layer: '6', type: EFFECT_TYPE.KEYWORD_COUNTER, params: { keyword: kind }, _resolved: true };
 }
 
-/* ----------------------------------------------------------------------------
-   Fragment location — best-effort char range(s) within an ability for an effect.
-   ------------------------------------------------------------------------- */
+/* Fragment location: best-effort char range(s) within an ability for an effect. */
 function _aaColorName(c) {
   const map = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
   return map[c] || (typeof c === 'string' ? c.toLowerCase() : '');
@@ -303,7 +279,7 @@ function _aaLocateFragments(text, eff) {
         if (idx !== -1) { minI = Math.min(minI, idx); maxI = Math.max(maxI, idx + String(w).length); }
       }
       if (maxI !== -1) {
-        // Extend through a trailing "in addition to its other types" phrase.
+        // Extend through a trailing "in addition to its other types"
         const m = /in addition to its other types/i.exec(text.slice(maxI));
         if (m && m.index <= 6) maxI = maxI + m.index + m[0].length;
         ranges.push([minI, maxI]);
@@ -325,7 +301,7 @@ function _aaLocateFragments(text, eff) {
         const q = _aaFindQuoted(text, ab);
         if (q) ranges.push(q); else pushWord(ab.split(/[.,]/)[0]);
       } else {
-        // Keyword(s) — also handle "protection from X" / "hexproof from X".
+        // Keyword(s), also "protection from X" / "hexproof from X"
         if (!pushWord(ab)) pushWord(ab.split(/\s+from\s+/i)[0]);
       }
       break;
@@ -358,10 +334,7 @@ function _aaLocateFragments(text, eff) {
   return ranges;
 }
 
-/* ----------------------------------------------------------------------------
-   Concise, player-facing description per effect (for the right-pane rows).
-   Built from params rather than the verbose global-scoped eff.desc.
-   ------------------------------------------------------------------------- */
+/* Concise player-facing description per effect (right-pane rows), built from params rather than eff.desc. */
 function _aaArticle(s) { return /^[aeiou]/i.test(s) ? 'an ' : 'a '; }
 
 function _aaAbilityLabel(ab) {
@@ -414,9 +387,7 @@ function _aaDescribeEffect(eff) {
     case EFFECT_TYPE.ADD_COLOR:
       return `Also becomes ${(p.colors || []).map(_aaColorName).join(' and ') || 'another color'}`;
     case EFFECT_TYPE.COPY: {
-      // Surface the copy's "except …" modifications. They aren't separate layered
-      // effects — they're part of choosing the copiable values, which all happens
-      // here in Layer 1 (e.g. Spark Double losing legendary).
+      // The copy's "except …" modifications are part of choosing the copiable values in Layer 1 (Spark Double)
       const ex = [];
       if (p.notLegendary) ex.push("it isn't legendary");
       if (p.keepLegendary) ex.push("it's still legendary");
@@ -447,9 +418,6 @@ function _aaDescribeEffect(eff) {
   }
 }
 
-/* ----------------------------------------------------------------------------
-   Rendering
-   ------------------------------------------------------------------------- */
 function _aaRenderText() {
   const { abilities, selectedIdx } = _aaState;
   const container = document.getElementById('aa-text-container');
@@ -469,8 +437,7 @@ function _aaRenderText() {
   container.innerHTML = html;
 }
 
-/* Emit one ability's text with non-overlapping colored fragment spans.
-   Overlaps resolved longest-first, then earliest. */
+/* One ability's text with non-overlapping colored fragment spans (overlaps resolved longest-first, then earliest). */
 function _aaRenderFragments(block) {
   const text = block.text;
   const raw = [];
@@ -481,9 +448,7 @@ function _aaRenderFragments(block) {
   });
   raw.sort((a, b) => (b.e - b.s) - (a.e - a.s) || a.s - b.s);
   const accepted = [];
-  for (const r of raw) {
-    if (!accepted.some(a => r.s < a.e && a.s < r.e)) accepted.push(r);
-  }
+  for (const r of raw) if (!accepted.some(a => r.s < a.e && a.s < r.e)) accepted.push(r);
   accepted.sort((a, b) => a.s - b.s);
 
   let html = '', pos = 0;
@@ -527,7 +492,6 @@ function _aaRenderBreakdown() {
   const layerIds = [...byLayer.keys()].sort((a, b) => _aaLayerIndex(a) - _aaLayerIndex(b));
   const startLayer = layerIds[0];
 
-  // Activated/triggered abilities create their continuous effect only on resolution.
   let html = block.resolved
     ? `<div class="aa-resolve-note">When this ${block.abilityKind === 'triggered' ? 'triggered' : 'activated'} ability resolves, it creates a continuous effect that applies in:</div>`
     : '';
@@ -551,9 +515,7 @@ function _aaRenderBreakdown() {
   container.innerHTML = html;
 }
 
-/* ----------------------------------------------------------------------------
-   Hover-linking between fragments (left) and layer rows (right).
-   ------------------------------------------------------------------------- */
+/* Hover-linking between fragments (left) and layer rows (right). */
 function _aaClearActive(scope) {
   scope.querySelectorAll('.aa-active').forEach(n => n.classList.remove('aa-active'));
   scope.querySelectorAll('.aa-lit').forEach(n => n.classList.remove('aa-lit'));
@@ -563,20 +525,15 @@ function _aaBindHoverLinks(overlay) {
   const scope = overlay.querySelector('.modal-body') || overlay;
   const esc = (v) => (window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/"/g, '\\"'));
 
-  // Links the two sides both ways. Hovering a phrase on the LEFT, or a layer row
-  // / start badge on the RIGHT, lights the whole layer: every phrase of that
-  // layer fills on the left, and that layer's color shows on the right (the
-  // matching row's border/badge and, if it's the start layer, the "Begins
-  // applying at" badge). With nothing hovered, the right pane is neutral grey.
+  // Hovering a phrase on the left, or a layer row / start badge on the right, lights the whole layer: every
+  // phrase of it on the left, and its color on the right (row, and the "Begins at" badge for the start layer)
   const activateLayer = (layer) => {
     _aaClearActive(scope);
     if (layer == null) return;
     scope.querySelectorAll(`.aa-frag[data-layer="${esc(layer)}"]`)
       .forEach(n => n.classList.add('aa-active'));
-    const lr = scope.querySelector(`.aa-layer-row[data-layer="${esc(layer)}"]`);
-    if (lr) lr.classList.add('aa-lit');
-    const sb = scope.querySelector(`.aa-start-badge[data-layer="${esc(layer)}"]`);
-    if (sb) sb.classList.add('aa-lit');
+    scope.querySelector(`.aa-layer-row[data-layer="${esc(layer)}"]`)?.classList.add('aa-lit');
+    scope.querySelector(`.aa-start-badge[data-layer="${esc(layer)}"]`)?.classList.add('aa-lit');
   };
 
   const TRIGGERS = '.aa-frag, .aa-layer-row, .aa-start-badge';

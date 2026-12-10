@@ -6,15 +6,13 @@ function openMutateModal(permId) {
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
 
-  // Find non-Human creature targets (other than this card itself or cards in its own stack)
   const myStack = Battlefield.getStack(permId) || [];
   const finalStates = Battlefield.getAllFinalStates();
-
   // Valid targets: non-Human creatures the mutating card's controller controls, not in its own stack
   const mutatersController = perm.controller || perm.owner || 'player_0';
   const validTargets = Battlefield.permanents.filter(p => {
     if (p.isManualEffect || p.id === permId) return false;
-    if (myStack.includes(p.id)) return false; // can't mutate within same stack
+    if (myStack.includes(p.id)) return false;
     const fs = finalStates.get(p.id);
     const types = fs ? fs.types : p.printedTypes;
     const subtypes = fs ? fs.subtypes : (p.printedSubtypes || []);
@@ -23,28 +21,19 @@ function openMutateModal(permId) {
     return types.includes('Creature') && !subtypes.includes('Human') && targetController === mutatersController;
   });
 
-  // Determine currently selected target (if already in a stack together)
+  // The current target is the card adjacent in the stack
   const currentStack = Battlefield.getStack(permId);
   let currentTargetId = '';
   if (currentStack) {
     const pos = currentStack.indexOf(permId);
-    // Current adjacent card in the stack
-    if (pos === 0) currentTargetId = currentStack[1] || '';
-    else currentTargetId = currentStack[pos - 1] || '';
+    currentTargetId = (pos === 0 ? currentStack[1] : currentStack[pos - 1]) || '';
   }
-
-  // Figure out current position in the stack
-  const currentPos = currentStack
-    ? (currentStack[0] === permId ? 'top' : 'under')
-    : 'top';
+  const currentPos = currentStack && currentStack[0] !== permId ? 'under' : 'top';
 
   // Group targets: standalone vs already-in-a-stack
   const standaloneTargets = validTargets.filter(p => !Battlefield.getStack(p.id));
-  const stackedTargets = validTargets.filter(p => {
-    const s = Battlefield.getStack(p.id);
-    return s && s.length >= 2;
-  });
-  // Deduplicate stacked targets — show one entry per stack (representing the whole stack)
+  const stackedTargets = validTargets.filter(p => (Battlefield.getStack(p.id) || []).length >= 2);
+  // One entry per stack
   const shownStackIds = new Set();
   const stackTargetGroups = [];
   for (const p of stackedTargets) {
@@ -110,10 +99,7 @@ function openMutateModal(permId) {
 
   document.body.appendChild(overlay);
 
-  // Pre-select the currently tracked target if any
-  if (currentTargetId) {
-    _mutateSelectedTargetId = currentTargetId;
-  }
+  if (currentTargetId) _mutateSelectedTargetId = currentTargetId;
 }
 
 let _mutateSelectedTargetId = null;
@@ -127,20 +113,13 @@ function applyMutateModal(mutaterId) {
   const posInput = document.querySelector('input[name="mutate-pos"]:checked');
   const position = posInput ? posInput.value : 'top';
 
-  if (!_mutateSelectedTargetId) {
-    alert('Please select a target creature.');
-    return;
-  }
+  if (!_mutateSelectedTargetId) return alert('Please select a target creature.');
 
   Battlefield.applyMutate(mutaterId, _mutateSelectedTargetId, position);
   _mutateSelectedTargetId = null;
   closeMutateModal();
-  Battlefield.evaluate();
-  renderAll();
-  // Re-select the currently inspected permanent so the inspector reflects the new mutate state
-  if (Battlefield.inspectedId) {
-    selectPermanent(Battlefield.inspectedId);
-  }
+  _evalAndRender();
+  if (Battlefield.inspectedId) selectPermanent(Battlefield.inspectedId);
 }
 
 function closeMutateModal() {
@@ -151,8 +130,7 @@ function closeMutateModal() {
 
 function removeMutate(permId) {
   Battlefield.removeMutate(permId);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 /* [END: MODAL-MUTATE] */
 

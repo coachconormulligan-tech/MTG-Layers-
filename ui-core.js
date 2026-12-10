@@ -7,9 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initPanelResize();
   initSectionResize();
 
-  // Entry routing: a shared-board link (#board=) goes straight to the sandbox; any
-  // other arrival opens the landing page, which defers the board restore until the
-  // player presses "Examine final state" (see examineFinalState in ui-landing.js).
+  // A shared-board link (#board=) goes straight to the sandbox; any other arrival opens the landing page,
+  // which defers the board restore until "Examine final state" (examineFinalState in ui-landing.js).
   if (_getBoardPayloadFromUrl()) {
     _restoreFromUrlOrAutosave();
     renderAll();
@@ -17,25 +16,21 @@ document.addEventListener('DOMContentLoaded', () => {
     showLandingPage();
   }
 
-  // Global Escape dismissal — closes the topmost open overlay or floating popup.
+  // Global Escape dismissal: the topmost open overlay or floating popup.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
 
-    // Small floating popups (not full overlays) — dismiss first
+    // Small floating popups (not full overlays) go first
     const dep = document.getElementById('dep-reason-popup');
     if (dep) { dep.remove(); return; }
 
     if (closeCardMenu()) return;
 
-    // Any visible .modal-overlay — trigger its existing click-outside handler
-    const overlays = [...document.querySelectorAll('.modal-overlay')];
-    const topVisible = overlays.filter(el => getComputedStyle(el).display !== 'none').pop();
+    // Any visible .modal-overlay: trigger its click-outside handler
+    const topVisible = _visibleOverlays().pop();
     if (topVisible) { topVisible.click(); return; }
 
-    // Dismiss open search results
-    if (document.getElementById('search-results')?.children.length) {
-      closeSearch();
-    }
+    if (document.getElementById('search-results')?.children.length) closeSearch();
   });
 
   // Keyboard shortcuts (ignored while typing in a field or when a modal is open).
@@ -51,9 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // A range slider or a checkbox takes no typing, so shortcuts still work after using one.
     const typing = t && ((t.tagName === 'INPUT' && !/^(?:range|checkbox|radio|button)$/.test(t.type)) || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
     if (typing) return;
-    // Don't fire while a modal overlay is open (Escape is the way out of those).
-    const modalOpen = [...document.querySelectorAll('.modal-overlay')].some(el => getComputedStyle(el).display !== 'none');
-    if (modalOpen) return;
+    // Not while a modal overlay is open (Escape is the way out of those).
+    if (_visibleOverlays().length) return;
 
     if (isUndoKey) {
       e.preventDefault();
@@ -72,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'h': case 'H':
         e.preventDefault();
-        if (typeof toggleHideAbilityPerms === 'function') toggleHideAbilityPerms();
+        toggleHideAbilityPerms();
         break;
       case '?':
         e.preventDefault();
@@ -91,6 +85,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+/* Modal overlays that are showing, bottom to top. */
+function _visibleOverlays() {
+  return [...document.querySelectorAll('.modal-overlay')].filter(el => getComputedStyle(el).display !== 'none');
+}
+
 /* Discoverable keyboard-shortcuts reference (opened with "?"). */
 function openShortcutsHelp() {
   const overlayId = 'shortcuts-help-overlay';
@@ -108,11 +107,7 @@ function openShortcutsHelp() {
     ['Ctrl+Shift+Z', 'Redo (or Ctrl+Y)'],
     ['Esc', 'Close a dialog or clear search'],
   ];
-  function _close() { const el = document.getElementById(overlayId); if (el) el.remove(); }
-  const overlay = _createModalOverlay(overlayId, _close);
-  const modal = document.createElement('div');
-  modal.className = 'modal shortcuts-help-modal';
-  modal.innerHTML = `
+  _openDialog(overlayId, 'modal shortcuts-help-modal', `
     <div class="modal-header">
       <h3>Keyboard shortcuts</h3>
       <button class="modal-close" aria-label="Close">×</button>
@@ -121,12 +116,8 @@ function openShortcutsHelp() {
       <table class="shortcuts-help-table">
         ${rows.map(([k, d]) => `<tr><td><kbd>${escapeHtml(k)}</kbd></td><td>${escapeHtml(d)}</td></tr>`).join('')}
       </table>
-    </div>`;
-  modal.querySelector('.modal-close').addEventListener('click', _close);
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
+    </div>`);
 }
-
 
 function _doRenderAll() {
   renderPlayerTabs();
@@ -144,32 +135,22 @@ function _doRenderAll() {
   decorateTargetPicks();   // "Pick" buttons beside the target lists (ui-targeting.js)
 }
 
-/* Lightweight selection change: update inspectedId and refresh inspector + timestamp
-   panel without re-evaluating the board or rebuilding the battlefield grid. */
+/* Lightweight selection change: refresh the inspector and timestamp panel without re-evaluating
+   the board or rebuilding the battlefield grid. */
 function selectInspected(id) {
   const prevId = Battlefield.inspectedId;
   Battlefield.inspectedId = id;
   if (_undoNow && !_undoTimer) _undoNow.sel = id;   // Undo comes back to the card that was selected
 
-  // Toggle bf-card-selected CSS class directly on existing DOM nodes — no innerHTML rebuild.
-  if (prevId) {
-    const prev = document.querySelector(`.bf-card[data-id="${prevId}"]`);
-    if (prev) {
-      prev.classList.remove('bf-card-selected');
-      // Clear selection on parent mutate-stack wrapper if any
-      const stack = prev.closest('.bf-mutate-stack');
-      if (stack) stack.classList.remove('bf-mutate-stack-selected');
-    }
-  }
-  if (id) {
-    const next = document.querySelector(`.bf-card[data-id="${id}"]`);
-    if (next) {
-      next.classList.add('bf-card-selected');
-      // Mark parent mutate-stack wrapper as selected if any
-      const stack = next.closest('.bf-mutate-stack');
-      if (stack) stack.classList.add('bf-mutate-stack-selected');
-    }
-  }
+  // Toggle the selected classes on the existing nodes (and their mutate-stack wrapper); no rebuild.
+  const mark = (cardId, on) => {
+    const el = cardId && document.querySelector(`.bf-card[data-id="${cardId}"]`);
+    if (!el) return;
+    el.classList.toggle('bf-card-selected', on);
+    el.closest('.bf-mutate-stack')?.classList.toggle('bf-mutate-stack-selected', on);
+  };
+  mark(prevId, false);
+  mark(id, true);
 
   renderInspector();
   renderTimestampPanel();
@@ -206,9 +187,8 @@ function renderAll() {
 }
 
 /* ─── Scryfall type-catalog warning ───
-   TypeCatalog.init() (data.js) reports whether the type catalogs arrived. Without them
-   the parser cannot recognise subtypes and silently mis-parses cards, so a failure is
-   surfaced in a dismissible banner with a Retry control. */
+   TypeCatalog.init() (data.js) reports whether the type catalogs arrived. Without them the parser cannot
+   recognise subtypes and silently mis-parses cards, so a failure shows a dismissible banner with Retry. */
 function _loadTypeCatalog() {
   // Types found on an earlier visit count at once, before any board is restored.
   applySavedTypeUpdate(_typeUpdateStore);
@@ -230,9 +210,7 @@ const _typeUpdateStore = {
   write(value) { try { localStorage.setItem(TYPE_UPDATE_KEY, JSON.stringify(value)); } catch (e) { /* storage blocked */ } },
 };
 
-function _updateTypesInBackground() {
-  return updateTypesFromScryfall(_typeUpdateStore);
-}
+function _updateTypesInBackground() { return updateTypesFromScryfall(_typeUpdateStore); }
 
 /* A type was learned (cards-types.js). A changeling has it at the next evaluation; a card
    whose words name it is read again, once no pop-up is open (it holds the ids a restore
@@ -284,10 +262,7 @@ function _showCatalogWarning() {
   btn.textContent = 'Retry';
 }
 
-function _hideCatalogWarning() {
-  const el = document.getElementById('catalog-warning');
-  if (el) el.remove();
-}
+function _hideCatalogWarning() { _removeEl('catalog-warning'); }
 
 function _retryTypeCatalog() {
   const btn = document.querySelector('#catalog-warning .catalog-warning-retry');
@@ -296,14 +271,12 @@ function _retryTypeCatalog() {
 }
 
 /* ─── Undo / redo ───
-   The board is saved whole after every change (the same data as the autosave
-   and Download), so Undo is "restore the board before this change". Selecting
-   a card or switching the player tab is no change. Kept in memory only: a
-   reload starts a new history. */
+   The board is saved whole after every change (the same data as the autosave and Download), so Undo is
+   "restore the board before this change". Selecting a card or switching the player tab is no change.
+   In memory only: a reload starts a new history. */
 const UNDO_LIMIT = 40;
-// Each step is the whole board, so a big board makes big steps (every fired ability keeps its
-// source's card data): with Mistform Sliver activated a few hundred times a step was 20 MB and
-// 40 of them crashed the tab. Older steps are dropped past this many characters in all.
+// Each step is the whole board, so a big board makes big steps (Mistform Sliver activated a few hundred
+// times: 20 MB a step, 40 of them crashed the tab). Older steps are dropped past this many characters.
 const UNDO_MAX_CHARS = 40e6;
 let _undoPast = [], _undoFuture = [];
 let _undoNow = null;            // { json, sel }: the board as it stands
@@ -316,7 +289,7 @@ function _undoRead() {
   return { json: JSON.stringify(data), sel };
 }
 
-/* Take note of the board if it changed. Returns nothing; safe to call often. */
+/* Take note of the board if it changed. Safe to call often. */
 function _undoNote() {
   clearTimeout(_undoTimer); _undoTimer = null;
   if (_restoreInProgress || _urlRestoreInFlight) return;
@@ -342,8 +315,8 @@ function _undoWatch() {
 }
 
 function _undoGo(from, to, nothing) {
-  _undoNote();                                   // a change made a moment ago counts
-  if (!from.length || !_undoNow) { if (typeof _showSBAToast === 'function') _showSBAToast(nothing); return; }
+  _undoNote();   // a change made a moment ago counts
+  if (!from.length || !_undoNow) { _showSBAToast(nothing); return; }
   const entry = from.pop();
   const data = JSON.parse(entry.json);
   data.inspectedId = entry.sel;
@@ -357,8 +330,7 @@ function _undoGo(from, to, nothing) {
   } else {
     to.push(back);
   }
-  // Restoring renumbers the permanents: read the board again so this state
-  // is not taken for a new change.
+  // Restoring renumbers the permanents: read the board again so this state is not taken for a new change.
   try { _undoNow = _undoRead(); } catch (e) { _undoNow = entry; }
   _renderUndoButtons();
   renderAll();
@@ -380,12 +352,8 @@ let _urlRestoreInFlight = false;  // true while a shared-link board is being re-
 
 /* True when the board has anything worth persisting. */
 function _boardHasContent(data) {
-  return data.perms.length > 0 ||
-    data.players.length > 1 ||
-    data.exile.length > 0 ||
-    data.players.some(p => (p.graveyard && p.graveyard.length) || p.libraryTop ||
-                           (p.commanders && p.commanders.length) ||
-                           (p.emblems && p.emblems.length));
+  return data.perms.length > 0 || data.players.length > 1 || data.exile.length > 0 ||
+    data.players.some(p => p.graveyard?.length || p.libraryTop || p.commanders?.length || p.emblems?.length);
 }
 
 /* Debounced autosave to localStorage on every board mutation (via renderAll). */
@@ -395,30 +363,26 @@ function _autosaveBoard() {
   _autosaveTimer = setTimeout(() => {
     try {
       const data = Battlefield.serialize();
-      if (_boardHasContent(data)) {
-        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
-      } else {
-        localStorage.removeItem(AUTOSAVE_KEY);
-      }
+      if (_boardHasContent(data)) localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
+      else localStorage.removeItem(AUTOSAVE_KEY);
     } catch (e) { /* quota / serialization error — ignore */ }
   }, 600);
 }
 
 /* Auto-restore the autosaved board on page load, if present. */
 function _autoRestoreBoard() {
-  let raw;
-  try { raw = localStorage.getItem(AUTOSAVE_KEY); } catch (e) { return false; }
-  if (!raw) return false;
   let data;
-  try { data = JSON.parse(raw); } catch (e) { return false; }
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw) return false;
+    data = JSON.parse(raw);
+  } catch (e) { return false; }
   return _restoreFromData(data);
 }
 
-/* First-visit fallback: when there's no shared-link board and no autosaved board,
-   load the bundled Default Board scenario so a new player lands on a populated board
-   instead of an empty one. The file is fetched (async), so this renders again on its
-   own when done — mirroring the URL-restore path's in-flight guard + processing bar.
-   Failure is silent: a new player simply gets the empty board. */
+/* First-visit fallback (no shared-link board, no autosave): load the bundled Default Board scenario so a
+   new player lands on a populated board. Fetched async, so it renders again when done, with the
+   URL-restore path's in-flight guard and processing bar. A failure is silent: an empty board. */
 const DEFAULT_BOARD_FILE = 'Default Board.json';
 function _loadDefaultBoard() {
   _urlRestoreInFlight = true;  // suppress autosave until the async restore settles
@@ -443,10 +407,7 @@ function _restoreFromData(data) {
 /* Download the current board as a JSON file. */
 function exportBoard() {
   const data = Battlefield.serialize();
-  if (!_boardHasContent(data)) {
-    if (typeof _showSBAToast === 'function') _showSBAToast('The board is empty — nothing to export.');
-    return;
-  }
+  if (!_boardHasContent(data)) { _showSBAToast('The board is empty — nothing to export.'); return; }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -464,21 +425,18 @@ function importBoard() {
   input.type = 'file';
   input.accept = 'application/json,.json';
   input.onchange = () => {
-    const file = input.files && input.files[0];
+    const file = input.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       let data;
       try { data = JSON.parse(reader.result); }
       catch (e) {
-        if (typeof _showSBAToast === 'function') _showSBAToast('That file is not valid board JSON.');
+        _showSBAToast('That file is not valid board JSON.');
         return;
       }
-      if (_restoreFromData(data)) {
-        renderAll();
-      } else if (typeof _showSBAToast === 'function') {
-        _showSBAToast('Could not load this board file.');
-      }
+      if (_restoreFromData(data)) renderAll();
+      else _showSBAToast('Could not load this board file.');
     };
     reader.readAsText(file);
   };
@@ -486,48 +444,35 @@ function importBoard() {
 }
 
 /* ─── Share board as a link ───
-   The board is encoded into the URL hash under `#board=<payload>`, where payload is
-   URL-safe base64 of a JSON "lite recipe". Opening that link rebuilds the exact board.
+   The board is encoded into the URL hash under `#board=<payload>`, URL-safe base64 of a JSON "lite recipe".
+   Unlike file export (each card's full ~5KB Scryfall object), the link stores only each card's NAME plus
+   the user's mutable state (counters, targets, tapped, chosen values, timestamps, ...). On open the cards
+   are re-fetched by name from Scryfall, as when adding a card. A card's rules data is identical across
+   printings, so the rebuilt board evaluates identically, with a URL short enough to share. */
 
-   Unlike file export (which embeds each card's full ~5KB Scryfall object), the share
-   link stores only each card's NAME plus the user's mutable state (counters, targets,
-   tapped, chosen values, timestamps, ...). On open, the cards are re-fetched by name
-   from Scryfall — the same lookup used when adding a card. A card's rules-relevant
-   data (oracle text, type line, P/T, layout, colors, mana cost, faces) is identical
-   across printings, so a name re-fetch rebuilds a board that evaluates identically,
-   while keeping the URL short enough to actually share. */
-
-/* Conservative max share-URL length. ~2000 chars is the limit that reliably
-   survives across browsers (old IE/Edge capped near 2083), and — more importantly
-   here — across the chat apps, messaging clients, and email programs people paste
-   links into, many of which silently truncate or line-wrap longer URLs. A truncated
-   #board= payload decodes to garbage and rebuilds a corrupt board, so we refuse to
-   generate a link past this ceiling rather than hand out one that may break. */
+/* Conservative max share-URL length: ~2000 chars survives every browser and the chat and email programs
+   people paste links into, which truncate longer URLs. A truncated #board= payload rebuilds a corrupt
+   board, so no link is made past this ceiling. */
 const MAX_SHARE_URL_LEN = 2000;
 const BOARD_HASH_KEY = 'board';
 
-/* Drop keys whose value is a default (null / false / empty array / empty object) so
-   the share payload doesn't spend ~600 chars per perm on unset fields. Battlefield
-   .restore() reads every such field through a `?? default` / `if (...)` guard, so a
-   missing key rebuilds identically to an explicit default. Mutates and returns obj. */
+/* Drop keys whose value is a default (null / false / empty array / empty object) so the share payload
+   doesn't spend ~600 chars per perm on unset fields. Battlefield.restore() reads every such field through
+   a `?? default` / `if (...)` guard, so a missing key rebuilds identically. Mutates and returns obj. */
 function _stripDefaults(obj) {
   for (const k of Object.keys(obj)) {
     const v = obj[k];
-    if (v === null || v === false ||
-        (Array.isArray(v) && v.length === 0) ||
-        (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0)) {
-      delete obj[k];
-    }
+    if (v === null || v === false || (Array.isArray(v) && v.length === 0) ||
+        (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0)) delete obj[k];
   }
   return obj;
 }
 
-/* Replace every embedded Scryfall card object in a serialized board with just its
-   name, and strip default-valued fields. Returns a deep copy — the original `data`
-   (used by file export / autosave) keeps its full card objects. Cards live on perms,
-   commanders, emblems, and exile. */
+/* Replace every embedded Scryfall card object in a serialized board with just its name and strip
+   default-valued fields. Returns a deep copy (file export / autosave keep the full card objects). */
 function _boardToLiteRecipe(data) {
   const lite = JSON.parse(JSON.stringify(data));
+  const nameOnly = (o) => { o.cardName = o.card && o.card.name; delete o.card; _stripDefaults(o); };
   for (const p of lite.perms || []) {
     p.cardName = (p.scryfallData && p.scryfallData.name) || null;
     delete p.scryfallData;
@@ -541,28 +486,25 @@ function _boardToLiteRecipe(data) {
   for (const f of lite.firedAbilities || []) _stripDefaults(f);
   for (const pl of lite.players || []) {
     // Drop gameState keys still at their default (restore backfills from DEFAULT_GAME_STATE).
-    if (pl.gameState && typeof DEFAULT_GAME_STATE !== 'undefined') {
+    if (pl.gameState) {
       const gs = pl.gameState;
       for (const k of Object.keys(gs)) {
         const v = gs[k];
-        if (v === DEFAULT_GAME_STATE[k] ||
-            (v && typeof v === 'object' && Object.keys(v).length === 0)) delete gs[k];
+        if (v === DEFAULT_GAME_STATE[k] || (v && typeof v === 'object' && Object.keys(v).length === 0)) delete gs[k];
       }
     }
-    for (const c of pl.commanders || []) { c.cardName = c.card && c.card.name; delete c.card; _stripDefaults(c); }
-    for (const em of pl.emblems || []) { em.cardName = em.card && em.card.name; delete em.card; _stripDefaults(em); }
+    for (const o of [...(pl.commanders || []), ...(pl.emblems || [])]) nameOnly(o);
     if (pl.libraryTop) pl.libraryTopName = pl.libraryTop.name;
     delete pl.libraryTop;
     _stripDefaults(pl);
   }
-  for (const e of lite.exile || []) { e.cardName = e.card && e.card.name; delete e.card; _stripDefaults(e); }
+  for (const e of lite.exile || []) nameOnly(e);
   return lite;
 }
 
-/* Inverse of _boardToLiteRecipe: re-fetch each card by name (tokens via the token
-   search) and put a real Scryfall object back where the stub was, producing a recipe
-   Battlefield.restore() can consume. Fetches are deduped and run in parallel. Any
-   card that can't be re-fetched is dropped so restore doesn't choke on a null card. */
+/* Inverse of _boardToLiteRecipe: re-fetch each card by name (tokens via the token search) and put a real
+   Scryfall object back where the stub was. Fetches are deduped and parallel. A card that can't be
+   re-fetched is dropped so restore doesn't choke on a null card. */
 async function _hydrateLiteRecipe(lite) {
   const cache = new Map();
   const getCard = (name, isToken) => {
@@ -571,7 +513,7 @@ async function _hydrateLiteRecipe(lite) {
     if (cache.has(key)) return cache.get(key);
     const p = (async () => {
       let card = isToken ? await fetchTokenByName(name) : await fetchCardByName(name);
-      if (!card && isToken) card = await fetchCardByName(name);  // token search missed — try as a card
+      if (!card && isToken) card = await fetchCardByName(name);  // token search missed: try as a card
       return card;
     })();
     cache.set(key, p);
@@ -580,13 +522,14 @@ async function _hydrateLiteRecipe(lite) {
 
   // Kick off every fetch, then await them all.
   const jobs = [];
-  for (const p of lite.perms || []) jobs.push(getCard(p.cardName, p.isToken).then(c => { p.scryfallData = c; delete p.cardName; }));
+  const fill = (o, nameKey, field, isToken) =>
+    jobs.push(getCard(o[nameKey], isToken).then(card => { o[field] = card || null; delete o[nameKey]; }));
+  for (const p of lite.perms || []) fill(p, 'cardName', 'scryfallData', p.isToken);
   for (const pl of lite.players || []) {
-    for (const c of pl.commanders || []) jobs.push(getCard(c.cardName, false).then(card => { c.card = card; delete c.cardName; }));
-    for (const em of pl.emblems || []) jobs.push(getCard(em.cardName, false).then(card => { em.card = card; delete em.cardName; }));
-    if (pl.libraryTopName) jobs.push(getCard(pl.libraryTopName, false).then(card => { pl.libraryTop = card || null; delete pl.libraryTopName; }));
+    for (const o of [...(pl.commanders || []), ...(pl.emblems || [])]) fill(o, 'cardName', 'card', false);
+    if (pl.libraryTopName) fill(pl, 'libraryTopName', 'libraryTop', false);
   }
-  for (const e of lite.exile || []) jobs.push(getCard(e.cardName, false).then(card => { e.card = card; delete e.cardName; }));
+  for (const e of lite.exile || []) fill(e, 'cardName', 'card', false);
   for (const o of [...(lite.perms || []), ...(lite.firedAbilities || [])]) {
     if (!o.linkedCardNames) continue;
     const names = o.linkedCardNames;
@@ -595,7 +538,6 @@ async function _hydrateLiteRecipe(lite) {
   }
   await Promise.all(jobs);
 
-  // Drop anything whose card could not be resolved.
   lite.perms = (lite.perms || []).filter(p => p.scryfallData);
   lite.exile = (lite.exile || []).filter(e => e.card);
   for (const pl of lite.players || []) {
@@ -605,18 +547,24 @@ async function _hydrateLiteRecipe(lite) {
   return lite;
 }
 
+/* Base64 ↔ URL-safe base64 (no padding). */
+function _toB64url(b64) { return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function _fromB64url(str) {
+  let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  return b64;
+}
+
 /* Uint8Array → URL-safe base64 (btoa is Latin-1, so feed it a binary string). */
 function _bytesToB64url(bytes) {
   let s = '';
   for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return _toB64url(btoa(s));
 }
 
 /* URL-safe base64 → Uint8Array. */
 function _b64urlToBytes(str) {
-  let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-  while (b64.length % 4) b64 += '=';
-  const bin = atob(b64);
+  const bin = atob(_fromB64url(str));
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
@@ -625,16 +573,13 @@ function _b64urlToBytes(str) {
 /* Pipe bytes through a CompressionStream / DecompressionStream and collect the result. */
 async function _streamBytes(bytes, stream) {
   const piped = new Blob([bytes]).stream().pipeThrough(stream);
-  const buf = await new Response(piped).arrayBuffer();
-  return new Uint8Array(buf);
+  return new Uint8Array(await new Response(piped).arrayBuffer());
 }
 
-/* JSON → URL-safe payload. Preferred path: deflate-raw compress → base64url, marked with
-   a leading '~' (URL-safe, not in the base64url alphabet) so decode knows the scheme.
-   The board JSON is full of repeated keys/ids, which deflate collapses dramatically,
-   typically shrinking the link several-fold. Fallback when CompressionStream is missing
-   (or fails): the legacy encodeURIComponent→btoa base64url, with no '~' prefix —
-   encodeURIComponent first so non-ASCII (accented card names) survives btoa's Latin-1. */
+/* JSON → URL-safe payload. Preferred: deflate-raw compress → base64url, marked with a leading '~' (not in
+   the base64url alphabet) so decode knows the scheme; repeated keys/ids shrink the link several-fold.
+   Fallback when CompressionStream is missing or fails: the legacy encodeURIComponent→btoa base64url with no
+   '~' prefix (encodeURIComponent first so accented card names survive btoa's Latin-1). */
 async function _encodeBoardToPayload(data) {
   const json = JSON.stringify(data);
   if (typeof CompressionStream !== 'undefined') {
@@ -644,23 +589,18 @@ async function _encodeBoardToPayload(data) {
       return '~' + _bytesToB64url(packed);
     } catch (e) { /* fall through to plain base64 */ }
   }
-  const b64 = btoa(encodeURIComponent(json));
-  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return _toB64url(btoa(encodeURIComponent(json)));
 }
 
-/* Inverse of _encodeBoardToPayload. A leading '~' marks the deflate-raw scheme; anything
-   else is a legacy plain-base64 payload. Async (decompression is stream-based). Throws on
-   malformed input (caller catches). */
+/* Inverse of _encodeBoardToPayload: '~' marks deflate-raw, anything else is legacy plain base64.
+   Throws on malformed input (caller catches). */
 async function _decodeBoardFromPayload(payload) {
   if (payload[0] === '~') {
     const bytes = _b64urlToBytes(payload.slice(1));
     const out = await _streamBytes(bytes, new DecompressionStream('deflate-raw'));
     return JSON.parse(new TextDecoder().decode(out));
   }
-  let b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-  while (b64.length % 4) b64 += '=';
-  const json = decodeURIComponent(atob(b64));
-  return JSON.parse(json);
+  return JSON.parse(decodeURIComponent(atob(_fromB64url(payload))));
 }
 
 /* Pull the board payload out of the current URL hash, or null if none. */
@@ -670,31 +610,27 @@ function _getBoardPayloadFromUrl() {
   return m ? m[1] : null;
 }
 
-/* Remove the #board= payload from the address bar without reloading, so later
-   edits/refreshes persist via autosave instead of re-sharing the original link. */
+/* Remove the #board= payload from the address bar so later edits and refreshes persist via autosave. */
 function _stripBoardHash() {
   history.replaceState('', document.title, window.location.pathname + window.location.search);
 }
 
-/* Page-load restore: a #board= URL takes precedence over the localStorage autosave.
-   The URL path is async (cards are re-fetched by name), so it renders again on its
-   own when done. On success the hash is stripped (autosave then owns ongoing
-   persistence). A corrupt payload or failed restore falls back to the autosave. */
+/* Page-load restore: a #board= URL takes precedence over the autosave. The URL path is async (cards are
+   re-fetched by name) and renders again when done. A corrupt payload or failed restore falls back to the
+   autosave. */
 function _restoreFromUrlOrAutosave() {
   const payload = _getBoardPayloadFromUrl();
   if (!payload) {
-    // No shared-link board: restore the autosaved board, or — on a first visit with
-    // nothing remembered — fall back to the bundled Default Board scenario.
+    // No shared-link board: the autosaved board, else (first visit) the bundled Default Board.
     if (!_autoRestoreBoard()) _loadDefaultBoard();
     return;
   }
 
-  // Strip the hash immediately so a slow/failed decode/fetch can't leave a re-shareable URL.
+  // Strip the hash at once so a slow or failed decode/fetch can't leave a re-shareable URL.
   _stripBoardHash();
 
-  // Suppress autosave until the async restore settles, so the empty initial render
-  // can't wipe the user's autosaved board before (or instead of) the URL board loads.
-  // Decode is async (decompression is stream-based), so it lives inside the chain too.
+  // Suppress autosave until the async restore settles, so the empty initial render can't wipe the
+  // user's autosaved board before (or instead of) the URL board loads.
   _urlRestoreInFlight = true;
   _showProcessingBar();
   Promise.resolve()
@@ -705,10 +641,9 @@ function _restoreFromUrlOrAutosave() {
     .finally(() => { _urlRestoreInFlight = false; _hideProcessingBar(); renderAll(); });
 }
 
-/* Copy text to the clipboard, resolving true/false. Uses the async Clipboard API
-   when available (secure contexts), with a legacy execCommand fallback. */
+/* Copy text to the clipboard, resolving true/false (async Clipboard API, else execCommand). */
 function _copyToClipboard(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
+  if (navigator.clipboard?.writeText) {
     return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
   }
   try {
@@ -726,48 +661,26 @@ function _copyToClipboard(text) {
   }
 }
 
-/* Build a shareable URL for the current board and copy it to the clipboard.
-   Refuses (with guidance) when the board is empty or the link would be too long. */
+/* Build a shareable URL for the current board and copy it. Refuses (with guidance) when the board is
+   empty or the link would be too long. */
 async function shareBoard() {
   const data = Battlefield.serialize();
-  if (!_boardHasContent(data)) {
-    if (typeof _showSBAToast === 'function') _showSBAToast('The board is empty — nothing to share.');
-    return;
-  }
+  if (!_boardHasContent(data)) { _showSBAToast('The board is empty — nothing to share.'); return; }
 
   const payload = await _encodeBoardToPayload(_boardToLiteRecipe(data));
-  const base = window.location.origin + window.location.pathname;
-  const url = base + '#' + BOARD_HASH_KEY + '=' + payload;
+  const url = window.location.origin + window.location.pathname + '#' + BOARD_HASH_KEY + '=' + payload;
 
-  if (url.length > MAX_SHARE_URL_LEN) {
-    _showShareTooLargeDialog();
-    return;
-  }
+  if (url.length > MAX_SHARE_URL_LEN) { _showShareTooLargeDialog(); return; }
 
   _copyToClipboard(url).then(ok => {
-    if (typeof _showSBAToast !== 'function') return;
     if (ok) _showSBAToast('Share link copied to clipboard. Opening it re-fetches each card by name from Scryfall, so it needs an internet connection, and any custom or unmatched cards (e.g. hand-made tokens) may not carry over — use "Export board to file" for an exact, offline copy.', 'success');
     else _showShareLinkFallback(url);
   });
 }
 
-/* Shown when the encoded board exceeds MAX_SHARE_URL_LEN: explains why no link was
-   produced and how to share the board anyway. Non-dismissive info modal — no link
-   is generated and nothing is written to the clipboard. */
+/* Shown when the encoded board exceeds MAX_SHARE_URL_LEN: why no link was made and how to share anyway. */
 function _showShareTooLargeDialog() {
-  const overlayId = 'share-too-large-overlay';
-  const existing = document.getElementById(overlayId);
-  if (existing) existing.remove();
-
-  function _close() {
-    const el = document.getElementById(overlayId);
-    if (el) el.remove();
-  }
-
-  const overlay = _createModalOverlay(overlayId, _close);
-  const modal = document.createElement('div');
-  modal.className = 'modal confirm-modal';
-  modal.innerHTML = `
+  const { modal, close } = _openDialog('share-too-large-overlay', 'modal confirm-modal', `
     <div class="modal-header">
       <h3>Board too large to share as a link</h3>
       <button class="modal-close" aria-label="Close">×</button>
@@ -791,31 +704,16 @@ function _showShareTooLargeDialog() {
     </div>
     <div class="modal-footer">
       <button class="btn btn-sm" id="share-too-large-ok">Got it</button>
-    </div>`;
+    </div>`);
 
-  modal.querySelector('.modal-close').addEventListener('click', _close);
-  modal.querySelector('#share-too-large-ok').addEventListener('click', _close);
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
-  modal.querySelector('#share-too-large-ok').focus();
+  const ok = modal.querySelector('#share-too-large-ok');
+  ok.addEventListener('click', close);
+  ok.focus();
 }
 
-/* Shown when the link fits but the clipboard write was blocked — offers the URL for
-   manual copy so the share still works. */
+/* Shown when the link fits but the clipboard write was blocked: offers the URL for manual copy. */
 function _showShareLinkFallback(url) {
-  const overlayId = 'share-link-fallback-overlay';
-  const existing = document.getElementById(overlayId);
-  if (existing) existing.remove();
-
-  function _close() {
-    const el = document.getElementById(overlayId);
-    if (el) el.remove();
-  }
-
-  const overlay = _createModalOverlay(overlayId, _close);
-  const modal = document.createElement('div');
-  modal.className = 'modal confirm-modal';
-  modal.innerHTML = `
+  const { modal, close } = _openDialog('share-link-fallback-overlay', 'modal confirm-modal', `
     <div class="modal-header">
       <h3>Copy share link</h3>
       <button class="modal-close" aria-label="Close">×</button>
@@ -827,14 +725,11 @@ function _showShareLinkFallback(url) {
     </div>
     <div class="modal-footer">
       <button class="btn btn-sm" id="share-link-fallback-ok">Close</button>
-    </div>`;
+    </div>`);
 
   const ta = modal.querySelector('.share-link-textarea');
   ta.value = url;
-  modal.querySelector('.modal-close').addEventListener('click', _close);
-  modal.querySelector('#share-link-fallback-ok').addEventListener('click', _close);
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
+  modal.querySelector('#share-link-fallback-ok').addEventListener('click', close);
   ta.focus();
   ta.select();
 }
@@ -845,18 +740,11 @@ function renderPlayerTabs() {
   if (!container) return;
 
   container.style.display = 'flex';
-
-  let html = '';
-  for (const player of Battlefield.players) {
-    const isActive = player.id === Battlefield.activePlayerId;
-    html += `<button class="player-tab${isActive ? ' active' : ''}" onclick="switchPlayer('${player.id}')">
+  container.innerHTML = Battlefield.players.map(player => `<button class="player-tab${player.id === Battlefield.activePlayerId ? ' active' : ''}" onclick="switchPlayer('${player.id}')">
       <span class="player-tab-name">${escapeHtml(player.name)}</span>
       <span class="player-tab-life">${player.gameState.currentLife}</span>
       ${player.id !== 'player_0' ? `<span class="player-tab-remove" onclick="event.stopPropagation(); removePlayer('${player.id}')">&times;</span>` : ''}
-    </button>`;
-  }
-  html += `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()">+</button>`;
-  container.innerHTML = html;
+    </button>`).join('') + `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()">+</button>`;
 }
 
 function switchPlayer(playerId) {
@@ -892,9 +780,8 @@ function initPanelResize() {
     e.preventDefault();
     startX = e.clientX;
     startWidth = document.querySelector('.left-panel').getBoundingClientRect().width;
-    // The thinnest the battlefield may get is the width of the player-identification
-    // bars: shrinking it further would push the tabs into the Layer Inspector. Cap the
-    // left-panel width so the center column never narrows past that single-row tab width.
+    // The battlefield may get no thinner than the player tabs' single row (else they would run into the
+    // Layer Inspector), so the left panel's width is capped.
     const maxLeftWidth = _maxLeftPanelWidth(layout);
     _setupDrag(handle, 'col-resize', (e2) => {
       const newWidth = Math.max(200, Math.min(maxLeftWidth, startWidth + (e2.clientX - startX)));
@@ -903,23 +790,18 @@ function initPanelResize() {
   });
 }
 
-/* Largest left-panel width that still leaves the center battlefield at least as wide
-   as the player-tabs row — i.e. the point where the player bars just touch the Layer
-   Inspector. Measured live so it tracks the current player count. */
+/* Largest left-panel width that still leaves the battlefield at least as wide as the player-tabs row,
+   measured live so it tracks the player count. The Layer Inspector and the handle are fixed-width. */
 function _maxLeftPanelWidth(layout) {
   const layoutWidth = layout.getBoundingClientRect().width;
-  // Right column (Layer Inspector) and the resize handle are fixed-width in the grid.
   const inspector = layout.querySelector('.panel:last-child');
   const inspectorWidth = inspector ? inspector.getBoundingClientRect().width : 380;
   const handle = document.getElementById('left-resize-handle');
   const handleWidth = handle ? handle.getBoundingClientRect().width : 6;
-  const tabsWidth = _playerTabsRowWidth();
-  // Keep at least the original 200px minimum so the left panel stays usable.
-  return Math.max(200, layoutWidth - inspectorWidth - handleWidth - tabsWidth);
+  return Math.max(200, layoutWidth - inspectorWidth - handleWidth - _playerTabsRowWidth());
 }
 
-/* Intrinsic single-row width of the player-tabs container (sum of tab widths + gaps +
-   horizontal padding), independent of any current flex-wrapping. */
+/* Intrinsic single-row width of the player-tabs container (tab widths + gaps + horizontal padding). */
 function _playerTabsRowWidth() {
   const tabsEl = document.getElementById('player-tabs');
   if (!tabsEl) return 200;
@@ -929,13 +811,11 @@ function _playerTabsRowWidth() {
   const kids = Array.from(tabsEl.children);
   if (!kids.length) return 200;
   const childrenW = kids.reduce((s, k) => s + k.getBoundingClientRect().width, 0);
-  // +4px guards against sub-pixel rounding so the last tab (the add "+" button) never
-  // wraps onto a second row right at the minimum width.
+  // +4px guards against sub-pixel rounding, so the add "+" tab never wraps at the minimum width.
   return Math.ceil(padX + childrenW + gap * (kids.length - 1)) + 4;
 }
-/* Vertical resize handles between left-panel sections.
-   Dragging a handle resizes only the section ABOVE it (growing or shrinking it).
-   The left panel scrolls naturally if total content exceeds viewport. */
+
+/* Vertical resize handles between left-panel sections: dragging one resizes only the section above it. */
 function initSectionResize() {
   document.querySelectorAll('.section-v-resize').forEach(handle => {
     handle.addEventListener('mousedown', (e) => {
@@ -948,15 +828,12 @@ function initSectionResize() {
       const startAboveH = above.getBoundingClientRect().height;
 
       _setupDrag(handle, 'row-resize', (e2) => {
-        const dy = e2.clientY - startY;
-        const newAboveH = Math.max(60, startAboveH + dy);
-        above.style.flex = `0 0 ${newAboveH}px`;
+        above.style.flex = `0 0 ${Math.max(60, startAboveH + e2.clientY - startY)}px`;
       });
     });
   });
 }
 /* [END: INIT] */
-
 
 /* [KEY: SEARCH-UI] */
 let _lastSearchQuery = '';
@@ -968,14 +845,10 @@ function bindSearchUI() {
   const tokenToggle = document.getElementById('search-token-toggle');
   let debounce = null;
 
-  if (tokenToggle) {
-    tokenToggle.addEventListener('change', () => {
-      _searchTokensMode = tokenToggle.checked;
-      if (_lastSearchQuery.length >= 2) {
-        doSearch(_lastSearchQuery);
-      }
-    });
-  }
+  tokenToggle?.addEventListener('change', () => {
+    _searchTokensMode = tokenToggle.checked;
+    if (_lastSearchQuery.length >= 2) doSearch(_lastSearchQuery);
+  });
 
   input.addEventListener('input', () => {
     clearTimeout(debounce);
@@ -1014,23 +887,9 @@ function renderSearchResults(cards) {
   }
 
   let html = `<div class="search-results-header"><span class="search-count">${cards.length} result${cards.length !== 1 ? 's' : ''}</span><button class="search-close-btn" onclick="closeSearch()" title="Close search results">&#x2715; Close</button></div>`;
-  html += cards.map((card, i) => {
-    const isToken = _isTokenCard(card);
-    const imgUri = card.image_uris?.small || (card.card_faces && card.card_faces[0]?.image_uris?.small) || '';
-    return `
-    <div class="search-result-card" data-idx="${i}">
-      <img src="${imgUri}" alt="${escapeAttr(card.name)}" loading="lazy" onerror="this.style.display='none'">
-      <div class="search-result-info">
-        <strong>${escapeHtml(card.name)}${isToken ? '<span class="search-result-token-badge">TOKEN</span>' : ''}</strong>
-        <span class="search-result-type">${escapeHtml(card.type_line || '')}</span>
-      </div>
-      <button class="btn-add-card" title="Add to battlefield">+</button>
-    </div>`;
-  }).join('');
+  html += cards.map((card, i) => _searchResultCardHtml(card, i, 'Add to battlefield')).join('');
 
-  if (hasMoreScryfallResults()) {
-    html += `<button class="btn-load-more" id="load-more-btn">Load more results…</button>`;
-  }
+  if (hasMoreScryfallResults()) html += `<button class="btn-load-more" id="load-more-btn">Load more results…</button>`;
 
   results.innerHTML = html;
 
@@ -1043,26 +902,22 @@ function renderSearchResults(cards) {
   });
 
   const loadMoreBtn = document.getElementById('load-more-btn');
-  if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', async () => {
-      loadMoreBtn.textContent = 'Loading…';
-      loadMoreBtn.disabled = true;
-      const moreCards = await searchScryfall(_lastSearchQuery, { loadMore: true, searchTokens: _searchTokensMode });
-      renderSearchResults(moreCards);
-    });
-  }
+  loadMoreBtn?.addEventListener('click', async () => {
+    loadMoreBtn.textContent = 'Loading…';
+    loadMoreBtn.disabled = true;
+    renderSearchResults(await searchScryfall(_lastSearchQuery, { loadMore: true, searchTokens: _searchTokensMode }));
+  });
+}
+
+/* A card with two faces to choose between (not a Room, whose faces are both kept). */
+function _needsFaceChoice(card) {
+  const isRoom = card.card_faces?.some(f => (f.type_line || '').includes('Room'));
+  return !isRoom && card.card_faces?.length >= 2 && (_hasChooseableFaces(card) || card.layout === 'modal_dfc');
 }
 
 function addCardToBattlefield(card) {
-  const layout = card.layout || '';
-  const isRoom = card.card_faces?.some(f => (f.type_line || '').includes('Room'));
-  const needsFaceChoice = !isRoom && card.card_faces?.length >= 2 &&
-    (_hasChooseableFaces(card) || layout === 'modal_dfc');
-  if (needsFaceChoice) {
-    _showSplitFaceModal(card);
-    return;
-  }
-  _doAddCardToBattlefield(card, {});
+  if (_needsFaceChoice(card)) _showSplitFaceModal(card);
+  else _doAddCardToBattlefield(card, {});
 }
 
 function _doAddCardToBattlefield(card, opts) {
@@ -1070,26 +925,26 @@ function _doAddCardToBattlefield(card, opts) {
     ? card.card_faces[opts.faceIndex]
     : card;
   const typeLine = (resolvedFace.type_line || card.type_line || '').toLowerCase();
-  const isSpellType = /\b(instant|sorcery)\b/.test(typeLine);
+  const clearSearch = () => {
+    document.getElementById('card-search-input').value = '';
+    document.getElementById('search-results').innerHTML = '';
+  };
 
-  if (isSpellType) {
+  if (/\b(instant|sorcery)\b/.test(typeLine)) {
     const spell = Battlefield.addSpell(card, {
       ...opts,
       controller: Battlefield.activePlayerId,
       owner: Battlefield.activePlayerId,
     });
-    document.getElementById('card-search-input').value = '';
-    document.getElementById('search-results').innerHTML = '';
+    clearSearch();
     Battlefield.inspectedId = spell.id;
     Battlefield.evaluate();
     renderAll();
     return;
   }
 
-  const isToken = _isTokenCard(card);
-  const perm = Battlefield.addPermanent(card, { isToken, ...opts });
-  document.getElementById('card-search-input').value = '';
-  document.getElementById('search-results').innerHTML = '';
+  const perm = Battlefield.addPermanent(card, { isToken: _isTokenCard(card), ...opts });
+  clearSearch();
   Battlefield.evaluate();
   renderAll();
   if (Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
@@ -1132,8 +987,7 @@ function _confirmSplitFace(faceIndex) {
 }
 
 function _closeSplitFaceModal() {
-  const modal = document.getElementById('split-face-modal');
-  if (modal) modal.remove();
+  _removeEl('split-face-modal');
   _pendingSplitCard = null;
 }
 
@@ -1157,9 +1011,7 @@ function openDualOptionsPopup(permId) {
   _dualOptionsPermId = permId;
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
-  if (perm.isChooseableFace) {
-    _dualOptionsTempFace = perm.activeFaceIndex ?? 0;
-  }
+  if (perm.isChooseableFace) _dualOptionsTempFace = perm.activeFaceIndex ?? 0;
 
   let overlay = document.getElementById('dual-options-overlay');
   if (!overlay) {
@@ -1172,20 +1024,17 @@ function openDualOptionsPopup(permId) {
 }
 
 function _renderDualOptionsContent() {
-  const permId = _dualOptionsPermId;
-  const perm = Battlefield.getPermById(permId);
+  const perm = Battlefield.getPermById(_dualOptionsPermId);
   if (!perm) return;
   const overlay = document.getElementById('dual-options-overlay');
   if (!overlay) return;
 
   const isRoom = perm.isRoom;
-  const isChooseable = perm.isChooseableFace;
 
   let optionsHtml = '';
   let footerHtml = '';
 
   if (isRoom && perm.roomFaces) {
-    const unlocked = perm.roomFaces.filter((_, i) => !perm.roomLocked[i]).length;
     optionsHtml = perm.roomFaces.map((rf, i) => {
       const locked = perm.roomLocked[i];
       return `<div class="dual-opt-entry ${locked ? '' : 'dual-opt-active'}">
@@ -1200,11 +1049,11 @@ function _renderDualOptionsContent() {
         ${rf.oracle_text ? `<div class="dual-opt-oracle">${escapeHtml(rf.oracle_text).replace(/\n/g, '<br>')}</div>` : ''}
       </div>`;
     }).join('');
-    // No footer needed for rooms — changes apply immediately
+    // Rooms apply changes at once, so the footer only closes
     footerHtml = `<div class="modal-footer">
       <button class="modal-popup-cancel-btn" onclick="closeDualOptionsPopup()">Done</button>
     </div>`;
-  } else if (isChooseable && perm.scryfallData?.card_faces) {
+  } else if (perm.isChooseableFace && perm.scryfallData?.card_faces) {
     const faces = perm.scryfallData.card_faces;
     optionsHtml = faces.map((f, i) => {
       const isSelected = _dualOptionsTempFace === i;
@@ -1282,26 +1131,19 @@ function closeSearch() {
 }
 
 function toggleTimestampExpand() {
-  const section = document.getElementById('timestamp-section');
-  if (!section) return;
-  section.classList.toggle('ts-collapsed');
+  document.getElementById('timestamp-section')?.classList.toggle('ts-collapsed');
 }
 
-/* Independent accordion toggle for a left-panel section: collapse/expand just this
-   section's body (state is in-memory only — resets each session). */
+/* Independent accordion toggle for a left-panel section (in memory only; resets each session). */
 function toggleLeftSection(headerEl) {
-  const section = headerEl.closest('.accordion-section');
-  if (section) section.classList.toggle('collapsed');
+  headerEl.closest('.accordion-section')?.classList.toggle('collapsed');
 }
 /* [END: SEARCH-UI] */
 
-/* [KEY: ZONE-DOCK] The zones and trackers under the timestamp list sit behind one
-   header, "Zones and game state", closed until wanted. Open, it is a plain list: a row
-   opens its panel underneath (one at a time; pressing it again closes it) and shows a
-   count when the zone holds anything. Exile, and with one player the graveyard and
-   library, have nothing to show in a panel but one row that opens their window, so
-   their rows open the window itself. The header carries the total, so a closed list
-   still says when something is in a zone. */
+/* [KEY: ZONE-DOCK] The zones and trackers under the timestamp list sit behind one header, "Zones and game
+   state", closed until wanted. Open, a row opens its panel underneath (one at a time; again closes it) and
+   shows a count when the zone holds anything. Exile, and with one player the graveyard and library, have
+   nothing to show in a panel, so their rows open the window itself. The header carries the total. */
 const ZONE_KEYS = ['commander', 'emblem', 'graveyard', 'library', 'exile', 'game', 'counter'];
 const ZONE_SECTION_IDS = { commander: 'commander-section', emblem: 'emblem-section', graveyard: 'graveyard-section',
   library: 'library-section', exile: 'exile-section', game: 'game-state-section', counter: 'counter-section' };

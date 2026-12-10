@@ -1,9 +1,30 @@
-/* Returns true if permId is a non-token copy card (has COPY effect and is not a token).
+/* Re-evaluate and redraw after an input changed the board. */
+function _evalAndRender() {
+  Battlefield.evaluate();
+  renderAll();
+}
+
+/* The "— pick —" dropdown row shared by the land type, colour, card type and abilities inputs. */
+function _pickSelectRow(label, title, setter, permId, options) {
+  return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
+    <span class="cda-label" title="${title}">${label}</span>
+    <select class="chosen-color-select" onchange="${setter}('${permId}', this.value)">
+      <option value="">— pick —</option>
+      ${options}
+    </select>
+  </div>`;
+}
+
+/* Options of a "pick" dropdown: plain strings, the current value selected. */
+function _plainOptions(values, val) {
+  return values.map(t => `<option value="${t}" ${val === t ? 'selected' : ''}>${t}</option>`).join('');
+}
+
+/* True if permId is a non-token copy card (has COPY effect and is not a token).
    Copy tokens should show bestow/mutate buttons; copy cards should not. */
 function _isNonTokenCopyCard(perm) {
   if (!perm || perm.isToken) return false;
-  // Imprint-driven copies (Dermotaxi) don't count: the imprint button still belongs on
-  // the source so the user can change what's exiled with it.
+  // Imprint-driven copies (Dermotaxi) don't count: the imprint button still belongs on the source
   return Battlefield.effects.some(e =>
     e.sourceId === perm.id &&
     e.type === EFFECT_TYPE.COPY &&
@@ -13,7 +34,7 @@ function _isNonTokenCopyCard(perm) {
 
 /* Render X value input for cards with variable X */
 function renderXValueInput(perm) {
-  // null = "X letter" (display X, treat as 0); 0 = explicitly 0; N = specific number
+  // null = the letter X (counted as 0); 0 = explicitly 0
   const displayVal = perm.xValue === null ? 'X' : (perm.xValue === 0 ? '' : perm.xValue);
   return `<div class="cda-counter-row" onclick="event.stopPropagation()">
     <span class="cda-label" title="Variable X value">X =</span>
@@ -25,12 +46,11 @@ function renderXValueInput(perm) {
 }
 
 function setXValue(permId, rawValue) {
-  // "X" or empty → null (display as X, treat as 0); otherwise parse as number
+  // "X" or empty is null (displayed as X, counted as 0)
   const strVal = String(rawValue).trim();
   const numVal = (strVal === '' || strVal.toLowerCase() === 'x') ? null : (parseInt(strVal) || 0);
   Battlefield.setXValue(permId, numVal);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* Toggle for a spell's optional additional cost ("Kicked", "Bargained", "Mayhem cost paid").
@@ -52,13 +72,11 @@ function toggleAdditionalCostPaid(permId, slot = 1) {
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
   Battlefield.setAdditionalCostPaid(permId, !perm['additionalCostPaid' + (slot > 1 ? slot : '')], slot);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function renderCDAInput(perm) {
   const val = perm.cdaUserValue ?? '';
-  // Find the CDA effect to get forEachDesc if available
   const cdaEff = Battlefield.effects.find(e => e.sourceId === perm.id &&
     ((e.type === EFFECT_TYPE.CDA_PT && (e.params.userAdjustable || (!e.params.forEachDesc && !e.params.compute))) ||
      (e.type === EFFECT_TYPE.MODIFY_PT && e.params.forEachDesc !== undefined && e.params.userAdjustable)));
@@ -91,15 +109,14 @@ function renderRollResultInputs(perm, effect) {
 
 function setRollResult(permId, index, value) {
   Battlefield.setRollResult(permId, index, value);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* "For each time it has attacked this turn" (Moraug): one count per creature the effect reaches,
    kept on that creature (Battlefield.setTimesAttacked). */
 function renderTimesAttackedInputs(effect) {
   const states = Battlefield.getAllFinalStates();
-  // Who it reaches, whatever the counts are (effectAppliesToPerm hides a "for each" at 0).
+  // Who it reaches whatever the counts are (effectAppliesToPerm hides a "for each" at 0)
   const reach = Object.assign({}, effect, { params: Object.assign({}, effect.params, { forEachDesc: undefined }) });
   const reached = Battlefield.permanents.filter(q => {
     const st = states.get(q.id);
@@ -119,14 +136,12 @@ function renderTimesAttackedInputs(effect) {
 
 function setTimesAttacked(permId, value) {
   Battlefield.setTimesAttacked(permId, value);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function setCDAValue(permId, value) {
   Battlefield.setCDAValue(permId, value);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* Render a card name text input for cards with "choose a creature card name" (or, Alpine Moon,
@@ -153,7 +168,6 @@ function _cardNameAutocompleteForChosen(permId, query) {
   const dropdown = document.getElementById('chosen-name-ac-' + permId);
   if (!dropdown) return;
   if (!query || query.length < 2) { dropdown.style.display = 'none'; return; }
-
   // Debounce Scryfall API calls
   if (_cardNameSearchTimeout) clearTimeout(_cardNameSearchTimeout);
   _cardNameSearchTimeout = setTimeout(async () => {
@@ -183,8 +197,7 @@ function _selectChosenCardName(permId, name) {
 function setChosenCardName(permId, name) {
   const trimmed = (name || '').trim();
   Battlefield.setChosenCardName(permId, trimmed || null);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* Render a creature type text input for cards with "choose a creature type" */
@@ -239,8 +252,7 @@ function setChosenCreatureType(permId, type) {
     return;
   }
   Battlefield.setChosenCreatureType(permId, chosen);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* Why typed text cannot be chosen as a creature type. */
@@ -264,54 +276,27 @@ function renderChosenLandTypeInput(perm) {
     ? [...TypeCatalog.officialSubtypes.land].filter(t => !basics.includes(t)).sort()
     : [];
   const types = nonbasic ? others : [...basics, ...others];
-  const options = types.map(t =>
-    `<option value="${t}" ${val === t ? 'selected' : ''}>${t}</option>`
-  ).join('');
-  return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
-    <span class="cda-label" title="Choose a ${nonbasic ? 'nonbasic ' : anyType ? '' : 'basic '}land type">Land type:</span>
-    <select class="chosen-color-select" onchange="setChosenLandType('${perm.id}', this.value)">
-      <option value="">— pick —</option>
-      ${options}
-    </select>
-  </div>`;
+  return _pickSelectRow('Land type:', `Choose a ${nonbasic ? 'nonbasic ' : anyType ? '' : 'basic '}land type`,
+    'setChosenLandType', perm.id, _plainOptions(types, val));
 }
 
 function setChosenLandType(permId, type) {
   Battlefield.setChosenLandType(permId, type || null);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* Render a color dropdown for cards with "choose a color" */
 function renderChosenColorInput(perm) {
   const val = perm.chosenColor || '';
-  const colors = ['White', 'Blue', 'Black', 'Red', 'Green'];
-  const options = colors.map(c =>
-    `<option value="${c}" ${val === c ? 'selected' : ''}>${c}</option>`
-  ).join('');
-  return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
-    <span class="cda-label" title="Choose a color">Color:</span>
-    <select class="chosen-color-select" onchange="setChosenColor('${perm.id}', this.value)">
-      <option value="">— pick —</option>
-      ${options}
-    </select>
-  </div>`;
+  return _pickSelectRow('Color:', 'Choose a color', 'setChosenColor', perm.id,
+    _plainOptions(['White', 'Blue', 'Black', 'Red', 'Green'], val));
 }
 
 /* Render a card type dropdown for cards with "choose a card type" (e.g. Serra's Emissary) */
 function renderChosenCardTypeInput(perm) {
   const val = perm.chosenCardType || '';
   const types = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Land', 'Planeswalker', 'Sorcery', 'Tribal'];
-  const options = types.map(t =>
-    `<option value="${t}" ${val === t ? 'selected' : ''}>${t}</option>`
-  ).join('');
-  return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
-    <span class="cda-label" title="Choose a card type">Card type:</span>
-    <select class="chosen-color-select" onchange="setChosenCardType('${perm.id}', this.value)">
-      <option value="">— pick —</option>
-      ${options}
-    </select>
-  </div>`;
+  return _pickSelectRow('Card type:', 'Choose a card type', 'setChosenCardType', perm.id, _plainOptions(types, val));
 }
 
 /* Render a dropdown for "choose two abilities from among …" (Greymond, Avacyn's Stalwart):
@@ -328,30 +313,21 @@ function renderChosenAbilitiesInput(perm) {
     const text = p.length > 2 ? p.slice(0, -1).join(', ') + ', and ' + p[p.length - 1] : p.join(' and ');
     return `<option value="${escapeAttr(text)}" ${val === text ? 'selected' : ''}>${escapeHtml(text.charAt(0).toUpperCase() + text.slice(1))}</option>`;
   }).join('');
-  return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
-    <span class="cda-label" title="Choose abilities">Abilities:</span>
-    <select class="chosen-color-select" onchange="setChosenAbilities('${perm.id}', this.value)">
-      <option value="">— pick —</option>
-      ${options}
-    </select>
-  </div>`;
+  return _pickSelectRow('Abilities:', 'Choose abilities', 'setChosenAbilities', perm.id, options);
 }
 
 function setChosenAbilities(permId, abilities) {
   Battlefield.setChosenAbilities(permId, abilities || null);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function setChosenCardType(permId, type) {
   Battlefield.setChosenCardType(permId, type || null);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function setChosenColor(permId, color) {
   Battlefield.setChosenColor(permId, color || null);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 

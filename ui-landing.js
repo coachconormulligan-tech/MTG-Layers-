@@ -1,13 +1,11 @@
 /* ui-landing.js — Dedicated landing page.
 
-   The front door of the app: a big card search where the player stages cards in
-   timestamp order, then presses "Examine final state" to enter the sandbox with
-   those cards auto-added. Pressing it with nothing staged restores the saved board
-   (or the bundled Default Board for a first-time visitor).
+   The front door: a big card search where the player stages cards in timestamp order, then presses
+   "Examine final state" to enter the sandbox with those cards added. With nothing staged it restores the
+   saved board (or the bundled Default Board for a first-time visitor).
 
-   Visibility is driven by `body.landing-active` (see styles.css), mirroring the
-   `body.utility-page-open` pattern. The sandbox DOM stays in place underneath and is
-   only rendered once we leave the landing page. */
+   Visibility is driven by `body.landing-active` (see styles.css), as `body.utility-page-open` is. The
+   sandbox DOM stays in place underneath and is only rendered once we leave the landing page. */
 
 /* [KEY: LANDING] */
 let _landingStaged = [];        // [{ uid, card }] in timestamp order (earliest first)
@@ -22,12 +20,10 @@ function bindLandingUI() {
   if (!input) return;
   let debounce = null;
 
-  if (tokenToggle) {
-    tokenToggle.addEventListener('change', () => {
-      _landingSearchTokens = tokenToggle.checked;
-      if (_landingLastQuery.length >= 2) _doLandingSearch(_landingLastQuery);
-    });
-  }
+  tokenToggle?.addEventListener('change', () => {
+    _landingSearchTokens = tokenToggle.checked;
+    if (_landingLastQuery.length >= 2) _doLandingSearch(_landingLastQuery);
+  });
 
   input.addEventListener('input', () => {
     clearTimeout(debounce);
@@ -55,7 +51,7 @@ function bindLandingUI() {
 function showLandingPage() {
   document.body.classList.add('landing-active');
 
-  // Offer a one-click return to the autosaved board, if one exists.
+  // Offer a one-click return to the autosaved board, if there is one.
   const cont = document.getElementById('landing-continue-btn');
   if (cont) {
     let hasSaved = false;
@@ -92,23 +88,9 @@ function _renderLandingSearchResults(cards) {
   }
 
   let html = `<div class="search-results-header"><span class="search-count">${cards.length} result${cards.length !== 1 ? 's' : ''}</span></div>`;
-  html += cards.map((card, i) => {
-    const isToken = _isTokenCard(card);
-    const imgUri = card.image_uris?.small || (card.card_faces && card.card_faces[0]?.image_uris?.small) || '';
-    return `
-    <div class="search-result-card" data-idx="${i}">
-      <img src="${imgUri}" alt="${escapeAttr(card.name)}" loading="lazy" onerror="this.style.display='none'">
-      <div class="search-result-info">
-        <strong>${escapeHtml(card.name)}${isToken ? '<span class="search-result-token-badge">TOKEN</span>' : ''}</strong>
-        <span class="search-result-type">${escapeHtml(card.type_line || '')}</span>
-      </div>
-      <button class="btn-add-card" title="Add to the examination list">+</button>
-    </div>`;
-  }).join('');
+  html += cards.map((card, i) => _searchResultCardHtml(card, i, 'Add to the examination list')).join('');
 
-  if (hasMoreScryfallResults()) {
-    html += `<button class="btn-load-more" id="landing-load-more-btn">Load more results…</button>`;
-  }
+  if (hasMoreScryfallResults()) html += `<button class="btn-load-more" id="landing-load-more-btn">Load more results…</button>`;
 
   results.innerHTML = html;
 
@@ -121,15 +103,13 @@ function _renderLandingSearchResults(cards) {
   });
 
   const loadMoreBtn = document.getElementById('landing-load-more-btn');
-  if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', async () => {
-      loadMoreBtn.textContent = 'Loading…';
-      loadMoreBtn.disabled = true;
-      const moreCards = await searchScryfall(_landingLastQuery, { loadMore: true, searchTokens: _landingSearchTokens });
-      _landingLastResults = moreCards;
-      _renderLandingSearchResults(moreCards);
-    });
-  }
+  loadMoreBtn?.addEventListener('click', async () => {
+    loadMoreBtn.textContent = 'Loading…';
+    loadMoreBtn.disabled = true;
+    const moreCards = await searchScryfall(_landingLastQuery, { loadMore: true, searchTokens: _landingSearchTokens });
+    _landingLastResults = moreCards;
+    _renderLandingSearchResults(moreCards);
+  });
 }
 
 function _landingAddStaged(card) {
@@ -164,7 +144,7 @@ function renderLandingStage() {
   if (wrap) wrap.hidden = false;
   list.innerHTML = _landingStaged.map((entry, i) => {
     const card = entry.card;
-    const imgUri = card.image_uris?.small || (card.card_faces && card.card_faces[0]?.image_uris?.small) || '';
+    const imgUri = _smallImageUri(card);
     return `
     <div class="landing-stage-item" draggable="true" data-uid="${entry.uid}">
       <span class="landing-stage-handle" title="Drag to reorder">⠿</span>
@@ -182,8 +162,7 @@ function renderLandingStage() {
   _initLandingStageDrag(list);
 }
 
-/* HTML5 drag reorder — mirrors initDragDrop() in ui-timestamp.js, but reorders the
-   _landingStaged array (the staging list is local, not a battlefield). */
+/* HTML5 drag reorder, as initDragDrop() in ui-timestamp.js, but of the local _landingStaged array. */
 function _initLandingStageDrag(container) {
   let draggedEl = null;
 
@@ -206,9 +185,7 @@ function _initLandingStageDrag(container) {
       e.preventDefault();
       if (item === draggedEl || !draggedEl) return;
       const rect = item.getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      if (e.clientY < midY) container.insertBefore(draggedEl, item);
-      else container.insertBefore(draggedEl, item.nextSibling);
+      container.insertBefore(draggedEl, e.clientY < rect.top + rect.height / 2 ? item : item.nextSibling);
     });
 
     item.addEventListener('dragenter', (e) => {
@@ -216,21 +193,14 @@ function _initLandingStageDrag(container) {
       if (item !== draggedEl) item.classList.add('ts-dragover');
     });
 
-    item.addEventListener('dragleave', () => {
-      item.classList.remove('ts-dragover');
-    });
+    item.addEventListener('dragleave', () => item.classList.remove('ts-dragover'));
   });
 }
 
-/* Add one staged card to the battlefield, reusing the sandbox add path. Split / MDFC
-   cards default to their first face so a batch add never stops on a face-choice modal;
-   the player can switch faces in the sandbox afterward. */
+/* Add one staged card to the battlefield by the sandbox add path. Split / MDFC cards take their first face so
+   a batch add never stops on a face-choice modal; faces can be switched in the sandbox. */
 function _addStagedCardToBattlefield(card) {
-  const layout = card.layout || '';
-  const isRoom = card.card_faces?.some(f => (f.type_line || '').includes('Room'));
-  const needsFaceChoice = !isRoom && card.card_faces?.length >= 2 &&
-    (_hasChooseableFaces(card) || layout === 'modal_dfc');
-  _doAddCardToBattlefield(card, needsFaceChoice ? { faceIndex: 0 } : {});
+  _doAddCardToBattlefield(card, _needsFaceChoice(card) ? { faceIndex: 0 } : {});
 }
 
 /* The landing-page call to action. Leaves the landing page and enters the sandbox:
@@ -248,13 +218,12 @@ function examineFinalState(forceContinue) {
     renderAll();
     _landingStaged = [];
   } else {
-    // No staged cards (or explicit "Continue"): no #board= here, so this is
-    // autosave-else-default. Both paths render on their own, but renderAll() covers
-    // the synchronous autosave-restore case.
+    // No staged cards (or "Continue"): no #board= here, so autosave-else-default. Both paths render on
+    // their own, but renderAll() covers the synchronous autosave restore.
     _restoreFromUrlOrAutosave();
     renderAll();
   }
 
-  if (typeof maybeShowWelcomePopup === 'function') maybeShowWelcomePopup();
+  maybeShowWelcomePopup();
 }
 /* [END: LANDING] */

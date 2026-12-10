@@ -1,15 +1,13 @@
 /* ui-tour.js — First-visit welcome popup + spotlight tour of the sandbox.
 
-   The welcome popup appears once, the first time a player arrives in the sandbox (it is
-   triggered from examineFinalState in ui-landing.js). It asks whether they'd like a quick
-   tour. If they accept, a spotlight walks through the major features one at a time; any
-   click or keypress advances, Escape ends. */
+   The welcome popup appears once, the first time a player reaches the sandbox (from examineFinalState in
+   ui-landing.js), and offers a quick tour: a spotlight walks through the major features; any click or
+   keypress advances, Escape ends. */
 
 /* [KEY: TOUR] */
 const WELCOME_KEY = 'layerInspector.welcomed.v1';
 
-/* Show the welcome popup the first time only. Marks the flag immediately so a refresh
-   mid-tour doesn't re-prompt. */
+/* Show the welcome popup the first time only; the flag is set at once so a refresh mid-tour doesn't re-prompt. */
 function maybeShowWelcomePopup() {
   let seen = false;
   try { seen = !!localStorage.getItem(WELCOME_KEY); } catch (e) { seen = true; }
@@ -19,20 +17,9 @@ function maybeShowWelcomePopup() {
 }
 
 function _showWelcomePopup() {
-  const overlayId = 'welcome-overlay';
-  if (document.getElementById(overlayId)) return;
+  if (document.getElementById('welcome-overlay')) return;
 
-  function _close() {
-    const el = document.getElementById(overlayId);
-    if (el) el.remove();
-  }
-
-  const overlay = _createModalOverlay(overlayId, _close);
-  overlay.classList.add('welcome-overlay');
-
-  const modal = document.createElement('div');
-  modal.className = 'modal welcome-modal';
-  modal.innerHTML = `
+  const { modal, close } = _openDialog('welcome-overlay', 'modal welcome-modal', `
     <div class="modal-header">
       <h3>Welcome to Layer Inspector</h3>
       <button class="modal-close" aria-label="Close">×</button>
@@ -44,19 +31,16 @@ function _showWelcomePopup() {
     <div class="modal-footer">
       <button class="btn btn-primary btn-sm" id="welcome-tour-btn">Yes, show me around</button>
       <button class="btn btn-sm" id="welcome-skip-btn">No thanks</button>
-    </div>`;
+    </div>`, 'welcome-overlay');
 
-  modal.querySelector('.modal-close').addEventListener('click', _close);
-  modal.querySelector('#welcome-skip-btn').addEventListener('click', _close);
-  modal.querySelector('#welcome-tour-btn').addEventListener('click', () => { _close(); startSandboxTour(); });
-
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
-  modal.querySelector('#welcome-tour-btn').focus();
+  const tourBtn = modal.querySelector('#welcome-tour-btn');
+  modal.querySelector('#welcome-skip-btn').addEventListener('click', close);
+  tourBtn.addEventListener('click', () => { close(); startSandboxTour(); });
+  tourBtn.focus();
 }
 
-/* Each step: a selector for the element to spotlight, the caption text, and optional
-   padding (px) around the highlight box. Missing selectors are skipped at runtime. */
+/* Each step: a selector for the element to spotlight, the caption, and optional padding (px) around the
+   highlight. Missing selectors are skipped at runtime. */
 const TOUR_STEPS = [
   { sel: '.search-section',  text: 'Search for cards here, then press the + on a result to add it to the battlefield.' },
   { sel: '#battlefield',     text: 'Your cards live on the battlefield. Click one to inspect how every layer affects it.', pad: 8 },

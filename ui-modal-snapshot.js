@@ -1,10 +1,6 @@
 /* ui-modal-snapshot.js — Board snapshot popup (camera button on spells/abilities).
    Shows the captured _firedAtSnapshot states. Extracted from ui-modals.js. */
 
-/* ============================================================================
-   Board Snapshot popup ("camera" button on spells/abilities)
-   ========================================================================= */
-
 /* Inline camera SVG button, styled like the top-right header icons. */
 function _renderSnapshotCameraBtn(permId) {
   return `<button class="header-icon-button insp-snapshot-btn"
@@ -30,13 +26,10 @@ function openSnapshotPopup(permId) {
     : perm.isTriggeredAbility ? 'triggered ability'
     : perm.isActivatedAbility ? 'activated ability'
     : 'spell/ability';
-  // Pick an initial selection: the source permanent if it's in the snapshot,
-  // otherwise the first permanent in the snapshot.
+  // Initial selection: the source permanent if it's in the snapshot, else the first one
   const snapPermIds = (snap.perms || []).filter(p => !p.isEmblem).map(p => p.id);
   const sourceId = perm.abilitySourceId || null;
-  const initialSelected = (sourceId && snapPermIds.includes(sourceId))
-    ? sourceId
-    : (snapPermIds[0] || null);
+  const initialSelected = (sourceId && snapPermIds.includes(sourceId)) ? sourceId : (snapPermIds[0] || null);
   _snapshotPopupState = { snap, selectedId: initialSelected, kindLabel };
 
   const overlay = _createModalOverlay('snapshot-modal-overlay', closeSnapshotPopup);
@@ -71,7 +64,6 @@ function closeSnapshotPopup() {
 function selectSnapshotCard(permId) {
   if (!_snapshotPopupState) return;
   _snapshotPopupState.selectedId = permId;
-  // Update selected outline on cards
   const board = document.getElementById('snapshot-board-container');
   if (board) {
     board.querySelectorAll('.bf-card.bf-card-snapshot-selected').forEach(el =>
@@ -82,8 +74,7 @@ function selectSnapshotCard(permId) {
   renderSnapshotDetail();
 }
 
-/* Render the right-pane "final computed state" view for the selected snapshot card.
-   Reuses ui-inspector's renderStateBlock so the layout matches the live inspector exactly. */
+/* Right-pane final state of the selected snapshot card (ui-inspector's renderStateBlock). */
 function renderSnapshotDetail() {
   const detail = document.getElementById('snapshot-detail-container');
   if (!detail || !_snapshotPopupState) return;
@@ -121,20 +112,16 @@ function renderSnapshotDetail() {
   `;
 }
 
-/* Read-only board renderer driven by a captured _firedAtSnapshot.
-   Mirrors the visual structure of renderBattlefield (per-player grouping, card art,
-   P/T overlay, counter badges, attached fan) but does not bind interactive handlers
-   and does not run SBA detection. */
+/* Read-only board renderer for a captured _firedAtSnapshot: like renderBattlefield but no handlers or SBA detection. */
 function renderSnapshotBoard(container, snap) {
   if (!container) return;
   const { perms, states, mutateStacks, bestowTargets, players, activePlayerId } = snap;
   const finalStates = states instanceof Map ? states : new Map(Object.entries(states || {}));
 
-  // Map id -> perm for lookups, filter out emblems and triggered abilities
   const battlefieldPerms = perms.filter(p => !p.isEmblem && !p.isTriggeredAbility && !p.isActivatedAbility);
   const permById = new Map(battlefieldPerms.map(p => [p.id, p]));
 
-  // Group perms by controller (post-Layer-2 controller from final state, falling back to owner)
+  // Group by controller (post-Layer-2, else owner)
   const groupsByController = new Map();
   for (const p of battlefieldPerms) {
     const ctrl = (finalStates.get(p.id)?.controller) || p.owner || (activePlayerId || 'player_0');
@@ -142,24 +129,18 @@ function renderSnapshotBoard(container, snap) {
     groupsByController.get(ctrl).push(p);
   }
 
-  // Player render order: active player first, then others
+  // Active player first, then others, then any controller not in the players array
   const playerOrder = [];
   if (activePlayerId && groupsByController.has(activePlayerId)) playerOrder.push(activePlayerId);
-  for (const pl of (players || [])) {
-    if (pl.id !== activePlayerId && groupsByController.has(pl.id)) playerOrder.push(pl.id);
-  }
-  // Add any controller seen in perms that wasn't in the players array (defensive)
-  for (const ctrl of groupsByController.keys()) {
-    if (!playerOrder.includes(ctrl)) playerOrder.push(ctrl);
-  }
+  for (const pl of (players || [])) if (pl.id !== activePlayerId && groupsByController.has(pl.id)) playerOrder.push(pl.id);
+  for (const ctrl of groupsByController.keys()) if (!playerOrder.includes(ctrl)) playerOrder.push(ctrl);
 
   if (battlefieldPerms.length === 0) {
     container.innerHTML = `<div class="snapshot-empty">No permanents were on the battlefield.</div>`;
     return;
   }
 
-  // Pre-compute attachers per target so we can fan auras/equipment behind their target.
-  // Snapshot perms don't carry effects, so we infer attachment from perm.targetId + bestowTargets.
+  // Attachers per target (snapshot perms carry no effects: inferred from perm.targetId + bestowTargets)
   const attachersByTarget = new Map();
   const attacherIds = new Set();
   for (const p of battlefieldPerms) {
@@ -176,7 +157,6 @@ function renderSnapshotBoard(container, snap) {
     attacherIds.add(p.id);
   }
 
-  // Mutate stacks (one card == one stack-top in the snapshot)
   const stackTopById = new Map();
   const inAnyStack = new Set();
   for (const stack of (mutateStacks || [])) {
@@ -190,9 +170,9 @@ function renderSnapshotBoard(container, snap) {
     const fs = finalStates.get(p.id);
     if (!fs) return '';
     if (!(fs.types || []).includes('Creature')) return '';
-    const pw = (fs.power !== null && fs.power !== undefined) ? fs.power : p.printedPower;
-    const tg = (fs.toughness !== null && fs.toughness !== undefined) ? fs.toughness : p.printedToughness;
-    if (pw === null || pw === undefined) return '';
+    const pw = fs.power ?? p.printedPower;
+    const tg = fs.toughness ?? p.printedToughness;
+    if (pw == null) return '';
     return `<div class="snapshot-card-pt">${escapeHtml(String(pw))}/${escapeHtml(String(tg))}</div>`;
   }
 
@@ -212,11 +192,6 @@ function renderSnapshotBoard(container, snap) {
     return parts.join('');
   }
 
-  function renderSnapCounters(p) {
-    if (typeof renderBfCounterBadges === 'function') return renderBfCounterBadges(p);
-    return '';
-  }
-
   function renderSnapCard(p) {
     const tapped = p.tapped ? ' bf-card-tapped' : '';
     const faceDown = p.isFaceDown ? ' bf-card-facedown' : '';
@@ -233,7 +208,7 @@ function renderSnapshotBoard(container, snap) {
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       <div class="bf-card-overlay"></div>
       ${renderSnapBadges(p)}
-      ${renderSnapCounters(p)}
+      ${renderBfCounterBadges(p)}
     </div>`;
   }
 
@@ -248,8 +223,8 @@ function renderSnapshotBoard(container, snap) {
   }
 
   function renderPerm(p) {
-    if (attacherIds.has(p.id)) return ''; // fan'd behind their target
-    if (inAnyStack.has(p.id) && !stackTopById.has(p.id)) return ''; // only top of stack renders
+    if (attacherIds.has(p.id)) return '';
+    if (inAnyStack.has(p.id) && !stackTopById.has(p.id)) return '';
     if (stackTopById.has(p.id)) {
       const stack = stackTopById.get(p.id);
       const cards = stack.map(id => permById.get(id)).filter(Boolean);

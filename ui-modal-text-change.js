@@ -1,6 +1,37 @@
 /* ui-modal-text-change.js — Text-change cluster: standard text-change, swirl (color),
-   exchange (deadpool / target swap), exchange-control, creature-type modal.
-   Extracted from ui-modals.js. */
+   exchange (deadpool / target swap), exchange-control, creature-type modal. */
+
+const _TC_COLORS = ['white', 'blue', 'black', 'red', 'green'];
+const _TC_LANDS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
+
+/* <option>s of permanents, one selected. */
+function _permOptions(perms, selectedId) {
+  return perms.map(p => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${escapeHtml(permDisplayName(p))}</option>`).join('');
+}
+
+/* The text change's changeType as the open modal's effect has it. */
+function _textChangeType() {
+  return _textChangeEffect(_textModalSourceId)?.params.changeType || 'color_or_land';
+}
+
+/* A target's text after earlier layer 3 effects; the top of a mutate stack has the abilities of every card in it. */
+function _layer3DisplayText(targetId) {
+  const layer3Text = Battlefield.getLayer3Text(targetId, _textModalSourceId);
+  const stack = Battlefield.getStack(targetId);
+  if (!(stack && stack[0] === targetId && stack.length > 1)) return layer3Text;
+  const lines = t => t.split('\n').map(l => l.trim()).filter(Boolean);
+  const topLines = lines(layer3Text);
+  const seenAb = new Set(topLines.map(l => l.toLowerCase()));
+  const allLines = [...topLines];
+  for (let i = 1; i < stack.length; i++) {
+    for (const line of lines(Battlefield.getLayer3Text(stack[i], _textModalSourceId))) {
+      const lw = line.toLowerCase();
+      const allowDup = /^(?:at|when|whenever)\b/.test(lw) || /\bat the beginning\b|\bwhenever\b/i.test(lw) || /^ward\b/i.test(lw);
+      if (allowDup || !seenAb.has(lw)) { seenAb.add(lw); allLines.push(line); }
+    }
+  }
+  return allLines.join('\n');
+}
 
 /* [KEY: MODAL-TEXT]  —  Text-change targeting/word-replacement modal (expanded) */
 let _textModalSourceId = null;
@@ -27,8 +58,7 @@ function openStandardTextModal(permId, effect) {
 
   const overlay = _createModalOverlay('text-modal-overlay', closeTextChangeModal);
 
-  // The list is the single picker's (cards-targeting.js): Enchant and target restrictions,
-  // "you control", shroud, an opponent's hexproof and protection from the source.
+  // The single picker's list (cards-targeting.js)
   const otherPerms = getTextChangeCandidates(permId).candidates.map(c => c.perm);
 
   overlay.innerHTML = _modalShell({
@@ -39,9 +69,7 @@ function openStandardTextModal(permId, effect) {
         <div class="modal-section-title">Target Permanent</div>
         <select id="text-target-select" onchange="textChangeTargetSelected()">
           <option value="">\u2014 Select target \u2014</option>
-          ${otherPerms.map(p =>
-            `<option value="${p.id}" ${p.id === currentTarget ? 'selected' : ''}>${escapeHtml(permDisplayName(p))}</option>`
-          ).join('')}
+          ${_permOptions(otherPerms, currentTarget)}
         </select>
       </div>
       <div id="text-oracle-container"></div>
@@ -73,7 +101,7 @@ function openSwirlModal(permId, effect) {
   const currentColor = effect.params.chosenColor || '';
   const overlay = _createModalOverlay('text-modal-overlay', closeTextChangeModal);
 
-  const colors = ['white', 'blue', 'black', 'red', 'green'];
+  const colors = _TC_COLORS;
   overlay.innerHTML = _modalShell({
     title: 'Swirl the Mists \u2014 Choose a Color',
     closeFn: 'closeTextChangeModal',
@@ -94,18 +122,17 @@ function openSwirlModal(permId, effect) {
 function applySwirlColor(permId, color) {
   Battlefield.setSwirlColor(permId, color);
   closeTextChangeModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* --- Exchange of Words / Deadpool modal --- */
 function openExchangeModal(permId, effect) {
   const isDeadpool = effect.params.exchangeTargetId !== undefined && effect.params.exchangeTargetA === undefined;
-  // Use final evaluated states so copies that become creatures are valid targets
+  // Final states, so copies that become creatures are valid targets
   const finalStates = Battlefield.getAllFinalStates();
   const creatures = Battlefield.permanents.filter(p => {
     if (p.isManualEffect) return false;
-    // Non-top mutate stack members are part of a merged permanent; only top is selectable
+    // Only the top of a mutate stack is selectable
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
     const fs = finalStates.get(p.id);
@@ -144,12 +171,12 @@ function openExchangeModal(permId, effect) {
         <div class="modal-section-title">Creature A</div>
         <select id="exchange-target-a" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
           <option value="">\u2014 Select \u2014</option>
-          ${creatures.map(p => `<option value="${p.id}" ${p.id === currentA ? 'selected' : ''}>${escapeHtml(permDisplayName(p))}</option>`).join('')}
+          ${_permOptions(creatures, currentA)}
         </select>
         <div class="modal-section-title" style="margin-top:10px;">Creature B</div>
         <select id="exchange-target-b" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
           <option value="">\u2014 Select \u2014</option>
-          ${creatures.map(p => `<option value="${p.id}" ${p.id === currentB ? 'selected' : ''}>${escapeHtml(permDisplayName(p))}</option>`).join('')}
+          ${_permOptions(creatures, currentB)}
         </select>
         <div id="exchange-warning" class="dim" style="margin-top:8px;color:var(--red);display:none;">Cannot exchange with itself.</div>`,
       footer: `
@@ -165,20 +192,15 @@ function exchangeTargetChanged() {
   const b = document.getElementById('exchange-target-b')?.value;
   const warn = document.getElementById('exchange-warning');
   const btn = document.getElementById('exchange-apply-btn');
-  if (a && b && a === b) {
-    if (warn) warn.style.display = '';
-    if (btn) btn.disabled = true;
-  } else {
-    if (warn) warn.style.display = 'none';
-    if (btn) btn.disabled = false;
-  }
+  const same = !!(a && b && a === b);
+  if (warn) warn.style.display = same ? '' : 'none';
+  if (btn) btn.disabled = same;
 }
 
 function applyDeadpoolTarget(sourceId, targetId) {
   Battlefield.setDeadpoolTarget(sourceId, targetId);
   closeTextChangeModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function applyExchangeTargets(sourceId) {
@@ -187,8 +209,7 @@ function applyExchangeTargets(sourceId) {
   if (!a || !b || a === b) return;
   Battlefield.setExchangeTargets(sourceId, a, b);
   closeTextChangeModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* ===== Exchange Control Modal ===== */
@@ -213,9 +234,7 @@ function openExchangeControlModal(permId) {
   const ctrlB = getExchangeControlSlotController(effect, 'b');
 
   if (mode === 'self_and_target') {
-    // Pattern A: the source is A, the player picks B. Who may be B (who controls it, shroud,
-    // hexproof, protection from the source) comes from cards-targeting.js, judged on the board
-    // as the ability fired, and the engine refuses the same pairs.
+    // The source is A, the player picks B: who may be B comes from cards-targeting.js, judged on the board as fired
     const selfId = effect.params.exchangeSelfId || permId;
     const selfPerm = Battlefield.getPermById(selfId);
     const targets = getExchangeControlCandidates(permId, 'b');
@@ -247,8 +266,7 @@ function openExchangeControlModal(permId) {
   } else {
     const currentA = effect.params.exchangeTargetA || '';
     const currentB = effect.params.exchangeTargetB || '';
-    // Who may be A and who B, and what B must be against A, come from cards-targeting.js; the
-    // B list is narrowed to A's partners in exchCtrlTargetChanged.
+    // Who may be A and B comes from cards-targeting.js; exchCtrlTargetChanged narrows B to A's partners
     const listA = getExchangeControlCandidates(permId, 'a');
     const listB = getExchangeControlCandidates(permId, 'b');
     const rules = effect.params.exchangeSlotRules || {};
@@ -289,8 +307,7 @@ function openExchangeControlModal(permId) {
 }
 
 function closeExchangeControlModal() {
-  const el = document.getElementById('exchange-control-overlay');
-  if (el) el.remove();
+  document.getElementById('exchange-control-overlay')?.remove();
 }
 
 function exchCtrlTargetChanged(permId) {
@@ -299,24 +316,20 @@ function exchCtrlTargetChanged(permId) {
   const warn = document.getElementById('exchctrl-warning');
   const btn = document.getElementById('exchctrl-apply-btn');
 
-  // Every rule on the pair (shared type, different players, who controls each, shroud, hexproof
-  // and protection, B's bound against A) is exchangeControlPairProblem in cards-targeting.js,
-  // which the engine also obeys.
+  // Every rule on the pair is exchangeControlPairProblem in cards-targeting.js, which the engine also obeys
   const warningText = (a && b) ? exchangeControlPairProblemFor(permId, a, b) : null;
-  if (warningText) {
-    if (warn) { warn.textContent = warningText; warn.style.display = ''; }
-    if (btn) btn.disabled = true;
-  } else {
-    if (warn) warn.style.display = 'none';
-    if (btn) btn.disabled = false;
+  if (warn) {
+    if (warningText) warn.textContent = warningText;
+    warn.style.display = warningText ? '' : 'none';
   }
+  if (btn) btn.disabled = !!warningText;
 
-  // Only A's partners stay in the B list.
+  // Only A's partners stay in the B list
   const selB = document.getElementById('exchctrl-target-b');
   if (selB) {
     const partners = new Set(getExchangeControlCandidates(permId, 'b', a || null).map(c => c.id));
     for (const opt of selB.options) {
-      if (!opt.value) continue; // skip placeholder
+      if (!opt.value) continue;
       opt.style.display = partners.has(opt.value) || opt.value === b ? '' : 'none';
     }
   }
@@ -330,8 +343,7 @@ function applyExchangeControlSelf(sourceId, selfId, upToOne) {
   if (targetId && exchangeControlPairProblemFor(sourceId, selfId, targetId)) return;
   Battlefield.setExchangeControlTargets(sourceId, selfId, targetId || null);
   closeExchangeControlModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function applyExchangeControlTwo(sourceId) {
@@ -340,8 +352,7 @@ function applyExchangeControlTwo(sourceId) {
   if (!a || !b || exchangeControlPairProblemFor(sourceId, a, b)) return;
   Battlefield.setExchangeControlTargets(sourceId, a, b);
   closeExchangeControlModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 /* --- Creature type text-change modal (Artificial Evolution, New Blood) --- */
@@ -354,8 +365,7 @@ function openCreatureTypeModal(permId, effect) {
   const overlay = _createModalOverlay('text-modal-overlay', closeTextChangeModal);
   overlay.dataset.excludeTypes = JSON.stringify(excludeTypes);
 
-  // The list is the single picker's (cards-targeting.js): Enchant and target restrictions,
-  // "you control", shroud, an opponent's hexproof and protection from the source.
+  // The single picker's list (cards-targeting.js)
   const otherPerms = getTextChangeCandidates(permId).candidates.map(c => c.perm);
 
   overlay.innerHTML = _modalShell({
@@ -366,9 +376,7 @@ function openCreatureTypeModal(permId, effect) {
         <div class="modal-section-title">Target Permanent</div>
         <select id="text-target-select" onchange="creatureTypeTargetSelected()">
           <option value="">\u2014 Select target \u2014</option>
-          ${otherPerms.map(p =>
-            `<option value="${p.id}" ${p.id === currentTarget ? 'selected' : ''}>${escapeHtml(permDisplayName(p))}</option>`
-          ).join('')}
+          ${_permOptions(otherPerms, currentTarget)}
         </select>
       </div>
       <div id="text-oracle-container"></div>
@@ -448,69 +456,30 @@ function selectCreatureType(inputId, dropdownId, type) {
 function creatureTypeTargetSelected() {
   const targetId = document.getElementById('text-target-select').value;
   const container = document.getElementById('text-oracle-container');
-  if (!targetId) { container.innerHTML = ''; return; }
-  const perm = Battlefield.getPermById(targetId);
+  const perm = targetId && Battlefield.getPermById(targetId);
   if (!perm) { container.innerHTML = ''; return; }
 
   const creatureTypes = TypeCatalog.creatureTypeChoices();
-  // Show text as it appears after earlier Layer 3 effects
-  const layer3Text = Battlefield.getLayer3Text(targetId, _textModalSourceId);
   const layer3Subtypes = Battlefield.getLayer3Subtypes(targetId, _textModalSourceId);
-
-  // If target is top of a mutate stack, merge abilities from all cards in the stack
-  const mutateStack = Battlefield.getStack(targetId);
-  let displayOracleText = layer3Text;
-  if (mutateStack && mutateStack[0] === targetId && mutateStack.length > 1) {
-    const topLines = layer3Text.split('\n').map(l => l.trim()).filter(Boolean);
-    const seenAb = new Set(topLines.map(l => l.toLowerCase()));
-    const allLines = [...topLines];
-    for (let i = 1; i < mutateStack.length; i++) {
-      const stackText = Battlefield.getLayer3Text(mutateStack[i], _textModalSourceId);
-      for (const line of stackText.split('\n').map(l => l.trim()).filter(Boolean)) {
-        const lw = line.toLowerCase();
-        const allowDup = /^(?:at|when|whenever)\b/.test(lw) || /\bat the beginning\b|\bwhenever\b/i.test(lw) || /^ward\b/i.test(lw);
-        if (allowDup || !seenAb.has(lw)) { seenAb.add(lw); allLines.push(line); }
-      }
-    }
-    displayOracleText = allLines.join('\n');
-  }
-  let html = escapeHtml(displayOracleText);
-  // Build a combined set of words to highlight: each creature type + its plural form
-  // When clicking a plural, we auto-fill the singular form (since replacements work on singular)
+  let html = escapeHtml(_layer3DisplayText(targetId));
+  // Words to highlight: each creature type and its plural; clicking a plural fills in the singular
   const highlightWords = []; // { word, singularForm }
   const alreadyHighlighted = new Set();
-  for (const ct of creatureTypes) {
+  for (const ct of [...creatureTypes, ...layer3Subtypes]) {
     if (!alreadyHighlighted.has(ct.toLowerCase())) {
       highlightWords.push({ word: ct, singularForm: ct });
       alreadyHighlighted.add(ct.toLowerCase());
     }
-    // Also highlight the plural form if present in text
-    if (typeof pluralizeCreatureType === 'function') {
-      const plural = pluralizeCreatureType(ct);
-      if (plural.toLowerCase() !== ct.toLowerCase() && !alreadyHighlighted.has(plural.toLowerCase())) {
-        highlightWords.push({ word: plural, singularForm: ct });
-        alreadyHighlighted.add(plural.toLowerCase());
-      }
-    }
-  }
-  for (const st of layer3Subtypes) {
-    if (!alreadyHighlighted.has(st.toLowerCase())) {
-      highlightWords.push({ word: st, singularForm: st });
-      alreadyHighlighted.add(st.toLowerCase());
-    }
-    if (typeof pluralizeCreatureType === 'function') {
-      const plural = pluralizeCreatureType(st);
-      if (plural.toLowerCase() !== st.toLowerCase() && !alreadyHighlighted.has(plural.toLowerCase())) {
-        highlightWords.push({ word: plural, singularForm: st });
-        alreadyHighlighted.add(plural.toLowerCase());
-      }
+    const plural = pluralizeCreatureType(ct);
+    if (plural.toLowerCase() !== ct.toLowerCase() && !alreadyHighlighted.has(plural.toLowerCase())) {
+      highlightWords.push({ word: plural, singularForm: ct });
+      alreadyHighlighted.add(plural.toLowerCase());
     }
   }
   // Sort longest-first to avoid partial matches
   highlightWords.sort((a, b) => b.word.length - a.word.length);
   if (highlightWords.length > 0) {
-    // Single-pass replacement: running multiple sequential regexes would corrupt span
-    // attributes inserted by earlier passes (e.g. "Goblin" matches inside onclick="...Goblin...")
+    // Single pass: sequential regexes would corrupt the attributes of earlier spans ("Goblin" inside onclick="...Goblin...")
     const wordMap = new Map(highlightWords.map(({ word, singularForm }) => [word.toLowerCase(), singularForm]));
     const combinedPattern = highlightWords
       .map(({ word }) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -522,9 +491,8 @@ function creatureTypeTargetSelected() {
       return `<span class="text-editable-word creature-type-word" title="Click to select: ${singularForm}" onclick="selectCreatureTypeWord('${safeSingular}')">${match}</span>`;
     });
   }
-  // Build type line using computed state (post Layer 1 + Layer 4) so copies and type-changes are reflected
-  const finalStates = Battlefield.getAllFinalStates();
-  const fs = finalStates.get(targetId);
+  // Type line from the final state, so copies and type changes show
+  const fs = Battlefield.getAllFinalStates().get(targetId);
   const fullTypes = fs ? (fs.types || []) : (perm.printedTypes || []);
   const fullSupertypes = fs ? (fs.supertypes || []) : (perm.printedSupertypes || []);
   const typeLineParts = escapeHtml([...fullSupertypes, ...fullTypes].join(' '));
@@ -550,11 +518,8 @@ function selectCreatureTypeWord(word) {
   const fromInput = document.getElementById('creature-type-from');
   if (fromInput) {
     fromInput.value = word;
-    // Highlight the clicked word AND its plural/singular forms
-    const wordLow = word.toLowerCase();
-    const plural = typeof pluralizeCreatureType === 'function' ? pluralizeCreatureType(word).toLowerCase() : '';
-    const singular = typeof singularizeCreatureType === 'function' ? singularizeCreatureType(word).toLowerCase() : '';
-    const matchSet = new Set([wordLow, plural, singular].filter(Boolean));
+    // Highlight the clicked word and its plural / singular forms
+    const matchSet = new Set([word.toLowerCase(), pluralizeCreatureType(word).toLowerCase(), singularizeCreatureType(word).toLowerCase()].filter(Boolean));
     document.querySelectorAll('.creature-type-word').forEach(el => {
       el.classList.toggle('selected', matchSet.has(el.textContent.toLowerCase()));
     });
@@ -569,7 +534,6 @@ function addCreatureTypeReplacement() {
   const to = TypeCatalog.creatureTypeNamed(typedTo);
   if (!from || !to) { alert(creatureTypeRefusal(from ? typedTo : typedFrom)); return; }
   if (from === to) return;
-  // Validate that "to" type is not Wall for Artificial Evolution
   const overlay = document.getElementById('text-modal-overlay');
   const excludeTypes = overlay?.dataset?.excludeTypes ? JSON.parse(overlay.dataset.excludeTypes) : [];
   if (excludeTypes.map(t => t.toLowerCase()).includes(to.toLowerCase())) {
@@ -596,15 +560,13 @@ function updateTextAddSectionVisibility() {
 
 function getReplacementOptionsForWord(word, changeType) {
   const w = word.toLowerCase();
-  const colors = ['white', 'blue', 'black', 'red', 'green'];
-  const lands = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
-  const isColor = colors.includes(w);
-  const isLand = lands.map(l => l.toLowerCase()).includes(w);
-  if (isColor && changeType !== 'land_only') return colors.filter(c => c !== w);
-  if (isLand && changeType !== 'color_only') return lands.filter(l => l.toLowerCase() !== w);
+  const isColor = _TC_COLORS.includes(w);
+  const isLand = _TC_LANDS.map(l => l.toLowerCase()).includes(w);
+  if (isColor && changeType !== 'land_only') return _TC_COLORS.filter(c => c !== w);
+  if (isLand && changeType !== 'color_only') return _TC_LANDS.filter(l => l.toLowerCase() !== w);
   let all = [];
-  if (changeType !== 'land_only') all.push(...colors);
-  if (changeType !== 'color_only') all.push(...lands);
+  if (changeType !== 'land_only') all.push(..._TC_COLORS);
+  if (changeType !== 'color_only') all.push(..._TC_LANDS);
   return all.filter(x => x.toLowerCase() !== w);
 }
 
@@ -612,12 +574,10 @@ function populateTextDropdowns(changeType, preselectedFrom) {
   const fromSelect = document.getElementById('text-from-select');
   const toSelect = document.getElementById('text-to-select');
   if (!fromSelect || !toSelect) return;
-  const colors = ['white', 'blue', 'black', 'red', 'green'];
-  const lands = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
   let words = [];
-  if (changeType === 'color_or_land') words = [...colors, ...lands];
-  else if (changeType === 'land_only') words = [...lands];
-  else if (changeType === 'color_only') words = [...colors];
+  if (changeType === 'color_or_land') words = [..._TC_COLORS, ..._TC_LANDS];
+  else if (changeType === 'land_only') words = [..._TC_LANDS];
+  else if (changeType === 'color_only') words = [..._TC_COLORS];
   fromSelect.innerHTML = words.map(w =>
     `<option value="${w}" ${preselectedFrom && w.toLowerCase() === preselectedFrom.toLowerCase() ? 'selected' : ''}>${w}</option>`
   ).join('');
@@ -628,78 +588,47 @@ function updateToOptions() {
   const fromSelect = document.getElementById('text-from-select');
   const toSelect = document.getElementById('text-to-select');
   if (!fromSelect || !toSelect) return;
-  const effect = _textChangeEffect(_textModalSourceId);
-  const changeType = effect?.params.changeType || 'color_or_land';
-  const options = getReplacementOptionsForWord(fromSelect.value, changeType);
+  const options = getReplacementOptionsForWord(fromSelect.value, _textChangeType());
   toSelect.innerHTML = options.map(w => `<option value="${w}">${w}</option>`).join('');
 }
 
 function textChangeTargetSelected() {
   const targetId = document.getElementById('text-target-select').value;
   const container = document.getElementById('text-oracle-container');
-  if (!targetId) { container.innerHTML = ''; return; }
-  const perm = Battlefield.getPermById(targetId);
+  const perm = targetId && Battlefield.getPermById(targetId);
   if (!perm) { container.innerHTML = ''; return; }
 
-  const effect = _textChangeEffect(_textModalSourceId);
-  const changeType = effect?.params.changeType || 'color_or_land';
-  const colors = ['white', 'blue', 'black', 'red', 'green'];
-  const lands = ['plains', 'island', 'swamp', 'mountain', 'forest'];
+  const changeType = _textChangeType();
   const landPlurals = ['plains', 'islands', 'swamps', 'mountains', 'forests'];
   let editableWords = [];
-  if (changeType !== 'land_only') editableWords.push(...colors);
+  if (changeType !== 'land_only') editableWords.push(..._TC_COLORS);
   if (changeType !== 'color_only') {
-    editableWords.push(...lands);
-    // Also highlight plural forms so "Mountains" etc. are fully highlighted
+    editableWords.push(..._TC_LANDS.map(l => l.toLowerCase()));
+    // Plural forms too, so "Mountains" etc. are fully highlighted
     for (const pl of landPlurals) {
       if (!editableWords.includes(pl)) editableWords.push(pl);
     }
   }
 
-  // Show text as it appears after earlier Layer 3 effects (Fix 6)
-  const layer3Text = Battlefield.getLayer3Text(targetId, _textModalSourceId);
-  // If target is top of a mutate stack, merge abilities from all cards in the stack
-  const mutateStackTC = Battlefield.getStack(targetId);
-  let displayText = layer3Text;
-  if (mutateStackTC && mutateStackTC[0] === targetId && mutateStackTC.length > 1) {
-    const topLines = layer3Text.split('\n').map(l => l.trim()).filter(Boolean);
-    const seenAb = new Set(topLines.map(l => l.toLowerCase()));
-    const allLines = [...topLines];
-    for (let i = 1; i < mutateStackTC.length; i++) {
-      const stackText = Battlefield.getLayer3Text(mutateStackTC[i], _textModalSourceId);
-      for (const line of stackText.split('\n').map(l => l.trim()).filter(Boolean)) {
-        const lw = line.toLowerCase();
-        const allowDup = /^(?:at|when|whenever)\b/.test(lw) || /\bat the beginning\b|\bwhenever\b/i.test(lw) || /^ward\b/i.test(lw);
-        if (allowDup || !seenAb.has(lw)) { seenAb.add(lw); allLines.push(line); }
-      }
-    }
-    displayText = allLines.join('\n');
-  }
-  let html = escapeHtml(displayText);
-  // Sort longest-first so "mountains" highlights before "mountain" could partially match
+  let html = escapeHtml(_layer3DisplayText(targetId));
+  // Longest first, so "mountains" highlights before "mountain" could partially match
   const sortedWords = [...editableWords].sort((a, b) => b.length - a.length);
   for (const word of sortedWords) {
     const regex = new RegExp('(' + word + ')(?![a-z])', 'gi');
     html = html.replace(regex, `<span class="text-editable-word" onclick="selectEditableWord('$1')" title="Click to change">$1</span>`);
   }
-  // Show the card as it appears at the END of Layer 3 (after copy + text changes but
-  // BEFORE Layer 4 type changes), matching the layer this modal edits. Using the final
-  // (all-layers) state would wrongly show e.g. a land's Layer-4-granted types here.
+  // The card at the END of Layer 3 (after copy and text changes, before Layer 4 types), the layer this modal
+  // edits: the final state would wrongly show e.g. a land's Layer-4-granted types
   const l3State = Battlefield.getLayer3State(targetId, _textModalSourceId);
   const displayName = l3State ? l3State.name : perm.name;
-  // Build the type line. Basic land subtypes (Plains/Island/Swamp/Mountain/Forest) live in
-  // the type line, not the oracle text, so for land-capable changes (Mind Bend etc.) make
-  // them clickable too — otherwise a bare basic land has no clickable word at all.
   const leftTypes = l3State ? [...(l3State.supertypes || []), ...(l3State.types || [])]
     : [...(perm.printedSupertypes || []), ...(perm.printedTypes || [])];
   const subtypesArr = l3State ? (l3State.subtypes || []) : (perm.printedSubtypes || []);
-  // Dim (non-clickable) type line for the banner header.
   const plainTypeLine = escapeHtml(leftTypes.join(' '))
     + (subtypesArr.length ? ' — ' + escapeHtml(subtypesArr.join(' ')) : '');
-  // Dedicated "Type Line" section (mirrors the New Blood / Artificial Evolution layout):
-  // basic land subtypes (Plains/Island/Swamp/Mountain/Forest) live in the type line, not the
-  // oracle text, so for land-capable changes (Mind Bend etc.) they get their own clickable spot.
-  const basicLandSet = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']);
+  // Basic land subtypes live in the type line, not the oracle text: for land-capable changes (Mind Bend etc.)
+  // they get their own clickable section, as in the New Blood / Artificial Evolution layout
+  const basicLandSet = new Set(_TC_LANDS);
   const allowLand = changeType !== 'color_only';
   const hasClickableLand = allowLand && subtypesArr.some(st => basicLandSet.has(st));
   const subHtml = subtypesArr.map(st => (allowLand && basicLandSet.has(st))
@@ -723,16 +652,11 @@ function textChangeTargetSelected() {
 }
 
 function selectEditableWord(word) {
-  // Map plural land forms to singular for the "from" dropdown
-  const PLURAL_TO_SINGULAR_LAND = {
-    'islands': 'Island', 'swamps': 'Swamp', 'mountains': 'Mountain', 'forests': 'Forest'
-    // Plains is the same singular/plural — no mapping needed
-  };
+  // Plural land forms to singular for the "from" dropdown (Plains is its own plural)
+  const PLURAL_TO_SINGULAR_LAND = { 'islands': 'Island', 'swamps': 'Swamp', 'mountains': 'Mountain', 'forests': 'Forest' };
   const singularWord = PLURAL_TO_SINGULAR_LAND[word.toLowerCase()] || word;
   _textModalSelectedWord = singularWord;
-  const effect = _textChangeEffect(_textModalSourceId);
-  const changeType = effect?.params.changeType || 'color_or_land';
-  populateTextDropdowns(changeType, singularWord);
+  populateTextDropdowns(_textChangeType(), singularWord);
   // Highlight both singular and plural forms of the word
   const wordLow = word.toLowerCase();
   const singLow = singularWord.toLowerCase();
@@ -749,13 +673,12 @@ function renderTextReplacements() {
     container.innerHTML = '<div class="dim" style="padding:4px 0">No replacements yet</div>';
     return;
   }
-  // Check if this is a creature_type or land change to show plural info
-  const effect = _textChangeEffect(_textModalSourceId);
-  const isCreatureType = effect?.params?.changeType === 'creature_type';
-  const isLandType = effect?.params?.changeType === 'color_or_land' || effect?.params?.changeType === 'land_only';
+  const changeType = _textChangeEffect(_textModalSourceId)?.params?.changeType;
+  const isCreatureType = changeType === 'creature_type';
+  const isLandType = changeType === 'color_or_land' || changeType === 'land_only';
   container.innerHTML = _textModalReplacements.map((r, i) => {
     let pluralInfo = '';
-    if (isCreatureType && typeof pluralizeCreatureType === 'function') {
+    if (isCreatureType) {
       const fromPlural = pluralizeCreatureType(r.from);
       const toPlural = pluralizeCreatureType(r.to);
       if (fromPlural.toLowerCase() !== r.from.toLowerCase() ||
@@ -763,7 +686,7 @@ function renderTextReplacements() {
         pluralInfo = `<div class="dim" style="font-size:0.85em;margin-left:4px;">(also: ${escapeHtml(fromPlural)} \u2192 ${escapeHtml(toPlural)})</div>`;
       }
     }
-    if (isLandType && typeof buildLandTypeReplacementPairs === 'function') {
+    if (isLandType) {
       const pairs = buildLandTypeReplacementPairs(r.from, r.to);
       const extra = pairs.filter(p => p.from.toLowerCase() !== r.from.toLowerCase());
       if (extra.length) {
@@ -802,13 +725,11 @@ function applyTextChange() {
   if (targetSelect && !targetId) { alert('Please select a target permanent.'); return; }
   Battlefield.setTextChangeConfig(_textModalSourceId, targetId, _textModalReplacements);
   closeTextChangeModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function closeTextChangeModal() {
-  const overlay = document.getElementById('text-modal-overlay');
-  if (overlay) overlay.remove();
+  document.getElementById('text-modal-overlay')?.remove();
   _textModalSourceId = null;
   _textModalReplacements = [];
   _textModalSelectedWord = null;

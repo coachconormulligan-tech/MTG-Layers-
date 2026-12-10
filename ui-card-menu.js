@@ -21,9 +21,7 @@ function _cardMenuCounterTypes(perm) {
   };
   for (const t of (perm.oracleCounterTypes || [])) add(t);
   for (const c of COUNTER_PRESETS) add(c.type, c.label);
-  for (const p2 of Battlefield.permanents) {
-    for (const t of (p2.oracleCounterTypes || [])) add(t);
-  }
+  for (const p2 of Battlefield.permanents) (p2.oracleCounterTypes || []).forEach(t => add(t));
   return out;
 }
 
@@ -48,18 +46,18 @@ function buildCardMenuItems(permId) {
   if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
   if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
   if (p.isRoom && p.roomFaces) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
-  if (p.isFaceDown) {
-    items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
-  } else {
+  if (p.isFaceDown) items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
+  else {
+    const down = (label, mode, hint) => ({ label, hint, run: () => setFaceDown(permId, mode) });
     items.push({ label: 'Turn face down', children: [
-      { label: 'Morph', hint: '2/2 creature, no abilities', run: () => setFaceDown(permId, 'morph') },
-      { label: 'Manifest', hint: '2/2 creature, no abilities', run: () => setFaceDown(permId, 'manifest') },
-      { label: 'Cloak', hint: '2/2 creature, ward {2}', run: () => setFaceDown(permId, 'cloak') },
+      down('Morph', 'morph', '2/2 creature, no abilities'),
+      down('Manifest', 'manifest', '2/2 creature, no abilities'),
+      down('Cloak', 'cloak', '2/2 creature, ward {2}'),
     ] });
   }
 
   // (One phased out with what it is attached to phases in only with it, CR 702.26h.)
-  if (!p.phasedOutWith && !p.isManualEffect && !p.isSpell && !p.isEmblem) items.push({ label: p.phasedOut ? 'Phase in' : 'Phase out', hint: p.phasedOut ? '' : 'Treated as though it doesn\'t exist', run: () => togglePhased(permId) });
+  if (!p.phasedOutWith) items.push({ label: p.phasedOut ? 'Phase in' : 'Phase out', hint: p.phasedOut ? '' : 'Treated as though it doesn\'t exist', run: () => togglePhased(permId) });
 
   if (isCreature) {
     sep();
@@ -96,9 +94,7 @@ function buildCardMenuItems(permId) {
   const notCopyCard = !_isNonTokenCopyCard(p);
   if (p.hasMutate && notCopyCard) items.push({ label: 'Mutate', run: () => openMutateModal(permId) });
   const stack = Battlefield.getStack(permId);
-  if (stack && stack.filter(id => Battlefield.getPermById(id)).length >= 2) {
-    items.push({ label: 'Remove from mutate stack', run: () => removeMutate(permId) });
-  }
+  if (stack && stack.filter(id => Battlefield.getPermById(id)).length >= 2) items.push({ label: 'Remove from mutate stack', run: () => removeMutate(permId) });
   if (p.hasBestow && notCopyCard) items.push({ label: 'Bestow', run: () => openBestowModal(permId) });
   if (Battlefield.getBestowTarget(permId)) items.push({ label: 'Remove bestow', run: () => removeBestow(permId) });
 
@@ -123,10 +119,8 @@ function closeCardMenu() {
 
 function _cardMenuClamp(menu, x, y) {
   const w = menu.offsetWidth, h = menu.offsetHeight;
-  const left = Math.max(8, Math.min(x, window.innerWidth - w - 8));
-  const top = Math.max(8, Math.min(y, window.innerHeight - h - 8));
-  menu.style.left = left + 'px';
-  menu.style.top = top + 'px';
+  menu.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
+  menu.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
 }
 
 function openCardMenu(event, permId) {
@@ -192,11 +186,7 @@ function cardMenuShortcut(key) {
   const id = Battlefield.inspectedId;
   if (!id || !Battlefield.getPermById(id)) return false;
   const wanted = String(key).toUpperCase();
-  const flat = [];
-  for (const it of buildCardMenuItems(id)) {
-    if (it.children) flat.push(...it.children); else flat.push(it);
-  }
-  const hit = flat.find(it => it.key === wanted);
+  const hit = buildCardMenuItems(id).flatMap(it => it.children || [it]).find(it => it.key === wanted);
   if (!hit) return false;
   closeCardMenu();
   hit.run();

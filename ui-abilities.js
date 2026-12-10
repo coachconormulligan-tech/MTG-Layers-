@@ -1,32 +1,44 @@
 /* --- Triggered / Activated Ability Handlers --- */
 
-/* Fire a triggered ability: look up the ability from the final computed state,
-   create a pseudo-permanent in the timeline, re-render. */
+const _COLOR_WORDS = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
+const _PROT_COLOR_CHOICE_RE = /gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i;
+
+function _colorWord(code) { return _COLOR_WORDS[code] || code.toLowerCase(); }
+
+function _evaluateAndRender() { Battlefield.evaluate(); renderAll(); }
+
+/* The pop-up overlay with this id (made on first use), shown; a click on its backdrop calls close
+   (default: hide it). */
+function _showPopupOverlay(id, close) {
+  let overlay = document.getElementById(id);
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = id;
+    overlay.className = 'modal-overlay';
+    document.body.appendChild(overlay);
+  }
+  overlay.onclick = (e) => { if (e.target === overlay) (close || (() => { overlay.style.display = 'none'; }))(); };
+  overlay.style.display = 'flex';
+  return overlay;
+}
+
+/* Fire a triggered ability: put a pseudo-permanent for it in the timeline. */
 function fireTriggeredAbility(permId, abilityIdx) {
   const finalStates = Battlefield.getAllFinalStates();
   const fState = finalStates.get(permId);
   if (!fState) return;
-  const triggers = Battlefield.extractTriggeredAbilities(fState.abilities || []);
-  const t = triggers.find(tr => tr.index === abilityIdx);
+  const t = Battlefield.extractTriggeredAbilities(fState.abilities || []).find(tr => tr.index === abilityIdx);
   if (!t) return;
-  // Check trigger limit
-  if (t.triggerLimit !== null) {
-    const count = Battlefield.getTriggerCount(permId, abilityIdx);
-    if (count >= t.triggerLimit) return;
-  }
-  // Check "if [condition]," prefix — if the condition is evaluable and false, do nothing.
+  if (t.triggerLimit !== null && Battlefield.getTriggerCount(permId, abilityIdx) >= t.triggerLimit) return;
+  // An "if [condition]," prefix that is evaluable and false: do nothing.
   const ifCondMatch = t.effectText.match(/^if\s+([^,]+),\s*/i);
-  if (ifCondMatch) {
-    const condResult = _evaluateTriggerCondition(ifCondMatch[1].trim(), fState);
-    if (condResult === false) return;
-  }
-  // "…, choose one —" with "• …" modes (Bill Ferny, Bree Swindler): ask which mode, fire that one.
+  if (ifCondMatch && _evaluateTriggerCondition(ifCondMatch[1].trim(), fState) === false) return;
+  // "…, choose one —" with "• …" modes (Bill Ferny): ask which mode, fire that one.
   if (t.options && t.options.length >= 2) {
     openActivateOptionsPopup(permId, abilityIdx, t, '_chooseTriggerMode');
     return;
   }
-  // A vote decides the effect (Council Guardian): ask which option(s) got the most votes and
-  // fire the ability as it reads for that outcome.
+  // A vote decides the effect (Council Guardian): ask which option(s) won, fire it as it reads for that outcome.
   const vote = parseVoteOptions(t.effectText);
   if (vote && vote.decidedByMost) {
     openVotePopup(t.fullText, vote.options, (winners) => {
@@ -34,12 +46,10 @@ function fireTriggeredAbility(permId, abilityIdx) {
     });
     return;
   }
-  // CR 702.16 — "It gains protection from the color of your choice" (Pristine Skywise): pop a
-  // color chooser and substitute the chosen color into the effect text before firing.
-  if (/gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i.test(t.effectText)) {
+  // CR 702.16 "protection from the color of your choice" (Pristine Skywise): ask the color, put it in the text.
+  if (_PROT_COLOR_CHOICE_RE.test(t.effectText)) {
     openColorChoicePopup(t.fullText, (chosen) => {
-      const colorName = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' }[chosen] || chosen.toLowerCase();
-      _fireTriggeredWithText(permId, abilityIdx, t.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, colorName), t.fullText, finalStates);
+      _fireTriggeredWithText(permId, abilityIdx, t.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, _colorWord(chosen)), t.fullText, finalStates);
     });
     return;
   }
@@ -48,46 +58,30 @@ function fireTriggeredAbility(permId, abilityIdx) {
 
 function _fireTriggeredWithText(permId, abilityIdx, effectText, fullText, finalStates) {
   const pseudo = Battlefield.addTriggeredAbility(permId, abilityIdx, effectText, fullText, finalStates);
-  // Exchange of Words (text-swap) / Gilded Drake-style (control-swap) triggers:
-  // parseCardEffects doesn't always emit these for the pronoun phrasings, so inject
-  // them onto the pseudo-perm. Shared with board restore via Battlefield.
+  // Text-swap (Exchange of Words) / control-swap (Gilded Drake) triggers and Princess Yue's "becomes a
+  // land named X" are not always emitted by parseCardEffects, so they are injected onto the pseudo-perm
+  // (shared with board restore via Battlefield; no-ops for any other trigger text).
   if (pseudo) Battlefield.injectTriggeredExchange(pseudo, permId, effectText);
-  // Princess Yue-style "dies → becomes a land named X" transform: deselect from all
-  // targets, move timestamp to last, then rename (L3) / become a land (L4) / gain the
-  // quoted ability (L6). No-op for any other trigger text.
   if (pseudo) Battlefield.injectTriggeredBecomesLand(pseudo, permId, effectText);
   _finishFire(pseudo);
 }
 
-/* After a triggered or activated ability is put in the timeline: re-render, and when its effect
-   reads an X the player chooses ("{X}: … base power and toughness X/X" on Mirror Entity, "pay
-   {1}{G} any number of times" on Primal Adversary), ask for X now. Each activation is its own
-   ability with its own X. Closing the prompt leaves X as the letter, still editable in the
+/* After an ability is put in the timeline: re-render, and when its effect reads an X the player
+   chooses (Mirror Entity's "{X}: … X/X", Primal Adversary's "pay {1}{G} any number of times") ask for
+   X now: each activation has its own X. Closing the prompt leaves X as the letter, editable in the
    timestamp panel. */
-function _finishFire(pseudo) {
-  Battlefield.evaluate();
-  renderAll();
-  if (pseudo && pseudo.hasXValue && pseudo.xValue == null) openXValuePopup(pseudo);
-}
+function _finishFire(pseudo) { _evaluateAndRender(); if (pseudo && pseudo.hasXValue && pseudo.xValue == null) openXValuePopup(pseudo); }
 
 function openXValuePopup(pseudo) {
-  let overlay = document.getElementById('x-value-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'x-value-overlay';
-    overlay.className = 'modal-overlay';
-  }
   // Last in the body, so it sits above any popup the ability was fired from.
+  const overlay = _showPopupOverlay('x-value-overlay');
   document.body.appendChild(overlay);
-  const close = () => { overlay.style.display = 'none'; };
   window._xValueConfirm = () => {
     const raw = overlay.querySelector('input').value.trim();
     if (!/^\d+$/.test(raw)) return;
-    close();
+    overlay.style.display = 'none';
     setXValue(pseudo.id, raw);
   };
-  overlay.onclick = (e) => { if (e.target === overlay) close(); };
-  overlay.style.display = 'flex';
   const promptText = pseudo.abilityFullText || pseudo.originalOracleText || '';
   overlay.innerHTML = `
     <div class="modal ability-popup">
@@ -107,22 +101,15 @@ function openXValuePopup(pseudo) {
   overlay.querySelector('input').focus();
 }
 
-/* Fire an activated ability: look up the ability from the final computed state,
-   create a pseudo-permanent in the timeline, re-render. */
+/* Fire an activated ability: put a pseudo-permanent for it in the timeline. */
 function fireActivatedAbility(permId, abilityIdx) {
   const finalStates = Battlefield.getAllFinalStates();
   const fState = finalStates.get(permId);
   if (!fState) return;
-  const activated = Battlefield.extractActivatedAbilities(fState.abilities || []);
-  const a = activated.find(ac => ac.index === abilityIdx);
+  const a = Battlefield.extractActivatedAbilities(fState.abilities || []).find(ac => ac.index === abilityIdx);
   if (!a) return;
-  // Check activation limit
-  if (a.activateLimit !== null) {
-    const count = Battlefield.getActivateCount(permId, abilityIdx);
-    if (count >= a.activateLimit) return;
-  }
-  // "Activate only if you control N or more creatures with different powers" (Coven condition).
-  // Check that the controller has at least N distinct power values among their creatures.
+  if (a.activateLimit !== null && Battlefield.getActivateCount(permId, abilityIdx) >= a.activateLimit) return;
+  // Coven: "Activate only if you control N or more creatures with different powers".
   const covenMatch = a.effectText.match(/activate\s+only\s+if\s+you\s+control\s+(\w+)\s+or\s+more\s+creatures\s+with\s+different\s+powers/i);
   if (covenMatch) {
     const threshold = _parseWordNumber(covenMatch[1]) || parseInt(covenMatch[1], 10) || 3;
@@ -134,63 +121,51 @@ function fireActivatedAbility(permId, abilityIdx) {
       if (!pp || pp.isManualEffect) continue;
       if ((pp.controller || pp.owner || Battlefield.activePlayerId) !== controller) continue;
       if (!st.types || !st.types.includes('Creature')) continue;
-      if (st.power !== null && st.power !== undefined) distinctPowers.add(Number(st.power));
+      if (st.power != null) distinctPowers.add(Number(st.power));
     }
     if (distinctPowers.size < threshold) return;
   }
-  // Monstrosity: if the creature isn't already monstrous, add the Monstrous
-  // trait. The +1/+1 counters are left for the user to place manually so they
-  // can manage counter state themselves. No pseudo-permanent is created.
+  // Monstrosity: the Monstrous trait, no pseudo-permanent (the +1/+1 counters stay the player's).
   if (a.isMonstrosity) {
     const perm = Battlefield.getPermById(permId);
     if (!perm) return;
     if (!perm.traits) perm.traits = [];
     if (perm.traits.includes('Monstrous')) return;
     perm.traits.push('Monstrous');
-    Battlefield.evaluate();
-    renderAll();
+    _evaluateAndRender();
     return;
   }
-  // Crew: add Crewed trait + an artifact-creature ADD_TYPE pseudo-perm.
+  // Crew: Crewed trait + an artifact-creature ADD_TYPE pseudo-perm. Saddle: Saddled trait + a tracking pseudo-perm.
   if (a.isCrew) {
     Battlefield.applyCrew(permId, abilityIdx, a.fullText);
-    Battlefield.evaluate();
-    renderAll();
+    _evaluateAndRender();
     return;
   }
-  // Saddle: add Saddled trait + a tracking pseudo-perm.
   if (a.isSaddle) {
     Battlefield.applySaddle(permId, abilityIdx, a.fullText);
-    Battlefield.evaluate();
-    renderAll();
+    _evaluateAndRender();
     return;
   }
-  // Equip / Reconfigure / Fortify: open a target-selection popup.
   if (a.isEquip || a.isReconfigure || a.isFortify) {
     openEquipModal(permId, abilityIdx, a);
     return;
   }
-  // If the ability has split "or" options, let the user choose which to apply.
   if (a.options && a.options.length >= 2) {
     openActivateOptionsPopup(permId, abilityIdx, a);
     return;
   }
-  // CR 702.16 — "gains protection from the color of your choice": pop a color chooser
-  // and substitute the chosen color into the effect text before firing.
-  if (/gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i.test(a.effectText)) {
+  // CR 702.16 "protection from the color of your choice": ask the color, put it in the text.
+  if (_PROT_COLOR_CHOICE_RE.test(a.effectText)) {
     openColorChoicePopup(a.fullText, (chosen) => {
-      const colorName = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' }[chosen] || chosen.toLowerCase();
-      const newText = a.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, colorName);
+      const newText = a.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, _colorWord(chosen));
       _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, newText, a.fullText));
     });
     return;
   }
-  // "Choose a color. … gains/has [effect] from that color" — open a color picker and
-  // substitute the chosen color into the effect text before creating the pseudo-perm.
+  // "Choose a color. … from that color": ask the color, put it in the text.
   if (/^choose a color\./i.test(a.effectText)) {
     openColorChoicePopup(a.fullText, (chosen) => {
-      const colorName = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' }[chosen] || chosen.toLowerCase();
-      const newText = a.effectText.replace(/^choose a color\.\s*/i, '').replace(/\bthat color\b/gi, colorName);
+      const newText = a.effectText.replace(/^choose a color\.\s*/i, '').replace(/\bthat color\b/gi, _colorWord(chosen));
       _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, newText, a.fullText, finalStates));
     });
     return;
@@ -208,18 +183,11 @@ function fireActivatedAbility(permId, abilityIdx) {
 /* Vote result chooser: one checkbox per option of "each player votes for A, B, or C".
    onConfirm receives the option(s) with the most votes — several when they tied. */
 function openVotePopup(promptText, options, onConfirm) {
-  let overlay = document.getElementById('vote-choice-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'vote-choice-overlay';
-    overlay.className = 'modal-overlay';
-    document.body.appendChild(overlay);
-  }
-  const close = () => { overlay.style.display = 'none'; };
+  const overlay = _showPopupOverlay('vote-choice-overlay');
   window._voteChoiceConfirm = () => {
     const winners = Array.from(overlay.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
     if (!winners.length) return;
-    close();
+    overlay.style.display = 'none';
     onConfirm(winners);
   };
   window._voteChoiceChanged = () => {
@@ -228,8 +196,6 @@ function openVotePopup(promptText, options, onConfirm) {
     btn.disabled = n === 0;
     btn.textContent = n > 1 ? 'Confirm tie' : 'Confirm';
   };
-  overlay.onclick = (e) => { if (e.target === overlay) close(); };
-  overlay.style.display = 'flex';
   overlay.innerHTML = `
     <div class="modal ability-popup">
       <div class="modal-header">
@@ -248,13 +214,7 @@ function openVotePopup(promptText, options, onConfirm) {
 }
 
 function openColorChoicePopup(promptText, onChoice) {
-  let overlay = document.getElementById('color-choice-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'color-choice-overlay';
-    overlay.className = 'modal-overlay';
-    document.body.appendChild(overlay);
-  }
+  const overlay = _showPopupOverlay('color-choice-overlay');
   const colors = [
     { code: 'W', label: 'White' },
     { code: 'U', label: 'Blue' },
@@ -263,8 +223,6 @@ function openColorChoicePopup(promptText, onChoice) {
     { code: 'G', label: 'Green' },
   ];
   window._colorChoiceCallback = onChoice;
-  overlay.onclick = (e) => { if (e.target === overlay) overlay.style.display = 'none'; };
-  overlay.style.display = 'flex';
   overlay.innerHTML = `
     <div class="modal ability-popup">
       <div class="modal-header">
@@ -281,19 +239,11 @@ function openColorChoicePopup(promptText, onChoice) {
 
 function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
   chooseFn = chooseFn || '_chooseActivateOption';
-  let overlay = document.getElementById('activate-options-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'activate-options-overlay';
-    overlay.className = 'modal-overlay';
-    document.body.appendChild(overlay);
-  }
+  const overlay = _showPopupOverlay('activate-options-overlay');
   const optsHtml = a.options.map((opt, i) => `
     <button class="ability-popup-fire-btn ability-popup-activated-fire" style="display:block;width:100%;margin:6px 0;text-align:left;"
       onclick="${chooseFn}('${escapeAttr(permId)}', ${abilityIdx}, ${i})">${escapeHtml(_replaceYouControl(opt, permId))}</button>
   `).join('');
-  overlay.onclick = (e) => { if (e.target === overlay) overlay.style.display = 'none'; };
-  overlay.style.display = 'flex';
   overlay.innerHTML = `
     <div class="modal ability-popup">
       <div class="modal-header">
@@ -307,14 +257,15 @@ function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
     </div>`;
 }
 
+function _hideActivateOptions() { const overlay = document.getElementById('activate-options-overlay'); if (overlay) overlay.style.display = 'none'; }
+
 function _chooseTriggerMode(permId, abilityIdx, optionIdx) {
   const finalStates = Battlefield.getAllFinalStates();
   const fState = finalStates.get(permId);
   if (!fState) return;
   const t = Battlefield.extractTriggeredAbilities(fState.abilities || []).find(tr => tr.index === abilityIdx);
   if (!t || !t.options) return;
-  const _ovl = document.getElementById('activate-options-overlay');
-  if (_ovl) _ovl.style.display = 'none';
+  _hideActivateOptions();
   _fireTriggeredWithText(permId, abilityIdx, t.options[optionIdx], t.fullText, finalStates);
 }
 
@@ -322,27 +273,23 @@ function _chooseActivateOption(permId, abilityIdx, optionIdx) {
   const finalStates = Battlefield.getAllFinalStates();
   const fState = finalStates.get(permId);
   if (!fState) return;
-  const activated = Battlefield.extractActivatedAbilities(fState.abilities || []);
-  const a = activated.find(ac => ac.index === abilityIdx);
+  const a = Battlefield.extractActivatedAbilities(fState.abilities || []).find(ac => ac.index === abilityIdx);
   if (!a || !a.options) return;
   const chosen = a.options[optionIdx];
-  const _ovl = document.getElementById('activate-options-overlay');
-  if (_ovl) _ovl.style.display = 'none';
+  _hideActivateOptions();
+  const fire = (text) => {
+    const pseudo = Battlefield.addActivatedAbility(permId, abilityIdx, text, a.fullText, finalStates);
+    // Also refresh the parent ability popup if open.
+    if (_abilityPopupPermId) _updateAbilityPopupContent();
+    _finishFire(pseudo);
+  };
   // "…gains protection from colorless or from the color of your choice" (Giver of Runes): the
   // second option still needs its color.
-  if (/gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i.test(chosen)) {
-    openColorChoicePopup(a.fullText, (color) => {
-      const colorName = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' }[color] || color.toLowerCase();
-      const pseudo = Battlefield.addActivatedAbility(permId, abilityIdx, chosen.replace(/the\s+color\s+of\s+your\s+choice/i, colorName), a.fullText, finalStates);
-      if (_abilityPopupPermId) _updateAbilityPopupContent();
-      _finishFire(pseudo);
-    });
+  if (_PROT_COLOR_CHOICE_RE.test(chosen)) {
+    openColorChoicePopup(a.fullText, (color) => fire(chosen.replace(/the\s+color\s+of\s+your\s+choice/i, _colorWord(color))));
     return;
   }
-  const pseudo = Battlefield.addActivatedAbility(permId, abilityIdx, chosen, a.fullText, finalStates);
-  // Also refresh the parent ability popup if open.
-  if (_abilityPopupPermId) _updateAbilityPopupContent();
-  _finishFire(pseudo);
+  fire(chosen);
 }
 
 /* Remove a triggered or activated ability pseudo-permanent from the timeline. */
@@ -354,31 +301,39 @@ function removeAbilityEffect(permId) {
     if (synth) synth.targetId = null;
   }
   Battlefield.removePermanent(permId);
-  Battlefield.evaluate();
-  renderAll();
+  _evaluateAndRender();
 }
 
 /* Reset trigger counts for a new turn. */
-function resetTriggerCounts() {
-  Battlefield.resetTriggerCounts();
-  renderAll();
-}
+function resetTriggerCounts() { Battlefield.resetTriggerCounts(); renderAll(); }
 
 /* ---- Triggered / Activated Ability Popup ---- */
 let _abilityPopupPermId = null;
 
 function openAbilityPopup(permId) {
   _abilityPopupPermId = permId;
-  let overlay = document.getElementById('ability-popup-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'ability-popup-overlay';
-    overlay.className = 'modal-overlay';
-    document.body.appendChild(overlay);
-  }
-  overlay.onclick = (e) => { if (e.target === overlay) closeAbilityPopup(); };
-  overlay.style.display = 'flex';
+  _showPopupOverlay('ability-popup-overlay', closeAbilityPopup);
   _updateAbilityPopupContent();
+}
+
+/* One row of the ability popup: its text, a count badge when limited, and the fire button. */
+function _abilityPopupRow(permId, ab, isTrigger, count, limit, atLimit) {
+  const [kind, badge, fn, label] = isTrigger
+    ? ['trigger', 'Triggered Ability', '_fireTriggeredFromPopup', 'Trigger']
+    : ['activated', 'Activated Ability', '_fireActivatedFromPopup', 'Activate'];
+  const limitBadge = limit !== null
+    ? `<span class="ability-popup-limit${atLimit ? ' at-limit' : ''}">${count}/${limit}</span>`
+    : '';
+  return `<div class="ability-popup-row">
+        <div class="ability-popup-text">
+          <span class="ability-popup-type-badge ability-popup-${kind}-badge">${badge}</span>
+          ${limitBadge}
+          <span class="ability-popup-ability-text">${escapeHtml(_replaceYouControl(ab.fullText, permId))}</span>
+        </div>
+        <button class="ability-popup-fire-btn ability-popup-${kind}-fire${atLimit ? ' disabled' : ''}"
+          onclick="${fn}('${escapeAttr(permId)}', ${ab.index})"
+          ${atLimit ? 'disabled' : ''}>${label}</button>
+      </div>`;
 }
 
 function _updateAbilityPopupContent() {
@@ -389,8 +344,7 @@ function _updateAbilityPopupContent() {
   const perm = Battlefield.getPermById(permId);
   if (!perm) { closeAbilityPopup(); return; }
 
-  const finalStates = Battlefield.getAllFinalStates();
-  const fState = finalStates.get(permId);
+  const fState = Battlefield.getAllFinalStates().get(permId);
   if (!fState) { closeAbilityPopup(); return; }
 
   const triggers = Battlefield.extractTriggeredAbilities(fState.abilities || []);
@@ -403,19 +357,7 @@ function _updateAbilityPopupContent() {
     for (const t of triggers) {
       const count = Battlefield.getTriggerCount(permId, t.index);
       const atLimit = t.triggerLimit !== null && count >= t.triggerLimit;
-      const limitBadge = t.triggerLimit !== null
-        ? `<span class="ability-popup-limit${atLimit ? ' at-limit' : ''}">${count}/${t.triggerLimit}</span>`
-        : '';
-      rowsHtml += `<div class="ability-popup-row">
-        <div class="ability-popup-text">
-          <span class="ability-popup-type-badge ability-popup-trigger-badge">Triggered Ability</span>
-          ${limitBadge}
-          <span class="ability-popup-ability-text">${escapeHtml(_replaceYouControl(t.fullText, permId))}</span>
-        </div>
-        <button class="ability-popup-fire-btn ability-popup-trigger-fire${atLimit ? ' disabled' : ''}"
-          onclick="_fireTriggeredFromPopup('${escapeAttr(permId)}', ${t.index})"
-          ${atLimit ? 'disabled' : ''}>Trigger</button>
-      </div>`;
+      rowsHtml += _abilityPopupRow(permId, t, true, count, t.triggerLimit, atLimit);
     }
   }
 
@@ -424,21 +366,8 @@ function _updateAbilityPopupContent() {
     for (const a of activated) {
       const count = Battlefield.getActivateCount(permId, a.index);
       const isMonstrous = !!(perm.traits && perm.traits.includes('Monstrous'));
-      const atLimit = (a.activateLimit !== null && count >= a.activateLimit)
-        || (a.isMonstrosity && isMonstrous);
-      const limitBadge = a.activateLimit !== null
-        ? `<span class="ability-popup-limit${atLimit ? ' at-limit' : ''}">${count}/${a.activateLimit}</span>`
-        : '';
-      rowsHtml += `<div class="ability-popup-row">
-        <div class="ability-popup-text">
-          <span class="ability-popup-type-badge ability-popup-activated-badge">Activated Ability</span>
-          ${limitBadge}
-          <span class="ability-popup-ability-text">${escapeHtml(_replaceYouControl(a.fullText, permId))}</span>
-        </div>
-        <button class="ability-popup-fire-btn ability-popup-activated-fire${atLimit ? ' disabled' : ''}"
-          onclick="_fireActivatedFromPopup('${escapeAttr(permId)}', ${a.index})"
-          ${atLimit ? 'disabled' : ''}>Activate</button>
-      </div>`;
+      const atLimit = (a.activateLimit !== null && count >= a.activateLimit) || (a.isMonstrosity && isMonstrous);
+      rowsHtml += _abilityPopupRow(permId, a, false, count, a.activateLimit, atLimit);
     }
   }
 
@@ -457,15 +386,9 @@ function _updateAbilityPopupContent() {
     </div>`;
 }
 
-function _fireTriggeredFromPopup(permId, abilityIdx) {
-  fireTriggeredAbility(permId, abilityIdx);
-  closeAbilityPopup();
-}
+function _fireTriggeredFromPopup(permId, abilityIdx) { fireTriggeredAbility(permId, abilityIdx); closeAbilityPopup(); }
 
-function _fireActivatedFromPopup(permId, abilityIdx) {
-  fireActivatedAbility(permId, abilityIdx);
-  closeAbilityPopup();
-}
+function _fireActivatedFromPopup(permId, abilityIdx) { fireActivatedAbility(permId, abilityIdx); closeAbilityPopup(); }
 
 function closeAbilityPopup() {
   _abilityPopupPermId = null;
@@ -473,27 +396,25 @@ function closeAbilityPopup() {
   if (overlay) overlay.style.display = 'none';
 }
 
-/* Render a summary line + button to open the modal mode selection popup.
-   Shows active mode count and opens the full popup on click. */
+/* Render a summary line + button to open the modal mode selection popup. */
 function renderModalModeToggles(sourceId) {
   const perm = Battlefield.getPermById(sourceId);
   if (!perm) return '';
   const maxActive = perm.modalMaxActive ?? Infinity;
-  const repeatable = !!perm.modalRepeatable;
-  const effs = Battlefield.effects.filter(e => e.sourceId === sourceId && e.modalModeIndex !== undefined);
-  // Count active modes (including unparseable selections)
   let activeCount = 0;
-  if (repeatable && perm.modalModeCounts) {
+  // Count active modes (including unparseable selections)
+  if (perm.modalRepeatable && perm.modalModeCounts) {
     activeCount = Object.values(perm.modalModeCounts).reduce((s, v) => s + v, 0);
     if (perm._unparseableCounts) activeCount += Object.values(perm._unparseableCounts).reduce((s, v) => s + v, 0);
   } else {
     const activeIndices = new Set();
-    for (const e of effs) { if (!e.disabled) activeIndices.add(e.modalModeIndex); }
+    for (const e of Battlefield.effects) {
+      if (e.sourceId === sourceId && e.modalModeIndex !== undefined && !e.disabled) activeIndices.add(e.modalModeIndex);
+    }
     activeCount = activeIndices.size;
     if (perm._unparseableActive) activeCount += perm._unparseableActive.size;
   }
-  const maxLabel = maxActive === Infinity ? '∞' : maxActive;
-  const label = repeatable ? `Modes: ${activeCount}/${maxLabel}` : `Modes: ${activeCount}/${maxLabel}`;
+  const label = `Modes: ${activeCount}/${maxActive === Infinity ? '∞' : maxActive}`;
   return `<div class="modal-mode-summary" onclick="event.stopPropagation()">
     <button class="ts-action-btn configure modal-mode-btn" onclick="event.stopPropagation(); openModalModePopup('${escapeAttr(sourceId)}')" title="Configure modes">${escapeHtml(label)}</button>
   </div>`;
@@ -501,16 +422,11 @@ function renderModalModeToggles(sourceId) {
 
 /* ---- Modal Mode Selection Popup ---- */
 let _modalModePopupPermId = null;
-// For repeatable: temp counts during popup editing
-let _modalModeTempCounts = {};
-// For non-repeatable: temp active set during popup editing
-let _modalModeTempActive = new Set();
-// Track unparseable mode selections (count toward N but no game effect)
-let _modalModeUnparseableActive = new Set();
-// For repeatable unparseable
-let _modalModeUnparseableCounts = {};
-// Snapshot of initial state for change detection
-let _modalModeInitialState = null;
+let _modalModeTempCounts = {};              // repeatable: temp counts while editing
+let _modalModeTempActive = new Set();       // non-repeatable: temp active set while editing
+let _modalModeUnparseableActive = new Set(); // selections that count toward N but have no game effect
+let _modalModeUnparseableCounts = {};       // the same, repeatable
+let _modalModeInitialState = null;          // snapshot for change detection
 
 function _snapshotModalState(repeatable) {
   if (repeatable) {
@@ -541,9 +457,7 @@ function openModalModePopup(permId) {
       for (const [k, v] of Object.entries(perm.modalModeCounts)) _modalModeTempCounts[parseInt(k)] = v;
     } else {
       for (const e of effs) {
-        if (!e.disabled && _modalModeTempCounts[e.modalModeIndex] === undefined) {
-          _modalModeTempCounts[e.modalModeIndex] = 1;
-        }
+        if (!e.disabled && _modalModeTempCounts[e.modalModeIndex] === undefined) _modalModeTempCounts[e.modalModeIndex] = 1;
       }
     }
     if (perm._unparseableCounts) {
@@ -560,20 +474,10 @@ function openModalModePopup(permId) {
     }
   }
 
-  // Snapshot initial state for change detection
   _modalModeInitialState = _snapshotModalState(repeatable);
 
-  // Create overlay once, then populate inner content
-  let overlay = document.getElementById('modal-mode-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'modal-mode-overlay';
-    overlay.className = 'modal-overlay';
-    document.body.appendChild(overlay);
-  }
-  overlay.onclick = (e) => { if (e.target === overlay) closeModalModePopup(); };
-  overlay.style.display = 'flex';
-  // Build the full shell once
+  // Build the shell once, then populate the inner content
+  const overlay = _showPopupOverlay('modal-mode-overlay', closeModalModePopup);
   overlay.innerHTML = `
     <div class="modal modal-mode-popup">
       <div class="modal-header">
@@ -600,11 +504,10 @@ function _updateModalModeContent() {
   const minActive = perm.modalMinActive ?? 0;
   const repeatable = !!perm.modalRepeatable;
   const modeTexts = perm.modalModeTexts || [];
-  const effs = Battlefield.effects.filter(e => e.sourceId === permId && e.modalModeIndex !== undefined);
-  const parsedModeIndices = new Set();
-  for (const e of effs) { if (e.modalModeIndex !== undefined) parsedModeIndices.add(e.modalModeIndex); }
+  const parsedModeIndices = new Set(
+    Battlefield.effects.filter(e => e.sourceId === permId && e.modalModeIndex !== undefined).map(e => e.modalModeIndex));
 
-  // Calculate total active count (parsed + unparseable)
+  // Total active count (parsed + unparseable)
   let totalActive = 0;
   if (repeatable) {
     for (const v of Object.values(_modalModeTempCounts)) totalActive += v;
@@ -621,38 +524,36 @@ function _updateModalModeContent() {
     : `Choose ${maxLabel}`;
   const repeatLabel = repeatable ? ' (may repeat)' : '';
 
-  // Build mode rows
   const rows = modeTexts.map((text, modeIdx) => {
     const isParsed = parsedModeIndices.has(modeIdx);
+    const unparsedTag = !isParsed ? ' <span class="modal-popup-unparsed-tag">(no game effect)</span>' : '';
 
     if (repeatable) {
-      const counts = isParsed ? _modalModeTempCounts : _modalModeUnparseableCounts;
-      const count = counts[modeIdx] ?? 0;
+      const count = (isParsed ? _modalModeTempCounts : _modalModeUnparseableCounts)[modeIdx] ?? 0;
       const canInc = maxActive === Infinity || totalActive < maxActive;
       const canDec = count > 0;
       return `<div class="modal-popup-mode ${!isParsed ? 'modal-popup-mode-unparsed' : ''}" title="${escapeAttr(text)}">
-        <div class="modal-popup-mode-text">${escapeHtml(text)}${!isParsed ? ' <span class="modal-popup-unparsed-tag">(no game effect)</span>' : ''}</div>
+        <div class="modal-popup-mode-text">${escapeHtml(text)}${unparsedTag}</div>
         <div class="modal-popup-counter">
           <button class="modal-popup-counter-btn" ${!canDec ? 'disabled' : ''} onclick="event.stopPropagation(); _modalModeAdjust(${modeIdx}, -1, ${!isParsed})">−</button>
           <span class="modal-popup-counter-val">${count}</span>
           <button class="modal-popup-counter-btn" ${!canInc ? 'disabled' : ''} onclick="event.stopPropagation(); _modalModeAdjust(${modeIdx}, 1, ${!isParsed})">+</button>
         </div>
       </div>`;
-    } else {
-      // Checkbox/radio for non-repeatable
-      const isActive = isParsed ? _modalModeTempActive.has(modeIdx) : _modalModeUnparseableActive.has(modeIdx);
-      const isRadio = (maxActive === 1);
-      const canActivate = isRadio || isActive || maxActive === Infinity || totalActive < maxActive;
-      const inputType = isRadio ? 'radio' : 'checkbox';
-      const radioName = isRadio ? `name="modal_popup_radio"` : '';
-      return `<div class="modal-popup-mode ${!isParsed ? 'modal-popup-mode-unparsed' : ''} ${isActive ? 'modal-popup-mode-active' : ''}" title="${escapeAttr(text)}">
+    }
+    // Checkbox/radio for non-repeatable
+    const isActive = isParsed ? _modalModeTempActive.has(modeIdx) : _modalModeUnparseableActive.has(modeIdx);
+    const isRadio = (maxActive === 1);
+    const canActivate = isRadio || isActive || maxActive === Infinity || totalActive < maxActive;
+    const inputType = isRadio ? 'radio' : 'checkbox';
+    const radioName = isRadio ? `name="modal_popup_radio"` : '';
+    return `<div class="modal-popup-mode ${!isParsed ? 'modal-popup-mode-unparsed' : ''} ${isActive ? 'modal-popup-mode-active' : ''}" title="${escapeAttr(text)}">
         <label class="modal-popup-mode-label">
           <input type="${inputType}" ${radioName} ${isActive ? 'checked' : ''} ${!canActivate && !isActive ? 'disabled' : ''}
             onchange="event.stopPropagation(); _modalModeToggle(${modeIdx}, this.checked, ${!isParsed}, ${isRadio})">
-          <span class="modal-popup-mode-text">${escapeHtml(text)}${!isParsed ? ' <span class="modal-popup-unparsed-tag">(no game effect)</span>' : ''}</span>
+          <span class="modal-popup-mode-text">${escapeHtml(text)}${unparsedTag}</span>
         </label>
       </div>`;
-    }
   }).join('');
 
   // Update only the inner content (no overlay recreation = no flicker)
@@ -664,10 +565,8 @@ function _updateModalModeContent() {
   if (badgeEl) badgeEl.textContent = `${totalActive}/${maxLabel}`;
   if (rowsEl) rowsEl.innerHTML = rows;
 
-  // Enable Apply whenever minimum mode requirement is met.
-  // No "changed" guard — the user should always be able to confirm a valid selection.
-  const meetsMin = minActive === 0 || totalActive >= minActive;
-  if (applyBtn) applyBtn.disabled = !meetsMin;
+  // Apply is enabled whenever the minimum is met: the user can always confirm a valid selection.
+  if (applyBtn) applyBtn.disabled = !(minActive === 0 || totalActive >= minActive);
 }
 
 function _modalModeAdjust(modeIdx, delta, isUnparseable) {
@@ -675,9 +574,8 @@ function _modalModeAdjust(modeIdx, delta, isUnparseable) {
   if (!perm) return;
   const maxActive = perm.modalMaxActive ?? Infinity;
   const counts = isUnparseable ? _modalModeUnparseableCounts : _modalModeTempCounts;
-  const cur = counts[modeIdx] ?? 0;
-  const newVal = Math.max(0, cur + delta);
-  // Check total doesn't exceed max
+  const newVal = Math.max(0, (counts[modeIdx] ?? 0) + delta);
+  // The total must not exceed the max
   if (delta > 0 && maxActive < Infinity) {
     let total = 0;
     for (const v of Object.values(_modalModeTempCounts)) total += v;
@@ -697,22 +595,14 @@ function _modalModeToggle(modeIdx, checked, isUnparseable, isRadio) {
     // Radio: clear all, select this one
     _modalModeTempActive.clear();
     _modalModeUnparseableActive.clear();
-    if (isUnparseable) _modalModeUnparseableActive.add(modeIdx);
-    else _modalModeTempActive.add(modeIdx);
+    (isUnparseable ? _modalModeUnparseableActive : _modalModeTempActive).add(modeIdx);
   } else {
     const activeSet = isUnparseable ? _modalModeUnparseableActive : _modalModeTempActive;
     if (checked) {
-      // Check capacity
-      const total = _modalModeTempActive.size + _modalModeUnparseableActive.size;
-      if (maxActive < Infinity && total >= maxActive) {
-        // At max - remove oldest to make room
-        if (_modalModeTempActive.size > 0) {
-          const oldest = _modalModeTempActive.values().next().value;
-          _modalModeTempActive.delete(oldest);
-        } else if (_modalModeUnparseableActive.size > 0) {
-          const oldest = _modalModeUnparseableActive.values().next().value;
-          _modalModeUnparseableActive.delete(oldest);
-        }
+      // At max: remove the oldest to make room
+      if (maxActive < Infinity && _modalModeTempActive.size + _modalModeUnparseableActive.size >= maxActive) {
+        const pool = _modalModeTempActive.size > 0 ? _modalModeTempActive : _modalModeUnparseableActive;
+        if (pool.size > 0) pool.delete(pool.values().next().value);
       }
       activeSet.add(modeIdx);
     } else {
@@ -733,9 +623,8 @@ function applyModalModePopup() {
   const permId = _modalModePopupPermId;
   const perm = Battlefield.getPermById(permId);
   if (!perm) { closeModalModePopup(); return; }
-  const repeatable = !!perm.modalRepeatable;
 
-  if (repeatable) {
+  if (perm.modalRepeatable) {
     Battlefield.setModalModeCounts(permId, { ..._modalModeTempCounts });
     perm._unparseableCounts = { ..._modalModeUnparseableCounts };
   } else {

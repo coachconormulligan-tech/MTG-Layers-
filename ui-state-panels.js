@@ -22,8 +22,7 @@ function renderCounterPanel() {
   const section = document.getElementById('counter-section');
   const panel = document.getElementById('counter-panel');
   if (!section) return;
-  if (!Battlefield.inspectedId) { section.style.display = 'none'; return; }
-  const perm = Battlefield.getPermById(Battlefield.inspectedId);
+  const perm = Battlefield.inspectedId && Battlefield.getPermById(Battlefield.inspectedId);
   if (!perm || perm.isManualEffect) { section.style.display = 'none'; return; }
   section.style.display = '';
 
@@ -45,17 +44,10 @@ function renderCounterPanel() {
   } else {
     html += `<div class="dim" style="font-size:11px;padding:4px 0;">No counters</div>`;
   }
-  // Collect oracle counter types from ALL permanents (not just this one)
-  // so card-specific counter types are available everywhere
+  // Oracle counter types from ALL permanents (card-specific types are available everywhere), this one's included
   const allOracleCounterTypes = new Set();
-  for (const p2 of Battlefield.permanents) {
-    if (p2.oracleCounterTypes) {
-      for (const t of p2.oracleCounterTypes) allOracleCounterTypes.add(t);
-    }
-  }
-  // Also include this permanent's own types first
-  if (perm.oracleCounterTypes) {
-    for (const t of perm.oracleCounterTypes) allOracleCounterTypes.add(t);
+  for (const p2 of [...Battlefield.permanents, perm]) {
+    for (const t of p2.oracleCounterTypes || []) allOracleCounterTypes.add(t);
   }
   const oracleCounterTypes = [...allOracleCounterTypes];
 
@@ -117,33 +109,36 @@ function toggleGsAdvanced() {
   renderGameStatePanel();
 }
 
-function _adjustGameStat(key, delta) {
-  const gs = Battlefield.gameState;
-  gs[key] = Math.max(0, (gs[key] || 0) + delta);
+function _gsCommit() {
   Battlefield._invalidate();
   Battlefield.evaluate();
   renderAll();
+}
+
+function _adjustGameStat(key, delta) {
+  const gs = Battlefield.gameState;
+  gs[key] = Math.max(0, (gs[key] || 0) + delta);
+  _gsCommit();
 }
 
 function _setStartingLife(value) {
   Battlefield.gameState.startingLife = parseInt(value) || 0;
-  Battlefield._invalidate();
-  Battlefield.evaluate();
-  renderAll();
+  _gsCommit();
+}
+
+// Flips a flag on the active player; turning it on clears it for every other player (only one can have it).
+function _toggleExclusiveFlag(key) {
+  const gs = Battlefield.gameState;
+  gs[key] = !gs[key];
+  if (gs[key]) {
+    for (const player of Battlefield.players) {
+      if (player.id !== Battlefield.activePlayerId) player.gameState[key] = false;
+    }
+  }
 }
 
 function toggleYourTurn() {
-  const gs = Battlefield.gameState;
-  const newValue = !gs.isYourTurn;
-  gs.isYourTurn = newValue;
-  // Turning on your turn: clear it for all other players (only one player can have their turn at a time)
-  if (newValue) {
-    for (const player of Battlefield.players) {
-      if (player.id !== Battlefield.activePlayerId) {
-        player.gameState.isYourTurn = false;
-      }
-    }
-  }
+  _toggleExclusiveFlag('isYourTurn');
   // (Combat is the turn player's: attackers and blockers that no longer fit are dropped.)
   Battlefield._invalidate();
   Battlefield.syncCombat();
@@ -152,42 +147,20 @@ function toggleYourTurn() {
 }
 
 function toggleMonarch() {
-  const gs = Battlefield.gameState;
-  const newValue = !gs.isMonarch;
-  gs.isMonarch = newValue;
-  // Only one player can be the monarch at a time.
-  if (newValue) {
-    for (const player of Battlefield.players) {
-      if (player.id !== Battlefield.activePlayerId) player.gameState.isMonarch = false;
-    }
-  }
-  Battlefield._invalidate();
-  Battlefield.evaluate();
-  renderAll();
+  _toggleExclusiveFlag('isMonarch');
+  _gsCommit();
 }
 
 function toggleInitiative() {
-  const gs = Battlefield.gameState;
-  const newValue = !gs.hasInitiative;
-  gs.hasInitiative = newValue;
-  // Only one player can have the initiative at a time.
-  if (newValue) {
-    for (const player of Battlefield.players) {
-      if (player.id !== Battlefield.activePlayerId) player.gameState.hasInitiative = false;
-    }
-  }
-  Battlefield._invalidate();
-  Battlefield.evaluate();
-  renderAll();
+  _toggleExclusiveFlag('hasInitiative');
+  _gsCommit();
 }
 
 // The city's blessing (Ascend) is kept for the rest of the game, and any number of players can have it.
 function toggleCityBlessing() {
   const gs = Battlefield.gameState;
   gs.hasCityBlessing = !gs.hasCityBlessing;
-  Battlefield._invalidate();
-  Battlefield.evaluate();
-  renderAll();
+  _gsCommit();
 }
 
 function renderGameStatePanel() {
@@ -196,11 +169,7 @@ function renderGameStatePanel() {
   const gs = Battlefield.gameState;
   const h = escapeHtml;
   let html = '';
-  // Show player name header when multiplayer
-  if (Battlefield.players.length > 1) {
-    const playerName = Battlefield.getActivePlayer().name;
-    html += `<div class="gs-player-name">${h(playerName)}'s Game State</div>`;
-  }
+  if (Battlefield.players.length > 1) html += `<div class="gs-player-name">${h(Battlefield.getActivePlayer().name)}'s Game State</div>`;
   const statRow = (label, key) => `<div class="gs-row">
     <span class="gs-label">${label}</span>
     <div class="gs-controls">
@@ -247,8 +216,7 @@ function renderGameStatePanel() {
   html += '</div>';
 
   // Reset trigger counts (for once-per-turn triggered abilities) — shown when present.
-  const hasTriggerCounts = Battlefield.triggerCounts.size > 0;
-  if (hasTriggerCounts) {
+  if (Battlefield.triggerCounts.size > 0) {
     html += `<div class="gs-custom-row">
       <span class="gs-label" style="flex:1">Trigger Counts</span>
       <button class="gs-add-btn" onclick="resetTriggerCounts()" title="Reset all once-per-turn trigger counts">↻ New Turn</button>

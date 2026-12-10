@@ -13,16 +13,11 @@ function renderTimestampPanel() {
 
   container.innerHTML = allItems.map((p, i) => {
     const effInfo = getEffectInfo(p.id, finalStates.get(p.id));
-    let textBadgeLabel = 'Text';
-    if (effInfo.textChangeType === 'creature_type') textBadgeLabel = 'Type-text';
-    else if (effInfo.textChangeType === 'color_global') textBadgeLabel = 'Color-all';
-    else if (effInfo.textChangeType === 'exchange_text') textBadgeLabel = 'Exchange';
-    else if (effInfo.textChangeType === 'volrath_text') textBadgeLabel = 'Volrath';
+    const textBadgeLabel = { creature_type: 'Type-text', color_global: 'Color-all', exchange_text: 'Exchange', volrath_text: 'Volrath' }[effInfo.textChangeType] || 'Text';
     const stack = Battlefield.getStack(p.id);
     const stackPresent = stack ? stack.filter(id => Battlefield.permanents.some(pp => pp.id === id)) : null;
     const inStack = stackPresent && stackPresent.length >= 2;
-    const isTop = inStack && stackPresent[0] === p.id;
-    const stackPos = inStack ? (isTop ? 'top' : (stackPresent[stackPresent.length-1] === p.id ? 'bottom' : 'middle')) : null;
+    const stackPos = inStack ? (stackPresent[0] === p.id ? 'top' : (stackPresent[stackPresent.length-1] === p.id ? 'bottom' : 'middle')) : null;
     const mutateBadge = inStack
       ? `<span class="ts-badge ts-badge-mutate" title="Mutate stack position: ${stackPos}">Mutate: ${stackPos}</span>`
       : '';
@@ -32,29 +27,29 @@ function renderTimestampPanel() {
     const bestowBadge = isBestowActive
       ? `<span class="ts-badge ts-badge-bestow" title="Enchanting: ${bestowTargetPerm ? bestowTargetPerm.name : bestowTarget}">Aura</span>`
       : '';
-    const showBestowBtn = p.hasBestow && !p.isManualEffect && !_isNonTokenCopyCard(p);
-    const showMutateBtn = p.hasMutate && !p.isManualEffect && !_isNonTokenCopyCard(p);
-    const showImprintBtn = p.hasImprint && !p.isManualEffect && !_isNonTokenCopyCard(p);
+    const realCard = !p.isManualEffect && !_isNonTokenCopyCard(p);
+    const showBestowBtn = p.hasBestow && realCard;
+    const showMutateBtn = p.hasMutate && realCard;
+    const showImprintBtn = p.hasImprint && realCard;
 
-    // --- Triggered/activated ability badge for spell-like entries ---
+    // Badge for spell-like entries
     let abilityBadge = '';
     if (p.isTriggeredAbility) abilityBadge = '<span class="ts-badge ts-badge-trigger">Triggered ability</span>';
     else if (p._isCrewEffect) abilityBadge = '<span class="ts-badge ts-badge-crew">Crewed</span>';
     else if (p._isSaddleEffect) abilityBadge = '<span class="ts-badge ts-badge-saddle">Saddled</span>';
     else if (p.isActivatedAbility) abilityBadge = '<span class="ts-badge ts-badge-activated">Activated ability</span>';
 
-    // --- Triggered/activated ability buttons for real permanents ---
+    // Triggered/activated ability buttons for real permanents
     let abilityButtonsHtml = '';
-    let hasAnyParsableAbility = false;
+    let hasAnyParsableAbility = true; // manual effects are always "parsed"
     if (!p.isManualEffect) {
+      hasAnyParsableAbility = false;
       const fState = finalStates.get(p.id);
-      const permEffects = Battlefield.effects.filter(e => e.sourceId === p.id);
       if (fState) {
-        const triggers = Battlefield.extractTriggeredAbilities(fState.abilities || []);
-        const activated = Battlefield.extractActivatedAbilities(fState.abilities || []);
-        if (triggers.length || activated.length) {
+        const total = Battlefield.extractTriggeredAbilities(fState.abilities || []).length
+                    + Battlefield.extractActivatedAbilities(fState.abilities || []).length;
+        if (total) {
           hasAnyParsableAbility = true;
-          const total = triggers.length + activated.length;
           abilityButtonsHtml = `<div class="ts-ability-buttons">
             <button class="ts-ability-btn ts-ability-popup-btn"
               onclick="event.stopPropagation(); openAbilityPopup('${escapeAttr(p.id)}')"
@@ -62,20 +57,14 @@ function renderTimestampPanel() {
           </div>`;
         }
       }
-      if (permEffects.length > 0) hasAnyParsableAbility = true;
-      // CR 702.16 — printed protection is a real, recognized ability even though it
-      // generates no continuous effect (the engine consumes it from state.abilities).
-      if (!hasAnyParsableAbility && typeof _parseProtectionAbility === 'function') {
+      if (Battlefield.effects.some(e => e.sourceId === p.id)) hasAnyParsableAbility = true;
+      // CR 702.16: printed protection is a recognized ability though it generates no continuous effect
+      if (!hasAnyParsableAbility) {
         const printed = (fState && fState.abilities) || p.printedAbilities || [];
-        if (printed.some(a => _parseProtectionAbility(a).length > 0)) {
-          hasAnyParsableAbility = true;
-        }
+        if (printed.some(a => _parseProtectionAbility(a).length > 0)) hasAnyParsableAbility = true;
       }
-    } else {
-      hasAnyParsableAbility = true; // manual effects are always "parsed"
     }
 
-    // --- Remove button for triggered/activated ability entries ---
     const showAbilityRemove = p.isTriggeredAbility || p.isActivatedAbility;
 
     return `
@@ -158,11 +147,7 @@ function initDragDrop(container) {
       if (item === draggedEl) return;
       const rect = item.getBoundingClientRect();
       const midY = rect.top + rect.height / 2;
-      if (e.clientY < midY) {
-        container.insertBefore(draggedEl, item);
-      } else {
-        container.insertBefore(draggedEl, item.nextSibling);
-      }
+      container.insertBefore(draggedEl, e.clientY < midY ? item : item.nextSibling);
     });
 
     item.addEventListener('dragenter', (e) => {
@@ -170,9 +155,7 @@ function initDragDrop(container) {
       if (item !== draggedEl) item.classList.add('ts-dragover');
     });
 
-    item.addEventListener('dragleave', () => {
-      item.classList.remove('ts-dragover');
-    });
+    item.addEventListener('dragleave', () => item.classList.remove('ts-dragover'));
   });
 }
 /* [END: DRAGDROP] */
@@ -191,7 +174,7 @@ function _manualTapNoteHtml(p) {
   else if (p._isSaddleEffect) note = 'Tap the creatures that saddled it by hand.';
   else {
     const plain = (t) => String(t || '').replace(/"[^"]*"|\u201C[^\u201D]*\u201D/g, '""').replace(/\([^)]*\)/g, '');
-    const what = p.isActivatedAbility ? 'ability' : p.isTriggeredAbility ? 'ability' : 'spell';
+    const what = p.isActivatedAbility || p.isTriggeredAbility ? 'ability' : 'spell';
     const line = plain(String(p.abilityFullText || '').split('\n')[0]).replace(/^[^{\n.;"\u2014]+\u2014\s*/, '');
     const colon = p.isActivatedAbility ? line.indexOf(':') : -1;
     // ("Untap a tapped creature you control" as a cost: Halo Fountain, Benthic Explorers.)

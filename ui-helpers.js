@@ -1,4 +1,6 @@
 /* Shared UI helpers */
+function _removeEl(id) { document.getElementById(id)?.remove(); }
+
 function _createModalOverlay(id, closeFn) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
@@ -19,6 +21,40 @@ function _setupDrag(handle, cursor, onMove) {
   }
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mouseup', onUp);
+}
+
+/* A small dialog: a header with a close button, a body, a footer. Any dialog with the same overlay id is
+   replaced. `html` is the modal's innerHTML and must hold a .modal-close button. Returns { modal, close }. */
+function _openDialog(overlayId, modalClass, html, overlayClass) {
+  _removeEl(overlayId);
+  const close = () => _removeEl(overlayId);
+  const overlay = _createModalOverlay(overlayId, close);
+  if (overlayClass) overlay.classList.add(overlayClass);
+  const modal = document.createElement('div');
+  modal.className = modalClass;
+  modal.innerHTML = html;
+  modal.querySelector('.modal-close').addEventListener('click', close);
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+  return { modal, close };
+}
+
+/* The card's small image, from the card or its first face. */
+function _smallImageUri(card) {
+  return card.image_uris?.small || (card.card_faces && card.card_faces[0]?.image_uris?.small) || '';
+}
+
+/* One row of a Scryfall search result list (the sandbox's and the landing page's). */
+function _searchResultCardHtml(card, i, addTitle) {
+  return `
+    <div class="search-result-card" data-idx="${i}">
+      <img src="${_smallImageUri(card)}" alt="${escapeAttr(card.name)}" loading="lazy" onerror="this.style.display='none'">
+      <div class="search-result-info">
+        <strong>${escapeHtml(card.name)}${_isTokenCard(card) ? '<span class="search-result-token-badge">TOKEN</span>' : ''}</strong>
+        <span class="search-result-type">${escapeHtml(card.type_line || '')}</span>
+      </div>
+      <button class="btn-add-card" title="${addTitle}">+</button>
+    </div>`;
 }
 
 /* Show / hide the dependency-reason popup attached to a '?' button.
@@ -70,8 +106,6 @@ function showDepReasonPopup(btn) {
 function simplifyReason(reason) {
   return reason.replace(/CR \d+\.\d+[a-z]?/g, '').replace(/\s{2,}/g, ' ').trim() || reason;
 }
-
-
 
 /* [KEY: HELPERS] */
 /* Strip MTG reminder text (text in parentheses) from oracle text.
@@ -130,8 +164,7 @@ function _positionDataTooltip(tip, anchor) {
    Caller is responsible for escaping `title` / passing HTML in `body` and `footer`. */
 function _modalShell({ title, closeFn, body, footer, bodyId, footerId }) {
   const bodyIdAttr = bodyId ? ` id="${bodyId}"` : '';
-  const footerIdAttr = footerId ? ` id="${footerId}"` : '';
-  const footerHtml = footer != null ? `<div class="modal-footer"${footerIdAttr}>${footer}</div>` : '';
+  const footerHtml = footer != null ? `<div class="modal-footer"${footerId ? ` id="${footerId}"` : ''}>${footer}</div>` : '';
   return `<div class="modal">
     <div class="modal-header">
       <h3>${title}</h3>
@@ -154,20 +187,16 @@ function _renderPermItem(perm, finalStates, { onClick, selectedId, selectedClass
   } else {
     const sups = [...(perm.printedSupertypes || []), ...(perm.printedTypes || [])];
     const subs = perm.printedSubtypes || [];
-    const typeStr = subs.length ? sups.join(' ') + ' — ' + subs.join(' ') : sups.join(' ');
-    typeLineHtml = escapeHtml(typeStr);
+    typeLineHtml = escapeHtml(subs.length ? sups.join(' ') + ' — ' + subs.join(' ') : sups.join(' '));
   }
-  const cmpId = idForClick != null ? idForClick : perm.id;
-  const sel = cmpId === selectedId ? selectedClass : '';
+  const sel = (idForClick != null ? idForClick : perm.id) === selectedId ? selectedClass : '';
   const img = perm.imageUri ? `<img src="${escapeAttr(perm.imageUri)}" alt="">` : '';
   return `<div class="modal-perm-item ${sel}" onclick="${onClick}">${img}<div class="perm-info"><div class="perm-name">${escapeHtml(name)}</div><div class="perm-type">${typeLineHtml}</div></div></div>`;
 }
 
 /* Toggle a selected-class on a single .modal-perm-item within a modal scope. */
 function _selectOneOf(overlayId, el, selectedClass) {
-  document.querySelectorAll(`#${overlayId} .modal-perm-item`).forEach(item => {
-    item.classList.remove(selectedClass);
-  });
+  document.querySelectorAll(`#${overlayId} .modal-perm-item`).forEach(item => item.classList.remove(selectedClass));
   el.classList.add(selectedClass);
 }
 
@@ -195,19 +224,7 @@ function escapeAttr(str) {
 /* In-app confirm dialog. Replaces native confirm() for destructive actions.
    message: plain text to display.  onConfirm: called if user clicks Confirm. */
 function confirmAction(message, onConfirm) {
-  const overlayId = 'confirm-action-overlay';
-  const existing = document.getElementById(overlayId);
-  if (existing) existing.remove();
-
-  function _close() {
-    const el = document.getElementById(overlayId);
-    if (el) el.remove();
-  }
-
-  const overlay = _createModalOverlay(overlayId, _close);
-  const modal = document.createElement('div');
-  modal.className = 'modal confirm-modal';
-  modal.innerHTML = `
+  const { modal, close } = _openDialog('confirm-action-overlay', 'modal confirm-modal', `
     <div class="modal-header">
       <h3>Confirm</h3>
       <button class="modal-close">×</button>
@@ -218,14 +235,10 @@ function confirmAction(message, onConfirm) {
     <div class="modal-footer">
       <button class="btn btn-danger btn-sm" id="confirm-action-ok">Confirm</button>
       <button class="btn btn-sm" id="confirm-action-cancel">Cancel</button>
-    </div>`;
+    </div>`);
 
-  modal.querySelector('.modal-close').addEventListener('click', _close);
-  modal.querySelector('#confirm-action-cancel').addEventListener('click', _close);
-  modal.querySelector('#confirm-action-ok').addEventListener('click', () => { _close(); onConfirm(); });
-
-  overlay.appendChild(modal);
-  document.body.appendChild(overlay);
+  modal.querySelector('#confirm-action-cancel').addEventListener('click', close);
+  modal.querySelector('#confirm-action-ok').addEventListener('click', () => { close(); onConfirm(); });
   modal.querySelector('#confirm-action-ok').focus();
 }
 /* [END: HELPERS] */
@@ -252,7 +265,7 @@ function drawSymbols(root) {
   while (walker.nextNode()) {
     const n = walker.currentNode;
     if (n.nodeValue.indexOf('{') < 0) continue;
-    if (n.parentElement && n.parentElement.closest('textarea, select, option, script, style, input, [contenteditable]')) continue;
+    if (n.parentElement?.closest('textarea, select, option, script, style, input, [contenteditable]')) continue;
     nodes.push(n);
   }
   for (const n of nodes) {

@@ -1,10 +1,30 @@
-/* ui-modal-equip.js — Equip / Reconfigure / Fortify modal, plus the imprint-target
-   picker (sibling attach-to-source modal). Extracted from ui-modals.js. */
+/* ui-modal-equip.js — Equip / Reconfigure / Fortify modal, plus the imprint and linked-card pickers. */
 
-/* ---- Equip / Reconfigure / Fortify Modal ---- */
+/* Debounced Scryfall search box of a pop-up: onCards gets each result list. */
+function _bindScryfallSearch(inputId, resultsId, onCards) {
+  const input = document.getElementById(inputId);
+  let debounce = null;
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(async () => {
+      const q = input.value.trim();
+      if (q.length < 2) { document.getElementById(resultsId).innerHTML = ''; return; }
+      document.getElementById(resultsId).innerHTML = '<div class="search-loading">Searching…</div>';
+      onCards(await searchScryfall(q) || []);
+    }, 350);
+  });
+  input.focus();
+}
 
-/* Button shown in the timestamp panel for printed Equipment / Reconfigure / Fortify cards.
-   Replaces the old inline dropdown. Shows the current target name when attached. */
+/* Empty a pop-up's search box and its results. */
+function _clearModalSearch(inputId, resultsId) {
+  const input = document.getElementById(inputId);
+  if (input) input.value = '';
+  const results = document.getElementById(resultsId);
+  if (results) results.innerHTML = '';
+}
+
+/* Equip / Reconfigure / Fortify button in the timestamp panel; shows the current target name when attached. */
 function renderEquipButton(permId) {
   const equipEff = Battlefield.effects.find(e => e.sourceId === permId && e.requiresCreatureTarget && !e._isEquipTargetEff && !e.disabled);
   const synthEff = Battlefield.effects.find(e => e.sourceId === permId && e._isEquipTargetEff);
@@ -22,15 +42,11 @@ function renderEquipButton(permId) {
     + (currentTargetId ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearEquipTarget('${escapeAttr(permId)}')" title="Unattach">✕</button>` : '');
 }
 
-/* ---- Imprint Modal ---- */
-/* Imprint button shown on the timestamp panel for cards with the Imprint keyword.
-   Adds cards to exile already tagged with exiledWithId = this permanent. */
+/* Imprint button on the timestamp panel: adds cards to exile tagged exiledWithId = this permanent. */
 function renderImprintButton(permId) {
   const perm = Battlefield.getPermById(permId);
   if (!perm) return '';
-  const imprinted = (typeof _getImprintedExileEntries === 'function')
-    ? _getImprintedExileEntries(permId)
-    : Battlefield.exile.filter(e => e.exiledWithId === permId && !e.isFaceDown);
+  const imprinted = _getImprintedExileEntries(permId);
   const n = imprinted.length;
   let label, title;
   if (n === 0) { label = 'Imprint'; title = 'Imprint a card'; }
@@ -44,12 +60,8 @@ function renderImprintButton(permId) {
 }
 
 function clearImprintTargets(permId) {
-  const imprinted = (typeof _getImprintedExileEntries === 'function')
-    ? _getImprintedExileEntries(permId)
-    : Battlefield.exile.filter(e => e.exiledWithId === permId);
-  for (const entry of imprinted) Battlefield.removeFromExile(entry.id);
-  Battlefield.evaluate();
-  renderAll();
+  for (const entry of _getImprintedExileEntries(permId)) Battlefield.removeFromExile(entry.id);
+  _evalAndRender();
 }
 
 let _imprintModalPermId = null;
@@ -77,20 +89,10 @@ function openImprintModal(permId) {
   });
   document.body.appendChild(overlay);
 
-  const input = document.getElementById('imprint-search-input');
-  let debounce = null;
-  input.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(async () => {
-      const q = input.value.trim();
-      if (q.length < 2) { document.getElementById('imprint-search-results').innerHTML = ''; return; }
-      document.getElementById('imprint-search-results').innerHTML = '<div class="search-loading">Searching…</div>';
-      const cards = await searchScryfall(q);
-      _imprintScryfallResults = cards || [];
-      _renderImprintSearchResults(_imprintScryfallResults);
-    }, 350);
+  _bindScryfallSearch('imprint-search-input', 'imprint-search-results', cards => {
+    _imprintScryfallResults = cards;
+    _renderImprintSearchResults(cards);
   });
-  input.focus();
 }
 
 function _renderImprintSearchResults(cards) {
@@ -110,9 +112,7 @@ function _renderImprintSearchResults(cards) {
 }
 
 function _renderImprintCurrentList(permId) {
-  const imprinted = (typeof _getImprintedExileEntries === 'function')
-    ? _getImprintedExileEntries(permId)
-    : Battlefield.exile.filter(e => e.exiledWithId === permId && !e.isFaceDown);
+  const imprinted = _getImprintedExileEntries(permId);
   if (!imprinted.length) return '<div class="exile-empty-msg">No cards currently imprinted.</div>';
   return imprinted.map(entry => {
     const card = entry.card;
@@ -139,10 +139,7 @@ function imprintAddCard(idx) {
   renderAll();
   const listEl = document.getElementById('imprint-current-list');
   if (listEl) listEl.innerHTML = _renderImprintCurrentList(_imprintModalPermId);
-  const input = document.getElementById('imprint-search-input');
-  if (input) input.value = '';
-  const results = document.getElementById('imprint-search-results');
-  if (results) results.innerHTML = '';
+  _clearModalSearch('imprint-search-input', 'imprint-search-results');
 }
 
 function imprintRemoveEntry(entryId) {
@@ -155,16 +152,13 @@ function imprintRemoveEntry(entryId) {
 }
 
 function closeImprintModal() {
-  const overlay = document.getElementById('imprint-modal-overlay');
-  if (overlay) overlay.remove();
+  document.getElementById('imprint-modal-overlay')?.remove();
   _imprintModalPermId = null;
   _imprintScryfallResults = [];
 }
 
-/* ---- Linked card Modal ---- */
-/* "Linked card" button on the timestamp row of a permanent or fired ability that reads values
-   off cards in no zone the site shows (perm._linkedCardSlot). Same pop-up as Imprint, but the
-   cards are kept on the permanent itself, not in exile. */
+/* "Linked card" button on the timestamp row of a permanent or fired ability that reads values off cards in no
+   zone the site shows (perm._linkedCardSlot). Like Imprint, but the cards are kept on the permanent, not in exile. */
 function renderLinkedCardButton(permId) {
   const perm = Battlefield.getPermById(permId);
   if (!perm || !perm._linkedCardSlot) return '';
@@ -180,8 +174,7 @@ function renderLinkedCardButton(permId) {
 
 function clearLinkedCards(permId) {
   Battlefield.clearLinkedCards(permId);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 let _linkedModalPermId = null;
@@ -210,24 +203,14 @@ function openLinkedCardModal(permId) {
   });
   document.body.appendChild(overlay);
 
-  const input = document.getElementById('linked-search-input');
-  let debounce = null;
-  input.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(async () => {
-      const q = input.value.trim();
-      if (q.length < 2) { document.getElementById('linked-search-results').innerHTML = ''; return; }
-      document.getElementById('linked-search-results').innerHTML = '<div class="search-loading">Searching…</div>';
-      const cards = await searchScryfall(q);
-      _linkedScryfallResults = cards || [];
-      const container = document.getElementById('linked-search-results');
-      if (!container) return;
-      container.innerHTML = _linkedScryfallResults.length
-        ? _linkedScryfallResults.slice(0, 20).map((card, i) => _renderLinkedCardItem(card, `onclick="linkedAddCard(${i})"`, '')).join('')
-        : '<div class="search-empty">No results</div>';
-    }, 350);
+  _bindScryfallSearch('linked-search-input', 'linked-search-results', cards => {
+    _linkedScryfallResults = cards;
+    const container = document.getElementById('linked-search-results');
+    if (!container) return;
+    container.innerHTML = cards.length
+      ? cards.slice(0, 20).map((card, i) => _renderLinkedCardItem(card, `onclick="linkedAddCard(${i})"`, '')).join('')
+      : '<div class="search-empty">No results</div>';
   });
-  input.focus();
 }
 
 function _renderLinkedCardItem(card, attrs, trailing) {
@@ -251,8 +234,7 @@ function _renderLinkedCurrentList(permId) {
 }
 
 function _refreshLinkedModal() {
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
   const listEl = document.getElementById('linked-current-list');
   if (listEl && _linkedModalPermId) listEl.innerHTML = _renderLinkedCurrentList(_linkedModalPermId);
 }
@@ -262,10 +244,7 @@ function linkedAddCard(idx) {
   if (!card || !_linkedModalPermId) return;
   Battlefield.addLinkedCard(_linkedModalPermId, card);
   _refreshLinkedModal();
-  const input = document.getElementById('linked-search-input');
-  if (input) input.value = '';
-  const results = document.getElementById('linked-search-results');
-  if (results) results.innerHTML = '';
+  _clearModalSearch('linked-search-input', 'linked-search-results');
 }
 
 function linkedRemoveCard(idx) {
@@ -275,8 +254,7 @@ function linkedRemoveCard(idx) {
 }
 
 function closeLinkedCardModal() {
-  const overlay = document.getElementById('linked-card-modal-overlay');
-  if (overlay) overlay.remove();
+  document.getElementById('linked-card-modal-overlay')?.remove();
   _linkedModalPermId = null;
   _linkedScryfallResults = [];
 }
@@ -287,8 +265,7 @@ function clearEquipTarget(permId) {
   if (synth) synth.targetId = null;
   const pseudo = Battlefield.permanents.find(p => p._isEquipEffect && p._equipSourceId === permId);
   if (pseudo) Battlefield.removePermanent(pseudo.id);
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 let _equipModalPermId = null;
@@ -301,14 +278,10 @@ function openEquipModal(permId, abilityIdx, ability) {
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
 
-  // The list, and the CR 704.5p block, come from getEquipCandidates (cards-targeting.js), which
-  // tests/audit.js audits headlessly. With abilityIdx null (no ability clicked) it is the source's
-  // first Equip / Reconfigure / Fortify ability.
+  // The list and the CR 704.5p block come from getEquipCandidates (cards-targeting.js); with abilityIdx
+  // null it is the source's first Equip / Reconfigure / Fortify ability.
   const equip = getEquipCandidates(permId, abilityIdx);
-  if (equip.blocked) {
-    if (typeof _showSBAToast === 'function') _showSBAToast(equip.blocked);
-    return;
-  }
+  if (equip.blocked) return _showSBAToast(equip.blocked);
   if (abilityIdx === null && equip.ability) {
     abilityIdx = equip.ability.index;
     ability = equip.ability;
@@ -363,43 +336,34 @@ function selectEquipTarget(targetId, el) {
 }
 
 function closeEquipModal() {
-  const overlay = document.getElementById('equip-modal-overlay');
-  if (overlay) overlay.remove();
+  document.getElementById('equip-modal-overlay')?.remove();
   _equipModalPermId = null;
   _equipModalAbilityIdx = null;
   _equipSelectedTargetId = null;
 }
 
 function applyEquipModal() {
-  if (!_equipSelectedTargetId) {
-    alert('Please select a target.');
-    return;
-  }
+  if (!_equipSelectedTargetId) return alert('Please select a target.');
   const permId = _equipModalPermId;
   const abilityIdx = _equipModalAbilityIdx;
   const perm = Battlefield.getPermById(permId);
   if (!perm) { closeEquipModal(); return; }
 
-  // Point the equipment's effects at the target, maintain the Equipped-trait tracker,
-  // and build/update the equip pseudo-perm. Shared with board restore via Battlefield.
+  // Shared with board restore via Battlefield
   Battlefield.applyEquipAttachment(permId, abilityIdx, _equipSelectedTargetId);
 
   closeEquipModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function unattachEquipFromModal() {
   const permId = _equipModalPermId;
   if (!permId) { closeEquipModal(); return; }
-  // Clear targetId on original equipment effects and synthetic tracking effect.
   Battlefield.setTarget(permId, null);
   const synth = Battlefield.effects.find(e => e.sourceId === permId && e._isEquipTargetEff);
   if (synth) synth.targetId = null;
-  // Remove pseudo-perm if it exists.
   const pseudo = Battlefield.permanents.find(p => p._isEquipEffect && p._equipSourceId === permId);
   if (pseudo) Battlefield.removePermanent(pseudo.id);
   closeEquipModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }

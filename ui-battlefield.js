@@ -5,15 +5,13 @@ function toggleHideAbilityPerms() {
   // If the currently-inspected perm is now hidden, deselect it
   if (_hideAbilityPseudoPerms && Battlefield.inspectedId) {
     const p = Battlefield.permanents.find(x => x.id === Battlefield.inspectedId);
-    if (p && (p.isTriggeredAbility || p.isActivatedAbility)) {
-      Battlefield.inspectedId = null;
-    }
+    if (p && (p.isTriggeredAbility || p.isActivatedAbility)) Battlefield.inspectedId = null;
   }
   renderAll();
 }
 
-/* View settings of the battlefield, kept per browser: whether cards show their
-   live text, and how wide a card is drawn. Neither is part of a board. */
+// View settings, kept per browser (not part of a board): live text on cards, and card width
+
 const LIVE_TEXT_KEY = 'layer-inspector-live-text';
 const CARD_SIZE_KEY = 'layer-inspector-card-size';
 const CARD_SIZE_DEFAULT = 130;
@@ -24,8 +22,7 @@ try {
   _bfCardSize = Math.min(300, Math.max(100, parseInt(localStorage.getItem(CARD_SIZE_KEY)) || CARD_SIZE_DEFAULT));
 } catch (e) { /* storage blocked: defaults */ }
 
-/* The "Silver border" switch is a rule of the game being played, not a view setting:
-   it is part of the board (Battlefield.silverBorder) and an undo step. */
+// The "Silver border" switch is a rule of the game, not a view setting: part of the board and an undo step.
 function toggleSilverBorder() {
   Battlefield.setSilverBorder(!Battlefield.silverBorder);
   renderAll();
@@ -37,8 +34,7 @@ function toggleLiveText() {
   renderBattlefield();
 }
 
-// While the slider moves only the width changes; on release the cards are
-// drawn again so a large card gets the sharper image.
+// While the slider moves only the width changes; on release the cards are redrawn (a large card gets the sharper image).
 function setBfCardSize(px, done) {
   _bfCardSize = Math.min(300, Math.max(100, parseInt(px) || CARD_SIZE_DEFAULT));
   document.documentElement.style.setProperty('--bf-card-w', _bfCardSize + 'px');
@@ -53,27 +49,26 @@ function _bfCardImage(uri) {
 }
 
 /* [KEY: BATTLEFIELD-UI] */
-/* Drag a card onto another to change the order they entered in: dropped on a card's
-   left half it gets the timestamp just before that card, on its right half the one just
-   after. The same reorder as dragging in the Timestamp Order list (reorderTimestamps),
-   over every permanent on the board, so other players' cards keep their places. An Aura
-   or Equipment stays drawn behind what it is attached to; only its timestamp moves.
-   Listeners are bound once on the grid, which outlives every re-render. */
+/* Drag a card onto another to reorder timestamps: dropped on its left half it gets the timestamp just before
+   that card, on its right half the one just after (reorderTimestamps over every permanent, so other players'
+   cards keep their places). An Aura or Equipment stays drawn behind what it is attached to; only its
+   timestamp moves. Listeners are bound once on the grid, which outlives every re-render. */
 let _bfDragId = null;
 function _initBattlefieldDrag(container) {
   if (container._bfDragBound) return;
   container._bfDragBound = true;
   const clearMarks = () => container.querySelectorAll('.bf-drop-before, .bf-drop-after')
     .forEach(el => el.classList.remove('bf-drop-before', 'bf-drop-after'));
+  const cardOf = (e) => e.target.closest ? e.target.closest('.bf-card[data-id]') : null;
   const targetOf = (e) => {
-    const card = e.target.closest ? e.target.closest('.bf-card[data-id]') : null;
+    const card = cardOf(e);
     if (!card || !_bfDragId || card.dataset.id === _bfDragId) return null;
     const r = card.getBoundingClientRect();
     return { card, after: e.clientX > r.left + r.width / 2 };
   };
 
   container.addEventListener('dragstart', (e) => {
-    const card = e.target.closest ? e.target.closest('.bf-card[data-id]') : null;
+    const card = cardOf(e);
     if (!card) return;
     _bfDragId = card.dataset.id;
     e.dataTransfer.effectAllowed = 'move';
@@ -104,8 +99,7 @@ function _initBattlefieldDrag(container) {
     order.splice(from, 1);
     order.splice(order.indexOf(targetId) + (t.after ? 1 : 0), 0, dragId);
     Battlefield.reorderTimestamps(order);
-    Battlefield.evaluate();
-    renderAll();
+    _bfCommit();
   });
 
   container.addEventListener('dragend', () => {
@@ -115,13 +109,30 @@ function _initBattlefieldDrag(container) {
   });
 }
 
+// A state-based action changed the board: toast it, and draw again once this render is done.
+function _sbaNotify(message) {
+  _showSBAToast(message);
+  if (!renderBattlefield._sbaRerender) {
+    renderBattlefield._sbaRerender = true;
+    setTimeout(() => { renderBattlefield._sbaRerender = false; Battlefield._invalidate(); renderAll(); }, 0);
+  }
+}
+
+// Unattaches an Aura / Equipment / Fortification by clearing the targets of its own targeted effects.
+function _sbaUnattach(p, clearTargetIds) {
+  Battlefield.effects.forEach(e => {
+    if (e.sourceId !== p.id || e.scope !== 'targeted' || e.selfTarget) return;
+    e.targetId = null;
+    if (clearTargetIds && Array.isArray(e.targetIds)) e.targetIds = [];
+  });
+}
+
 function renderBattlefield() {
   const container = document.getElementById('battlefield');
   // Compute final states first so Layer 2 control-changing effects are reflected in the display
   const finalStates = Battlefield.getAllFinalStates();
-  // Show permanents whose computed controller (post-layers) is the active player.
-  // Fall back to p.owner (not p.controller) so a permanent with no active Layer 2
-  // effects always appears on its owner's board.
+  // Show permanents whose computed controller (post-layers) is the active player; fall back to p.owner
+  // (not p.controller) so a permanent with no active Layer 2 effect appears on its owner's board.
   const perms = Battlefield.permanents.filter(p => {
     if (p.isEmblem) return false; // emblems live in command zone, not battlefield
     if (_hideAbilityPseudoPerms && (p.isTriggeredAbility || p.isActivatedAbility)) return false;
@@ -130,10 +141,9 @@ function renderBattlefield() {
   });
 
   document.documentElement.style.setProperty('--bf-card-w', _bfCardSize + 'px');
-  const liveBtn = document.getElementById('live-text-btn');
-  if (liveBtn) liveBtn.classList.toggle('active', _liveTextOn);
-  const silverBtn = document.getElementById('silver-border-btn');
-  if (silverBtn) silverBtn.classList.toggle('active', !!Battlefield.silverBorder);
+  const markActive = (id, on) => { const btn = document.getElementById(id); if (btn) btn.classList.toggle('active', on); };
+  markActive('live-text-btn', _liveTextOn);
+  markActive('silver-border-btn', !!Battlefield.silverBorder);
   const sizeInput = document.getElementById('bf-card-size');
   if (sizeInput && document.activeElement !== sizeInput) sizeInput.value = _bfCardSize;
   const hideBtn = document.getElementById('hide-abilities-btn');
@@ -159,6 +169,10 @@ function renderBattlefield() {
     if (e.requiresCreatureTarget) creatureTargetSourceIds.add(e.sourceId);
   }
 
+  const effectsOf = (p) => effectsBySourceId.get(p.id) || [];
+  // A targeted effect that is currently attached to something
+  const isAttachEff = (e) => e.scope === 'targeted' && !e.selfTarget && e.targetId;
+
   // Detect legend-rule-exempt permanent types from oracle text
   const legendExemptTypes = new Set();
   for (const [, st] of finalStates) {
@@ -166,9 +180,8 @@ function renderBattlefield() {
     const m = txt.match(/the\s+[\u201c"\'"]legend rule[\u201d"\'"]?\s+doesn'?t\s+apply\s+to\s+(.+)/i);
     if (m) {
       const raw = m[1].replace(/you control\.?/i, '').replace(/[.,;]+$/, '').trim().toLowerCase();
-      const typeWords = { creatures: 'Creature', permanents: 'Permanent', artifacts: 'Artifact',
-        enchantments: 'Enchantment', lands: 'Land', planeswalkers: 'Planeswalker',
-        creature: 'Creature', permanent: 'Permanent', artifact: 'Artifact',
+      // (A plural contains its singular, so the singular alone finds both.)
+      const typeWords = { creature: 'Creature', permanent: 'Permanent', artifact: 'Artifact',
         enchantment: 'Enchantment', land: 'Land', planeswalker: 'Planeswalker' };
       for (const [word, type] of Object.entries(typeWords)) {
         if (raw.includes(word)) legendExemptTypes.add(type);
@@ -199,87 +212,47 @@ function renderBattlefield() {
   const legendViolationIds = new Set();
   for (let i = 0; i < legendaries.length; i++) {
     for (let j = i + 1; j < legendaries.length; j++) {
-      if (_statesShareName(legendaries[i][1], legendaries[j][1])) {
-        legendViolationIds.add(legendaries[i][0]);
-        legendViolationIds.add(legendaries[j][0]);
-      }
+      if (!_statesShareName(legendaries[i][1], legendaries[j][1])) continue;
+      legendViolationIds.add(legendaries[i][0]);
+      legendViolationIds.add(legendaries[j][0]);
     }
   }
 
-  const zeroToughnessIds = new Set();
-  for (const p of perms) {
-    const st = finalStates.get(p.id);
-    if (!st) continue;
-    if (st.types && st.types.includes('Creature') && st.toughness !== null && st.toughness !== undefined && st.toughness <= 0) {
-      zeroToughnessIds.add(p.id);
-    }
-  }
+  // The ids of the permanents (with a final state) that pass test(perm, finalState)
+  const idsWhere = (test) => new Set(perms.filter(p => { const st = finalStates.get(p.id); return st && test(p, st); }).map(p => p.id));
 
-  const noLoyaltyIds = new Set();
-  for (const p of perms) {
-    const st = finalStates.get(p.id);
-    if (!st) continue;
-    if (st.types && st.types.includes('Planeswalker')) {
-      const loyaltyCount = (p.counters && p.counters['loyalty']) || 0;
-      if (loyaltyCount <= 0) noLoyaltyIds.add(p.id);
-    }
-  }
+  const zeroToughnessIds = idsWhere((p, st) => st.types && st.types.includes('Creature') && st.toughness != null && st.toughness <= 0);
+  const noLoyaltyIds = idsWhere((p, st) => st.types && st.types.includes('Planeswalker') && ((p.counters && p.counters['loyalty']) || 0) <= 0);
+  const sagaFinishedIds = idsWhere((p, st) => st.subtypes && st.subtypes.includes('Saga') && p._sagaMaxChapter
+    && ((p.counters && p.counters['lore']) || 0) >= p._sagaMaxChapter);
 
-  const sagaFinishedIds = new Set();
-  for (const p of perms) {
-    const st = finalStates.get(p.id);
-    if (!st) continue;
-    if (st.subtypes && st.subtypes.includes('Saga') && p._sagaMaxChapter) {
-      const loreCount = (p.counters && p.counters['lore']) || 0;
-      if (loreCount >= p._sagaMaxChapter) sagaFinishedIds.add(p.id);
-    }
-  }
-
-  // CR 704.5p: If a creature is attached to an object or player, it becomes unattached.
-  // Detect equipment that is currently a creature AND has a target assigned (is equipping).
-  // Reconfigure cards are exempt because they lose creature type when equipping.
-  // Also detect Auras that have become creatures while enchanting a permanent.
+  // CR 704.5p: a creature attached to an object or player becomes unattached: equipment that is a creature
+  // and has a target (reconfigure is exempt: it loses Creature when equipping), and Auras that became creatures.
   const creatureAttachedIds = new Set();
   for (const p of perms) {
     const st = finalStates.get(p.id);
     if (!st) continue;
     if (!st.types || !st.types.includes('Creature')) continue;
 
-    // Equipment/reconfigure that is now also a creature — CR 704.5p.
-    // Match on Equipment subtype in the final state (covers animated equipment) OR
-    // on requiresCreatureTarget (covers standard equip abilities).
+    // Equipment that is now also a creature: by Equipment subtype in the final state (animated equipment) or by
+    // requiresCreatureTarget (standard equip abilities).
     const stSubs = st.subtypes || [];
     const isEquipmentBySubtype = stSubs.includes('Equipment');
-    const isEquipping = (isEquipmentBySubtype || creatureTargetSourceIds.has(p.id)) &&
-      (effectsBySourceId.get(p.id) || []).some(e =>
-        e.scope === 'targeted' && !e.selfTarget && e.targetId &&
-        (e.requiresCreatureTarget || isEquipmentBySubtype));
+    const isEquipping = (isEquipmentBySubtype || creatureTargetSourceIds.has(p.id))
+      && effectsOf(p).some(e => isAttachEff(e) && (e.requiresCreatureTarget || isEquipmentBySubtype));
     if (isEquipping) {
       creatureAttachedIds.add(p.id);
-      Battlefield.effects.forEach(e => {
-        if (e.sourceId === p.id && e.scope === 'targeted' && !e.selfTarget) e.targetId = null;
-      });
-      _showSBAToast(`"${p.name}" is a creature and was attached to another object. As a state-based action (rule 704.5p), it has become unattached and remains on the battlefield.`);
-      if (!renderBattlefield._sbaRerender) {
-        renderBattlefield._sbaRerender = true;
-        setTimeout(() => { renderBattlefield._sbaRerender = false; Battlefield._invalidate(); renderAll(); }, 0);
-      }
+      _sbaUnattach(p);
+      _sbaNotify(`"${p.name}" is a creature and was attached to another object. As a state-based action (rule 704.5p), it has become unattached and remains on the battlefield.`);
     }
 
     // Aura that has become a creature while enchanting a permanent
     if (!creatureAttachedIds.has(p.id) && stSubs.includes('Aura')) {
-      const isEnchanting = (effectsBySourceId.get(p.id) || []).some(e =>
-        e.scope === 'targeted' && !e.selfTarget && e.targetId);
+      const isEnchanting = effectsOf(p).some(isAttachEff);
       if (isEnchanting) {
         creatureAttachedIds.add(p.id);
-        Battlefield.effects.forEach(e => {
-          if (e.sourceId === p.id && e.scope === 'targeted' && !e.selfTarget) e.targetId = null;
-        });
-        _showSBAToast(`"${p.name}" is an Aura that became a creature while attached. As a state-based action, it has become unattached and remains on the battlefield.`);
-        if (!renderBattlefield._sbaRerender) {
-          renderBattlefield._sbaRerender = true;
-          setTimeout(() => { renderBattlefield._sbaRerender = false; Battlefield._invalidate(); renderAll(); }, 0);
-        }
+        _sbaUnattach(p);
+        _sbaNotify(`"${p.name}" is an Aura that became a creature while attached. As a state-based action, it has become unattached and remains on the battlefield.`);
       }
     }
   }
@@ -291,35 +264,20 @@ function renderBattlefield() {
     if (creatureAttachedIds.has(p.id) || illegalAuraAttachIds.has(p.id)) continue;
     const pFs = finalStates.get(p.id);
     if (!pFs || !(pFs.subtypes || []).includes('Aura')) continue;
-    const auraEffWithRestriction = (effectsBySourceId.get(p.id) || []).find(e =>
-      e.scope === 'targeted' && !e.selfTarget && e.targetId && e.auraRestriction);
+    const auraEffWithRestriction = effectsOf(p).find(e => isAttachEff(e) && e.auraRestriction);
     if (!auraEffWithRestriction) continue;
     const targetFs = finalStates.get(auraEffWithRestriction.targetId);
     if (!targetFs) continue;
     if (auraEffWithRestriction.auraRestriction(targetFs)) continue; // still legal
     // Attachment is now illegal — auto-unattach
-    Battlefield.effects.forEach(e => {
-      if (e.sourceId === p.id && e.scope === 'targeted' && !e.selfTarget) {
-        e.targetId = null;
-        if (Array.isArray(e.targetIds)) e.targetIds = [];
-      }
-    });
-    if (Battlefield.bestowTargets instanceof Map && Battlefield.bestowTargets.has(p.id)) {
-      Battlefield.bestowTargets.delete(p.id);
-    }
+    _sbaUnattach(p, true);
+    if (Battlefield.bestowTargets instanceof Map) Battlefield.bestowTargets.delete(p.id);
     illegalAuraAttachIds.add(p.id);
-    _showSBAToast(`"${p.name}"'s enchant restriction is no longer satisfied. As a state-based action, it has become unattached.`);
-    if (!renderBattlefield._sbaRerender) {
-      renderBattlefield._sbaRerender = true;
-      setTimeout(() => { renderBattlefield._sbaRerender = false; Battlefield._invalidate(); renderAll(); }, 0);
-    }
+    _sbaNotify(`"${p.name}"'s enchant restriction is no longer satisfied. As a state-based action, it has become unattached.`);
   }
 
-  // CR 704.5q: Equipment attached to a permanent that is not a creature becomes unattached.
-  // This creates a dependency: the effect that removed the Creature type from the target
-  // influences whether the equipment effects apply (engine already enforces this via
-  // requiresCreatureTarget check in effectAppliesToPerm; here we clear the targetId so
-  // the equipment is also visually unattached and re-evaluation reflects the new state).
+  // CR 704.5q: Equipment attached to a non-creature becomes unattached. The engine already enforces it
+  // (requiresCreatureTarget in effectAppliesToPerm); here the targetId is cleared so it shows unattached.
   const equipNonCreatureIds = new Set();
   for (const p of perms) {
     if (creatureAttachedIds.has(p.id) || illegalAuraAttachIds.has(p.id)) continue;
@@ -328,8 +286,7 @@ function renderBattlefield() {
     const pSubs = pFs.subtypes || [];
     const isEquipment = pSubs.includes('Equipment') || creatureTargetSourceIds.has(p.id);
     if (!isEquipment) continue;
-    const equipEff = (effectsBySourceId.get(p.id) || []).find(e =>
-      e.scope === 'targeted' && !e.selfTarget && e.targetId && e.requiresCreatureTarget);
+    const equipEff = effectsOf(p).find(e => isAttachEff(e) && e.requiresCreatureTarget);
     if (!equipEff) continue;
     const targetFs = finalStates.get(equipEff.targetId);
     if (!targetFs) continue;
@@ -338,20 +295,12 @@ function renderBattlefield() {
     if (pSubs.includes('Aura') && (!equipEff.auraRestriction || equipEff.auraRestriction(targetFs))) continue;
     const targetPerm = Battlefield.permanents.find(pp => pp.id === equipEff.targetId);
     const targetName = targetPerm ? targetPerm.name : 'a permanent';
-    Battlefield.effects.forEach(e => {
-      if (e.sourceId === p.id && e.scope === 'targeted' && !e.selfTarget) e.targetId = null;
-    });
+    _sbaUnattach(p);
     equipNonCreatureIds.add(p.id);
-    _showSBAToast(`"${p.name}" is attached to "${targetName}" which is not a creature. As a state-based action (CR 704.5q), the Equipment has become unattached.`);
-    if (!renderBattlefield._sbaRerender) {
-      renderBattlefield._sbaRerender = true;
-      setTimeout(() => { renderBattlefield._sbaRerender = false; Battlefield._invalidate(); renderAll(); }, 0);
-    }
+    _sbaNotify(`"${p.name}" is attached to "${targetName}" which is not a creature. As a state-based action (CR 704.5q), the Equipment has become unattached.`);
   }
 
-  // CR 704.5n — Aura/Equipment/Fortification illegally attached due to protection.
-  // Scan attachers (auras, equipment, bestow) whose target now has protection from
-  // the source. Clear their effect targetId(s) and any bestow target, then show toast.
+  // CR 704.5n: Aura/Equipment/Fortification (and bestow) whose target now has protection from the source.
   const protectionUnattachedIds = new Set();
   for (const p of perms) {
     const sFs = finalStates.get(p.id);
@@ -362,47 +311,26 @@ function renderBattlefield() {
     const isFort = subs.includes('Fortification');
     if (!isAura && !isEquipment && !isFort) continue;
     // Find bestow target or first targeted-effect target
-    let attachTargetId = (typeof Battlefield.getBestowTarget === 'function')
-      ? Battlefield.getBestowTarget(p.id) : null;
+    let attachTargetId = Battlefield.getBestowTarget(p.id);
     if (!attachTargetId) {
-      const eff = (effectsBySourceId.get(p.id) || []).find(e =>
-        e.scope === 'targeted' && !e.selfTarget && e.targetId);
+      const eff = effectsOf(p).find(isAttachEff);
       if (eff) attachTargetId = eff.targetId;
     }
     if (!attachTargetId) continue;
     const tFs = finalStates.get(attachTargetId);
     if (!tFs) continue;
-    // Aura/equipment attachment is a continuous game-object linkage (not a one-time
-    // spell effect), so the timestamp-bypass for one-time effects doesn't apply here.
-    // We still pass the target perm so the helper has it available.
+    // Attachment is a continuous linkage, not a one-time effect: no timestamp bypass here
     const targetPerm = Battlefield.permanents.find(pp => pp.id === attachTargetId);
-    const protEntry = (typeof _isProtectedFromSource === 'function')
-      ? _isProtectedFromSource(tFs, sFs, p, targetPerm) : null;
+    const protEntry = _isProtectedFromSource(tFs, sFs, p, targetPerm);
     if (!protEntry) continue;
-    // Clear all targeted effect targets from this source
-    Battlefield.effects.forEach(e => {
-      if (e.sourceId === p.id && e.scope === 'targeted' && !e.selfTarget) {
-        e.targetId = null;
-        if (Array.isArray(e.targetIds)) e.targetIds = [];
-      }
-    });
-    // Clear bestow target
-    if (Battlefield.bestowTargets && Battlefield.bestowTargets[p.id]) {
-      delete Battlefield.bestowTargets[p.id];
-    }
+    _sbaUnattach(p, true);
+    // (`Battlefield.bestowTargets` is a Map: the old `bestowTargets[p.id]` delete here never touched it.)
     protectionUnattachedIds.add(p.id);
-    const protLabel = (typeof _formatProtectionEntry === 'function')
-      ? _formatProtectionEntry(protEntry) : `protection from ${protEntry.value || protEntry.kind}`;
-    _showSBAToast(`"${p.name}" was illegally attached to a permanent with ${protLabel}. As a state-based action (CR 704.5n), it has become unattached.`);
-    if (!renderBattlefield._sbaRerender) {
-      renderBattlefield._sbaRerender = true;
-      setTimeout(() => { renderBattlefield._sbaRerender = false; Battlefield._invalidate(); renderAll(); }, 0);
-    }
+    _sbaNotify(`"${p.name}" was illegally attached to a permanent with ${_formatProtectionEntry(protEntry)}. As a state-based action (CR 704.5n), it has become unattached.`);
   }
 
-  // CR 704.5d/e: An Aura with no legal attachment goes to the graveyard.
-  // Exclude auras already handled by illegalAuraAttachIds (targetId was just cleared —
-  // they would falsely appear here too, but they'll be caught on the next render cycle).
+  // CR 704.5d/e: an Aura with no legal attachment goes to the graveyard. Auras just unattached above are
+  // left out (their targetId was just cleared); the next render catches them.
   const unattachedAuraIds = new Set();
   for (const p of perms) {
     if (illegalAuraAttachIds.has(p.id) || creatureAttachedIds.has(p.id)) continue;
@@ -410,9 +338,8 @@ function renderBattlefield() {
     if (!st) continue;
     const subs = st.subtypes || [];
     if (!subs.includes('Aura')) continue;
-    const hasBestowTarget = typeof Battlefield.getBestowTarget === 'function' && Battlefield.getBestowTarget(p.id);
-    const hasEffectTarget = (effectsBySourceId.get(p.id) || []).some(e =>
-      e.scope === 'targeted' && !e.selfTarget && e.targetId);
+    const hasBestowTarget = Battlefield.getBestowTarget(p.id);
+    const hasEffectTarget = effectsOf(p).some(isAttachEff);
     const hasEnchantPlayer = p._isEnchantPlayer && p._enchantedPlayerId;
     // (On a card in a graveyard: Animate Dead before its trigger is fired.)
     const onGraveyardCard = !!Battlefield.getGraveyardEnchant(p.id);
@@ -421,8 +348,7 @@ function renderBattlefield() {
     }
   }
 
-  // A phased-out permanent is treated as though it doesn't exist (CR 702.26b): no state-based
-  // action looks at it, and a legend phased out does not count against one on the battlefield.
+  // A phased-out permanent is treated as though it doesn't exist (CR 702.26b): no state-based action looks at it.
   {
     const phased = new Set(perms.filter(p => p.phasedOut).map(p => p.id));
     if (phased.size) {
@@ -447,26 +373,28 @@ function renderBattlefield() {
 
   // Group Auras/Equipment/Bestow under their attached target so they visually sit behind the
   // target card in a fan. Attacher perms are removed from the main grid.
+  // What an Aura / Equipment / bestowed card is attached to (a bestow card tracks its target separately), if that is on this board
+  const attachTargetOf = (p) => {
+    const fs = finalStates.get(p.id);
+    const subs = fs ? (fs.subtypes || []) : (p.printedSubtypes || []);
+    if (!subs.includes('Aura') && !subs.includes('Equipment') && !creatureTargetSourceIds.has(p.id)) return null;
+    let targetId = p.hasBestow ? (Battlefield.getBestowTarget(p.id) || null) : null;
+    if (!targetId) {
+      const eff = effectsOf(p).find(isAttachEff);
+      targetId = eff ? eff.targetId : null;
+    }
+    return targetId && permById.has(targetId) && targetId !== p.id ? targetId : null;
+  };
+  const addAttacher = (map, targetId, p) => {
+    if (!map.has(targetId)) map.set(targetId, []);
+    map.get(targetId).push(p);
+  };
   const attachersByTarget = new Map();
   const attacherIds = new Set();
   for (const p of perms) {
-    const fs = finalStates.get(p.id);
-    const subs = fs ? (fs.subtypes || []) : (p.printedSubtypes || []);
-    const isAura = subs.includes('Aura');
-    const isEquipment = subs.includes('Equipment') || creatureTargetSourceIds.has(p.id);
-    if (!isAura && !isEquipment) continue;
-    // Bestow cards track their target separately; fall back to regular effect targetId
-    let targetId = p.hasBestow ? (Battlefield.getBestowTarget(p.id) || null) : null;
-    if (!targetId) {
-      const eff = (effectsBySourceId.get(p.id) || []).find(e =>
-        e.scope === 'targeted' && !e.selfTarget && e.targetId);
-      targetId = eff ? eff.targetId : null;
-    }
+    const targetId = attachTargetOf(p);
     if (!targetId) continue;
-    if (!permById.has(targetId)) continue;
-    if (targetId === p.id) continue;
-    if (!attachersByTarget.has(targetId)) attachersByTarget.set(targetId, []);
-    attachersByTarget.get(targetId).push(p);
+    addAttacher(attachersByTarget, targetId, p);
     attacherIds.add(p.id);
   }
   for (const arr of attachersByTarget.values()) arr.sort((a, b) => b.timestamp - a.timestamp);
@@ -479,22 +407,8 @@ function renderBattlefield() {
     if (p.isEmblem) continue;
     const ctrl = finalStates.get(p.id)?.controller || p.owner || 'player_0';
     if (ctrl === Battlefield.activePlayerId) continue;
-    const fs = finalStates.get(p.id);
-    const subs = fs ? (fs.subtypes || []) : (p.printedSubtypes || []);
-    const isAura = subs.includes('Aura');
-    const isEquipment = subs.includes('Equipment') || creatureTargetSourceIds.has(p.id);
-    if (!isAura && !isEquipment) continue;
-    let targetId = p.hasBestow ? (Battlefield.getBestowTarget(p.id) || null) : null;
-    if (!targetId) {
-      const eff = (effectsBySourceId.get(p.id) || []).find(e =>
-        e.scope === 'targeted' && !e.selfTarget && e.targetId);
-      targetId = eff ? eff.targetId : null;
-    }
-    if (!targetId) continue;
-    if (!permById.has(targetId)) continue;
-    if (targetId === p.id) continue;
-    if (!ghostAttachersByTarget.has(targetId)) ghostAttachersByTarget.set(targetId, []);
-    ghostAttachersByTarget.get(targetId).push(p);
+    const targetId = attachTargetOf(p);
+    if (targetId) addAttacher(ghostAttachersByTarget, targetId, p);
   }
   for (const arr of ghostAttachersByTarget.values()) arr.sort((a, b) => b.timestamp - a.timestamp);
 
@@ -521,19 +435,8 @@ function renderBattlefield() {
     const _cardFs = finalStates.get(p.id);
     const isCreature = _cardFs ? _cardFs.types.includes('Creature') : p.printedTypes.includes('Creature');
     const hasSBA = sbaIds.has(p.id);
-    const sbaReasons = [];
-    if (legendViolationIds.has(p.id)) sbaReasons.push('legend');
-    if (zeroToughnessIds.has(p.id)) sbaReasons.push('toughness');
-    if (noLoyaltyIds.has(p.id)) sbaReasons.push('loyalty');
-    if (sagaFinishedIds.has(p.id)) sbaReasons.push('saga');
-    if (creatureAttachedIds.has(p.id)) sbaReasons.push('creature-attached');
-    if (unattachedAuraIds.has(p.id)) sbaReasons.push('aura-unattached');
-    // Use final computed state for type line and P/T when available
-    const _supertypes = _cardFs ? (_cardFs.supertypes || []) : p.printedSupertypes;
-    const _types = _cardFs ? (_cardFs.types || []) : p.printedTypes;
-    const _subtypes = _cardFs ? (_cardFs.subtypes || []) : p.printedSubtypes;
-    const _power = _cardFs && _cardFs.power !== null && _cardFs.power !== undefined ? _cardFs.power : p.printedPower;
-    const _toughness = _cardFs && _cardFs.toughness !== null && _cardFs.toughness !== undefined ? _cardFs.toughness : p.printedToughness;
+    const sbaReasons = [[legendViolationIds, 'legend'], [zeroToughnessIds, 'toughness'], [noLoyaltyIds, 'loyalty'], [sagaFinishedIds, 'saga'],
+      [creatureAttachedIds, 'creature-attached'], [unattachedAuraIds, 'aura-unattached']].filter(([ids]) => ids.has(p.id)).map(([, reason]) => reason);
     // Live text is cut from Scryfall's "normal" image, so a card that has any is
     // drawn with that same image: the patch and the card are then the same pixels.
     const _live = renderLivePatches(p, _cardFs);
@@ -571,18 +474,20 @@ function renderBattlefield() {
     </div>`;
   }
 
-  function wrapWithAttachers(targetPerm, cardHtml) {
-    const attachers = attachersByTarget.get(targetPerm.id) || [];
-    const ghosts = ghostAttachersByTarget.get(targetPerm.id) || [];
+  // cardHtml with its attachers (and ghost attachers) fanned out behind it
+  function fanBehind(cardHtml, attachers, ghosts) {
     if (!attachers.length && !ghosts.length) return cardHtml;
     const total = attachers.length + ghosts.length;
+    const one = (ap, i, draw) => `<div class="bf-attached" style="--i:${i}; --n:${total};">${wrapWithAttachers(ap, draw(ap))}</div>`;
     const fan = [
-      ...attachers.map((ap, i) =>
-        `<div class="bf-attached" style="--i:${i}; --n:${total};">${wrapWithAttachers(ap, renderCardDiv(ap))}</div>`),
-      ...ghosts.map((ap, i) =>
-        `<div class="bf-attached" style="--i:${attachers.length + i}; --n:${total};">${wrapWithAttachers(ap, renderGhostCardDiv(ap))}</div>`)
+      ...attachers.map((ap, i) => one(ap, i, renderCardDiv)),
+      ...ghosts.map((ap, i) => one(ap, attachers.length + i, renderGhostCardDiv)),
     ].join('');
     return `<div class="bf-attach-group"><div class="bf-attach-target">${cardHtml}</div><div class="bf-attached-fan">${fan}</div></div>`;
+  }
+
+  function wrapWithAttachers(targetPerm, cardHtml) {
+    return fanBehind(cardHtml, attachersByTarget.get(targetPerm.id) || [], ghostAttachersByTarget.get(targetPerm.id) || []);
   }
 
   function renderGhostCardDiv(p) {
@@ -605,9 +510,8 @@ function renderBattlefield() {
 
   _initBattlefieldDrag(container);
   container.innerHTML = renderItems.map(item => {
-    if (item.type === 'card') {
-      return wrapWithAttachers(item.perm, renderCardDiv(item.perm));
-    } else {
+    if (item.type === 'card') return wrapWithAttachers(item.perm, renderCardDiv(item.perm));
+    else {
       // Mutate stack: render as a grouped container with stacked cards (top first)
       const topPerm = item.stackPerms[0];
       const topFs = finalStates.get(topPerm ? topPerm.id : '');
@@ -622,10 +526,8 @@ function renderBattlefield() {
               : (idx === item.stackPerms.length - 1 ? '<div class="bf-mutate-pos-badge bf-mutate-pos-bottom">BTM</div>' : '<div class="bf-mutate-pos-badge bf-mutate-pos-mid">MID</div>');
             // Non-top cards: add grayed class and block click
             let cardHtml = renderCardDiv(sp).replace('class="bf-card', `class="bf-card bf-card-in-stack${isNonTop ? ' bf-card-stack-non-top' : ''}`);
-            if (isNonTop) {
-              // Remove onclick from the top-level div for non-top cards
-              cardHtml = cardHtml.replace(/onclick="selectPermanent\('[^']*'\)"/, 'onclick="event.stopPropagation()"');
-            }
+            // (Remove onclick from the top-level div for non-top cards)
+            if (isNonTop) cardHtml = cardHtml.replace(/onclick="selectPermanent\('[^']*'\)"/, 'onclick="event.stopPropagation()"');
             return cardHtml + stackLabel;
           }).join('')}
         </div>
@@ -641,18 +543,7 @@ function renderBattlefield() {
       }
       stackAttachers.sort((a, b) => b.timestamp - a.timestamp);
       stackGhosts.sort((a, b) => b.timestamp - a.timestamp);
-      if (stackAttachers.length || stackGhosts.length) {
-        const total = stackAttachers.length + stackGhosts.length;
-        const fan = [
-          ...stackAttachers.map((ap, i) =>
-            `<div class="bf-attached" style="--i:${i}; --n:${total};">${wrapWithAttachers(ap, renderCardDiv(ap))}</div>`),
-          ...stackGhosts.map((ap, i) =>
-            `<div class="bf-attached" style="--i:${stackAttachers.length + i}; --n:${total};">${wrapWithAttachers(ap, renderGhostCardDiv(ap))}</div>`),
-        ].join('');
-        stackHtml = `<div class="bf-attach-group"><div class="bf-attach-target">${stackHtml}</div><div class="bf-attached-fan">${fan}</div></div>`;
-      }
-
-      return stackHtml;
+      return fanBehind(stackHtml, stackAttachers, stackGhosts);
     }
   }).join('');
   // Live-text patches get the card's own background (ui-live-bg.js)
@@ -699,7 +590,6 @@ function renderBfCounterBadges(perm) {
   if (!entries.length) return '';
 
   const PT_RE = /^([+-])(\d+)\/([+-])(\d+)$/;
-  const isPT = (type) => PT_RE.test(type);
 
   const makeBadge = ([t, c]) => {
     const title = `${c}× ${t} counter${c !== 1 ? 's' : ''}`;
@@ -721,15 +611,8 @@ function renderBfCounterBadges(perm) {
     return `<span class="bf-counter-badge bf-counter-default" title="${escapeAttr(title)}">${escapeHtml(label)}</span>`;
   };
 
-  const ptEntries = entries.filter(([t]) => isPT(t));
-  const abilityEntries = entries.filter(([t]) => !isPT(t));
-
-  const left = abilityEntries.length
-    ? `<div class="bf-card-counters-left">${abilityEntries.map(makeBadge).join('')}</div>` : '';
-  const right = ptEntries.length
-    ? `<div class="bf-card-counters-right">${ptEntries.map(makeBadge).join('')}</div>` : '';
-
-  return left + right;
+  const side = (cls, list) => list.length ? `<div class="bf-card-counters-${cls}">${list.map(makeBadge).join('')}</div>` : '';
+  return side('left', entries.filter(([t]) => !PT_RE.test(t))) + side('right', entries.filter(([t]) => PT_RE.test(t)));
 }
 
 // A card printed on its side lies on its side: a split card or Room, a plane,
@@ -759,12 +642,9 @@ function _liveTypeSpot(p) {
   return 'line';
 }
 
-// Which frame the card's image has, for the live patches: 'line' (the usual
-// one), or a frame whose type bar ui-live-bg.js finds in the image ('pw': a
-// planeswalker on the 2015 or the 2003 frame,
-// 'token', 'token03' (the token frame of 2004 to 2014), 'saga', 'class'), a frame read from measured places ('room' and
-// 'battle', printed on their side, and 'token97', the promo tokens of 2001 to 2003),
-// or 'foot' (anything else: drawn boxes only).
+// Which frame the card's image has, for the live patches: 'line' (the usual one); a frame whose type bar
+// ui-live-bg.js finds in the image ('pw', 'token', 'token03' (the 2004-2014 token frame), 'saga', 'class');
+// a frame read from measured places ('room', 'battle', 'token97'); or 'foot' (anything else: drawn boxes only).
 function _liveKind(p) {
   if (_liveForce && _liveForce.p === p) return _liveForce.kind;
   const c = p.scryfallData || {};
@@ -775,32 +655,27 @@ function _liveKind(p) {
   if (p.isToken && c.frame === '2003' && c.layout === 'token' && !c.textless && c.border_color !== 'borderless') return 'token03';
   // The promo tokens of 2001 to 2003: the lower part of the 1997 card frame
   if (p.isToken && c.frame === '1997' && c.layout === 'token' && ['mpr', 'pr2', 'p03'].includes(c.set)) return 'token97';
-  // A showcase, borderless or full-art printing that may still have its boxes
-  // in the usual places: tried as the usual frame once its image is read
-  // ('show'), with the drawn boxes kept for when it has not. (An Adventure,
-  // Omen or prepare card is tried with only its own page of the book: the
-  // showcase frames of eld, woe, tdm and hob keep the book in the usual place.)
+  // A showcase, borderless or full-art printing may still have its boxes in the usual places: tried as the
+  // usual frame once its image is read ('show'), the drawn boxes kept as fallback. (An Adventure, Omen or
+  // prepare card is tried with only its own page of the book: the showcase frames of eld, woe, tdm and hob
+  // keep the book in the usual place.)
   if (!plain && c.frame === '2015' && !c.textless && !p.isToken
       && ['normal', 'transform', 'modal_dfc', 'meld', 'mutate', 'prototype', 'leveler', 'adventure', 'prepare'].includes(c.layout || 'normal')
       && !(p.printedSubtypes || []).some(t => t === 'Saga' || t === 'Class' || t === 'Case' || t === 'Room')
       && !(p.printedTypes || []).some(t => t === 'Battle' || t === 'Planeswalker')) return 'show';
   // (The same for a Saga: tried as the Saga frame.)
   if (!plain && c.frame === '2015' && !c.textless && !p.isToken && !p.isFaceDown && c.layout === 'saga') return 'showsaga';
-  // (And for a token: Scryfall calls most vanilla tokens of 2019 to 2021
-  // full-art, and a few textless, though they have the usual token frame.)
+  // (And for a token: Scryfall calls most vanilla tokens of 2019 to 2021 full-art, and a few textless.)
   if (!plain && c.frame === '2015' && p.isToken && (c.layout === 'token' || !c.layout)) return 'showtoken';
   // (A double-faced token's side is a token frame too, or the dark back of a card that transforms.)
   if (c.frame === '2015' && p.isToken && c.layout === 'double_faced_token') return 'showtoken';
-  // A textless printing has no text box, but most creatures print their power
-  // and toughness on the usual plate, and some printings a type line on a dark
-  // bar near the foot: tried with those rewritten in place ('showbare'). (A
-  // basic land's bar holds its name between a mana symbol and the stamp.)
+  // A textless printing has no text box, but most creatures print their P/T on the usual plate and some a
+  // type line on a dark bar near the foot: tried with those rewritten in place ('showbare').
   if (c.textless && c.frame === '2015' && !p.isToken && !(p.printedSupertypes || []).includes('Basic')
       && ['normal', 'transform', 'modal_dfc', 'meld'].includes(c.layout || 'normal')
       && !(p.printedTypes || []).some(t => t === 'Battle' || t === 'Planeswalker')) return 'showbare';
-  // A flip card (Kamigawa): each half has its own small text box, type bar and
-  // power/toughness; a flipped one is shown turned around ('...b').
-  // (Two were reprinted on the 2015 frame, with the same halves in other places.)
+  // A flip card (Kamigawa): each half has its own small text box, type bar and P/T; a flipped one is shown
+  // turned around ('...b'). (Two were reprinted on the 2015 frame, with the halves in other places.)
   if (c.layout === 'flip' && plain && !p.isToken && p.isTransformable && (c.frame === '2003' || c.frame === '2015')) return (c.frame === '2003' ? 'flip03' : 'flip15') + (_liveFlipped(p) ? 'b' : '');
   if (!plain || c.frame !== '2015') return 'foot';
   if (p.isRoom && p.roomFaces && c.layout === 'split') return 'room';
@@ -812,22 +687,19 @@ function _liveKind(p) {
   return 'foot';
 }
 
-// A flip card that has been flipped: it is shown turned around, so the half
-// it now is reads upright.
+// A flip card that has been flipped is shown turned around, so the half it now is reads upright.
 function _liveFlipped(p) {
   return (p.scryfallData || {}).layout === 'flip' && !!p.isTransformable && (p.activeFaceIndex || 0) === 1 && !p.isFaceDown;
 }
 
-// A card whose text box is an open book: its own rules are on one page, the
-// spell it carries on the other. 'r': an Adventure or Omen (own rules on the
-// right page); 'l': a prepare card (on the left); '' for any other card.
+// A card whose text box is an open book: its own rules on one page, the spell it carries on the other.
+// 'r': an Adventure or Omen (own rules on the right page); 'l': a prepare card (left); '' for any other card.
 function _livePage(p) {
   const lay = (p.scryfallData || {}).layout;
   return lay === 'adventure' ? 'r' : lay === 'prepare' ? 'l' : '';
 }
 
-// The 1993 and 1997 frames print the type line and the power/toughness in
-// white straight on the frame, and their text box is narrower.
+// The 1993 and 1997 frames print the type line and P/T in white straight on the frame, and their text box is narrower.
 function _liveOldFrame(p) {
   const f = (p.scryfallData || {}).frame;
   return f === '1993' || f === '1997';
@@ -843,13 +715,13 @@ function _liveTypeLineHtml(p, fs) {
   if (_liveKind(p) === 'token') left.unshift('Token');          // as the token's own type line prints it
   // "Every creature type" / "every land type" as one phrase, like the inspector's chip
   let subs = sub, all = [];
-  const cat = typeof TypeCatalog !== 'undefined' ? TypeCatalog : null;
-  if (fs.isAllCreatureTypes && cat) {
+  const cat = TypeCatalog;
+  if (fs.isAllCreatureTypes) {
     const every = cat.everyCreatureType();
     subs = subs.filter(t => !every.has(t));
     all.push('<span class="bf-live-new">All creature types</span>');
   }
-  if (fs.isAllLandTypes && cat && cat.landTypes && cat.landTypes.size) {
+  if (fs.isAllLandTypes && cat.landTypes && cat.landTypes.size) {
     subs = subs.filter(t => !cat.officialSubtypes.land.has(t));
     all.push('<span class="bf-live-new">All land types</span>');
   }
@@ -866,9 +738,8 @@ function _liveTypeLineHtml(p, fs) {
   return `<div class="bf-live-type bf-live-type-${spot}${look}">${text || 'No types'}</div>`;
 }
 
-// The name, when it is not the printed one (a copy, "becomes a copy … except
-// its name is …", a name set by an effect): over the title bar on the usual
-// frame, where ui-live-bg.js reads it, else on a drawn bar at the top.
+// The name, when it is not the printed one (a copy, a name set by an effect): over the title bar on the
+// usual frame, where ui-live-bg.js reads it, else on a drawn bar at the top.
 function _liveNameChanged(p, fs) {
   return !p.isFaceDown && !!fs.name && fs.name !== p.name;
 }
@@ -889,24 +760,23 @@ function _liveCostSymbols(p) {
 function _livePlateColor(p) {
   const tone = { W: '#f3efe2', U: '#bcd3e6', B: '#b4aca6', R: '#e6b092', G: '#bfd3b6', White: '#f3efe2', Blue: '#bcd3e6', Black: '#b4aca6', Red: '#e6b092', Green: '#bfd3b6' };
   const cols = (p.printedColors || []).filter(c => tone[c]);
-  if (cols.length > 1) return '#e0cd8c';                                   // gold
+  if (cols.length > 1) return '#e0cd8c';  // gold
   if (cols.length === 1) return tone[cols[0]];
   if ((p.printedTypes || []).includes('Land')) return '#d2c8b6';
-  return '#ccd4d9';                                                        // artifact and colourless
+  return '#ccd4d9';  // artifact and colourless
 }
 
 function _livePtHtml(p, fs) {
   if (!(fs.types || []).includes('Creature')) return '';
   const pw = fs.power, tg = fs.toughness;
-  if (pw === null || pw === undefined || tg === null || tg === undefined) return '';
+  if (pw == null || tg == null) return '';
   // A printed "*" is kept as 0, so a characteristic-defining value always shows.
   if (!p.isFaceDown && pw === p.printedPower && tg === p.printedToughness) return '';
-  // Over a printed box the patch blends into it; where the image prints none
-  // (a noncreature card, a face-down card, an unusual frame) a box is drawn.
+  // Over a printed box the patch blends into it; where the image prints none a box is drawn.
   const kind = _liveKind(p);
   // (bare: a textless printing tried with its printed plate, see renderLivePatches)
   const bare = !!(_liveForce && _liveForce.p === p && _liveForce.bare);
-  const drawn = p.isFaceDown || p.printedPower === null || p.printedPower === undefined || (_liveTypeSpot(p) === 'foot' && !bare && kind !== 'token' && kind !== 'token03' && kind !== 'token97' && !kind.startsWith('flip'));
+  const drawn = p.isFaceDown || p.printedPower == null || (_liveTypeSpot(p) === 'foot' && !bare && kind !== 'token' && kind !== 'token03' && kind !== 'token97' && !kind.startsWith('flip'));
   // A planeswalker's loyalty is where a P/T box would be: the box goes beside it
   const look = drawn ? ' bf-live-drawn' + (kind === 'pw' ? ' bf-live-pt-pw' + ((p.scryfallData || {}).frame === '2003' ? ' bf-live-pt-pw03' : '') : kind === 'battle' ? ' bf-live-pt-battle' : kind.startsWith('flip') ? ' bf-live-pt-' + kind : '') : _liveOldFrame(p) ? ' bf-live-light' : '';
   // A drawn box is made to look like a printed one, in the frame's own colour
@@ -924,21 +794,16 @@ function _roomHalfAbilities(p, i) {
   return extractAbilities(t);
 }
 
-// The rules text box, when the abilities are not the printed ones: rewritten
-// on a frame whose text box is in the usual place (an ability the print lacks
-// in red), else a strip of the gained abilities at the foot of the art.
+// The rules text box, when the abilities are not the printed ones: rewritten on a frame whose text box is in
+// the usual place (an ability the print lacks is marked), else a strip of the gained abilities on the art.
 function _liveTextBoxHtml(p, fs) {
-  // The usual frame, a token that prints a text box, a Saga or a Class. (A
-  // planeswalker keeps its print: its loyalty costs are part of the frame.)
+  // (A planeswalker keeps its print: its loyalty costs are part of the frame.)
   const kind = _liveKind(p);
   const token = kind === 'token' || kind === 'token03';
-  // (A promo token of 2001 to 2003 always prints a text box: flavor text when it has no rules.)
-  // (A textless token prints no text box, whatever its abilities.)
+  // (A promo token of 2001 to 2003 always prints a text box; a textless token prints none.)
   const column = kind === 'saga' || kind === 'class' || kind === 'token97' || kind.startsWith('flip') || (token && (p.printedAbilities || []).length > 0 && !(p.scryfallData || {}).textless);
-  // An ability it has twice is written once, as a card would print it
-  // ("Flying" from the print and again from Levitation).
-  // A keyword line of the print ("Defender, flying") counts word by word.
-  // (A face-down card shows none of its print: all it has is gained.)
+  // An ability it has twice is written once ("Flying" from the print and again from Levitation); a keyword
+  // line of the print ("Defender, flying") counts word by word. A face-down card shows none of its print.
   const printed = p.isFaceDown ? [] : (p.printedAbilities || []);
   const had = new Set();
   for (const a of printed) {
@@ -951,13 +816,11 @@ function _liveTextBoxHtml(p, fs) {
     had.add(k);
     return true;
   });
-  // (Its own name in its rules text is the name it has now: a printed line that
-  // names the card is rewritten when the name changes.)
+  // (A printed line that names the card is rewritten when the name changes.)
   const name = fs.name || p.name;
   const namesItself = _liveNameChanged(p, fs) && printed.some(a => _replaceThisCard(a, name) !== a);
   if (kind !== 'room' && !namesItself && abilities.length === printed.length && abilities.every(a => printed.includes(a))) return '';
-  // Paragraphs as a card prints them: keywords share one, comma-separated.
-  // Equip and Reconfigure last, as in the inspector.
+  // Paragraphs as a card prints them: keywords share one, comma-separated; Equip and Reconfigure last.
   const isKeyword = (a) => a.length <= 40 && !/[.:"—]/.test(a);
   const last = (a) => /^(?:equip|reconfigure)\b/i.test(a) ? 1 : 0;
   const parasOf = (list) => {
@@ -976,9 +839,8 @@ function _liveTextBoxHtml(p, fs) {
   };
   const bodyOf = (paras, mark) => paras.map(pa => '<p>' + pa.parts.map(x => (mark && x.isNew)
     ? `<span class="bf-live-new">${symbolsHtml(escapeHtml(x.text))}</span>` : symbolsHtml(escapeHtml(x.text))).join(', ') + '</p>').join('');
-  // A Room has a text box for each door. A locked door has no abilities: its
-  // box says so, with what it prints in pale ink under it. What the card has
-  // gained is written on its first unlocked door.
+  // A Room has a text box for each door. A locked door has no abilities: its box says so, with what it prints
+  // in pale ink under it. What the card has gained is written on its first unlocked door.
   if (kind === 'room') {
     const gained = abilities.filter(a => !printed.includes(a));
     const carrier = Math.max(0, p.roomLocked.findIndex(l => !l));
@@ -995,22 +857,19 @@ function _liveTextBoxHtml(p, fs) {
       return `<div class="bf-live-text bf-live-text-room bf-live-wait" data-half="${i}" data-max="3" data-min="1.6" style="font-size:3cqw">${body}</div>`;
     }).join('');
   }
-  // A planeswalker's loyalty costs, a Saga's chapters and a Class's levels are
-  // laid out by the frame, and a token without text prints no box: the print
-  // stays, and what the card has gained is written on a strip at the foot of
-  // the art. (A Saga or Class that has lost a printed ability is rewritten.)
+  // A planeswalker's loyalty costs, a Saga's chapters and a Class's levels are laid out by the frame, and a
+  // token without text prints no box: the print stays, and what the card gained is written on a strip on the
+  // art. (A Saga or Class that has lost a printed ability is rewritten.)
   const framed = (kind === 'saga' || kind === 'class') && printed.every(a => abilities.includes(a));
-  // A frame whose boxes are not read from the image (full-art, borderless,
-  // showcase, a face-down card) keeps its print too and gets the same strip,
-  // on the art: beside it on a Saga, Class or Case, else across it.
+  // A frame whose boxes are not read from the image (full-art, borderless, showcase, face-down) keeps its
+  // print too and gets the same strip: beside the art on a Saga, Class or Case, else across it.
   if (kind === 'pw' || kind === 'foot' || framed || (token && !column)) {
     const gained = abilities.filter(a => !printed.includes(a));
     if (!gained.length) return '';
     const paras = parasOf(gained);
     const chars = paras.reduce((n, pa) => n + pa.parts.reduce((m, x) => m + x.text.length + 2, 0), 0);
     const lay = (p.scryfallData || {}).layout;
-    // (A Class with drawn boxes is a borderless one with a layout of its own:
-    // its text is not in the right half, so the strip goes across the art.)
+    // (A Class with drawn boxes is a borderless one: its text is not in the right half, so the strip goes across.)
     const place = kind !== 'foot' ? kind : p.isFaceDown ? 'foot' : lay === 'saga' ? 'saga' : 'foot';
     const narrow = place === 'saga' || place === 'class';
     const fsize = Math.max(narrow ? 2.6 : 3, Math.min(4.2, (narrow ? 15 : 22) / Math.sqrt(chars)));
@@ -1018,8 +877,7 @@ function _liveTextBoxHtml(p, fs) {
     return `<div class="bf-live-gain bf-live-gain-${place}${kind === 'foot' ? '' : ' bf-live-wait'}" style="font-size:${fsize.toFixed(1)}cqw;--plate:${_livePlateColor(p)}">${bodyOf(paras, false)}</div>`;
   }
   const paras = parasOf(abilities);
-  // A battle's box is fitted once its image is read; the corner that holds the
-  // back face's power/toughness and the defense shield is left clear.
+  // A battle's box is fitted once its image is read; the corner with the back face's P/T and the shield stays clear.
   if (kind === 'battle') {
     const inner = paras.length ? bodyOf(paras, true) : '<p class="bf-live-none">No abilities</p>';
     return `<div class="bf-live-text bf-live-text-battle bf-live-wait" data-max="3" data-min="1.6" style="font-size:3cqw"><i class="bf-live-notch-a"></i><i class="bf-live-notch-b"></i>${inner}</div>`;
@@ -1033,9 +891,8 @@ function _liveTextBoxHtml(p, fs) {
     const inner = paras.length ? bodyOf(paras, true) : '<p class="bf-live-none">No abilities</p>';
     return `<div class="bf-live-text bf-live-text-flip bf-live-text-${kind} bf-live-wait" data-max="4.2" data-min="1.6" style="font-size:3.4cqw">${inner}</div>`;
   }
-  // The largest font at which the paragraphs fit: the box is about 81cqw by
-  // 33cqw inside (75cqw on an old frame), a character about half its font size wide.
-  // (One page of an Adventure's or a prepare card's book is about 36cqw wide.)
+  // The largest font at which the paragraphs fit: the box is about 81cqw by 33cqw inside (75cqw on an old
+  // frame, 36cqw wide for one page of a book), a character about half its font size wide.
   const old = _liveOldFrame(p), page = kind === 'line' ? _livePage(p) : '';
   const lens = paras.map(pa => pa.parts.reduce((n, x) => n + x.text.length + 2, -2));
   let size = 4.8;
@@ -1045,24 +902,21 @@ function _liveTextBoxHtml(p, fs) {
     if (rows * 1.15 * size + (paras.length - 1) * 0.45 * size <= 33) break;
   }
   const body = paras.length ? bodyOf(paras, true) : '<p class="bf-live-none">No abilities</p>';
-  // The printed power/toughness box sits in the text box's corner: leave it clear
-  // (A prepare card's box is in the spell's page, not in its own.)
-  const tall = (p.printedPower === null || p.printedPower === undefined || page === 'l') ? '' : ' bf-live-haspt';
+  // The printed P/T box sits in the text box's corner: leave it clear (a prepare card's is on the spell's page)
+  const tall = (p.printedPower == null || page === 'l') ? '' : ' bf-live-haspt';
   // Off the usual frame the box is only known once the image has been read
   return `<div class="bf-live-text${old ? ' bf-live-old' : ''}${tall}${(column || page) ? ' bf-live-wait' : ''}${page ? ' bf-live-page-' + page : ''}${kind === 'token03' ? ' bf-live-text-center' : ''}"${page ? ' data-min="1.8"' : ''} style="font-size:${size.toFixed(1)}cqw">${body}</div>`;
 }
 
 function renderLivePatches(p, fs) {
   if (!_liveTextOn || !fs || p.isManualEffect || p.isSpell || p.isEmblem) return '';
-  // (A colour indicator, the dot that starts the type line of a back face or
-  // of a card with no mana cost: the line starts after it.)
+  // (A colour indicator, the dot that starts the type line of a back face or a card with no mana cost: the line starts after it.)
   const sc = p.scryfallData || {};
   const face = (sc.card_faces || [])[p.activeFaceIndex || 0] || sc;
   const ind = (face.color_indicator || sc.color_indicator || []).length ? 1 : 0;
   const build = () => _liveNameHtml(p, fs) + _liveTypeLineHtml(p, fs) + _liveTextBoxHtml(p, fs) + _livePtHtml(p, fs);
-  // A showcase or borderless printing is built twice: as the usual frame,
-  // shown if ui-live-bg.js finds its boxes in the usual places, and with
-  // drawn boxes, shown if it does not.
+  // A showcase or borderless printing is built twice: as the usual frame (shown if ui-live-bg.js finds its
+  // boxes in the usual places) and with drawn boxes (shown if it does not).
   const tried = _liveKind(p);
   if (tried === 'show' || tried === 'showsaga' || tried === 'showtoken' || tried === 'showbare') {
     let asLine = '', asFoot = '';
@@ -1074,17 +928,16 @@ function renderLivePatches(p, fs) {
     } finally { _liveForce = null; }
     if (!asLine && !asFoot) return '';
     if (!p.imageUri) return asFoot ? `<div class="bf-live">${asFoot}</div>` : '';
-    const pt = p.printedPower !== null && p.printedPower !== undefined;
+    const pt = p.printedPower != null;
     return `<div class="bf-live bf-live-try" data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${tried}" data-ind="${tried === 'showbare' ? ((p.printedTypes || []).includes('Land') ? 1 : 0) : ind}" data-pt="${pt ? 1 : 0}" data-text="${(p.printedAbilities || []).length && !sc.textless ? 1 : 0}" data-page="${tried === 'show' ? _livePage(p) : ''}">${asLine}</div>`
       + `<div class="bf-live bf-live-fallback">${asFoot}</div>`;
   }
   const html = build();
   if (!html) return '';
-  // What ui-live-bg.js needs to read the card's own image: only for a frame
-  // whose boxes are in the usual places.
+  // What ui-live-bg.js needs to read the card's own image: only for a frame whose boxes are in the usual places.
   const kind = _liveKind(p);
   const usual = kind !== 'foot' && p.imageUri;
-  const hasPt = p.printedPower !== null && p.printedPower !== undefined;
+  const hasPt = p.printedPower != null;
   const frame = (kind === 'pw' && sc.frame === '2003') ? 'pw03' : kind !== 'line' ? kind : _liveOldFrame(p) ? 'old' : ((p.scryfallData || {}).frame || '2015');
   const attrs = usual
     ? ` data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${escapeAttr(frame)}" data-ind="${ind}" data-pt="${hasPt ? 1 : 0}" data-text="${(p.printedAbilities || []).length ? 1 : 0}" data-page="${kind === 'line' ? _livePage(p) : ''}"${kind === 'line' && _liveNameChanged(p, fs) ? ` data-cost="${_liveCostSymbols(p)}"` : ''}`
@@ -1092,6 +945,15 @@ function renderLivePatches(p, fs) {
   return `<div class="bf-live"${attrs}>${html}</div>`;
 }
 /* [END: LIVE-PATCHES] */
+
+// What clicking a card with a state-based action shows, by reason (the reasons are set on the card by renderBattlefield)
+const _SBA_MESSAGES = {
+  toughness: 'This creature has 0 or less toughness. As a state-based action, it must be put into the graveyard.',
+  loyalty: 'This planeswalker has no loyalty counters on it. As a state-based action, it must be put into the graveyard.',
+  saga: 'This Saga has lore counters equal to or greater than its final chapter number. As a state-based action (rule 714.4), it must be sacrificed.',
+  'creature-attached': 'This permanent is a creature and was attached to another object. As a state-based action (rule 704.5p), it has become unattached and remains on the battlefield.',
+  'aura-unattached': 'This Aura is not attached to a legal permanent or player. As a state-based action (CR 704.5d/e), it must be put into its owner\'s graveyard.',
+};
 
 function selectPermanent(id) {
   selectInspected(id);
@@ -1106,20 +968,8 @@ function selectPermanent(id) {
       if (reasons.includes('legend')) {
         msgs.push(`There are two or more legendary permanents named "${perm ? perm.name : '?'}" on the battlefield. As a state-based action, you must put all but one into the graveyard. Note: this does NOT count as sacrificing.`);
       }
-      if (reasons.includes('toughness')) {
-        msgs.push('This creature has 0 or less toughness. As a state-based action, it must be put into the graveyard.');
-      }
-      if (reasons.includes('loyalty')) {
-        msgs.push('This planeswalker has no loyalty counters on it. As a state-based action, it must be put into the graveyard.');
-      }
-      if (reasons.includes('saga')) {
-        msgs.push('This Saga has lore counters equal to or greater than its final chapter number. As a state-based action (rule 714.4), it must be sacrificed.');
-      }
-      if (reasons.includes('creature-attached')) {
-        msgs.push('This permanent is a creature and was attached to another object. As a state-based action (rule 704.5p), it has become unattached and remains on the battlefield.');
-      }
-      if (reasons.includes('aura-unattached')) {
-        msgs.push('This Aura is not attached to a legal permanent or player. As a state-based action (CR 704.5d/e), it must be put into its owner\'s graveyard.');
+      for (const reason of ['toughness', 'loyalty', 'saga', 'creature-attached', 'aura-unattached']) {
+        if (reasons.includes(reason)) msgs.push(_SBA_MESSAGES[reason]);
       }
       // Use a non-blocking notification (small toast at top of battlefield)
       _showSBAToast(msgs.join('\n\n'));
@@ -1142,22 +992,24 @@ function _showSBAToast(msg, variant) {
   toast._timer = setTimeout(() => toast.classList.remove('sba-toast-visible'), 8000);
 }
 
-function removePermanent(id) {
-  Battlefield.removePermanent(id);
+function _bfCommit() {
   Battlefield.evaluate();
   renderAll();
+}
+
+function removePermanent(id) {
+  Battlefield.removePermanent(id);
+  _bfCommit();
 }
 
 function toggleTapped(id) {
   Battlefield.toggleTapped(id);
-  Battlefield.evaluate();
-  renderAll();
+  _bfCommit();
 }
 
 function toggleAttacking(id) {
   Battlefield.toggleAttacking(id);
-  Battlefield.evaluate();
-  renderAll();
+  _bfCommit();
 }
 
 // Which player an attacking creature is attacking: every player but its controller.
@@ -1186,26 +1038,22 @@ function renderBlockedAttackerSelect(p) {
 
 function setBlockedAttacker(id, attackerId) {
   Battlefield.setBlockedAttacker(id, attackerId);
-  Battlefield.evaluate();
-  renderAll();
+  _bfCommit();
 }
 
 function setAttackingPlayer(id, playerId) {
   Battlefield.setAttackingPlayer(id, playerId);
-  Battlefield.evaluate();
-  renderAll();
+  _bfCommit();
 }
 
 function toggleBlocking(id) {
   Battlefield.toggleBlocking(id);
-  Battlefield.evaluate();
-  renderAll();
+  _bfCommit();
 }
 
 function flipCard(id) {
   Battlefield.flipCard(id);
-  Battlefield.evaluate();
-  renderAll();
+  _bfCommit();
 }
 
 function setFaceDown(permId, mode) {

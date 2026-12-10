@@ -1,9 +1,7 @@
 const UTILITY_PAGES = new Set(['tutorial', 'about', 'contact']);
 
-/* Tutorial scenarios. Each `file` is a serialized board (Battlefield.serialize
-   format) living in assets/Scenarios/; the Build button fetches it and restores
-   the board exactly as the Import-board flow does. Keep this list in the same
-   order as the files — the displayed "Scenario N" number is the array index + 1. */
+/* Tutorial scenarios: `file` is a serialized board in assets/Scenarios/, restored as the Import-board flow does.
+   The displayed "Scenario N" is the array index + 1. */
 const TUTORIAL_SCENARIOS = [
   { file: 'Scenario 1.json', desc: `Player 1 controls a Volrath's Shapeshifter. The top card of his graveyard is Kenrith, the Returned King. Player 2 controls a Llanowar Elves, then casts Exchange of Words, targeting Llanowar Elves and Volrath's Shapeshifter. What is Volrath's Shapeshifter's base power and toughness?` },
   { file: 'Scenario 2.json', desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently four. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1 plays a Siege Gang Commander. What is Purphoros' type, and does it have any abilities?` },
@@ -17,20 +15,16 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('hashchange', renderUtilityRoute);
   renderUtilityRoute();
 
-  const shell = document.getElementById('utility-page-shell');
-  if (shell) {
-    shell.addEventListener('click', e => {
-      const videoBtn = e.target.closest('.tutorial-video-btn');
-      if (videoBtn) { openVideoModal(videoBtn.dataset.src, videoBtn.dataset.label); return; }
+  document.getElementById('utility-page-shell')?.addEventListener('click', e => {
+    const videoBtn = e.target.closest('.tutorial-video-btn');
+    if (videoBtn) { openVideoModal(videoBtn.dataset.src, videoBtn.dataset.label); return; }
 
-      const buildBtn = e.target.closest('.scenario-build-btn');
-      if (buildBtn) buildScenario(buildBtn.dataset.file, buildBtn);
-    });
-  }
+    const buildBtn = e.target.closest('.scenario-build-btn');
+    if (buildBtn) buildScenario(buildBtn.dataset.file, buildBtn);
+  });
 });
 
-/* Fetch a scenario board file and restore it, then return to the battlefield.
-   Mirrors importBoard() in ui-core.js (parse → _restoreFromData → renderAll). */
+/* Fetch a scenario board file and restore it, then return to the battlefield (as importBoard() in ui-core.js). */
 async function buildScenario(file, btn) {
   if (!file) return;
   if (btn) { btn.disabled = true; btn.textContent = 'Building…'; }
@@ -38,25 +32,20 @@ async function buildScenario(file, btn) {
     const res = await fetch('assets/Scenarios/' + encodeURIComponent(file), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    if (typeof _restoreFromData !== 'function' || !_restoreFromData(data)) {
-      throw new Error('Board restore failed');
-    }
+    if (!_restoreFromData(data)) throw new Error('Board restore failed');
     closeUtilityPage();              // leave the tutorial page so the built board is visible
-    if (typeof renderAll === 'function') renderAll();
+    renderAll();
     window.scrollTo(0, 0);
   } catch (e) {
     console.error('Scenario build failed:', e);
-    if (typeof _showSBAToast === 'function') _showSBAToast('Could not build this scenario.');
+    _showSBAToast('Could not build this scenario.');
     if (btn) { btn.disabled = false; btn.textContent = 'Build'; }
   }
 }
 
 function renderUtilityRoute() {
   const pageId = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-  if (!UTILITY_PAGES.has(pageId)) {
-    closeUtilityPage(false);
-    return;
-  }
+  if (!UTILITY_PAGES.has(pageId)) return closeUtilityPage(false);
 
   const shell = document.getElementById('utility-page-shell');
   if (!shell) return;
@@ -67,8 +56,7 @@ function renderUtilityRoute() {
   updateUtilityNavState(pageId);
 
   if (pageId === 'contact') bindContactForm();
-  const heading = shell.querySelector('.utility-page-title');
-  if (heading) heading.focus({ preventScroll: true });
+  shell.querySelector('.utility-page-title')?.focus({ preventScroll: true });
 }
 
 function closeUtilityPage(clearHash = true) {
@@ -268,21 +256,16 @@ function ensureVideoModal() {
     </div>`;
   document.body.appendChild(overlay);
 
-  overlay.addEventListener('click', e => {
-    if (e.target === overlay) closeVideoModal();
-  });
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeVideoModal(); });
   overlay.querySelector('.video-modal-close').addEventListener('click', closeVideoModal);
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !overlay.hidden) closeVideoModal();
-  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) closeVideoModal(); });
 }
 
 function openVideoModal(src, title) {
   ensureVideoModal();
   const overlay = document.getElementById('tutorial-video-modal');
   const player  = document.getElementById('video-modal-player');
-  const titleEl = document.getElementById('video-modal-title');
-  titleEl.textContent = title || '';
+  document.getElementById('video-modal-title').textContent = title || '';
   player.src = src;
   overlay.hidden = false;
   player.play().catch(() => {});

@@ -1,9 +1,8 @@
-/* ui-modal-copy.js — Copy modal (Clone-style copy-source picker + editable copy editor).
-   Extracted from ui-modals.js. */
+/* ui-modal-copy.js — Copy modal (Clone-style copy-source picker + editable copy editor). */
 
 let _copyModalSourceId = null;
 let _copyModalSelectedCard = null;
-let _copyModalSelectedPermId = null; // battlefield perm chosen as the copy source (for live copy-of-copy re-derivation)
+let _copyModalSelectedPermId = null; // battlefield perm chosen as the copy source (live copy-of-copy re-derivation)
 
 function openCopyModal(permId) {
   _copyModalSourceId = permId;
@@ -14,8 +13,7 @@ function openCopyModal(permId) {
 
   const restriction = effect.params.restriction;
   const sourcePerm = Battlefield.getPermById(permId);
-  const spentToCast = (effect.params.maxManaValue === 'spentToCast' && sourcePerm)
-    ? getSpentToCast(sourcePerm) : null;
+  const spentToCast = (effect.params.maxManaValue === 'spentToCast' && sourcePerm) ? getSpentToCast(sourcePerm) : null;
   const overlay = _createModalOverlay('copy-modal-overlay', closeCopyModal);
 
   overlay.innerHTML = _modalShell({
@@ -37,14 +35,12 @@ function openCopyModal(permId) {
 
   document.body.appendChild(overlay);
 
-  // Populate battlefield list - use final evaluated states for restriction checking
+  // Battlefield list, restriction-checked on final states; only the top card of a mutate stack is a valid copy target
   const bfList = document.getElementById('copy-bf-list');
-  // Only show top cards of mutate stacks; non-top cards are not valid copy targets
   const perms = Battlefield.permanents.filter(p => {
     if (!_isPermanent(p) || p.id === permId) return false;
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack[0] !== p.id) return false;
-    return true;
+    return !(stack && stack[0] !== p.id);
   });
   const finalStates = Battlefield.getAllFinalStates();
   bfList.innerHTML = perms.map(p => {
@@ -65,7 +61,6 @@ function openCopyModal(permId) {
     </div>`;
   }).join('') || '<div class="dim" style="padding:8px">No other permanents on battlefield</div>';
 
-  // Bind search
   const input = document.getElementById('copy-search-input');
   let debounce = null;
   input.addEventListener('input', () => {
@@ -116,14 +111,11 @@ function selectCopyFromSearch(idx) {
 function selectCopyFromBattlefield(permId) {
   const perm = Battlefield.getPermById(permId);
   if (!perm || !perm.scryfallData) return;
-  // Remember which battlefield permanent is the copy source, so the engine can re-derive
-  // its copiable values live if it is (or becomes) a copy itself (CR 707.2 copy-of-copy).
+  // So the engine can re-derive its copiable values live if it is a copy itself (CR 707.2 copy-of-copy)
   _copyModalSelectedPermId = permId;
 
-  // CR 707.2: copiable values are the permanent's state at the END of Layer 1 —
-  // after all copy effects (including "except" clause overrides) have been applied.
-  // Don't trace back to the original copy source card; evaluate Layer 1 directly.
-  // For perms with no active copy source, use scryfallData directly (no regression).
+  // CR 707.2: copiable values are the state at the END of Layer 1 (copy effects and "except" overrides applied);
+  // a perm with no active copy source uses scryfallData directly.
   let baseCardData = perm.scryfallData;
   const hasCopySource = Battlefield.effects.some(e =>
     e.sourceId === permId && e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource
@@ -147,8 +139,7 @@ function selectCopyFromBattlefield(permId) {
     }
   }
 
-  // CR 702.140: If the target is the top of a mutate stack, include ALL abilities
-  // from all cards in the stack merged together.
+  // CR 702.140: the top of a mutate stack has the abilities of every card in the stack
   const mutateStack = Battlefield.getStack(permId);
   if (mutateStack && mutateStack[0] === permId && mutateStack.length > 1) {
     const topOracle = (baseCardData.oracle_text || '').split('\n').map(l => l.trim()).filter(Boolean);
@@ -181,16 +172,13 @@ function showCopyEditor(card) {
   if (!body || !footer) return;
   if (header) header.textContent = 'Edit Copy';
 
-  // Parse the type line into left (supertypes + types) and right (subtypes)
   const parsed = parseTypeLine(card.type_line || '');
   const leftPart = [...parsed.supertypes, ...parsed.types].join(' ');
   const rightPart = parsed.subtypes.join(' ');
 
-  // Detect if creature for P/T display
   const isCreature = parsed.types.includes('Creature');
   const hasPT = card.power !== undefined || card.toughness !== undefined;
 
-  // Color checkboxes
   const colorMap = [
     { code: 'W', label: 'White', symbol: 'W' },
     { code: 'U', label: 'Blue', symbol: 'U' },
@@ -256,7 +244,6 @@ function showCopyEditor(card) {
     <button class="btn btn-sm" onclick="copyEditorBack()">\u2190 Back</button>
     <button class="btn-accent" onclick="applyCopyFromEditor()">Apply Copy</button>`;
 
-  // Auto-show/hide P/T row when types change
   const leftInput = document.getElementById('copy-ed-types-left');
   if (leftInput) {
     leftInput.addEventListener('input', () => {
@@ -285,9 +272,7 @@ function applyCopyFromEditor() {
   const typeLine = rightTypes ? leftTypes + ' \u2014 ' + rightTypes : leftTypes;
 
   const colors = [];
-  for (const code of ['W', 'U', 'B', 'R', 'G']) {
-    if (document.getElementById('copy-ed-color-' + code)?.checked) colors.push(code);
-  }
+  for (const code of ['W', 'U', 'B', 'R', 'G']) if (document.getElementById('copy-ed-color-' + code)?.checked) colors.push(code);
 
   const powerStr = document.getElementById('copy-ed-power')?.value?.trim();
   const toughStr = document.getElementById('copy-ed-toughness')?.value?.trim();
@@ -298,33 +283,29 @@ function applyCopyFromEditor() {
     type_line: typeLine,
     oracle_text: oracle,
     colors,
-    power: powerStr !== undefined && powerStr !== '' ? powerStr : undefined,
-    toughness: toughStr !== undefined && toughStr !== '' ? toughStr : undefined,
+    power: powerStr || undefined,
+    toughness: toughStr || undefined,
     cmc: _copyModalSelectedCard?.cmc || 0,
     mana_cost: _copyModalSelectedCard?.mana_cost || '',
   };
 
   Battlefield.setCopySource(_copyModalSourceId, syntheticCard);
 
-  // Record which battlefield permanent we copied so the engine can re-derive copiable
-  // values from its live Layer-1 state (CR 707.2 copy-of-copy). Clear it for searched cards.
+  // The copied battlefield permanent, for live copy-of-copy (CR 707.2); cleared for searched cards
   const copyEff = Battlefield.effects.find(e => e.sourceId === _copyModalSourceId && e.type === EFFECT_TYPE.COPY);
   if (copyEff) {
     if (_copyModalSelectedPermId) copyEff.params._copyTargetPermId = _copyModalSelectedPermId;
     else delete copyEff.params._copyTargetPermId;
   }
 
-  // If the copy source matches a known card, inject those effects (tokens too)
   _injectKnownCardEffectsForCopy(_copyModalSourceId, syntheticCard);
 
   closeCopyModal();
-  Battlefield.evaluate();
-  renderAll();
+  _evalAndRender();
 }
 
 function closeCopyModal() {
-  const overlay = document.getElementById('copy-modal-overlay');
-  if (overlay) overlay.remove();
+  document.getElementById('copy-modal-overlay')?.remove();
   _copyModalSourceId = null;
   _copyModalSelectedCard = null;
   _copyModalSelectedPermId = null;

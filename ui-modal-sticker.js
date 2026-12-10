@@ -67,8 +67,7 @@ function openStickerModal(target) {
 }
 
 function closeStickerModal() {
-  const overlay = document.getElementById('sticker-modal-overlay');
-  if (overlay) overlay.remove();
+  document.getElementById('sticker-modal-overlay')?.remove();
   _stkTarget = null;
   _stkPendingName = null;
 }
@@ -77,19 +76,15 @@ function closeStickerModal() {
 function _stkCurrentName() {
   const h = Battlefield._stickerHolder(_stkTarget);
   if (!h) return '';
-  if (h.zone) {
-    const r = computeZoneCardState(h.obj, h.zone, h.owner);
-    return (r && r.final && r.final.name) || h.obj.name || '';
-  }
-  const fs = Battlefield.getAllFinalStates().get(_stkTarget);
-  return (fs && fs.name) || h.obj.name || '';
+  const fs = h.zone ? computeZoneCardState(h.obj, h.zone, h.owner)?.final : Battlefield.getAllFinalStates().get(_stkTarget);
+  return fs?.name || h.obj.name || '';
 }
 
 function _stkRender() {
   const overlay = document.getElementById('sticker-modal-overlay');
   const h = Battlefield._stickerHolder(_stkTarget);
   if (!overlay || !h) { closeStickerModal(); return; }
-  // (It fades in as it opens, not again on every change.)
+  // It fades in as it opens, not again on every change
   if (overlay.firstChild) overlay.classList.add('stk-shown');
 
   const stickers = h.obj.stickers || [];
@@ -162,8 +157,7 @@ function _stkPlace(i) {
   if (!st) return;
   if (st.kind === 'name') {
     _stkPendingName = { text: st.text, where: 0 };
-    _stkRender();
-    return;
+    return _stkRender();
   }
   const spec = { kind: st.kind, sheet: sheet.name };
   if (st.kind === 'pt') { spec.power = st.power; spec.toughness = st.toughness; }
@@ -197,6 +191,6 @@ function _stkRefreshZoneLists() {
     const pl = Battlefield.getPlayer(t.playerId);
     const listEl = document.getElementById('graveyard-card-list');
     if (pl && listEl) listEl.innerHTML = _renderGraveyardList(pl.graveyard || [], t.playerId);
-  } else if (typeof _refreshExileModal === 'function') _refreshExileModal();
+  } else _refreshExileModal();
 }
 /* [END: MODAL-STICKER] */
