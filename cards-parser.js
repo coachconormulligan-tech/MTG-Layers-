@@ -5273,10 +5273,27 @@ function parseCardEffects(permanent, card, opts = {}) {
   const _cdaSelfCtx = { appliesTo: null, scope: 'targeted', selfTarget: true };
   // A CDA quoted inside another ability ('create a token with "This token's power and toughness
   // are each equal to …"') belongs to the token, not to this card.
-  // (A land that "becomes a creature with" a quoted CDA does get it: Chimeric Mass, Svogthos.)
+  // (A land that "becomes a creature with" a quoted P/T ability does get it, in layer 7b: _cdaPush.)
   const _cdaIsQuoted = (idx) => {
     const before = oracle.slice(oracle.lastIndexOf('\n', idx) + 1, idx);
     return (before.split('"').length - 1) % 2 === 1 && /\bcreates?\b[^"]*"[^"]*$/i.test(before);
+  };
+  // An ability an object grants itself, or one an effect grants another object, is no
+  // characteristic-defining ability (CR 604.3a(2), (4)): "this artifact becomes a … creature with
+  // "This creature's power and toughness are each equal to …"" (Chimeric Mass, Svogthos, Myth
+  // Realized, Beorn's Hospitality, Druid Class) sets power and toughness in layer 7b, in
+  // timestamp order. A token created with one, or a copy given one as an exception (Colossal
+  // Clone Master), has it as a CDA (604.3a(2)).
+  const _cdaGranted = (idx) => {
+    const before = oracle.slice(oracle.lastIndexOf('\n', idx) + 1, idx);
+    if ((before.split('"').length - 1) % 2 !== 1) return false;
+    const opened = before.slice(0, before.lastIndexOf('"'));
+    return !/\bcreates?\b[^"]*$|\bcop(?:y|ies) of\b[^"]*$/i.test(opened);
+  };
+  const _cdaPush = (idx, ...args) => {
+    const eff = pushEff(...args);
+    if (_cdaGranted(idx)) { eff.layer = '7b'; eff.notCDA = true; }
+    return eff;
   };
   const cdaPlusRegex = /(?:power and toughness|power\/toughness)\s+(?:are|is)\s+(?:each\s+)?equal\s+to\s+(\w+)\s+plus\s+(twice\s+)?(?:the\s+)?(?:number|total number|amount)\s+of\s+(.+?)(?:\.|$)/gmi;
   let cdaPlusMatch;
@@ -5288,7 +5305,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const cleanTarget = countTarget.replace(/\s+you control$/i, '');   // (whose graveyard stays)
     const cdaPlusCond = _getConditionForPos(cdaPlusMatch.index);
     _flagChosenPlayerCount(permanent, countTarget, oracle);
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaPlusMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: isGraveyard || _isByHandCount(cleanTarget), isGraveyardCount: isGraveyard, forEachDesc: cleanTarget, compute: null, cdaBaseValue: baseVal,
         ...(cdaPlusMatch[2] ? { cdaMultiplier: 2 } : {}) },
       _cdaSelfCtx,
@@ -5322,7 +5339,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const isGraveyardCount = !isExileCount && _ctLower.includes('graveyard');
     const isGraveyard = isExileCount || isGraveyardCount;
     const cleanTarget = countTarget.replace(/\s+you control$/i, '');   // (whose graveyard stays)
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaAsymMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: isGraveyard || _isByHandCount(cleanTarget), isGraveyardCount, isExileCount, forEachDesc: cleanTarget, compute: null, toughBonus: bonusVal },
       _cdaSelfCtx,
       `Power equal to the number of ${countTarget}. Toughness is that plus ${bonusVal}.`);
@@ -5334,7 +5351,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   while ((cdaGreatestMVMatch = cdaGreatestMVRegex.exec(oracle)) !== null) {
     const rawFilter = cdaGreatestMVMatch[1].trim().replace(/\.$/, '');
     const youControl = /\byou\s+control\b/i.test(cdaGreatestMVMatch[0]);
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaGreatestMVMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { isGreatestMV: true, greatestMVFilter: rawFilter, greatestMVController: youControl, forEachDesc: rawFilter },
       _cdaSelfCtx,
       `P/T equal to the greatest mana value among ${rawFilter}${youControl ? ' you control' : ''}.`);
@@ -5346,7 +5363,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   let cdaMVMatch;
   while ((cdaMVMatch = cdaManaValueRegex.exec(oracle)) !== null) {
     const mvTarget = cdaMVMatch[1].trim().replace(/\.$/, '');
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaMVMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { isManaValueSum: true, forEachDesc: mvTarget, compute: null },
       _cdaSelfCtx,
       `P/T equal to the total mana value of ${mvTarget}.`);
@@ -5434,7 +5451,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       permanent._targetsChosenPlayer = true;
       permanent._playerPickLabel = 'chosen player';
     }
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaEqualMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: isGraveyard || _isByHandCount(countTarget), isGraveyardCount: _ceIsGrave, isExileCount: _ceIsExile, forEachDesc: countTarget, compute: null,
         ...(cdaEqualMatch[1] ? { cdaMultiplier: 2 } : {}) },
       _cdaSelfCtx,
@@ -5453,7 +5470,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_cdaIsQuoted(cdaLifeMatch.index)) continue;
     const lifeExpr = cdaLifeMatch[1].trim();
     if (typeof _computeLifeExpression !== 'function' || _computeLifeExpression(lifeExpr, 'player_0', true) === null) continue;
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaLifeMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: /\bopponents?\b/i.test(lifeExpr), forEachDesc: lifeExpr, compute: null },
       _cdaSelfCtx,
       `P/T equal to ${lifeExpr}.`);
@@ -5465,7 +5482,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   let cdaLifePaidMatch;
   while ((cdaLifePaidMatch = cdaLifePaidRegex.exec(oracle)) !== null) {
     if (_isInTriggeredSentence(cdaLifePaidMatch.index)) continue;
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaLifePaidMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: true, isChosenAmount: true, forEachDesc: 'life paid as it entered', compute: null },
       _cdaSelfCtx,
       'P/T equal to the life paid as it entered.');
@@ -5501,7 +5518,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       permanent._playerPickLabel = /\bchoose an opponent\b/i.test(oracle) ? 'chosen opponent' : 'chosen player';
       if (/\bchoose an opponent\b/i.test(oracle)) permanent._chosenPlayerNotYou = 'chosen opponent';
     }
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaSingleCharMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { ..._charParams, userAdjustable: isGraveyard || _isByHandCount(countTarget), isGraveyardCount: _coIsGrave, isExileCount: _coIsExile, forEachDesc: countTarget, compute: null,
         ...(_scBase ? { cdaBaseValue: _scBase } : {}) },
       _cdaSelfCtx,
@@ -5523,13 +5540,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     const among = cdaSingleGreatestMatch[4].trim();
     const label = `${whichChar === 'toughness' ? 'Toughness' : 'Power'} equal to ${desc}.`;
     if (/\bgraveyards?$/i.test(among)) {
-      pushEff('7a', EFFECT_TYPE.CDA_PT,
+      _cdaPush(cdaSingleGreatestMatch.index, '7a', EFFECT_TYPE.CDA_PT,
         { ..._charParams, userAdjustable: true, isGraveyardCount: true, forEachDesc: desc, compute: null },
         _cdaSelfCtx, label);
     } else if (stat === 'mana value') {
       const youControl = /\s+you\s+control$/i.test(among);
       const filter = among.replace(/\s+you\s+control$/i, '');
-      pushEff('7a', EFFECT_TYPE.CDA_PT,
+      _cdaPush(cdaSingleGreatestMatch.index, '7a', EFFECT_TYPE.CDA_PT,
         { ..._charParams, isGreatestMV: true, greatestMVFilter: filter, greatestMVController: youControl, forEachDesc: filter },
         _cdaSelfCtx, label);
     }
@@ -5544,7 +5561,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_cdaIsQuoted(cdaNotedMatch.index)) continue;
     const whichChar = cdaNotedMatch[1].toLowerCase();
     const desc = cdaNotedMatch[2].trim();
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaNotedMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { ...(whichChar === 'toughness' ? { toughnessOnly: true } : { powerOnly: true }),
         userAdjustable: true, isChosenAmount: true, forEachDesc: desc.replace(/^the\s+/i, ''), compute: null },
       _cdaSelfCtx,
@@ -5561,7 +5578,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const fromRaw = cdaChosenMinusMatch[1].toLowerCase();
     const from = WORD_TO_NUM[fromRaw] !== undefined ? WORD_TO_NUM[fromRaw] : parseInt(fromRaw, 10);
     if (isNaN(from)) continue;
-    pushEff('7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaChosenMinusMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: true, isChosenAmount: true, forEachDesc: 'last chosen number', compute: null, toughnessMinusFrom: from },
       _cdaSelfCtx,
       `Power equal to the last chosen number and toughness equal to ${from} minus that number.`);
@@ -8515,7 +8532,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     for (const eff of effects) {
       // The card's own characteristics stay on the card: printed Changeling, "This card is
       // colorless" (Ghostfire), and characteristic-defining P/T.
-      if (permanent.isSpell && (eff.isCDA || eff.type === EFFECT_TYPE.CDA_PT || eff.type === EFFECT_TYPE.SET_COLOR)) continue;
+      if (permanent.isSpell && (eff.isCDA || (eff.type === EFFECT_TYPE.CDA_PT && !eff.notCDA) || eff.type === EFFECT_TYPE.SET_COLOR)) continue;
       // "That creature gets -13/-13 until end of turn instead if …" (Tragic Slip) replaces the
       // sentence before it. Until that replacement is modelled, leave it off the target
       // rather than stacking it on top of the effect it replaces.
@@ -8816,7 +8833,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       // (CR 604.3), never a mode. Guessed into one by its words, "Domain — this card's power and
       // toughness are each equal to …" went with the modes of "Whenever this creature attacks,
       // choose one —" (Territorial Kavu).
-      if ((eff.type === EFFECT_TYPE.CDA_PT || eff.isCDA) &&
+      if (((eff.type === EFFECT_TYPE.CDA_PT && !eff.notCDA) || eff.isCDA) &&
           !permanent.isSpell && !permanent.abilitySourceId && !permanent.isManualEffect) continue;
       // Primary: use _oraclePos if available (set by boost/haveAbility/loseAll parsers)
       if (eff._oraclePos !== undefined) {

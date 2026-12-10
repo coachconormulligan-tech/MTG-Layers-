@@ -1,0 +1,15 @@
+{
+  "name": "Order: Chimeric Mass's granted P/T ability is layer 7b, newer than Diminish (CR 604.3a(4), 613.4b)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Chimeric Mass has three charge counters. Its ability is activated (it becomes a Construct artifact creature with \"This creature's power and toughness are each equal to the number of charge counters on it\"), then Diminish (\"Target creature has base power and toughness 1/1\") is cast on it, then the ability is activated again. An ability an object grants itself is not a characteristic-defining ability (CR 604.3a(4)), so both activations set P/T in layer 7b, in timestamp order with Diminish: the first activation, Diminish, then the second activation, and Chimeric Mass is 3/3. Before 2026-12-10 the parser made the granted ability a layer-7a CDA, applied before Diminish whatever the timestamps, and Chimeric Mass was 1/1. Found by the sweep's layer probe (tests/sweep/layer.md); the same fix covers Myth Realized, Svogthos, Beorn's Hospitality and Druid Class (_cdaPush in cards-parser.js).",
+  "steps": [
+    { "add": "Chimeric Mass", "as": "mass" },
+    { "call": ["addCounter", "@mass", "charge", 3] },
+    { "fire": "@mass", "activated": 1, "as": "first" },
+    { "add": "Diminish", "as": "diminish", "spell": true },
+    { "call": ["setTarget", "@diminish", "@mass"] },
+    { "fire": "@mass", "activated": 1, "as": "second" }
+  ],
+  "asserts": [
+    { "perm": "Chimeric Mass", "final": { "power": 3, "toughness": 3 } }
+  ]
+}

@@ -1234,6 +1234,8 @@ function applyEffect(state, effect, context) {
       // "twice the number of …"
       if (effect.params.cdaMultiplier) val *= effect.params.cdaMultiplier;
       const oldP = state.power, oldT = state.toughness;
+      // (A granted one, notCDA, is no characteristic-defining ability: CR 604.3a.)
+      const cdaWord = effect.notCDA ? 'Set' : 'CDA set';
       // "for each" pattern: multiply base boost by count and ADD to current P/T
       if (effect.params.basePower !== undefined) {
         state.power += effect.params.basePower * val;
@@ -1246,19 +1248,19 @@ function applyEffect(state, effect, context) {
           // "Power is equal to the last chosen number and toughness is equal to 7 minus that number" (Shapeshifter).
           state.power = val;
           state.toughness = effect.params.toughnessMinusFrom - val;
-          changes.push(`CDA set P/T to ${state.power}/${state.toughness} (chosen number: ${val}, was ${oldP}/${oldT})`);
+          changes.push(`${cdaWord} P/T to ${state.power}/${state.toughness} (chosen number: ${val}, was ${oldP}/${oldT})`);
         } else if (effect.params.toughnessOnly) {
           // Toughness-only CDA: power stays at its printed/current value.
           state.toughness = val + base;
-          changes.push(`CDA set toughness to ${state.toughness} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldT})`);
+          changes.push(`${cdaWord} toughness to ${state.toughness} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldT})`);
         } else if (effect.params.powerOnly) {
           // Power-only CDA (e.g. Namor the Sub-Mariner): toughness stays at its printed/current value.
           state.power = val + base;
-          changes.push(`CDA set power to ${state.power} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldP})`);
+          changes.push(`${cdaWord} power to ${state.power} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldP})`);
         } else {
           state.power = val + base;
           state.toughness = val + base + (effect.params.toughBonus || 0);
-          changes.push(`CDA set P/T to ${state.power}/${state.toughness} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldP}/${oldT})`);
+          changes.push(`${cdaWord} P/T to ${state.power}/${state.toughness} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldP}/${oldT})`);
         }
       }
       break;

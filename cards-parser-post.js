@@ -272,7 +272,8 @@ function _parseSimpleKeywordList(text) {
 /* Helper: mark equipment effects with requiresCreatureTarget flag,
    and propagate auraRestriction to all targeted effects */
 /* Characteristic-defining abilities (CR 604.3): a static ability of the card that defines its own
-   colour, subtypes or power and toughness, with no condition. Every CDA_PT is one, and the parser
+   colour, subtypes or power and toughness, with no condition. Every CDA_PT is one (but a granted one,
+   notCDA, CR 604.3a(4)), and the parser
    flags Changeling, "is all colors" and Angry Mob's fixed half itself; this flags the rest: "This
    card is colorless" (Ghostfire) and "This card is every creature type" (Mistform Ultimus). A CDA
    applies first in its layer (CR 613.3) and in every zone (computeZoneCardState). Then the printed

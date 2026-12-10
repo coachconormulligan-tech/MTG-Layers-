@@ -17,7 +17,9 @@
    (6) A sentence whose subject is a group of permanents is probed for who it reaches, on a
        board of witnesses (see probeSubject); rec.subject holds every check made.
    (7) An Aura's or Equipment's "enchanted / equipped …" sentence is probed attached to a
-       witness of each side and unattached (see attachedFace); its checks go in rec.subject. */
+       witness of each side and unattached (see attachedFace); its checks go in rec.subject.
+   (8) A sentence that produced an effect is checked against the layers its own words call for
+       (see layerJudge); sentences[].ly = { g: layers made, a: layers allowed, b?: findings }. */
 
 /* ─── Engine shims (same as tests/harness.js) ─── */
 var _args;
@@ -85,6 +87,10 @@ function _sigVal(v) {
   if (typeof v === 'string') return JSON.stringify(v.replace(/\b(?:c|trig|act|spell|perm)_[\w]+/g, '@'));
   return String(v);
 }
+// What the layer probe compares: the effects without the inert ones that only carry a picker or
+// track an attachment (never applied, engine-deps.js).
+const _isInertEffect = (e) => !!(e._isAttachTracker || e._isAttachHolder || e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker);
+function layerSigs(effs) { return effectSigs(effs.filter(e => !_isInertEffect(e))); }
 function effectSigs(effs) {
   return effs.map(e => [e.layer, e.type, e.scope, e.selfTarget ? 'self' : '', e.asLongAsCondition ? 'cond' : '',
     e.duration || '', _sigVal(e.params || {})].join('|')).sort().join('\n');
@@ -269,6 +275,158 @@ function probeSentence(unit, s, sigsOf, baseSigs) {
     if (same(unit.slice(0, at + p.a) + p.to + unit.slice(at + p.b))) dead.push({ k: p.k, what: p.what, tried: (text.slice(0, p.a) + p.to + text.slice(p.b)).trim() });
   }
   return { n, dead };
+}
+
+/* ─── Probing which layer a sentence's effects land in ───
+   Every other probe compares effect signatures, so an effect that is read but put in the wrong
+   layer (and so ordered wrongly, CR 613) passes them all. The effects a sentence made are the
+   ones the card (or the fired ability) has with the sentence and not without it. The sentence's
+   own words, from a closed vocabulary that never asks the parser, say which layers it may reach:
+     1 a copy · 2 control of / exchange control / "you control enchanted …" · 3 text, instances,
+     a name · 4 a card type, supertype, subtype, "types", an N/N creature after its verb · 5 a
+     colour after its verb (not "from <colour>") · 6 gains / has / loses / can't / must / with,
+     a keyword, a quoted ability · 7a "this <card>'s power [and toughness] is / are [each] equal
+     to …" in its own static ability with no condition (CR 604.3) · 7b base power, an unsigned
+     N/N, "power [and toughness] is / are / become …" · 7c a signed +N/-N, double, triple, counters
+     · 7d switch.
+   Findings:
+     stray   - an effect in a layer none of the sentence's words call for;
+     missing - words that read only one way ("gets +2/+2", "gains control of", "switch … power
+               and toughness", "becomes a copy of", "base power and toughness N/N", "gains
+               <keyword>", "is <colour>", "in addition to its other types") with no effect in
+               that layer. */
+const L_VERB = /\b(?:gets?|gains?|ha(?:s|ve)|loses?|lose|becomes?|become|is|are|it's|they're|isn't|aren't|can't|cannot|doesn't|don't|must|remains?|stays?|switch)\b/i;
+const L_COLOR = /\b(?:white|blue|black|red|green|colorless|colou?rs?|monocolored|multicolored)\b/;
+const L_TYPE_WORD = /\b(?:types?|artifacts?|creatures?|lands?|enchantments?|planeswalkers?|battles?|legendary|snow|basic|world|changeling|tribal|kindred|instants?|sorcer(?:y|ies))\b/;
+const L_UNSIGNED_PT = /(?<![+\-−\d\w])(?:\d+|x|\*)\/(?:\d+|x|\*)(?![\w])/;
+const L_SIGNED_PT = /[+\-−](?:\d+|x)\/[+\-−](?:\d+|x)\b/;
+const L_DEMANDS = [
+  ['7c', /\bgets? [+\-−](?:\d+|x)\/[+\-−](?:\d+|x)\b/],
+  ['2', /(?<!n't |not )\b(?:gains?|gain) control of\b|\bexchange control\b/],
+  ['7d', /\bswitch\b[^.]*\bpower and toughness\b/],
+  ['1', /\bbecomes? a copy of\b/],
+  ['7b', /\bbase power and toughness (?:\d+|x)\/(?:\d+|x)\b/],
+  ['6', new RegExp("(?<!n't |not |didn't )\\b(?:gains?|gain|ha(?:s|ve))\\s+" + P_KW + '\\b')],
+  ['5', /\b(?:is|are|becomes?|become) (?:all colors|colorless|(?:white|blue|black|red|green)(?:,? (?:and )?(?:white|blue|black|red|green))*)(?: until\b| as long\b|[.,]|$)/],
+  ['4', /\bin addition to (?:its|their) other (?:creature |card |land )?types\b/],
+];
+
+function _isSubtypeWord(w) {
+  if (_subtypeOf(w)) return true;
+  const s = w.replace(/(?:es|s)$/, '');
+  return !!(_subtypeOf(s) || _subtypeOf(w.replace(/s$/, '')) || _subtypeOf(singularizeCreatureType(w)));
+}
+
+// The layers one sentence's words call for: { allow: Set, demand: Set }.
+function layerWords(text, ctx, star) {
+  const raw = String(text).replace(/\u2019/g, "'");
+  const low = raw.toLowerCase();
+  // Lighter than _effectMask: only the trigger condition, a leading duration and the token a
+  // sentence creates are blanked. Words in a condition or a quoted ability may widen what is
+  // allowed; that only makes the probe miss, never report wrongly.
+  const m = raw.replace(/^\s*(?:when(?:ever)?|at)\b[^,]*,/i, _blank).replace(/^\s*until [^,.]*,/i, _blank).replace(/\bcreates?\b[^.]*?(?=,? then\b|$)/gi, _blank);
+  const ml = m.toLowerCase();
+  // Demands are read where nothing only describes: no quote, condition or count (_effectMask).
+  const hm = _effectMask(raw).m.toLowerCase();
+  const hv = hm.search(L_VERB);
+  const htail = hv >= 0 ? hm.slice(hv) : hm;
+  if (/^\s*as an additional cost\b/.test(low)) return { allow: new Set(), demand: new Set() };
+  const v = ml.search(L_VERB);
+  const tail = v >= 0 ? ml.slice(v) : ml;
+  const tailRaw = v >= 0 ? m.slice(v) : m;
+  const allow = new Set(), demand = new Set();
+  if (/\bcop(?:y|ies)\b/.test(ml)) allow.add('1');
+  if (/\bcontrol of\b|\bexchange control\b|\bcontrols? (?:enchanted|equipped|fortified|it|that|this)\b|\bunder (?:your|its owner's|their owner's) control\b/.test(ml)) allow.add('2');
+  if (/\btext\b|\binstances?\b|\bnamed?\b|\bname\b/.test(ml)) allow.add('3');
+  if (L_TYPE_WORD.test(tail) || L_UNSIGNED_PT.test(tail) ||
+      (tailRaw.match(/\b[A-Z][\w'-]*(?:\s[A-Z][\w'-]*)?/g) || []).some(w => _isSubtypeWord(w) || w.split(' ').some(_isSubtypeWord))) allow.add('4');
+  if (L_COLOR.test(tail.replace(/\b(?:protection|hexproof) from\b[^,.]*/g, '').replace(/\bfrom (?:white|blue|black|red|green|\w+ colou?rs?)\b/g, ''))) allow.add('5');
+  if (/\b(?:gains?|gain|ha(?:s|ve)|loses?|lose|can't|cannot|doesn't|don't|must|with|without|attacks?|blocks?|blocked|goad(?:ed|s)?|suspect(?:ed|s)?|detain(?:ed|s)?|protection|able|phases?|untaps?|abilit(?:y|ies)|target|cast|activate|tap)\b/.test(tail) ||
+      /["\u201c]/.test(m) || tail.split(/[^a-z' -]+/).some(w => w.trim() && KEYWORD_SET.has(w.trim()))) allow.add('6');
+  const powerWords = /\b(?:power|toughness)\b/.test(low);
+  // A card printed with a * is defined by its own static ability, conditions and all (Angry Mob's
+  // "During your turn …" and "During turns other than yours …" together).
+  // ("Domain — this card's power …": the ability word is no part of the ability.)
+  const plain = low.replace(/^[^\u2014"]{1,40}\u2014\s*/, '');
+  const selfPT = new RegExp("^(?:(?:during|as long as)\\b[^,]*,\\s*)?(?:this [\\w-]+'s|its" + (star ? "|[\\w .,'-]+'s" : '') + ") (?:power|toughness)(?: and toughness)? (?:is|are) ").test(plain);
+  if (powerWords && ctx === 'static' && selfPT &&
+      (star || (!/^(?:during|as long as)\b/.test(plain) && /\bequal to\b|\bnumber of\b|\bfor each\b/.test(plain)))) allow.add('7a');
+  // A token made with that ability has it as a CDA (CR 604.3a(2)); one an object grants itself does not (604.3a(4)).
+  // So is one a copy effect gives it (Colossal Clone Master's "except it has "This creature's power …"").
+  if (/\bcreates?\b[^.]*["\u201c]this (?:token|creature)'s power\b|\bcop(?:y|ies) of\b[^.]*["\u201c]this (?:token|creature)'s power\b/.test(low)) allow.add('7a');
+  if (/\bbase (?:power|toughness)\b/.test(low) || L_UNSIGNED_PT.test(tail) ||
+      /\b(?:power|toughness)(?: and toughness)? (?:is|are|becomes?|become|each become)\b|\bpower (?:and toughness )?(?:each )?equal to\b|\bthe power(?:, toughness)?\b[^.]*\bof\b/.test(low)) allow.add('7b');
+  // Keyword actions with layered results: earthbend N (a land becomes a 0/0 creature with haste
+  // and gets N +1/+1 counters).
+  if (/\bearthbends?\b/.test(ml)) for (const l of ['4', '6', '7b', '7c']) allow.add(l);
+  if (L_SIGNED_PT.test(ml) || /\b(?:doubles?|triples?|twice|counters?)\b/.test(ml)) allow.add('7c');
+  if (/\bswitch/.test(ml)) allow.add('7d');
+  // A copy's exceptions are part of what it copies (CR 707.9b): layer 1 only.
+  const isCopy = /\bcop(?:y|ies) of\b/.test(hm);
+  for (const [layer, re] of L_DEMANDS) {
+    if (isCopy && layer !== '1') continue;
+    if (re.test(layer === '7b' || layer === '5' ? htail : hm)) { demand.add(layer); allow.add(layer); }
+  }
+  return { allow, demand };
+}
+
+// The effects in fullSigs and not in restSigs, as { layer, type }. One that only changed (the
+// same layer and type is in restSigs and not in fullSigs: "Enchant creature" narrows the Aura's
+// other effects) is not the sentence's own.
+function _addedEffects(fullSigs, restSigs) {
+  const count = (sigs) => { const c = new Map(); for (const l of sigs ? sigs.split('\n') : []) c.set(l, (c.get(l) || 0) + 1); return c; };
+  const full = count(fullSigs), rest = count(restSigs);
+  const added = new Map(), removed = new Map();
+  const lt = (l) => l.split('|')[0];
+  for (const [l, n] of full) { const d = n - (rest.get(l) || 0); if (d > 0) added.set(lt(l), (added.get(lt(l)) || 0) + d); }
+  for (const [l, n] of rest) { const d = n - (full.get(l) || 0); if (d > 0) removed.set(lt(l), (removed.get(lt(l)) || 0) + d); }
+  const out = [];
+  for (const l of full.keys()) {
+    const k = lt(l);
+    if (!added.has(k) || out.some(e => e.layer === k && e.type === l.split('|')[1])) continue;
+    out.push({ layer: k, type: l.split('|')[1], changed: added.get(k) - (removed.get(k) || 0) <= 0 });
+  }
+  return out;
+}
+
+// The sentences after s in its unit that point back to it ("If you do, it gains …", "Otherwise,
+// it can't block", "That creature …"): taking s out can take their effects with it.
+// When s points back itself, the sentences before it count too: its words may only finish theirs
+// ("That enchantment gains …" after "Change the text of target … enchantment").
+const L_POINTS_BACK = /^(?:if|otherwise|then)\b|\b(?:it|its|it's|they|them|their|they're|that|those|this way|also|the new|the chosen|chosen|he|she|him|his|her)\b/i;
+function laterTexts(unit, s, norm) {
+  const own = unit.slice(s.start, s.end).trim();
+  const back = L_POINTS_BACK.test(own);
+  // A mode ("• Hellmasker — {3} — 7/2.") finishes the words before the first mode.
+  const modeAt = /^(?:\u2022|\d+(?:\u2014\d+)? \|)/.test(own) ? unit.search(/\n\s*(?:\u2022|\d+(?:\u2014\d+)? \|)/) : -1;
+  return splitSentences(unit).filter(t => (t.start >= s.end && L_POINTS_BACK.test(t.text)) || (back && t.end <= s.start) ||
+    (modeAt >= 0 && t.end <= modeAt)).map(t => norm ? norm(t.text) : t.text);
+}
+
+// { g: layers made, a: layers allowed, b: [{ k: 'stray' | 'missing', layer, type? }] }
+// extra: layers the card's structure gives every sentence (a LEVEL or STATION block is a static
+// ability that sets base P/T and grants its abilities: CR 711.2, 721).
+function layerJudge(text, ctx, fullSigs, restSigs, star, later, extra) {
+  const made = _addedEffects(fullSigs, restSigs);
+  if (!made.length) return null;
+  const { allow, demand } = layerWords(text, ctx, star);
+  // Words that only structure the card (Level up, Station, "Choose one", a keyword action such
+  // as earthbend) call for no layer at all: nothing to judge.
+  if (!allow.size) return { g: [...new Set(made.map(e => e.layer))].sort().join(' '), a: '' };
+  for (const t of later || []) for (const l of layerWords(t, ctx, star).allow) allow.add(l);
+  for (const l of extra || []) allow.add(l);
+  const got = new Set(made.map(e => e.layer));
+  const b = [];
+  const seen = new Set();
+  for (const e of made) {
+    if (e.changed || allow.has(e.layer) || seen.has(e.layer + e.type)) continue;
+    seen.add(e.layer + e.type);
+    b.push({ k: 'stray', layer: e.layer, type: e.type });
+  }
+  for (const l of demand) if (!got.has(l)) b.push({ k: 'missing', layer: l });
+  const r = { g: [...got].sort().join(' '), a: [...allow].sort().join(' ') };
+  if (b.length) r.b = b;
+  return r;
 }
 
 /* ─── Sanity checks ─── */
@@ -490,10 +648,11 @@ function sweepFace(card, faceIndex) {
   /* 2. Sentence-by-sentence: does the parse change when the sentence is removed? */
   const W = _stripReminderText(face.oracle_text || '');
   if (!W.trim()) return rec;
-  let base, baseSigs, states;
+  let base, baseSigs, baseEffs, states;
   try {
     base = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
-    baseSigs = effectSigs(ownEffects(base));
+    baseEffs = ownEffects(base);
+    baseSigs = effectSigs(baseEffs);
     // Everything this face parsed to, so two runs can be compared card by card.
     rec.fx = baseSigs ? baseSigs.split('\n') : [];
     states = Battlefield.getAllFinalStates();
@@ -536,9 +695,11 @@ function sweepFace(card, faceIndex) {
             if (oi > 0 || /^\d/.test(opt)) for (const l of optSigs ? optSigs.split('\n') : []) rec.fx.push(kind + ' ' + ab.index + ' mode ' + oi + '|' + l);
             for (const s of splitSentences(opt)) {
               const rest = removeSpan(opt, s);
-              const covered = rest ? effectSigs(fireAbility(base, ab, kind, rest, states, null)) !== optSigs : optEffs.length > 0;
+              const restEffs = rest ? fireAbility(base, ab, kind, rest, states, null) : [];
+              const covered = rest ? effectSigs(restEffs) !== optSigs : optEffs.length > 0;
               const pr = covered ? probeSentence(opt, s, (t) => effectSigs(fireAbility(base, withText(ab, opt, t), kind, t, states, null)), optSigs) : null;
-              fired.push({ kind, text: norm(s.text), line: norm(/^\d/.test(opt) ? opt : '\u2022 ' + opt), covered, pr });
+              const ly = covered ? layerJudge(s.text, kind, layerSigs(optEffs), layerSigs(restEffs), false, laterTexts(opt, s)) : null;
+              fired.push({ kind, text: norm(s.text), line: norm(/^\d/.test(opt) ? opt : '\u2022 ' + opt), covered, pr, ly });
             }
           });
           continue;
@@ -552,14 +713,18 @@ function sweepFace(card, faceIndex) {
         });
         const sents = splitSentences(ab.effectText);
         for (const s of sents) {
-          let covered = optionHit, pr = null;
+          let covered = optionHit, pr = null, ly = null;
           if (!covered) {
             const rest = removeSpan(ab.effectText, s);
-            covered = rest ? effectSigs(fireAbility(base, ab, kind, rest, states, null)) !== fullSigs : full.length > 0;
+            const restEffs = rest ? fireAbility(base, ab, kind, rest, states, null) : [];
+            covered = rest ? effectSigs(restEffs) !== fullSigs : full.length > 0;
             // (An ability offered as options is parsed option by option; nothing to probe here.)
-            if (covered) pr = probeSentence(ab.effectText, s, (t) => effectSigs(fireAbility(base, withText(ab, ab.effectText, t), kind, t, states, null)), fullSigs);
+            if (covered) {
+              pr = probeSentence(ab.effectText, s, (t) => effectSigs(fireAbility(base, withText(ab, ab.effectText, t), kind, t, states, null)), fullSigs);
+              ly = layerJudge(s.text, kind, layerSigs(full), layerSigs(restEffs), false, laterTexts(ab.effectText, s));
+            }
           }
-          fired.push({ kind, text: norm(s.text), line: norm(ab.fullText), covered, pr });
+          fired.push({ kind, text: norm(s.text), line: norm(ab.fullText), covered, pr, ly });
         }
       } catch (e) { rec.errors.push(errInfo('fire ' + kind, e)); }
     }
@@ -585,11 +750,13 @@ function sweepFace(card, faceIndex) {
 
   const usedFired = new Set();
   for (const s of splitSentences(W)) {
-    let covered = false, pr = null, wasFired = false;
+    let covered = false, pr = null, wasFired = false, restSigs = null, ly = null;
     try {
       const rest = removeSpan(W, s);
       const p2 = addCard(withOracle(card, faceIndex, rest), faceIndex, isSpell);
-      covered = effectSigs(ownEffects(p2)) !== baseSigs;
+      const restEffs = ownEffects(p2);
+      restSigs = layerSigs(restEffs);
+      covered = effectSigs(restEffs) !== baseSigs;
     } catch (e) { rec.errors.push(errInfo('add (sentence removed)', e)); covered = true; }
     const text = norm(s.text);
     let ctx = isSpell ? 'spell' : 'static';
@@ -599,18 +766,26 @@ function sweepFace(card, faceIndex) {
       const lc = text.toLowerCase();
       fired.forEach((f, i) => {
         const ft = f.text.toLowerCase();
-        if (lc.endsWith(ft) || withX(text).toLowerCase().endsWith(ft)) { usedFired.add(i); ctx = f.kind; wasFired = true; covered = covered || f.covered; pr = pr || f.pr; }
+        if (lc.endsWith(ft) || withX(text).toLowerCase().endsWith(ft)) { usedFired.add(i); ctx = f.kind; wasFired = true; covered = covered || f.covered; pr = pr || f.pr; ly = ly || f.ly; }
       });
     }
     // A sentence of an ability is probed where it was fired; any other, in the card's own text.
     if (covered && !wasFired) {
       try { pr = probeSentence(W, s, (t) => effectSigs(ownEffects(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell))), baseSigs); }
       catch (e) { rec.errors.push(errInfo('probe', e)); }
+      if (restSigs !== null) ly = layerJudge(text, ctx, layerSigs(baseEffs), restSigs, /\*/.test(String(face.power || card.power || '') + String(face.toughness || card.toughness || '')), laterTexts(W, s, norm), /^(?:LEVEL|STATION) \d/im.test(W) ? ['4', '6', '7b'] : null);
     }
-    rec.sentences.push(withProbes({ ctx, text, line: norm(lines[s.line] || ''), covered }, pr));
+    const sent = withProbes({ ctx, text, line: norm(lines[s.line] || ''), covered }, pr);
+    if (ly) sent.ly = ly;
+    rec.sentences.push(sent);
   }
   // Abilities the permanent has that are not lines of its own text (saga chapters, levels, …).
-  fired.forEach((f, i) => { if (!usedFired.has(i)) rec.sentences.push(withProbes({ ctx: f.kind, text: f.text, line: f.line, covered: f.covered }, f.pr)); });
+  fired.forEach((f, i) => {
+    if (usedFired.has(i)) return;
+    const sent = withProbes({ ctx: f.kind, text: f.text, line: f.line, covered: f.covered }, f.pr);
+    if (f.ly) sent.ly = f.ly;
+    rec.sentences.push(sent);
+  });
   return rec;
 }
 

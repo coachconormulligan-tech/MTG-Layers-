@@ -78,9 +78,10 @@ function _isPermanent(p, keepPhasedBy) {
 /* Is this effect a characteristic-defining ability (CR 604.3): one that defines its own object's
    colour, subtypes or power and toughness? Those apply first in their layer (CR 613.3) and in
    every zone (CR 604.3), and the inspector labels them. The parser flags them isCDA
-   (_markCharacteristicDefining in cards-parser-post.js); every CDA_PT is one. */
+   (_markCharacteristicDefining in cards-parser-post.js); every CDA_PT is one but a granted one
+   (notCDA: "becomes a creature with "This creature's power and toughness are …"", CR 604.3a). */
 function _isCdaEffect(e) {
-  return !!e && (e.isCDA === true || e.type === EFFECT_TYPE.CDA_PT);
+  return !!e && (e.isCDA === true || (e.type === EFFECT_TYPE.CDA_PT && !e.notCDA));
 }
 
 /* Which of these ability lines are characteristic-defining abilities, for the inspector's label.
