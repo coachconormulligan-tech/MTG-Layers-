@@ -36,17 +36,12 @@ function getEffectInfo(permId, finalState) {
   const multiTargetEff = effs.find(e => e.maxTargets > 1 && e.scope === 'targeted' && !e.selfTarget && !e.disabled);
   // Multi-slot: count distinct _targetSlot values (each is an independently selectable target)
   const _slottedEffs = effs.filter(e => e.scope === 'targeted' && !e.selfTarget && e._targetSlot !== undefined && !e.disabled);
-  const targetSlotCount = _slottedEffs.length > 0
-    ? Math.max(..._slottedEffs.map(e => e._targetSlot)) + 1
-    : 0;
+  const targetSlotCount = _slottedEffs.length > 0 ? Math.max(..._slottedEffs.map(e => e._targetSlot)) + 1 : 0;
   // Per-mode targeting: true when multiple distinct modal modes each need a separate target.
   // This occurs on Entwined/multi-mode spells (e.g. Twisted Reflection with Entwine) where
   // two different modes each target a creature independently.
   const activeModalTargetedModes = [...new Set(
-    effs
-      .filter(e => e.scope === 'targeted' && !e.selfTarget && !e.disabled && e.modalModeIndex !== undefined)
-      .map(e => e.modalModeIndex)
-  )];
+    effs.filter(e => e.scope === 'targeted' && !e.selfTarget && !e.disabled && e.modalModeIndex !== undefined).map(e => e.modalModeIndex))];
   const hasModalTargets = !hasTextChange && !suppressTargeted && activeModalTargetedModes.length > 1;
   // How many targets each of those modes takes ("Up to X target creatures gain fear": X).
   const modalModeMaxTargets = {};
@@ -62,16 +57,9 @@ function getEffectInfo(permId, finalState) {
   // Equipment/Reconfigure/Fortify: use the final computed state when available so that abilities
   // gained or removed by continuous effects are reflected (e.g. Humility removing equip ability).
   let hasEquipSource;
-  if (finalState !== undefined) {
-    if (finalState.allAbilitiesRemoved) {
-      hasEquipSource = false;
-    } else {
-      const fActivated = Battlefield.extractActivatedAbilities(finalState.abilities || []);
-      hasEquipSource = !suppressTargeted && fActivated.some(a => a.isEquip || a.isFortify || a.isReconfigure);
-    }
-  } else {
-    hasEquipSource = !suppressTargeted && effs.some(e => e.requiresCreatureTarget && !e._isEquipTargetEff && !e.disabled);
-  }
+  if (finalState === undefined) hasEquipSource = !suppressTargeted && effs.some(e => e.requiresCreatureTarget && !e._isEquipTargetEff && !e.disabled);
+  else if (finalState.allAbilitiesRemoved) hasEquipSource = false;
+  else hasEquipSource = !suppressTargeted && Battlefield.extractActivatedAbilities(finalState.abilities || []).some(a => a.isEquip || a.isFortify || a.isReconfigure);
   // Aura takes priority: if any effect has auraRestriction, suppress equip UI so the
   // standard target dropdown renders (renderTargetSelect already handles auraRestriction filtering).
   if (effs.some(e => e.auraRestriction)) hasEquipSource = false;
@@ -173,8 +161,7 @@ function getCopyCandidates(sourceId) {
     const ctrlValid = !srcPermForSnap
       || (!effect.params.sourceYouControl || tCtrl === srcPermForSnap.controller)
       && (!effect.params.sourceOpponentControls || tCtrl !== srcPermForSnap.controller);
-    if (!(mvValid && ctrlValid && (!restriction || restriction(tState)))) continue;
-    if (t.id === otherThanCard) continue;
+    if (!(mvValid && ctrlValid && (!restriction || restriction(tState))) || t.id === otherThanCard) continue;
     if (effect.params.targetFilter && !effect.params.targetFilter(_restrictionState(tState, fs, t), snapStates || finalStates, copyCtrl)) continue;
     // "A copy of target creature" (params.sourceTargeted): what is copied is a target, so shroud,
     // hexproof of a permanent the source's controller doesn't control, and protection from the
@@ -184,7 +171,7 @@ function getCopyCandidates(sourceId) {
       if (_hasKeywordAbility(tAbilities, 'shroud')) continue;
       const srcCtrl = srcPermForSnap.controller || srcPermForSnap.owner || 'player_0';
       if (tCtrl !== srcCtrl && _hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), srcPermForSnap)) continue;
-      if (typeof _isProtectedFromSource === 'function' && _isProtectedFromSource(fs || tState, finalStates.get(sourceId), srcPermForSnap, t)) continue;
+      if (_isProtectedFromSource(fs || tState, finalStates.get(sourceId), srcPermForSnap, t)) continue;
     }
     candidates.push({ id: t.id, perm: t, state: fs, displayName: (fs ? fs.name : t.name) + (t.label ? ' ' + t.label : '') + (fs?.copySource ? ' (copy)' : '') });
   }
@@ -292,6 +279,13 @@ function _hasOtherAuraAttached(permId, sourceId, finalStates) {
     const subs = (finalStates.get(e.sourceId) || {}).subtypes || src.printedSubtypes || [];
     return subs.includes('Aura');
   });
+}
+
+// The types and colours of a candidate: its final state, else its print. `extra` is spread after them.
+function _pickerState(fs, t, extra) {
+  return fs
+    ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes, ...extra }
+    : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false, ...extra };
 }
 
 function _restrictionState(tState, fs, t) {
@@ -506,12 +500,8 @@ function _singleTargetCandidates(sourceId) {
   if (isEquipment) {
     const sourceFs = finalStates.get(sourceId);
     const sourceTypes = sourceFs ? (sourceFs.types || []) : (sourcePerm?.printedTypes || []);
-    if (sourceTypes.includes('Creature')) {
-      const sourceAbilities = sourceFs ? (sourceFs.abilities || []) : [];
-      const hasReconfigure = sourceAbilities.some(a => /\breconfigure\b/i.test(a));
-      if (!hasReconfigure) {
-        return { blocked: 'This Equipment is currently a creature and cannot equip. (Rule 704.5p)' };
-      }
+    if (sourceTypes.includes('Creature') && !(sourceFs ? (sourceFs.abilities || []) : []).some(a => /\breconfigure\b/i.test(a))) {
+      return { blocked: 'This Equipment is currently a creature and cannot equip. (Rule 704.5p)' };
     }
   }
 
@@ -527,7 +517,7 @@ function _singleTargetCandidates(sourceId) {
     const fsSrc = finalStates.get(sourceId);
     const activated = Battlefield.extractActivatedAbilities(fsSrc ? (fsSrc.abilities || []) : (sourcePerm?.printedAbilities || []));
     equipIsYours = activated.some(a => a.isEquip || a.isReconfigure);
-    if (!equipIsYours && typeof buildAppliesToFromText === 'function') {
+    if (!equipIsYours) {
       const names = sourcePerm ? [sourcePerm.name, sourcePerm.name.split(',')[0]].filter(n => n && n.length > 2) : [];
       const selfRe = new RegExp('\\battach\\s+(?:it|this\\s+[a-z]+|~' + names.map(n => '|' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + ')\\s+to\\s+(?:up to one\\s+)?(target\\s+[^.;]+)', 'i');
       const fns = [];
@@ -552,9 +542,7 @@ function _singleTargetCandidates(sourceId) {
   const candidates = [];
   for (const t of targets) {
     const fs = lookupState(t.id);
-    const tState = fs
-      ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes }
-      : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false };
+    const tState = _pickerState(fs, t);
     const validAura = !auraRestriction || auraRestriction(tState);
     const tCtrlForEquip = t.controller || t.owner || 'player_0';
     const validEquip = !isEquipment || t.id === currentTarget || (tState.types.includes('Creature') &&
@@ -571,9 +559,7 @@ function _singleTargetCandidates(sourceId) {
     const isAttachment = !!auraRestriction || isEquipment;
     const checkProtection = !isNonTargeting || isAttachment;
     const sourceFs = finalStates.get(sourceId);
-    const isProtected = checkProtection && (typeof _isProtectedFromSource === 'function')
-      ? !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t)
-      : false;
+    const isProtected = checkProtection && !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t);
     // The rest of the Enchant line: colour, supertype, controller, tapped, "without flying" …
     // ("Enchant red or green creature", "Enchant creature you don't control" — buildEnchantTargetRestriction).
     const validAuraWords = !auraRestriction || ((!auraTargetRestriction ||
@@ -629,17 +615,13 @@ function _multiTargetCandidates(sourceId, slotIndex) {
   const candidates = [];
   for (const t of targets) {
     const fs = lookupState(t.id);
-    const tState = fs
-      ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes, ...(liveBoard ? { traits: fs.traits || t.traits || [] } : {}) }
-      : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false, ...(liveBoard ? { traits: t.traits || [] } : {}) };
+    const tState = _pickerState(fs, t, liveBoard ? { traits: (fs && fs.traits) || t.traits || [] } : null);
     const valid = t.id === currentVal || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
     const tCtrl = t.controller || t.owner || 'player_0';
     const hasHexproof = tCtrl !== sourceCtrl && !!_hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), sourcePerm);
-    if (valid && !hasShroud && !hasHexproof) {
-      candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
-    }
+    if (valid && !hasShroud && !hasHexproof) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
   }
   return { candidates, currentTarget: currentVal, currentTargets: currentTargetIds.slice(), isNonTargeting, isAttached: false };
 }
@@ -648,10 +630,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
    rules and no non-targeting selections, but it does check protection. */
 function _slottedTargetCandidates(sourceId, slot) {
   const sourcePerm = Battlefield.getPermById(sourceId);
-  const slotEff = Battlefield.effects.find(e =>
-    e.sourceId === sourceId && e.scope === 'targeted' && !e.selfTarget &&
-    e._targetSlot === slot && !e.disabled
-  );
+  const slotEff = Battlefield.effects.find(e => e.sourceId === sourceId && e.scope === 'targeted' && !e.selfTarget && e._targetSlot === slot && !e.disabled);
   const currentTarget = slotEff?.targetId || '';
   const sourceCtrl = sourcePerm?.controller || sourcePerm?.owner || Battlefield.activePlayerId;
 
@@ -659,8 +638,7 @@ function _slottedTargetCandidates(sourceId, slot) {
     if (!_isPermanent(p, sourceId) || p.id === sourceId) return false;
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
-    if (sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && p.timestamp >= sourcePerm.timestamp && p.id !== currentTarget) return false;
-    return true;
+    return !(sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && p.timestamp >= sourcePerm.timestamp && p.id !== currentTarget);
   });
 
   const spellRestriction = slotEff?.targetRestriction || null;
@@ -671,21 +649,15 @@ function _slottedTargetCandidates(sourceId, slot) {
   const candidates = [];
   for (const t of targets) {
     const fs = lookupState(t.id);
-    const tState = fs
-      ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes }
-      : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false };
+    const tState = _pickerState(fs, t);
     const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
     const tCtrl = t.controller || t.owner || 'player_0';
     const hasHexproof = tCtrl !== sourceCtrl && !!_hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), sourcePerm);
     const sourceFs = finalStates.get(sourceId);
-    const isProtected = (typeof _isProtectedFromSource === 'function')
-      ? !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t)
-      : false;
-    if (validSpell && !hasShroud && !hasHexproof && !isProtected) {
-      candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
-    }
+    const isProtected = !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t);
+    if (validSpell && !hasShroud && !hasHexproof && !isProtected) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
   }
   return { candidates, currentTarget, currentTargets: currentTarget ? [currentTarget] : [], isNonTargeting: false, isAttached: false };
 }
@@ -720,17 +692,13 @@ function _modalTargetCandidates(sourceId, modeIdx, slotIndex) {
   const candidates = [];
   for (const t of targets) {
     const fs = lookupState(t.id);
-    const tState = fs
-      ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes }
-      : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false };
+    const tState = _pickerState(fs, t);
     const valid = t.id === currentTarget || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
     const tCtrl = t.controller || t.owner || 'player_0';
     const hasHexproof = tCtrl !== sourceCtrl && !!_hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), sourcePerm);
-    if (valid && !hasShroud && !hasHexproof) {
-      candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, false) });
-    }
+    if (valid && !hasShroud && !hasHexproof) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, false) });
   }
   return { candidates, currentTarget, currentTargets: multi ? currentTargetIds : currentTarget ? [currentTarget] : [], isNonTargeting, isAttached: false };
 }
@@ -798,9 +766,7 @@ function getEquipCandidates(permId, abilityIdx) {
   const sourceAbilities = sourceFs ? (sourceFs.abilities || []) : [];
   const activated = Battlefield.extractActivatedAbilities(sourceAbilities);
   const isEquipAb = (a) => a.isEquip || a.isFortify || a.isReconfigure;
-  const ability = (abilityIdx === null || abilityIdx === undefined)
-    ? activated.find(isEquipAb) || null
-    : activated.find(a => a.index === abilityIdx && isEquipAb(a)) || null;
+  const ability = (abilityIdx == null ? activated.find(isEquipAb) : activated.find(a => a.index === abilityIdx && isEquipAb(a))) || null;
   const oracleText = (perm.oracleText || '').toLowerCase();
   const isFortify = ability ? !!ability.isFortify : oracleText.includes('fortify');
   const isReconfigure = ability ? !!ability.isReconfigure : oracleText.includes('reconfigure');
@@ -848,7 +814,7 @@ function getEquipCandidates(permId, abilityIdx) {
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) continue;
     if (_hasKeywordAbility(fs ? (fs.abilities || []) : [], 'shroud')) continue;
-    if (typeof _isProtectedFromSource === 'function' && _isProtectedFromSource(fs || tState, sourceFs, perm, p)) continue;
+    if (_isProtectedFromSource(fs || tState, sourceFs, perm, p)) continue;
     out.candidates.push({ id: p.id, perm: p, state: fs || tState, displayName: _targetPickerName(p, fs, true) });
   }
   return out;
@@ -934,15 +900,15 @@ function _exchangeControlTargetingProblem(effect, slot, st, you, perm, stateOf) 
   const which = `Permanent ${slot.toUpperCase()}`;
   const abilities = st.abilities || [];
   if (_hasKeywordAbility(abilities, 'shroud')) return `${which} has shroud and cannot be targeted.`;
-  const srcPerm = (typeof Battlefield !== 'undefined' && Battlefield.getPermById(effect.sourceId)) || null;
+  const srcPerm = Battlefield.getPermById(effect.sourceId) || null;
   // "Hexproof from activated and triggered abilities" (Volatile Stormdrake) stops Gilded Drake's
   // trigger but not Switcheroo.
   const hexproof = st.controller && st.controller !== you &&
     _hexproofFromSource(abilities, st, stateOf(effect.sourceId), srcPerm, { get: (id) => stateOf(id) });
   if (hexproof) return `${which} has ${hexproof.words} and cannot be targeted.`;
-  if (typeof _isProtectedFromSource === 'function' && srcPerm) {
+  if (srcPerm) {
     // A copy: _getStateProtection keeps what it finds on the state it is given.
-    const prot = srcPerm && _isProtectedFromSource({ ...st }, stateOf(effect.sourceId), srcPerm, perm || null, { get: (id) => stateOf(id) });
+    const prot = _isProtectedFromSource({ ...st }, stateOf(effect.sourceId), srcPerm, perm || null, { get: (id) => stateOf(id) });
     if (prot) return `${which} has ${_formatProtectionEntry(prot)} and cannot be targeted.`;
   }
   return null;
@@ -1001,7 +967,7 @@ function exchangeControlPairProblem(effect, aId, bId, stateOf, you) {
   if (aId === bId) return 'Cannot exchange with itself.';
   const p = effect.params;
   // "Two other target creatures" (Kitsune, Dragon's Daughter).
-  if (p.exchangeOtherThanSource && typeof Battlefield !== 'undefined') {
+  if (p.exchangeOtherThanSource) {
     const card = _exchangeControlSourceCard(effect.sourceId);
     const cardPerm = Battlefield.getPermById(card);
     if (aId === card || bId === card) return `Neither permanent may be ${cardPerm ? cardPerm.name : 'the source'}.`;
@@ -1023,7 +989,7 @@ function exchangeControlPairProblem(effect, aId, bId, stateOf, you) {
   if (p.differentPlayersRequired && stA && stB && stA.controller && stA.controller === stB.controller) {
     return 'These permanents must be controlled by different players.';
   }
-  const permOf = (id) => (typeof Battlefield !== 'undefined' && Battlefield.getPermById(id)) || null;
+  const permOf = (id) => Battlefield.getPermById(id) || null;
   const slotProblem = _exchangeControlSlotProblem(effect, 'a', stA, you, permOf(aId)) ||
     _exchangeControlSlotProblem(effect, 'b', stB, you, permOf(bId)) ||
     _exchangeControlTargetingProblem(effect, 'a', stA, you, permOf(aId), stateOf) ||
@@ -1032,10 +998,10 @@ function exchangeControlPairProblem(effect, aId, bId, stateOf, you) {
   const bound = p.exchangeSlotRules && p.exchangeSlotRules.boundByA;
   if (bound && stA && stB) {
     const v = stA[bound.refStat], x = stB[bound.stat];
-    const ok = v !== null && v !== undefined && x !== null && x !== undefined &&
+    const ok = v != null && x != null &&
       (bound.less ? (bound.orEqual ? x <= v : x < v) : (bound.orEqual ? x >= v : x > v));
     if (!ok) {
-      const num = (n) => (n !== null && n !== undefined ? ` (${n})` : '');
+      const num = (n) => (n != null ? ` (${n})` : '');
       return `Permanent B's ${_EXCHANGE_STAT_WORDS[bound.stat]}${num(x)} must be ${bound.less ? 'less' : 'greater'} than ` +
         `${bound.orEqual ? 'or equal to ' : ''}permanent A's ${_EXCHANGE_STAT_WORDS[bound.refStat]}${num(v)}.`;
     }
@@ -1082,9 +1048,7 @@ function getExchangeControlCandidates(sourceId, slot, aId) {
     if (stack && stack.length >= 2 && stack[0] !== t.id) continue;
     if (snap && !snap.has(t.id) && t.id !== current && !laterOk) continue;
     const fs = stateOf(t.id);
-    const tState = fs
-      ? { types: fs.types || [], supertypes: fs.supertypes || [], subtypes: fs.subtypes || [], colors: fs.colors || [], isAllCreatureTypes: fs.isAllCreatureTypes }
-      : { types: t.printedTypes || [], supertypes: t.printedSupertypes || [], subtypes: t.printedSubtypes || [], colors: t.printedColors || [], isAllCreatureTypes: false };
+    const tState = _pickerState(fs, t);
     const rState = _restrictionState(tState, fs, t);
     const restriction = _exchangeControlSlotRestriction(effect, slot);
     if (restriction && !restriction.fn(rState, snap || finalStates, you)) continue;

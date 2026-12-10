@@ -62,9 +62,9 @@ function filterReferencesPermanents(filterText) {
     if (f === w || f.endsWith(' ' + w) || f.startsWith(w + ' ') || f.includes(' ' + w + ' ')) return true;
   }
   if (_mentionsTypePhrase(f)) return true;   // a creature type of several words (Time Lord)
+  const words = f.split(/\s+/);
   // Known creature subtypes (from TypeCatalog)
-  if (typeof TypeCatalog !== 'undefined' && TypeCatalog.creatureTypes.size > 0) {
-    const words = f.split(/\s+/);
+  if (TypeCatalog.creatureTypes.size > 0) {
     for (const w of words) {
       const cap = w.charAt(0).toUpperCase() + w.slice(1).replace(/s$/, '');
       if (TypeCatalog.creatureTypes.has(cap)) return true;
@@ -73,49 +73,19 @@ function filterReferencesPermanents(filterText) {
       if (w.length > 2 && TypeCatalog.creatureTypes.has(singularizeCreatureType(w))) return true;
     }
   }
-  // Known artifact subtypes (from TypeCatalog) — e.g. "Clues", "Treasures", "Food"
-  {
-    const words = f.split(/\s+/);
-    for (const w of words) {
-      const cap = w.charAt(0).toUpperCase() + w.slice(1);
-      const singular = cap.endsWith('s') ? cap.slice(0, -1) : cap;
-      if (typeof TypeCatalog !== 'undefined' && TypeCatalog.artifactTypes.size > 0) {
-        if (TypeCatalog.artifactTypes.has(cap) || TypeCatalog.artifactTypes.has(singular)) return true;
-      }
-    }
-  }
-  // Known enchantment subtypes — e.g. "Aura", "Saga", "Class"
-  {
-    const words = f.split(/\s+/);
-    for (const w of words) {
-      const cap = w.charAt(0).toUpperCase() + w.slice(1);
-      const singular = cap.endsWith('s') ? cap.slice(0, -1) : cap;
-      if (typeof TypeCatalog !== 'undefined' && TypeCatalog.enchantmentTypes && TypeCatalog.enchantmentTypes.size > 0) {
-        if (TypeCatalog.enchantmentTypes.has(cap) || TypeCatalog.enchantmentTypes.has(singular)) return true;
-      }
-    }
+  // Known artifact ("Clues", "Treasures", "Food"), enchantment ("Aura", "Saga", "Class"), planeswalker
+  // ("Gideon", "Jace") and battle subtypes — all refer to permanents
+  const subtypeSets = ['artifactTypes', 'enchantmentTypes', 'planeswalkerTypes', 'battleTypes'].map(k => TypeCatalog[k]).filter(set => set && set.size > 0);
+  for (const w of words) {
+    const cap = w.charAt(0).toUpperCase() + w.slice(1);
+    const singular = cap.endsWith('s') ? cap.slice(0, -1) : cap;
+    if (subtypeSets.some(set => set.has(cap) || set.has(singular))) return true;
   }
   // Any other card type's subtype, however it is spelled or made plural
-  if (typeof TypeCatalog !== 'undefined') {
-    const others = TypeCatalog.vocabularyKinds().filter(kind => kind !== 'creature' && kind !== 'spell');
-    for (const w of f.split(/\s+/)) {
-      const type = _knownTypeWord(w);
-      if (type && others.some(kind => TypeCatalog[kind + 'Types'].has(type))) return true;
-    }
-  }
-  // Planeswalker subtypes (e.g. "Gideon", "Jace") and battle subtypes — all refer to permanents
-  if (typeof TypeCatalog !== 'undefined') {
-    const words = f.split(/\s+/);
-    for (const w of words) {
-      const cap = w.charAt(0).toUpperCase() + w.slice(1);
-      const singular = cap.endsWith('s') ? cap.slice(0, -1) : cap;
-      if (TypeCatalog.planeswalkerTypes && TypeCatalog.planeswalkerTypes.size > 0) {
-        if (TypeCatalog.planeswalkerTypes.has(cap) || TypeCatalog.planeswalkerTypes.has(singular)) return true;
-      }
-      if (TypeCatalog.battleTypes && TypeCatalog.battleTypes.size > 0) {
-        if (TypeCatalog.battleTypes.has(cap) || TypeCatalog.battleTypes.has(singular)) return true;
-      }
-    }
+  const others = TypeCatalog.vocabularyKinds().filter(kind => kind !== 'creature' && kind !== 'spell');
+  for (const w of words) {
+    const type = _knownTypeWord(w);
+    if (type && others.some(kind => TypeCatalog[kind + 'Types'].has(type))) return true;
   }
   // Self-references
   if (/^(this creature|this permanent|this card|this token|it|itself|enchanted|equipped)/.test(f)) return true;
@@ -140,10 +110,7 @@ function filterReferencesSpells(filterText) {
     .replace(/^(?:all|each|every|other)\s+/, '')
     .replace(/\s+you (?:control|own|cast)(?=\s|$)/g, '');
   const spellWords = ['instant', 'instants', 'sorcery', 'sorceries', 'spell', 'spells', 'burn spell', 'burn spells'];
-  for (const w of spellWords) {
-    if (f === w || f.endsWith(' ' + w) || f.startsWith(w + ' ') || f.includes(' ' + w + ' ')) return true;
-  }
-  return false;
+  return spellWords.some(w => f === w || f.endsWith(' ' + w) || f.startsWith(w + ' ') || f.includes(' ' + w + ' '));
 }
 
 /* Build an appliesTo-style result for a filter that targets stack spells.
@@ -169,9 +136,7 @@ function buildSpellAppliesToFromText(filterText) {
   }
 
   // "burn spells" — instants/sorceries that deal damage; treat as instant-or-sorcery for now
-  if (/\bburn\b/.test(clean) && requiredTypes.length === 0) {
-    requiredTypes.push('Instant', 'Sorcery');
-  }
+  if (/\bburn\b/.test(clean) && requiredTypes.length === 0) requiredTypes.push('Instant', 'Sorcery');
 
   return {
     fn: (p, allStates, effectCtrl) => {
@@ -209,7 +174,7 @@ const IRREGULAR_PLURALS = {
 function singularizeCreatureType(word) {
   const low = word.toLowerCase();
   // The type just chosen for the card being read, as it was chosen ("Gus" is no plural).
-  const chosen = typeof TypeCatalog !== 'undefined' ? TypeCatalog.chosenType : null;
+  const chosen = TypeCatalog.chosenType;
   if (chosen && low === chosen.toLowerCase()) return chosen;
   // Check irregular map first
   if (IRREGULAR_PLURALS[low]) return IRREGULAR_PLURALS[low];
@@ -220,9 +185,9 @@ function singularizeCreatureType(word) {
   const capOf = (w) => w.replace(/(^|-)([a-z])/g, (_, pre, ch) => pre + ch.toUpperCase());
   const cap = capOf(low);
   // Check TypeCatalog before stripping trailing s -- some types end in s (e.g. "Fungus")
-  if (typeof TypeCatalog !== 'undefined' && (TypeCatalog.creatureTypes.has(cap) || TypeCatalog.officialCreatureTypes.has(cap))) return cap;
+  if (TypeCatalog.creatureTypes.has(cap) || TypeCatalog.officialCreatureTypes.has(cap)) return cap;
   // "-ies" / "-es" plurals of a known type ("Armies" -> "Army", "Heroes" -> "Hero")
-  if (typeof TypeCatalog !== 'undefined' && TypeCatalog.creatureTypes.size > 0) {
+  if (TypeCatalog.creatureTypes.size > 0) {
     for (const stem of [low.endsWith('ies') ? low.slice(0, -3) + 'y' : null, low.endsWith('es') ? low.slice(0, -2) : null]) {
       if (!stem) continue;
       const stemCap = stem.charAt(0).toUpperCase() + stem.slice(1);
@@ -230,11 +195,7 @@ function singularizeCreatureType(word) {
     }
   }
   // Remove trailing 's' for standard plurals (e.g. "Goblins" -> "Goblin")
-  if (low.endsWith('s') && low.length > 2) {
-    const withoutS = low.slice(0, -1);
-    return capOf(withoutS);
-  }
-  return cap;
+  return low.endsWith('s') && low.length > 2 ? capOf(low.slice(0, -1)) : cap;
 }
 
 /* Reverse map: singular — irregular plural form. Built from IRREGULAR_PLURALS. */
@@ -253,12 +214,8 @@ function pluralizeCreatureType(singular) {
   const sameForm = ['merfolk', 'kithkin', 'samurai', 'djinn', 'efreet', 'sheep', 'fish'];
   if (sameForm.includes(low)) return singular;
   if (SINGULAR_TO_PLURAL[low]) return SINGULAR_TO_PLURAL[low];
-  if (low.endsWith('s') || low.endsWith('x') || low.endsWith('z') || low.endsWith('sh') || low.endsWith('ch')) {
-    return singular + 'es';
-  }
-  if (low.endsWith('y') && !'aeiou'.includes(low[low.length - 2])) {
-    return singular.slice(0, -1) + 'ies';
-  }
+  if (low.endsWith('s') || low.endsWith('x') || low.endsWith('z') || low.endsWith('sh') || low.endsWith('ch')) return singular + 'es';
+  if (low.endsWith('y') && !'aeiou'.includes(low[low.length - 2])) return singular.slice(0, -1) + 'ies';
   return singular + 's';
 }
 
@@ -267,7 +224,7 @@ function pluralizeCreatureType(singular) {
    face). Not a replacement ("if you would learn, you may instead …" — Retriever Phoenix) nor how
    others enter ("… enters with an additional +1/+1 counter" — Dearly Departed). Empty when none. */
 function _graveyardStaticText(card) {
-  const face = typeof _zoneCardFront === 'function' ? _zoneCardFront(card) : card;
+  const face = _zoneCardFront(card);
   return String((face && face.oracle_text) || '').split('\n')
     .filter(line => /^As long as this card is in your graveyard(?: and [^,]+)?, (?![^.]*\b(?:would|enters? with)\b)[^.]*\b(?:have|has|get|gets)\b/i.test(line.trim()))
     .join('\n');
@@ -300,10 +257,7 @@ function buildCreatureTypeReplacementPairs(from, to) {
   const fromPlural = pluralizeCreatureType(fromSingular);
   const toPlural = pluralizeCreatureType(toSingular);
   const pairs = [{ from: fromSingular, to: toSingular }];
-  if (fromPlural.toLowerCase() !== fromSingular.toLowerCase() ||
-      toPlural.toLowerCase() !== toSingular.toLowerCase()) {
-    pairs.push({ from: fromPlural, to: toPlural });
-  }
+  if (fromPlural.toLowerCase() !== fromSingular.toLowerCase() || toPlural.toLowerCase() !== toSingular.toLowerCase()) pairs.push({ from: fromPlural, to: toPlural });
   return pairs;
 }
 
@@ -334,22 +288,14 @@ function buildLandTypeReplacementPairs(from, to) {
   if (!landWords.includes(fromLow) || !landWords.includes(toLow)) {
     return [{ from, to }]; // not land types, return as-is
   }
-  const fromSingular = LAND_PLURAL_TO_SINGULAR[fromLow]
-    || from.charAt(0).toUpperCase() + from.slice(1);
-  const toSingular = LAND_PLURAL_TO_SINGULAR[toLow]
-    || to.charAt(0).toUpperCase() + to.slice(1);
+  const fromSingular = LAND_PLURAL_TO_SINGULAR[fromLow] || from.charAt(0).toUpperCase() + from.slice(1);
+  const toSingular = LAND_PLURAL_TO_SINGULAR[toLow] || to.charAt(0).toUpperCase() + to.slice(1);
   const fromPlural = LAND_SINGULAR_TO_PLURAL[fromSingular.toLowerCase()] || fromSingular + 's';
   const toPlural = LAND_SINGULAR_TO_PLURAL[toSingular.toLowerCase()] || toSingular + 's';
-  const pairs = [];
-  if (fromPlural.toLowerCase() !== fromSingular.toLowerCase()) {
-    // Different singular/plural forms (Mountain/Mountains) — add both pairs
-    pairs.push({ from: fromSingular, to: toSingular });
-    pairs.push({ from: fromPlural, to: toPlural });
-  } else {
-    // Same singular/plural form (Plains) — single pair with pluralTo for context detection
-    pairs.push({ from: fromSingular, to: toSingular, pluralTo: toPlural });
-  }
-  return pairs;
+  // Different singular/plural forms (Mountain/Mountains): both pairs; the same form (Plains): one pair with pluralTo for context detection
+  return fromPlural.toLowerCase() !== fromSingular.toLowerCase()
+    ? [{ from: fromSingular, to: toSingular }, { from: fromPlural, to: toPlural }]
+    : [{ from: fromSingular, to: toSingular, pluralTo: toPlural }];
 }
 
 /* [KEY: TARGET-EXTRACT] — Extract "target"/"choose" metadata from filter text.
@@ -1280,31 +1226,25 @@ function extractTargetInfo(filterText) {
   // "up to N other target [type]" — e.g. "up to one other target creature" (Abigale)
   const upToOtherTargetMatch = raw.match(/^up to (\w+)\s+other\s+target\s+/i);
   if (upToOtherTargetMatch) {
-    needsTargetSelection = true;
     const numWord = upToOtherTargetMatch[1].toLowerCase();
-    maxTargets = _TARGET_NUMBER_WORDS[numWord] || parseInt(numWord) || 1;
-    cleaned = filterText.replace(/^up to \w+\s+other\s+target\s+/i, '').trim();
-    return { cleaned, needsTargetSelection, maxTargets };
+    return { cleaned: filterText.replace(/^up to \w+\s+other\s+target\s+/i, '').trim(), needsTargetSelection: true,
+      maxTargets: _TARGET_NUMBER_WORDS[numWord] || parseInt(numWord) || 1 };
   }
 
   // "any number of [other] target [type]" (Harness by Force) and "N or M target [type]"
   // (Fancy Footwork: "one or two target creatures") — multi-target with a slot cap.
   const anyNumberTargetMatch = raw.match(/^(?:each of\s+)?(?:any number of|up to that many|(\w+) or (\w+))\s+(?:other\s+)?target\s+/i);
   if (anyNumberTargetMatch && (!anyNumberTargetMatch[2] || _TARGET_NUMBER_WORDS[anyNumberTargetMatch[2]])) {
-    needsTargetSelection = true;
-    maxTargets = anyNumberTargetMatch[2] ? _TARGET_NUMBER_WORDS[anyNumberTargetMatch[2]] : _ANY_NUMBER_TARGET_SLOTS;
-    cleaned = filterText.trim().slice(anyNumberTargetMatch[0].length).trim();
-    return { cleaned, needsTargetSelection, maxTargets };
+    return { cleaned: filterText.trim().slice(anyNumberTargetMatch[0].length).trim(), needsTargetSelection: true,
+      maxTargets: anyNumberTargetMatch[2] ? _TARGET_NUMBER_WORDS[anyNumberTargetMatch[2]] : _ANY_NUMBER_TARGET_SLOTS };
   }
 
   // "up to N target [type]" — multi-target
   const upToTargetMatch = raw.match(/^up to (\w+)\s+target\s+/i);
   if (upToTargetMatch) {
-    needsTargetSelection = true;
     const numWord = upToTargetMatch[1].toLowerCase();
-    maxTargets = _TARGET_NUMBER_WORDS[numWord] || parseInt(numWord) || 1;
-    cleaned = filterText.replace(/^up to \w+\s+target\s+/i, '').trim();
-    return { cleaned, needsTargetSelection, maxTargets };
+    return { cleaned: filterText.replace(/^up to \w+\s+target\s+/i, '').trim(), needsTargetSelection: true,
+      maxTargets: _TARGET_NUMBER_WORDS[numWord] || parseInt(numWord) || 1 };
   }
 
   // "N target [type]" — exact count multi-target (e.g. "two target creatures")
@@ -1312,31 +1252,17 @@ function extractTargetInfo(filterText) {
   const nTargetMatch = raw.match(/^(\w+)\s+target\s+/i);
   const nTargetCount = nTargetMatch && (_TARGET_NUMBER_WORDS[nTargetMatch[1].toLowerCase()]
     || (/^\d+$/.test(nTargetMatch[1]) ? Math.min(Math.max(parseInt(nTargetMatch[1], 10), 1), 10) : 0));
-  if (nTargetCount) {
-    needsTargetSelection = true;
-    maxTargets = nTargetCount;
-    cleaned = filterText.replace(/^\w+\s+target\s+/i, '').trim();
-    return { cleaned, needsTargetSelection, maxTargets };
-  }
+  if (nTargetCount) return { cleaned: filterText.replace(/^\w+\s+target\s+/i, '').trim(), needsTargetSelection: true, maxTargets: nTargetCount };
 
   // "target [type]" or "a target [type]" or "another target [type]" — single target
   const plainTargetMatch = raw.match(/^(?:a\s+|another\s+)?target\s+(.+)/i);
-  if (plainTargetMatch) {
-    needsTargetSelection = true;
-    cleaned = plainTargetMatch[1].trim();
-    return { cleaned, needsTargetSelection, maxTargets };
-  }
+  if (plainTargetMatch) return { cleaned: plainTargetMatch[1].trim(), needsTargetSelection: true, maxTargets };
 
   // "choose a [type] you control" / "choose [N] [type]" — choose pattern
   const chooseMatch = raw.match(/^choose\s+(?:a|an|up to (\w+))\s+(.+?)(?:\s+you (?:control|own))?$/i);
   if (chooseMatch) {
-    needsTargetSelection = true;
-    if (chooseMatch[1]) {
-      const numWord = chooseMatch[1].toLowerCase();
-      maxTargets = _TARGET_NUMBER_WORDS[numWord] || parseInt(numWord) || 1;
-    }
-    cleaned = chooseMatch[2].trim();
-    return { cleaned, needsTargetSelection, maxTargets };
+    const numWord = chooseMatch[1] && chooseMatch[1].toLowerCase();
+    return { cleaned: chooseMatch[2].trim(), needsTargetSelection: true, maxTargets: numWord ? _TARGET_NUMBER_WORDS[numWord] || parseInt(numWord) || 1 : maxTargets };
   }
 
   return { cleaned, needsTargetSelection, maxTargets };
@@ -1419,30 +1345,22 @@ function buildAppliesToFromText(filterText) {
   const _namedM = _tinfo.cleaned.match(/\s+(not\s+)?named\s+(?!the chosen\b)(.+)$/i);
   if (_namedM) _tinfo.cleaned = _tinfo.cleaned.slice(0, _namedM.index).trim();
   const _result = _buildAppliesToFromTextInner(_tinfo.cleaned);
+  // Narrows the result's fn by one more test, asked first.
+  const gate = (test) => {
+    const innerFn = _result.fn;
+    _result.fn = (p, allStates, effectCtrl, sourceId) => test(p, allStates, effectCtrl, sourceId) && innerFn(p, allStates, effectCtrl);
+  };
   if (_namedM && _result.fn && !_result.isSelf) {
-    const innerFn = _result.fn, want = _namedM[2].trim().toLowerCase().replace(/’/g, "'");
-    _result.fn = (p, allStates, effectCtrl) =>
-      _stateHasName(p, want) !== !!_namedM[1] && innerFn(p, allStates, effectCtrl);
+    const want = _namedM[2].trim().toLowerCase().replace(/’/g, "'");
+    gate(p => _stateHasName(p, want) !== !!_namedM[1]);
   }
-  if (_notOwned && _result.fn && !_result.isSelf) {
-    const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl) =>
-      (p.owner || 'player_0') !== (effectCtrl || p.controller) && innerFn(p, allStates, effectCtrl);
-  }
+  if (_notOwned && _result.fn && !_result.isSelf) gate((p, allStates, effectCtrl) => (p.owner || 'player_0') !== (effectCtrl || p.controller));
   if (_defending && _result.fn && !_result.isSelf) {
-    const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl) =>
-      (!effectCtrl || _defendingPlayerIds(allStates, effectCtrl).has(p.controller)) && innerFn(p, allStates, effectCtrl);
+    gate((p, allStates, effectCtrl) => !effectCtrl || _defendingPlayerIds(allStates, effectCtrl).has(p.controller));
   }
-  if (_notYours && _result.fn && !_result.isSelf) {
-    const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl) =>
-      p.controller !== (effectCtrl || p.controller) && innerFn(p, allStates, effectCtrl);
-  }
+  if (_notYours && _result.fn && !_result.isSelf) gate((p, allStates, effectCtrl) => p.controller !== (effectCtrl || p.controller));
   if (_combatKind && _result.fn && !_result.isSelf) {
-    const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl, sourceId) => _targetInCombatWith(p, _combatKind, sourceId, allStates, effectCtrl) &&
-      innerFn(p, allStates, effectCtrl);
+    gate((p, allStates, effectCtrl, sourceId) => _targetInCombatWith(p, _combatKind, sourceId, allStates, effectCtrl));
     _result.combatKind = _combatKind;
     if (_result.desc) _result.desc += ' ' + _combatWords;
   }
@@ -1466,11 +1384,7 @@ function buildAppliesToFromText(filterText) {
   // (Not "enchanted by an Aura you control": the Aura is yours, not the creature — Eriette.)
   if (!_result.isOpponentsControl && !_result.isSelf && !_result.combatKind &&
       /\byou (?:control|own)\b/.test(rawLower.replace(/\benchanted by (?:an|one or more) auras? you control\b/g, 'enchanted')) && _result.fn) {
-    const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl) => {
-      if (effectCtrl && p.controller !== effectCtrl) return false;
-      return innerFn(p, allStates, effectCtrl);
-    };
+    gate((p, allStates, effectCtrl) => !(effectCtrl && p.controller !== effectCtrl));
     if (!_result.isTargeted) _result.isYouControl = true;
   }
   // Multiplayer: "[type] target player controls" scopes to permanents controlled by a
@@ -1478,11 +1392,7 @@ function buildAppliesToFromText(filterText) {
   // via the _targetPlayerScoped override, so reuse the same controller-check wrapper.
   if (!_result.isOpponentsControl && !_result.isSelf && !_result.isTargeted &&
       /\btarget player controls?\b/.test(rawLower) && _result.fn) {
-    const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl) => {
-      if (effectCtrl && p.controller !== effectCtrl) return false;
-      return innerFn(p, allStates, effectCtrl);
-    };
+    gate((p, allStates, effectCtrl) => !(effectCtrl && p.controller !== effectCtrl));
     _result.isTargetPlayerControl = true;
   }
   return _result;
@@ -1513,16 +1423,16 @@ function _sourceComparedSubject(part, sourcePerm) {
   const stat = statKey(m[2]), less = /less/i.test(m[3]), orEqual = !!m[4];
   // (A fired ability's source is the permanent with the ability.)
   const srcId = sourcePerm.abilitySourceId || sourcePerm.id, srcStat = vsAmount ? null : statKey(m[5]), amount = vsAmount ? m[5] : null;
-  const realSrc = sourcePerm.abilitySourceId && typeof Battlefield !== 'undefined' ? Battlefield.getPermById(sourcePerm.abilitySourceId) : sourcePerm;
+  const realSrc = sourcePerm.abilitySourceId ? Battlefield.getPermById(sourcePerm.abilitySourceId) : sourcePerm;
   const printed = !realSrc ? null : srcStat === 'power' ? realSrc.printedPower : srcStat === 'toughness' ? realSrc.printedToughness : realSrc.manaValue;
   const valueOf = (s) => stat === 'manaValue' ? (s.manaValue || 0) : s[stat];
   return Object.assign({}, base, {
     fn: (st, all, ctrl) => {
-      if (!base.fn(st, all, ctrl) || valueOf(st) === null || valueOf(st) === undefined) return false;
+      if (!base.fn(st, all, ctrl) || valueOf(st) == null) return false;
       const src = all && all.get ? all.get(srcId) : null;
       const ref = vsItself ? st[srcStat] : vsSource ? (src ? (srcStat === 'manaValue' ? (src.manaValue || 0) : src[srcStat]) : printed)
         : _computeForEachCount(amount, all || new Map(), src || { controller: ctrl || sourcePerm.controller, id: srcId }, { sourceId: srcId });
-      if (ref === null || ref === undefined) return false;
+      if (ref == null) return false;
       const v = valueOf(st);
       return less ? (orEqual ? v <= ref : v < ref) : (orEqual ? v >= ref : v > ref);
     },
@@ -1549,11 +1459,11 @@ function _pickComparedSubject(part, sourcePerm, pos) {
   const noun = m[5].toLowerCase(), refStat = m[6].toLowerCase(), srcId = sourcePerm.id;
   return Object.assign({}, base, {
     fn: (st, all, ctrl) => {
-      if (!base.fn(st, all, ctrl) || st[stat] === null || st[stat] === undefined) return false;
+      if (!base.fn(st, all, ctrl) || st[stat] == null) return false;
       const pickId = _pickedTargetId(srcId, pos);
       const picked = pickId && all && all.get ? all.get(pickId) : null;
       const ref = picked ? picked[refStat] : null;
-      if (ref === null || ref === undefined) return false;
+      if (ref == null) return false;
       return less ? (orEqual ? st[stat] <= ref : st[stat] < ref) : (orEqual ? st[stat] >= ref : st[stat] > ref);
     },
     desc: `${base.desc} with ${stat} ${less ? 'less' : 'greater'} than ${orEqual ? 'or equal to ' : ''}that ${noun}'s ${refStat}`,
@@ -1645,7 +1555,7 @@ function _buildAppliesToFromTextInner(filterText) {
     if (inner && inner.fn && !inner.isSelf) {
       return {
         fn: (p, allStates, effectCtrl) => {
-          const top = typeof Battlefield !== 'undefined' ? Battlefield.getLibraryTop(effectCtrl || p.controller) : null;
+          const top = Battlefield.getLibraryTop(effectCtrl || p.controller);
           return !!top && (_zoneCardFront(top).colors || []).some(c => (p.colors || []).includes(c)) &&
             inner.fn(p, allStates, effectCtrl);
         },
@@ -1676,7 +1586,7 @@ function _buildAppliesToFromTextInner(filterText) {
     if (inner && inner.fn && !inner.isSelf) {
       return Object.assign({}, inner, {
         fn: (p, allStates, effectCtrl) => {
-          if (!p || !inner.fn(p, allStates, effectCtrl) || typeof Battlefield === 'undefined') return false;
+          if (!p || !inner.fn(p, allStates, effectCtrl)) return false;
           const you = effectCtrl || 'player_0';
           const pid = p.permId || _permIdOfState(allStates, p);
           return Battlefield.permanents.some(a => {
@@ -2039,12 +1949,12 @@ function _buildAppliesToFromTextInner(filterText) {
           } else if (pwMatch) {
             const val = parseInt(pwMatch[1]);
             const isGreater = /greater|more/.test(pwMatch[2]);
-            combinedFn = (p) => innerFn(p) && p.power !== null && p.power !== undefined && (isGreater ? p.power >= val : p.power <= val);
+            combinedFn = (p) => innerFn(p) && p.power != null && (isGreater ? p.power >= val : p.power <= val);
             combinedDesc += ` with power ${isGreater ? val + '+' : val + '-'}`;
           } else if (thMatch) {
             const val = parseInt(thMatch[1]);
             const isGreater = /greater|more/.test(thMatch[2]);
-            combinedFn = (p) => innerFn(p) && p.toughness !== null && p.toughness !== undefined && (isGreater ? p.toughness >= val : p.toughness <= val);
+            combinedFn = (p) => innerFn(p) && p.toughness != null && (isGreater ? p.toughness >= val : p.toughness <= val);
             combinedDesc += ` with toughness ${isGreater ? val + '+' : val + '-'}`;
           }
         }
@@ -2091,74 +2001,50 @@ function _buildAppliesToFromTextInner(filterText) {
 
   // --- Power/toughness filters: "creatures with power 4 or greater" ---
   // ("with power 3 or less" — Whalebone Glider; "with toughness 2 or less" — Goblin Kites.)
+  // The filter `text` reads, narrowed by test(p) and described as "<its description> <tail>".
+  const narrowed = (text, test, tail) => {
+    const baseFilter = buildAppliesToFromText(text);
+    return { fn: (p) => baseFilter.fn(p) && test(p), desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} ${tail}` };
+  };
   const ptLessFilter = f.match(/^(.+?)\s+with\s+(power|toughness)\s+(-?\d+)\s+or\s+(?:less|fewer)$/);
   if (ptLessFilter) {
-    const baseFilter = buildAppliesToFromText(ptLessFilter[1]);
     const stat = ptLessFilter[2], max = parseInt(ptLessFilter[3]);
-    return {
-      fn: (p) => baseFilter.fn(p) && p[stat] !== null && p[stat] !== undefined && p[stat] <= max,
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with ${stat} ${max}-`,
-    };
+    return narrowed(ptLessFilter[1], p => p[stat] != null && p[stat] <= max, `with ${stat} ${max}-`);
   }
   const powerFilter = f.match(/^(.+?)\s+with\s+power\s+(\d+)\s+or\s+(?:greater|more)$/);
   if (powerFilter) {
-    const baseFilter = buildAppliesToFromText(powerFilter[1]);
     const minPower = parseInt(powerFilter[2]);
-    return {
-      fn: (p) => baseFilter.fn(p) && p.power !== null && p.power !== undefined && p.power >= minPower,
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with power ${minPower}+`,
-    };
+    return narrowed(powerFilter[1], p => p.power != null && p.power >= minPower, `with power ${minPower}+`);
   }
   const toughnessFilter = f.match(/^(.+?)\s+with\s+toughness\s+(\d+)\s+or\s+(?:greater|more)$/);
   if (toughnessFilter) {
-    const baseFilter = buildAppliesToFromText(toughnessFilter[1]);
     const minToughness = parseInt(toughnessFilter[2]);
-    return {
-      fn: (p) => baseFilter.fn(p) && p.toughness !== null && p.toughness !== undefined && p.toughness >= minToughness,
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with toughness ${minToughness}+`,
-    };
+    return narrowed(toughnessFilter[1], p => p.toughness != null && p.toughness >= minToughness, `with toughness ${minToughness}+`);
   }
   // --- Mana value filters: "artifacts with mana value 3 or greater" ---
   const manaValueFilter = f.match(/^(.+?)\s+with\s+(?:mana\s+value|converted\s+mana\s+cost)\s+(\d+)\s+or\s+(?:greater|more)$/);
   if (manaValueFilter) {
-    const baseFilter = buildAppliesToFromText(manaValueFilter[1]);
     const minMV = parseInt(manaValueFilter[2]);
-    return {
-      fn: (p) => baseFilter.fn(p) && (p.manaValue || 0) >= minMV,
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with mana value ${minMV}+`,
-    };
+    return narrowed(manaValueFilter[1], p => (p.manaValue || 0) >= minMV, `with mana value ${minMV}+`);
   }
   const manaValueLessFilter = f.match(/^(.+?)\s+with\s+(?:mana\s+value|converted\s+mana\s+cost)\s+(\d+)\s+or\s+(?:less|fewer)$/);
   if (manaValueLessFilter) {
-    const baseFilter = buildAppliesToFromText(manaValueLessFilter[1]);
     const maxMV = parseInt(manaValueLessFilter[2]);
-    return {
-      fn: (p) => baseFilter.fn(p) && (p.manaValue || 0) <= maxMV,
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with mana value ${maxMV}-`,
-    };
+    return narrowed(manaValueLessFilter[1], p => (p.manaValue || 0) <= maxMV, `with mana value ${maxMV}-`);
   }
 
   // --- "with no abilities" filter: "creatures with no abilities" ---
   const noAbilitiesFilter = f.match(/^(.+?)\s+with\s+no\s+abilit(?:y|ies)$/);
-  if (noAbilitiesFilter) {
-    const baseFilter = buildAppliesToFromText(noAbilitiesFilter[1]);
-    return {
-      fn: (p) => baseFilter.fn(p) && p.abilities.length === 0,
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with no abilities`,
-    };
-  }
+  if (noAbilitiesFilter) return narrowed(noAbilitiesFilter[1], p => p.abilities.length === 0, 'with no abilities');
 
   // --- Sticker filters (CR 123): "another target creature with a name sticker on it"
   // (Sword-Swallowing Seraph), "permanents you control with an art sticker" (Roxi), "target
   // creature card with a sticker on it" (Scampire). A kind of sticker or any. ---
   const stickerFilter = f.match(/^(.+?)\s+with\s+(?:a|an|one or more)\s+(?:(name|art|ability|power and toughness)\s+)?stickers?(?:\s+on\s+(?:it|them|(?:target|that|those)\s+\w+))?$/);
   if (stickerFilter) {
-    const baseFilter = buildAppliesToFromText(stickerFilter[1]);
     const kind = { name: 'name', art: 'art', ability: 'ability', 'power and toughness': 'pt' }[stickerFilter[2] || ''] || null;
-    return {
-      fn: (p) => baseFilter.fn(p) && (p.stickers || []).some(s => !kind || s.kind === kind),
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with ${stickerFilter[2] ? 'a ' + stickerFilter[2] + ' sticker' : 'a sticker'}`,
-    };
+    return narrowed(stickerFilter[1], p => (p.stickers || []).some(s => !kind || s.kind === kind),
+      `with ${stickerFilter[2] ? 'a ' + stickerFilter[2] + ' sticker' : 'a sticker'}`);
   }
 
   // --- Counter filters: "creatures with a +1/+1 counter on it/them" ---
@@ -2166,18 +2052,9 @@ function _buildAppliesToFromTextInner(filterText) {
   // creature" — Plaxcaster Frogling. "With a counter on it" — Hidden Hideout — is any counter.)
   const counterFilter = f.match(/^(.+?)\s+with\s+(?:(?:a|an)\s+)?(?:([\w+/-]+)\s+)?counter(?:s)?\s+on\s+(?:it|them|(?:target|that|those)\s+\w+)$/);
   if (counterFilter) {
-    const baseFilter = buildAppliesToFromText(counterFilter[1]);
     const counterType = counterFilter[2];
-    if (!counterType) {
-      return {
-        fn: (p) => baseFilter.fn(p) && Object.values(p.counters || {}).some(v => v > 0),
-        desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with counters`,
-      };
-    }
-    return {
-      fn: (p) => baseFilter.fn(p) && !!p.counters && p.counters[counterType] > 0,
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with ${counterType} counters`,
-    };
+    return counterType ? narrowed(counterFilter[1], p => !!p.counters && p.counters[counterType] > 0, `with ${counterType} counters`)
+      : narrowed(counterFilter[1], p => Object.values(p.counters || {}).some(v => v > 0), 'with counters');
   }
 
   // --- Keyword ability filters: "creatures with flying", "creatures with haste" ---
@@ -2198,12 +2075,8 @@ function _buildAppliesToFromTextInner(filterText) {
   // "creature without flying" (High-Flying Ace).
   const withoutKeywordFilter = f.match(/^(.+?)\s+without\s+(.+)$/);
   if (withoutKeywordFilter && FILTER_KEYWORDS.has(withoutKeywordFilter[2].toLowerCase().trim())) {
-    const baseFilter = buildAppliesToFromText(withoutKeywordFilter[1]);
     const kw = withoutKeywordFilter[2].toLowerCase().trim();
-    return {
-      fn: (p) => baseFilter.fn(p) && !hasFilterKeyword(p, kw),
-      desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} without ${kw}`,
-    };
+    return narrowed(withoutKeywordFilter[1], p => !hasFilterKeyword(p, kw), `without ${kw}`);
   }
   // "colorless creature" (Forerunner of Slaughter).
   const colorlessFilter = f.match(/^colorless\s+(.+)$/);
@@ -2236,14 +2109,7 @@ function _buildAppliesToFromTextInner(filterText) {
         desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with a morph ability`,
       };
     }
-    if (FILTER_KEYWORDS.has(kwCandidate)) {
-      const baseFilter = buildAppliesToFromText(withKeywordFilter[1]);
-      const kw = kwCandidate;
-      return {
-        fn: (p) => baseFilter.fn(p) && hasFilterKeyword(p, kw),
-        desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with ${kw}`,
-      };
-    }
+    if (FILTER_KEYWORDS.has(kwCandidate)) return narrowed(withKeywordFilter[1], p => hasFilterKeyword(p, kwCandidate), `with ${kwCandidate}`);
   }
 
   // --- Complex multi-qualifier: "non-human artifact enchantment creatures" ---
@@ -2692,7 +2558,7 @@ function parseBecomesType(text) {
 
   // Validate subtypes against Scryfall's TypeCatalog: filter out words that aren't
   // real MTG subtypes. This catches parser noise like "that's" or other misidentified words.
-  const validatedSubtypes = (typeof TypeCatalog !== 'undefined' && TypeCatalog.loaded)
+  const validatedSubtypes = TypeCatalog.loaded
     ? [...new Set(subtypes)].filter(s => TypeCatalog.classifySubtype(s) !== 'unknown')
     : [...new Set(subtypes)];
 
@@ -2784,7 +2650,7 @@ function buildAuraRestriction(enchantTarget) {
     // Check if it could be a subtype (creature type, land type, etc.)
     const capWord = clean.charAt(0).toUpperCase() + clean.slice(1);
     // Check known creature types
-    if (typeof TypeCatalog !== 'undefined' && TypeCatalog.creatureTypes.size > 0) {
+    if (TypeCatalog.creatureTypes.size > 0) {
       if (TypeCatalog.creatureTypes.has(capWord)) {
         requiredSubtypes.push(capWord);
         continue;
@@ -2797,12 +2663,9 @@ function buildAuraRestriction(enchantTarget) {
       }
     }
     // Check known land types
-    if (typeof TypeCatalog !== 'undefined') {
-      const landTypes = TypeCatalog.landTypes;
-      if (landTypes.has(capWord)) {
-        requiredSubtypes.push(capWord);
-        continue;
-      }
+    if (TypeCatalog.landTypes.has(capWord)) {
+      requiredSubtypes.push(capWord);
+      continue;
     }
     // Artifact and enchantment types
     if (TypeCatalog.artifactTypes.has(capWord) || TypeCatalog.enchantmentTypes.has(capWord)) {
@@ -2845,44 +2708,31 @@ function _evaluateTriggerCondition(condText, sourceState) {
   // "Your turn", "you're the monarch": the game state of the source's controller, not of the
   // player whose tab is open.
   const gs = (() => {
-    if (typeof Battlefield === 'undefined') return null;
     const pl = sourceState && (Battlefield.players || []).find(p => p.id === sourceState.controller);
     return pl && pl.gameState ? pl.gameState : (Battlefield.gameState || null);
   })();
   // A graveyard condition ("if there are seven or more cards in your graveyard": Crypt Feaster),
   // as the ability resolves, now: "your" is the source's controller.
-  const gy = typeof _graveyardCondition === 'function' ? _graveyardCondition(ct) : null;
-  if (gy && typeof Battlefield !== 'undefined') {
-    return gy((sourceState && sourceState.controller) || Battlefield.activePlayerId, sourceState, null);
-  }
+  const gy = _graveyardCondition(ct);
+  if (gy) return gy((sourceState && sourceState.controller) || Battlefield.activePlayerId, sourceState, null);
   if (/\bis monstrous\b/.test(ct)) return traits.includes('Monstrous');
   if (/\bisn'?t monstrous\b|\bis not monstrous\b/.test(ct)) return !traits.includes('Monstrous');
   if (/\bis saddled\b/.test(ct)) return traits.includes('Saddled');
   if (/\bisn'?t saddled\b|\bis not saddled\b/.test(ct)) return !traits.includes('Saddled');
   if (/\bis crewed\b/.test(ct)) return traits.includes('Crewed');
   if (/\bisn'?t crewed\b|\bis not crewed\b/.test(ct)) return !traits.includes('Crewed');
-  if (/\b(?:it(?:'s| is)\s+your\s+turn|during\s+your\s+turn|on\s+your\s+turn)\b/.test(ct)) {
-    return gs ? gs.isYourTurn : null;
-  }
-  if (/\b(?:it(?:'s| is)\s+not\s+your\s+turn|not\s+your\s+turn)\b/.test(ct)) {
-    return gs ? !gs.isYourTurn : null;
-  }
-  if (/\byou\s+have\s+the\s+initiative\b/.test(ct)) {
-    return gs ? !!gs.hasInitiative : null;
-  }
-  if (/\byou\s+have\s+the\s+city's\s+blessing\b/.test(ct)) {
-    return gs ? !!gs.hasCityBlessing : null;
-  }
-  if (/\byou(?:'re| are)\s+the\s+monarch\b/.test(ct)) {
-    return gs ? !!gs.isMonarch : null;
-  }
+  if (/\b(?:it(?:'s| is)\s+your\s+turn|during\s+your\s+turn|on\s+your\s+turn)\b/.test(ct)) return gs ? gs.isYourTurn : null;
+  if (/\b(?:it(?:'s| is)\s+not\s+your\s+turn|not\s+your\s+turn)\b/.test(ct)) return gs ? !gs.isYourTurn : null;
+  if (/\byou\s+have\s+the\s+initiative\b/.test(ct)) return gs ? !!gs.hasInitiative : null;
+  if (/\byou\s+have\s+the\s+city's\s+blessing\b/.test(ct)) return gs ? !!gs.hasCityBlessing : null;
+  if (/\byou(?:'re| are)\s+the\s+monarch\b/.test(ct)) return gs ? !!gs.isMonarch : null;
   // "if defending player has two or fewer cards in hand" (Reaper of Night): the hand of the
   // player the source is attacking, as the trigger resolves (now); nobody's when it is not
   // attacking. (_addAbilityPseudo strips the clause from the fired text, so it is read only here.)
   const handMatch = ct.match(/\bdefending player has (no|(\w+) or (fewer|less|more|greater)) cards? in (?:their )?hand\b/);
   if (handMatch) {
     const k = handMatch[1] === 'no' ? 0 : (WORD_TO_NUM[handMatch[2]] !== undefined ? WORD_TO_NUM[handMatch[2]] : parseInt(handMatch[2], 10));
-    if (isNaN(k) || typeof Battlefield === 'undefined') return null;
+    if (isNaN(k)) return null;
     const pl = Battlefield.getPlayer(_attackedPlayerId(sourceState));
     if (!pl || !pl.gameState) return false;
     const n = pl.gameState.handSize || 0;
@@ -2909,7 +2759,7 @@ function _evaluateTriggerCondition(condText, sourceState) {
   // "if you control another creature named Faerie Miscreant", "four or more creatures named
   // Biovisionary": the source's controller's permanents of that name, as the trigger resolves.
   const namedMatch = ct.match(/^you control (another |an? |(\w+) or more )(creature|artifact|enchantment|land|planeswalker|permanent)s? named (.+)$/);
-  if (namedMatch && sourceState && typeof Battlefield !== 'undefined') {
+  if (namedMatch && sourceState) {
     const k = namedMatch[2] ? (WORD_TO_NUM[namedMatch[2]] !== undefined ? WORD_TO_NUM[namedMatch[2]] : parseInt(namedMatch[2], 10)) : 1;
     if (isNaN(k)) return null;
     const kind = namedMatch[3], kindName = kind.charAt(0).toUpperCase() + kind.slice(1);

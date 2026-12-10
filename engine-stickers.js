@@ -73,15 +73,12 @@ function stickerLabel(s) {
    state (the parse reads the card's name and types); kept per evaluation version. */
 const _stickerStaticMemo = new WeakMap();
 function _stickerStaticEffects(perm, s) {
-  if (typeof parseCardEffects !== 'function') return [];
-  const ver = (typeof Battlefield !== 'undefined' && Battlefield._cacheVersion) || 0;
-  const key = ver + '|' + perm.id + '|' + perm.name + '|' + (perm.controller || perm.owner || '');
+  const key = (Battlefield._cacheVersion || 0) + '|' + perm.id + '|' + perm.name + '|' + (perm.controller || perm.owner || '');
   const hit = _stickerStaticMemo.get(s);
   if (hit && hit.key === key) return hit.effects;
   let effects = [];
   try {
-    // A copy of the permanent, so the parse's own bookkeeping (conditional lines, chapters)
-    // is not written onto the card.
+    // A copy, so the parse's bookkeeping (conditional lines, chapters) is not written onto the card.
     const text = String(s.text || '');
     const clone = Object.assign({}, perm, {
       printedAbilities: [text], oracleText: text,
@@ -102,6 +99,8 @@ function _stickerStaticEffects(perm, s) {
 function stickerEffectsFor(perm) {
   const out = [];
   if (!perm || !Array.isArray(perm.stickers) || !perm.stickers.length || perm.isManualEffect) return out;
+  const mk = (s, ts, layer, type, params, desc, extra) =>
+    Object.assign({}, base, { id: `${perm.id}_sticker_${s.id}`, layer, type, timestamp: ts, params, desc, _stickerId: s.id }, extra);
   const base = {
     scope: 'targeted', selfTarget: true, appliesTo: null,
     sourceId: perm.id, sourceName: perm.name, ownerId: perm.owner || 'player_0',
@@ -114,28 +113,17 @@ function stickerEffectsFor(perm) {
   if (inZone) Object.assign(base, { appliesToNonBattlefieldZones: true, zoneCardsOnly: true, inZone: perm.zone });
   for (const s of perm.stickers) {
     const ts = s.timestamp != null ? s.timestamp : perm.timestamp;
-    const id = `${perm.id}_sticker_${s.id}`;
     if (s.kind === 'name') {
-      out.push(Object.assign({}, base, {
-        id, layer: '3', type: EFFECT_TYPE.SET_NAME, timestamp: ts,
-        params: { stickerWord: s.text, afterWords: s.afterWords || 0 },
-        desc: `Name sticker adds "${s.text}" to its name`, _stickerId: s.id,
-      }));
+      out.push(mk(s, ts, '3', EFFECT_TYPE.SET_NAME, { stickerWord: s.text, afterWords: s.afterWords || 0 },
+        `Name sticker adds "${s.text}" to its name`));
     } else if (s.kind === 'pt') {
-      out.push(Object.assign({}, base, {
-        id, layer: '7b', type: EFFECT_TYPE.SET_PT, timestamp: ts,
-        params: { power: Number(s.power), toughness: Number(s.toughness) },
-        desc: `Power and toughness sticker sets its power and toughness to ${s.power}/${s.toughness}`, _stickerId: s.id,
-      }));
+      out.push(mk(s, ts, '7b', EFFECT_TYPE.SET_PT, { power: Number(s.power), toughness: Number(s.toughness) },
+        `Power and toughness sticker sets its power and toughness to ${s.power}/${s.toughness}`));
     } else if (s.kind === 'ability' && s.text) {
-      out.push(Object.assign({}, base, {
-        id, layer: '6', type: EFFECT_TYPE.ADD_ABILITY, timestamp: ts,
-        params: { ability: s.text },
-        desc: `Ability sticker gives it "${s.text}"`, _stickerId: s.id,
-      }));
+      out.push(mk(s, ts, '6', EFFECT_TYPE.ADD_ABILITY, { ability: s.text }, `Ability sticker gives it "${s.text}"`));
       if (!inZone) _stickerStaticEffects(perm, s).forEach((e, i) => {
         out.push(Object.assign({}, e, {
-          id: `${id}_static_${i}`, timestamp: ts, sourceId: perm.id, sourceName: perm.name,
+          id: `${perm.id}_sticker_${s.id}_static_${i}`, timestamp: ts, sourceId: perm.id, sourceName: perm.name,
           _isStickerEffect: true, _stickerId: s.id, _stickerStatic: true,
         }));
       });

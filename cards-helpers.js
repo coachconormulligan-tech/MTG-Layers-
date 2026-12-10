@@ -13,10 +13,8 @@ function _parseWordNumber(word) {
    Pin those effects back to the source permanent so they auto-apply without a dropdown. */
 function _pinAbilityEffectsToSource(effects, sourcePermId) {
   for (const eff of effects) {
-    if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId && (!eff.targetIds || eff.targetIds.length === 0)) {
-      // Don't auto-pin effects that have a target restriction (e.g. "target Cat you control",
-      // "target creature") — these need the user to pick a target via the dropdown.
-      if (eff.targetRestriction) continue;
+    // An effect with a target restriction ("target Cat you control") needs the user to pick via the dropdown.
+    if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId && (!eff.targetIds || eff.targetIds.length === 0) && !eff.targetRestriction) {
       eff.targetId = sourcePermId;
       eff._autoTargetSource = true; // suppress target dropdown in UI
     }
@@ -86,7 +84,6 @@ const _TARGET_PHRASE_KEYWORD = String.raw`\s+with(?:out)?\s+(?:flying|reach|defe
 const _TARGET_PHRASE_RE = new RegExp(
   String.raw`^target\s+((?:(?:${_TARGET_PHRASE_WORD}|${_TARGET_PHRASE_NOUN}|or|[A-Z][\w'-]*),?\s+)*(?:${_TARGET_PHRASE_NOUN}|[A-Z][\w'-]*)\b)(?:${_TARGET_PHRASE_KEYWORD})?(\s+(?:you (?:control|own|don't control)|an opponent controls|your opponents control)\b)?(?:${_TARGET_PHRASE_KEYWORD})?`);
 function _isKnownSubtypeWord(word) {
-  if (typeof TypeCatalog === 'undefined') return false;
   return ['creatureTypes', 'landTypes', 'artifactTypes', 'enchantmentTypes', 'planeswalkerTypes', 'battleTypes']
     .some(k => TypeCatalog[k] && TypeCatalog[k].has(word));
 }
@@ -179,7 +176,7 @@ function getSpentToCast(perm) {
    name followed by "(copy)" instead of its own printed name. */
 function _permEffectiveBaseName(p) {
   if (!p) return '';
-  if (typeof Battlefield !== 'undefined' && typeof EFFECT_TYPE !== 'undefined' && Array.isArray(Battlefield.effects)) {
+  if (Array.isArray(Battlefield.effects)) {
     const copyEff = Battlefield.effects.find(e =>
       e.sourceId === p.id && e.type === EFFECT_TYPE.COPY && e.params && !e.params.massCopy && e.params.copySource && e.params.copySource.name);
     if (copyEff) return copyEff.params.copySource.name + ' (copy)';
@@ -199,7 +196,7 @@ function permDisplayName(p) {
    0→A, 1→B, …, 25→Z, 26→AA, 27→AB, …, 701→ZZ, 702→AAA, … */
 function _permLabelString(n) {
   let s = '';
-  let v = n + 1; // make 1-based
+  let v = n + 1; // 1-based
   while (v > 0) {
     v--;
     s = String.fromCharCode(65 + (v % 26)) + s;
@@ -563,7 +560,7 @@ function _lockFireTimeBasePT(text, states, sourceId) {
         n = Math.max(n, st.power || 0);
       }
     }
-    if (n === null || n === undefined) return whole;
+    if (n == null) return whole;
     return `${subj} has base ${stat.toLowerCase()} ${n + (plus ? parseInt(plus, 10) : 0)}`;
   });
 }
@@ -608,7 +605,7 @@ function _fireTimeTargetPowerBound(text, states, sourceId) {
       // asked for as X: _fireTimeCardValueAsX.)
       if (/\bthis way\b/i.test(desc)) return whole;
       const n = _computeForEachCount(desc.trim(), states, src, null);
-      return n === null || n === undefined ? whole : pre + bound(eq ? n : n - 1, stat);
+      return n == null ? whole : pre + bound(eq ? n : n - 1, stat);
     });
 }
 

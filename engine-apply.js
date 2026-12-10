@@ -10,65 +10,83 @@ const BASIC_LAND_MANA = {
 };
 /* [END: LAND-MANA] */
 
+const _textLines = (text) => text.split('\n').map(l => l.trim()).filter(Boolean);
+const _hasChangeling = (abilities) => abilities.some(a => /\bchangeling\b/i.test(a));
+// Push `item` into `arr` unless it is there; log `msg` when it is added.
+function _pushNew(arr, item, changes, msg) {
+  if (arr.includes(item)) return false;
+  arr.push(item);
+  if (msg) changes.push(msg);
+  return true;
+}
+// The card most recently exiled with the source (imprint), or null.
+function _lastImprinted(sourceId) {
+  const entries = _getImprintedExileEntries(sourceId);
+  return entries.length ? entries[entries.length - 1] : null;
+}
+function _loseCreatureTypes(state, changes) {
+  state.isAllCreatureTypes = false;
+  const set = TypeCatalog.getSubtypeCategory('creature');
+  state.subtypes = set.size > 0 ? state.subtypes.filter(s => !set.has(s)) : [];
+  changes.push('Lost all creature types');
+}
+// The other cards of a mutate stack follow the card in it (CR 702.140).
+function _setOnStack(allSt, id, key, value) {
+  for (const m of Battlefield.getStack(id) || []) {
+    const st = m !== id && allSt.get(m);
+    if (st) st[key] = value;
+  }
+}
+// A zone card's rules text as lines, its own name (or short name) read as "this card".
+function _zoneAbilityLines(card) {
+  const oracle = card.oracle_text || card.oracleText || '';
+  if (!oracle) return [];
+  return _textLines(_replaceProperNounSelfRef(card.name, oracle).replace(/\s*\([^)]*\)/g, '').replace(/  +/g, ' ').trim());
+}
+const _renameSelf = (ab, name) => ab.replace(new RegExp('(?<!\\bnamed )\\b' + _escapeRegex(name) + '\\b', 'gi'), 'this card');
+// Graveyard / exile grants do nothing while their cards lose all abilities (Yixlid Jailer, CR 613.8).
+const _zoneLosesAbilities = (zone) => Battlefield.effects.some(e => e.type === EFFECT_TYPE.REMOVE_ABILITIES &&
+  e.appliesToNonBattlefieldZones && Array.isArray(e.nonBattlefieldZones) && e.nonBattlefieldZones.includes(zone) &&
+  e.sourceId && Battlefield.getPermById(e.sourceId));
+
 /* [KEY: APPLY-EFFECT]  —  Apply a single effect to a mutable state. Returns description of what changed. */
 function applyEffect(state, effect, context) {
   const changes = [];
+  const P = effect.params;
   switch (effect.type) {
     case EFFECT_TYPE.ADD_TYPE:
-      if (effect.params.gainsAllLandTypes && effect.params.nonbasicOnly) {
-        // "Every nonbasic land type" (Planar Nexus): each official land subtype that is not a
-        // basic land type, so no basic land mana ability (CR 305.7 is about basic types only).
+      if (P.gainsAllLandTypes && P.nonbasicOnly) {
+        // "Every nonbasic land type" (Planar Nexus): no basic land mana ability (CR 305.7).
         let added = 0;
-        if (typeof TypeCatalog !== 'undefined') {
-          for (const lt of TypeCatalog.officialSubtypes.land) {
-            if (!BASIC_LAND_MANA[lt] && !state.subtypes.includes(lt)) { state.subtypes.push(lt); added++; }
-          }
+        for (const lt of TypeCatalog.officialSubtypes.land) {
+          if (!BASIC_LAND_MANA[lt] && _pushNew(state.subtypes, lt)) added++;
         }
         if (added) changes.push(`Gained every nonbasic land type (${added})`);
         break;
       }
-      if (effect.params.gainsAllLandTypes) {
-        if (!state.isAllLandTypes) {
-          state.isAllLandTypes = true;
-          changes.push('Gained all land types');
+      if (P.gainsAllLandTypes) {
+        if (!state.isAllLandTypes) { state.isAllLandTypes = true; changes.push('Gained all land types'); }
+        let added = 0;
+        for (const lt of TypeCatalog.officialSubtypes.land) {
+          if (_pushNew(state.subtypes, lt)) added++;
+          if (BASIC_LAND_MANA[lt]) _pushNew(state.abilities, BASIC_LAND_MANA[lt], changes, `Gained intrinsic mana ability: ${BASIC_LAND_MANA[lt]}`);
         }
-        if (typeof TypeCatalog !== 'undefined') {
-          let added = 0;
-          for (const lt of TypeCatalog.officialSubtypes.land) {
-            if (!state.subtypes.includes(lt)) {
-              state.subtypes.push(lt);
-              added++;
-            }
-            if (BASIC_LAND_MANA[lt] && !state.abilities.includes(BASIC_LAND_MANA[lt])) {
-              state.abilities.push(BASIC_LAND_MANA[lt]);
-              changes.push(`Gained intrinsic mana ability: ${BASIC_LAND_MANA[lt]}`);
-            }
-          }
-          if (added) changes.push(`Materialized ${added} land subtypes`);
-        }
+        if (added) changes.push(`Materialized ${added} land subtypes`);
         break;
       }
-      if (effect.params.gainsAllCreatureTypes) {
-        if (!state.isAllCreatureTypes) {
-          state.isAllCreatureTypes = true;
-          changes.push('Gained all creature types');
-        }
-        // Materialize every creature type into state.subtypes so REMOVE_TYPE can
-        // strip individual creature types (e.g. Werewolf Pack Leader's "isn't a Human").
-        // Filter sites then become plain `subtypes.includes(s)` — no special-casing the flag.
-        if (typeof TypeCatalog !== 'undefined') {
-          let added = 0;
-          for (const ct of TypeCatalog.everyCreatureType()) {
-            if (!state.subtypes.includes(ct)) { state.subtypes.push(ct); added++; }
-          }
-          if (added) changes.push(`Materialized ${added} creature subtypes`);
-        }
+      if (P.gainsAllCreatureTypes) {
+        if (!state.isAllCreatureTypes) { state.isAllCreatureTypes = true; changes.push('Gained all creature types'); }
+        // Every creature type is written into subtypes, so REMOVE_TYPE can strip one
+        // (Werewolf Pack Leader's "isn't a Human") and filters need only `subtypes.includes`.
+        let added = 0;
+        for (const ct of TypeCatalog.everyCreatureType()) if (_pushNew(state.subtypes, ct)) added++;
+        if (added) changes.push(`Materialized ${added} creature subtypes`);
         break;
       }
       // Imprint: the creature types of the last creature card exiled with it — Duplicant. They
       // replace the ones it had; "It's still a Shapeshifter" keeps that one (CR 205.1a, 205.1b).
-      // Silent no-op when no imprinted card / wrong type so the inspector doesn't show a layer row.
-      if (effect.params.fromImprintedCardCreatureTypes && typeof _getImprintedExileEntries === 'function') {
+      // No imprinted card changes nothing, so the inspector shows no row.
+      if (P.fromImprintedCardCreatureTypes) {
         const exiled = _lastCreatureCardExiledWith(effect.sourceId);
         if (!exiled) break;
         const { creatureTypes } = _exiledCreatureValues(exiled);
@@ -89,59 +107,27 @@ function applyEffect(state, effect, context) {
         }
         break;
       }
-      for (const sup of (effect.params.supertypes || [])) {
-        if (!state.supertypes.includes(sup)) {
-          state.supertypes.push(sup);
-          changes.push(`Added supertype "${sup}"`);
-        }
-      }
-      for (const t of (effect.params.types || [])) {
-        if (!state.types.includes(t)) {
-          state.types.push(t);
-          changes.push(`Added type "${t}"`);
-        }
-      }
-      for (const st of (effect.params.subtypes || [])) {
-        // CR 205.3b: creature subtypes can only be held by Creatures and Kindred permanents.
-        // If a targeted effect's target is no longer a creature/kindred (e.g. lost its type
-        // in an earlier layer), the subtype gain doesn't apply — but other parts of the same
-        // ability can still apply (e.g. "loses all abilities" in a later layer).
-        const isCreatureSub = typeof TypeCatalog !== 'undefined' &&
-          TypeCatalog.isCreatureType(st);
-        if (isCreatureSub &&
-            !state.types.includes('Creature') && !state.types.includes('Kindred')) {
-          continue;
-        }
-        if (!state.subtypes.includes(st)) {
-          state.subtypes.push(st);
-          changes.push(`Added subtype "${st}"`);
-          // CR 305.6: basic land subtypes grant intrinsic mana abilities
-          if (BASIC_LAND_MANA[st] && !state.abilities.includes(BASIC_LAND_MANA[st])) {
-            state.abilities.push(BASIC_LAND_MANA[st]);
-            changes.push(`Gained intrinsic mana ability: ${BASIC_LAND_MANA[st]}`);
-          }
+      for (const sup of (P.supertypes || [])) _pushNew(state.supertypes, sup, changes, `Added supertype "${sup}"`);
+      for (const t of (P.types || [])) _pushNew(state.types, t, changes, `Added type "${t}"`);
+      for (const st of (P.subtypes || [])) {
+        // CR 205.3b: only a creature or kindred has creature subtypes. A target that lost its type
+        // in an earlier layer gains none, though the rest of the ability still applies.
+        if (TypeCatalog.isCreatureType(st) && !state.types.includes('Creature') && !state.types.includes('Kindred')) continue;
+        // CR 305.6: a basic land subtype grants its intrinsic mana ability.
+        if (_pushNew(state.subtypes, st, changes, `Added subtype "${st}"`) && BASIC_LAND_MANA[st]) {
+          _pushNew(state.abilities, BASIC_LAND_MANA[st], changes, `Gained intrinsic mana ability: ${BASIC_LAND_MANA[st]}`);
         }
       }
       break;
 
     case EFFECT_TYPE.REMOVE_TYPE:
       // "loses all creature types" — strip every creature subtype (Layer 4, not Layer 6)
-      if (effect.params.losesAllCreatureTypesOnly) {
-        state.isAllCreatureTypes = false;
-        const _ctSet = typeof TypeCatalog !== 'undefined' ? TypeCatalog.getSubtypeCategory('creature') : new Set();
-        if (_ctSet.size > 0) {
-          state.subtypes = state.subtypes.filter(s => !_ctSet.has(s));
-        } else {
-          state.subtypes = [];
-        }
-        changes.push('Lost all creature types');
-        break;
-      }
+      if (P.losesAllCreatureTypesOnly) { _loseCreatureTypes(state, changes); break; }
       // "loses all land types" (Alpine Moon): every land subtype, and with a basic land type
       // goes the mana ability that type gave (CR 305.6).
-      if (effect.params.losesAllLandTypesOnly) {
+      if (P.losesAllLandTypesOnly) {
         state.isAllLandTypes = false;
-        const _ltSet = typeof TypeCatalog !== 'undefined' ? TypeCatalog.getSubtypeCategory('land') : new Set();
+        const _ltSet = TypeCatalog.getSubtypeCategory('land');
         const lost = state.subtypes.filter(s => _ltSet.has(s));
         state.subtypes = state.subtypes.filter(s => !_ltSet.has(s));
         const lostMana = lost.map(s => BASIC_LAND_MANA[s]).filter(Boolean);
@@ -149,56 +135,43 @@ function applyEffect(state, effect, context) {
         changes.push(lost.length ? `Lost all land types (${lost.join(', ')})` : 'Lost all land types');
         break;
       }
-      // Devotion condition: skip removal if devotion meets threshold.
-      // Primary gate is in effectAppliesToPerm; this is a safety fallback.
-      if (effect.params.devotionCondition && effect._allStates) {
+      // Devotion condition: no removal while devotion meets the threshold (effectAppliesToPerm
+      // gates this first; this is a fallback).
+      if (P.devotionCondition && effect._allStates) {
         const sourceState = effect._allStates.get(effect.sourceId);
-        const sourceController = sourceState ? sourceState.controller : null;
-        const dev = _computeDevotionCounts(effect._allStates, sourceController);
-        const { colors, threshold } = effect.params.devotionCondition;
+        const dev = _computeDevotionCounts(effect._allStates, sourceState ? sourceState.controller : null);
+        const { colors, threshold } = P.devotionCondition;
         const total = colors.reduce((sum, c) => sum + (dev[c] || 0), 0);
         if (total >= threshold) break;
         changes.push(`Devotion ${total} < ${threshold}: not a creature.`);
       }
-      for (const t of (effect.params.types || [])) {
+      for (const t of (P.types || [])) {
         const i = state.types.indexOf(t);
-        if (i >= 0) {
-          state.types.splice(i, 1);
-          changes.push(`Removed type "${t}"`);
-          // CR 205.1a: When a card loses a type, it also loses all subtypes
-          // associated with that type. Look up the subtype set from TypeCatalog.
-          if (typeof TypeCatalog !== 'undefined' && TypeCatalog.getSubtypesForCardType) {
-            // (Creature and kindred share their subtypes, as instant and sorcery do: they stay
-            // while the object still has the other.)
-            const kindOf = (type) => TypeCatalog._typeToCategory[type];
-            const associatedSubs = kindOf(t) && state.types.some(other => kindOf(other) === kindOf(t))
-              ? new Set() : TypeCatalog.getSubtypesForCardType(t);
-            if (associatedSubs.size) {
-              state.subtypes = state.subtypes.filter(s => {
-                if (associatedSubs.has(s)) {
-                  changes.push(`Removed subtype "${s}" (associated with lost type "${t}")`);
-                  return false;
-                }
-                return true;
-              });
-            }
-          }
-          if (t === 'Creature' && state.isAllCreatureTypes &&
-              !state.types.includes('Kindred') && !state.types.includes('Tribal')) {
-            state.isAllCreatureTypes = false;
-            changes.push('Lost all creature types (no longer a Creature or Kindred)');
-          }
+        if (i < 0) continue;
+        state.types.splice(i, 1);
+        changes.push(`Removed type "${t}"`);
+        // CR 205.1a: a card that loses a type loses that type's subtypes. (Creature and kindred
+        // share their subtypes, as instant and sorcery do: they stay while it has the other.)
+        const kindOf = (type) => TypeCatalog._typeToCategory[type];
+        const associatedSubs = kindOf(t) && state.types.some(other => kindOf(other) === kindOf(t))
+          ? new Set() : TypeCatalog.getSubtypesForCardType(t);
+        if (associatedSubs.size) {
+          state.subtypes = state.subtypes.filter(s => {
+            if (!associatedSubs.has(s)) return true;
+            changes.push(`Removed subtype "${s}" (associated with lost type "${t}")`);
+            return false;
+          });
+        }
+        if (t === 'Creature' && state.isAllCreatureTypes && !state.types.includes('Kindred') && !state.types.includes('Tribal')) {
+          state.isAllCreatureTypes = false;
+          changes.push('Lost all creature types (no longer a Creature or Kindred)');
         }
       }
-      for (const sup of (effect.params.supertypes || [])) {
+      for (const sup of (P.supertypes || [])) {
         const i = state.supertypes.indexOf(sup);
-        if (i >= 0) {
-          state.supertypes.splice(i, 1);
-          changes.push(`Removed supertype "${sup}"`);
-        }
+        if (i >= 0) { state.supertypes.splice(i, 1); changes.push(`Removed supertype "${sup}"`); }
       }
-      // Also remove subtypes if explicitly specified
-      for (const s of (effect.params.subtypes || [])) {
+      for (const s of (P.subtypes || [])) {
         const i = state.subtypes.indexOf(s);
         if (i >= 0) { state.subtypes.splice(i, 1); changes.push(`Removed subtype "${s}"`); }
       }
@@ -209,92 +182,70 @@ function applyEffect(state, effect, context) {
       const oldSub = [...state.subtypes];
       let landSubtypesWereReplaced = false;
 
-      if (effect.params.replaceSubtypeCategory) {
-        const cat = effect.params.replaceSubtypeCategory;
+      if (P.replaceSubtypeCategory) {
+        const cat = P.replaceSubtypeCategory;
         const catSet = TypeCatalog.getSubtypeCategory(cat);
-        const kept = state.subtypes.filter(s => !catSet.has(s));
-        const newSubs = effect.params.subtypes || [];
-        state.subtypes = [...new Set([...kept, ...newSubs])];
-        if (!effect.params.keepTypes) {
-          state.types = [...new Set(effect.params.types || [])];
-        }
+        state.subtypes = [...new Set([...state.subtypes.filter(s => !catSet.has(s)), ...(P.subtypes || [])])];
+        if (!P.keepTypes) state.types = [...new Set(P.types || [])];
         changes.push(`Replaced ${cat} subtypes: [${oldSub.join(', ')}] → [${state.subtypes.join(', ')}]`);
-        // Replacing the creature subtypes ("loses all creature types", "becomes an Elk")
-        // also ends "is every creature type" — otherwise the type line still claims
-        // "All Creature Types except N types" for a permanent that has lost them.
+        // Replacing the creature subtypes ("becomes an Elk") also ends "is every creature type",
+        // or the type line would still say "All Creature Types except N types".
         if (cat === 'creature') state.isAllCreatureTypes = false;
         if (cat === 'land') landSubtypesWereReplaced = true;
       } else {
-        // Only overwrite types if explicitly provided; undefined means keep existing types
-        if (effect.params.types !== undefined) {
-          state.types = [...new Set(effect.params.types)];
+        // Types are overwritten only when given; undefined keeps them.
+        if (P.types !== undefined) {
+          state.types = [...new Set(P.types)];
           changes.push(`Set types to [${state.types.join(', ')}] (was [${oldTypes.join(', ')}])`);
         }
-        const suppliedSub = [...new Set(effect.params.subtypes || [])];
+        const suppliedSub = [...new Set(P.subtypes || [])];
         // CR 205.1a: setting card types leaves alone the subtypes that belong to a card type
         // the object still has (a Vehicle that "becomes an artifact creature" is still a
         // Vehicle). New subtypes replace the old ones of their own set only ("becomes an
         // Insect artifact creature" swaps the creature types and keeps Equipment).
         let keptSub = [];
-        if (effect.params.types !== undefined && typeof TypeCatalog !== 'undefined' && TypeCatalog.getSubtypesForCardType) {
+        if (P.types !== undefined) {
           const sets = [...new Set(state.types.map(t => (t === 'Kindred' || t === 'Tribal') ? 'Creature' : t))]
             .map(t => TypeCatalog.getSubtypesForCardType(t))
             .filter(set => set && set.size && !suppliedSub.some(s => set.has(s)));
           keptSub = oldSub.filter(s => sets.some(set => set.has(s)));
         }
         state.subtypes = [...new Set([...keptSub, ...suppliedSub])];
-        if (!effect.params.types) {
+        if (!P.types) {
           changes.push(`Set subtypes to [${state.subtypes.join(', ')}] (was [${oldSub.join(', ')}])`);
         } else {
           if (suppliedSub.length) changes.push(`Set subtypes to [${suppliedSub.join(', ')}]`);
           if (keptSub.length) changes.push(`Kept subtypes [${keptSub.join(', ')}] (their card type remains)`);
-          // CR 205.1a: note any subtypes lost because their associated card type was removed
-          if (typeof TypeCatalog !== 'undefined' && TypeCatalog.getSubtypesForCardType) {
-            const lostTypes = oldTypes.filter(t => !state.types.includes(t));
-            const newSubSet = new Set(state.subtypes);
-            for (const t of lostTypes) {
-              const assoc = TypeCatalog.getSubtypesForCardType(t);
-              if (assoc && assoc.size) {
-                for (const s of oldSub) {
-                  if (assoc.has(s) && !newSubSet.has(s)) {
-                    changes.push(`Removed subtype "${s}" (associated with lost type "${t}")`);
-                  }
-                }
-              }
+          // CR 205.1a: note the subtypes lost with their card type.
+          const newSubSet = new Set(state.subtypes);
+          for (const t of oldTypes.filter(t => !state.types.includes(t))) {
+            const assoc = TypeCatalog.getSubtypesForCardType(t);
+            if (!assoc || !assoc.size) continue;
+            for (const s of oldSub) {
+              if (assoc.has(s) && !newSubSet.has(s)) changes.push(`Removed subtype "${s}" (associated with lost type "${t}")`);
             }
           }
         }
-        if (state.types.includes('Land') && suppliedSub.some(s => BASIC_LAND_MANA[s])) {
-          landSubtypesWereReplaced = true;
-        }
+        if (state.types.includes('Land') && suppliedSub.some(s => BASIC_LAND_MANA[s])) landSubtypesWereReplaced = true;
       }
 
-      if (effect.params.keepSupertypes) {
-        /* keep existing supertypes */
-      } else if (effect.params.supertypes !== undefined) {
-        state.supertypes = [...new Set(effect.params.supertypes)];
-      }
+      if (!P.keepSupertypes && P.supertypes !== undefined) state.supertypes = [...new Set(P.supertypes)];
 
-      // CR 205.1b: creature subtypes only apply to creatures (and Kindred/Tribal);
-      // if Creature type was removed by this SET_TYPE, clear the "all creature types" trait.
+      // CR 205.1b: only a creature (or kindred) has creature types.
       if (!state.types.includes('Creature') && !state.types.includes('Kindred') &&
           !state.types.includes('Tribal') && state.isAllCreatureTypes) {
         state.isAllCreatureTypes = false;
         changes.push('Lost all creature types (no longer a Creature or Kindred)');
       }
 
-      /* Rule 305.7: setting land subtypes removes all rules-text abilities
-         and grants the intrinsic mana ability for each new basic land subtype. */
+      // Rule 305.7: setting land subtypes removes all rules-text abilities and grants the
+      // intrinsic mana ability of each new basic land subtype.
       if (landSubtypesWereReplaced && state.types.includes('Land')) {
-        if (state.abilities.length > 0) {
-          changes.push(`Rule 305.7: Removed abilities: [${state.abilities.join('; ')}]`);
-        }
+        if (state.abilities.length > 0) changes.push(`Rule 305.7: Removed abilities: [${state.abilities.join('; ')}]`);
         state.abilities = [];
         state.hasChangeling = false;
         state.abilitiesRemovedBy305_7 = true;
-        const manaAbilities = state.subtypes
-          .filter(s => BASIC_LAND_MANA[s])
-          .map(s => BASIC_LAND_MANA[s]);
+        const manaAbilities = state.subtypes.filter(s => BASIC_LAND_MANA[s]).map(s => BASIC_LAND_MANA[s]);
         if (manaAbilities.length > 0) {
           state.abilities = [...manaAbilities];
           changes.push(`Rule 305.7: Granted mana abilities: [${manaAbilities.join('; ')}]`);
@@ -304,30 +255,22 @@ function applyEffect(state, effect, context) {
     }
 
     case EFFECT_TYPE.ADD_ABILITY: {
-      // Synthetic param: derive "Protection from X" abilities at apply time from imprinted
-      // exile entries. Used by Death-Mask Duplicant's "The same is true for ... protection ..."
-      // expansion, where the specific protection clauses can't be known until something is
-      // actually imprinted. Splits compound clauses ("protection from red and from white")
-      // into individual ability strings to match the rest of the protection infrastructure.
-      if (effect.params.protectionFromImprinted) {
-        if (typeof _getImprintedExileEntries === 'function') {
-          const entries = _getImprintedExileEntries(effect.sourceId);
-          const seenLower = new Set(state.abilities.map(a => a.toLowerCase()));
-          const reProt = /protection from [^.,;\n)]+(?:\s+and from [^.,;\n)]+)*/gi;
-          for (const e of entries) {
-            const txt = (e.card && e.card.oracle_text) || '';
-            let pm;
-            while ((pm = reProt.exec(txt)) !== null) {
-              const raw = pm[0].toLowerCase().replace(/^protection from\s+/, '');
-              const parts = raw.split(/,?\s+and\s+from\s+|,\s+from\s+/);
-              for (const p of parts) {
-                const clause = ('Protection from ' + p.trim()).replace(/\s+$/, '');
-                if (!seenLower.has(clause.toLowerCase())) {
-                  state.abilities.push(clause);
-                  changes.push(`Added ability "${clause}"`);
-                  seenLower.add(clause.toLowerCase());
-                }
-              }
+      // Death-Mask Duplicant's "the same is true for … protection …": the protection abilities of
+      // the imprinted cards, known only once one is imprinted, one clause per ability
+      // ("protection from red and from white" is two).
+      if (P.protectionFromImprinted) {
+        const seenLower = new Set(state.abilities.map(a => a.toLowerCase()));
+        const reProt = /protection from [^.,;\n)]+(?:\s+and from [^.,;\n)]+)*/gi;
+        for (const e of _getImprintedExileEntries(effect.sourceId)) {
+          const txt = (e.card && e.card.oracle_text) || '';
+          let pm;
+          while ((pm = reProt.exec(txt)) !== null) {
+            for (const p of pm[0].toLowerCase().replace(/^protection from\s+/, '').split(/,?\s+and\s+from\s+|,\s+from\s+/)) {
+              const clause = ('Protection from ' + p.trim()).replace(/\s+$/, '');
+              if (seenLower.has(clause.toLowerCase())) continue;
+              state.abilities.push(clause);
+              changes.push(`Added ability "${clause}"`);
+              seenLower.add(clause.toLowerCase());
             }
           }
         }
@@ -336,15 +279,14 @@ function applyEffect(state, effect, context) {
       // "… has all abilities of ability stickers on this Equipment" (Pin Collection), "… on other
       // permanents you own" (Clandestine Chameleon): the abilities those stickers give, read off
       // the stickers themselves (CR 123.7a: even if the object no longer has them).
-      if (effect.params.fromAbilityStickers) {
-        if (typeof Battlefield === 'undefined') break;
+      if (P.fromAbilityStickers) {
         const src = Battlefield.getPermById(effect.sourceId);
         if (!src) break;
-        const holders = effect.params.fromAbilityStickers === 'source' ? [src]
+        const holders = P.fromAbilityStickers === 'source' ? [src]
           : Battlefield.permanents.filter(p => p.id !== src.id && !p.isManualEffect && !p.phasedOut && !p.isEmblem &&
               (p.owner || 'player_0') === (src.owner || 'player_0'));
         // (A card in its owner's graveyard keeps its stickers, CR 123.5.)
-        if (effect.params.andGraveyard) {
+        if (P.andGraveyard) {
           const pl = Battlefield.getPlayer(src.owner || 'player_0');
           for (const c of ((pl && pl.graveyard) || [])) if (c && c.stickers) holders.push({ name: c.name, stickers: c.stickers, inGraveyard: true });
         }
@@ -357,78 +299,49 @@ function applyEffect(state, effect, context) {
         }
         break;
       }
-      let ab = effect.params.ability;
-      // Resolve xSource: replace {X} in ability text with a dynamic value.
-      if (ab && effect.params.xSource) {
-        if (effect.params.xSource === 'target_mana_value') {
-          // Bludgeon Brawl: equip cost = affected permanent's own mana value
-          ab = ab.replace('{X}', `{${state.manaValue || 0}}`);
-        } else if (effect.params.xSource === 'source_power' && effect._allStates) {
-          const srcSt = effect._allStates.get(effect.sourceId);
-          const pow = srcSt ? (srcSt.power || 0) : 0;
-          ab = ab.replace('{X}', `{${pow}}`);
-        }
+      let ab = P.ability;
+      // xSource: {X} in the granted text is a value read now.
+      if (ab && P.xSource === 'target_mana_value') {
+        ab = ab.replace('{X}', `{${state.manaValue || 0}}`);   // Bludgeon Brawl: its own mana value
+      } else if (ab && P.xSource === 'source_power' && effect._allStates) {
+        const srcSt = effect._allStates.get(effect.sourceId);
+        ab = ab.replace('{X}', `{${srcSt ? (srcSt.power || 0) : 0}}`);
       }
-      // Resolve {mana value} placeholder (Bludgeon Brawl granted ability "Equipped creature gets +N/+0").
-      // Substitute the affected permanent's actual mana value so the stored text is human-readable
-      // and the MODIFY_PT boost scanner (which also accepts \d+) can parse it directly.
-      if (ab && /\{mana value\}/i.test(ab)) {
-        ab = ab.replace(/\{mana value\}/gi, String(state.manaValue || 0));
-      }
+      // "{mana value}" (Bludgeon Brawl's "Equipped creature gets +N/+0") is written as the number,
+      // so the text reads plainly and the MODIFY_PT boost scanner parses it.
+      if (ab && /\{mana value\}/i.test(ab)) ab = ab.replace(/\{mana value\}/gi, String(state.manaValue || 0));
       // A status or a rule about attacking, blocking or targeting ("Goaded by Player 1", "Can't
       // attack Player 1 unless Player 2 pays {2}") is a trait only, never a line of rules text.
-      if (ab && effect.params.traitOnly) {
+      if (ab && P.traitOnly) {
         const trait = _resolveTraitText(ab, effect, state);
-        if (trait && !state.traits.includes(trait)) {
-          state.traits.push(trait);
-          changes.push(`Gained trait "${trait}"`);
-        }
+        if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).
-        if (ab === 'Suspected' && state.types.includes('Creature') && !state.abilities.includes('Menace')) {
-          state.abilities.push('Menace');
-          changes.push('Added ability "Menace" (suspected)');
-        }
+        if (ab === 'Suspected' && state.types.includes('Creature')) _pushNew(state.abilities, 'Menace', changes, 'Added ability "Menace" (suspected)');
         break;
       }
       if (ab) {
-        // Most abilities stack meaningfully when granted multiple times (activated abilities,
-        // triggered abilities, ward, etc.). Only static keyword abilities that have no
-        // incremental effect are prevented from appearing multiple times.
-        const abLower = ab.toLowerCase().trimStart();
-        const preventDuplicate = /^(?:flying|lifelink|double strike|first strike|trample|vigilance|deathtouch|hexproof|shroud|indestructible|defender|menace|reach|haste|flash|changeling|fear|intimidate|skulk|shadow|horsemanship|plainswalk|islandwalk|swampwalk|mountainwalk|forestwalk|flanking|phasing|undying|persist|infect|wither|battle cry|exalted|affinity|convoke|cascade|rebuke|partner)(?:\s*$|\s*\()/i.test(abLower);
+        // Granted twice, most abilities stack (activated, triggered, ward); a static keyword
+        // that does nothing more the second time is not added again.
+        const preventDuplicate = /^(?:flying|lifelink|double strike|first strike|trample|vigilance|deathtouch|hexproof|shroud|indestructible|defender|menace|reach|haste|flash|changeling|fear|intimidate|skulk|shadow|horsemanship|plainswalk|islandwalk|swampwalk|mountainwalk|forestwalk|flanking|phasing|undying|persist|infect|wither|battle cry|exalted|affinity|convoke|cascade|rebuke|partner)(?:\s*$|\s*\()/i.test(ab.toLowerCase().trimStart());
         if (!preventDuplicate || !state.abilities.includes(ab)) {
           state.abilities.push(ab);
           changes.push(`Added ability "${ab}"`);
           if (/\bchangeling\b/i.test(ab)) state.hasChangeling = true;
         }
       }
-      // If the ability is a trait (e.g. "Has all card names"), also add to traits array
-      if (effect.params.isTrait && ab && !state.traits.includes(ab)) {
-        state.traits.push(ab);
-      }
+      // A trait ability ("Has all card names") is also kept in traits.
+      if (P.isTrait && ab) _pushNew(state.traits, ab);
       break;
     }
 
     case EFFECT_TYPE.REMOVE_ABILITIES:
       // Type-only removal: "loses all creature types" without touching abilities.
-      if (effect.params.losesAllCreatureTypesOnly) {
-        state.isAllCreatureTypes = false;
-        const _ctSet = typeof TypeCatalog !== 'undefined' ? TypeCatalog.getSubtypeCategory('creature') : new Set();
-        if (_ctSet.size > 0) {
-          state.subtypes = state.subtypes.filter(s => !_ctSet.has(s));
-        } else {
-          state.subtypes = [];
-        }
-        changes.push('Lost all creature types');
-        break;
-      }
-      // Specific ability removal: "loses flying", "loses deathtouch", etc.
-      // Only removes standalone keyword abilities, NOT keywords embedded in sentences.
-      // A standalone keyword: "Flying", "Ward {2}", "Lifelink", "Protection from red"
-      // A sentence: "Equipped creature has lifelink." — should NOT be removed.
-      if (effect.params.specificAbilities && effect.params.specificAbilities.length > 0) {
-        const toRemove = effect.params.specificAbilities.map(a => a.toLowerCase());
-        function isStandaloneKeyword(abilityText, keyword) {
+      if (P.losesAllCreatureTypesOnly) { _loseCreatureTypes(state, changes); break; }
+      // "Loses flying", "loses deathtouch": only a standalone keyword ability ("Flying", "Ward {2}",
+      // "Protection from red"), never a keyword inside a sentence ("Equipped creature has lifelink.").
+      if (P.specificAbilities && P.specificAbilities.length > 0) {
+        const toRemove = P.specificAbilities.map(a => a.toLowerCase());
+        const isStandaloneKeyword = (abilityText, keyword) => {
           const a = abilityText.toLowerCase().trim();
           const k = keyword.toLowerCase().trim();
           // Exact match (a full quoted ability may or may not carry its final period)
@@ -437,70 +350,45 @@ function applyEffect(state, effect, context) {
           // nonbasic landwalk…; "all "bands with other" abilities" takes each "bands with other X".
           if (k === 'landwalk' && /^(?:[\w-]+ )?\w+walk$/.test(a.replace(/\s*\(.*$/, ''))) return true;
           if (k === 'bands with other' && a.startsWith(k)) return true;
-          // Keyword followed by parameter: "Ward {2}", "Toxic 1"
+          // Keyword and parameter ("Ward {2}", "Toxic 1"): a cost, number or reminder after it, or
+          // a short tail with no verb, is no sentence.
           if (a.startsWith(k + ' ') && /^[\s{(\d]/.test(a.slice(k.length))) {
-            // Check it's not a full sentence (no verbs/articles after keyword param)
             const afterKw = a.slice(k.length).trim();
-            // If it's just a cost/number/reminder text, it's standalone
             if (/^(?:\{[^}]+\}|\d+|—|\()/.test(afterKw)) return true;
-            // If it has no period/verb pattern, likely standalone
             if (afterKw.length < 30 && !/\b(?:has|gets|is|are|gains|loses|can|may|does|when|whenever|at|if|you)\b/.test(afterKw)) return true;
           }
           // Keyword with reminder text: "Flying (This creature can't...)"
           if (a.startsWith(k) && /^\s*\(/.test(a.slice(k.length))) return true;
-          // Protection variants: exact match of "protection from [color/type]"
-          if (k.startsWith('protection from') && a.startsWith(k)) return true;
-          return false;
-        }
+          return k.startsWith('protection from') && a.startsWith(k);
+        };
         const removed = state.abilities.filter(a => toRemove.some(r => isStandaloneKeyword(a, r)));
         state.abilities = state.abilities.filter(a => !toRemove.some(r => isStandaloneKeyword(a, r)));
-        if (removed.length > 0) {
-          changes.push(`Removed specific abilities: [${removed.join(', ')}]`);
-        }
+        if (removed.length > 0) changes.push(`Removed specific abilities: [${removed.join(', ')}]`);
         break;
       }
       // exceptManaAbilities: keep abilities that add mana (contain "add " but don't target)
-      if (effect.params.exceptManaAbilities) {
+      if (P.exceptManaAbilities) {
         const kept = state.abilities.filter(a => /\badd\s/i.test(a) && !/\btarget\b/i.test(a));
         const removed = state.abilities.filter(a => !kept.includes(a));
-        if (removed.length > 0) {
-          changes.push(`Removed non-mana abilities: [${removed.join(', ')}]`);
-        }
-        if (kept.length > 0) {
-          changes.push(`Kept mana abilities: [${kept.join(', ')}]`);
-        }
+        if (removed.length > 0) changes.push(`Removed non-mana abilities: [${removed.join(', ')}]`);
+        if (kept.length > 0) changes.push(`Kept mana abilities: [${kept.join(', ')}]`);
         state.abilities = kept;
         state.hasChangeling = false;
         state.allAbilitiesRemoved = true;
         break;
       }
-      if (state.abilities.length > 0) {
-        changes.push(`Removed abilities: [${state.abilities.join(', ')}]`);
-      }
+      if (state.abilities.length > 0) changes.push(`Removed abilities: [${state.abilities.join(', ')}]`);
       state.abilities = [];
       state.hasChangeling = false;
-      // Mark that all abilities were removed from this permanent.
-      // Effects sourced from this permanent that come from its rules text are now dead.
+      // Effects from this permanent's rules text are now dead.
       state.allAbilitiesRemoved = true;
-      // NOTE: isAllCreatureTypes is NOT reset here. Per MTG rules, changeling
-      // sets all creature types in Layer 4. If changeling is removed in Layer 6,
-      // the creature still has all creature types from Layer 4.
-      // HOWEVER: if the effect explicitly says "loses all creature types",
-      // then isAllCreatureTypes IS reset.
-      if (effect.params.losesAllCreatureTypes) {
-        state.isAllCreatureTypes = false;
-        const catSet = typeof TypeCatalog !== 'undefined' ? TypeCatalog.getSubtypeCategory('creature') : new Set();
-        if (catSet.size > 0) {
-          state.subtypes = state.subtypes.filter(s => !catSet.has(s));
-        } else {
-          state.subtypes = [];
-        }
-        changes.push('Lost all creature types');
-      }
-      if (effect.params.replaceWith) {
-        state.abilities = [...effect.params.replaceWith];
-        state.hasChangeling = state.abilities.some(a => /\bchangeling\b/i.test(a));
-        changes.push(`Granted: [${effect.params.replaceWith.join(', ')}]`);
+      // Changeling gave every creature type in layer 4, so losing it in layer 6 keeps them;
+      // only "loses all creature types" takes them.
+      if (P.losesAllCreatureTypes) _loseCreatureTypes(state, changes);
+      if (P.replaceWith) {
+        state.abilities = [...P.replaceWith];
+        state.hasChangeling = _hasChangeling(state.abilities);
+        changes.push(`Granted: [${P.replaceWith.join(', ')}]`);
       }
       break;
 
@@ -510,8 +398,8 @@ function applyEffect(state, effect, context) {
         // "Its base power becomes the first result and its base toughness becomes the second
         // result" (Vedalken Squirrel-Whacker): the results typed on the source's row. Nothing
         // typed changes nothing.
-        if (effect.params.fromRollResults) {
-          const holder = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(effect.sourceId) : null;
+        if (P.fromRollResults) {
+          const holder = Battlefield.getPermById(effect.sourceId);
           const rolled = (holder && holder.rollResults) || [];
           if (rolled[0] == null && rolled[1] == null) break;
           if (rolled[0] != null) state.power = rolled[0];
@@ -519,10 +407,9 @@ function applyEffect(state, effect, context) {
           changes.push(`Set P/T to ${state.power}/${state.toughness} from the die results (was ${oldP}/${oldT})`);
           break;
         }
-        // Imprint: P/T of the last creature card exiled with it — Duplicant.
-        if (effect.params.fromImprintedCardPT && typeof _getImprintedExileEntries === 'function') {
+        // Imprint: P/T of the last creature card exiled with it — Duplicant. None: no change, no row.
+        if (P.fromImprintedCardPT) {
           const exiled = _lastCreatureCardExiledWith(effect.sourceId);
-          // Silent no-op when no imprinted card / wrong type so the inspector doesn't show a layer row.
           if (!exiled) break;
           ({ power: state.power, toughness: state.toughness } = _exiledCreatureValues(exiled));
           changes.push(`Set P/T to ${state.power}/${state.toughness} from imprinted "${exiled.card.name}" (was ${oldP}/${oldT})`);
@@ -530,16 +417,16 @@ function applyEffect(state, effect, context) {
         }
         // Numbers taken from another object as the ability resolved (Belligerent Yearling,
         // Riptide Mangler): read from the snapshot the ability was fired against.
-        if (effect.params.ptFromRef) {
-          const refId = effect.params.refPermId;
+        if (P.ptFromRef) {
+          const refId = P.refPermId;
           let ref = refId && effect._firedAtStates && effect._firedAtStates.get(refId);
-          if (!ref && refId && typeof Battlefield !== 'undefined') {
+          if (!ref && refId) {
             const rp = Battlefield.getPermById(refId);
             if (rp) ref = { power: rp.printedPower, toughness: rp.printedToughness };
           }
           if (!ref) break;
           const val = (spec) => (parseInt(ref[spec.stat], 10) || 0) + spec.add;
-          const { power: ps, toughness: tsp } = effect.params.ptFromRef;
+          const { power: ps, toughness: tsp } = P.ptFromRef;
           if (ps) state.power = val(ps);
           if (tsp) state.toughness = val(tsp);
           changes.push(`Set ${ps && tsp ? 'P/T' : ps ? 'power' : 'toughness'} to ${ps && tsp ? state.power + '/' + state.toughness : ps ? state.power : state.toughness} (was ${oldP}/${oldT})`);
@@ -548,47 +435,39 @@ function applyEffect(state, effect, context) {
         // Numbers off the cards linked to the source (Amplifire's revealed card, the creatures
         // Dracoplasm had sacrificed). A total with nothing linked is 0/0; an effect that needs
         // its card (linkedRequired) changes nothing until one is linked.
-        if (effect.params.fromLinkedCards) {
+        if (P.fromLinkedCards) {
           const linked = _linkedCardsPT(effect.sourceId);
-          if (!linked && effect.params.linkedRequired) break;
-          const k = effect.params.linkedMultiplier || 1;
+          if (!linked && P.linkedRequired) break;
+          const k = P.linkedMultiplier || 1;
           state.power = (linked ? linked.power : 0) * k;
           state.toughness = (linked ? linked.toughness : 0) * k;
           changes.push(`Set P/T to ${state.power}/${state.toughness} from the linked cards (was ${oldP}/${oldT})`);
           break;
         }
         // "Its toughness becomes its loyalty" (Planeswalkerificate): its loyalty counters now.
-        if (effect.params.toughnessFromCounter) {
-          state.toughness = (state.counters && state.counters[effect.params.toughnessFromCounter]) || 0;
-          changes.push(`Set toughness to ${state.toughness}, its ${effect.params.toughnessFromCounter} (was ${oldT})`);
+        if (P.toughnessFromCounter) {
+          state.toughness = (state.counters && state.counters[P.toughnessFromCounter]) || 0;
+          changes.push(`Set toughness to ${state.toughness}, its ${P.toughnessFromCounter} (was ${oldT})`);
           break;
         }
-        if (effect.params.useMV) {
-          state.power = state.manaValue;
-          state.toughness = state.manaValue;
-        } else if (effect.params.useCountOf !== undefined) {
-          let val = 0;
-          if (effect._allStates) {
-            const raw = _computeForEachCount(effect.params.useCountOf, effect._allStates, state, effect);
-            val = (raw !== null && raw !== undefined) ? raw : (state.cdaUserValue ?? 0);
-          } else {
-            val = state.cdaUserValue ?? 0;
-          }
-          state.power = val;
-          state.toughness = val;
-        } else if (effect.params.powerOnly) {
+        if (P.useMV) {
+          state.power = state.toughness = state.manaValue;
+        } else if (P.useCountOf !== undefined) {
+          const raw = effect._allStates ? _computeForEachCount(P.useCountOf, effect._allStates, state, effect) : null;
+          state.power = state.toughness = raw ?? state.cdaUserValue ?? 0;
+        } else if (P.powerOnly) {
           // "has base power N" (Singing Tree): toughness is untouched.
-          state.power = effect.params.power;
+          state.power = P.power;
           changes.push(`Set power to ${state.power} (was ${oldP})`);
           break;
-        } else if (effect.params.toughnessOnly) {
+        } else if (P.toughnessOnly) {
           // "have base toughness N" (Maha, Its Feathers Night): power is untouched.
-          state.toughness = effect.params.toughness;
+          state.toughness = P.toughness;
           changes.push(`Set toughness to ${state.toughness} (was ${oldT})`);
           break;
         } else {
-          state.power = effect.params.power;
-          state.toughness = effect.params.toughness;
+          state.power = P.power;
+          state.toughness = P.toughness;
         }
         changes.push(`Set P/T to ${state.power}/${state.toughness} (was ${oldP}/${oldT})`);
       }
@@ -596,249 +475,178 @@ function applyEffect(state, effect, context) {
 
     case EFFECT_TYPE.MODIFY_PT:
       if (state.types.includes('Creature')) {
-        let modPow = effect.params.power;
-        let modTou = effect.params.toughness;
-        // "Double [its] power / toughness" — add the creature's current P/T as a +N/+N boost,
-        // computed at apply time from the value as it currently exists (CR 107.16 doubling).
-        // Capture both before any mutation so "double power and toughness" reads originals.
-        if (effect.params.doublePower || effect.params.doubleToughness) {
-          // (Tripled, or doubled X times: ptFactor, the value grows by factor - 1 times itself.)
-          const k = (effect.params.ptFactor || 2) - 1;
-          if (effect.params.doublePower) modPow = state.power * k;
-          if (effect.params.doubleToughness) modTou = state.toughness * k;
+        let modPow = P.power;
+        let modTou = P.toughness;
+        // "Double [its] power / toughness" (CR 107.16): a boost of the value it has now, both read
+        // before either changes. (Tripled, or doubled X times: ptFactor; it grows by factor - 1 times itself.)
+        if (P.doublePower || P.doubleToughness) {
+          const k = (P.ptFactor || 2) - 1;
+          if (P.doublePower) modPow = state.power * k;
+          if (P.doubleToughness) modTou = state.toughness * k;
         }
-        // "+X/+X where X is [its | this creature's] power/toughness" — magnitude is a P/T
-        // characteristic. charFrom 'self' reads the recipient's own value (Berserk: +X/+0,
-        // X = its power); 'source' reads the source permanent's value. charWhich picks which
-        // characteristic supplies X; charPowerDim/charToughDim pick which dimensions receive it.
-        if (effect.params.charBoost) {
-          let xVal = 0;
-          if (effect.params.charFrom === 'source') {
-            const src = effect._allStates && effect._allStates.get(effect.sourceId);
-            if (src) xVal = (effect.params.charWhich === 'toughness') ? (src.toughness || 0) : (src.power || 0);
-          } else {
-            xVal = (effect.params.charWhich === 'toughness') ? (state.toughness || 0) : (state.power || 0);
-          }
-          if (effect.params.charPowerDim) modPow = xVal;
-          if (effect.params.charToughDim) modTou = xVal;
+        // "+X/+X where X is [its | this creature's] power/toughness": charFrom 'self' reads the
+        // recipient (Berserk: +X/+0, X = its power), 'source' the source; charWhich picks which
+        // characteristic is X, charPowerDim / charToughDim which dimensions receive it.
+        if (P.charBoost) {
+          const from = P.charFrom === 'source' ? effect._allStates && effect._allStates.get(effect.sourceId) : state;
+          const xVal = !from ? 0 : P.charWhich === 'toughness' ? (from.toughness || 0) : (from.power || 0);
+          if (P.charPowerDim) modPow = xVal;
+          if (P.charToughDim) modTou = xVal;
         }
         // "+4/-X, where X is its toughness minus 1" (Blood Lust): the toughness the target had as
         // the spell or ability resolved; failing a snapshot, what it has now.
-        if (effect.params.toughnessLessOwn !== undefined) {
-          const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(effect.sourceId) : null;
+        if (P.toughnessLessOwn !== undefined) {
+          const src = Battlefield.getPermById(effect.sourceId);
           const snaps = effect._firedAtStates || (src && src._castStates) || null;
           const snap = snaps && effect.targetId ? snaps.get(effect.targetId) : null;
           const tough = snap && typeof snap.toughness === 'number' ? snap.toughness : (state.toughness || 0);
-          modTou = -(tough - effect.params.toughnessLessOwn);
+          modTou = -(tough - P.toughnessLessOwn);
         }
-        // Runtime-gained Equipment: read actual boost from source's computed abilities
-        // (e.g. Armed with Proof grants "Equipped creature gets +2/+0" to a Clue/Equipment;
-        // the synthetic tracking effect starts with +0/+0 and is overridden here).
-        if (effect._isEquipTargetEff && effect._allStates) {
-          // The synthetic tracker only contributes a boost for RUNTIME-gained equipment
-          // (e.g. Armed with Proof grants "Equipped creature gets +2/+0" to a Clue/Equipment).
-          // For statically-parsed equipment (Bonesplitter, Strata Scythe, etc.), a parsed
-          // MODIFY_PT effect from the same source already applies the boost — the tracker would
-          // double-count. Detect via Battlefield.effects: if any other MODIFY_PT effect from the
-          // same source exists, this tracker is attachment-tracking only (modPow/modTou stay 0).
-          const hasParsedBoost = typeof Battlefield !== 'undefined' && Battlefield.effects &&
-            Battlefield.effects.some(e =>
-              e.sourceId === effect.sourceId &&
-              e.type === EFFECT_TYPE.MODIFY_PT &&
-              !e._isEquipTargetEff);
-          if (!hasParsedBoost) {
-            const srcState = effect._allStates.get(effect.sourceId);
-            if (srcState && srcState.abilities) {
-              let totalPow = 0, totalTou = 0;
-              const srcMV = srcState.manaValue || 0;
-              // Match numeric boosts and "{mana value}" (Bludgeon Brawl pattern)
-              const boostRe = /equipped creature gets ([+\-](?:\{mana value\}|\d+))\/([+\-](?:\{mana value\}|\d+))/gi;
-              const parsePTVal = (v) => v.includes('{mana value}') ? (v.startsWith('-') ? -srcMV : srcMV) : parseInt(v, 10);
-              for (const ab of srcState.abilities) {
-                // Skip triggered abilities — their boost is conditional, not a continuous effect.
-                if (/^(?:Landfall\s*[—\-]|When(?:ever)?\s|At\s)/i.test(ab.trim())) continue;
-                boostRe.lastIndex = 0;
-                let m;
-                while ((m = boostRe.exec(ab)) !== null) {
-                  totalPow += parsePTVal(m[1]);
-                  totalTou += parsePTVal(m[2]);
-                }
+        // The Equipment tracker (+0/+0) carries the boost only of Equipment gained at runtime
+        // (Armed with Proof gives a Clue "Equipped creature gets +2/+0"), read off the source's
+        // abilities. Parsed Equipment (Bonesplitter) has its own MODIFY_PT, which would count twice.
+        if (effect._isEquipTargetEff && effect._allStates &&
+            !Battlefield.effects.some(e => e.sourceId === effect.sourceId && e.type === EFFECT_TYPE.MODIFY_PT && !e._isEquipTargetEff)) {
+          const srcState = effect._allStates.get(effect.sourceId);
+          if (srcState && srcState.abilities) {
+            let totalPow = 0, totalTou = 0;
+            const srcMV = srcState.manaValue || 0;
+            // Numeric boosts and "{mana value}" (Bludgeon Brawl)
+            const boostRe = /equipped creature gets ([+\-](?:\{mana value\}|\d+))\/([+\-](?:\{mana value\}|\d+))/gi;
+            const parsePTVal = (v) => v.includes('{mana value}') ? (v.startsWith('-') ? -srcMV : srcMV) : parseInt(v, 10);
+            for (const ab of srcState.abilities) {
+              // A triggered ability's boost is no continuous effect.
+              if (/^(?:Landfall\s*[—\-]|When(?:ever)?\s|At\s)/i.test(ab.trim())) continue;
+              boostRe.lastIndex = 0;
+              let m;
+              while ((m = boostRe.exec(ab)) !== null) {
+                totalPow += parsePTVal(m[1]);
+                totalTou += parsePTVal(m[2]);
               }
-              modPow = totalPow;
-              modTou = totalTou;
             }
+            modPow = totalPow;
+            modTou = totalTou;
           }
         }
-        // Imprint "from exiled card's P/T" — Phyrexian Ingester: power/toughness come from
-        // the most-recent exile entry tagged with this source. Power and toughness independently.
-        if (effect.params.fromExiledCardPT && typeof _getImprintedExileEntries === 'function') {
-          const entries = _getImprintedExileEntries(effect.sourceId);
-          const last = entries.length ? entries[entries.length - 1] : null;
-          if (last && last.card) {
-            const cardPow = parseInt(last.card.power, 10);
-            const cardTou = parseInt(last.card.toughness, 10);
-            modPow = isNaN(cardPow) ? 0 : cardPow;
-            modTou = isNaN(cardTou) ? 0 : cardTou;
-          } else {
-            modPow = 0;
-            modTou = 0;
-          }
+        // Imprint: the P/T (Phyrexian Ingester) or mana value (Idris, Soul of the TARDIS) of the
+        // card most recently exiled with this source.
+        if (P.fromExiledCardPT) {
+          const last = _lastImprinted(effect.sourceId);
+          modPow = (last && last.card && parseInt(last.card.power, 10)) || 0;
+          modTou = (last && last.card && parseInt(last.card.toughness, 10)) || 0;
         }
-        // Imprint "from exiled card's mana value" — Idris, Soul of the TARDIS: +X/+X where X
-        // is the mana value of the most-recent exile entry tagged with this source.
-        if (effect.params.fromExiledCardMV && typeof _getImprintedExileEntries === 'function') {
-          const entries = _getImprintedExileEntries(effect.sourceId);
-          const last = entries.length ? entries[entries.length - 1] : null;
-          const mv = last && last.card
-            ? (_cmcFromManaCost(last.card.mana_cost) || last.card.cmc || 0) : 0;
-          modPow = mv;
-          modTou = mv;
+        if (P.fromExiledCardMV) {
+          const last = _lastImprinted(effect.sourceId);
+          modPow = modTou = last && last.card ? (_cmcFromManaCost(last.card.mana_cost) || last.card.cmc || 0) : 0;
         }
         // "for each" variable boost: multiply base by count
         let forEachCount = null;
-        if (effect.params.forEachDesc !== undefined) {
+        if (P.forEachDesc !== undefined) {
           let val = null;
-          if (effect.params.byHandCount) {
+          if (P.byHandCount) {
             val = effect._byHandCount || 0;
           } else {
-            if (effect._allStates) {
-              val = _computeForEachCount(effect.params.forEachDesc, effect._allStates, state, effect);
-            }
-            const typed = effect.params.isGraveyardCount ? _typedGraveyardCount(effect)
-              : effect.params.besideGraveyardCount ? null : state.cdaUserValue;
-            if (val === null || val === undefined) {
-              val = typed ?? 0;
-            }
-            if (effect.params.userAdjustable && typed !== null && typed !== undefined) {
-              val = typed;
-            }
+            if (effect._allStates) val = _computeForEachCount(P.forEachDesc, effect._allStates, state, effect);
+            const typed = P.isGraveyardCount ? _typedGraveyardCount(effect) : P.besideGraveyardCount ? null : state.cdaUserValue;
+            val = val ?? typed ?? 0;
+            if (P.userAdjustable && typed != null) val = typed;
           }
-          if (effect.params.maxCount !== undefined && val > effect.params.maxCount) {
-            val = effect.params.maxCount;
-          }
+          if (P.maxCount !== undefined && val > P.maxCount) val = P.maxCount;
           // ("where X is 3 plus the number of …": Muscle Burst.)
-          if (effect.params.forEachOffset) val += effect.params.forEachOffset;
+          if (P.forEachOffset) val += P.forEachOffset;
           forEachCount = val;
-          modPow = (effect.params.basePower || effect.params.power) * val;
-          modTou = (effect.params.baseToughness || effect.params.toughness) * val;
+          modPow = (P.basePower || P.power) * val;
+          modTou = (P.baseToughness || P.toughness) * val;
         }
         state.power += modPow;
         state.toughness += modTou;
-        // Silent no-op for inert boosts so the inspector doesn't show a layer row:
-        //   - "for each" count of 0 (Strata Scythe with no matching lands)
-        //   - Equipment attachment tracker whose source's only boost is a for-each one
-        //     (we've already stripped those above, leaving modPow/modTou at 0/0)
+        // An inert boost shows no row: a "for each" count of 0 (Strata Scythe with no lands), or
+        // an Equipment tracker whose source has only a for-each boost.
         if ((forEachCount === 0 || effect._isEquipTargetEff) && modPow === 0 && modTou === 0) break;
         const sign = (n) => n >= 0 ? `+${n}` : `${n}`;
-        changes.push(`Modified P/T by ${sign(modPow)}/${sign(modTou)} \u2192 now ${state.power}/${state.toughness}`);
+        changes.push(`Modified P/T by ${sign(modPow)}/${sign(modTou)} → now ${state.power}/${state.toughness}`);
       }
       break;
 
     case EFFECT_TYPE.ADD_COUNTERS: {
-      const counterType = effect.params.counterType || '+1/+1';
-      const count = effect.params.count || 0;
-      // Support arbitrary P/T counter types: +N/+M, -N/-M, etc.
+      const counterType = P.counterType || '+1/+1';
+      const count = P.count || 0;
+      // Any P/T counter: +N/+M, -N/-M, …
       const ptMatch = counterType.match(/^([+-]\d+)\/([+-]\d+)$/);
-      if (ptMatch) {
-        if (state.types.includes('Creature')) {
-          const powMod = (effect.params.powerMod !== undefined ? effect.params.powerMod : parseInt(ptMatch[1])) * count;
-          const touMod = (effect.params.toughnessMod !== undefined ? effect.params.toughnessMod : parseInt(ptMatch[2])) * count;
-          state.power += powMod;
-          state.toughness += touMod;
-          changes.push(`${counterType} counters (x${count}): P/T now ${state.power}/${state.toughness}`);
-        } else {
-          changes.push(`${counterType} counters (x${count}) present but no P/T effect (not a creature)`);
-        }
+      if (!ptMatch) break;
+      if (state.types.includes('Creature')) {
+        state.power += (P.powerMod !== undefined ? P.powerMod : parseInt(ptMatch[1])) * count;
+        state.toughness += (P.toughnessMod !== undefined ? P.toughnessMod : parseInt(ptMatch[2])) * count;
+        changes.push(`${counterType} counters (x${count}): P/T now ${state.power}/${state.toughness}`);
+      } else {
+        changes.push(`${counterType} counters (x${count}) present but no P/T effect (not a creature)`);
       }
       break;
     }
 
     case EFFECT_TYPE.SET_COLOR: {
       // "Becomes the color of your choice": does nothing until a colour has been picked.
-      if (effect.params.colorChoice && !(effect.params.colors || []).length) break;
+      if (P.colorChoice && !(P.colors || []).length) break;
       const oldColors = state.colors.join(', ') || 'none';
-      state.colors = [...(effect.params.colors || [])];
-      const newColors = state.colors.length ? state.colors.join(', ') : 'colorless';
-      changes.push(`Set color to ${newColors} (was ${oldColors})`);
+      state.colors = [...(P.colors || [])];
+      changes.push(`Set color to ${state.colors.length ? state.colors.join(', ') : 'colorless'} (was ${oldColors})`);
       break;
     }
 
-    case EFFECT_TYPE.ADD_COLOR: {
-      for (const c of (effect.params.colors || [])) {
-        if (!state.colors.includes(c)) {
-          state.colors.push(c);
-          changes.push(`Added color "${c}"`);
-        }
-      }
+    case EFFECT_TYPE.ADD_COLOR:
+      for (const c of (P.colors || [])) _pushNew(state.colors, c, changes, `Added color "${c}"`);
       break;
-    }
 
     case EFFECT_TYPE.COPY: {
-      // Layer 1: Replace this permanent's state with copy source characteristics.
-      // The copy source card data is stored in effect.params.copySource.
-      // For Imprint copies (Dermotaxi), the source comes from the most-recent imprinted exile entry.
-      let src = effect.params.copySource;
-      if (!src && effect.params.copyFromExiledCard && typeof _getImprintedExileEntries === 'function') {
-        const entries = _getImprintedExileEntries(effect.sourceId);
-        const last = entries.length ? entries[entries.length - 1] : null;
+      // Layer 1: the copy source's characteristics replace this permanent's (P.copySource; for an
+      // Imprint copy, Dermotaxi, the card most recently exiled with it).
+      let src = P.copySource;
+      if (!src && P.copyFromExiledCard) {
+        const last = _lastImprinted(effect.sourceId);
         if (last && last.card) src = last.card;
       }
       // "…become copies of that card" (Deceiver of Form): the card linked to the fired ability.
-      if (!src && effect.params.copyFromLinkedCard) src = _massCopyLinkedCard(effect);
-      // CR 707.2 (copy-of-a-copy): the copiable values of the permanent we're copying
-      // are its characteristics at the END of Layer 1 — i.e. as modified by its own copy
-      // effect — not its printed card. When the source permanent is itself a copy, read its
-      // LIVE Layer-1 state (already copy-applied this layer because copies apply in timestamp
-      // order and a copied permanent always entered before its copier). This keeps the chain
-      // correct and dynamic no matter what order the copies were assigned, instead of relying
-      // on the frozen snapshot captured when the copy was first set up.
-      const _liveSrcId = effect.params._copyTargetPermId;
-      if (_liveSrcId && effect._allStates) {
-        const liveSrc = effect._allStates.get(_liveSrcId);
-        if (liveSrc && liveSrc.copySource) {
-          const _subs = (liveSrc.subtypes && liveSrc.subtypes.length)
-            ? ' — ' + liveSrc.subtypes.join(' ') : '';
-          src = {
-            name: liveSrc.name,
-            type_line: [...(liveSrc.supertypes || []), ...(liveSrc.types || [])].join(' ') + _subs,
-            // Abilities, not oracleText: oracleText has any inert "enter as a copy of" line
-            // removed (see below), but that line is still part of the copiable values.
-            oracle_text: (liveSrc.abilities && liveSrc.abilities.length)
-              ? liveSrc.abilities.join('\n') : (liveSrc.oracleText || ''),
-            colors: [...(liveSrc.colors || [])],
-            power: liveSrc.power != null ? String(liveSrc.power) : undefined,
-            toughness: liveSrc.toughness != null ? String(liveSrc.toughness) : undefined,
-            cmc: liveSrc.manaValue || 0,
-            mana_cost: liveSrc.manaCost || '',
-          };
-        }
+      if (!src && P.copyFromLinkedCard) src = _massCopyLinkedCard(effect);
+      // CR 707.2: a copy of a copy copies the values the copied permanent has at the end of
+      // layer 1, so its live state is read (copies apply in timestamp order and the copied one
+      // entered first), not the snapshot taken when the copy was set up.
+      const liveSrc = P._copyTargetPermId && effect._allStates && effect._allStates.get(P._copyTargetPermId);
+      if (liveSrc && liveSrc.copySource) {
+        const _subs = (liveSrc.subtypes && liveSrc.subtypes.length) ? ' — ' + liveSrc.subtypes.join(' ') : '';
+        src = {
+          name: liveSrc.name,
+          type_line: [...(liveSrc.supertypes || []), ...(liveSrc.types || [])].join(' ') + _subs,
+          // Abilities, not oracleText: oracleText has any inert "enter as a copy of" line
+          // removed (see below), but that line is still part of the copiable values.
+          oracle_text: (liveSrc.abilities && liveSrc.abilities.length) ? liveSrc.abilities.join('\n') : (liveSrc.oracleText || ''),
+          colors: [...(liveSrc.colors || [])],
+          power: liveSrc.power != null ? String(liveSrc.power) : undefined,
+          toughness: liveSrc.toughness != null ? String(liveSrc.toughness) : undefined,
+          cmc: liveSrc.manaValue || 0,
+          mana_cost: liveSrc.manaCost || '',
+        };
       }
-      if (!src) { break; } // No copy source selected — effect is inactive
-      const srcTypes = parseTypeLine ? parseTypeLine(src.type_line || '') : { supertypes: [], types: [], subtypes: [] };
+      if (!src) break;   // No copy source selected — effect is inactive
+      const srcTypes = parseTypeLine(src.type_line || '');
       const oldName = state.name;
       state.types      = srcTypes.types;
       state.supertypes = srcTypes.supertypes;
       state.subtypes   = srcTypes.subtypes;
-      if (!effect.params.keepName) state.name = src.name;
+      if (!P.keepName) state.name = src.name;
       state.power      = src.power !== undefined ? (parseInt(src.power) || 0) : null;
       state.toughness  = src.toughness !== undefined ? (parseInt(src.toughness) || 0) : null;
       state.colors     = src.colors || [];
       state.manaValue  = src.cmc || 0;
       state.manaCost   = src.mana_cost || '';
-      // Replace the copy source's card name with "this card" in the oracle text
-      // so self-references resolve correctly for the copy.
+      // The copied card's name (or the part before a comma, "Deadpool, Trading Card") reads
+      // "this card" in its text, so its self-references work on the copy.
       let copyOracleText = src.oracle_text || '';
       if (src.name && copyOracleText) {
-        const srcName = (src.name || '').replace(/\u2019/g, "'");
-        const escaped = srcName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        // Also try the part before a comma (e.g. "Deadpool, Trading Card" -> "Deadpool")
+        const srcName = src.name.replace(/’/g, "'");
         const commaIdx = srcName.indexOf(',');
-        const candidates = [escaped];
-        if (commaIdx > 0) {
-          const shortName = srcName.slice(0, commaIdx).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          candidates.push(shortName);
-        }
-        copyOracleText = copyOracleText.replace(/\u2019/g, "'");
+        const candidates = [_escapeRegex(srcName)];
+        if (commaIdx > 0) candidates.push(_escapeRegex(srcName.slice(0, commaIdx).trim()));
+        copyOracleText = copyOracleText.replace(/’/g, "'");
         for (const cand of candidates) {
           const nameRe = new RegExp('(?<!\\bnamed )\\b' + cand + '\\b', 'g');   // "named X" is a name to match (CR 201.4)
           if (nameRe.test(copyOracleText)) {
@@ -848,85 +656,41 @@ function applyEffect(state, effect, context) {
         }
       }
       // CR 707.2: the copied object's "enter ... as a copy of ..." ability (Sakashima, Clone,
-      // Spark Double) is part of its copiable values, so the copy has that text — it just
-      // does nothing on a permanent already on the battlefield. If the copied object is
-      // itself copying something, the line is already gone from ITS copiable values (they
-      // are the other object's), so nothing special is needed for that case.
-      // The line is kept out of oracleText only so the post-copy re-parse doesn't build a
-      // second COPY effect from it.
+      // Spark Double) is part of its copiable values, so the copy has that text; it does nothing
+      // on a permanent already on the battlefield. It is kept out of oracleText only so the
+      // post-copy re-parse builds no second COPY effect from it.
       const _isCopyEnablingAbility = (line) => /\benters?\b[^\n]*\bas a copy of\b/i.test(line);
-      state.abilities  = copyOracleText.split('\n').map(l => l.trim()).filter(Boolean);
+      state.abilities  = _textLines(copyOracleText);
       state.oracleText = state.abilities.filter(l => !_isCopyEnablingAbility(l)).join('\n');
-      state.hasChangeling = state.abilities.some(a => /\bchangeling\b/i.test(a));
+      state.hasChangeling = _hasChangeling(state.abilities);
       state.copySource = src;
       state.oracleTextModified = true; // signals re-parse needed
-      // Add extra types if the copy says so (e.g. Phyrexian Metamorph adds Artifact)
-      if (effect.params.addTypes) {
-        for (const t of effect.params.addTypes) {
-          if (!state.types.includes(t)) state.types.push(t);
-        }
-      }
-      // Add extra subtypes (e.g. Sakashima's Student adds Ninja)
-      if (effect.params.addSubtypes) {
-        for (const st of effect.params.addSubtypes) {
-          if (!state.subtypes.includes(st)) {
-            state.subtypes.push(st);
-            changes.push(`Added subtype "${st}" (copy exception)`);
-          }
-        }
-      }
-      // "except" clause modifications from generic copy parsing
-      if (effect.params.setTypes) {
-        state.types = [...effect.params.setTypes];
-      }
-      if (effect.params.setColors) {
-        state.colors = [...effect.params.setColors];
-      }
-      if (effect.params.setPT) {
-        state.power = effect.params.setPT.power;
-        state.toughness = effect.params.setPT.toughness;
-      }
-      if (effect.params.addAbilities) {
-        for (const ab of effect.params.addAbilities) {
-          state.abilities.push(ab);
-        }
+      // Copy exceptions: extra types (Phyrexian Metamorph adds Artifact), subtypes (Sakashima's
+      // Student adds Ninja), and the "except" clauses of the generic copy parser.
+      for (const t of (P.addTypes || [])) _pushNew(state.types, t);
+      for (const st of (P.addSubtypes || [])) _pushNew(state.subtypes, st, changes, `Added subtype "${st}" (copy exception)`);
+      if (P.setTypes) state.types = [...P.setTypes];
+      if (P.setColors) state.colors = [...P.setColors];
+      if (P.setPT) { state.power = P.setPT.power; state.toughness = P.setPT.toughness; }
+      if (P.addAbilities) {
+        state.abilities.push(...P.addAbilities);
         state.oracleText = state.abilities.filter(l => !_isCopyEnablingAbility(l)).join('\n');
       }
-      // "is not legendary" / "is not [type]" — remove supertypes/types from copy
-      if (effect.params.notLegendary) {
+      if (P.notLegendary) {
         const idx = state.supertypes.indexOf('Legendary');
         if (idx >= 0) { state.supertypes.splice(idx, 1); changes.push('Removed Legendary (copy exception)'); }
       }
-      // "is still legendary" — ensure Legendary supertype is preserved on the copy
-      if (effect.params.keepLegendary) {
-        if (!state.supertypes.includes('Legendary')) {
-          state.supertypes.push('Legendary');
-          changes.push('Kept Legendary (copy exception: "still legendary")');
-        }
+      if (P.keepLegendary) _pushNew(state.supertypes, 'Legendary', changes, 'Kept Legendary (copy exception: "still legendary")');
+      for (const st of (P.addSupertypes || [])) _pushNew(state.supertypes, st, changes, `Added supertype "${st}" (copy exception)`);
+      for (const rt of (P.removeTypes || [])) {
+        let ri = state.supertypes.indexOf(rt);
+        if (ri >= 0) { state.supertypes.splice(ri, 1); changes.push(`Removed supertype "${rt}" (copy exception)`); }
+        ri = state.types.indexOf(rt);
+        if (ri >= 0) { state.types.splice(ri, 1); changes.push(`Removed type "${rt}" (copy exception)`); }
       }
-      // Add extra supertypes from "except it's still [type]"
-      if (effect.params.addSupertypes) {
-        for (const st of effect.params.addSupertypes) {
-          if (!state.supertypes.includes(st)) {
-            state.supertypes.push(st);
-            changes.push(`Added supertype "${st}" (copy exception)`);
-          }
-        }
-      }
-      if (effect.params.removeTypes) {
-        for (const rt of effect.params.removeTypes) {
-          let ri = state.supertypes.indexOf(rt);
-          if (ri >= 0) { state.supertypes.splice(ri, 1); changes.push(`Removed supertype "${rt}" (copy exception)`); }
-          ri = state.types.indexOf(rt);
-          if (ri >= 0) { state.types.splice(ri, 1); changes.push(`Removed type "${rt}" (copy exception)`); }
-        }
-      }
-      // The copy replaces ALL of this object's characteristics, so its "printed"
-      // ability set for display becomes the copied abilities. Sync allPrintedAbilities
-      // and drop the conditional/saga/class/leveler metadata that indexed into the
-      // ORIGINAL card's printed abilities — otherwise the inspector keeps rendering a
-      // stale entry (e.g. the copying card's own "enter as a copy of …" ability, which
-      // is flagged conditional and would otherwise show regardless of state.abilities).
+      // The copied abilities become its printed ones for display, and the metadata indexed into
+      // the original's printed abilities goes (else the inspector shows a stale line, such as
+      // its own "enter as a copy of …", flagged conditional).
       state.allPrintedAbilities = [...state.abilities];
       // The copied card's characteristic-defining lines, read from their words alone.
       state.cdaAbilities = _cdaAbilityTexts(state.abilities, null);
@@ -942,39 +706,24 @@ function applyEffect(state, effect, context) {
 
     case EFFECT_TYPE.TEXT_CHANGE: {
       // Layer 3: Text-changing effects. Multiple sub-types handled here.
-      const changeType = effect.params.changeType || 'color_or_land';
+      const changeType = P.changeType || 'color_or_land';
 
-      // --- Volrath's Shapeshifter: replace entire state from graveyard card ---
+      // Volrath's Shapeshifter: the top card of its controller's graveyard (its front face alone).
       if (changeType === 'volrath_text') {
-        // Look up the top card of the controlling player's actual graveyard.
-        // Fall back to the legacy effect.params.graveyardCard for compatibility.
-        const controllerPlayerId = state.controller || 'player_0';
-        // (In a graveyard a double-faced or Adventure card is its front face alone.)
-        const gCard = _zoneCardFront((typeof Battlefield !== 'undefined' && Battlefield.getGraveyardTop)
-          ? Battlefield.getGraveyardTop(controllerPlayerId)
-          : (effect.params.graveyardCard || null));
-        if (!gCard) { break; } // No top graveyard card — effect is inactive
-        // "Creature card?" uses the card's COMPUTED zone characteristics, so a card that's a
-        // creature only outside the battlefield (Grist, the Hunger Tide — a 1/1 Insect creature
-        // in the graveyard via its own Layer 4 ability) satisfies the condition and Volrath copies.
-        const gIsCreature = (typeof _isCreatureCardInZone === 'function')
-          ? _isCreatureCardInZone(gCard, 'graveyard')
-          : ((parseTypeLine ? parseTypeLine(gCard.type_line || '').types : []).includes('Creature'));
-        if (!gIsCreature) {
+        const gCard = _zoneCardFront(Battlefield.getGraveyardTop(state.controller || 'player_0'));
+        if (!gCard) break;   // No top graveyard card — effect is inactive
+        // "Creature card" is read from the card's state in the graveyard, so a card that is a
+        // creature only off the battlefield (Grist, the Hunger Tide) counts.
+        if (!_isCreatureCardInZone(gCard, 'graveyard')) {
           changes.push('Top card of graveyard is not a creature; Volrath keeps its printed characteristics.');
           break;
         }
-        // The COPY itself uses only the graveyard card's COPIABLE (printed) characteristics
-        // (CR 707.2: type-changing and P/T-setting continuous effects are NOT copied). So Volrath
-        // gains Grist's printed "Legendary Planeswalker — Grist" types plus Grist's abilities —
-        // including the "as long as ~ isn't on the battlefield, it's a 1/1 Insect creature"
-        // ability. That ability is a Layer 4 type change that functions only off the battlefield,
-        // so it stays inactive for Volrath (which is on the battlefield): Volrath copies the
-        // creature CARD but does NOT itself become a creature.
-        const gTypes = parseTypeLine ? parseTypeLine(gCard.type_line || '') : { supertypes: [], types: [], subtypes: [] };
+        // Only the printed values are copied (CR 707.2): Volrath gets Grist's "Legendary
+        // Planeswalker — Grist" and its abilities, whose "isn't on the battlefield, it's a 1/1
+        // Insect creature" does nothing on the battlefield, so Volrath is no creature.
+        const gTypes = parseTypeLine(gCard.type_line || '');
         const oldName = state.name;
-        // Replace name, mana cost, types, subtypes, supertypes, abilities, P/T, colors
-        // (CR 706.2: a copy has all characteristics of the original, including mana cost)
+        // Name, mana cost (CR 706.2), types, abilities, P/T and colors.
         state.name = gCard.name;
         state.manaCost = gCard.mana_cost || '';
         state.manaValue = gCard.cmc ?? state.manaValue;
@@ -984,57 +733,41 @@ function applyEffect(state, effect, context) {
         state.power = gCard.power !== undefined ? (parseInt(gCard.power) || 0) : state.power;
         state.toughness = gCard.toughness !== undefined ? (parseInt(gCard.toughness) || 0) : state.toughness;
         state.colors = gCard.colors || [];
-        // Replace the full text box with the graveyard card's abilities.
-        // Volrath's own "As long as…" ability does NOT carry over — it is the replaced
-        // ability itself, so it is absent from the resulting text box.
-        // Only "{2}: Discard a card." is retained (it is separately added by Volrath's rules text).
-        // Replace self-referential proper nouns in the graveyard card's text so references
-        // like "CardName gains trample" become "this card gains trample".
-        const gReplacedText = typeof _replaceProperNounSelfRef === 'function'
-          ? _replaceProperNounSelfRef(gCard.name, gCard.oracle_text || '')
-          : (gCard.oracle_text || '');
-        const gAbilities = gReplacedText.split('\n').map(l => l.trim()).filter(Boolean);
-        const volrathOwnAbility = '{2}: Discard a card.';
-        state.abilities = [...gAbilities];
-        if (!state.abilities.includes(volrathOwnAbility)) {
-          state.abilities.push(volrathOwnAbility);
-        }
+        // The card's abilities, its name read "this card", replace the text box. Volrath's own
+        // "As long as…" is the replaced ability; its "{2}: Discard a card." stays.
+        state.abilities = _textLines(_replaceProperNounSelfRef(gCard.name, gCard.oracle_text || ''));
+        _pushNew(state.abilities, '{2}: Discard a card.');
         state.oracleText = state.abilities.join('\n');
-        // Sync allPrintedAbilities so the inspector never shows the stale Volrath ability
-        // in any layer after this replacement.
+        // So the inspector never shows the stale Volrath ability in a later layer.
         state.allPrintedAbilities = [...state.abilities];
         state.cdaAbilities = _cdaAbilityTexts(state.abilities, null);
-        state.hasChangeling = state.abilities.some(a => /\bchangeling\b/i.test(a));
+        state.hasChangeling = _hasChangeling(state.abilities);
         state.oracleTextModified = true;
         state.fullTextFromZone = true;
         changes.push(`Volrath becomes "${gCard.name}" (was "${oldName}"): gained name, mana cost, types, abilities, P/T, color.`);
         break;
       }
 
-      // --- Exchange of Words / Deadpool: swap oracle text between two permanents ---
-      // Only apply the swap once (not per-perm); subsequent matching perms get a log entry.
-      // Use context.exchangeApplied Set (if provided) to track which effects have fired.
-      // This avoids mutating the effect object, which leaked across dependency detection.
+      // Exchange of Words / Deadpool: swap the text of two permanents, once (context.exchangeApplied
+      // records it without mutating the effect, which leaked across dependency detection); the
+      // second permanent gets a log line only.
       if (changeType === 'exchange_text') {
         const exchangeKey = effect.id || effect.sourceId;
         if (context && context.exchangeApplied && context.exchangeApplied.has(exchangeKey)) {
-          // Already swapped; just report that this perm was affected
           changes.push('Text box exchanged (swap applied).');
           break;
         }
-        if (context && context.exchangeApplied) {
-          context.exchangeApplied.add(exchangeKey);
-        }
+        if (context && context.exchangeApplied) context.exchangeApplied.add(exchangeKey);
         const allSt = effect._allStates;
         if (!allSt) { changes.push('(Exchange requires global state.)'); break; }
 
         let idA, idB;
-        if (effect.params.exchangeTargetA && effect.params.exchangeTargetB) {
-          idA = effect.params.exchangeTargetA;
-          idB = effect.params.exchangeTargetB;
-        } else if (effect.params.exchangeTargetId) {
+        if (P.exchangeTargetA && P.exchangeTargetB) {
+          idA = P.exchangeTargetA;
+          idB = P.exchangeTargetB;
+        } else if (P.exchangeTargetId) {
           idA = effect.sourceId;
-          idB = effect.params.exchangeTargetId;
+          idB = P.exchangeTargetId;
         } else {
           break; // No exchange targets selected — effect is inactive
         }
@@ -1043,113 +776,63 @@ function applyEffect(state, effect, context) {
         const stB = allSt.get(idB);
         if (!stA || !stB) { changes.push('(One or both exchange targets not found.)'); break; }
 
-        // Use frozen snapshots if available (taken at trigger/ETB resolution time).
-        // The snapshot captures the text boxes as they appeared at the end of Layer 3
-        // BEFORE the exchange effect applied. Changes after resolution don't affect
-        // what gets written — the exchange always writes those same frozen texts.
+        // The texts snapshotted as it resolved (end of layer 3, before the exchange) are written,
+        // whatever changes after; with no snapshot, the live texts swap.
         let textForA, textForB, abilitiesForA, abilitiesForB;
-        if (effect.params.snapshotTextA !== undefined && effect.params.snapshotTextB !== undefined) {
-          // Snapshot mode: snapshotA = original text of target A, snapshotB = original text of target B
-          // Exchange gives A the text of B and B the text of A
-          textForA = effect.params.snapshotTextB;
-          textForB = effect.params.snapshotTextA;
-          abilitiesForA = effect.params.snapshotAbilitiesB || textForA.split('\n').map(l => l.trim()).filter(Boolean);
-          abilitiesForB = effect.params.snapshotAbilitiesA || textForB.split('\n').map(l => l.trim()).filter(Boolean);
+        if (P.snapshotTextA !== undefined && P.snapshotTextB !== undefined) {
+          textForA = P.snapshotTextB;
+          textForB = P.snapshotTextA;
+          abilitiesForA = P.snapshotAbilitiesB || _textLines(textForA);
+          abilitiesForB = P.snapshotAbilitiesA || _textLines(textForB);
         } else {
-          // No snapshots (legacy/fallback): read live text and swap
           textForA = stB.oracleText;
           textForB = stA.oracleText;
           abilitiesForA = [...stB.abilities];
           abilitiesForB = [...stA.abilities];
         }
 
-        stA.oracleText = textForA;
-        stA.abilities = [...abilitiesForA];
-        stA.hasChangeling = abilitiesForA.some(a => /\bchangeling\b/i.test(a));
-        stA.oracleTextModified = true;
-        // Record where A's original text (and abilities) went, so effects with sourceId=idA
-        // display idB as their effective source in the layer inspector.
-        stA.textExchangedTo = idB;
-
-        stB.oracleText = textForB;
-        stB.abilities = [...abilitiesForB];
-        stB.hasChangeling = abilitiesForB.some(a => /\bchangeling\b/i.test(a));
-        stB.oracleTextModified = true;
-        stB.textExchangedTo = idA;
-
-        // If either exchange target is in a mutate stack, all other stack members must also
-        // be stamped with textExchangedTo — they contribute abilities to the same permanent
-        // and Exchange of Words exchanges the whole permanent's text box, not just one card.
-        if (typeof Battlefield !== 'undefined' && Battlefield.getStack) {
-          const stackA = Battlefield.getStack(idA);
-          if (stackA) {
-            for (const memberId of stackA) {
-              if (memberId === idA) continue;
-              const memberState = allSt.get(memberId);
-              if (memberState) memberState.textExchangedTo = idB;
-            }
-          }
-          const stackB = Battlefield.getStack(idB);
-          if (stackB) {
-            for (const memberId of stackB) {
-              if (memberId === idB) continue;
-              const memberState = allSt.get(memberId);
-              if (memberState) memberState.textExchangedTo = idA;
-            }
-          }
+        // textExchangedTo: effects from A's original text show B as their source in the inspector.
+        // A mutate stack exchanges as one permanent, so every card in it is marked.
+        for (const [st, text, abs, other] of [[stA, textForA, abilitiesForA, idB], [stB, textForB, abilitiesForB, idA]]) {
+          st.oracleText = text;
+          st.abilities = [...abs];
+          st.hasChangeling = _hasChangeling(abs);
+          st.oracleTextModified = true;
+          st.textExchangedTo = other;
         }
-
+        _setOnStack(allSt, idA, 'textExchangedTo', idB);
+        _setOnStack(allSt, idB, 'textExchangedTo', idA);
         changes.push('Exchanged text boxes between permanents (using snapshot).');
         break;
       }
 
-      // --- Swirl the Mists (color_global): handled as normal replacements, applied globally ---
-      // --- Standard replacements (color_or_land, color_only, land_only, creature_type) ---
-      let reps = effect.params.replacements || [];
+      // Swirl the Mists (color_global) and the standard replacements (color_or_land, color_only,
+      // land_only, creature_type).
+      let reps = P.replacements || [];
       if (reps.length === 0) { changes.push('(No text replacements specified.)'); break; }
-      // Auto-expand replacements to include plural forms.
-      // For creature_type: {from:"Wyvern", to:"Elf"} also adds {from:"Wyverns", to:"Elves"}.
-      // For land types: {from:"Plains", to:"Swamp"} also adds {from:"Plains", to:"Swamps"} for plural contexts.
-      if (changeType === 'creature_type' && typeof buildCreatureTypeReplacementPairs === 'function') {
+      // Plural forms are added ("Wyvern" → "Elf" also "Wyverns" → "Elves"; "Plains" → "Swamps"),
+      // longest first so "Wyverns" is replaced before "Wyvern" matches inside it.
+      const typeWords = changeType === 'creature_type' ? buildCreatureTypeReplacementPairs
+        : (changeType === 'color_or_land' || changeType === 'land_only') ? buildLandTypeReplacementPairs : null;
+      if (typeWords) {
         const expanded = [];
         const seen = new Set();
         for (const { from, to } of reps) {
-          const pairs = buildCreatureTypeReplacementPairs(from, to);
-          for (const p of pairs) {
+          for (const p of typeWords(from, to)) {
             const key = p.from.toLowerCase();
             if (!seen.has(key)) { seen.add(key); expanded.push(p); }
           }
         }
-        reps = expanded;
-        // Sort longest-first so "Wyverns" is replaced before "Wyvern" could match inside it
-        reps.sort((a, b) => b.from.length - a.from.length);
+        reps = expanded.sort((a, b) => b.from.length - a.from.length);
       }
-      if ((changeType === 'color_or_land' || changeType === 'land_only') &&
-          typeof buildLandTypeReplacementPairs === 'function') {
-        const expanded = [];
-        const seen = new Set();
-        for (const { from, to } of reps) {
-          const pairs = buildLandTypeReplacementPairs(from, to);
-          for (const p of pairs) {
-            const key = p.from.toLowerCase();
-            if (!seen.has(key)) { seen.add(key); expanded.push(p); }
-          }
-        }
-        reps = expanded;
-        reps.sort((a, b) => b.from.length - a.from.length);
-      }
+      const caseOf = (match, word) => match[0] === match[0].toUpperCase() ? capitalizeFirst(word) : word.toLowerCase();
       let text = state.oracleText;
       for (const { from, to, pluralTo } of reps) {
         if (!from || !to) continue;
-        const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        // For land types where singular=plural (e.g. "Plains"), use context to detect plural
-        // "Plains are" = plural → use pluralTo; "Plains is" / other = singular → use to
+        const escaped = _escapeRegex(from);
+        // A land type spelled the same in the plural ("Plains") reads as plural before "are".
         if (pluralTo && pluralTo !== to) {
-          const ctxRegex = new RegExp(escaped + '(?=\\s+are\\b)', 'gi');
-          text = text.replace(ctxRegex, (match) => {
-            if (match[0] === match[0].toUpperCase()) return pluralTo.charAt(0).toUpperCase() + pluralTo.slice(1);
-            return pluralTo.toLowerCase();
-          });
+          text = text.replace(new RegExp(escaped + '(?=\\s+are\\b)', 'gi'), (match) => caseOf(match, pluralTo));
         }
         // Only the word itself (CR 612.2): a colour word whole or after "non" ("nonblack"), not
         // inside another ("multicolored", "entered": "red" made "multicoloblue"); a basic land type
@@ -1161,29 +844,15 @@ function applyEffect(state, effect, context) {
           : _isLandWord ? new RegExp('(?<![a-z])' + escaped, 'gi')
           : changeType === 'creature_type' ? new RegExp('(?<![a-z])' + escaped + '(?![a-z])', 'gi')
           : new RegExp(escaped, 'gi');
-        text = text.replace(regex, (match) => {
-          if (match[0] === match[0].toUpperCase()) return to.charAt(0).toUpperCase() + to.slice(1);
-          return to.toLowerCase();
-        });
-        changes.push(`Text: "${from}" \u2192 "${to}"`);
-        // For creature type changes, also replace matching subtypes in the type line
-        if (changeType === 'creature_type') {
-          const fromCap = from.charAt(0).toUpperCase() + from.slice(1);
-          const toCap = to.charAt(0).toUpperCase() + to.slice(1);
+        text = text.replace(regex, (match) => caseOf(match, to));
+        changes.push(`Text: "${from}" → "${to}"`);
+        // A creature or land type is replaced in the type line too (CR 305.6).
+        if (typeWords) {
+          const fromCap = capitalizeFirst(from), toCap = capitalizeFirst(to);
           const idx = state.subtypes.indexOf(fromCap);
           if (idx >= 0) {
             state.subtypes[idx] = toCap;
-            changes.push(`Subtype: "${fromCap}" \u2192 "${toCap}"`);
-          }
-        }
-        // For land type changes, also replace matching subtypes in the type line (CR 305.6)
-        if (changeType === 'color_or_land' || changeType === 'land_only') {
-          const fromCap = from.charAt(0).toUpperCase() + from.slice(1);
-          const toCap = to.charAt(0).toUpperCase() + to.slice(1);
-          const idx = state.subtypes.indexOf(fromCap);
-          if (idx >= 0) {
-            state.subtypes[idx] = toCap;
-            changes.push(`Subtype: "${fromCap}" \u2192 "${toCap}"`);
+            changes.push(`Subtype: "${fromCap}" → "${toCap}"`);
           }
         }
       }
@@ -1191,17 +860,10 @@ function applyEffect(state, effect, context) {
       text = text.replace(/\ba\s+([aeiouAEIOU])/g, (m, vowel) => 'an ' + vowel);
       text = text.replace(/\ban\s+([^aeiouAEIOU\s])/g, (m, consonant) => 'a ' + consonant);
       state.oracleText = text;
-      // Re-derive abilities from updated oracle text, then re-add intrinsic mana abilities for
-      // any basic land subtypes (CR 305.6) \u2014 these live in the type line, not in the oracle text.
-      const tcAbilities = text.split('\n').map(l => l.trim()).filter(Boolean);
-      if (typeof BASIC_LAND_MANA !== 'undefined') {
-        for (const subtype of state.subtypes) {
-          const manaAbility = BASIC_LAND_MANA[subtype];
-          if (manaAbility && !tcAbilities.includes(manaAbility)) {
-            tcAbilities.push(manaAbility);
-          }
-        }
-      }
+      // Abilities from the new text, plus the intrinsic mana abilities of its basic land
+      // subtypes (CR 305.6), which live in the type line.
+      const tcAbilities = _textLines(text);
+      for (const subtype of state.subtypes) if (BASIC_LAND_MANA[subtype]) _pushNew(tcAbilities, BASIC_LAND_MANA[subtype]);
       state.abilities = tcAbilities;
       state.oracleTextModified = true;
       break;
@@ -1211,71 +873,57 @@ function applyEffect(state, effect, context) {
       // Layer 7a: characteristic-defining ability sets P/T.
       if (!state.types.includes('Creature')) break;
       let val = null;
-      if (effect.params.compute && effect._allStates) {
-        val = effect.params.compute(effect._allStates);
-      }
+      if (P.compute && effect._allStates) val = P.compute(effect._allStates);
       // Auto-compute "for each" counts from battlefield state
-      if (val === null && effect.params.forEachDesc && effect._allStates && !effect.params.isChosenAmount) {
-        val = _computeForEachCount(effect.params.forEachDesc, effect._allStates, state, effect);
+      if (val === null && P.forEachDesc && effect._allStates && !P.isChosenAmount) {
+        val = _computeForEachCount(P.forEachDesc, effect._allStates, state, effect);
       }
-      // (A fired ability's CDA, Svogthos, is typed on the ability's row.)
-      const typedCda = (effect.params.isGraveyardCount ? _typedGraveyardCount(effect) : null) ?? state.cdaUserValue;
-      if (val === null || val === undefined) {
-        val = typedCda ?? 0;
-      }
-      // Apply user adjustment if any (override auto-compute)
-      if (effect.params.userAdjustable && typedCda !== null && typedCda !== undefined) {
-        val = typedCda;
-      }
-      // Apply max cap if specified
-      if (effect.params.maxCount !== undefined && val > effect.params.maxCount) {
-        val = effect.params.maxCount;
-      }
+      // A typed number fills in, or overrides when the count is adjustable. (A fired ability's
+      // CDA, Svogthos, is typed on the ability's row.)
+      const typedCda = (P.isGraveyardCount ? _typedGraveyardCount(effect) : null) ?? state.cdaUserValue;
+      val = val ?? typedCda ?? 0;
+      if (P.userAdjustable && typedCda != null) val = typedCda;
+      if (P.maxCount !== undefined && val > P.maxCount) val = P.maxCount;
       // "twice the number of …"
-      if (effect.params.cdaMultiplier) val *= effect.params.cdaMultiplier;
+      if (P.cdaMultiplier) val *= P.cdaMultiplier;
       const oldP = state.power, oldT = state.toughness;
       // (A granted one, notCDA, is no characteristic-defining ability: CR 604.3a.)
       const cdaWord = effect.notCDA ? 'Set' : 'CDA set';
       // "for each" pattern: multiply base boost by count and ADD to current P/T
-      if (effect.params.basePower !== undefined) {
-        state.power += effect.params.basePower * val;
-        state.toughness += effect.params.baseToughness * val;
-        changes.push(`${effect.params.forEachDesc || 'CDA'}: ${effect.params.basePower >= 0 ? '+' : ''}${effect.params.basePower * val}/${effect.params.baseToughness >= 0 ? '+' : ''}${effect.params.baseToughness * val} (count: ${val}) → now ${state.power}/${state.toughness}`);
+      if (P.basePower !== undefined) {
+        state.power += P.basePower * val;
+        state.toughness += P.baseToughness * val;
+        changes.push(`${P.forEachDesc || 'CDA'}: ${P.basePower >= 0 ? '+' : ''}${P.basePower * val}/${P.baseToughness >= 0 ? '+' : ''}${P.baseToughness * val} (count: ${val}) → now ${state.power}/${state.toughness}`);
+        break;
+      }
+      // "N plus the number of" pattern: add base value to count
+      const base = P.cdaBaseValue || 0;
+      const counted = `count: ${val}${base ? ', base: ' + base : ''}`;
+      if (P.toughnessMinusFrom !== undefined) {
+        // "Power is equal to the last chosen number and toughness is equal to 7 minus that number" (Shapeshifter).
+        state.power = val;
+        state.toughness = P.toughnessMinusFrom - val;
+        changes.push(`${cdaWord} P/T to ${state.power}/${state.toughness} (chosen number: ${val}, was ${oldP}/${oldT})`);
+      } else if (P.toughnessOnly) {
+        state.toughness = val + base;
+        changes.push(`${cdaWord} toughness to ${state.toughness} (${counted}, was ${oldT})`);
+      } else if (P.powerOnly) {
+        // (Namor the Sub-Mariner: toughness stays.)
+        state.power = val + base;
+        changes.push(`${cdaWord} power to ${state.power} (${counted}, was ${oldP})`);
       } else {
-        // "N plus the number of" pattern: add base value to count
-        const base = effect.params.cdaBaseValue || 0;
-        if (effect.params.toughnessMinusFrom !== undefined) {
-          // "Power is equal to the last chosen number and toughness is equal to 7 minus that number" (Shapeshifter).
-          state.power = val;
-          state.toughness = effect.params.toughnessMinusFrom - val;
-          changes.push(`${cdaWord} P/T to ${state.power}/${state.toughness} (chosen number: ${val}, was ${oldP}/${oldT})`);
-        } else if (effect.params.toughnessOnly) {
-          // Toughness-only CDA: power stays at its printed/current value.
-          state.toughness = val + base;
-          changes.push(`${cdaWord} toughness to ${state.toughness} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldT})`);
-        } else if (effect.params.powerOnly) {
-          // Power-only CDA (e.g. Namor the Sub-Mariner): toughness stays at its printed/current value.
-          state.power = val + base;
-          changes.push(`${cdaWord} power to ${state.power} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldP})`);
-        } else {
-          state.power = val + base;
-          state.toughness = val + base + (effect.params.toughBonus || 0);
-          changes.push(`${cdaWord} P/T to ${state.power}/${state.toughness} (count: ${val}${base ? ', base: ' + base : ''}, was ${oldP}/${oldT})`);
-        }
+        state.power = val + base;
+        state.toughness = val + base + (P.toughBonus || 0);
+        changes.push(`${cdaWord} P/T to ${state.power}/${state.toughness} (${counted}, was ${oldP}/${oldT})`);
       }
       break;
     }
 
-    case EFFECT_TYPE.KEYWORD_COUNTER: {
+    case EFFECT_TYPE.KEYWORD_COUNTER:
       // Layer 6: keyword counters grant abilities
-      const keyword = effect.params.keyword;
-      if (keyword && !state.abilities.includes(keyword)) {
-        state.abilities.push(keyword);
-        changes.push(`Keyword counter grants "${keyword}"`);
-        if (/\bchangeling\b/i.test(keyword)) state.hasChangeling = true;
-      }
+      if (P.keyword && _pushNew(state.abilities, P.keyword, changes, `Keyword counter grants "${P.keyword}"`) &&
+          /\bchangeling\b/i.test(P.keyword)) state.hasChangeling = true;
       break;
-    }
 
     case EFFECT_TYPE.SWITCH_PT: {
       // Layer 7d: swap power and toughness.
@@ -1290,58 +938,42 @@ function applyEffect(state, effect, context) {
     case EFFECT_TYPE.SET_NAME: {
       const oldName = state.name;
       // A name sticker adds its word(s) where it was placed (CR 123.6b-c, engine-stickers.js).
-      if (effect.params.stickerWord) {
-        state.name = addNameStickerWord(state.name, effect.params.stickerWord, effect.params.afterWords);
-        changes.push(`Name sticker: "${oldName}" \u2192 "${state.name}"`);
+      if (P.stickerWord) {
+        state.name = addNameStickerWord(state.name, P.stickerWord, P.afterWords);
+        changes.push(`Name sticker: "${oldName}" → "${state.name}"`);
         break;
       }
       // "Has all names of nonlegendary creature cards in addition to its name" (Spy Kit): its own
       // name stays; "named X" reads both (_stateHasName).
-      if (effect.params.allNamesOf) {
-        state.allNames = effect.params.allNamesOf;
-        const _q = typeof effect.params.allNamesOf === 'string' ? effect.params.allNamesOf + ' ' : '';
-        changes.push(`Has all names of ${_q}cards in addition to its name`);
+      if (P.allNamesOf) {
+        state.allNames = P.allNamesOf;
+        changes.push(`Has all names of ${typeof P.allNamesOf === 'string' ? P.allNamesOf + ' ' : ''}cards in addition to its name`);
         break;
       }
-      state.name = effect.params.name;
+      state.name = P.name;
       // A new name, or none, replaces the names it had, as a later effect does.
       state.allNames = null;
-      if (effect.params.noName) {
-        changes.push(`Lost its name ("${oldName}")`);
-        break;
-      }
-      changes.push(`Renamed "${oldName}" \u2192 "${state.name}"`);
+      changes.push(P.noName ? `Lost its name ("${oldName}")` : `Renamed "${oldName}" → "${state.name}"`);
       break;
     }
 
     case EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS: {
-      // Gain activated (and optionally triggered) abilities from other permanents on the battlefield.
-      // Param-driven so it covers both Marvin, Murderous Mimic (creatures you control, different name)
-      // and Manascape Refractor (all lands on the battlefield, any controller, same name allowed).
+      // Activated (and optionally triggered) abilities of other permanents: Marvin, Murderous
+      // Mimic (creatures you control with another name), Manascape Refractor (all lands).
       const selfController = state.controller;
-      const _reqType = effect.params.requireType || null;       // e.g. 'Land' / 'Creature'; null = any
-      const _sameController = !!effect.params.sameController;     // restrict to source's controller
-      const _differentName = !!effect.params.differentName;      // skip permanents sharing the source's name
-      const _includeTriggered = !!effect.params.includeTriggered;
-      const _requireCounter = effect.params.requireCounter || null; // e.g. '+1/+1'; require this counter on the other perm
-      const _reqSupertype = effect.params.requireSupertype || null; // e.g. 'Legendary' (Robaran Mercenaries)
-      const _opponentController = !!effect.params.opponentController; // only permanents the source's controller doesn't control
-      const _loyaltyOnly = !!effect.params.loyaltyOnly;           // Nicol Bolas, Dragon-God
-      const _excludeMana = !!effect.params.excludeMana;           // Sharkey: "except mana abilities"
-      const _excludeLoyalty = !!effect.params.excludeLoyalty;
       const _isLoyaltyLine = (ab) => /^[+\-−–]?(?:\d+|X)\s*:/.test(ab.trim());
       // CR 605.1a: a mana ability has no target and could add mana.
       const _isManaLine = (ab) => /:.*\badd\b[^.]*(?:\{[^}]+\}|\bmana\b)/i.test(ab) && !/\btarget\b/i.test(ab) && !_isLoyaltyLine(ab);
       // Abilities of one picked target (Quicksilver Elemental, Grell Philosopher): read from the
       // snapshot the ability was fired against, since they are locked in as it resolves.
       let _gatherFrom = effect._allStates;
-      if (effect.params.abilitiesFromRef) {
-        const refId = effect.params.refPermId;
+      if (P.abilitiesFromRef) {
+        const refId = P.refPermId;
         // refLive (Scheming Fence's chosen permanent): a static ability reads it as it is now.
-        const _live = !!effect.params.refLive;
+        const _live = !!P.refLive;
         let ref = refId && (_live ? effect._allStates && effect._allStates.get(refId)
           : effect._firedAtStates && effect._firedAtStates.get(refId));
-        if (!ref && refId && !_live && typeof Battlefield !== 'undefined') {
+        if (!ref && refId && !_live) {
           const rp = Battlefield.getPermById(refId);
           if (rp) ref = { name: rp.name, types: rp.printedTypes || [], supertypes: rp.printedSupertypes || [],
             abilities: rp.printedAbilities || [], controller: rp.controller || rp.owner, counters: rp.counters || {} };
@@ -1350,65 +982,49 @@ function applyEffect(state, effect, context) {
       }
       if (!_gatherFrom) break;
       for (const [pid, otherState] of _gatherFrom) {
-        if (pid === effect.sourceId) continue; // skip self
-        if (_differentName && _statesShareName(otherState, state)) continue;
-        if (_reqType && !otherState.types.includes(_reqType)) continue;
-        if (_sameController && otherState.controller !== selfController) continue;
-        if (_opponentController && otherState.controller === selfController) continue;
-        if (_reqSupertype && !(otherState.supertypes || []).includes(_reqSupertype)) continue;
-        if (_requireCounter && !(otherState.counters && otherState.counters[_requireCounter] > 0)) continue;
-        // Skip under-mutate cards — their abilities are already merged into the top card's state
-        if (typeof Battlefield !== 'undefined' && Battlefield.getStack) {
-          const _stack = Battlefield.getStack(pid);
-          if (_stack && _stack[0] !== pid) continue;
-        }
-        // Extract abilities from this permanent's current abilities
+        if (pid === effect.sourceId) continue;
+        if (P.differentName && _statesShareName(otherState, state)) continue;
+        if (P.requireType && !otherState.types.includes(P.requireType)) continue;
+        if (P.sameController && otherState.controller !== selfController) continue;
+        if (P.opponentController && otherState.controller === selfController) continue;
+        if (P.requireSupertype && !(otherState.supertypes || []).includes(P.requireSupertype)) continue;   // Robaran Mercenaries
+        if (P.requireCounter && !(otherState.counters && otherState.counters[P.requireCounter] > 0)) continue;
+        // A card under a mutated one: its abilities are already the top card's.
+        const _stack = Battlefield.getStack(pid);
+        if (_stack && _stack[0] !== pid) continue;
         for (const ab of otherState.abilities) {
-          if (/^enchant\s/i.test(ab.trim())) continue; // skip "enchant [type]" lines
+          if (/^enchant\s/i.test(ab.trim())) continue;
           const isTriggered = /^(?:when(?:ever)?|at)\b/i.test(ab.trim());
           const colonIdx = ab.indexOf(':');
           const isActivated = colonIdx >= 0 && !isTriggered;
-          if (!isActivated && !(_includeTriggered && isTriggered)) continue;
+          if (!isActivated && !(P.includeTriggered && isTriggered)) continue;
           if (isActivated && !ab.substring(colonIdx + 1).trim()) continue;
-          if (_loyaltyOnly && !(isActivated && _isLoyaltyLine(ab))) continue;
-          if (_excludeLoyalty && isActivated && _isLoyaltyLine(ab)) continue;
-          if (_excludeMana && isActivated && _isManaLine(ab)) continue;
-          // Add it (duplicates are fine for activated abilities)
+          // loyaltyOnly: Nicol Bolas, Dragon-God; excludeMana: Sharkey's "except mana abilities".
+          if (P.loyaltyOnly && !(isActivated && _isLoyaltyLine(ab))) continue;
+          if (P.excludeLoyalty && isActivated && _isLoyaltyLine(ab)) continue;
+          if (P.excludeMana && isActivated && _isManaLine(ab)) continue;
+          // (Duplicates are fine for activated abilities.)
           state.abilities.push(ab);
-          const kind = isActivated ? 'activated' : 'triggered';
-          changes.push(`Gained ${kind} ability from "${otherState.name}": "${ab}"`);
+          changes.push(`Gained ${isActivated ? 'activated' : 'triggered'} ability from "${otherState.name}": "${ab}"`);
         }
       }
       break;
     }
 
     case EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS: {
-      // Necrotic Ooze: gain all activated abilities of creature cards in all graveyards
-      if (typeof Battlefield === 'undefined' || !Battlefield.players) break;
-      // If a continuous effect strips all abilities from cards in graveyards (Yixlid Jailer:
-      // "Cards in graveyards lose all abilities."), those cards have no activated abilities to
-      // grant, so this effect produces nothing. The grant therefore depends on that removal
-      // (CR 613.8) — see the matching dependency rule in engine-deps.js. The source must still
-      // be on the battlefield for its zone effect to be live.
-      // params.fromLibraryTop (Conspicuous Snoop, Skill Borrower): the one card read is the top
-      // card of the controller's library (player.libraryTop) instead of the graveyards.
-      const _fromLibraryTop = !!effect.params.fromLibraryTop;
+      // Necrotic Ooze: the activated abilities of creature cards in all graveyards; fromLibraryTop
+      // (Conspicuous Snoop, Skill Borrower): of the top card of its controller's library instead.
+      if (!Battlefield.players) break;
+      const _fromLibraryTop = !!P.fromLibraryTop;
       const _zoneLabel = _fromLibraryTop ? 'top of library' : 'graveyard';
-      if (!_fromLibraryTop && Array.isArray(Battlefield.effects) && Battlefield.effects.some(e =>
-            e.type === EFFECT_TYPE.REMOVE_ABILITIES &&
-            e.appliesToNonBattlefieldZones &&
-            Array.isArray(e.nonBattlefieldZones) && e.nonBattlefieldZones.includes('graveyard') &&
-            e.sourceId && (typeof Battlefield.getPermById !== 'function' || Battlefield.getPermById(e.sourceId)))) {
-        break;
-      }
-      // Which cards count: creature cards in all graveyards by default (Necrotic Ooze); another
-      // card type (Mirran Safehouse, Trazyn), a subtype (Thranduil's "Elf cards") or only the
-      // controller's own graveyard when the effect says so.
-      // cardTypes lists alternatives ("an artifact or creature card" — Skill Borrower).
-      const _gyCardTypes = effect.params.cardTypes || null;
-      const _gyCardType = effect.params.cardType || ((effect.params.cardSubtype || _gyCardTypes) ? null : 'Creature');
-      const _gyCardSubtype = effect.params.cardSubtype || null;
-      const _gyOwnOnly = !!effect.params.ownGraveyardOnly || _fromLibraryTop;
+      if (!_fromLibraryTop && _zoneLosesAbilities('graveyard')) break;
+      // Which cards count: creature cards by default; another card type (Mirran Safehouse,
+      // Trazyn), alternatives ("an artifact or creature card", Skill Borrower), a subtype
+      // (Thranduil's "Elf cards"), or only the controller's own graveyard.
+      const _gyCardTypes = P.cardTypes || null;
+      const _gyCardType = P.cardType || ((P.cardSubtype || _gyCardTypes) ? null : 'Creature');
+      const _gyCardSubtype = P.cardSubtype || null;
+      const _gyOwnOnly = !!P.ownGraveyardOnly || _fromLibraryTop;
       for (const player of Battlefield.players) {
         const _gyCards = _fromLibraryTop ? (player.libraryTop ? [player.libraryTop] : []) : (player.graveyard || []);
         if (!_gyCards.length) continue;
@@ -1416,16 +1032,11 @@ function applyEffect(state, effect, context) {
         for (const zoneCard of _gyCards) {
           // The top card of a library is its front face (CR 712.8a, 715.4).
           const card = _fromLibraryTop ? _zoneCardFront(zoneCard) : zoneCard;
-          // Only process creature cards. Uses the COMPUTED zone state so a card that's a creature
-          // only outside the battlefield (Grist, the Hunger Tide — a 1/1 Insect creature in the
-          // graveyard via its own Layer 4 ability) qualifies. _isCreatureCardInZone short-circuits
-          // on the printed type line and guards against re-entrant zone evaluation.
+          // "Creature card" is read from the card's state in the zone, so a card that is a creature
+          // only off the battlefield (Grist, the Hunger Tide) counts.
           const _gyTypeLine = card.type_line || card.typeLine || '';
           if (_gyCardType === 'Creature') {
-            const isCreatureCard = (typeof _isCreatureCardInZone === 'function')
-              ? _isCreatureCardInZone(card, 'graveyard')
-              : _gyTypeLine.toLowerCase().includes('creature');
-            if (!isCreatureCard) continue;
+            if (!_isCreatureCardInZone(card, 'graveyard')) continue;
           } else if (_gyCardType && !new RegExp('\\b' + _gyCardType + '\\b', 'i').test(_gyTypeLine.split('—')[0])) {
             continue;
           }
@@ -1435,32 +1046,18 @@ function applyEffect(state, effect, context) {
           // CR 305.6: a basic land type carries its mana ability even with no rules text.
           if (_gyCardType === 'Land') {
             for (const sub of (_gyTypeLine.split('—')[1] || '').trim().split(/\s+/)) {
-              if (BASIC_LAND_MANA[sub]) {
-                state.abilities.push(BASIC_LAND_MANA[sub]);
-                changes.push(`Gained activated ability from "${card.name}" (${_zoneLabel}): "${BASIC_LAND_MANA[sub]}"`);
-              }
+              if (!BASIC_LAND_MANA[sub]) continue;
+              state.abilities.push(BASIC_LAND_MANA[sub]);
+              changes.push(`Gained activated ability from "${card.name}" (${_zoneLabel}): "${BASIC_LAND_MANA[sub]}"`);
             }
           }
-          // Extract abilities from oracle text. Substitute the card's own name — including short
-          // proper-noun forms like "Grist" for "Grist, the Hunger Tide" — with "this card" so the
-          // gained ability reads correctly on the Ooze (e.g. "put a loyalty counter on this card").
-          let oracle = card.oracle_text || card.oracleText || '';
-          if (!oracle) continue;
-          if (typeof _replaceProperNounSelfRef === 'function') oracle = _replaceProperNounSelfRef(card.name, oracle);
-          const strippedOracle = oracle.replace(/\s*\([^)]*\)/g, '').replace(/  +/g, ' ').trim();
-          const abilityLines = strippedOracle.split('\n').map(l => l.trim()).filter(Boolean);
-          for (const ab of abilityLines) {
-            // Must be an activated ability (contains ":")
+          for (const ab of _zoneAbilityLines(card)) {
+            // An activated ability: a colon, no trigger word, no enchant line, an effect after it.
             const colonIdx = ab.indexOf(':');
-            if (colonIdx < 0) continue;
-            // Skip triggered abilities
-            if (/^(?:when(?:ever)?|at)\b/i.test(ab)) continue;
-            // Skip enchant lines
-            if (/^enchant\s/i.test(ab)) continue;
-            const effectText = ab.substring(colonIdx + 1).trim();
-            if (!effectText) continue;
-            // Catch any remaining full-name reference the proper-noun pass didn't cover.
-            const normalizedAb = ab.replace(new RegExp('(?<!\\bnamed )\\b' + card.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), 'this card');
+            if (colonIdx < 0 || /^(?:when(?:ever)?|at)\b/i.test(ab) || /^enchant\s/i.test(ab)) continue;
+            if (!ab.substring(colonIdx + 1).trim()) continue;
+            // (Any full-name reference the proper-noun pass missed.)
+            const normalizedAb = _renameSelf(ab, card.name);
             state.abilities.push(normalizedAb);
             changes.push(`Gained activated ability from "${card.name}" (${_zoneLabel}): "${normalizedAb}"`);
           }
@@ -1472,179 +1069,98 @@ function applyEffect(state, effect, context) {
     case EFFECT_TYPE.GAIN_ACTIVATED_FROM_EXILE: {
       // Mairsil / Agatha's Soul Cauldron / Idris (Soul of the TARDIS):
       // gain activated (and optionally triggered) abilities from cards in exile.
-      if (typeof Battlefield === 'undefined' || !Battlefield.exile) break;
-      // If a continuous effect strips all abilities from cards in exile (a Yixlid-style
-      // "Cards in exile lose all abilities."), those cards have no abilities to grant, so this
-      // effect produces nothing. The grant therefore depends on that removal (CR 613.8) — see
-      // the matching dependency rule in engine-deps.js. The source must still be on the
-      // battlefield for its zone effect to be live.
-      if (Array.isArray(Battlefield.effects) && Battlefield.effects.some(e =>
-            e.type === EFFECT_TYPE.REMOVE_ABILITIES &&
-            e.appliesToNonBattlefieldZones &&
-            Array.isArray(e.nonBattlefieldZones) && e.nonBattlefieldZones.includes('exile') &&
-            e.sourceId && (typeof Battlefield.getPermById !== 'function' || Battlefield.getPermById(e.sourceId)))) {
-        break;
-      }
+      if (!Battlefield.exile || _zoneLosesAbilities('exile')) break;
       const _exSourceId = effect.sourceId;
-      const _exFilterCounter = effect.params.filterCounter || null;
-      const _exFilterTag = !!effect.params.filterTagToSource;
-      const _exRequireOwner = !!effect.params.requireOwnerMatch;
-      const _exIncludeTriggered = !!effect.params.includeTriggered;
-      const _exRequireCreature = !!effect.params.requireCreature;
-      const _exRequireCardType = effect.params.requireCardType || null;
+      const _exFilterCounter = P.filterCounter || null;
       const _exController = state.controller || 'player_0';
       // "The last chosen card" (Koh, the Face Stealer): only the entry picked on the source.
-      const _exChosenOnly = !!effect.params.chosenExileOnly;
-      const _exChosenPerm = _exChosenOnly && typeof Battlefield.getPermById === 'function' ? Battlefield.getPermById(_exSourceId) : null;
+      const _exChosenPerm = P.chosenExileOnly ? Battlefield.getPermById(_exSourceId) : null;
       const _exChosenId = _exChosenPerm ? _exChosenPerm._chosenExileId || null : null;
       for (const entry of Battlefield.exile) {
-        if (_exChosenOnly && entry.id !== _exChosenId) continue;
-        if (_exFilterTag && entry.exiledWithId !== _exSourceId) continue;
+        if (P.chosenExileOnly && entry.id !== _exChosenId) continue;
+        if (P.filterTagToSource && entry.exiledWithId !== _exSourceId) continue;
         if (_exFilterCounter && !(entry.counters && entry.counters[_exFilterCounter] > 0)) continue;
-        if (_exRequireOwner && entry.owner !== _exController) continue;
+        if (P.requireOwnerMatch && entry.owner !== _exController) continue;
         if (entry.isFaceDown) continue;
         const card = entry.card;
-        // "creature cards exiled with…" (Agatha's Soul Cauldron) uses the COMPUTED zone state so a
-        // card that's a creature only outside the battlefield (Grist, the Hunger Tide) qualifies.
-        if (_exRequireCreature) {
-          const exIsCreature = (typeof _isCreatureCardInZone === 'function')
-            ? _isCreatureCardInZone(card, 'exile')
-            : ((card.type_line || card.typeLine || '').toLowerCase().includes('creature'));
-          if (!exIsCreature) continue;
-        }
-        // "land cards exiled with…" (Steward of the Harvest) etc. — gate on the printed type line.
-        if (_exRequireCardType) {
-          const _tl = (card.type_line || card.typeLine || '').toLowerCase();
-          if (!_tl.includes(_exRequireCardType.toLowerCase())) continue;
-        }
-        let oracle = card.oracle_text || card.oracleText || '';
-        if (!oracle) continue;
-        // Substitute the card's own name (incl. short proper-noun forms like "Grist") with
-        // "this card" so the gained ability reads correctly on the source.
-        if (typeof _replaceProperNounSelfRef === 'function') oracle = _replaceProperNounSelfRef(card.name, oracle);
-        const strippedOracle = oracle.replace(/\s*\([^)]*\)/g, '').replace(/  +/g, ' ').trim();
-        const abilityLines = strippedOracle.split('\n').map(l => l.trim()).filter(Boolean);
-        for (const ab of abilityLines) {
+        // "Creature cards exiled with…" (Agatha's Soul Cauldron) reads the card's state in exile,
+        // so Grist, the Hunger Tide counts; "land cards exiled with…" (Steward of the Harvest)
+        // reads the printed type line.
+        if (P.requireCreature && !_isCreatureCardInZone(card, 'exile')) continue;
+        if (P.requireCardType && !(card.type_line || card.typeLine || '').toLowerCase().includes(P.requireCardType.toLowerCase())) continue;
+        for (const ab of _zoneAbilityLines(card)) {
           if (/^enchant\s/i.test(ab)) continue;
           const isTriggered = /^(?:when(?:ever)?|at)\b/i.test(ab);
           const colonIdx = ab.indexOf(':');
           const isActivated = colonIdx >= 0 && !isTriggered;
-          if (!isActivated && !(_exIncludeTriggered && isTriggered)) continue;
-          if (isActivated) {
-            const effectText = ab.substring(colonIdx + 1).trim();
-            if (!effectText) continue;
-          }
-          const normalizedAb = ab.replace(new RegExp('(?<!\\bnamed )\\b' + card.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), 'this card');
+          if (!isActivated && !(P.includeTriggered && isTriggered)) continue;
+          if (isActivated && !ab.substring(colonIdx + 1).trim()) continue;
+          const normalizedAb = _renameSelf(ab, card.name);
           state.abilities.push(normalizedAb);
           const why = _exFilterCounter ? `with ${_exFilterCounter} counter` : 'tagged with this card';
-          const kind = isActivated ? 'activated' : 'triggered';
-          changes.push(`Gained ${kind} ability from "${card.name}" (exile, ${why}): "${normalizedAb}"`);
+          changes.push(`Gained ${isActivated ? 'activated' : 'triggered'} ability from "${card.name}" (exile, ${why}): "${normalizedAb}"`);
         }
       }
       break;
     }
 
     case EFFECT_TYPE.IMPRINT_PROTECTION_FROM_TYPES: {
-      // Mirror Golem: gain "Protection from <type>" for each card type of the imprinted card.
-      if (typeof _getImprintedExileEntries !== 'function') break;
-      const entries = _getImprintedExileEntries(effect.sourceId);
-      const last = entries.length ? entries[entries.length - 1] : null;
+      // Mirror Golem: "Protection from <type>" for each card type of the imprinted card.
+      const last = _lastImprinted(effect.sourceId);
       if (!last || !last.card) break;
       const tl = last.card.type_line || '';
-      // Strip the subtype tail "Foo — Bar Baz" → "Foo"
       const mainSegment = tl.split('—')[0].trim() || tl.trim();
-      const words = mainSegment.split(/\s+/).filter(Boolean);
-      // Card types (master types) — distinguished from supertypes by TypeCatalog.
-      const cardTypes = [];
-      for (const w of words) {
-        if (typeof TypeCatalog !== 'undefined' && TypeCatalog.isCardType && TypeCatalog.isCardType(w)) {
-          if (!cardTypes.includes(w)) cardTypes.push(w);
-        }
-      }
+      const cardTypes = [...new Set(mainSegment.split(/\s+/).filter(w => w && TypeCatalog.isCardType(w)))];
       if (!cardTypes.length) {
         changes.push(`(Exiled card "${last.card.name}" has no recognized card types.)`);
         break;
       }
       for (const t of cardTypes) {
-        const ability = `Protection from ${t}`;
-        if (!state.abilities.includes(ability)) {
-          state.abilities.push(ability);
-          changes.push(`Gained "${ability}" (from imprinted "${last.card.name}").`);
-        }
+        _pushNew(state.abilities, `Protection from ${t}`, changes, `Gained "Protection from ${t}" (from imprinted "${last.card.name}").`);
       }
       break;
     }
 
     case EFFECT_TYPE.CONTROL: {
       // Layer 2: control-changing effects (CR 613.1b)
-      if (effect.params.exchangeControl) {
-        // Exchange control: swap controllers of two permanents simultaneously
+      const setController = (to) => {
+        state.controller = to;
+        changes.push(`Controller changed to ${Battlefield.getPlayerName(to)}`);
+      };
+      if (P.exchangeControl) {
+        // Both controllers swap at once; the second permanent gets a log line only.
         const exchKey = effect.id || effect.sourceId;
         if (context && context.exchangeApplied && context.exchangeApplied.has(exchKey)) {
-          // Already applied the swap — just report for the second permanent
           changes.push('Control exchanged (swap applied).');
           break;
         }
         if (context && context.exchangeApplied) context.exchangeApplied.add(exchKey);
         const allSt = effect._allStates;
         if (!allSt) { changes.push('(Exchange requires global state.)'); break; }
-        const idA = effect.params.exchangeTargetA;
-        const idB = effect.params.exchangeTargetB;
+        const idA = P.exchangeTargetA;
+        const idB = P.exchangeTargetB;
         const stA = allSt.get(idA);
         const stB = allSt.get(idB);
         if (!stA || !stB) { changes.push('(Exchange targets not found.)'); break; }
-        const ctrlA = effect.params.snapshotControllerA != null ? effect.params.snapshotControllerA : stA.controller;
-        const ctrlB = effect.params.snapshotControllerB != null ? effect.params.snapshotControllerB : stB.controller;
+        const ctrlA = P.snapshotControllerA != null ? P.snapshotControllerA : stA.controller;
+        const ctrlB = P.snapshotControllerB != null ? P.snapshotControllerB : stB.controller;
         stA.controller = ctrlB;
         stB.controller = ctrlA;
-        // If either target is in a mutate stack, all other stack members move with it.
-        if (typeof Battlefield !== 'undefined' && Battlefield.getStack) {
-          const stackA = Battlefield.getStack(idA);
-          if (stackA) {
-            for (const memberId of stackA) {
-              if (memberId === idA) continue;
-              const memberState = allSt.get(memberId);
-              if (memberState) memberState.controller = ctrlB;
-            }
-          }
-          const stackB = Battlefield.getStack(idB);
-          if (stackB) {
-            for (const memberId of stackB) {
-              if (memberId === idB) continue;
-              const memberState = allSt.get(memberId);
-              if (memberState) memberState.controller = ctrlA;
-            }
-          }
-        }
+        _setOnStack(allSt, idA, 'controller', ctrlB);
+        _setOnStack(allSt, idB, 'controller', ctrlA);
         const _getName = (id) => {
-          if (typeof Battlefield !== 'undefined') {
-            const p = Battlefield.getPermById(id);
-            if (p) return p.name + (p.label ? ` ${p.label}` : '');
-          }
-          return id;
+          const p = Battlefield.getPermById(id);
+          return p ? p.name + (p.label ? ` ${p.label}` : '') : id;
         };
-        const nameA = _getName(idA);
-        const nameB = _getName(idB);
-        const playerA = (typeof Battlefield !== 'undefined' && Battlefield.getPlayerName)
-          ? Battlefield.getPlayerName(ctrlB) : ctrlB;
-        const playerB = (typeof Battlefield !== 'undefined' && Battlefield.getPlayerName)
-          ? Battlefield.getPlayerName(ctrlA) : ctrlA;
-        changes.push(`Control exchanged: ${nameA} → ${playerA}, ${nameB} → ${playerB}`);
+        changes.push(`Control exchanged: ${_getName(idA)} → ${Battlefield.getPlayerName(ctrlB)}, ${_getName(idB)} → ${Battlefield.getPlayerName(ctrlA)}`);
         break;
       }
-      // For "you control enchanted/equipped" effects, resolve "you" as the current controller
-      // of the source permanent in allStates (which may have been updated by earlier Layer 2
-      // effects like Lay Claim). Fall back to newController if source not found.
-      // "Each player gains control of all creatures they own" (Homeward Path): back to the owner.
-      // "You and target opponent each gain control of all creatures the other controls"
-      // (Reins of Power): the source's controller and the chosen player trade every match.
       // "Those players exchange control of those creatures" (Cultural Exchange): each pick goes
       // to the other of the two players who controlled the picks as the spell resolved. Nothing
       // moves unless the picks belonged to exactly two players, the same number each.
-      if (effect.params.swapAmongTargets) {
-        const picks = (effect.targetIds || []).filter(Boolean);
+      if (P.swapAmongTargets) {
         const byPlayer = new Map();
-        for (const id of picks) {
+        for (const id of (effect.targetIds || []).filter(Boolean)) {
           const c = _controllerAtResolution(effect, id);
           byPlayer.set(c, (byPlayer.get(c) || 0) + 1);
         }
@@ -1652,63 +1168,44 @@ function applyEffect(state, effect, context) {
         if (pair.length !== 2 || pair.includes(null) || byPlayer.get(pair[0]) !== byPlayer.get(pair[1])) break;
         const was = _controllerAtResolution(effect, _permIdOfState(effect._allStates, state));
         const swapTo = was === pair[0] ? pair[1] : was === pair[1] ? pair[0] : null;
-        if (swapTo && state.controller !== swapTo) {
-          state.controller = swapTo;
-          const playerName = (typeof Battlefield !== 'undefined' && Battlefield.getPlayerName)
-            ? Battlefield.getPlayerName(swapTo) : swapTo;
-          changes.push(`Controller changed to ${playerName}`);
-        }
+        if (swapTo && state.controller !== swapTo) setController(swapTo);
         break;
       }
       // "Each player gains control of all nonland permanents … controlled by the next player to
       // the left" (Aminatou): one seat along the player list, from where each permanent was as
       // the ability resolved. The next player in the list sits to the left.
       // "Each permanent for which they were chosen" (Scrambleverse): the player rolled for it.
-      if (effect.params.rotate || effect.params.randomController) {
+      if (P.rotate || P.randomController) {
         const permId = _permIdOfState(effect._allStates, state);
-        const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(effect.sourceId) : null;
+        const src = Battlefield.getPermById(effect.sourceId);
         let to = null;
-        if (effect.params.randomController) {
+        if (P.randomController) {
           to = (src && src._rolledControllers && src._rolledControllers[permId]) || null;
         } else {
-          const seats = (typeof Battlefield !== 'undefined' ? Battlefield.players || [] : []).map(pl => pl.id);
+          const seats = (Battlefield.players || []).map(pl => pl.id);
           const at = seats.indexOf(_controllerAtResolution(effect, permId));
-          if (at !== -1 && seats.length > 1) {
-            to = seats[(at + (effect.params.rotate === 'left' ? seats.length - 1 : 1)) % seats.length];
-          }
+          if (at !== -1 && seats.length > 1) to = seats[(at + (P.rotate === 'left' ? seats.length - 1 : 1)) % seats.length];
         }
-        if (to && state.controller !== to) {
-          state.controller = to;
-          const playerName = (typeof Battlefield !== 'undefined' && Battlefield.getPlayerName)
-            ? Battlefield.getPlayerName(to) : to;
-          changes.push(`Controller changed to ${playerName}`);
-        }
+        if (to && state.controller !== to) setController(to);
         break;
       }
-      if (effect.params.mutualSwap) {
+      // "You and target opponent each gain control of all creatures the other controls"
+      // (Reins of Power): the source's controller and the chosen player trade every match.
+      if (P.mutualSwap) {
         const you = effect._allStates ? getEffectControllerId(effect, effect._allStates) : null;
-        const other = effect.params.newController;
+        const other = P.newController;
         if (!you || !other || you === other) break;
         const swapTo = state.controller === you ? other : state.controller === other ? you : null;
-        if (swapTo) {
-          state.controller = swapTo;
-          const playerName = (typeof Battlefield !== 'undefined' && Battlefield.getPlayerName)
-            ? Battlefield.getPlayerName(swapTo) : swapTo;
-          changes.push(`Controller changed to ${playerName}`);
-        }
+        if (swapTo) setController(swapTo);
         break;
       }
-      const newCtrl = effect.params.toOwner
-        ? state.owner
-        : (effect.params.useSourceController && effect._allStates)
-        ? getEffectControllerId(effect, effect._allStates)
-        : effect.params.newController;
-      if (newCtrl && state.controller !== newCtrl) {
-        state.controller = newCtrl;
-        const playerName = (typeof Battlefield !== 'undefined' && Battlefield.getPlayerName)
-          ? Battlefield.getPlayerName(newCtrl) : newCtrl;
-        changes.push(`Controller changed to ${playerName}`);
-      }
+      // "You control enchanted / equipped …": "you" is the source's controller now (perhaps
+      // changed by an earlier layer-2 effect, Lay Claim); "Each player gains control of all
+      // creatures they own" (Homeward Path): the owner.
+      const newCtrl = P.toOwner ? state.owner
+        : (P.useSourceController && effect._allStates) ? getEffectControllerId(effect, effect._allStates)
+        : P.newController;
+      if (newCtrl && state.controller !== newCtrl) setController(newCtrl);
       break;
     }
 

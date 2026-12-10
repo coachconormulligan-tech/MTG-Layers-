@@ -112,7 +112,7 @@ function _resolveCardFace(card, faceIndex) {
       _isFaceResolved: true,
     };
   }
-  
+
   if (layout === 'battle') {
     // Battles: front face is the battle, back face is what it transforms into
     const face = faces[faceIndex] || faces[0];
@@ -191,28 +191,23 @@ function createPermanent(card, timestamp, opts = {}) {
   // Resolve multi-face card data
   const faceIndex = opts.faceIndex || 0;
   const resolvedCard = card._isFaceResolved ? card : _resolveCardFace(card, faceIndex);
-  
   const types = parseTypeLine(resolvedCard.type_line || '');
   const isToken = opts.isToken || _isTokenCard(card) || false;
   // Replace proper nouns in oracle text that match the card name with "this card"/"this token"
   let oracleText = resolvedCard.oracle_text || '';
   oracleText = _stripReminderText(oracleText);
   oracleText = _replaceProperNounSelfRef(resolvedCard.name, oracleText, isToken);
-  
-  // For multi-face cards with card_faces, also try replacing the full card name (both faces)
-  if (card.card_faces && card.name !== resolvedCard.name) {
-    oracleText = _replaceProperNounSelfRef(card.name, oracleText, isToken);
-  }
-  
-  // Detect X in mana cost and prompt for value (handled at addPermanent level)
+  // For multi-face cards, also try replacing the full card name (both faces)
+  if (card.card_faces && card.name !== resolvedCard.name) oracleText = _replaceProperNounSelfRef(card.name, oracleText, isToken);
+
   const imageUri = resolvedCard.image_uris?.small || resolvedCard.image_uris?.normal || null;
-  
+
   const perm = {
     id: 'perm_' + (++_permIdCounter),
     name: resolvedCard.name,
     timestamp,
-    owner: (typeof Battlefield !== 'undefined' ? Battlefield.activePlayerId : 'player_0'),
-    controller: (typeof Battlefield !== 'undefined' ? Battlefield.activePlayerId : 'player_0'),
+    owner: Battlefield.activePlayerId,
+    controller: Battlefield.activePlayerId,
     printedTypes:      types.types,
     printedSupertypes: types.supertypes,
     printedSubtypes:   types.subtypes,
@@ -252,13 +247,9 @@ function createPermanent(card, timestamp, opts = {}) {
     // Store face images
     perm.faceImages = card.card_faces.map(f => f.image_uris?.small || f.image_uris?.normal || null);
     // For non-transformable, non-chooseable, non-room layouts, store that all faces are active
-    if (!perm.isTransformable && !perm.isChooseableFace && !perm.isRoom) {
-      perm.allFacesActive = true;
-    }
-    // Store the full card name (e.g. "Commit // Memory") for chooseable-face cards
-    if (perm.isChooseableFace) {
-      perm.fullCardName = card.name;
-    }
+    if (!perm.isTransformable && !perm.isChooseableFace && !perm.isRoom) perm.allFacesActive = true;
+    // The full card name (e.g. "Commit // Memory") for chooseable-face cards
+    if (perm.isChooseableFace) perm.fullCardName = card.name;
     // Room cards: store per-face data and start with both doors locked
     if (perm.isRoom) {
       perm.roomLocked = [true, true];
@@ -273,28 +264,15 @@ function createPermanent(card, timestamp, opts = {}) {
     }
   }
 
-  // Detect sideways card layouts (Battles, split/Room cards)
-  // These cards display their images rotated and need orientation adjustment
+  // Sideways layouts (Battles, split/Room cards): images are shown rotated
   const _layout = card.layout || '';
-  if (_layout === 'battle' || _layout === 'split' || _layout === 'planar') {
-    perm.isSideways = true;
-  }
+  if (_layout === 'battle' || _layout === 'split' || _layout === 'planar') perm.isSideways = true;
 
-  // Detect Mutate keyword in oracle text
-  if (/\bmutate\b/i.test(resolvedCard.oracle_text || '')) {
-    perm.hasMutate = true;
-  }
-
-  // Detect Bestow keyword in oracle text (CR 702.102)
-  if (/\bbestow\b/i.test(resolvedCard.oracle_text || '')) {
-    perm.hasBestow = true;
-  }
-
-  // Detect Imprint keyword in oracle text (CR 702.49). The keyword itself does nothing —
-  // only the payoff sentences create effects. The flag drives the Imprint button UI.
-  if (/^imprint\s*[—\-]/im.test(resolvedCard.oracle_text || '')) {
-    perm.hasImprint = true;
-  }
+  const rawOracle = resolvedCard.oracle_text || '';
+  if (/\bmutate\b/i.test(rawOracle)) perm.hasMutate = true;
+  if (/\bbestow\b/i.test(rawOracle)) perm.hasBestow = true;   // CR 702.102
+  // Imprint (CR 702.49): the keyword does nothing itself, only the payoff sentences create effects. The flag drives the Imprint button.
+  if (/^imprint\s*[—\-]/im.test(rawOracle)) perm.hasImprint = true;
 
   // Detect saga chapter thresholds from ability lines
   // Roman numerals at start of ability lines indicate lore counter requirements
@@ -313,31 +291,19 @@ function createPermanent(card, timestamp, opts = {}) {
     perm.classLevel = 1; // Classes start at level 1
   }
 
-  // Detect leveler (Level up) creatures from ability lines
-  // Oracle format: "Level up {cost}" followed by "LEVEL N-M" / "LEVEL N+" brackets
-  // Each bracket defines a P/T and optional abilities active only in that level range.
+  // Leveler (Level up): "Level up {cost}" then "LEVEL N-M" / "LEVEL N+" brackets, each with a P/T and abilities for that range.
+  // Its 'level' counter type is added so the counter UI shows it.
   if (perm.printedAbilities.length > 0 && !perm._classLevelThresholds) {
     perm._levelerData = _parseLevelerLevels(perm.printedAbilities, perm.printedPower, perm.printedToughness);
-    if (perm._levelerData) {
-      // Auto-add 'level' counter type so counter UI shows it
-      if (!perm.oracleCounterTypes.includes('level')) {
-        perm.oracleCounterTypes.push('level');
-      }
-    }
+    if (perm._levelerData && !perm.oracleCounterTypes.includes('level')) perm.oracleCounterTypes.push('level');
   }
 
-  // Detect spacecraft station abilities from ability lines
-  // Oracle format: "N+ | [ability]" lines gated by charge counters >= N (cumulative).
+  // Spacecraft station: "N+ | [ability]" lines gated by charge counters >= N (cumulative); adds the 'charge' counter type.
   if (perm.printedAbilities.length > 0 && !perm._classLevelThresholds && !perm._levelerData) {
-    perm._spacecraftData = _parseSpacecraftStations(perm.printedAbilities, resolvedCard.oracle_text || '');
-    if (perm._spacecraftData) {
-      // Auto-add 'charge' counter type so counter UI shows it (station uses charge counters)
-      if (!perm.oracleCounterTypes.includes('charge')) {
-        perm.oracleCounterTypes.push('charge');
-      }
-    }
+    perm._spacecraftData = _parseSpacecraftStations(perm.printedAbilities, rawOracle);
+    if (perm._spacecraftData && !perm.oracleCounterTypes.includes('charge')) perm.oracleCounterTypes.push('charge');
   }
-  
+
   return perm;
 }
 
@@ -354,16 +320,11 @@ function _parseSagaChapters(abilities) {
   const chapterRegex = /^([IVXLC]+(?:\s*,\s*[IVXLC]+)*)\s*\u2014/;
   for (let i = 0; i < abilities.length; i++) {
     const match = abilities[i].match(chapterRegex);
-    if (match) {
-      // Parse the roman numerals in the chapter header
-      const numerals = match[1].split(',').map(s => s.trim());
-      const values = numerals.map(n => ROMAN_MAP[n]).filter(v => v !== undefined);
-      if (values.length > 0) {
-        // Store the minimum lore counter threshold needed to activate this chapter
-        thresholds.set(i, Math.min(...values));
-        // Track the highest chapter numeral across all lines
-        maxChapter = Math.max(maxChapter, ...values);
-      }
+    if (!match) continue;
+    const values = match[1].split(',').map(s => ROMAN_MAP[s.trim()]).filter(v => v !== undefined);
+    if (values.length > 0) {
+      thresholds.set(i, Math.min(...values));   // the lowest numeral: the lore counters that trigger the chapter
+      maxChapter = Math.max(maxChapter, ...values);
     }
   }
   return thresholds.size > 0 ? { thresholds, maxChapter } : null;
@@ -383,15 +344,9 @@ function _parseClassLevels(abilities) {
   let currentLevel = 1;
   for (let i = 0; i < abilities.length; i++) {
     const match = abilities[i].match(levelLineRegex);
-    if (match) {
-      const level = parseInt(match[1], 10);
-      // The level-up line itself belongs to the level it grants
-      thresholds.set(i, level);
-      currentLevel = level;
-    } else {
-      // Ability line: belongs to currentLevel
-      thresholds.set(i, currentLevel);
-    }
+    // The level-up line belongs to the level it grants, any other line to the current level
+    if (match) currentLevel = parseInt(match[1], 10);
+    thresholds.set(i, currentLevel);
   }
   return thresholds.size > 0 ? thresholds : null;
 }
@@ -416,30 +371,25 @@ function _parseLevelerLevels(abilities, printedPower, printedToughness) {
 
   const levelLineRegex = /^LEVEL\s+(\d+)([+-])(\d*)$/i;
   const ptRegex = /^(\*|\d+)\/(\*|\d+)$/;
-  
+
   const brackets = [];
-  // Bracket 0: the base level (level 0, before any LEVEL line)
-  // The base P/T is the card's printed P/T, abilities are "Level up {cost}" line only
+  // Bracket 0: level 0, before any LEVEL line: the printed P/T and the always-active "Level up {cost}" line
   brackets.push({
     min: 0, max: 0,
     power: printedPower, toughness: printedToughness,
-    abilityIndices: [levelUpIdx], // Level up is always active
+    abilityIndices: [levelUpIdx],
   });
 
   let currentBracket = null;
-  const abilityIndexToBracket = new Map();
-  // Level up line always belongs to bracket 0
-  abilityIndexToBracket.set(levelUpIdx, 0);
-  
+  const abilityIndexToBracket = new Map([[levelUpIdx, 0]]);
+
   for (let i = 0; i < abilities.length; i++) {
-    if (i === levelUpIdx) continue; // skip the level up line itself
-    
+    if (i === levelUpIdx) continue;
     const levelMatch = abilities[i].match(levelLineRegex);
     if (levelMatch) {
       const minLevel = parseInt(levelMatch[1], 10);
       const op = levelMatch[2]; // '-' for range, '+' for open-ended
       const maxLevel = op === '+' ? Infinity : parseInt(levelMatch[3], 10);
-      
       currentBracket = {
         min: minLevel, max: maxLevel,
         power: null, toughness: null,
@@ -450,8 +400,8 @@ function _parseLevelerLevels(abilities, printedPower, printedToughness) {
       abilityIndexToBracket.set(i, brackets.length - 1);
       continue;
     }
-    
-    // If we're inside a bracket, check for P/T line
+
+    // Inside a bracket: a P/T line, else an ability line of the bracket
     if (currentBracket) {
       const ptMatch = abilities[i].match(ptRegex);
       if (ptMatch && currentBracket.power === null) {
@@ -460,20 +410,14 @@ function _parseLevelerLevels(abilities, printedPower, printedToughness) {
         abilityIndexToBracket.set(i, brackets.length - 1);
         continue;
       }
-      // Otherwise it's an ability line for this bracket
       currentBracket.abilityIndices.push(i);
       abilityIndexToBracket.set(i, brackets.length - 1);
     }
   }
-  
+
   // Must have at least one LEVEL bracket besides the base
   if (brackets.length < 2) return null;
-  
-  return {
-    brackets,
-    abilityIndexToBracket,
-    levelUpLineIndex: levelUpIdx,
-  };
+  return { brackets, abilityIndexToBracket, levelUpLineIndex: levelUpIdx };
 }
 
 /* Parse spacecraft station abilities from ability lines.
@@ -502,10 +446,8 @@ function _parseSpacecraftStations(abilities, rawOracleText) {
   // First pass: find all N+ | lines and their thresholds
   let currentMin = -1; // track current threshold for subsequent lines
   let foundFirstThreshold = false;
-  for (let i = 0; i < abilities.length; i++) {
-    if (i === stationKeyIdx) continue;
-    // Lines before the Station keyword are not station-gated
-    if (i < stationKeyIdx) continue;
+  // (Lines before the Station keyword are not station-gated.)
+  for (let i = stationKeyIdx + 1; i < abilities.length; i++) {
     const match = abilities[i].match(stationAbilityRegex);
     if (match) {
       const min = parseInt(match[1], 10);
@@ -524,20 +466,9 @@ function _parseSpacecraftStations(abilities, rawOracleText) {
   if (thresholds.size === 0) return null;
 
   // Extract creature threshold from raw oracle text reminder: "It's an artifact creature at N+."
-  let creatureThreshold = null;
-  if (rawOracleText) {
-    const ctMatch = rawOracleText.match(/it'?s an artifact creature at (\d+)\+/i);
-    if (ctMatch) {
-      creatureThreshold = parseInt(ctMatch[1], 10);
-    }
-  }
-
-  return {
-    stationLineIndex: stationKeyIdx,
-    thresholds,
-    abilityIndexToBracket,
-    creatureThreshold,
-  };
+  const ctMatch = rawOracleText && rawOracleText.match(/it'?s an artifact creature at (\d+)\+/i);
+  const creatureThreshold = ctMatch ? parseInt(ctMatch[1], 10) : null;
+  return { stationLineIndex: stationKeyIdx, thresholds, abilityIndexToBracket, creatureThreshold };
 }
 
 /* Scan oracle text for special counter type names (e.g., "slumber counter", "lore counter") */
@@ -551,9 +482,7 @@ function _extractOracleCounterTypes(oracleText, subtypes, types) {
   // Match P/T counter patterns: +N/+N, -N/-N, +N/+0, etc.
   const ptRegex = /([+-]\d+\/[+-]\d+)\s+counters?\b/gi;
   let ptm;
-  while ((ptm = ptRegex.exec(oracleText)) !== null) {
-    found.add(ptm[1]);
-  }
+  while ((ptm = ptRegex.exec(oracleText)) !== null) found.add(ptm[1]);
   // Match "[word] counter(s)" patterns
   const regex = /\b(\w+)\s+counters?\b/gi;
   let m;
@@ -607,9 +536,7 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
   // Also try first word if it's a proper noun (capitalized, >2 chars)
   const firstWord = normalizedName.split(/[\s,]/)[0];
   // (Never an article: "The Minstrel's Ballad" on The Wandering Minstrel read "This card Minstrel's Ballad".)
-  if (firstWord.length > 2 && firstWord[0] === firstWord[0].toUpperCase() && !/^the$/i.test(firstWord) && !candidates.includes(firstWord)) {
-    candidates.push(firstWord);
-  }
+  if (firstWord.length > 2 && firstWord[0] === firstWord[0].toUpperCase() && !/^the$/i.test(firstWord) && !candidates.includes(firstWord)) candidates.push(firstWord);
   // Sort candidates longest first to prefer full matches
   candidates.sort((a, b) => b.length - a.length);
   // A card often gives its full name once and its short name after that ("Maarika, Brutal
@@ -621,7 +548,7 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
     const _isFirstWordOnly = candidate === firstWord && candidate !== normalizedName &&
       candidate !== normalizedName.slice(0, Math.max(commaIdx, 0)).trim();
     const _isTypeWord = !!(normalizeTypeWord(candidate.toLowerCase()) ||
-      (typeof TypeCatalog !== 'undefined' && TypeCatalog.classifySubtype && TypeCatalog.classifySubtype(candidate) !== 'unknown'));
+      (TypeCatalog.classifySubtype && TypeCatalog.classifySubtype(candidate) !== 'unknown'));
     if (matchedLonger && _isFirstWordOnly && (/^(?:the|a|an|of|to|in)$/i.test(candidate) || _isTypeWord)) continue;
     // When the full name never appears, a first word that is also a type can still be the
     // card's short name ("Gideon becomes a 4/4 …"), but only where it stands alone as a
@@ -642,17 +569,13 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
       // Check what comes before this match
       const before = result.substring(Math.max(0, offset - 30), offset);
       // Non-subject contexts: after articles, "is a/an", "becomes a", "colorless/color words"
-      if (/\b(?:a|an|the|is\s+a|is\s+an|becomes?\s+a|becomes?\s+an|colorless|white|blue|black|red|green)\s*$/i.test(before)) {
-        return match; // keep original, not a self-reference
-      }
+      if (/\b(?:a|an|the|is\s+a|is\s+an|becomes?\s+a|becomes?\s+an|colorless|white|blue|black|red|green)\s*$/i.test(before)) return match;
       // "creatures you control named Timberpack Wolf", "exactly two permanents named Mothers
       // Yamazaki": a name to match, not the card itself (CR 201.4).
       if (/\bnamed\s+$/i.test(before)) return match;
       // "other Sliver", "another attacking Goblin": a name can't be "other" than itself, so
       // this is the creature type (Sliver Legion, Squirrel Mob, Goblin Piledriver).
-      if (/\b(?:an)?other\s+(?:(?:attacking|blocking|tapped|untapped|nontoken|legendary)\s+)?$/i.test(before)) {
-        return match;
-      }
+      if (/\b(?:an)?other\s+(?:(?:attacking|blocking|tapped|untapped|nontoken|legendary)\s+)?$/i.test(before)) return match;
       if (_typeWordShortName &&
           (/(?:\b(?:all|each|every|target|this|that|those|these|of|more|two|three|four|five|X|amass|attacking|blocking|tapped|untapped|legendary|non-?\w*)|\d+\/\d+|\b[A-Z][\w-]*)\s+$/.test(before) ||
            /^\s+(?:creatures?|permanents?|cards?|spells?|planeswalkers?|tokens?|artifacts?|enchantments?|lands?|you control|your opponents control|on the battlefield|or\b|and\b)/i.test(result.substring(offset + match.length, offset + match.length + 30)))) {
@@ -680,9 +603,7 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
         if (phrase && phrase.type.split(' ')[0] === match) return match;
       }
       // After "type" or "subtype" words
-      if (/\b(?:the\s+type|the\s+subtype|type|subtype)\s*$/i.test(before)) {
-        return match; // keep original
-      }
+      if (/\b(?:the\s+type|the\s+subtype|type|subtype)\s*$/i.test(before)) return match;
       // Inside a quoted ability granted to another permanent the name is this card, not the one
       // with the ability: 'Equipped creature has "{T}, Sacrifice Blazing Torch: Blazing Torch deals
       // 2 damage to any target."' read "Sacrifice this card" on the creature. Granted to the card
@@ -703,10 +624,7 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
       }
       // Capitalize at sentence boundaries (start of text or after . ! ? or newline)
       const trimmedBefore = before.trimEnd();
-      if (trimmedBefore.length === 0 || /[.!?\n]$/.test(trimmedBefore)) {
-        return selfWord.charAt(0).toUpperCase() + selfWord.slice(1);
-      }
-      return selfWord;
+      return trimmedBefore.length === 0 || /[.!?\n]$/.test(trimmedBefore) ? selfWord.charAt(0).toUpperCase() + selfWord.slice(1) : selfWord;
     });
   }
   return result;
@@ -731,10 +649,7 @@ function parseTypeLine(typeLine) {
   const supertypeWords = ['Basic', 'Legendary', 'Snow', 'World', 'Ongoing'];
   // For multi-face type lines (e.g. "Enchantment — Room // Enchantment — Room"),
   // parse only the first face's type line (or the combined if no //)
-  let effectiveTypeLine = typeLine;
-  if (typeLine.includes(' // ')) {
-    effectiveTypeLine = typeLine.split(' // ')[0].trim();
-  }
+  const effectiveTypeLine = typeLine.includes(' // ') ? typeLine.split(' // ')[0].trim() : typeLine;
   // Split on em-dash (U+2014), en-dash (U+2013), or similar separators
   const parts = effectiveTypeLine.split(/\s*[\u2014\u2013]\s*/).map(s => s.trim());
   if (parts.length === 1) {
@@ -746,7 +661,7 @@ function parseTypeLine(typeLine) {
   const supertypes = leftWords.filter(w => supertypeWords.includes(w));
   const types = leftWords.filter(w => !supertypeWords.includes(w) && w !== '//' && w !== 'Token');
   const subtypes = parts[1] ? _splitSubtypes(parts[1]) : [];
-  
+
   // For multi-face cards, also grab types/subtypes from the second face
   if (typeLine.includes(' // ')) {
     const secondHalf = typeLine.split(' // ').slice(1).join(' // ').trim();
@@ -757,12 +672,9 @@ function parseTypeLine(typeLine) {
       else if (w !== '//' && w !== 'Token') { if (!types.includes(w)) types.push(w); }
     }
     if (secondParts[1]) {
-      for (const w of _splitSubtypes(secondParts[1])) {
-        if (!subtypes.includes(w)) subtypes.push(w);
-      }
+      for (const w of _splitSubtypes(secondParts[1])) if (!subtypes.includes(w)) subtypes.push(w);
     }
   }
-  
   return { supertypes, types, subtypes };
 }
 
@@ -775,11 +687,8 @@ function extractAbilities(oracleText) {
    Scryfall puts these in parentheses (reminder text) which gets stripped,
    so we re-add them based on the card's subtypes. */
 function _addIntrinsicLandMana(abilities, subtypes) {
-  if (typeof BASIC_LAND_MANA === 'undefined') return;
   for (const st of subtypes) {
-    if (BASIC_LAND_MANA[st] && !abilities.includes(BASIC_LAND_MANA[st])) {
-      abilities.push(BASIC_LAND_MANA[st]);
-    }
+    if (BASIC_LAND_MANA[st] && !abilities.includes(BASIC_LAND_MANA[st])) abilities.push(BASIC_LAND_MANA[st]);
   }
 }
 /* [END: PERMANENT] */

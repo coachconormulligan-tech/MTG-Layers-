@@ -78,8 +78,7 @@ function _flagChosenPlayerCount(permanent, countTarget, oracle) {
   if (opp) permanent._chosenPlayerNotYou = 'chosen opponent';
 }
 
-const SIMPLE_TRAIT_CONDITIONS = [
-  { re: /\bis legendary\b/, fn: s => s.supertypes.includes('Legendary') },
+const SIMPLE_TRAIT_CONDITIONS = [{ re: /\bis legendary\b/, fn: s => s.supertypes.includes('Legendary') },
   { re: _typeCondition('is a creature'), fn: s => s.types.includes('Creature') },
   { re: _typeCondition('is an? artifact'), fn: s => s.types.includes('Artifact') },
   { re: _typeCondition('is an? enchantment'), fn: s => s.types.includes('Enchantment') },
@@ -112,9 +111,7 @@ const WORD_TO_NUM = {
 const ROMAN_MAP = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
 /* Canonical MTG evergreen + historical keyword list. Used by parseKeywordList and the
    "and has" / leveler / spacecraft keyword scanners. */
-const KEYWORD_LIST = [
-  'flying', 'first strike', 'double strike', 'deathtouch', 'haste',
-  'hexproof', 'indestructible', 'lifelink', 'menace', 'reach',
+const KEYWORD_LIST = ['flying', 'first strike', 'double strike', 'deathtouch', 'haste', 'hexproof', 'indestructible', 'lifelink', 'menace', 'reach',
   'trample', 'vigilance', 'flash', 'defender', 'fear', 'intimidate',
   'shroud', 'wither', 'infect', 'prowess', 'ward',
   'plainswalk', 'islandwalk', 'swampwalk', 'mountainwalk', 'forestwalk',
@@ -138,8 +135,7 @@ const KEYWORD_LIST = [
   'melee', 'firebending', 'afflict', 'poisonous',
 ];
 const KEYWORD_SET = new Set(KEYWORD_LIST);
-const PARAMETERIZED_KEYWORDS = new Set([
-  'ward', 'crew', 'renown', 'fabricate', 'bushido', 'soulshift',
+const PARAMETERIZED_KEYWORDS = new Set(['ward', 'crew', 'renown', 'fabricate', 'bushido', 'soulshift',
   'annihilator', 'modular', 'dredge', 'casualty', 'toxic', 'backup',
   'ravenous', 'squad', 'afterlife', 'tribute', 'rampage', 'flanking',
   'sunburst', 'storm', 'cascade', 'exalted', 'battle cry',
@@ -152,7 +148,6 @@ function _wordThresh(w) { return WORD_TO_NUM[w.toLowerCase()] || parseInt(w) || 
    never to the player whose tab is open. The source's state in allStates carries its controller
    after Layer 2; the permanent being modified stands in when the source has no state. */
 function _gsOfController(srcId, state, allStates) {
-  if (typeof Battlefield === 'undefined') return null;
   const src = (allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state;
   const pl = src && (Battlefield.players || []).find(p => p.id === src.controller);
   return pl && pl.gameState ? pl.gameState : (Battlefield.gameState || null);
@@ -161,7 +156,6 @@ function _gsOfController(srcId, state, allStates) {
    (Guul Draz Specter) is any opponent of the source's controller, "a player" / "each player" any or every
    player; otherwise the source's controller. Returns { states, every } or null with no board. */
 function _gsOfNamedPlayers(ct, srcId, state, allStates) {
-  if (typeof Battlefield === 'undefined') return null;
   const m = ct.match(/\b(an?|each) (opponent|player) (?:has|have)\b/);
   if (!m) { const gs = _gsOfController(srcId, state, allStates); return gs ? { states: [gs], every: true } : null; }
   const src = (allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state;
@@ -176,8 +170,15 @@ function _gsOfNamedPlayers(ct, srcId, state, allStates) {
    ("it", "enchanted creature") is the permanent being modified. `at` is where "has" stands in ct. */
 function _counterHolder(ct, at, selfId) {
   if (!selfId || !/\bthis [\w-]+\s+$/.test(ct.slice(0, at))) return (s) => s;
-  return (s, allStates) => (allStates && allStates.get(selfId)) ||
-    (typeof Battlefield !== 'undefined' && Battlefield.getPermById(selfId)) || {};
+  return (s, allStates) => (allStates && allStates.get(selfId)) || Battlefield.getPermById(selfId) || {};
+}
+/* A condition on the source controller's game state: `test(gs)`, or `dflt` while there is none. */
+function _gsTest(srcId, test, dflt) {
+  return (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? test(gs) : dflt; };
+}
+/* The states in `allStates` under the control of `state`'s controller (all of them while it has none). */
+function _controlledBy(state, allStates) {
+  return [...allStates.values()].filter(s => !state.controller || s.controller === state.controller);
 }
 function _anyOrEvery(named, test) {
   if (!named) return null;
@@ -200,8 +201,7 @@ const CONDITION_PARSERS = [
     if (!m) return null;
     const abText = m[1].toLowerCase().trim().replace(/\s+/g, ' ');
     return () => {
-      if (typeof Battlefield === 'undefined' || typeof _getImprintedExileEntries === 'undefined') return false;
-      for (const e of _getImprintedExileEntries(srcId)) {
+            for (const e of _getImprintedExileEntries(srcId)) {
         const cardObj = e.card || {};
         const text = ((cardObj.oracle_text || '') + ' ' + (cardObj.type_line || '')).toLowerCase();
         // "landwalk" generically matches any *walk variant.
@@ -214,10 +214,9 @@ const CONDITION_PARSERS = [
   },
 
   // --- Odric, Lunarch Marshal: "an X you control has [ability]" ---
-  // A keyword counts only when it appears as a standalone token in a keyword-list
-  // ability line, never inside the rules text of a triggered/activated/static
-  // ability (Odric's own trigger lists every keyword in its tail; a naive
-  // substring scan would treat Odric himself as having all 13 keywords).
+  // A keyword counts only when it appears as a standalone token in a keyword-list ability line, never inside the rules text of a
+  // triggered/activated/static ability (Odric's own trigger lists every keyword in its tail; a naive substring scan would treat Odric
+  // himself as having all 13 keywords).
   (ct) => {
     const m = ct.match(/^an?\s+(\w+(?:\s+\w+)?)\s+you\s+control\s+has\s+(.+)$/i);
     if (!m) return null;
@@ -245,19 +244,16 @@ const CONDITION_PARSERS = [
   },
 
   // --- A card in another zone ---
-  // "the top card of your library is a creature card" (Mul Daya Channelers, Crown of Convergence),
-  // "… is black" (Vampire Nocturnus), "the top card of your graveyard is a creature card"
-  // (Volrath's Shapeshifter): that card of the source's controller, false while there is none.
-  // Must precede the colour check, which tests the permanent itself. Card types and colours only:
-  // a line whose condition is read leaves the printed abilities, so a subtype (Conspicuous Snoop,
-  // whose effect has its own filter) is left unread.
+  // "the top card of your library is a creature card" (Mul Daya Channelers, Crown of Convergence), "… is black" (Vampire Nocturnus), "the
+  // top card of your graveyard is a creature card" (Volrath's Shapeshifter): that card of the source's controller, false while there is
+  // none. Must precede the colour check, which tests the permanent itself. Card types and colours only: a line whose condition is read
+  // leaves the printed abilities, so a subtype (Conspicuous Snoop, whose effect has its own filter) is left unread.
   (ct, srcId) => {
     const m = ct.match(/^the top card of your (library|graveyard) is (?:(white|blue|black|red|green)|an? ([a-z]+(?: (?:or )?[a-z]+)*) card)$/);
     if (!m) return null;
     if (m[3] && !m[3].split(/ (?:or )?/).every(w => COLOR_NAMES[w] || _ZONE_CLAUSE_TYPE_WORDS[w])) return null;
     const zone = m[1], quality = m[2] || m[3];
     return (state, allStates) => {
-      if (typeof Battlefield === 'undefined') return false;
       const you = ((allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state || {}).controller;
       return _zoneCardIs(zone === 'library' ? Battlefield.getLibraryTop(you) : Battlefield.getGraveyardTop(you), quality, zone);
     };
@@ -266,8 +262,7 @@ const CONDITION_PARSERS = [
   (ct, srcId, selfId) => {
     const m = ct.match(/^a card exiled with (?:this [a-z]+|it) is an? ([a-z]+(?: (?:or )?[a-z]+)*) card$/);
     if (!m) return null;
-    return () => typeof Battlefield !== 'undefined' &&
-      _getImprintedExileEntries(selfId).some(e => _zoneCardIs(e.card, m[1], 'exile'));
+    return () => _getImprintedExileEntries(selfId).some(e => _zoneCardIs(e.card, m[1], 'exile'));
   },
 
   // --- Simple trait/type checks (legendary, creature, etc.) ---
@@ -278,14 +273,14 @@ const CONDITION_PARSERS = [
   },
 
   // --- Equipped / enchanted traits ---
-  // "As long as you control enchanted creature, it gets +2/+2. Otherwise, it can't block."
-  // (Mishra's Domination): who controls the permanent it is attached to, the source's controller
-  // being "you". Must precede the bare "is enchanted" check, which held for an opponent's creature.
+  // "As long as you control enchanted creature, it gets +2/+2. Otherwise, it can't block." (Mishra's Domination): who controls the
+  // permanent it is attached to, the source's controller being "you". Must precede the bare "is enchanted" check, which held for an
+  // opponent's creature.
   (ct, srcId) => {
     const m = ct.match(/^you (don't |do not )?control (?:the )?(?:enchanted|equipped) (?:creature|permanent|artifact|land|planeswalker)$/);
     if (!m) return null;
     return (state, allStates) => {
-      const src = (allStates && allStates.get(srcId)) || (typeof Battlefield !== 'undefined' ? Battlefield.getPermById(srcId) : null);
+      const src = (allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId);
       if (!src || !state) return false;
       return (state.controller === src.controller) !== !!m[1];
     };
@@ -298,27 +293,24 @@ const CONDITION_PARSERS = [
   (ct) => /\bequipped\b.*\benchanted\b|\benchanted\b.*\bequipped\b/.test(ct)
     ? (s) => (s.traits || []).includes('Equipped') && (s.traits || []).includes('Enchanted')
     : null,
-  // "is equipped" / "equipped creature". Must precede the "is a [subtype]" branch
-  // so "equipped" isn't mistaken for a subtype word.
-  (ct) => (/\b(?:is\s+)?equipped\b/.test(ct) && !/enchanted/.test(ct))
-    ? (s) => (s.traits || []).includes('Equipped')
-    : null,
-  // "enchanted permanent is a creature/artifact/enchantment/land" — subject is the
-  // enchanted permanent's type. Must precede the bare "is enchanted" check.
+  // "is equipped" / "equipped creature". Must precede the "is a [subtype]" branch so "equipped" isn't mistaken for a subtype word.
+  (ct) => (/\b(?:is\s+)?equipped\b/.test(ct) && !/enchanted/.test(ct)) ? (s) => (s.traits || []).includes('Equipped') : null,
+  // "enchanted permanent is a creature/artifact/enchantment/land" — subject is the enchanted permanent's type. Must precede the bare "is
+  // enchanted" check.
   (ct) => /\benchanted\b.*\bis a creature\b/.test(ct) ? (s) => s.types.includes('Creature') : null,
   (ct) => /\benchanted\b.*\bis an? artifact\b/.test(ct) ? (s) => s.types.includes('Artifact') : null,
   (ct) => /\benchanted\b.*\bis an? enchantment\b/.test(ct) ? (s) => s.types.includes('Enchantment') : null,
   (ct) => /\benchanted\b.*\bis a land\b/.test(ct) ? (s) => s.types.includes('Land') : null,
-  // "it is white/blue/black/red/green" — must precede "is enchanted" so
-  // "enchanted creature is white" checks the color, not the Enchanted trait.
+  // "it is white/blue/black/red/green" — must precede "is enchanted" so "enchanted creature is white" checks the color, not the Enchanted
+  // trait.
   (ct) => {
     for (const [cName, cCode] of Object.entries(COLOR_NAMES)) {
       if (ct.includes(`is ${cName}`)) return (s) => s.colors.includes(cCode);
     }
     return null;
   },
-  // "enchanted permanent is an Equipment" (Rune cycle) — the enchanted permanent's subtype.
-  // Must precede the bare "is enchanted" check, which is true of anything wearing an Aura.
+  // "enchanted permanent is an Equipment" (Rune cycle) — the enchanted permanent's subtype. Must precede the bare "is enchanted" check,
+  // which is true of anything wearing an Aura.
   (ct) => {
     const m = ct.match(/\benchanted\s+\w+\s+is\s+an?\s+(\w+)\s*$/);
     if (!m || COLOR_NAMES[m[1]] || CARD_TYPE_WORDS[m[1]]) return null;
@@ -326,9 +318,7 @@ const CONDITION_PARSERS = [
     return (s) => s.subtypes.includes(subtype);
   },
   // "is enchanted" / "enchanted creature". Must precede the "is a [subtype]" branch.
-  (ct) => (/\b(?:is\s+)?enchanted\b/.test(ct) && !/equipped/.test(ct))
-    ? (s) => (s.traits || []).includes('Enchanted')
-    : null,
+  (ct) => (/\b(?:is\s+)?enchanted\b/.test(ct) && !/equipped/.test(ct)) ? (s) => (s.traits || []).includes('Enchanted') : null,
   // "it is a [subtype]" — falls through if word is a color or known type (handled above).
   (ct) => {
     const m = ct.match(/\bis (?:a |an )?(\w+)\s*$/);
@@ -346,21 +336,19 @@ const CONDITION_PARSERS = [
     if (!m) return null;
     const wanted = m[1].trim().toLowerCase();
     return (state, allStates) => {
-      if (!allStates || typeof Battlefield === 'undefined') return false;
+      if (!allStates) return false;
       const you = (allStates.get(srcId) || state).controller;
       return Battlefield.permanents.some(p => {
         if (!p._isEquipEffect) return false;
         const eq = allStates.get(p._equipSourceId), on = allStates.get(p._equipTargetId);
-        return !!eq && !!on && (eq.name || '').toLowerCase() === wanted &&
-          on.types.includes('Creature') && on.controller === you;
+        return !!eq && !!on && (eq.name || '').toLowerCase() === wanted && on.types.includes('Creature') && on.controller === you;
       });
     };
   },
 
   // --- Counter conditions ---
-  // Each reads the counters of _counterHolder: the source for "this enchantment has …", else the
-  // permanent being modified.
-  // "has N or more counters on it" — counters of any kind (Ezio, Brash Novice; Hero of Bretagard).
+  // Each reads the counters of _counterHolder: the source for "this enchantment has …", else the permanent being modified. "has N or more
+  // counters on it" — counters of any kind (Ezio, Brash Novice; Hero of Bretagard).
   (ct, srcId, selfId) => {
     const m = ct.match(/has\s+(\w+)\s+or\s+more\s+counters\b/);
     if (!m) return null;
@@ -368,15 +356,13 @@ const CONDITION_PARSERS = [
     const holder = _counterHolder(ct, m.index, selfId);
     return (s, allStates) => Object.values(holder(s, allStates).counters || {}).reduce((n, v) => n + (v > 0 ? v : 0), 0) >= threshold;
   },
-  // "an opponent has three or more poison counters" (Corrupted — Zealot's Conviction, Bonepicker
-  // Skirge): the Poison counters of every other player in Game State.
-  // Must precede the counters-on-this-permanent check below.
+  // "an opponent has three or more poison counters" (Corrupted — Zealot's Conviction, Bonepicker Skirge): the Poison counters of every
+  // other player in Game State. Must precede the counters-on-this-permanent check below.
   (ct, srcId) => {
     const m = ct.match(/\b(an|each) opponent has (\w+) or more poison counters?\b/);
     if (!m) return null;
     const threshold = _wordThresh(m[2]);
     return (state, allStates) => {
-      if (typeof Battlefield === 'undefined') return false;
       const you = ((allStates && allStates.get(srcId)) || state || {}).controller || Battlefield.activePlayerId;
       const opps = (Battlefield.players || []).filter(pl => pl.id !== you);
       const has = pl => ((pl.gameState && pl.gameState.poisonCounters) || 0) >= threshold;
@@ -419,9 +405,8 @@ const CONDITION_PARSERS = [
   },
 
   // --- Optional additional cost of a spell (kicker, bargain, madness / mayhem cost) ---
-  // "[additional cost paid]" / "[additional cost not paid]" — what _splitConditionalBranches
-  // writes for "If this spell was kicked, …" and the sentence it replaces. Read from the
-  // spell's Kicked toggle (perm.additionalCostPaid). "[additional cost 2 paid]" is the second
+  // "[additional cost paid]" / "[additional cost not paid]" — what _splitConditionalBranches writes for "If this spell was kicked, …" and
+  // the sentence it replaces. Read from the spell's Kicked toggle (perm.additionalCostPaid). "[additional cost 2 paid]" is the second
   // toggle of a spell with two cast conditions (Cankerous Thirst: {B} spent, {G} spent).
   (ct, srcId) => {
     const m = ct.match(/^\[additional cost (\d+ )?(not )?paid\]$/);
@@ -429,16 +414,15 @@ const CONDITION_PARSERS = [
     const field = 'additionalCostPaid' + (m[1] ? m[1].trim() : '');
     const wantPaid = !m[2];
     const asked = () => {
-      const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(srcId) : null;
+      const src = Battlefield.getPermById(srcId);
       return !!(src && src[field]) === wantPaid;
     };
     asked._toggle = true;
     return asked;
   },
 
-  // "[6 is 6 or more]" / "[X is 4 or greater]" — what _splitConditionalBranches writes for a
-  // spell's "If X is 6 or more, …" (Dance of the Manse). X is substituted before parsing, so
-  // this is simply true or false; with no value given for X it is false.
+  // "[6 is 6 or more]" / "[X is 4 or greater]" — what _splitConditionalBranches writes for a spell's "If X is 6 or more, …" (Dance of the
+  // Manse). X is substituted before parsing, so this is simply true or false; with no value given for X it is false.
   (ct) => {
     const m = ct.match(/^\[(x|\d+) is (\d+) or (more|greater|less|fewer)\]$/i);
     if (!m) return null;
@@ -448,23 +432,19 @@ const CONDITION_PARSERS = [
   },
 
   // --- Game-state conditions (the source controller's game state, _gsOfController) ---
-  (ct, srcId) => /\b(?:it(?:'s| is)\s+your\s+turn|during\s+your\s+turn|on\s+your\s+turn)\b/.test(ct)
-    ? (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? gs.isYourTurn : true; }
+  (ct, srcId) => /\b(?:it(?:'s| is)\s+your\s+turn|during\s+your\s+turn|on\s+your\s+turn)\b/.test(ct) ? _gsTest(srcId, gs => gs.isYourTurn, true)
     : null,
   (ct, srcId) => /\b(?:it(?:'s| is)\s+not\s+your\s+turn|not\s+your\s+turn|during\s+(?:an?\s+)?opponent'?s?\s+turn)\b/.test(ct)
-    ? (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? !gs.isYourTurn : true; }
+    ? _gsTest(srcId, gs => !gs.isYourTurn, true)
     : null,
   // "you have the city's blessing" (Ascend): the City's Blessing toggle in Game State.
-  (ct, srcId) => /\byou have the city's blessing\b/.test(ct)
-    ? (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? !!gs.hasCityBlessing : false; }
-    : null,
-  // "you're the monarch" (Dawnglade Regent), "you're not the monarch": the Monarch toggle in Game
-  // State; "an opponent is the monarch": any opponent's.
+  (ct, srcId) => /\byou have the city's blessing\b/.test(ct) ? _gsTest(srcId, gs => !!gs.hasCityBlessing, false) : null,
+  // "you're the monarch" (Dawnglade Regent), "you're not the monarch": the Monarch toggle in Game State; "an opponent is the monarch": any
+  // opponent's.
   (ct, srcId) => {
     const m = ct.match(/\b(?:you(?:'re| are)( not)?|(an opponent) is) the monarch\b/);
     if (!m) return null;
     return (state, allStates) => {
-      if (typeof Battlefield === 'undefined') return false;
       if (m[2]) {
         const src = (allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state;
         const you = src ? src.controller : Battlefield.activePlayerId;
@@ -475,9 +455,7 @@ const CONDITION_PARSERS = [
     };
   },
   // "you have the initiative": the Have Initiative toggle in Game State.
-  (ct, srcId) => /\byou have the initiative\b/.test(ct)
-    ? (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? !!gs.hasInitiative : false; }
-    : null,
+  (ct, srcId) => /\byou have the initiative\b/.test(ct) ? _gsTest(srcId, gs => !!gs.hasInitiative, false) : null,
   (ct, srcId) => /\bno cards in hand\b/.test(ct)
     ? (state, allStates) => { const r = _anyOrEvery(_gsOfNamedPlayers(ct, srcId, state, allStates), gs => gs.handSize === 0); return r === null ? true : r; }
     : null,
@@ -494,18 +472,18 @@ const CONDITION_PARSERS = [
     const m = ct.match(/you have (\w+)\s+or\s+more\s+life/);
     if (!m) return null;
     const threshold = _wordThresh(m[1]);
-    return (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? gs.currentLife >= threshold : true; };
+    return _gsTest(srcId, gs => gs.currentLife >= threshold, true);
   },
   // "you have N or less life" (fateful hour — Break of Day).
   (ct, srcId) => {
     const m = ct.match(/you have (\w+)\s+or\s+(?:less|fewer)\s+life/);
     if (!m) return null;
     const threshold = _wordThresh(m[1]);
-    return (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? gs.currentLife <= threshold : false; };
+    return _gsTest(srcId, gs => gs.currentLife <= threshold, false);
   },
-  // "an opponent has 10 or less life" (Bloodghast, Ruthless Cullblade), "a player has 13 or less
-  // life", "each player has …": the life total of any or every such player (_gsOfNamedPlayers).
-  // Must precede the generic "has [ability]" branch, which would read "10 or less life" as an ability.
+  // "an opponent has 10 or less life" (Bloodghast, Ruthless Cullblade), "a player has 13 or less life", "each player has …": the life total
+  // of any or every such player (_gsOfNamedPlayers). Must precede the generic "has [ability]" branch, which would read "10 or less life" as
+  // an ability.
   (ct, srcId) => {
     const m = ct.match(/\b(?:an|a|each) (?:opponent|player) has (\w+)\s+or\s+(more|less|fewer)\s+life\b/);
     if (!m) return null;
@@ -521,56 +499,50 @@ const CONDITION_PARSERS = [
     const m = ct.match(/you have (?:at least )?(\w+)\s+life\s+more\s+than\s+your\s+starting\s+life\s+total/);
     if (!m) return null;
     const threshold = _wordThresh(m[1]);
-    return (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? (gs.currentLife - gs.startingLife) >= threshold : true; };
+    return _gsTest(srcId, gs => (gs.currentLife - gs.startingLife) >= threshold, true);
   },
   // "your life total is [at least] N greater than your starting life total" (alternate phrasing).
   (ct, srcId) => {
     const m = ct.match(/your life total is (?:at least )?(\w+)\s+greater than your starting life total/);
     if (!m) return null;
     const threshold = _wordThresh(m[1]);
-    return (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? (gs.currentLife - gs.startingLife) >= threshold : true; };
+    return _gsTest(srcId, gs => (gs.currentLife - gs.startingLife) >= threshold, true);
   },
   // "your life total is greater than your starting life total" (Elenda, Saint of Dusk).
-  (ct, srcId) => /your life total is greater than your starting life total/.test(ct)
-    ? (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? gs.currentLife > gs.startingLife : true; }
+  (ct, srcId) => /your life total is greater than your starting life total/.test(ct) ? _gsTest(srcId, gs => gs.currentLife > gs.startingLife, true)
     : null,
   // "your life total is less than your starting life total".
-  (ct, srcId) => /your life total is less than your starting life total/.test(ct)
-    ? (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? gs.currentLife < gs.startingLife : true; }
+  (ct, srcId) => /your life total is less than your starting life total/.test(ct) ? _gsTest(srcId, gs => gs.currentLife < gs.startingLife, true)
     : null,
 
-  // "As long as this card is in your graveyard [and …]" (Anger): true only of the source a graveyard
-  // card's static ability has there (Battlefield._syncGraveyardSources), never of the card on the
-  // battlefield. ("This card" has been read as "it" of the card by then.)
+  // "As long as this card is in your graveyard [and …]" (Anger): true only of the source a graveyard card's static ability has there
+  // (Battlefield._syncGraveyardSources), never of the card on the battlefield. ("This card" has been read as "it" of the card by then.)
   (ct, srcId) => /^(?:it|this card) is in (?:your|a) graveyard$/.test(ct)
-    ? () => { const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(srcId) : null; return !!(src && src.isGraveyardSource); }
+    ? () => { const src = Battlefield.getPermById(srcId); return !!(src && src.isGraveyardSource); }
     : null,
 
   // --- Graveyard / exile card-count conditions ---
   // Graveyards: _graveyardCondition (engine-compute.js) reads whose graveyard, which cards and how
-  // many ("there are four or more card types among cards in your graveyard", "an opponent has
-  // eight or more cards in their graveyard", "a graveyard has twenty or more cards in it"). "Your"
-  // is the controller of the source (the permanent, spell or fired ability with the condition),
-  // not of the enchanted creature (Patriarch's Desire) or a fired ability's target; a spell or
-  // fired ability reads the graveyards as they were when it was cast or fired.
+  // many ("there are four or more card types among cards in your graveyard", "an opponent has eight or more cards in their graveyard", "a
+  // graveyard has twenty or more cards in it"). "Your" is the controller of the source (the permanent, spell or fired ability with the
+  // condition), not of the enchanted creature (Patriarch's Desire) or a fired ability's target; a spell or fired ability reads the
+  // graveyards as they were when it was cast or fired.
   (ct, srcId) => {
-    const gy = typeof _graveyardCondition === 'function' ? _graveyardCondition(ct) : null;
+    const gy = _graveyardCondition(ct);
     if (!gy) return null;
     return (state, allStates) => {
-      if (typeof Battlefield === 'undefined') return true;
       const src = (allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state || {};
       return gy(src.controller, state, { sourceId: srcId });
     };
   },
-  // "it has the same name as another creature you control or a creature card in your graveyard"
-  // (Liara of the Flaming Fist, Unexpected Allies; Guardian Project's "doesn't have"): "it" is the
-  // permanent being changed, "you" the source's controller.
+  // "it has the same name as another creature you control or a creature card in your graveyard" (Liara of the Flaming Fist, Unexpected
+  // Allies; Guardian Project's "doesn't have"): "it" is the permanent being changed, "you" the source's controller.
   (ct, srcId) => {
     // (A fired ability's "it" has been written "target creature" by then.)
     const m = ct.match(/^(?:it|target creature) (has|doesn't have) the same name as another creature you control or a creature card in your graveyard$/);
     if (!m) return null;
     return (state, allStates) => {
-      if (typeof Battlefield === 'undefined' || !state) return false;
+      if (!state) return false;
       const you = ((allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state).controller;
       const name = String(state.name || '').toLowerCase();
       // (Names are shared as CR 201.2a has it: _statesShareName, so Spy Kit's names count.)
@@ -596,8 +568,8 @@ const CONDITION_PARSERS = [
       return m[1] === 'has' ? same : !same;
     };
   },
-  // "there are N or more [qualifier] cards in exile". "your" scopes to the source controller's
-  // cards; any other determiner counts every player's.
+  // "there are N or more [qualifier] cards in exile". "your" scopes to the source controller's cards; any other determiner counts every
+  // player's.
   (ct, srcId) => {
     const m = ct.match(/there (?:are|is)\s+(\w+\s+or\s+more|an?)\s+(?:(.+?)\s+)?cards?\s+in\s+(your|a|an|all|each|their|every)?\s*exile\b/);
     if (!m) return null;
@@ -605,10 +577,8 @@ const CONDITION_PARSERS = [
     const qualifier = (m[2] || '').trim();
     const yoursOnly = (m[3] || '').toLowerCase() === 'your';
     const either = qualifier.split(/\s+or\s+/i);
-    const matches = (card) => (typeof _zoneCardMatchesQualifier === 'function')
-      ? either.some(q => _zoneCardMatchesQualifier(_zoneCardFront(card), q)) : true;
+    const matches = (card) => either.some(q => _zoneCardMatchesQualifier(_zoneCardFront(card), q));
     return (state, allStates) => {
-      if (typeof Battlefield === 'undefined') return true;
       const ctrl = ((allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state || {}).controller;
       let count = 0;
       for (const e of (Battlefield.exile || [])) {
@@ -619,39 +589,33 @@ const CONDITION_PARSERS = [
     };
   },
 
-  // A card of no zone read above: "it is a land card" of a card revealed or exiled as the ability
-  // resolves, "the top card of target player's graveyard is a creature card" (Guiding Spirit).
-  // The board does not show it, and it is never the permanent being changed, so it does not hold;
-  // what it gates is asked with a toggle where it changes the board (the Deceivers, Paroxysm).
-  // (Not null: an unread condition is cut from the text and what it gated would always apply.)
-  // Must follow the graveyard count, which reads "there is a land card in your graveyard".
+  // A card of no zone read above: "it is a land card" of a card revealed or exiled as the ability resolves, "the top card of target
+  // player's graveyard is a creature card" (Guiding Spirit). The board does not show it, and it is never the permanent being changed, so it
+  // does not hold; what it gates is asked with a toggle where it changes the board (the Deceivers, Paroxysm). (Not null: an unread
+  // condition is cut from the text and what it gated would always apply.) Must follow the graveyard count, which reads "there is a land
+  // card in your graveyard".
   (ct) => _UNSEEN_CARD_CONDITION_RE.test(ct) ? () => false : null,
 
   // --- Commander / command zone ---
   // Eminence: "this card is in the command zone or on the battlefield" — true when
   // source is a commander; pseudo-perms (source not on battlefield) also satisfy.
-  (ct, srcId) => /\b(?:this card|it) is in the command zone or on the battlefield\b/.test(ct)
-    ? (_state, allStates) => {
+  (ct, srcId) => /\b(?:this card|it) is in the command zone or on the battlefield\b/.test(ct) ? (_state, allStates) => {
         if (allStates) { const s = allStates.get(srcId); if (s) return s.isCommander || false; }
         return true;
       }
     : null,
   // Lieutenant: "you control your commander" — must precede the generic "your commander" check.
   // A commander the source's controller both owns and controls, on any tab (isCommander).
-  (ct, srcId) => /\byou control your commander\b/.test(ct)
-    ? (state, allStates) => {
-        if (typeof Battlefield === 'undefined') return true;
+  (ct, srcId) => /\byou control your commander\b/.test(ct) ? (state, allStates) => {
         const src = (allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state;
         const you = src && src.controller;
         const all = allStates ? [...allStates.values()] : Battlefield.permanents.map(p => ({ ...p, isCommander: Battlefield.isCommander(p.id) }));
         return all.some(s => s.isCommander && s.owner === you && s.controller === you);
       }
     : null,
-  // "If The Prismatic Piper is your commander, … is the chosen color" (Clara Oswald, Faceless One):
-  // its owner's commander, whoever controls it now (isCommander reads the owner's command zone).
-  (ct) => /\b(?:is\s+)?your\s+commander\b/.test(ct)
-    ? (s) => s.isCommander || false
-    : null,
+  // "If The Prismatic Piper is your commander, … is the chosen color" (Clara Oswald, Faceless One): its owner's commander, whoever controls
+  // it now (isCommander reads the owner's command zone).
+  (ct) => /\b(?:is\s+)?your\s+commander\b/.test(ct) ? (s) => s.isCommander || false : null,
 
   // --- Generic "has [ability]" — must come AFTER counter checks so "has a +1/+1
   // counter" doesn't get treated as an ability match.
@@ -660,16 +624,15 @@ const CONDITION_PARSERS = [
     if (!m) return null;
     const abText = m[1].toLowerCase().trim();
     if (/counter|card/.test(abText)) return null;
-    // Perfect tense, not possession: "an opponent has cast a blue or black spell this turn"
-    // (Veil of Summer), "has attacked", "has been dealt damage". These are game-history
-    // conditions the engine can't evaluate, not "has [ability]".
+    // Perfect tense, not possession: "an opponent has cast a blue or black spell this turn" (Veil of Summer), "has attacked", "has been
+    // dealt damage". These are game-history conditions the engine can't evaluate, not "has [ability]".
     if (/^(?:cast|been|attacked|blocked|dealt|entered|left|died|gained|lost|drawn|played|taken|put|had)\b/.test(abText)) return null;
     return (s) => s.abilities.some(a => a.toLowerCase().includes(abText));
   },
 
   // --- Stickers (CR 123.4): "you control a stickered permanent" (Scared Stiff, Grabby Tabby),
-  // "you control a creature with a name sticker on it". Must precede the "you control" catch-all,
-  // which would read "stickered" as a type. ---
+  // "you control a creature with a name sticker on it". Must precede the "you control" catch-all, which would read "stickered" as a type.
+  // ---
   (ct) => {
     const m = ct.match(/^you control (?:a|an|another) (?:(stickered) )?([a-z]+)(?: with (?:a|an) (?:(name|art|ability|power and toughness) )?sticker on it)?$/);
     if (!m || (!m[1] && !/ sticker on it$/.test(ct))) return null;
@@ -694,15 +657,9 @@ const CONDITION_PARSERS = [
     if (!m) return null;
     const typeInfo = CARD_TYPE_WORDS[m[1].toLowerCase()];
     const counterType = m[2];
-    return (state, allStates) => {
-      if (!allStates) return true;
-      for (const [, s] of allStates) {
-        const typeOk = !typeInfo || typeInfo.check === 'any' || (typeInfo.check === 'type' && s.types.includes(typeInfo.value));
-        const hasCounter = (s.counters && s.counters[counterType] && s.counters[counterType] > 0);
-        if (typeOk && hasCounter) return true;
-      }
-      return false;
-    };
+    return (state, allStates) => !allStates || [...allStates.values()].some(s =>
+      (!typeInfo || typeInfo.check === 'any' || (typeInfo.check === 'type' && s.types.includes(typeInfo.value))) &&
+      s.counters && s.counters[counterType] && s.counters[counterType] > 0);
   },
   // "you control N or more [type]" (Starfield of Nyx).
   (ct) => {
@@ -713,20 +670,12 @@ const CONDITION_PARSERS = [
     // "you control five or more Rats" (Ogre Chitterlord): a creature type counts creatures of it.
     if (!typeInfo) {
       const subtype = singularizeCreatureType(m[2]);
-      if (typeof TypeCatalog === 'undefined' || !TypeCatalog.creatureTypes.has(subtype)) return null;
+      if (!TypeCatalog.creatureTypes.has(subtype)) return null;
       typeInfo = { check: 'subtype', value: subtype };
     }
-    return (state, allStates) => {
-      if (!allStates) return true;
-      const myCtrl = state.controller;
-      let count = 0;
-      for (const [, s] of allStates) {
-        if (myCtrl && s.controller !== myCtrl) continue;
-        if (typeInfo.check === 'any' || (typeInfo.check === 'type' && s.types.includes(typeInfo.value))
-          || (typeInfo.check === 'subtype' && (s.subtypes || []).includes(typeInfo.value))) count++;
-      }
-      return count >= threshold;
-    };
+    return (state, allStates) => !allStates || _controlledBy(state, allStates).filter(s => typeInfo.check === 'any' ||
+      (typeInfo.check === 'type' && s.types.includes(typeInfo.value)) ||
+      (typeInfo.check === 'subtype' && (s.subtypes || []).includes(typeInfo.value))).length >= threshold;
   },
   // "you control a [color] (or [color]) [type]" — color (+ optional type) on a permanent.
   (ct) => {
@@ -738,36 +687,20 @@ const CONDITION_PARSERS = [
     if (colorCodes.length === 0) return null;
     const typeMatch = ct.match(/(?:white|blue|black|red|green)(?:\s+or\s+(?:white|blue|black|red|green))?\s+(\w+)$/);
     const typeRestriction = typeMatch ? CARD_TYPE_WORDS[typeMatch[1]] : null;
-    return (state, allStates) => {
-      if (!allStates) return true;
-      const myCtrl = state.controller;
-      for (const [, s] of allStates) {
-        if (myCtrl && s.controller !== myCtrl) continue;
-        if (!colorCodes.some(c => (s.colors || []).includes(c))) continue;
-        if (!typeRestriction || typeRestriction.check === 'any' || (typeRestriction.check === 'type' && s.types.includes(typeRestriction.value))) return true;
-      }
-      return false;
-    };
+    return (state, allStates) => !allStates || _controlledBy(state, allStates).some(s =>
+      colorCodes.some(c => (s.colors || []).includes(c)) &&
+      (!typeRestriction || typeRestriction.check === 'any' || (typeRestriction.check === 'type' && s.types.includes(typeRestriction.value))));
   },
   // "you control a [Name] planeswalker" — check for planeswalker with specific subtype.
   (ct) => {
     const m = ct.match(/you control (?:a |an )?(\w+)\s+planeswalker/);
     if (!m) return null;
     const pwSubtype = _knownTypeWord(m[1]) || m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
-    return (state, allStates) => {
-      if (!allStates) return true;
-      const myCtrl = state.controller;
-      for (const [, s] of allStates) {
-        if (myCtrl && s.controller !== myCtrl) continue;
-        if (s.types.includes('Planeswalker') && s.subtypes.includes(pwSubtype)) return true;
-      }
-      return false;
-    };
+    return (state, allStates) => !allStates || _controlledBy(state, allStates).some(s => s.types.includes('Planeswalker') && s.subtypes.includes(pwSubtype));
   },
-  // "you control a [legendary] [color] [type/subtype]" — final catch-all for the
-  // "you control" pattern; handles single color, type, land subtype, creature
-  // subtype, and a leading color adjective ("another black creature"). "another"/
-  // "other" excludes the source itself by requiring a second qualifying permanent.
+  // "you control a [legendary] [color] [type/subtype]" — final catch-all for the "you control" pattern; handles single color, type, land
+  // subtype, creature subtype, and a leading color adjective ("another black creature"). "another"/ "other" excludes the source itself by
+  // requiring a second qualifying permanent.
   (ct) => {
     const m = ct.match(/you control (?:a |an |another |other )?(?:legendary\s+)?(\w+)(?:\s+(\w+))?/);
     if (!m) return null;
@@ -778,12 +711,10 @@ const CONDITION_PARSERS = [
 
     // Build a per-state predicate from the captured word(s).
     let pred = null;
-    // A first word that is no colour, card type or subtype ("you control a transformed permanent",
-    // Oculus Whelp) is read as a count's group is (_countGroupReader: a closed vocabulary of states
-    // and qualities), not taken for a subtype nothing has.
+    // A first word that is no colour, card type or subtype ("you control a transformed permanent", Oculus Whelp) is read as a count's group
+    // is (_countGroupReader: a closed vocabulary of states and qualities), not taken for a subtype nothing has.
     const groupText = (ct.match(/^you control (?:a|an|another) (.+)$/) || [])[1];
-    if (groupText && !isLegendary && !COLOR_NAMES[word] && !normalizeTypeWord(word) && !LAND_SUBTYPE_WORDS[word]
-        && !_knownTypeWord(word) && typeof _countGroupReader === 'function') {
+    if (groupText && !isLegendary && !COLOR_NAMES[word] && !normalizeTypeWord(word) && !LAND_SUBTYPE_WORDS[word] && !_knownTypeWord(word)) {
       const g = _countGroupReader(groupText + ' you control');
       if (g) {
         return (state, allStates) => {
@@ -815,18 +746,9 @@ const CONDITION_PARSERS = [
       }
     }
 
-    return (state, allStates) => {
-      if (!allStates) return true;
-      const myCtrl = state.controller;
-      let count = 0;
-      for (const [, s] of allStates) {
-        if ((!myCtrl || s.controller === myCtrl) && pred(s)) count++;
-      }
-      // "another" requires a qualifying permanent besides the source: if the
-      // source itself matches, we need at least two; otherwise one is enough.
-      const threshold = (isAnother && pred(state)) ? 2 : 1;
-      return count >= threshold;
-    };
+    // "another" requires a qualifying permanent besides the source: if the source itself matches, we need at least two; otherwise one is
+    // enough.
+    return (state, allStates) => !allStates || _controlledBy(state, allStates).filter(pred).length >= ((isAnother && pred(state)) ? 2 : 1);
   },
 ];
 
@@ -836,50 +758,42 @@ const CONDITION_PARSERS = [
    "where X is…" clause covered ALL remaining \bX\b occurrences (used to suppress the
    add-time X prompt in cards-battlefield.js). */
 function _normalizeWhereXIs(text) {
-  // "where X is 3 plus the number of cards named Muscle Burst in all graveyards": the count with
-  // that many more, ", plus 3" after it (the boost parser keeps it as forEachOffset).
-  text = text.replace(
-    /([+-])(X|0)\/([+-])(X|0)((?:\s+until\s+[^,;]+)?),?\s+where\s+X\s+is\s+(\w+)\s+plus\s+the\s+number\s+of\s+([^.;\n]+)/gi,
+  // "where X is 3 plus the number of cards named Muscle Burst in all graveyards": the count with that many more, ", plus 3" after it (the
+  // boost parser keeps it as forEachOffset).
+  text = text.replace(/([+-])(X|0)\/([+-])(X|0)((?:\s+until\s+[^,;]+)?),?\s+where\s+X\s+is\s+(\w+)\s+plus\s+the\s+number\s+of\s+([^.;\n]+)/gi,
     (m, s1, a, s2, b, dur, n, desc, offset, whole) => {
       const k = /^\d+$/.test(n) ? parseInt(n, 10) : WORD_TO_NUM[n.toLowerCase()];
       if (k === undefined || (!/x/i.test(a) && !/x/i.test(b))) return m;
-      const lineStart = whole.lastIndexOf('\n', offset) + 1;
-      if ((whole.slice(lineStart, offset).match(/"/g) || []).length % 2 === 1) return m;
+      if (_insideQuote(whole, offset)) return m;
       return `${s1}${/x/i.test(a) ? 1 : 0}/${s2}${/x/i.test(b) ? 1 : 0}${dur} for each ${desc.trim().replace(/\.$/, '')}, plus ${k}`;
     }
   );
-  // "creatures you control have base power and toughness X/X, where X is the number of …"
-  // (Candlekeep Inspiration): the count, as "… each equal to the number of …" reads.
-  text = text.replace(
-    /\bhave base power and toughness X\/X,?\s+where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/gi,
+  // "creatures you control have base power and toughness X/X, where X is the number of …" (Candlekeep Inspiration): the count, as "… each
+  // equal to the number of …" reads.
+  text = text.replace(/\bhave base power and toughness X\/X,?\s+where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/gi,
     (m, desc) => `have base power and toughness each equal to the number of ${desc.trim()}`
   );
-  // "where X is the greatest power among creature cards in your graveyard" (Carrion Grub, Coram,
-  // Wick's Patrol's mana value): a number read off a graveyard, as a count is.
+  // "where X is the greatest power among creature cards in your graveyard" (Carrion Grub, Coram, Wick's Patrol's mana value): a number read
+  // off a graveyard, as a count is.
   text = text.replace(
     /([+-])(X|0)\/([+-])(X|0)((?:\s+until\s+[^,;]+)?),?\s+where\s+X\s+is\s+(the\s+greatest\s+(?:power|toughness|mana\s+value)\s+among\s+[^.;\n]*?\bgraveyards?)(?=[.;\n]|$)/gi,
     (m, s1, a, s2, b, dur, desc, offset, whole) => {
       if (!/x/i.test(a) && !/x/i.test(b)) return m;
-      const lineStart = whole.lastIndexOf('\n', offset) + 1;
-      if ((whole.slice(lineStart, offset).match(/"/g) || []).length % 2 === 1) return m;
+      if (_insideQuote(whole, offset)) return m;
       return `${s1}${/x/i.test(a) ? 1 : 0}/${s2}${/x/i.test(b) ? 1 : 0}${dur} for each ${desc.trim().replace(/^the\s+/i, '')}`;
     }
   );
   // "+X/+X[, until end of turn], where X is the number of [DESC]" → "+1/+1 for each [DESC]"
-  text = text.replace(
-    /\+X\/\+X(?:\s+until\s+[^,;]+)?,?\s+where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/gi,
+  text = text.replace(/\+X\/\+X(?:\s+until\s+[^,;]+)?,?\s+where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/gi,
     (m, desc) => `+1/+1 for each ${desc.trim().replace(/\.$/, '')}`
   );
-  // Every other sign / dimension mix: "-X/-X", "+X/+0", "-0/-X", "+X/-X" (Olivia's Wrath,
-  // Downhill Charge, Fear of Death, Charix). The non-X dimension must be 0 — a fixed
-  // nonzero half ("+X/+2") cannot be expressed as a per-unit boost.
-  text = text.replace(
-    /([+-])(X|0)\/([+-])(X|0)(?:\s+until\s+[^,;]+)?,?\s+where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/gi,
+  // Every other sign / dimension mix: "-X/-X", "+X/+0", "-0/-X", "+X/-X" (Olivia's Wrath, Downhill Charge, Fear of Death, Charix). The
+  // non-X dimension must be 0 — a fixed nonzero half ("+X/+2") cannot be expressed as a per-unit boost.
+  text = text.replace(/([+-])(X|0)\/([+-])(X|0)(?:\s+until\s+[^,;]+)?,?\s+where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/gi,
     (m, s1, a, s2, b, desc, offset, whole) => {
       if (!/x/i.test(a) && !/x/i.test(b)) return m;
       // Leave quoted abilities as printed: that text is what the recipient is shown as having.
-      const lineStart = whole.lastIndexOf('\n', offset) + 1;
-      if ((whole.slice(lineStart, offset).match(/"/g) || []).length % 2 === 1) return m;
+      if (_insideQuote(whole, offset)) return m;
       return `${s1}${/x/i.test(a) ? 1 : 0}/${s2}${/x/i.test(b) ? 1 : 0} for each ${desc.trim().replace(/\.$/, '')}`;
     }
   );
@@ -892,39 +806,34 @@ function _normalizeWhereXIs(text) {
 function _allXAreAutoComputable(oracleText) {
   if (!/\bX\b/.test(oracleText)) return false; // no X at all
   let text = _normalizeWhereXIs(oracleText);
-  // A quoted granted 'This creature gets +X/+0, where X is the number of [DESC]' (Criminal Past)
-  // is left as printed by _normalizeWhereXIs; _parseGrantedGlobalAbilities counts it per carrier.
-  text = text.replace(
-    /"this (?:creature|permanent|token) gets [+-](?:X|0)\/[+-](?:X|0),? where X is (?:\w+ plus )?the number of [^.";\n]+/gi, '"'
+  // A quoted granted 'This creature gets +X/+0, where X is the number of [DESC]' (Criminal Past) is left as printed by _normalizeWhereXIs;
+  // _parseGrantedGlobalAbilities counts it per carrier.
+  text = text.replace(/"this (?:creature|permanent|token) gets [+-](?:X|0)\/[+-](?:X|0),? where X is (?:\w+ plus )?the number of [^.";\n]+/gi, '"'
   );
-  // Strip "+X/+X[/+0] [until …,] where X is [its|this creature's] power/toughness" boosts whose
-  // magnitude is a P/T characteristic (Berserk: +X/+0, X = its power; Ashroot Animist: +X/+X).
-  // Removes both the "+X" and the "where X is …" clause so no \bX\b survives the prompt check.
+  // Strip "+X/+X[/+0] [until …,] where X is [its|this creature's] power/toughness" boosts whose magnitude is a P/T characteristic (Berserk:
+  // +X/+0, X = its power; Ashroot Animist: +X/+X). Removes both the "+X" and the "where X is …" clause so no \bX\b survives the prompt
+  // check.
   text = text.replace(
     /[+-]X\/[+-](?:X|0)(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+(?:its|this\s+(?:creature|permanent|card)['’]?s?)\s+(?:power|toughness)/gi, ''
   );
-  // Strip "…base power and toughness … become X/X until end of turn, where X is this creature's
-  // power" (Unruly Krasis): the number is read off the creature when the ability is fired.
+  // Strip "…base power and toughness … become X/X until end of turn, where X is this creature's power" (Unruly Krasis): the number is read
+  // off the creature when the ability is fired.
   text = text.replace(/\bX\/X(?=[^.\n]*\bwhere\s+X\s+is\s+this\s+(?:creature|permanent|card)'?s?\s+(?:power|toughness)\b)/gi, '');
   // Strip "put X +N/+N counters on TARGET, where X is this creature's power/toughness/mana value"
   text = text.replace(
     /put\s+X\s+[^\n.;]+?where\s+X\s+is\s+(?:this\s+(?:creature|permanent|card)'?s?\s+)?(?:power|toughness|mana\s+value)[^\n.;]*/gi, ''
   );
   // Strip remaining "where X is this creature's power/toughness/mana value" phrases
-  text = text.replace(
-    /,?\s*where\s+X\s+is\s+(?:this\s+(?:creature|permanent|card)'?s?\s+)?(?:power|toughness|mana\s+value)/gi, ''
+  text = text.replace(/,?\s*where\s+X\s+is\s+(?:this\s+(?:creature|permanent|card)'?s?\s+)?(?:power|toughness|mana\s+value)/gi, ''
   );
-  // Strip a sentence whose X is a number off a card that is not on the battlefield ("… gets
-  // +X/+0 until end of turn, where X is that card's mana value" — Cait Sith): that X is asked
-  // for on the fired ability (_fireTimeCardValueAsX), not when the permanent is added.
-  // Only on a triggered or activated line: a spell's own X of this kind is still asked for as it
-  // is cast (Erratic Mutation, Induce Despair, Surge to Victory).
-  text = text.split('\n').map(line =>
-    (/^(?:[^\u2014\n"]*\u2014\s*)?(?:when|whenever|at)\b/i.test(line.trim()) || /^[^."]*:\s/.test(line))
+  // Strip a sentence whose X is a number off a card that is not on the battlefield ("… gets +X/+0 until end of turn, where X is that card's
+  // mana value" — Cait Sith): that X is asked for on the fired ability (_fireTimeCardValueAsX), not when the permanent is added. Only on a
+  // triggered or activated line: a spell's own X of this kind is still asked for as it is cast (Erratic Mutation, Induce Despair, Surge to
+  // Victory).
+  text = text.split('\n').map(line => (/^(?:[^\u2014\n"]*\u2014\s*)?(?:when|whenever|at)\b/i.test(line.trim()) || /^[^."]*:\s/.test(line))
       ? line.replace(/[^.\n]*\bwhere\s+X\s+is\s+(?:that\s+(?:card|spell)|the\s+(?:discarded|exiled|revealed)\s+card)['’]s\s+mana\s+value/gi, '')
       : line).join('\n');
-  // Strip "+4/-X until end of turn, where X is its toughness minus 1" (Blood Lust): read off the
-  // target as the spell resolves.
+  // Strip "+4/-X until end of turn, where X is its toughness minus 1" (Blood Lust): read off the target as the spell resolves.
   text = text.replace(/[+-]\d+\/-X(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+its\s+toughness\s+minus\s+\d+/gi, '');
   // Strip "where X is the exiled (creature) card's power/toughness/mana value, and Y is …" — Phyrexian Ingester pattern
   text = text.replace(
@@ -939,14 +848,21 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Detect if source is an Equipment - its targeted effects only apply to creatures
   const isEquipmentSource = permanent.printedSubtypes && permanent.printedSubtypes.includes('Equipment');
 
-  // Track which oracle text lines were handled by KNOWN_ABILITY_EFFECTS so the
-  // generic parser can skip them when assigning _conditionalAbilityIndices.
+  // Track which oracle text lines were handled by KNOWN_ABILITY_EFFECTS so the generic parser can skip them when assigning
+  // _conditionalAbilityIndices.
   const _knownHandledLines = new Set();
 
-  // Check known ability database first (skip during re-parse after text change).
-  // Instead of matching by card name, we normalize each ability line and check
-  // if it matches a known ability pattern. This way any card that gains a known
-  // ability (via copy, text exchange, etc.) automatically gets the correct effects.
+  // An Aura's "Enchant …" line limits what its targeted effects may be attached to.
+  const _markTargeted = (key, val) => { for (const eff of effects) if (eff.scope === 'targeted' && !eff.selfTarget) eff[key] = val; };
+  const _markEnchantControl = (enchantTarget) => {
+    // "Enchant [type] an opponent controls" / "… you control": only that player's permanents.
+    if (/\bopponent(?:'?s?)?\s+controls?\b/i.test(enchantTarget)) { permanent._opponentControlRequired = true; _markTargeted('opponentControlRequired', true); }
+    if (/\byou\s+controls?\b/i.test(enchantTarget)) { permanent._youControlRequired = true; _markTargeted('youControlRequired', true); }
+  };
+
+  // Check known ability database first (skip during re-parse after text change). Instead of matching by card name, we normalize each
+  // ability line and check if it matches a known ability pattern. This way any card that gains a known ability (via copy, text exchange,
+  // etc.) automatically gets the correct effects.
   if (!opts.skipKnown) {
     const isTokenCard = permanent.isToken || false;
     const _knownNormalized = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard);
@@ -954,8 +870,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     let _anyKnownMatch = false;
     const _handledLines = new Set();
     for (let li = 0; li < _knownLines.length; li++) {
-      // (A mode's line, "• Change the text of target spell or permanent by …" — Spectral Shift, is
-      // looked up without its bullet; the modal pass below gives its effects their mode.)
+      // (A mode's line, "• Change the text of target spell or permanent by …" — Spectral Shift, is looked up without its bullet; the modal
+      // pass below gives its effects their mode.)
       let lineKey = _knownLines[li].toLowerCase();
       if (!KNOWN_ABILITY_EFFECTS[lineKey] && /^\u2022\s*/.test(lineKey)) lineKey = lineKey.replace(/^\u2022\s*/, '');
       if (!KNOWN_ABILITY_EFFECTS[lineKey]) continue;
@@ -979,15 +895,13 @@ function parseCardEffects(permanent, card, opts = {}) {
           appliesTo: template.appliesTo || null,
         };
         // For CONTROL effects, set newController to the permanent's owner
-        if (eff.type === EFFECT_TYPE.CONTROL && eff.params.newController === null) {
-          eff.params.newController = permanent.owner || 'player_0';
-        }
+        if (eff.type === EFFECT_TYPE.CONTROL && eff.params.newController === null) eff.params.newController = permanent.owner || 'player_0';
         effects.push(eff);
       }
     }
     if (_anyKnownMatch && _handledLines.size === _knownLines.length) {
-      // All ability lines matched known patterns — return early (no generic parsing needed)
-      // Also parse aura restriction from oracle text for known ability auras
+      // All ability lines matched known patterns — return early (no generic parsing needed) Also parse aura restriction from oracle text
+      // for known ability auras
       const oracleForAura = card.oracle_text || '';
       const enchantKnownMatch = oracleForAura.match(/^Enchant\s+(.+?)(?:\n|$)/im);
       if (enchantKnownMatch) {
@@ -998,51 +912,30 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (_isPlayerOnly && /^opponent$/i.test(enchantTarget)) permanent._enchantOpponentOnly = true;
         const auraRestriction = buildAuraRestriction(enchantTarget);
         if (auraRestriction) {
-          for (const eff of effects) {
-            if (eff.scope === 'targeted' && !eff.selfTarget) eff.auraRestriction = auraRestriction;
-          }
+          _markTargeted('auraRestriction', auraRestriction);
           permanent._auraRestriction = auraRestriction;
           permanent._auraTargetRestriction = buildEnchantTargetRestriction(enchantTarget);
           if (ENCHANT_OTHER_AURA_RE.test(enchantTarget)) permanent._enchantNeedsOtherAura = true;
         }
-        // "Enchant [type] an opponent controls" — restrict targeting to opponents' permanents
-        if (/\bopponent(?:'?s?)?\s+controls?\b/i.test(enchantTarget)) {
-          permanent._opponentControlRequired = true;
-          for (const eff of effects) {
-            if (eff.scope === 'targeted' && !eff.selfTarget) eff.opponentControlRequired = true;
-          }
-        }
-        // "Enchant [type] you control" — restrict targeting to same-controller permanents
-        if (/\byou\s+controls?\b/i.test(enchantTarget)) {
-          permanent._youControlRequired = true;
-          for (const eff of effects) {
-            if (eff.scope === 'targeted' && !eff.selfTarget) eff.youControlRequired = true;
-          }
-        }
+        _markEnchantControl(enchantTarget);
       }
       return _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text);
     }
-    // If some lines matched but not all, the matched effects are kept and
-    // generic parsing will handle the remaining lines below.
+    // If some lines matched but not all, the matched effects are kept and generic parsing will handle the remaining lines below.
   }
 
-  // Generic oracle text parsing
-  // Apply name replacement so self-references like "CardName has X" become "this card has X"
+  // Generic oracle text parsing Apply name replacement so self-references like "CardName has X" become "this card has X"
   const isTokenCard = permanent.isToken || false;
   let oracleRaw = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard);
 
-  // The result rows of a permanent's d20 table ("10—19 | It gets +1/+0 and gains deathtouch
-  // until end of turn" — Lightfoot Rogue) belong to the ability that rolls; they are parsed when
-  // it is fired with a result (see _d20Rows). Read as static text they gave every creature
+  // The result rows of a permanent's d20 table ("10—19 | It gets +1/+0 and gains deathtouch until end of turn" — Lightfoot Rogue) belong to
+  // the ability that rolls; they are parsed when it is fired with a result (see _d20Rows). Read as static text they gave every creature
   // deathtouch, and Delina, Wild Mage made everything nonlegendary. (The lines stay, emptied.)
-  if (!/\b(?:instant|sorcery)\b/i.test(card.type_line || '')) {
-    oracleRaw = oracleRaw.split('\n').map(l => _D20_ROW_RE.test(l) ? '' : l).join('\n');
-  }
+  if (!/\b(?:instant|sorcery)\b/i.test(card.type_line || '')) oracleRaw = oracleRaw.split('\n').map(l => _D20_ROW_RE.test(l) ? '' : l).join('\n');
 
-  // "Enchant player" / "Enchant opponent" cards: "enchanted player controls" is read as "you
-  // control" and "enchanted player" as "you"; the engine then reads "you" as the player the Aura
-  // is attached to (_enchantedPlayerScoped), and nobody until one is picked. "Enchant opponent"
-  // (Tenuous Truce, Psychic Possession) can be attached to an opponent only (_enchantOpponentOnly).
+  // "Enchant player" / "Enchant opponent" cards: "enchanted player controls" is read as "you control" and "enchanted player" as "you"; the
+  // engine then reads "you" as the player the Aura is attached to (_enchantedPlayerScoped), and nobody until one is picked. "Enchant
+  // opponent" (Tenuous Truce, Psychic Possession) can be attached to an opponent only (_enchantOpponentOnly).
   const _enchantPlayerM = oracleRaw.match(/^enchant (player|opponent)\s*$/im);
   if (_enchantPlayerM) {
     if (permanent) {
@@ -1053,35 +946,33 @@ function parseCardEffects(permanent, card, opts = {}) {
     oracleRaw = oracleRaw.replace(/\benchanted (?:player|opponent)\b/gi, 'you');
   }
 
-  // "Sacrifice a creature. When you do, all creatures get -X/-X …" (Tip the Scales): in a spell
-  // the reflexive trigger is simply the next thing that happens as it resolves.
+  // "Sacrifice a creature. When you do, all creatures get -X/-X …" (Tip the Scales): in a spell the reflexive trigger is simply the next
+  // thing that happens as it resolves.
   const _reflexiveConditions = new Set();
   // ("this enchantment" reads "this card" by the time the condition is parsed.)
   const _reflexiveKey = (c) => c.toLowerCase().replace(/\bthis \w+/g, 'this');
   if (/\b(?:instant|sorcery)\b/i.test(card.type_line || '')) {
-    // "… put a quest counter on this enchantment. When you do, if it has four or more quest
-    // counters on it, put a +1/+1 counter on target creature you control. It gains trample …"
-    // (Earthbender Ascension): the condition is on everything the reflexive trigger does, not
+    // "… put a quest counter on this enchantment. When you do, if it has four or more quest counters on it, put a +1/+1 counter on target
+    // creature you control. It gains trample …" (Earthbender Ascension): the condition is on everything the reflexive trigger does, not
     // only on its first sentence.
     for (const m of oracleRaw.matchAll(/\.\s+when you do,\s*if\s+([^.,;\n]+)/gi)) _reflexiveConditions.add(_reflexiveKey(m[1]));
-    // (Only that form is folded in here. A plain "When you do, …" is left for the branch
-    // splitter, which asks whether it was done with a toggle.)
+    // (Only that form is folded in here. A plain "When you do, …" is left for the branch splitter, which asks whether it was done with a
+    // toggle.)
     oracleRaw = oracleRaw.replace(/(\.\s+)when you do,\s*(?=if\b)(\w)/gi, (_, pre, ch) => pre + ch.toUpperCase());
-    // "Target creature gains trample until end of turn. When that creature becomes blocked this
-    // turn, it gets +1/+1 until end of turn for each creature blocking it." (Barreling Attack):
-    // a delayed trigger about the spell's own target, read as the next thing that happens to it.
+    // "Target creature gains trample until end of turn. When that creature becomes blocked this turn, it gets +1/+1 until end of turn for
+    // each creature blocking it." (Barreling Attack): a delayed trigger about the spell's own target, read as the next thing that happens
+    // to it.
     oracleRaw = oracleRaw.replace(/(\.\s+)When(?:ever)? that (creature|permanent) (?:becomes blocked|attacks|blocks)\b[^,.]*\bthis turn, (?:it|that \2) (gets|gains)\b/gi,
       (_, pre, noun, verb) => `${pre}It ${verb}`);
-    // "Whenever a creature attacks this turn, it gets +1/+0 until end of turn for each creature
-    // card put into your graveyard this way." (Song of Blood; Ondu Rising; Battle Cry for
-    // blockers): the creatures that attacked are picked, from those marked attacking on the
+    // "Whenever a creature attacks this turn, it gets +1/+0 until end of turn for each creature card put into your graveyard this way."
+    // (Song of Blood; Ondu Rising; Battle Cry for blockers): the creatures that attacked are picked, from those marked attacking on the
     // board as it is now (_pickFromLiveBoard), since they attack after the spell has resolved.
     oracleRaw = oracleRaw.replace(/(^|\n|\.\s+)Whenever a creature (attacks|blocks) this turn, it (gets|gains)\b/gi, (_, pre, how, verb) => {
       permanent._pickFromLiveBoard = permanent._nonTargetingSelection = true;
       return `${pre}Any number of target ${how.toLowerCase() === 'attacks' ? 'attacking' : 'blocking'} creatures each ${verb.replace(/s$/, '')}`;
     });
-    // "Choose one. Until end of turn, target creature you control has that base power and
-    // toughness, becomes that creature type, and gains that ability. • 1/3 Turtle with hexproof.
+    // "Choose one. Until end of turn, target creature you control has that base power and toughness, becomes that creature type, and gains
+    // that ability. • 1/3 Turtle with hexproof.
     // • …" (Wild Shape): each mode written out as the whole effect.
     oracleRaw = oracleRaw.replace(
       /^Choose one\. Until end of turn, (target [^,.]+?) has that base power and toughness, becomes that creature type, and gains that ability\.\n((?:\u2022 [^\n]+\n?)+)/i,
@@ -1091,19 +982,16 @@ function parseCardEffects(permanent, card, opts = {}) {
         return 'Choose one \u2014\n' + lines.map(m =>
           `\u2022 Until end of turn, ${target} becomes ${/^[aeiou]/i.test(m[2]) ? 'an' : 'a'} ${m[2]} with base power and toughness ${m[1]} and gains ${m[3]}.`).join('\n');
       });
-    // "Tiered. Until end of turn, target creature you control gains "…" and has the chosen base
-    // power and toughness. • Galian Beast — {0} — 3/2. • …" (Vincent's Limit Break): each tier
-    // written out as the whole effect.
-    oracleRaw = oracleRaw.replace(
-      /^(Tiered)\n([^\n\u2022]*\bthe chosen base power and toughness\b[^\n]*)\n((?:\u2022 [^\n]+\n?)+)/i,
+    // "Tiered. Until end of turn, target creature you control gains "…" and has the chosen base power and toughness. • Galian Beast — {0} —
+    // 3/2. • …" (Vincent's Limit Break): each tier written out as the whole effect.
+    oracleRaw = oracleRaw.replace(/^(Tiered)\n([^\n\u2022]*\bthe chosen base power and toughness\b[^\n]*)\n((?:\u2022 [^\n]+\n?)+)/i,
       (whole, head, sentence, modes) => {
         const lines = modes.trim().split('\n').map(l => l.match(/^(\u2022 .+? \u2014 (?:\{[^}]*\})+ \u2014 )(\d+\/\d+)\.$/));
         if (lines.some(m => !m)) return whole;
         return head + '\n' + lines.map(m => m[1] + sentence.replace(/\bthe chosen base power and toughness\b/i, 'base power and toughness ' + m[2])).join('\n');
       });
-    // "If target creature has toughness 5 or greater, it gets +4/-4 until end of turn. Otherwise,
-    // it gets +4/-X until end of turn, where X is its toughness minus 1." (Blood Lust): two
-    // branches, each tested once against the target as the spell resolves.
+    // "If target creature has toughness 5 or greater, it gets +4/-4 until end of turn. Otherwise, it gets +4/-X until end of turn, where X
+    // is its toughness minus 1." (Blood Lust): two branches, each tested once against the target as the spell resolves.
     oracleRaw = oracleRaw.replace(
       /\bIf (target [^,.]+?) has toughness (\d+) or greater, it gets (\+\d+\/-\d+) until end of turn\. Otherwise, it gets (\+\d+)\/-(?:X|\d+) until end of turn, where (?:X|\d+) is its toughness minus (\d+)\./i,
       (_, target, n, boost, power, less) =>
@@ -1111,25 +999,24 @@ function parseCardEffects(permanent, card, opts = {}) {
         `If on resolution ${target} has toughness ${parseInt(n) - 1} or less, ${target} gets ${power}/-X until end of turn, where X is its toughness minus ${less}.`);
   }
 
-  // "For each opponent, up to one target noncreature artifact they control becomes …" (Welcome
-  // to . . .): one pick an opponent, written as that many targets among their permanents.
+  // "For each opponent, up to one target noncreature artifact they control becomes …" (Welcome to . . .): one pick an opponent, written as
+  // that many targets among their permanents.
   oracleRaw = oracleRaw.replace(/\bfor each opponent, up to one target ([^.,]+?) they control\b/gi, (_, kind) => {
-    const opponents = Math.max(1, ((typeof Battlefield !== 'undefined' && Battlefield.players) || []).length - 1);
+    const opponents = Math.max(1, (Battlefield.players || []).length - 1);
     return opponents === 1 ? `up to one target ${kind} an opponent controls` : `up to ${opponents} target ${kind}s your opponents control`;
   });
-  // "For each opponent, goad up to one target creature that opponent controls" (Havoc Eater):
-  // the same, with a one-word verb before the target. ("That opponent controls" was no word the
-  // filter knew, so the picker offered every permanent: lands, planeswalkers, the card itself.)
+  // "For each opponent, goad up to one target creature that opponent controls" (Havoc Eater): the same, with a one-word verb before the
+  // target. ("That opponent controls" was no word the filter knew, so the picker offered every permanent: lands, planeswalkers, the card
+  // itself.)
   oracleRaw = oracleRaw.replace(/\bfor each opponent, (\w+) up to one target ([^.,]+?) (?:they|that (?:player|opponent)) controls?\b/gi, (_, verb, kind) => {
-    const opponents = Math.max(1, ((typeof Battlefield !== 'undefined' && Battlefield.players) || []).length - 1);
+    const opponents = Math.max(1, (Battlefield.players || []).length - 1);
     return opponents === 1 ? `${verb} up to one target ${kind} an opponent controls` : `${verb} up to ${opponents} target ${kind}s your opponents control`;
   });
-  // "… for as long as you control this Saga": read as a condition it would replace the
-  // chapter's own lore-counter condition, and the effect already ends when the Saga is removed.
+  // "… for as long as you control this Saga": read as a condition it would replace the chapter's own lore-counter condition, and the effect
+  // already ends when the Saga is removed.
   oracleRaw = oracleRaw.replace(/\s+for as long as you control this saga\b/gi, '');
-  // "… gets +1/+1 if it has flying, +1/+1 if it has first strike, and so on for double strike,
-  // deathtouch, …, and partner" (Akroma, Vision of Ixidor): one boost per keyword, each on a
-  // line of its own so each keeps its own condition. The keywords are counted once, as the
+  // "… gets +1/+1 if it has flying, +1/+1 if it has first strike, and so on for double strike, deathtouch, …, and partner" (Akroma, Vision
+  // of Ixidor): one boost per keyword, each on a line of its own so each keeps its own condition. The keywords are counted once, as the
   // ability resolves ("on resolution", read from the fire-time snapshot).
   oracleRaw = oracleRaw.replace(
     /([^.\n]*?\bgets?\s+)([+-]\d+\/[+-]\d+)\s+if\s+((?:\w+\s+)?\w+)\s+has\s+([a-z ]+?),\s+\2\s+if\s+\3\s+has\s+([a-z ]+?),\s+and so on for\s+([a-z, ]+?)\.?(?=\n|$)/gi,
@@ -1139,56 +1026,50 @@ function parseCardEffects(permanent, card, opts = {}) {
       return [kw1, kw2, ...rest.split(/,\s*(?:and\s+)?|\s+and\s+/)].map(k => k.trim()).filter(Boolean)
         .map((k, i) => `${i ? again : lead}${boost} if on resolution ${subj} has ${k}.`).join('\n');
     });
-  // A legendary character's "in addition to his other types" / "her other colors" (Sarkhan,
-  // Dragon Ascendant) says what "its other types" says.
+  // A legendary character's "in addition to his other types" / "her other colors" (Sarkhan, Dragon Ascendant) says what "its other types"
+  // says.
   oracleRaw = oracleRaw.replace(/\bin addition to (?:his|her) other\b/gi, 'in addition to its other');
   // "Earthbend N" is written out as what it does to the land (see _writeOutEarthbend).
   oracleRaw = _writeOutEarthbend(oracleRaw);
   // A list whose items each carry their own "if it's …" becomes one rider sentence an item.
   oracleRaw = _writeOutConditionalItems(oracleRaw);
   oracleRaw = _writeOutPronounClauseList(oracleRaw);
-  // "Choose up to four target creatures you don't control. For each of them, that creature's
-  // controller faces a villainous choice — That creature becomes a 1/1 white Human creature and
-  // loses all abilities, or you create a token that's a copy of it." (Hunted by The Family):
-  // the targets picked are the creatures whose controllers took the first choice.
+  // "Choose up to four target creatures you don't control. For each of them, that creature's controller faces a villainous choice — That
+  // creature becomes a 1/1 white Human creature and loses all abilities, or you create a token that's a copy of it." (Hunted by The
+  // Family): the targets picked are the creatures whose controllers took the first choice.
   oracleRaw = oracleRaw.replace(/\bChoose ((?:up to \w+|any number of) target [^.]+)\.\s+For each of them, that (\w+)'s controller faces a villainous choice \u2014 That \2 becomes ([^.]+?) and loses all abilities, or [^.]+\./gi,
     (_, targets, noun, what) => `${targets.charAt(0).toUpperCase() + targets.slice(1)} each become ${what} and lose all abilities.`);
 
-  // "Nonland permanents you control and permanent spells you control are enchantments …"
-  // (Secret Arcade): spells on the stack are not on the board, so the permanents half is the
-  // whole subject here.
+  // "Nonland permanents you control and permanent spells you control are enchantments …" (Secret Arcade): spells on the stack are not on
+  // the board, so the permanents half is the whole subject here.
   oracleRaw = oracleRaw.replace(/\b(permanents you control) and permanent spells you control\b/gi, '$1');
 
-  // "[You may have] X's base power and toughness become N/N" (Mirkwood Meditator, Creepy
-  // Puppeteer) and "the base power and toughness of X become N/N" (Brine Hag) say the same
-  // thing as "X has base power and toughness N/N", which is the form the set-P/T parsers read.
-  // "become 4/1 or 1/4" (Master of Winds) is a choice and is left alone, and so is
-  // "become X/X …, where X is this creature's power" (Unruly Krasis): a typed-in X is not that.
+  // "[You may have] X's base power and toughness become N/N" (Mirkwood Meditator, Creepy Puppeteer) and "the base power and toughness of X
+  // become N/N" (Brine Hag) say the same thing as "X has base power and toughness N/N", which is the form the set-P/T parsers read. "become
+  // 4/1 or 1/4" (Master of Winds) is a choice and is left alone, and so is "become X/X …, where X is this creature's power" (Unruly
+  // Krasis): a typed-in X is not that.
   if (/\bbase power and toughness\b[^.\n]*\bbecomes?\s+\d/i.test(oracleRaw)) {
-    // An offer that follows something else the spell or ability does ("Put X +1/+1 counters on
-    // this card. Then you may have the base power and toughness of each other creature you
-    // control become …" — Sita Varma, Masked Racer) keeps its "you may have": that sentence is
+    // An offer that follows something else the spell or ability does ("Put X +1/+1 counters on this card. Then you may have the base power
+    // and toughness of each other creature you control become …" — Sita Varma, Masked Racer) keeps its "you may have": that sentence is
     // asked with a toggle by _splitConditionalBranches.
     const _basePTForm = (m, may, subject, pt, offset, whole) =>
       may && (permanent.isSpell || permanent.isManualEffect) && /\.\s+(?:then\s+)?$/i.test(whole.slice(0, offset))
         ? `${may}${subject} have base power and toughness ${pt}`
         : `${subject} has base power and toughness ${pt}`;
     oracleRaw = oracleRaw
-      // Not "each creature that dealt damage to it this turn" (Brine Hag): the site keeps no
-      // damage history, so that group cannot be worked out.
+      // Not "each creature that dealt damage to it this turn" (Brine Hag): the site keeps no damage history, so that group cannot be worked
+      // out.
       .replace(/\b(you may have )?the base power and toughness of ((?:(?!\bthat\s+dealt\b)[^.,\n])+?) becomes? (\d+\/\d+)(?!\s+or\s+\d)(?![^.\n]*\bwhere\b)/gi,
         _basePTForm)
-      .replace(/\b(you may have )?([^.,\n]+?)'s base power and toughness becomes? (\d+\/\d+)(?!\s+or\s+\d)(?![^.\n]*\bwhere\b)/gi,
-        _basePTForm)
-      // "…become 6/6 and they gain trample" (Moon Girl and Devil Dinosaur): "they" is the
-      // two-in-one card itself.
+      .replace(/\b(you may have )?([^.,\n]+?)'s base power and toughness becomes? (\d+\/\d+)(?!\s+or\s+\d)(?![^.\n]*\bwhere\b)/gi, _basePTForm)
+      // "…become 6/6 and they gain trample" (Moon Girl and Devil Dinosaur): "they" is the two-in-one card itself.
       .replace(/(\bthis (?:card|creature) has base power and toughness \d+\/\d+) and they (?:gain|have)\b/gi, '$1 and gains');
   }
 
   // Factory: build + push a parsed effect object with the common boilerplate.
-  // ctx accepts either { isSelf, isTargeted, fn, selfAffect } (derives appliesTo/scope/selfTarget)
-  // or pre-computed { appliesTo, scope, selfTarget, affectsSelf } (used by setType-section sites).
-  // extra is merged last for sites that need _oraclePos, abilityGroupId, asLongAsCondition, etc.
+  // ctx accepts either { isSelf, isTargeted, fn, selfAffect } (derives appliesTo/scope/selfTarget) or pre-computed { appliesTo, scope,
+  // selfTarget, affectsSelf } (used by setType-section sites). extra is merged last for sites that need _oraclePos, abilityGroupId,
+  // asLongAsCondition, etc.
   function pushEff(layer, type, params, ctx, desc, extra) {
     let appliesTo, scope, selfTarget, affectsSelf;
     if ('appliesTo' in ctx || 'scope' in ctx) {
@@ -1214,20 +1095,14 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // Helper: token in a comma-list looks like a keyword? Used by leveler/spacecraft scanners.
-  // Matches canonical keyword names, parameterized forms ("ward {2}", "toxic 1"), and
-  // "protection from X" / "hexproof from X" sub-forms.
+  // Matches canonical keyword names, parameterized forms ("ward {2}", "toxic 1"), and "protection from X" / "hexproof from X" sub-forms.
   function _isKeywordLikeToken(k) {
-    return KEYWORD_SET.has(k)
-      || /^\w+\s+\d+$/.test(k)
-      || /^\w+\s+\{/.test(k)
-      || /^protection from\s+/.test(k)
-      || /^hexproof from\s+/.test(k);
+    return KEYWORD_SET.has(k) || /^\w+\s+\d+$/.test(k) || /^\w+\s+\{/.test(k) || /^protection from\s+/.test(k) || /^hexproof from\s+/.test(k);
   }
 
-  // The subject regexes capture lazily from the start of the line, so a subject can arrive with
-  // the sentences before it attached ("Return … to the battlefield. Target creature"). When the
-  // last sentence names its own target, that alone is the subject. Deliberately narrow: other
-  // cross-sentence captures are left as they are (trimming them all changed dozens of cards).
+  // The subject regexes capture lazily from the start of the line, so a subject can arrive with the sentences before it attached ("Return …
+  // to the battlefield. Target creature"). When the last sentence names its own target, that alone is the subject. Deliberately narrow:
+  // other cross-sentence captures are left as they are (trimming them all changed dozens of cards).
   function _lastSentenceTargetSubject(ft) {
     const last = ft.split(/\.\s+/).pop().replace(/^["\u201d\s]+/, '').trim();
     return (last !== ft && /^(?:(?:until|for as long as) [^,]+,\s*)?(?:(?:up to \w+|any number of|\w+ or \w+|another|\w+)\s+(?:other\s+)?)?target\s/i.test(last)) ? last : ft;
@@ -1244,8 +1119,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         eff.targetIds = [];
       }
     }
-    // "[type] target player controls" — scope this global effect to the chosen player
-    // and flag the source permanent so the UI renders a player-picker dropdown.
+    // "[type] target player controls" — scope this global effect to the chosen player and flag the source permanent so the UI renders a
+    // player-picker dropdown.
     if (bResult.isTargetPlayerControl) {
       eff._targetPlayerScoped = true;
       if (permanent) permanent._targetsChosenPlayer = true;
@@ -1253,22 +1128,18 @@ function parseCardEffects(permanent, card, opts = {}) {
     return eff;
   }
 
-  // A rider's effect ("If it isn't a creature, it becomes a 0/0 Robot creature …") takes the
-  // restriction of the target it was resolved to: in a fired ability an effect without one is
-  // taken for the source's own and pinned to it.
+  // A rider's effect ("If it isn't a creature, it becomes a 0/0 Robot creature …") takes the restriction of the target it was resolved to:
+  // in a fired ability an effect without one is taken for the source's own and pinned to it.
   function _isRiderEffect(eff) {
     return !!(eff.asLongAsCondition && eff.asLongAsCondition._onResolution);
   }
 
-  // In a fired ability a "target X" subject may be a pronoun _addAbilityPseudo rewrote to
-  // "target <trigger subject>": a guess ("target Pirate" for Coercive Recruiter's "it", which is
-  // whatever creature the ability took) whose restriction would turn the real target away.
-  // The pseudo-permanent lists the subjects it guessed; a subject that starts with one is left
-  // without a restriction, as is every subject on a board saved before the list was kept.
-  // (A guess that opens the effect has no real target before it to turn away — "you may have it
-  // become a red Dragon …", Shadow Puppeteers, whose "it" is the creature that attacked — so it
-  // keeps its restriction and is picked, as "it gains haste" is for Dragon Tempest. `matchIndex`
-  // is where the subject's sentence was matched.)
+  // In a fired ability a "target X" subject may be a pronoun _addAbilityPseudo rewrote to "target <trigger subject>": a guess ("target
+  // Pirate" for Coercive Recruiter's "it", which is whatever creature the ability took) whose restriction would turn the real target away.
+  // The pseudo-permanent lists the subjects it guessed; a subject that starts with one is left without a restriction, as is every subject
+  // on a board saved before the list was kept. (A guess that opens the effect has no real target before it to turn away — "you may have it
+  // become a red Dragon …", Shadow Puppeteers, whose "it" is the creature that attacked — so it keeps its restriction and is picked, as "it
+  // gains haste" is for Dragon Tempest. `matchIndex` is where the subject's sentence was matched.)
   function _isGuessedTargetSubject(subjectText, matchIndex) {
     if (!permanent.isTriggeredAbility && !permanent.isActivatedAbility) return false;
     if (matchIndex != null && permanent._guessedTargetSubjects && !/\btarget\b/i.test(oracle.slice(0, _getMatchContentPos(matchIndex)))) return false;
@@ -1279,37 +1150,33 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- "As long as" condition parsing ---
-  // Instead of stripping conditions, parse them and attach to effects.
-  // Store conditions found per line to attach to effects generated from that text.
+  // Instead of stripping conditions, parse them and attach to effects. Store conditions found per line to attach to effects generated from
+  // that text.
   const _asLongAsConditions = []; // array of condition functions
+  const _stashCond = (cond) => _asLongAsConditions.push(cond) - 1; // its index (the \x04idx\x04 marker)
   const _midAbilityConditions = new Set(); // indices of conditions that gate only part of an ability's effect
 
   function _parseCondition(condText) {
     const ct = condText.toLowerCase().trim();
-    // "it is not true that [condition]" — the negation _splitConditionalBranches writes for an
-    // "Otherwise, …" branch. Unreadable inner condition → null, like any other.
+    // "it is not true that [condition]" — the negation _splitConditionalBranches writes for an "Otherwise, …" branch. Unreadable inner
+    // condition → null, like any other.
     const notMatch = ct.match(/^it is not true that\s+(.+)$/);
     if (notMatch) {
       const inner = _parseCondition(notMatch[1]);
       return inner ? (state, allStates) => !inner(state, allStates) : null;
     }
-    // "As long as this creature is equipped, each creature you control that's a Soldier or a
-    // Knight gets +1/+1" (Auriok Steelshaper), "this creature is untapped" (K-9, Mark I), "this
-    // creature is enchanted" (Gate Hound): the card itself, whatever permanent the effect
-    // reaches; for a fired ability, the card it was fired from. Read as "it …" against that
-    // card's state, never the permanent being changed.
-    // "… gain control of target creature for as long as this creature remains on the battlefield"
-    // (Sower of Temptation, Scarwood Bandits, Giant's Grasp): true while the card the ability
-    // comes from is on the battlefield, whoever controls it.
+    // "As long as this creature is equipped, each creature you control that's a Soldier or a Knight gets +1/+1" (Auriok Steelshaper), "this
+    // creature is untapped" (K-9, Mark I), "this creature is enchanted" (Gate Hound): the card itself, whatever permanent the effect
+    // reaches; for a fired ability, the card it was fired from. Read as "it …" against that card's state, never the permanent being
+    // changed. "… gain control of target creature for as long as this creature remains on the battlefield" (Sower of Temptation, Scarwood
+    // Bandits, Giant's Grasp): true while the card the ability comes from is on the battlefield, whoever controls it.
     if (/^this [\w-]+ remains on the battlefield$/.test(ct)) {
       const selfId = permanent.abilitySourceId || permanent.id;
       return (state, allStates) => !allStates || allStates.has(selfId);
     }
-    // "… for as long as you control this creature and this creature remains tapped" (Seasinger,
-    // Willow Satyr): read as the card being tapped now. That it ends for good once the card
-    // untaps is not modelled, as a regained control is not (CR 611.2b).
-    const selfSubject = ct.replace(/^(this [\w-]+) remains ((?:un)?tapped)$/, '$1 is $2')
-      .match(/^this [\w-]+ ((?:is|isn't|has|was)\b.*)$/);
+    // "… for as long as you control this creature and this creature remains tapped" (Seasinger, Willow Satyr): read as the card being
+    // tapped now. That it ends for good once the card untaps is not modelled, as a regained control is not (CR 611.2b).
+    const selfSubject = ct.replace(/^(this [\w-]+) remains ((?:un)?tapped)$/, '$1 is $2').match(/^this [\w-]+ ((?:is|isn't|has|was)\b.*)$/);
     if (selfSubject) {
       const inner = _parseCondition('it ' + selfSubject[1]);
       if (!inner) return null;
@@ -1318,14 +1185,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       for (const k of ['_toggle', '_onResolution', '_finalPT']) if (inner[k]) onSelf[k] = inner[k];
       return onSelf;
     }
-    // "As long as equipped creature is attacking, it has first strike" (Ace's Baseball Bat),
-    // "equipped creature is untapped / tapped" (Sword of the Paruns), "enchanted land is
-    // untapped" (Tourach's Gate), "equipped creature is a Human" (True-Faith Censer): read as
-    // "it …" against the permanent the card is attached to; while it is attached to nothing the
-    // condition is false ("untapped creatures you control get +0/+2" gave every untapped
-    // creature +0/+2 with the Sword on nobody). Left to the "equipped" / "enchanted" trait
-    // entries below, every such condition was true of anything wearing the card. A condition
-    // "it …" does not read keeps that old reading.
+    // "As long as equipped creature is attacking, it has first strike" (Ace's Baseball Bat), "equipped creature is untapped / tapped"
+    // (Sword of the Paruns), "enchanted land is untapped" (Tourach's Gate), "equipped creature is a Human" (True-Faith Censer): read as "it
+    // …" against the permanent the card is attached to; while it is attached to nothing the condition is false ("untapped creatures you
+    // control get +0/+2" gave every untapped creature +0/+2 with the Sword on nobody). Left to the "equipped" / "enchanted" trait entries
+    // below, every such condition was true of anything wearing the card. A condition "it …" does not read keeps that old reading.
     const attachedSubject = ct.match(/^(?:equipped|enchanted|fortified) [\w-]+ ((?:is|isn't|has|was)\b.*)$/);
     if (attachedSubject) {
       const inner = _parseCondition('it ' + attachedSubject[1]);
@@ -1333,7 +1197,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         const srcId = permanent.abilitySourceId || permanent.id;
         const onAttached = (state, allStates) => {
           let on = null;
-          if (allStates && typeof Battlefield !== 'undefined') {
+          if (allStates) {
             const link = Battlefield.effects.find(e => e.sourceId === srcId && e.scope === 'targeted' &&
               e.targetId && !e.selfTarget && !e.isSpellEffect && allStates.has(e.targetId));
             if (link) on = allStates.get(link.targetId);
@@ -1345,12 +1209,10 @@ function parseCardEffects(permanent, card, opts = {}) {
         return onAttached;
       }
     }
-    // "… can't attack or block for as long as you control this creature" (Extraction
-    // Specialist), "gains indestructible …" (Aegis Angel), "gain control of target creature …"
-    // (Mind Flayer; the card's name is already "this card"): true while the card the ability
-    // comes from is on the battlefield under the control of whoever controls the spell or
-    // ability. Left to the "you control a [type]" catch-all it counted permanents of the
-    // subtype "This", and the effect never applied.
+    // "… can't attack or block for as long as you control this creature" (Extraction Specialist), "gains indestructible …" (Aegis Angel),
+    // "gain control of target creature …" (Mind Flayer; the card's name is already "this card"): true while the card the ability comes from
+    // is on the battlefield under the control of whoever controls the spell or ability. Left to the "you control a [type]" catch-all it
+    // counted permanents of the subtype "This", and the effect never applied.
     if (/^you control this [\w-]+$/.test(ct)) {
       const selfId = permanent.abilitySourceId || permanent.id;
       const srcId = permanent.id;
@@ -1362,10 +1224,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         return !you || self.controller === you;
       };
     }
-    // "you control creatures named Mine Worker and Tower Worker" (Power Plant Worker), "a
-    // creature named Bogbrew Witch" (Festering Newt), "four or more creatures named
-    // Biovisionary", "exactly two permanents named Mothers Yamazaki": permanents by name.
-    // "an enchantment named A and a land named B" (High Marshal Arguel) is both.
+    // "you control creatures named Mine Worker and Tower Worker" (Power Plant Worker), "a creature named Bogbrew Witch" (Festering Newt),
+    // "four or more creatures named Biovisionary", "exactly two permanents named Mothers Yamazaki": permanents by name. "an enchantment
+    // named A and a land named B" (High Marshal Arguel) is both.
     const namedParts = ct.split(/\s+and\s+(?=an?\s+[\w-]+\s+named\s)/);
     if (namedParts.length > 1 && /^you control\b/.test(ct)) {
       const subs = namedParts.map((part, k) => _parseCondition(k ? `you control ${part}` : part));
@@ -1382,8 +1243,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       const srcId = permanent.id;
       return (state, allStates) => {
         if (!allStates) return false;
-        // "You" is whoever controls this spell or ability, not the creature it targets
-        // (Festering Newt's target is an opponent's).
+        // "You" is whoever controls this spell or ability, not the creature it targets (Festering Newt's target is an opponent's).
         const you = (allStates.get(srcId) || {}).controller || permanent.controller || state.controller;
         return names.every(name => {
           let n = 0;
@@ -1397,10 +1257,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         });
       };
     }
-    // "an opponent controls a [type]" — multiplayer: any permanent controlled by a
-    // different player matches the (optional) type filter. Kept inline above compound
-    // preprocessing to preserve historical precedence: mixed text like "opponent
-    // controls X and you Y" resolves to opponent-controls, not an AND-split.
+    // "an opponent controls a [type]" — multiplayer: any permanent controlled by a different player matches the (optional) type filter.
+    // Kept inline above compound preprocessing to preserve historical precedence: mixed text like "opponent controls X and you Y" resolves
+    // to opponent-controls, not an AND-split.
     if (/\bopponent\s+controls?\b/.test(ct)) {
       const m = ct.match(/opponent\s+controls?\s+(?:a |an )?(.+)/);
       const typeInfo = m ? normalizeTypeWord(m[1].trim()) : null;
@@ -1422,13 +1281,12 @@ function parseCardEffects(permanent, card, opts = {}) {
         return false;
       };
     }
-    // "on resolution [condition]" — what _splitConditionalBranches writes for a rider a spell
-    // or ability checks once, as it resolves ("If it's a Vampire, it also gains lifelink").
-    // The engine tests it against the fire-time snapshot when the effect carries one.
+    // "on resolution [condition]" — what _splitConditionalBranches writes for a rider a spell or ability checks once, as it resolves ("If
+    // it's a Vampire, it also gains lifelink"). The engine tests it against the fire-time snapshot when the effect carries one.
     const onceMatch = ct.match(/^on resolution\s+(.+)$/);
-    // "… its toughness is 2 or less" (Welcome to the Fold), "… has power 4 or greater" (Strider,
-    // Ranger of the North): the object's power/toughness as the spell or ability resolved. It is
-    // only read from that snapshot (_finalPT) — in a layer before 7 the live value is not final.
+    // "… its toughness is 2 or less" (Welcome to the Fold), "… has power 4 or greater" (Strider, Ranger of the North): the object's
+    // power/toughness as the spell or ability resolved. It is only read from that snapshot (_finalPT) — in a layer before 7 the live value
+    // is not final.
     const oncePT = onceMatch && onceMatch[1].match(/\b(power|toughness)\s+(?:is\s+)?(\d+)\s+or\s+(greater|more|less|fewer)\b/);
     if (oncePT) {
       const n = parseInt(oncePT[2], 10), atLeast = /^(?:greater|more)$/.test(oncePT[3]);
@@ -1443,8 +1301,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       once._onResolution = true;
       return once;
     }
-    // Compound "X and Y" — split when "and" is followed by another condition-like
-    // phrase, recurse on each half, AND the resulting predicates.
+    // Compound "X and Y" — split when "and" is followed by another condition-like phrase, recurse on each half, AND the resulting
+    // predicates.
     const andParts = ct.split(/\s+and\s+(?=(?:it(?:\s+is|'s)?\s|this\s|you\s|there|during|on\s|(?:an?|each)\s+(?:opponent|player)\s+has\s|\w+\s+(?:is|has)\s))/i);
     if (andParts.length >= 2) {
       const subs = andParts.map(p => _parseCondition(p.trim())).filter(Boolean);
@@ -1458,8 +1316,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (subs.length >= 2) return (state, allStates) => subs.every(c => c(state, allStates));
       }
     }
-    // "As long as you control a Desert or there is a Desert card in your graveyard" (Sidewinder
-    // Naga): either one, when each is read.
+    // "As long as you control a Desert or there is a Desert card in your graveyard" (Sidewinder Naga): either one, when each is read.
     const orParts = ct.split(/\s+or\s+(?=there (?:is|are)\s|you (?:control|have)\s)/);
     if (orParts.length >= 2) {
       const subs = orParts.map(p => _parseCondition(p.trim()));
@@ -1472,9 +1329,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const subs = [orMatch[2], orMatch[3]].map(w => _parseCondition(`it is ${orMatch[1] || ''}${w}`));
       if (subs.every(Boolean)) return (state, allStates) => subs.some(c => c(state, allStates));
     }
-    // "Equipped creature has first strike as long as it's blocking or blocked by a Goblin or Orc"
-    // (Sting, the Glinting Dagger): read off the combat on the board, the attacker a blocker
-    // blocks (blockingId, Battlefield.setBlockedAttacker) and the blockers that picked it.
+    // "Equipped creature has first strike as long as it's blocking or blocked by a Goblin or Orc" (Sting, the Glinting Dagger): read off
+    // the combat on the board, the attacker a blocker blocks (blockingId, Battlefield.setBlockedAttacker) and the blockers that picked it.
     // Dropped as unread, the first strike was always on.
     const combatMatch = ct.match(/^it(?: is|'s) (blocking or (?:being )?blocked by|blocking|blocked by) (an? .+)$/);
     if (combatMatch) {
@@ -1499,8 +1355,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         return false;
       };
     }
-    // Sequential branch table (CONDITION_PARSERS at module top). First non-null wins.
-    // Returns null when no entry matches — "always true" semantics applied by callers.
+    // Sequential branch table (CONDITION_PARSERS at module top). First non-null wins. Returns null when no entry matches — "always true"
+    // semantics applied by callers.
     const srcId = permanent.id;
     // "This enchantment" in a fired ability is the card it was fired from.
     const selfId = permanent.abilitySourceId || permanent.id;
@@ -1518,8 +1374,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   let oracle = oracleRaw;
 
   // Normalize "Player N controls" → "you control" so the parser handles player-name-substituted text
-  oracle = oracle.replace(/\bPlayer \d+\s+controls\b/gi, 'you control')
-                 .replace(/\bPlayer \d+'s\s+control\b/gi, 'your control');
+  oracle = oracle.replace(/\bPlayer \d+\s+controls\b/gi, 'you control').replace(/\bPlayer \d+'s\s+control\b/gi, 'your control');
 
   // Detect whether this card is an aura/equipment to know what "it" refers to
   const isAuraCard = (card.type_line || '').toLowerCase().includes('aura');
@@ -1528,12 +1383,10 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   // Normalize curly apostrophes (U+2019) to straight — Scryfall uses curly in oracle text
   oracle = oracle.replace(/\u2019/g, "'");
-  // "Equipped creature gets +2/+0. It gets an additional +0/+2 and has first strike as long as
-  // an Equipment named Groom's Finery is attached to a creature you control." (Bride's Gown): a
-  // second boost for the same creature, with a condition of its own. Conditions attach per
-  // line, so the sentence moves to a line of its own with its subject written out - at the end of
-  // the text, so that every later line keeps its index (Bride's Gown's "Equip {2}" was taken for
-  // the conditional line and left out of its abilities).
+  // "Equipped creature gets +2/+0. It gets an additional +0/+2 and has first strike as long as an Equipment named Groom's Finery is
+  // attached to a creature you control." (Bride's Gown): a second boost for the same creature, with a condition of its own. Conditions
+  // attach per line, so the sentence moves to a line of its own with its subject written out - at the end of the text, so that every later
+  // line keeps its index (Bride's Gown's "Equip {2}" was taken for the conditional line and left out of its abilities).
   if (isAuraCard || isEquipmentCard) {
     const _movedBoosts = [];
     oracle = oracle.replace(/(\.)[ \t]+It gets an additional ([+-][\dX]+\/[+-][\dX]+[^\n]*)/g, (m, dot, rest) => {
@@ -1543,128 +1396,108 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_movedBoosts.length) oracle = oracle.replace(/\s*$/, '') + '\n' + _movedBoosts.join('\n');
     oracle = oracle.replace(/(\.)\s+It gets an additional (?=[+-][\dX]+\/[+-][\dX]+)/g, `$1\n${enchantedRef} gets `);
   }
-  // "… enchanted creature gets an additional +1/+0 and has first strike" (Zealot's Conviction):
-  // every boost adds to the ones before it, so "an additional" says nothing the number does not.
-  // (Not "For each Spirit sacrificed this way, that creature gets an additional +3/+0" — Devouring
+  // "… enchanted creature gets an additional +1/+0 and has first strike" (Zealot's Conviction): every boost adds to the ones before it, so
+  // "an additional" says nothing the number does not. (Not "For each Spirit sacrificed this way, that creature gets an additional +3/+0" —
+  // Devouring
   // Rage: a count placed before the subject is not read, and would be taken for the subject.)
   oracle = oracle.replace(/\b(gets?) an additional (?=[+-][\dX]+\/[+-][\dX]+)/gi,
     (whole, verb, pos, str) => /^For each\b/i.test(str.slice(0, pos).split(/\.\s+|\n/).pop()) ? whole : verb + ' ');
-  // "… creatures you control gain protection from white if you control a Plains, from blue if
-  // you control an Island, …, and from green if you control a Forest." (Dominaria's Judgment):
-  // each "from X if Y" is a grant with a condition of its own.
+  // "… creatures you control gain protection from white if you control a Plains, from blue if you control an Island, …, and from green if
+  // you control a Forest." (Dominaria's Judgment): each "from X if Y" is a grant with a condition of its own.
   oracle = oracle.replace(/^(.*?\b(?:gains?|ha(?:s|ve)) protection )(from [^,.\n]+? if [^,.\n]+(?:, (?:and )?from [^,.\n]+? if [^,.\n]+)+)\.$/gim,
     (_, lead, items) => items.split(/, (?:and )?(?=from )/).map(item => `${lead}${item}.`).join(' '));
   // Normalize smart/curly double quotes (U+201C, U+201D) to straight ASCII double quotes
   oracle = oracle.replace(/[\u201c\u201d]/g, '"');
 
-  // Strip leading duration clauses (e.g. "Until end of turn, ") from the start of lines.
-  // Without this, the setTypeRegex captures "Until end of turn, target X" as the filter,
-  // and extractTargetInfo() fails to detect "target" (it only checks at the string start).
+  // Strip leading duration clauses (e.g. "Until end of turn, ") from the start of lines. Without this, the setTypeRegex captures "Until end
+  // of turn, target X" as the filter, and extractTargetInfo() fails to detect "target" (it only checks at the string start).
   oracle = oracle.replace(/^Until end of turn,\s*/gim, '');
-  // The same at the start of a later sentence on the line ("Add {R} for each attacking creature
-  // you control. Until end of turn, attacking creatures you control gain "…"" — Dragonrage).
-  // Spells only, and not before a pronoun: on a permanent the sentence belongs to an ability
+  // The same at the start of a later sentence on the line ("Add {R} for each attacking creature you control. Until end of turn, attacking
+  // creatures you control gain "…"" — Dragonrage). Spells only, and not before a pronoun: on a permanent the sentence belongs to an ability
   // that is parsed when it is fired, and a pronoun's sentence is resolved with the duration on.
   if (permanent.isSpell) {
     oracle = oracle.replace(/(\.\s+)Until end of turn,\s*(?!(?:it|they|that|those|this|target)\b)(\w)/g, (_, pre, ch) => pre + ch.toUpperCase());
   }
-  // "Then" opening a sentence only orders it after the one before ("Create a Heartwood token.
-  // Then this card gets +X/+0 …", "Then each creature you control becomes a Phyrexian …" —
-  // Breach the Multiverse). "Then if" is a condition and is left for its own handling.
-  // (Not inside a quoted ability, whose words are granted as written.)
+  // "Then" opening a sentence only orders it after the one before ("Create a Heartwood token. Then this card gets +X/+0 …", "Then each
+  // creature you control becomes a Phyrexian …" — Breach the Multiverse). "Then if" is a condition and is left for its own handling. (Not
+  // inside a quoted ability, whose words are granted as written.)
   oracle = oracle.replace(/(^|\.\s+)Then\s+(?!if\b)(\w)/gm, (whole, pre, ch, offset, full) =>
     (full.slice(full.lastIndexOf('\n', offset) + 1, offset + 1).split('"').length - 1) % 2 ? whole : pre + ch.toUpperCase());
 
-  // "Lands you control gain all basic land types until end of turn" (Energybending) is the
-  // "are every basic land type in addition to their other types" of Prismatic Omen.
+  // "Lands you control gain all basic land types until end of turn" (Energybending) is the "are every basic land type in addition to their
+  // other types" of Prismatic Omen.
   oracle = oracle.replace(/\b(gains?|ha(?:s|ve)) all basic land types\b/gi,
     (_, verb) => `${/s$/i.test(verb) ? 'is' : 'are'} every basic land type in addition to ${/s$/i.test(verb) ? 'its' : 'their'} other types`);
-  // "As long as this creature has an ice counter on it, prevent all combat damage it would deal
-  // and it has defender" (Woolly Razorback): the prevention is not a characteristic.
+  // "As long as this creature has an ice counter on it, prevent all combat damage it would deal and it has defender" (Woolly Razorback):
+  // the prevention is not a characteristic.
   oracle = oracle.replace(/^(As long as [^,\n]+,)\s*prevent all (?:combat )?damage (?:it|this (?:creature|card|permanent)) would deal and (?=it (?:has|gets)\b)/gim, '$1 ');
 
   oracle = _ownTypeAsSelf(oracle, permanent);   // "this Gizmo": the card's own subtype, whatever it is
-  // Normalize "this [card-type]" to "this card" so self-reference detection works for all card types.
-  // e.g. "this enchantment becomes..." (Daxos' Torment), "this artifact gains...", etc.
-  // Skip "this creature" and "this permanent" — those are already handled as self-refs.
+  // Normalize "this [card-type]" to "this card" so self-reference detection works for all card types. e.g. "this enchantment becomes..."
+  // (Daxos' Torment), "this artifact gains...", etc. Skip "this creature" and "this permanent" — those are already handled as self-refs.
   oracle = oracle.replace(/\bthis\s+(enchantment|artifact|land|planeswalker|battle|vehicle|instant|sorcery|case)\b/gi, 'this card');
-  // "This Equipment becomes a 2/1 Construct artifact creature …" (Dancing Sword): the same, for
-  // a subtype word, where the permanent itself is what changes.
+  // "This Equipment becomes a 2/1 Construct artifact creature …" (Dancing Sword): the same, for a subtype word, where the permanent itself
+  // is what changes.
   oracle = oracle.replace(/\bthis\s+(?:equipment|aura)\s+(?=becomes?\b)/gi, 'this card ');
 
   // Normalize common contractions so regex patterns work uniformly
-  oracle = oracle.replace(/\bit's\b/gi, 'it is');
-  oracle = oracle.replace(/\bthat's\b/gi, 'that is');
-  oracle = oracle.replace(/\bthey're\b/gi, 'they are');
-  oracle = oracle.replace(/\bwhat's\b/gi, 'what is');
-  oracle = oracle.replace(/\bhere's\b/gi, 'here is');
-  oracle = oracle.replace(/\bthere's\b/gi, 'there is');
+  for (const [short, full] of [["it's", 'it is'], ["that's", 'that is'], ["they're", 'they are'], ["what's", 'what is'],
+    ["here's", 'here is'], ["there's", 'there is']]) oracle = oracle.replace(new RegExp(`\\b${short}\\b`, 'gi'), full);
 
-  // "Creatures you control of the chosen type get +1/+1. As long as you have the city's blessing,
-  // they also have vigilance." (Radiant Destiny): "they" are the subject of the sentence before.
+  // "Creatures you control of the chosen type get +1/+1. As long as you have the city's blessing, they also have vigilance." (Radiant
+  // Destiny): "they" are the subject of the sentence before.
   oracle = oracle.replace(/(^|\n)([^.\n]+?)(\s+gets?\s+[+-]\d+\/[+-]\d+\.\s+)As long as ([^,.\n]+), they also (have|gain) ([^.\n]+)\./gi,
     // (On a line of its own: a condition belongs to every effect of its line.)
     (_, pre, subject, boost, cond, verb, what) => `${pre}${subject}${boost.trimEnd()}\n${subject} ${verb} ${what} as long as ${cond}.`);
 
-  // "Ferocious — That creature also gains trample …" (Temur Battle Rage): "that creature also"
-  // is the pronoun "that creature"; with "also" left in it read as every creature.
+  // "Ferocious — That creature also gains trample …" (Temur Battle Rage): "that creature also" is the pronoun "that creature"; with "also"
+  // left in it read as every creature.
   oracle = oracle.replace(/\b(that (?:creature|permanent|land|artifact|enchantment|planeswalker)) also (?=(?:gains?|gets?|has)\b)/gi, '$1 ');
 
-  // "Choose target Human or artifact an opponent controls. For as long as this creature remains
-  // on the battlefield, gain control of that permanent, …" (Opportunistic Dragon): the permanent
-  // taken is the target just chosen, so its restriction goes where the pronoun stood.
+  // "Choose target Human or artifact an opponent controls. For as long as this creature remains on the battlefield, gain control of that
+  // permanent, …" (Opportunistic Dragon): the permanent taken is the target just chosen, so its restriction goes where the pronoun stood.
   oracle = oracle.replace(/(^|\n)Choose (target [^.\n"]+)\.\s+([^.\n"]*?\bgain control of )that (?:permanent|creature|artifact|land)\b/gi,
     (_, pre, chosen, lead) => pre + lead.charAt(0).toUpperCase() + lead.slice(1) + chosen);
 
   // "Untap all attacking creatures. They gain trample …" → "All attacking creatures gain trample …"
   oracle = _resolveTheyPronoun(oracle);
-  // Text read as a Saga's: the card's own, or a Saga's it now has as a copy (Thespian's Stage
-  // copying Urza's Saga, opts.isSaga from _reParseAfterTextChange), whose chapters wait for
-  // this permanent's own lore counters.
+  // Text read as a Saga's: the card's own, or a Saga's it now has as a copy (Thespian's Stage copying Urza's Saga, opts.isSaga from
+  // _reParseAfterTextChange), whose chapters wait for this permanent's own lore counters.
   const _readsAsSaga = !!opts.isSaga || !!(permanent._sagaChapterThresholds && permanent._sagaChapterThresholds.size > 0);
   if (permanent.isSpell) oracle = _resolveItPronoun(oracle);
-  // A Saga chapter happens once, as a spell does: "III — Return target creature card from your
-  // graveyard to the battlefield …. That creature is an Angel Warrior in addition to its other
-  // types." (Ascent of the Worthy) is about the creature just returned.
+  // A Saga chapter happens once, as a spell does: "III — Return target creature card from your graveyard to the battlefield …. That
+  // creature is an Angel Warrior in addition to its other types." (Ascent of the Worthy) is about the creature just returned.
   else if (_readsAsSaga) {
     oracle = oracle.split('\n').map(line => /^[IVXLC]+(?:\s*,\s*[IVXLC]+)*\s*\u2014/.test(line) ? _resolveItPronoun(line) : line).join('\n');
   }
 
-  // Normalize gendered pronouns to "this card" for cards that self-reference with he/she/him/her.
-  // "he's a" → "this card is a", "she's a" → "this card is a"
-  // "he is" → "this card is", "she is" → "this card is"
-  // "he has" → "this card has", "she has" → "this card has"
-  // "he loses" → "this card loses", "she loses" → "this card loses"
-  // Only when not an Aura/Equipment (for those, "it" refers to the enchanted permanent)
+  // A card that calls itself he / she: "he's", "she is", "he has", "she loses" … read "this card …". Not on an Aura or
+  // Equipment, where the pronoun is the permanent it is attached to.
   if (!isAuraCard && !isEquipmentCard) {
-    oracle = oracle.replace(/\b[Hh]e's\b/g, 'this card is');
-    oracle = oracle.replace(/\b[Ss]he's\b/g, 'this card is');
-    oracle = oracle.replace(/\b[Hh]e\s+(is|has|gains?|loses?|gets?|becomes?|can't|doesn't|isn't)\b/g, 'this card $1');
-    oracle = oracle.replace(/\b[Ss]he\s+(is|has|gains?|loses?|gets?|becomes?|can't|doesn't|isn't)\b/g, 'this card $1');
-    // "put a +1/+1 counter on this card and he gains flying" (Machine Man): two things happen to
-    // the same card, so the second is a sentence of its own.
+    oracle = oracle.replace(/\b(?:[Hh]e|[Ss]he)'s\b/g, 'this card is')
+      .replace(/\b[Hh]e\s+(is|has|gains?|loses?|gets?|becomes?|can't|doesn't|isn't)\b/g, 'this card $1')
+      .replace(/\b[Ss]he\s+(is|has|gains?|loses?|gets?|becomes?|can't|doesn't|isn't)\b/g, 'this card $1');
+    // "put a +1/+1 counter on this card and he gains flying" (Machine Man): two things happen to the same card, so the second is a sentence
+    // of its own.
     oracle = oracle.replace(/\b(on this card) and this card (gains?|gets?|has|becomes?)\b/gi, '$1. This card $2');
     // "on him" / "on her" → "on it" for counter references
     oracle = oracle.replace(/\bon him\b/gi, 'on it');
     oracle = oracle.replace(/\bon her\b/gi, 'on it');
   }
 
-  // Rewrite "+X/+X, where X is the number of [DESC]" → "+1/+1 for each [DESC]" so the
-  // existing for-each pipeline handles it (Jodah, the Unifier and similar cards).
+  // Rewrite "+X/+X, where X is the number of [DESC]" → "+1/+1 for each [DESC]" so the existing for-each pipeline handles it (Jodah, the
+  // Unifier and similar cards).
   oracle = _normalizeWhereXIs(oracle);
   // "Each creature gets twice -X/-X" (Nuclear Fallout), X already filled in: the doubled boost.
-  oracle = oracle.replace(/\b(gets?)\s+twice\s+([+-])(\d+)\/([+-])(\d+)/gi,
-    (m, verb, s1, a, s2, b) => `${verb} ${s1}${2 * a}/${s2}${2 * b}`);
+  oracle = oracle.replace(/\b(gets?)\s+twice\s+([+-])(\d+)\/([+-])(\d+)/gi, (m, verb, s1, a, s2, b) => `${verb} ${s1}${2 * a}/${s2}${2 * b}`);
 
   // ---- Layer 4 + 7b: "As long as [self] isn't on the battlefield, it's a [P/T] [type] creature
-  // in addition to its other types." (Grist, the Hunger Tide). A static ability that functions
-  // OUTSIDE the battlefield (CR 604.3), making the card a creature in the command zone / graveyard
-  // / exile — which is what lets it serve as a commander. This must run BEFORE the "As long as …"
-  // condition rewrite (Pattern A) and addTypeRegex: those would otherwise drop the unrecognized
-  // "isn't on the battlefield" condition and emit an unconditional self-effect that wrongly turns
-  // the ON-battlefield permanent into a 1/1. We emit our own zone-scoped effects
-  // (appliesToNonBattlefieldZones + zoneCardsOnly so evaluateZoneCard picks them up but the
-  // battlefield permanent never does) and strip the sentence so nothing downstream re-parses it.
+  // in addition to its other types." (Grist, the Hunger Tide). A static ability that functions OUTSIDE the battlefield (CR 604.3), making
+  // the card a creature in the command zone / graveyard / exile — which is what lets it serve as a commander. This must run BEFORE the "As
+  // long as …" condition rewrite (Pattern A) and addTypeRegex: those would otherwise drop the unrecognized "isn't on the battlefield"
+  // condition and emit an unconditional self-effect that wrongly turns the ON-battlefield permanent into a 1/1. We emit our own zone-scoped
+  // effects (appliesToNonBattlefieldZones + zoneCardsOnly so evaluateZoneCard picks them up but the battlefield permanent never does) and
+  // strip the sentence so nothing downstream re-parses it.
   const offBfTypeRegex = /as long as (?:this card|this permanent|it)\s+(?:isn'?t|is not)\s+on the battlefield,?\s+it(?:'s| is)\s+(?:an?\s+)?(.+?)\s+in addition to its other types\.?/i;
   const offBfMatch = oracle.match(offBfTypeRegex);
   if (offBfMatch) {
@@ -1675,20 +1508,17 @@ function parseCardEffects(permanent, card, opts = {}) {
     const offDesc = `It's a ${offBfText} while it isn't on the battlefield.`;
     const offPt = offBfText.match(/(\d+)\/(\d+)/);
     if (offParsed.types.length || offParsed.subtypes.length) {
-      pushEff('4', EFFECT_TYPE.ADD_TYPE,
-        { types: offParsed.types, subtypes: offParsed.subtypes }, offCtx, offDesc, offZoneFlags);
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: offParsed.types, subtypes: offParsed.subtypes }, offCtx, offDesc, offZoneFlags);
     }
     if (offPt) {
-      pushEff('7b', EFFECT_TYPE.SET_PT,
-        { power: parseInt(offPt[1]), toughness: parseInt(offPt[2]) }, offCtx, offDesc, offZoneFlags);
+      pushEff('7b', EFFECT_TYPE.SET_PT, { power: parseInt(offPt[1]), toughness: parseInt(offPt[2]) }, offCtx, offDesc, offZoneFlags);
     }
     // Strip the consumed sentence so Pattern A / addTypeRegex don't re-emit it unflagged.
     oracle = oracle.replace(offBfTypeRegex, '').replace(/^\s*\n/gm, '');
   }
 
-  // Saga chapter lore counter conditions: before stripping em-dash prefixes,
-  // detect saga chapter lines and store their thresholds by line index.
-  // After all condition parsing, these will be injected into _lineConditionMap.
+  // Saga chapter lore counter conditions: before stripping em-dash prefixes, detect saga chapter lines and store their thresholds by line
+  // index. After all condition parsing, these will be injected into _lineConditionMap.
   const _sagaLineThresholds = new Map(); // lineIndex → minLoreThreshold
   if (_readsAsSaga) {
     const chapterRegex = /^([IVXLC]+(?:\s*,\s*[IVXLC]+)*)\s*\u2014/;
@@ -1698,15 +1528,13 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (cm) {
         const numerals = cm[1].split(',').map(s => s.trim());
         const values = numerals.map(n => ROMAN_MAP[n]).filter(v => v !== undefined);
-        if (values.length > 0) {
-          _sagaLineThresholds.set(li, Math.min(...values));
-        }
+        if (values.length > 0) _sagaLineThresholds.set(li, Math.min(...values));
       }
     }
   }
 
-  // Class enchantment level conditions: detect "{cost}: Level N" lines by line index.
-  // These will be injected into _lineConditionMap so effects are gated by class level.
+  // Class enchantment level conditions: detect "{cost}: Level N" lines by line index. These will be injected into _lineConditionMap so
+  // effects are gated by class level.
   const _classLineThresholds = new Map(); // lineIndex → requiredLevel
   if (permanent._classLevelThresholds && permanent._classLevelThresholds.size > 0) {
     const levelLineRegex = /^[{][^}]*[}].*:\s*Level\s+(\d+)\s*$/i;
@@ -1714,21 +1542,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     let currentLevel = 1;
     for (let li = 0; li < oLines.length; li++) {
       const lm = oLines[li].match(levelLineRegex);
-      if (lm) {
-        currentLevel = parseInt(lm[1], 10);
-        // The level-up line itself: mark with its level so it shows correctly
-        _classLineThresholds.set(li, currentLevel);
-      } else {
-        // Regular ability line: belongs to currentLevel
-        _classLineThresholds.set(li, currentLevel);
-      }
+      if (lm) currentLevel = parseInt(lm[1], 10);   // (the level-up line itself is marked with its level)
+      _classLineThresholds.set(li, currentLevel);   // an ability line belongs to currentLevel
     }
   }
 
-  // Leveler (Level up) creature conditions: detect "LEVEL N-M" / "LEVEL N+" lines by line index.
-  // Track which oracle lines are structural (LEVEL headers, P/T lines) vs ability lines.
-  // Ability lines get conditions based on level counter being in the right bracket.
-  // P/T lines get special handling to generate SET_PT effects.
+  // Leveler (Level up) creature conditions: detect "LEVEL N-M" / "LEVEL N+" lines by line index. Track which oracle lines are structural
+  // (LEVEL headers, P/T lines) vs ability lines. Ability lines get conditions based on level counter being in the right bracket. P/T lines
+  // get special handling to generate SET_PT effects.
   const _levelerLineData = new Map(); // lineIndex → { bracket, isStructural, isPT, power, toughness }
   const _levelerBrackets = []; // { min, max, ptLineIdx, power, toughness }
   let _isLeveler = false;
@@ -1739,10 +1560,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     const ptRegex = /^(\*|\d+)\/(\*|\d+)$/;
     let currentBracketIdx = -1; // -1 = base level (before first LEVEL line)
     let foundLevelUp = false;
-    
+
     for (let li = 0; li < oLines.length; li++) {
       const line = oLines[li].trim();
-      
+
       // Check for "Level up {cost}" line
       if (!foundLevelUp && /^Level up\s+\{/i.test(line)) {
         foundLevelUp = true;
@@ -1750,7 +1571,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         _levelerLineData.set(li, { bracket: -1, isStructural: false, isPT: false, isLevelUp: true });
         continue;
       }
-      
+
       // Check for "LEVEL N-M" or "LEVEL N+" header
       const levelMatch = line.match(levelLineRegex);
       if (levelMatch) {
@@ -1762,7 +1583,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         _levelerLineData.set(li, { bracket: currentBracketIdx, isStructural: true, isPT: false });
         continue;
       }
-      
+
       // Check for P/T line within a bracket
       if (currentBracketIdx >= 0) {
         const ptMatch = line.match(ptRegex);
@@ -1776,16 +1597,14 @@ function parseCardEffects(permanent, card, opts = {}) {
           continue;
         }
       }
-      
+
       // Regular ability line — if we're in a bracket, mark it
-      if (currentBracketIdx >= 0 && line) {
-        _levelerLineData.set(li, { bracket: currentBracketIdx, isStructural: false, isPT: false });
-      }
+      if (currentBracketIdx >= 0 && line) _levelerLineData.set(li, { bracket: currentBracketIdx, isStructural: false, isPT: false });
     }
   }
 
-  // Spacecraft station conditions: detect "N+ | ability" lines and "Station" keyword line.
-  // Uses the parsed _spacecraftData to map oracle line indices to charge counter thresholds.
+  // Spacecraft station conditions: detect "N+ | ability" lines and "Station" keyword line. Uses the parsed _spacecraftData to map oracle
+  // line indices to charge counter thresholds.
   // Cumulative: charge counters >= N means the ability is active.
   const _spacecraftLineData = new Map(); // lineIndex → { min, isKeyword }
   let _isSpacecraft = false;
@@ -1822,34 +1641,30 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Inline comma-separated choice normalization ---
-  // Detects patterns like "choose first strike, vigilance, or lifelink. [rest of effect]"
-  // Rewrites into modal format: "Choose one —\n• [rest] with first strike\n• [rest] with vigilance\n• [rest] with lifelink"
-  // This runs BEFORE the main modal detection so the bullet-based system picks it up.
+  // Detects patterns like "choose first strike, vigilance, or lifelink. [rest of effect]" Rewrites into modal format: "Choose one —\n•
+  // [rest] with first strike\n• [rest] with vigilance\n• [rest] with lifelink" This runs BEFORE the main modal detection so the
+  // bullet-based system picks it up.
   {
     const inlineChoiceRegex = /^(.*?\bchoose\s+)([\w\s]+(?:,\s*[\w\s]+)*,?\s+or\s+[\w\s]+?)(\.\s*)(.+)$/i;
     const oLines = oracle.split('\n');
     const rebuilt = [];
     let didRewrite = false;
     for (const line of oLines) {
-      // A spell's "Target creature gains your choice of lifelink or indestructible until end of
-      // turn." (Orcish Medicine): one mode per item, as a fired ability gets one option per item.
-      const choiceOf = permanent.isSpell && /\byour choice of\b/i.test(line) && !line.includes('"')
-        ? _yourChoiceOfOptions(line.trim()) : null;
+      // A spell's "Target creature gains your choice of lifelink or indestructible until end of turn." (Orcish Medicine): one mode per
+      // item, as a fired ability gets one option per item.
+      const choiceOf = permanent.isSpell && /\byour choice of\b/i.test(line) && !line.includes('"') ? _yourChoiceOfOptions(line.trim()) : null;
       if (choiceOf) {
         rebuilt.push('Choose one —', ...choiceOf.map(o => '• ' + o));
         didRewrite = true;
         continue;
       }
       const m = line.trim().match(inlineChoiceRegex);
-      // "choose a player or planeswalker that opponent is attacking. …" (Tahngarth, First Mate)
-      // picks a player or an object, not one of several abilities.
-      // Nor is "choose up to one target Mount or Vehicle you control. …" (Alacrian Armory), which
-      // as a modal header switched off the card's own static line.
+      // "choose a player or planeswalker that opponent is attacking. …" (Tahngarth, First Mate) picks a player or an object, not one of
+      // several abilities. Nor is "choose up to one target Mount or Vehicle you control. …" (Alacrian Armory), which as a modal header
+      // switched off the card's own static line.
       if (m && !/^an?\s+(?:player|opponent)\b/i.test(m[2].trim()) && !/\btarget\b/i.test(m[2])) {
-        // m[1] = prefix ending with "choose "
-        // m[2] = "first strike, vigilance, or lifelink"
-        // m[3] = ". "
-        // m[4] = rest of sentence (the actual effect)
+        // m[1] = prefix ending with "choose " m[2] = "first strike, vigilance, or lifelink" m[3] = ". " m[4] = rest of sentence (the actual
+        // effect)
         const choiceStr = m[2].trim();
         // Split on ", " and " or "
         const choices = choiceStr.split(/,\s*(?:or\s+)?|\s+or\s+/).map(s => s.trim()).filter(Boolean);
@@ -1858,16 +1673,12 @@ function parseCardEffects(permanent, card, opts = {}) {
           rebuilt.push('Choose one —');
           const rest = m[4].trim();
           for (const choice of choices) {
-            // Substitute the choice into the rest of the sentence
-            // Look for patterns like "gain that ability" / "that ability" / "gain it" / "gains it"
-            let modeLine = rest
-              .replace(/\bthat ability\b/gi, choice)
-              .replace(/\bgains?\s+it\b/gi, `gains ${choice}`)
+            // Substitute the choice into the rest of the sentence Look for patterns like "gain that ability" / "that ability" / "gain it" /
+            // "gains it"
+            let modeLine = rest.replace(/\bthat ability\b/gi, choice).replace(/\bgains?\s+it\b/gi, `gains ${choice}`)
               .replace(/\bget\s+it\b/gi, `get ${choice}`);
             // If none of the above matched, just append the choice
-            if (modeLine === rest) {
-              modeLine = rest + ' (' + choice + ')';
-            }
+            if (modeLine === rest) modeLine = rest + ' (' + choice + ')';
             rebuilt.push('\u2022 ' + modeLine);
           }
           didRewrite = true;
@@ -1880,12 +1691,10 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- A spell's d20 table ---
-  // "Roll a d20. / 1—9 | Tap all creatures your opponents control. / 10—19 | … / 20 | …"
-  // (Cone of Cold, Overwhelming Encounter, Power of Persuasion): one row happens, the one the
-  // roll gives. The rows are read as the spell's modes, "choose one", so the Modes pop-up picks
-  // the roll; read as plain lines, every row applied at once. (A permanent's rows wait for its
-  // ability to be fired, see _d20Rows.) The mode keeps its range for the pop-up ("1—9 | …");
-  // the range is dropped from what is parsed.
+  // "Roll a d20. / 1—9 | Tap all creatures your opponents control. / 10—19 | … / 20 | …" (Cone of Cold, Overwhelming Encounter, Power of
+  // Persuasion): one row happens, the one the roll gives. The rows are read as the spell's modes, "choose one", so the Modes pop-up picks
+  // the roll; read as plain lines, every row applied at once. (A permanent's rows wait for its ability to be fired, see _d20Rows.) The mode
+  // keeps its range for the pop-up ("1—9 | …"); the range is dropped from what is parsed.
   const _D20_SPELL_ROW_RE = /^\s*\d+(?:\s*[—–-]\s*\d+|\+)?\s*\|\s*/;
   let _isD20Spell = false;
   if (/\b(?:instant|sorcery)\b/i.test(card.type_line || '') && /\broll a d20\b/i.test(oracle)) {
@@ -1902,15 +1711,14 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Modal spell preprocessing ---
-  // Detects modal spells (Choose one/two/three, Spree, Tiered, pawprint modes)
-  // and strips header lines + mode prefixes so downstream parsers see clean effect text.
-  // Must run BEFORE em-dash stripping since Spree/Tiered/pawprint prefixes contain {.
-  // Tracks mode indices so effects can be tagged with modalModeIndex for ordering + toggling.
+  // Detects modal spells (Choose one/two/three, Spree, Tiered, pawprint modes) and strips header lines + mode prefixes so downstream
+  // parsers see clean effect text. Must run BEFORE em-dash stripping since Spree/Tiered/pawprint prefixes contain {. Tracks mode indices so
+  // effects can be tagged with modalModeIndex for ordering + toggling.
   let _isModalSpell = false;
   const _modalModeLineMap = new Map(); // cleaned line index → modal mode index (0-based)
   {
     const oLines = oracle.split('\n');
-    // Detect modal header: "Choose one/two/three/N", "Choose one or both", "Spree", "Tiered", or pawprint "Choose up to N {P}"
+    // Detect modal header: "Choose one/two/three/N", "Choose one or both", "Spree", "Tiered", or pawprint "Choose up to N {P}".
     // "Choose up to one other target creature. …" (Glamer Gifter) picks objects, not modes.
     const isModalHeader = (l) => /^(?:choose\s+(?:one|two|three|four|five|six|any number|up to\b|one or (?:both|more)\b)|spree\b|tiered\b)/i.test(l.trim())
       && !/^choose\s+(?:up to\s+)?(?:\w+|any number of)\s+(?:(?:other|another)\s+)?target\b/i.test(l.trim())
@@ -1929,30 +1737,16 @@ function parseCardEffects(permanent, card, opts = {}) {
       const headerLine = oLines.find(l => isModalHeader(l)) || '';
       const hLower = headerLine.trim().toLowerCase();
       const chooseMatch = hLower.match(/^choose\s+(one|two|three|four|five|six)\b/);
-      if (/^choose\s+one or both\b/.test(hLower)) {
-        modalMaxActive = 2;
-        modalMinActive = 1; // must choose at least one
-      } else if (/^choose\s+one or more\b/.test(hLower)) {
-        modalMaxActive = Infinity;
-        modalMinActive = 1; // must choose at least one
-      } else if (chooseMatch) {
-        modalMaxActive = WORD_TO_NUM[chooseMatch[1]] || 1;
-      } else if (/^choose\s+any number\b/.test(hLower)) {
-        modalMaxActive = Infinity;
-      } else if (/^spree\b/.test(hLower)) {
-        modalMaxActive = Infinity; // Spree: one or more
-      } else if (/^tiered\b/.test(hLower)) {
-        modalMaxActive = 1; // Tiered: exactly one
-      } else if (/^choose\s+up to\b/.test(hLower)) {
-        modalMaxActive = Infinity; // Pawprint: flexible
-      }
+      if (/^choose\s+one or both\b/.test(hLower)) { modalMaxActive = 2; modalMinActive = 1; }   // at least one
+      else if (/^choose\s+one or more\b/.test(hLower)) { modalMaxActive = Infinity; modalMinActive = 1; }
+      else if (chooseMatch) modalMaxActive = WORD_TO_NUM[chooseMatch[1]] || 1;
+      // Any number, Spree (one or more) and pawprint ("up to") are open; Tiered is exactly one.
+      else if (/^choose\s+any number\b|^spree\b|^choose\s+up to\b/.test(hLower)) modalMaxActive = Infinity;
       // Check for "You may choose the same mode more than once" → repeatable
       const fullOracle = (card.oracle_text || '').toLowerCase();
       const modalRepeatable = /you may choose the same mode more than once/i.test(fullOracle);
       // Check for Entwine — allows all modes regardless
-      if (/\bentwine\b/.test(fullOracle)) {
-        modalMaxActive = Infinity;
-      }
+      if (/\bentwine\b/.test(fullOracle)) modalMaxActive = Infinity;
       permanent.modalMaxActive = modalMaxActive;
       permanent.modalMinActive = modalMinActive;
       permanent.modalRepeatable = modalRepeatable;
@@ -1967,9 +1761,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         // Strip bullet "• " prefix (standard modal: "• Creatures you control get +2/+0...")
         if (trimmed.startsWith('\u2022')) {
           const afterBullet = trimmed.slice(1).trim();
-          // Some bullets have named modes: "• Cure — {0} — effect"
-          // For Tiered, strip the "ModeName — {cost} — " prefix
-          // (The name may be several words: "Galian Beast", "Meteor Strikes", "Cross-Slash".)
+          // Some bullets have named modes: "• Cure — {0} — effect" For Tiered, strip the "ModeName — {cost} — " prefix (The name may be
+          // several words: "Galian Beast", "Meteor Strikes", "Cross-Slash".)
           const tieredPrefix = afterBullet.match(/^[A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*(?:\+*)\s*[\u2014—]\s*(?:\{[^}]*\})+\s*[\u2014—]\s*/);
           modeText = tieredPrefix ? afterBullet.slice(tieredPrefix[0].length) : afterBullet;
         }
@@ -2005,12 +1798,11 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // Note: "target player" is NOT normalized to "you control" — individual parsers
-  // set _targetsChosenPlayer on the permanent when they produce a target-player effect,
-  // and the UI shows a dropdown to select the beneficiary at that point.
+  // set _targetsChosenPlayer on the permanent when they produce a target-player effect, and the UI shows a dropdown to select the
+  // beneficiary at that point.
 
-  // A static ability of a permanent whose condition the board cannot show is asked with a
-  // toggle on the permanent, as a spell's is. Like every toggle it starts at No. The token for
-  // the label's toggle (a label asked before keeps its slot), or null when all are taken.
+  // A static ability of a permanent whose condition the board cannot show is asked with a toggle on the permanent, as a spell's is. Like
+  // every toggle it starts at No. The token for the label's toggle (a label asked before keeps its slot), or null when all are taken.
   const _askStatic = (label) => {
     for (let n = 1; n <= MAX_BRANCH_TOGGLES; n++) {
       const key = 'additionalCostLabel' + (n > 1 ? n : '');
@@ -2021,17 +1813,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     return null;
   };
-  // A Saga chapter happens once, as a spell does, so on a chapter line that names a target, "it"
-  // and "that creature" are that target, not the Saga (the Saga pass before the spell block, and
-  // "gain control of that creature"). Whether a text position is on a chapter's line:
+  // A Saga chapter happens once, as a spell does, so on a chapter line that names a target, "it" and "that creature" are that target, not
+  // the Saga (the Saga pass before the spell block, and "gain control of that creature"). Whether a text position is on a chapter's line:
   const _onSagaChapterLine = (pos) => _sagaLineThresholds.size > 0 && !permanent.isSpell && !permanent.isManualEffect
     && _sagaLineThresholds.has(oracle.slice(0, pos).split('\n').length - 1);
-  // "I — This Saga deals 4 damage to target creature an opponent controls. At the beginning of the
-  // next combat this turn, gain control of that creature until end of turn. Untap it. It gains
-  // haste until end of turn." (The Wrath of Khan): a delayed trigger the chapter sets up, and the
-  // rest of its line is part of it. Whether that combat has begun cannot be read off the board, so
-  // it is asked, No to begin (Conor, 2026-10-11: never assumed). The toggle for an effect at pos,
-  // or null when no such sentence comes before it on its line.
+  // "I — This Saga deals 4 damage to target creature an opponent controls. At the beginning of the next combat this turn, gain control of
+  // that creature until end of turn. Untap it. It gains haste until end of turn." (The Wrath of Khan): a delayed trigger the chapter sets
+  // up, and the rest of its line is part of it. Whether that combat has begun cannot be read off the board, so it is asked, No to begin
+  // (Conor, 2026-10-11: never assumed). The toggle for an effect at pos, or null when no such sentence comes before it on its line.
   const _NEXT_COMBAT_RE = /(?:^|[.;]\s+)At the beginning of (?:the )?next combat(?: this turn)?,\s/i;
   const _nextCombatToggleAt = (pos) => {
     const ls = oracle.lastIndexOf('\n', pos - 1) + 1;
@@ -2048,8 +1837,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (asked || prev._toggle) both._toggle = true;
     eff.asLongAsCondition = both;
   };
-  // "Max speed — This creature gets +1/+1 and has menace." (Gastal Raider): unlike the ability
-  // words stripped below, "Max speed" is a condition (CR 702.179), and speed is not tracked.
+  // "Max speed — This creature gets +1/+1 and has menace." (Gastal Raider): unlike the ability words stripped below, "Max speed" is a
+  // condition (CR 702.179), and speed is not tracked.
   if (!permanent.isSpell && !permanent.isManualEffect) {
     oracle = oracle.replace(/^Max speed [——] (this [\w-]+ (?:has|gets)\s[^.\n"]+\.)$/gim, (whole, body) => {
       const token = _askStatic('You have max speed');
@@ -2057,29 +1846,20 @@ function parseCardEffects(permanent, card, opts = {}) {
     });
   }
 
-  // Strip ability words (flavor words before em dashes at the start of lines).
-  // E.g. "Jump — During your turn, this card has flying." → "During your turn, this card has flying."
-  // Ability words have no rules meaning; the em dash separates them from the actual rules text.
-  // Exclude lines with { before the em dash (those are activated ability costs, not ability words).
-  // Exclude lines where the em dash appears inside a quoted string (e.g. "Ward—Pay 3 life,").
-  // Loop to handle multiple prefixes: saga chapters + ability words, e.g.
-  // "I, II, III, IV — Stampede! — Other creatures get +1/+0" → "Other creatures get +1/+0"
+  // Strip ability words (flavor words before em dashes at the start of lines). E.g. "Jump — During your turn, this card has flying." →
+  // "During your turn, this card has flying." Ability words have no rules meaning; the em dash separates them from the actual rules text.
+  // Exclude lines with { before the em dash (those are activated ability costs, not ability words). Exclude lines where the em dash appears
+  // inside a quoted string (e.g. "Ward—Pay 3 life,"). Loop to handle multiple prefixes: saga chapters + ability words, e.g. "I, II, III, IV
+  // — Stampede! — Other creatures get +1/+0" → "Other creatures get +1/+0"
   { let prev; do { prev = oracle; oracle = oracle.replace(/^([^{\n.;"—\u2014]+)\s*[\u2014—]\s*/gm, ''); } while (oracle !== prev); }
 
-  // Strip spacecraft station "N+ | " prefixes from oracle text so generic parsers see the ability text.
-  // E.g. "2+ | Other creatures you control get +1/+1." → "Other creatures you control get +1/+1."
-  // The conditions were already captured in _spacecraftLineData above.
-  if (_isSpacecraft) {
-    oracle = oracle.replace(/^\d+\+\s*\|\s*/gm, '');
-  }
+  // Strip spacecraft station "N+ | " prefixes from oracle text so generic parsers see the ability text. E.g. "2+ | Other creatures you
+  // control get +1/+1." → "Other creatures you control get +1/+1." The conditions were already captured in _spacecraftLineData above.
+  if (_isSpacecraft) oracle = oracle.replace(/^\d+\+\s*\|\s*/gm, '');
 
-
-  // Normalize "During your turn, " prefix → "As long as it is your turn, " so existing
-  // "As long as" patterns handle it uniformly. Scryfall uses "During your turn" for many cards
-  // (e.g. Ahn-Crop Invader, Bilbo's Ring, Cloud). Handles compound forms like
-  // "During your turn, as long as [X], [effect]" → "As long as it is your turn and [X], [effect]"
-  // "During your turn, <A>. During turns other than yours, <B>." (Angry Mob): two conditions,
-  // so two lines — a condition belongs to every effect of its line.
+  // "During your turn, " (Ahn-Crop Invader, Bilbo's Ring, Cloud) reads "As long as it is your turn, ", so the "As long as" patterns
+  // handle it; "During your turn, as long as [X], …" reads "As long as it is your turn and [X], …". "During your turn, <A>. During
+  // turns other than yours, <B>." (Angry Mob) is two conditions, so two lines: a condition belongs to every effect of its line.
   oracle = oracle.replace(/^(During your turn,[^.\n]*\.)[ \t]+(?=During turns other than yours,)/gim, '$1\n');
   oracle = oracle.replace(/^During your turn,\s*as long as\s+/gim, 'As long as it is your turn and ');
   oracle = oracle.replace(/^During your turn,\s*/gim, 'As long as it is your turn, ');
@@ -2088,95 +1868,68 @@ function parseCardEffects(permanent, card, opts = {}) {
   oracle = oracle.replace(/^While\b/gim, 'As long as');
 
   // Expansion: "<base sentence>. The same is true for <list>." — Odric / Death-Mask Duplicant.
-  // Find a keyword ability mentioned in the base sentence, then emit N copies of the base
-  // sentence with each list item substituted for that keyword (each on its own line so
-  // per-sentence conditions can be registered in _lineConditionMap independently).
+  // Find a keyword ability mentioned in the base sentence, then emit N copies of the base sentence with each list item substituted for that
+  // keyword (each on its own line so per-sentence conditions can be registered in _lineConditionMap independently).
   //
-  // SKIP expansion when the base sentence starts with a trigger word ("When/Whenever/At"):
-  // for Odric's static parse the base sentence has the "At the beginning of each combat,"
-  // prefix and we want one triggered ability that produces multiple effects on fire,
-  // not 13 separate static triggered abilities. After the user fires Odric's trigger,
-  // the pseudo-permanent's effectText (post-comma) no longer starts with a trigger word,
-  // so expansion fires there and emits one ADD_ABILITY effect per keyword.
+  // SKIP expansion when the base sentence starts with a trigger word ("When/Whenever/At"): for Odric's static parse the base sentence has
+  // the "At the beginning of each combat," prefix and we want one triggered ability that produces multiple effects on fire, not 13 separate
+  // static triggered abilities. After the user fires Odric's trigger, the pseudo-permanent's effectText (post-comma) no longer starts with
+  // a trigger word, so expansion fires there and emits one ADD_ABILITY effect per keyword.
   {
-    const _EXPANDABLE_KEYWORDS = [
-      'first strike', 'double strike', 'flying', 'deathtouch', 'haste', 'hexproof',
+    const _EXPANDABLE_KEYWORDS = ['first strike', 'double strike', 'flying', 'deathtouch', 'haste', 'hexproof',
       'indestructible', 'lifelink', 'menace', 'reach', 'trample', 'vigilance',
       'skulk', 'fear', 'shadow', 'protection', 'landwalk', 'shroud', 'flash',
       'defender', 'horsemanship', 'flanking', 'phasing', 'banding', 'wither',
       'infect', 'prowess', 'intimidate'
     ];
     const _expSorted = [..._EXPANDABLE_KEYWORDS].sort((a, b) => b.length - a.length);
-    // The copies go on lines of their own at the END of the text: the base sentence keeps its
-    // line, and every later line keeps its index ("Equip {1}" after Eater of Virtue's "As long as
-    // a card exiled with this card has flying, … The same is true for …" was taken for a
+    // The copies go on lines of their own at the END of the text: the base sentence keeps its line, and every later line keeps its index
+    // ("Equip {1}" after Eater of Virtue's "As long as a card exiled with this card has flying, … The same is true for …" was taken for a
     // conditional line and left out of the card's abilities).
     const _expandedLines = [];
-    oracle = oracle.replace(
-      /([^.\n]+?)\.\s*The same is true for\s+([^.\n]+?)\./gi,
-      (match, baseSentence, listText) => {
+    oracle = oracle.replace(/([^.\n]+?)\.\s*The same is true for\s+([^.\n]+?)\./gi, (match, baseSentence, listText) => {
         const trimmedBase = baseSentence.trim();
         // Skip expansion for static triggered abilities — they should expand at fire time instead.
         if (_isTriggeredSentence(trimmedBase)) return match;
-        let items = listText
-          .split(/\s*,\s*(?:and\s+)?|\s+and\s+/i)
-          .map(s => s.trim().replace(/\.+$/, ''))
-          .filter(Boolean);
+        let items = listText.split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).map(s => s.trim().replace(/\.+$/, '')).filter(Boolean);
         if (items.length === 0) return match;
-        // "Protection" can't be expanded into a normal substituted sentence — bare "protection"
-        // isn't a valid keyword (it always needs "from X"), and the specific X values depend
-        // on what's currently exiled-with / controlled. Handle it via a special engine-side
-        // effect that derives the actual "Protection from X" clauses at apply time from the
-        // imprinted exile entries. (Currently only supports the Duplicant-shape exiled-with
-        // base sentence; "a creature you control has" cards don't list "protection" in their
+        // "Protection" can't be expanded into a normal substituted sentence — bare "protection" isn't a valid keyword (it always needs
+        // "from X"), and the specific X values depend on what's currently exiled-with / controlled. Handle it via a special engine-side
+        // effect that derives the actual "Protection from X" clauses at apply time from the imprinted exile entries. (Currently only
+        // supports the Duplicant-shape exiled-with base sentence; "a creature you control has" cards don't list "protection" in their
         // expansion.)
         const hasProtectionItem = items.some(i => /^protection$/i.test(i));
         if (hasProtectionItem && /\ba card exiled with\b/i.test(trimmedBase)) {
           items = items.filter(i => !/^protection$/i.test(i));
           const srcId = permanent.id;
-          // Whose the protection is: the base sentence's subject ("…, equipped creature has
-          // flying" - Eater of Virtue), else the card itself (Death-Mask Duplicant).
+          // Whose the protection is: the base sentence's subject ("…, equipped creature has flying" - Eater of Virtue), else the card
+          // itself (Death-Mask Duplicant).
           const _protSubj = trimmedBase.match(/,\s*((?:equipped|enchanted) (?:creature|permanent)) has\b/i);
           const _protAppliesTo = _protSubj ? buildAppliesToFromText(_protSubj[1].toLowerCase()) : null;
-          pushEff('6', EFFECT_TYPE.ADD_ABILITY,
-            { protectionFromImprinted: true },
+          pushEff('6', EFFECT_TYPE.ADD_ABILITY, { protectionFromImprinted: true },
             _protAppliesTo && !_protAppliesTo.isFallback ? _protAppliesTo : { isSelf: true, isTargeted: false, fn: null, selfAffect: true },
             _protSubj ? `${_protSubj[1].charAt(0).toUpperCase() + _protSubj[1].slice(1)} has each "Protection from X" of a card exiled with ${card.name}.` : `${card.name} has each "Protection from X" of a card exiled with it.`,
-            { asLongAsCondition: () => {
-              if (typeof _getImprintedExileEntries !== 'function') return false;
-              const entries = _getImprintedExileEntries(srcId);
-              for (const e of entries) {
-                const txt = ((e.card && e.card.oracle_text) || '').toLowerCase();
-                if (/\bprotection from\b/.test(txt)) return true;
-              }
-              return false;
-            } });
+            { asLongAsCondition: () => _getImprintedExileEntries(srcId)
+              .some(e => /\bprotection from\b/.test(((e.card && e.card.oracle_text) || '').toLowerCase())) });
         }
         if (items.length === 0) return match;
-        let templateKw = null;
-        for (const kw of _expSorted) {
-          const re = new RegExp('\\b' + kw.replace(/ /g, '\\s+') + '\\b', 'i');
-          if (re.test(trimmedBase)) { templateKw = kw; break; }
-        }
+        const templateKw = _expSorted.find(kw => new RegExp('\\b' + kw.replace(/ /g, '\\s+') + '\\b', 'i').test(trimmedBase));
         if (!templateKw) return match;
         const reTemplate = new RegExp('\\b' + templateKw.replace(/ /g, '\\s+') + '\\b', 'gi');
-        for (const item of items) {
-          _expandedLines.push(trimmedBase.replace(reTemplate, item) + '.');
-        }
+        for (const item of items) _expandedLines.push(trimmedBase.replace(reTemplate, item) + '.');
         return match.slice(0, match.indexOf(baseSentence)) + trimmedBase + '.';
       }
     );
     if (_expandedLines.length) oracle = oracle.replace(/\s*$/, '') + '\n' + _expandedLines.join('\n');
   }
 
-  // "Equipped creature has deathtouch during your turn." → "… as long as it is your turn."
-  // (Hunter's Blowgun, Razorkin Needlehead) so the trailing-condition pattern below reads it.
+  // "Equipped creature has deathtouch during your turn." → "… as long as it is your turn." (Hunter's Blowgun, Razorkin Needlehead) so the
+  // trailing-condition pattern below reads it.
   oracle = oracle.replace(/^((?:this|equipped|enchanted)\s[^.\n:]*?\b(?:has|gets)\b[^.\n:]*?)\s+during your turn\./gim,
     '$1 as long as it is your turn.');
 
-  // "Otherwise, …" / "If this spell was kicked, …" branches move to lines of their own, each
-  // with its own condition. Not for cards whose lines are already keyed by index to a mode,
-  // chapter, level or station.
+  // "Otherwise, …" / "If this spell was kicked, …" branches move to lines of their own, each with its own condition. Not for cards whose
+  // lines are already keyed by index to a mode, chapter, level or station.
   let _branchInfo = null;
   if (!_isModalSpell && !_sagaLineThresholds.size && !_classLineThresholds.size && !_isLeveler && !_isSpacecraft) {
     _branchInfo = _splitConditionalBranches(oracle, /\b(?:instant|sorcery)\b/i.test(card.type_line || ''),
@@ -2188,15 +1941,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_branchInfo.costLabel2) permanent.additionalCostLabel2 = _branchInfo.costLabel2;
     // Third and later toggles (slot n is additionalCostLabel<n>).
     _branchInfo.costLabels.forEach((label, k) => { if (k >= 2) permanent['additionalCostLabel' + (k + 1)] = label; });
-    // What the splitter did not take keeps the old reading: the optional part of "you may …. If
-    // you do, …" is taken as done, so the words do not sit in front of the sentence's subject.
+    // What the splitter did not take keeps the old reading: the optional part of "you may …. If you do, …" is taken as done, so the words
+    // do not sit in front of the sentence's subject.
     if (permanent.isSpell || permanent.isManualEffect) {
       oracle = oracle.replace(/(^|\.\s+|\n)(?:if|when) you do,\s*(?!if\b)(\w)/gi, (_, pre, ch) => pre + ch.toUpperCase());
     }
   }
-  // "This creature gets +0/+2 as long as you control a Plains, has flying as long as you control
-  // an Island, …, and has trample as long as you control a Forest." (Tek): each item has its own
-  // condition, and a line carries one, so the later items move to lines of their own.
+  // "This creature gets +0/+2 as long as you control a Plains, has flying as long as you control an Island, …, and has trample as long as
+  // you control a Forest." (Tek): each item has its own condition, and a line carries one, so the later items move to lines of their own.
   if (_branchInfo && !permanent.isSpell && !permanent.isManualEffect) {
     const lines = oracle.split('\n'), extra = [];
     lines.forEach((line, li) => {
@@ -2213,9 +1965,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     });
     oracle = [...lines, ...extra].join('\n');
   }
-  // "This creature has flying and trample if it devoured a creature." (Hellkite Hatchling): a
-  // trailing condition of a permanent's static ability that the board cannot show is asked
-  // with a toggle too.
+  // "This creature has flying and trample if it devoured a creature." (Hellkite Hatchling): a trailing condition of a permanent's static
+  // ability that the board cannot show is asked with a toggle too.
   if (!permanent.isSpell && !permanent.isManualEffect) {
     oracle = oracle.split('\n').map((line) => {
       if (_isTriggeredSentence(line.trim()) || /^[^."]*:\s/.test(line) || line.includes('"')) return line;
@@ -2226,29 +1977,25 @@ function parseCardEffects(permanent, card, opts = {}) {
       return token ? `As long as ${token}, ${trail[1]}.` : line;
     }).join('\n');
   }
-  // "This card has deathtouch and other creatures you control have first strike" (Tsagan, Raider
-  // Warlord): two subjects, each with its own keywords, are two sentences. (A condition in
-  // front is the line's, so it holds for both.)
+  // "This card has deathtouch and other creatures you control have first strike" (Tsagan, Raider Warlord): two subjects, each with its own
+  // keywords, are two sentences. (A condition in front is the line's, so it holds for both.)
   oracle = oracle.replace(/^(As long as [^,\n]+, )?(this [\w-]+ (?:has|gains?) [a-z ,]+?) and ((?:each other |other |all )?[\w' -]*?\byou control (?:have|gain) [^.\n"]+\.)$/gim,
     (_, lead, own, others) => `${lead || ''}${own}. ${others.charAt(0).toUpperCase() + others.slice(1)}`);
-  // "This card and other Human creatures you control have exploit" (Henry Wu, InGen Geneticist):
-  // one keyword list for two subjects, so each subject gets the sentence. Left whole, the
-  // subject was not understood and every permanent you control gained the ability.
+  // "This card and other Human creatures you control have exploit" (Henry Wu, InGen Geneticist): one keyword list for two subjects, so each
+  // subject gets the sentence. Left whole, the subject was not understood and every permanent you control gained the ability.
   oracle = oracle.replace(/^(As long as [^,\n]+, )?(this [\w-]+) and ((?:each other |other )[\w' -]*?\byou control) (have|get|gain) ([^.\n"]+\.)$/gim,
     (_, lead, own, others, verb, rest) =>
       `${lead || ''}${own} ${verb.toLowerCase() === 'have' ? 'has' : verb + 's'} ${rest} ${others.charAt(0).toUpperCase() + others.slice(1)} ${verb} ${rest}`);
-  // "All creatures become black and all lands become Swamps" (Nightcreep): two subjects, each
-  // becoming something of its own, are two sentences. Left whole, the first subject took the
-  // second one's types and the creatures became Swamps.
+  // "All creatures become black and all lands become Swamps" (Nightcreep): two subjects, each becoming something of its own, are two
+  // sentences. Left whole, the first subject took the second one's types and the creatures became Swamps.
   oracle = oracle.replace(/^(Until end of turn, )?((?:all|each) [\w' -]+? becomes? [^.\n"]+?) and ((?:all|each) [\w' -]+? becomes? [^.\n"]+\.)$/gim,
     (_, lead, first, second) => `${lead || ''}${first}. ${lead || ''}${lead ? second : second.charAt(0).toUpperCase() + second.slice(1)}`);
-  // "You may have Allies you control gain lifelink until end of turn" (Talus Paladin, Highland
-  // Berserker): the permanents are the subject. Left in front, "you may have" was read as part
-  // of the filter ("You May Ally") and the effect reached nothing. After the splitter, which
+  // "You may have Allies you control gain lifelink until end of turn" (Talus Paladin, Highland Berserker): the permanents are the subject.
+  // Left in front, "you may have" was read as part of the filter ("You May Ally") and the effect reached nothing. After the splitter, which
   // asks about some of these offers. (Not a player: "you may have that player gain control of …".)
   if (permanent.isSpell || permanent.isManualEffect) {
-    // A single permanent takes the singular verb the effect parsers look for ("you may have it
-    // become a red Dragon …" — Shadow Puppeteers — reads "Target creature becomes …").
+    // A single permanent takes the singular verb the effect parsers look for ("you may have it become a red Dragon …" — Shadow Puppeteers —
+    // reads "Target creature becomes …").
     oracle = oracle.replace(/(^|\.\s+|\n|\],\s+|\x04\d+\x04)you may have\s+(?!(?:that|target|an|each|the) (?:player|opponent)\b)([^.\n"]*?)\s(get|gain|become|lose|have|gets|gains|becomes|loses|has)\b/gi,
       (_, pre, subject, verb) => {
         const singular = /^(?:it|this|that|another target|target|enchanted|equipped)\b/i.test(subject) && !/'s base (?:power|toughness)\b/i.test(subject) && !/s$/i.test(verb);
@@ -2257,17 +2004,14 @@ function parseCardEffects(permanent, card, opts = {}) {
       });
   }
 
-  // "As long as the top card of your library is a creature card, creatures you control that share
-  // a color with that card get +1/+1." (Crown of Convergence): "that card" is written out for the
-  // subject's filter, which sees none of the condition.
+  // "As long as the top card of your library is a creature card, creatures you control that share a color with that card get +1/+1." (Crown
+  // of Convergence): "that card" is written out for the subject's filter, which sees none of the condition.
   oracle = oracle.replace(/^(As long as the top card of your library is [^,\n]+, [^.\n]*?\bshares? a color with )that card\b/gim,
     '$1the top card of your library');
 
-  // "Reveal the top card of your library. If it's a land card, this creature gets +1/+0 and gains
-  // flying until end of turn" (the Deceivers, fired): the card revealed as the ability resolved
-  // is asked with a toggle, as Paroxysm's "that card is a land card" is, and the sentence gets a
-  // line of its own. (Read as a test of the Deceiver, it was never true; and "this creature",
-  // behind a comma, was no subject.)
+  // "Reveal the top card of your library. If it's a land card, this creature gets +1/+0 and gains flying until end of turn" (the Deceivers,
+  // fired): the card revealed as the ability resolved is asked with a toggle, as Paroxysm's "that card is a land card" is, and the sentence
+  // gets a line of its own. (Read as a test of the Deceiver, it was never true; and "this creature", behind a comma, was no subject.)
   if (permanent.abilitySourceId) {
     oracle = oracle.replace(/\.[ \t]+If it(?:'s| is) (an? (?:[\w-]+ ){0,3}card), (?:untap (this [\w-]+) and (?:it|this [\w-]+)|(this [\w-]+)) (?=gets [+-]\d+\/[+-]\d|gains\b)/gi,
       (whole, card, untapped, self) => {
@@ -2279,47 +2023,27 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Pattern A: "As long as [condition], it [effect]" at start of line
   oracle = oracle.replace(/^As long as\s+(?!your devotion\b)([^,]+),\s*it\s+/gim, (match, condText) => {
     const cond = _parseCondition(condText);
-    if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      return `\x04${idx}\x04` + enchantedRef + ' ';
-    }
-    return enchantedRef + ' ';
+    return (cond ? `\x04${_stashCond(cond)}\x04` : '') + enchantedRef + ' ';
   });
 
   // Pattern A2: "As long as [condition], enchanted/equipped [type] [effect]" — just strip the condition prefix
   oracle = oracle.replace(/^As long as\s+(?!your devotion\b)[^,]+,\s*(?=(enchanted|equipped)\s)/gim, (match, condRef) => {
     const condText = match.replace(/^As long as\s+/i, '').replace(/,\s*$/, '');
     const cond = _parseCondition(condText);
-    if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      return `\x04${idx}\x04`;
-    }
-    return '';
+    return cond ? `\x04${_stashCond(cond)}\x04` : '';
   });
 
   // Pattern A3: "As long as [condition], this card/creature/permanent/token [effect]" — strip condition prefix
   oracle = oracle.replace(/^As long as\s+(?!your devotion\b)(.+),\s*(?=(?:this card|this creature|this permanent|this token)\s)/gim, (match, condText) => {
     const cond = _parseCondition(condText);
-    if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      return `\x04${idx}\x04`;
-    }
-    return '';
+    return cond ? `\x04${_stashCond(cond)}\x04` : '';
   });
 
   // Pattern A4: "As long as [condition], each/all [filter] [effect]" — strip condition prefix
   // Handles cards like Bello: "As long as it's your turn, each non-Aura enchantment..."
   oracle = oracle.replace(/^As long as\s+(?!your devotion\b)([^,]+),\s*(?=(?:all|each)\s)/gim, (match, condText) => {
     const cond = _parseCondition(condText);
-    if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      return `\x04${idx}\x04`;
-    }
-    return '';
+    return cond ? `\x04${_stashCond(cond)}\x04` : '';
   });
 
   // Pattern A5: "As long as [condition], [filter] [get/gain/have/are] [effect]"
@@ -2327,70 +2051,51 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Uses a broad lookahead: any words followed by a verb keyword
   oracle = oracle.replace(/^As long as\s+(?!your devotion\b)([^,]+),\s*(?=.+?\b(?:get|gets|gain|gains|have|has|are|is|lose|loses)\s)/gim, (match, condText) => {
     const cond = _parseCondition(condText);
-    if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      return `\x04${idx}\x04`;
-    }
-    return '';
+    return cond ? `\x04${_stashCond(cond)}\x04` : '';
   });
 
   // Pattern B: trailing "as long as [condition]" at end of sentence
   // Exception: preserve "as long as your devotion" (Theros gods)
   oracle = oracle.replace(/\s+as long as\s+(?!your devotion\b)([^.,;\n]+)(?=[.,;]|$)/gi, (match, condText, offset, full) => {
-    // An "as long as" inside a quoted ability belongs to that ability, not to the grant
-    // ('Equipped creature gets +0/+1 and has "This creature has hexproof as long as it's
-    // untapped."' — Giant's Amulet: the +0/+1 always applies).
+    // An "as long as" inside a quoted ability belongs to that ability, not to the grant ('Equipped creature gets +0/+1 and has "This
+    // creature has hexproof as long as it's untapped."' — Giant's Amulet: the +0/+1 always applies).
     if (_insideQuote(full, offset)) return match;
-    // "… doesn't untap during its controller's untap step for as long as it has a paralyzation
-    // counter on it." (Dread Wight): how long that sentence's own rule lasts, not a condition
-    // on the other sentences of the line.
+    // "… doesn't untap during its controller's untap step for as long as it has a paralyzation counter on it." (Dread Wight): how long that
+    // sentence's own rule lasts, not a condition on the other sentences of the line.
     if (/\b(?:doesn't|don't) untap during [^.\n]*\bfor$/i.test(full.slice(0, offset))) return match;
     const cond = _parseCondition(condText);
     if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      // On a triggered or activated line ("When this creature enters, … can't attack or block
-      // for as long as you control this creature" — Extraction Specialist, Aegis Angel, Mind
-      // Flayer) it is how long the ability's effect lasts, read when it is fired; the ability
-      // itself is always there. Filed as the line's condition, the trigger was left out of the
-      // card's abilities whenever the board had any effect, and could not be fired.
-      // An ability word ("Dominate Monster — When …", "Landfall — Whenever …") comes first.
-      const linePrefix = full.substring(full.lastIndexOf('\n', offset) + 1, offset).trimStart()
-        .replace(/^[^\n."—]+—\s*/, '');
+      const idx = _stashCond(cond);
+      // On a triggered or activated line ("When this creature enters, … can't attack or block for as long as you control this creature" —
+      // Extraction Specialist, Aegis Angel, Mind Flayer) it is how long the ability's effect lasts, read when it is fired; the ability
+      // itself is always there. Filed as the line's condition, the trigger was left out of the card's abilities whenever the board had any
+      // effect, and could not be fired. An ability word ("Dominate Monster — When …", "Landfall — Whenever …") comes first.
+      const linePrefix = full.substring(full.lastIndexOf('\n', offset) + 1, offset).trimStart().replace(/^[^\n."—]+—\s*/, '');
       if (_isTriggeredSentence(linePrefix) || /:/.test(linePrefix.replace(/"[^"]*"/g, '').replace(/\{[^}]+\}/g, ''))) _midAbilityConditions.add(idx);
       // Insert the marker at this position (it's mid-sentence, attach to current line)
       return `\x04${idx}\x04`;
     }
-    // A condition that cannot be read stays in the words of a rule about attacking or blocking
-    // ("can't be blocked as long as defending player controls an artifact land" — Tanglewalker),
-    // which is kept as a trait in those words.
+    // A condition that cannot be read stays in the words of a rule about attacking or blocking ("can't be blocked as long as defending
+    // player controls an artifact land" — Tanglewalker), which is kept as a trait in those words.
     if (/\bcan't (?:attack|block|be blocked|be the targets?)\b[^.,;\n]*$/i.test(full.slice(0, offset))) return match;
     return '';
   });
 
   // Pattern C: "if [condition], [effect]" at start of line — intervening-if clauses
-  // Handles eminence ("if this card is in the command zone or on the battlefield, ...")
-  // and lieutenant ("if you control your commander, ...") triggered ability effects.
+  // Handles eminence ("if this card is in the command zone or on the battlefield, ...") and lieutenant ("if you control your commander,
+  // ...") triggered ability effects.
   oracle = oracle.replace(/^if\s+([^,]+),\s*/gim, (match, condText) => {
     const cond = _parseCondition(condText);
-    if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      return `\x04${idx}\x04`;
-    }
-    return '';
+    return cond ? `\x04${_stashCond(cond)}\x04` : '';
   });
 
   // Pattern D: trailing "if [condition]" at end of sentence — intervening-if for triggered effects.
-  // e.g. Odric (post-expansion): "creatures you control gain first strike until end of turn if a
-  // creature you control has first strike." If _parseCondition can't parse the captured text,
-  // the match is left in place so unrelated "if" clauses are not stripped.
-  // Skip matches inside triggered-ability sentences (When/Whenever/At): the trigger always
-  // exists on the card, and the if-clause gates only the *fired* effects — those get parsed
-  // separately when the pseudo-permanent is created from effectText (no trigger prefix).
-  // Registering the condition here would put the trigger line in _conditionalAbilityIndices
-  // and the engine's base state would filter the triggered ability out entirely.
+  // e.g. Odric (post-expansion): "creatures you control gain first strike until end of turn if a creature you control has first strike." If
+  // _parseCondition can't parse the captured text, the match is left in place so unrelated "if" clauses are not stripped. Skip matches
+  // inside triggered-ability sentences (When/Whenever/At): the trigger always exists on the card, and the if-clause gates only the *fired*
+  // effects — those get parsed separately when the pseudo-permanent is created from effectText (no trigger prefix). Registering the
+  // condition here would put the trigger line in _conditionalAbilityIndices and the engine's base state would filter the triggered ability
+  // out entirely.
   oracle = oracle.replace(/\s+if\s+([^.,;\n]+)(?=[.,;\n]|$)/gi, (match, condText, offset, full) => {
     let sentStart = 0;
     for (let k = offset - 1; k >= 0; k--) {
@@ -2399,21 +2104,19 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     const sentencePrefix = full.substring(sentStart).replace(/^\s+/, '');
     if (_isTriggeredSentence(sentencePrefix)) return match;
-    // An "if" inside a quoted ability belongs to that ability, not to the grant ("Sliver creatures
-    // you control have "When this creature enters, Slivers you control get +1/+1 until end of turn
-    // if you're the monarch. …"" — Regal Sliver).
+    // An "if" inside a quoted ability belongs to that ability, not to the grant ("Sliver creatures you control have "When this creature
+    // enters, Slivers you control get +1/+1 until end of turn if you're the monarch. …"" — Regal Sliver).
     if (_insideQuote(full, offset)) return match;
-    // The "if" of a later sentence that changes nothing on the board ("… gets -4/-0 until end of
-    // turn. If you control a Wizard, draw a card." — Chilling Trap) is no condition on the
-    // sentences before it.
+    // The "if" of a later sentence that changes nothing on the board ("… gets -4/-0 until end of turn. If you control a Wizard, draw a
+    // card." — Chilling Trap) is no condition on the sentences before it.
     let gatesNothing = false;
     if (sentStart > full.lastIndexOf('\n', offset) + 1) {
       const sentEnd = full.slice(offset + match.length).search(/[.\n]/);
       const sentence = full.slice(sentStart, sentEnd < 0 ? full.length : offset + match.length + sentEnd);
       const body = sentence.replace(match, '').replace(/\x04\d+\x04/g, '').replace(/^[\s,]+/, '')
         .replace(/^(?:then|instead)\s+/i, '').replace(/\balso\s+/i, '');
-      // (A rule kept as a trait is something on the board: "If you're the monarch, creatures
-      // can't block this turn." — Aragorn, King of Gondor.)
+      // (A rule kept as a trait is something on the board: "If you're the monarch, creatures can't block this turn." — Aragorn, King of
+      // Gondor.)
       gatesNothing = !/\b(?:gets?|gains?|ha(?:s|ve)|becomes?|loses?)\b|\bcan't (?:attack|block|be blocked|be the targets?)\b/i.test(
         body.replace(/\b(?:gains?|loses?) (?:\w+ )?life\b|\bgains? control\b/gi, ''));
     }
@@ -2421,11 +2124,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // The condition's words still leave the text, so they are not read as an effect.
     if (cond && gatesNothing && !_reflexiveConditions.has(_reflexiveKey(condText))) return ' ';
     if (cond) {
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      // An "if" in a later sentence of a triggered or activated line ("Target creature can't be
-      // blocked this turn. If it's a Vampire, it also gains lifelink" — Wedding Invitation)
-      // gates part of the effect; the ability itself is always there.
+      const idx = _stashCond(cond);
+      // An "if" in a later sentence of a triggered or activated line ("Target creature can't be blocked this turn. If it's a Vampire, it
+      // also gains lifelink" — Wedding Invitation) gates part of the effect; the ability itself is always there.
       const linePrefix = full.substring(full.lastIndexOf('\n', offset) + 1, offset).trimStart();
       if (_isTriggeredSentence(linePrefix) || /:/.test(linePrefix.replace(/"[^"]*"/g, '').replace(/\{[^}]+\}/g, ''))) _midAbilityConditions.add(idx);
       return ` \x04${idx}\x04`;
@@ -2433,12 +2134,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     return match;
   });
 
-  // Clean condition markers from oracle text used by downstream parsers,
-  // but track which lines have conditions for attaching to effects later.
+  // Clean condition markers from oracle text used by downstream parsers, but track which lines have conditions for attaching to effects
+  // later.
   const _lineConditionMap = new Map(); // line text snippet → condition index
-  // Where each marker stood in its line once the markers are gone: "line:column" → condition
-  // index. A line keeps only its first condition, so a parser that knows the spot its own
-  // condition was cut from asks for that one (_conditionAtPos).
+  // Where each marker stood in its line once the markers are gone: "line:column" → condition index. A line keeps only its first condition,
+  // so a parser that knows the spot its own condition was cut from asks for that one (_conditionAtPos).
   const _markerAt = new Map();
   const oracleLines = oracle.split('\n');
   for (let i = 0; i < oracleLines.length; i++) {
@@ -2461,10 +2161,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     const idx = _markerAt.get(`${lineNum}:${pos - lineStart}`);
     return idx === undefined ? null : _asLongAsConditions[idx];
   }
-  // The line's condition, unless its marker stood in another sentence of the line ("…, suspect
-  // target creature an opponent controls. As long as this enchantment remains on the
-  // battlefield, that creature is also goaded." — Hot Pursuit: the suspect lasts). A toggle
-  // ("If you do, …" — Slicer, Hired Muscle) still reaches the sentences after it.
+  // The line's condition, unless its marker stood in another sentence of the line ("…, suspect target creature an opponent controls. As
+  // long as this enchantment remains on the battlefield, that creature is also goaded." — Hot Pursuit: the suspect lasts). A toggle ("If
+  // you do, …" — Slicer, Hired Muscle) still reaches the sentences after it.
   function _getConditionForSentence(pos) {
     const cond = _getConditionForPos(pos);
     if (!cond || cond._toggle) return cond;
@@ -2482,10 +2181,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     return cond;
   }
 
-  // The condition whose marker stood in the same sentence as `pos` ("Gain control of target
-  // creature … for as long as you control this Vehicle. That creature can't attack or block for
-  // as long as you control this Vehicle." — Possession Engine: each sentence has its own), else
-  // the line's (_getConditionForSentence).
+  // The condition whose marker stood in the same sentence as `pos` ("Gain control of target creature … for as long as you control this
+  // Vehicle. That creature can't attack or block for as long as you control this Vehicle." — Possession Engine: each sentence has its own),
+  // else the line's (_getConditionForSentence).
   function _getConditionOfOwnSentence(pos) {
     const p = _getMatchContentPos(pos);
     const lineStart = oracle.lastIndexOf('\n', p - 1) + 1;
@@ -2499,11 +2197,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     return _getConditionForSentence(pos);
   }
 
-  // Inject saga chapter lore counter conditions into _lineConditionMap.
-  // These lines were detected before em-dash stripping; now attach conditions
-  // so effects parsed from these lines will be gated by lore counter thresholds.
-  // A line with a condition of its own keeps it, and waits for its chapter as well (both, as
-  // a Class level does): "I — Gain control of target creature for as long as this Saga remains
+  // Inject saga chapter lore counter conditions into _lineConditionMap. These lines were detected before em-dash stripping; now attach
+  // conditions so effects parsed from these lines will be gated by lore counter thresholds. A line with a condition of its own keeps it,
+  // and waits for its chapter as well (both, as a Class level does): "I — Gain control of target creature for as long as this Saga remains
   // on the battlefield." (The Akroan War) took the creature before a lore counter was on it.
   if (_sagaLineThresholds.size > 0) {
     const srcId = permanent.id;
@@ -2522,15 +2218,21 @@ function parseCardEffects(permanent, card, opts = {}) {
         // (What the line's own condition is marked as — a toggle, read on resolution — it stays.)
         Object.assign(cond, existingCond);
       }
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(cond);
-      _lineConditionMap.set(lineIdx, idx);
+      _lineConditionMap.set(lineIdx, _stashCond(cond));
     }
   }
 
-  // Inject class level conditions into _lineConditionMap.
-  // Effects from class abilities are gated by the permanent's classLevel.
-  // If a line already has a condition (e.g. "as long as"), compose both (AND).
+  // The line's condition ANDed with `cond` (a line with a condition of its own waits for both).
+  function _andLineCond(lineIdx, cond) {
+    if (_lineConditionMap.has(lineIdx)) {
+      const existingCond = _asLongAsConditions[_lineConditionMap.get(lineIdx)], first = cond;
+      cond = (permState, allStates) => first(permState, allStates) && existingCond(permState, allStates);
+    }
+    _lineConditionMap.set(lineIdx, _stashCond(cond));
+  }
+
+  // Inject class level conditions into _lineConditionMap. Effects from class abilities are gated by the permanent's classLevel. If a line
+  // already has a condition (e.g. "as long as"), compose both (AND).
   if (_classLineThresholds.size > 0) {
     const srcId = permanent.id;
     for (const [lineIdx, requiredLevel] of _classLineThresholds) {
@@ -2539,41 +2241,27 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (srcPerm) return (srcPerm.classLevel || 1) >= requiredLevel;
         return false;
       };
-      if (_lineConditionMap.has(lineIdx)) {
-        // Compose with existing condition: both must be true
-        const existingIdx = _lineConditionMap.get(lineIdx);
-        const existingCond = _asLongAsConditions[existingIdx];
-        const composed = (permState, allStates) => classCond(permState, allStates) && existingCond(permState, allStates);
-        const idx = _asLongAsConditions.length;
-        _asLongAsConditions.push(composed);
-        _lineConditionMap.set(lineIdx, idx);
-      } else {
-        const idx = _asLongAsConditions.length;
-        _asLongAsConditions.push(classCond);
-        _lineConditionMap.set(lineIdx, idx);
-      }
+      _andLineCond(lineIdx, classCond);
     }
   }
 
-  // Inject leveler bracket conditions into _lineConditionMap.
-  // Leveler abilities are active only when level counters are in the matching bracket range.
-  // Unlike Class enchantments, leveler abilities are EXCLUSIVE — only the current bracket is active.
-  // The "Level up {cost}" line is always active (no condition needed).
-  // Structural lines (LEVEL headers, P/T lines) get conditions too so they display correctly.
+  // Inject leveler bracket conditions into _lineConditionMap. Leveler abilities are active only when level counters are in the matching
+  // bracket range. Unlike Class enchantments, leveler abilities are EXCLUSIVE — only the current bracket is active. The "Level up {cost}"
+  // line is always active (no condition needed). Structural lines (LEVEL headers, P/T lines) get conditions too so they display correctly.
   if (_isLeveler && _levelerLineData.size > 0) {
     const srcId = permanent.id;
     for (const [lineIdx, data] of _levelerLineData) {
       // Level up activation line is always active — no condition
       if (data.isLevelUp) continue;
-      
+
       const bracketIdx = data.bracket;
       if (bracketIdx < 0) continue; // base level, no condition
       const bracket = _levelerBrackets[bracketIdx];
       if (!bracket) continue;
-      
+
       const minLvl = bracket.min;
       const maxLvl = bracket.max;
-      
+
       const levelerCond = (_permState, allStates) => {
         if (allStates) {
           const srcState = allStates.get(srcId);
@@ -2584,16 +2272,13 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
         return false;
       };
-      
-      const idx = _asLongAsConditions.length;
-      _asLongAsConditions.push(levelerCond);
-      _lineConditionMap.set(lineIdx, idx);
+
+      _lineConditionMap.set(lineIdx, _stashCond(levelerCond));
     }
   }
 
-  // Inject spacecraft station conditions into _lineConditionMap.
-  // Station abilities are CUMULATIVE: charge counters >= N means active.
-  // The "Station" keyword line is always active (no condition needed).
+  // Inject spacecraft station conditions into _lineConditionMap. Station abilities are CUMULATIVE: charge counters >= N means active. The
+  // "Station" keyword line is always active (no condition needed).
   if (_isSpacecraft && _spacecraftLineData.size > 0) {
     const srcId = permanent.id;
     for (const [lineIdx, data] of _spacecraftLineData) {
@@ -2612,40 +2297,27 @@ function parseCardEffects(permanent, card, opts = {}) {
         return false;
       };
 
-      if (_lineConditionMap.has(lineIdx)) {
-        const existingIdx = _lineConditionMap.get(lineIdx);
-        const existingCond = _asLongAsConditions[existingIdx];
-        const composed = (permState, allStates) => spacecraftCond(permState, allStates) && existingCond(permState, allStates);
-        const idx = _asLongAsConditions.length;
-        _asLongAsConditions.push(composed);
-        _lineConditionMap.set(lineIdx, idx);
-      } else {
-        const idx = _asLongAsConditions.length;
-        _asLongAsConditions.push(spacecraftCond);
-        _lineConditionMap.set(lineIdx, idx);
-      }
+      _andLineCond(lineIdx, spacecraftCond);
     }
   }
 
   // Helper: get "as long as" condition for a regex match position in oracle
-  // Many generic regexes include the delimiter that ends the previous sentence in
-  // their match (for example, `(?:^|[.;])\s*`). When that delimiter is followed by
-  // a newline, the raw match index still points at the previous ability's line.
-  // Normalize it to the first character of the matched content before doing any
-  // line-based trigger/activation/condition checks.
+  // Many generic regexes include the delimiter that ends the previous sentence in their match (for example, `(?:^|[.;])\s*`). When that
+  // delimiter is followed by a newline, the raw match index still points at the previous ability's line. Normalize it to the first
+  // character of the matched content before doing any line-based trigger/activation/condition checks.
+  // Where the sentence (or line) that ends at `end` starts.
+  function _sentStartBefore(end) { return Math.max(oracle.lastIndexOf('\n', end - 1), oracle.lastIndexOf('.', end - 1)) + 1; }
+
   function _getMatchContentPos(matchIndex) {
     let contentPos = matchIndex;
-    while (contentPos < oracle.length && /[.\s;]/.test(oracle[contentPos])) {
-      contentPos++;
-    }
+    while (contentPos < oracle.length && /[.\s;]/.test(oracle[contentPos])) contentPos++;
     return contentPos;
   }
 
   function _getConditionForPos(pos) {
-    // Advance past any sentence-ending punctuation and whitespace to find the
-    // actual content line. Regex anchors like (?:^|\.|;)\s* can match the "."
-    // from the end of the PREVIOUS line, then consume a newline — the content
-    // is on the next line, but pos points to the "." on the previous line.
+    // Advance past any sentence-ending punctuation and whitespace to find the actual content line. Regex anchors like (?:^|\.|;)\s* can
+    // match the "." from the end of the PREVIOUS line, then consume a newline — the content is on the next line, but pos points to the "."
+    // on the previous line.
     const adjustedPos = _getMatchContentPos(pos);
     const textBefore = oracle.substring(0, adjustedPos);
     const lineNum = textBefore.split('\n').length - 1;
@@ -2655,27 +2327,24 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   const oracleLower = oracle.toLowerCase();
 
-  // Returns true if `matchIndex` lies in the effect portion of an activated ability
-  // ("{cost}: effect"). Used by the generic static parsers so they don't treat the
-  // effect text of an activated ability as a static continuous effect.
-  // Boundary is the start of the enclosing line (activated abilities are single-line).
+  // Returns true if `matchIndex` lies in the effect portion of an activated ability ("{cost}: effect"). Used by the generic static parsers
+  // so they don't treat the effect text of an activated ability as a static continuous effect. Boundary is the start of the enclosing line
+  // (activated abilities are single-line).
   function _isInActivatedEffect(matchIndex) {
     matchIndex = _getMatchContentPos(matchIndex);
     const lineStart = oracle.lastIndexOf('\n', matchIndex - 1) + 1;
     const prefix = oracle.substring(lineStart, matchIndex);
     // Any ":" in the prefix (inside the same line) means we're past a cost:effect separator.
     if (/:/.test(prefix)) return true;
-    // Edge case: when haveAbilityRegex matches via the ^ anchor at the very start of a line,
-    // prefix is empty even if the line IS an activated ability (e.g. "{W}{U}{B}{R}{G}: Creatures
-    // you control … Scions and Spawns … gain annihilator 1 until end of turn."). Check the
-    // full line for a colon outside mana/tap symbols.
+    // Edge case: when haveAbilityRegex matches via the ^ anchor at the very start of a line, prefix is empty even if the line IS an
+    // activated ability (e.g. "{W}{U}{B}{R}{G}: Creatures you control … Scions and Spawns … gain annihilator 1 until end of turn."). Check
+    // the full line for a colon outside mana/tap symbols.
     if (prefix.length === 0) {
       const lineEnd = oracle.indexOf('\n', matchIndex);
       const fullLine = oracle.substring(matchIndex, lineEnd < 0 ? oracle.length : lineEnd);
-      // Strip quoted granted abilities first: a colon inside a quoted ability
-      // (e.g. 'This Saga gains "{T}: Add {C}."') is the granted ability's own
-      // cost separator, not this line's. Only a colon OUTSIDE quotes (after the
-      // mana cost) makes this line itself an activated ability.
+      // Strip quoted granted abilities first: a colon inside a quoted ability (e.g. 'This Saga gains "{T}: Add {C}."') is the granted
+      // ability's own cost separator, not this line's. Only a colon OUTSIDE quotes (after the mana cost) makes this line itself an
+      // activated ability.
       const lineOutsideQuotes = fullLine.replace(/"[^"]*"/g, '').replace(/\{[^}]+\}/g, '');
       if (/:/.test(lineOutsideQuotes)) return true;
     }
@@ -2684,11 +2353,9 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   function _isInTriggeredSentence(matchIndex) {
     matchIndex = _getMatchContentPos(matchIndex);
-    // A triggered ability occupies its whole line ("When/Whenever/At …, <effects>").
-    // Every clause on that line — including later sentences such as Princess Yue's
-    // "She's a land named Moon. She gains …" — is part of the one-shot triggered
-    // effect, never a static continuous effect. So if the enclosing LINE opens with
-    // a trigger keyword, treat any match on it as inside the triggered ability.
+    // A triggered ability occupies its whole line ("When/Whenever/At …, <effects>"). Every clause on that line — including later sentences
+    // such as Princess Yue's "She's a land named Moon. She gains …" — is part of the one-shot triggered effect, never a static continuous
+    // effect. So if the enclosing LINE opens with a trigger keyword, treat any match on it as inside the triggered ability.
     const lineStart = oracle.lastIndexOf('\n', matchIndex - 1) + 1;
     const lineEndIdx = oracle.indexOf('\n', matchIndex);
     const line = oracle.substring(lineStart, lineEndIdx < 0 ? oracle.length : lineEndIdx).trimStart();
@@ -2706,17 +2373,15 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Generic Copy Effect Parsing (Layer 1) ---
-  // Detects "enters the battlefield as a copy of" / "enter the battlefield as a copy of"
-  // and "becomes a copy of" (used by triggered abilities like Mindlink Mech).
-  // Also detects "except" clauses for copy modifications.
-  // copyClauseSpans tracks the matched span(s) so other regex parsers (setTypeRegex,
-  // haveAbilityRegex, etc.) don't refire on the same text.
+  // Detects "enters the battlefield as a copy of" / "enter the battlefield as a copy of" and "becomes a copy of" (used by triggered
+  // abilities like Mindlink Mech). Also detects "except" clauses for copy modifications. copyClauseSpans tracks the matched span(s) so
+  // other regex parsers (setTypeRegex, haveAbilityRegex, etc.) don't refire on the same text.
   const copyClauseSpans = [];
   const copyRegex = /(enters?\s+(?:the battlefield\s+)?as|becomes?)\s+(?:a\s+copy|copies)\s+of\s+(?:any\s+|a\s+|target\s+)?([^.]+?)(?:\s*,?\s*except\s+(.+?))?(?:\.|$)/i;
   let copyMatch = oracleLower.match(copyRegex);
-  // A copy inside a quoted ability is that ability's, on the permanent that gets it: 'Commander
-  // creatures you own have "{2}{U}: This creature becomes a copy of another target creature."'
-  // (Shameless Charlatan) made a copy effect and lost the grant. The first one outside quotes counts.
+  // A copy inside a quoted ability is that ability's, on the permanent that gets it: 'Commander creatures you own have "{2}{U}: This
+  // creature becomes a copy of another target creature."' (Shameless Charlatan) made a copy effect and lost the grant. The first one
+  // outside quotes counts.
   if (copyMatch && _insideQuote(oracleLower, copyMatch.index)) {
     const _cpRe = new RegExp(copyRegex.source, 'gi');
     let _cpM;
@@ -2725,23 +2390,19 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (!_insideQuote(oracleLower, _cpM.index)) { copyMatch = _cpM; break; }
     }
   }
-  // ("…they enter as copies of the chosen creature", Mystic Reflection, is about permanents
-  // still to come: the plural is read only after "become".)
+  // ("…they enter as copies of the chosen creature", Mystic Reflection, is about permanents still to come: the plural is read only after
+  // "become".)
   if (copyMatch && !/^becomes?$/i.test(copyMatch[1]) && /\bcopies\s+of\b/.test(copyMatch[0])) copyMatch = null;
-  // Mass copies: "Each other creature becomes a copy of target nonlegendary creature"
-  // (Mirrorweave), "Shapeshifters you control become copies of that creature" (Absorb Identity),
-  // "creatures you control other than this creature become copies of that card" (Deceiver of
-  // Form). The subject is a group, so the effect is global over that group; what they copy is
-  // one object picked with the copy picker (or a linked card), and that object is never part
-  // of the group ("other", or it has left the battlefield).
+  // Mass copies: "Each other creature becomes a copy of target nonlegendary creature" (Mirrorweave), "Shapeshifters you control become
+  // copies of that creature" (Absorb Identity), "creatures you control other than this creature become copies of that card" (Deceiver of
+  // Form). The subject is a group, so the effect is global over that group; what they copy is one object picked with the copy picker (or a
+  // linked card), and that object is never part of the group ("other", or it has left the battlefield).
   let _massCopy = null;
   if (copyMatch && /^becomes?$/i.test(copyMatch[1]) && !_isInTriggeredSentence(copyMatch.index) && !_isInActivatedEffect(copyMatch.index)) {
     const _mcStart = Math.max(oracle.lastIndexOf('\n', copyMatch.index - 1), oracle.lastIndexOf('.', copyMatch.index - 1),
       oracle.lastIndexOf('\u2022', copyMatch.index - 1)) + 1;
-    // The group stands after any leading clause ("If you do, …", "If a creature card is
-    // revealed this way, you may have …").
-    let _mcSubject = stripDurationPrefix(oracle.substring(_mcStart, copyMatch.index).trim())
-      .replace(/^.*,\s+/, '').replace(/^then\s+/i, '')
+    // The group stands after any leading clause ("If you do, …", "If a creature card is revealed this way, you may have …").
+    let _mcSubject = stripDurationPrefix(oracle.substring(_mcStart, copyMatch.index).trim()).replace(/^.*,\s+/, '').replace(/^then\s+/i, '')
       .replace(/^you may have\s+/i, '').trim();
     const _mcExcludesSelf = /\bother than this (?:creature|card|permanent|token)\b/i.test(_mcSubject);
     _mcSubject = _mcSubject.replace(/\s+other than (?:this|the chosen|that) (?:creature|card|permanent|token|artifact)\b/i, '')
@@ -2750,25 +2411,23 @@ function parseCardEffects(permanent, card, opts = {}) {
         filterReferencesPermanents(_mcSubject)) {
       const _mcApplies = buildAppliesToFromText(_mcSubject);
       if (_mcApplies && _mcApplies.fn && !_mcApplies.isSelf && !_mcApplies.isTargeted && !_mcApplies.isSpellTarget) {
-        // "Each land you control of that type" (March from Velis Vel): no group until the land
-        // type is chosen; the choice is then written into the text ("Each Gate you control").
+        // "Each land you control of that type" (March from Velis Vel): no group until the land type is chosen; the choice is then written
+        // into the text ("Each Gate you control").
         const _mcUnchosen = /\bof (?:that|the chosen) type\b/i.test(_mcSubject);
         _massCopy = { subject: _mcSubject, fn: _mcUnchosen ? () => false : _mcApplies.fn, excludesSelf: _mcExcludesSelf, start: _mcStart };
       }
     }
   }
-  // "<another object> becomes a copy of this creature" (The Flood of Mars: "another target
-  // creature or land. If it's a creature, it becomes a copy of this creature"; Permeating Mass:
-  // "that creature becomes a copy of this creature") is the other direction: the permanent that
-  // changes is the sentence's subject and what it copies is the source of the ability. Emitted as
-  // a targeted effect on that subject, with its restriction (without one a fired ability would
-  // pin the effect to its own source) and the line's condition; _addAbilityPseudo fills in the
-  // copy source when the ability is fired (params.copiesAbilitySource).
+  // "<another object> becomes a copy of this creature" (The Flood of Mars: "another target creature or land. If it's a creature, it becomes
+  // a copy of this creature"; Permeating Mass: "that creature becomes a copy of this creature") is the other direction: the permanent that
+  // changes is the sentence's subject and what it copies is the source of the ability. Emitted as a targeted effect on that subject, with
+  // its restriction (without one a fired ability would pin the effect to its own source) and the line's condition; _addAbilityPseudo fills
+  // in the copy source when the ability is fired (params.copiesAbilitySource).
   let _copyOfSourceHandled = false;
   if (copyMatch && !_massCopy && !_isInTriggeredSentence(copyMatch.index) && !_isInActivatedEffect(copyMatch.index) &&
       /^becomes?$/i.test(copyMatch[1]) && !copyMatch[3] &&
       /^this (?:creature|card|permanent|token)(?:\s+until end of turn)?$/.test(copyMatch[2].trim())) {
-    const _cosStart = Math.max(oracle.lastIndexOf('\n', copyMatch.index - 1), oracle.lastIndexOf('.', copyMatch.index - 1)) + 1;
+    const _cosStart = _sentStartBefore(copyMatch.index);
     const _cosSubject = stripDurationPrefix(oracle.substring(_cosStart, copyMatch.index).trim());
     const _cosApplies = _cosSubject && !/^this\b/i.test(_cosSubject) ? buildAppliesToFromText(_cosSubject) : null;
     if (_cosApplies && _cosApplies.isSpellTarget) {
@@ -2787,26 +2446,22 @@ function parseCardEffects(permanent, card, opts = {}) {
     copyClauseSpans.push({ start: copyMatch.index, end: copyMatch.index + copyMatch[0].length });
     // Determine restriction from what can be copied (e.g. "any creature", "a creature or artifact")
     let targetDescRaw = copyMatch[2].trim();
-    // "except it isn't legendary, is an artifact in addition to its other types, and has myriad"
-    // (Auton Soldier): the later items of the list leave out the subject.
-    const exceptClause = copyMatch[3]
-      ? copyMatch[3].trim().replace(/,\s+(?:and\s+)?(?=(?:is|isn't|has|gains?|loses?)\s)/gi, ', it ')
-      : null;
-    // A mass copy naming what is copied by a pronoun ("that creature", "it", "that token"):
-    // the picker's restriction is read off the sentence that chose it ("Choose target creature
-    // you control.", "Exile target nonlegendary creature you control.").
+    // "except it isn't legendary, is an artifact in addition to its other types, and has myriad" (Auton Soldier): the later items of the
+    // list leave out the subject.
+    const exceptClause = copyMatch[3] ? copyMatch[3].trim().replace(/,\s+(?:and\s+)?(?=(?:is|isn't|has|gains?|loses?)\s)/gi, ', it ') : null;
+    // A mass copy naming what is copied by a pronoun ("that creature", "it", "that token"): the picker's restriction is read off the
+    // sentence that chose it ("Choose target creature you control.", "Exile target nonlegendary creature you control.").
     let _mcSourceYouControl = false, _mcLinkedCard = false, _mcPrintedDesc = '', _mcGainedKeywords = [];
-    // Is what is copied a target ("a copy of another target creature", "Choose target creature you
-    // control. Each other creature … becomes a copy of it")? Then shroud, hexproof and protection
-    // keep a permanent out of the copy picker (getCopyCandidates), as they do of a target picker.
-    // (copyRegex takes a leading "target " off: "a copy of target creature" leaves "creature".)
+    // Is what is copied a target ("a copy of another target creature", "Choose target creature you control. Each other creature … becomes a
+    // copy of it")? Then shroud, hexproof and protection keep a permanent out of the copy picker (getCopyCandidates), as they do of a
+    // target picker. (copyRegex takes a leading "target " off: "a copy of target creature" leaves "creature".)
     let _copySourceTargeted = /\b(?:copy|copies)\s+of\s+(?:up to one\s+|another\s+)?(?:other\s+)?target\b/i.test(copyMatch[0]);
     if (_massCopy) {
       copyClauseSpans[copyClauseSpans.length - 1].start = _massCopy.start;
       const _mcUntilRe = /\s+until\s+(?:end of turn|the next end step|your next turn)$/i;
       targetDescRaw = targetDescRaw.replace(_mcUntilRe, '').trim();
-      // "… becomes a copy of target creature you control until end of turn and gains haste until
-      // end of turn" (March from Velis Vel): the same group gains the keywords.
+      // "… becomes a copy of target creature you control until end of turn and gains haste until end of turn" (March from Velis Vel): the
+      // same group gains the keywords.
       const _mcGains = targetDescRaw.match(/\s+and\s+gains?\s+([a-z ,]+)$/);
       if (_mcGains) {
         targetDescRaw = targetDescRaw.slice(0, _mcGains.index).replace(_mcUntilRe, '').trim();
@@ -2823,15 +2478,12 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       _mcSourceYouControl = /\byou control\b/.test(targetDescRaw);
     }
-    // "Choose a nonlegendary creature on the battlefield. Target creature becomes a copy of that
-    // creature" (Cytoshape): what is copied is the creature chosen earlier on the line.
-    // "You may choose a creature card from among them. … target token you control becomes a copy
-    // of it" (Kaya, Spirits' Justice): "it" is read back the same way, and "from among them" is
-    // the cards the trigger put into exile, so the copy picker lists the exile zone.
-    // "Whenever you cast a permanent spell …, … becomes a copy of that spell" (The Myriad Pools):
-    // the site holds no permanent spell on the stack; the card is added to the battlefield, so
-    // what is copied is a nontoken permanent of the spell's kind you control (CR 707.2: the
-    // spell's copiable values are its card's).
+    // "Choose a nonlegendary creature on the battlefield. Target creature becomes a copy of that creature" (Cytoshape): what is copied is
+    // the creature chosen earlier on the line. "You may choose a creature card from among them. … target token you control becomes a copy
+    // of it" (Kaya, Spirits' Justice): "it" is read back the same way, and "from among them" is the cards the trigger put into exile, so
+    // the copy picker lists the exile zone. "Whenever you cast a permanent spell …, … becomes a copy of that spell" (The Myriad Pools): the
+    // site holds no permanent spell on the stack; the card is added to the battlefield, so what is copied is a nontoken permanent of the
+    // spell's kind you control (CR 707.2: the spell's copiable values are its card's).
     const _cpThat = !_massCopy && isBecomesCopy && targetDescRaw.match(/^(?:that (?:creature|permanent|artifact|spell)|it)(\s+until\s+.+)?$/);
     if (_cpThat) {
       const _cpLine = oracle.lastIndexOf('\n', copyMatch.index - 1) + 1;
@@ -2849,17 +2501,16 @@ function parseCardEffects(permanent, card, opts = {}) {
         targetDescRaw = (/^[aeiou]/.test(_cpDesc) ? 'an ' : 'a ') + _cpDesc + (_cpThat[1] || '');
       }
     }
-    // Detect "mana value less than or equal to the amount of mana spent to cast" restriction.
-    // Strip it from targetDesc so the type-restriction logic below isn't confused by it.
+    // Detect "mana value less than or equal to the amount of mana spent to cast" restriction. Strip it from targetDesc so the
+    // type-restriction logic below isn't confused by it.
     let maxManaValueParam = null;
     const mvSpentMatch = targetDescRaw.match(/\s+with\s+mana\s+value\s+less\s+than\s+or\s+equal\s+to\s+the\s+amount\s+of\s+mana\s+spent\s+to\s+cast\b[^,]*/i);
     const targetDesc = mvSpentMatch
       ? (targetDescRaw.slice(0, mvSpentMatch.index) + targetDescRaw.slice(mvSpentMatch.index + mvSpentMatch[0].length)).trim()
       : targetDescRaw;
     if (mvSpentMatch) maxManaValueParam = 'spentToCast';
-    // Detect the zone the copy target is drawn from. By default the target is a
-    // battlefield permanent, but cards like Shifting Woodland copy "target permanent
-    // card in your graveyard" — the copy-target picker must look in that zone instead.
+    // Detect the zone the copy target is drawn from. By default the target is a battlefield permanent, but cards like Shifting Woodland
+    // copy "target permanent card in your graveyard" — the copy-target picker must look in that zone instead.
     let copyTargetZone = null, copyTargetZoneOwner = 'any';
     const _copyZoneMatch = targetDesc.match(/\b(?:in|from)\s+(your|a|an|all|each|target\s+player'?s?|(?:an?\s+)?opponent'?s?)?\s*(graveyards?|exile)\b/i);
     if (_copyZoneMatch) {
@@ -2869,15 +2520,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     const isNonlegendaryRestriction = /\bnonlegendary\b/.test(targetDesc);
     const isNonAuraRestriction = /non-?aura/i.test(targetDesc);
     let restriction = null;
-    // Collect every major card type named in the copy-target description. A card like
-    // Absorbing Man can copy "artifact, non-Aura enchantment, or land" — accept any of the
-    // listed types rather than only the first one matched by an if/else chain.
+    // Collect every major card type named in the copy-target description. A card like Absorbing Man can copy "artifact, non-Aura
+    // enchantment, or land" — accept any of the listed types rather than only the first one matched by an if/else chain.
     const _copyTypeList = [];
-    if (/creature/.test(targetDesc)) _copyTypeList.push('Creature');
-    if (/artifact/.test(targetDesc)) _copyTypeList.push('Artifact');
-    if (/enchantment/.test(targetDesc)) _copyTypeList.push('Enchantment');
-    if (/planeswalker/.test(targetDesc)) _copyTypeList.push('Planeswalker');
-    if (/\bland\b/.test(targetDesc)) _copyTypeList.push('Land');
+    for (const [re, t] of [[/creature/, 'Creature'], [/artifact/, 'Artifact'], [/enchantment/, 'Enchantment'],
+      [/planeswalker/, 'Planeswalker'], [/\bland\b/, 'Land']]) if (re.test(targetDesc)) _copyTypeList.push(t);
     if (_copyTypeList.length) {
       restriction = (p) => {
         if (!_copyTypeList.some(t => p.types.includes(t))) return false;
@@ -2889,8 +2536,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     } else if (/nonland/.test(targetDesc)) {
       restriction = (p) => !p.types.includes('Land');
     } else if (/permanent/.test(targetDesc)) {
-      // A "permanent card" in a graveyard/exile zone can sit beside instants/sorceries,
-      // so restrict to actual permanent card types rather than matching everything.
+      // A "permanent card" in a graveyard/exile zone can sit beside instants/sorceries, so restrict to actual permanent card types rather
+      // than matching everything.
       const PERMANENT_CARD_TYPES = ['Creature', 'Land', 'Artifact', 'Enchantment', 'Planeswalker', 'Battle'];
       restriction = (p) => (p.types || []).some(t => PERMANENT_CARD_TYPES.includes(t)) &&
         !(isNonAuraRestriction && (p.subtypes || []).includes('Aura'));
@@ -2905,9 +2552,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const _ntBase = restriction;
       restriction = (p) => !p.isToken && (!_ntBase || _ntBase(p));
     }
-    // "target creature with a counter on it" (Volrath, the Shapestealer) / "with a +1/+1
-    // counter on it" — restrict to permanents currently carrying a (or a specific) counter.
-    // Empty group1 means any counter type qualifies.
+    // "target creature with a counter on it" (Volrath, the Shapestealer) / "with a +1/+1 counter on it" — restrict to permanents currently
+    // carrying a (or a specific) counter. Empty group1 means any counter type qualifies.
     const counterOnItMatch = targetDesc.match(/\bwith\s+(?:(?:a|an)\s+)?([\w+/]*)\s*counters?\s+on\s+(?:it|them)\b/i);
     if (counterOnItMatch) {
       const requiredCounterType = counterOnItMatch[1] ? counterOnItMatch[1].trim() : null;
@@ -2922,32 +2568,27 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Parse "except" clause for copy modifications
     const copyParams = { copySource: null, restriction, maxManaValue: maxManaValueParam };
     if (_copySourceTargeted) copyParams.sourceTargeted = true;
-    // What is copied, as a target picker reads it: the type words above leave out a subtype
-    // ("another target Dinosaur you control" — Sunfrill Imitator), "attacking" (Tilonalli's
-    // Skinshifter) and "with mana value X" (The Mycosynth Gardens). getCopyCandidates asks this
-    // too, on a _restrictionState.
+    // What is copied, as a target picker reads it: the type words above leave out a subtype ("another target Dinosaur you control" —
+    // Sunfrill Imitator), "attacking" (Tilonalli's Skinshifter) and "with mana value X" (The Mycosynth Gardens). getCopyCandidates asks
+    // this too, on a _restrictionState.
     if (!_massCopy && !copyTargetZone && _copySourceTargeted) {
-      const _cfDesc = targetDesc
-        .replace(/^(?:up\s+to\s+one\s+)?(?:another\s+|other\s+|one\s+other\s+)?(?:target\s+)?/i, '')
+      const _cfDesc = targetDesc.replace(/^(?:up\s+to\s+one\s+)?(?:another\s+|other\s+|one\s+other\s+)?(?:target\s+)?/i, '')
         .replace(/\s+until\s+(?:end of turn|the next end step|your next turn)\b.*$/i, '')
         .replace(/\s+on\s+the\s+battlefield\b.*$/i, '')
         .trim();
-      // Only for words the type test does not read ("artifact, non-Aura enchantment, or land" —
-      // Absorbing Man — is read there, and the generic reader takes that list for "land").
-      const _cfRest = _cfDesc.toLowerCase()
-        .replace(/\bwith\s+(?:(?:a|an)\s+)?[\w+/]*\s*counters?\s+on\s+(?:it|them)\b/g, ' ')
+      // Only for words the type test does not read ("artifact, non-Aura enchantment, or land" — Absorbing Man — is read there, and the
+      // generic reader takes that list for "land").
+      const _cfRest = _cfDesc.toLowerCase().replace(/\bwith\s+(?:(?:a|an)\s+)?[\w+/]*\s*counters?\s+on\s+(?:it|them)\b/g, ' ')
         .replace(/\b(?:you control|an opponent controls|you don't control|and\/or|or|and|non-?aura|nonland|nonlegendary|nontoken|creatures?|artifacts?|enchantments?|planeswalkers?|lands?|permanents?)\b/g, ' ')
         .replace(/[\s,]+/g, '');
-      // (Nor words about another object or a choice, which that reader cannot know: "that crewed it
-      // this turn" — Mindlink Mech, "card exiled with it" — Mimeoplasm, "of the chosen type" —
-      // Mirror of the Forebears.)
+      // (Nor words about another object or a choice, which that reader cannot know: "that crewed it this turn" — Mindlink Mech, "card
+      // exiled with it" — Mimeoplasm, "of the chosen type" — Mirror of the Forebears.)
       const _cfUnread = /\b(?:cards?|exiled|crewed|chosen|that|named)\b/i.test(_cfDesc);
       const _cf = _cfRest && !_cfUnread ? buildAppliesToFromText(_cfDesc) : null;
       if (_cf && _cf.fn && !_cf.isSelf && !_cf.isSpellTarget) copyParams.targetFilter = _cf.fn;
     }
-    // "This creature becomes a copy of another target creature" (Cryptoplasm): the card itself
-    // is not one of the targets. (Not True Polymorph's "target X becomes a copy of another target
-    // Y": "another" is other than the first target.)
+    // "This creature becomes a copy of another target creature" (Cryptoplasm): the card itself is not one of the targets. (Not True
+    // Polymorph's "target X becomes a copy of another target Y": "another" is other than the first target.)
     if (!_massCopy && isBecomesCopy && /^(?:up\s+to\s+one\s+)?(?:another|other|one\s+other)\b/i.test(targetDescRaw)) {
       const _ocHead = oracleLower.slice(Math.max(oracleLower.lastIndexOf('.', copyMatch.index - 1), oracleLower.lastIndexOf('\n', copyMatch.index - 1)) + 1, copyMatch.index);
       if (/(?:^|[\s,])(?:this\s+[a-z]+|it|he|she)\s*$/.test(_ocHead) && !/\btarget\b/.test(_ocHead)) copyParams.copyOtherThanSource = true;
@@ -2955,8 +2596,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_massCopy) {
       copyParams.massCopy = true;
       if (_mcSourceYouControl) copyParams.sourceYouControl = true;
-      // "…become copies of that card" (Deceiver of Form): the revealed card is in no zone the
-      // site shows, so it is linked to the fired ability (the "Linked card" button).
+      // "…become copies of that card" (Deceiver of Form): the revealed card is in no zone the site shows, so it is linked to the fired
+      // ability (the "Linked card" button).
       if (_mcLinkedCard) {
         copyParams.copyFromLinkedCard = true;
         if (/\bif a creature card is revealed this way\b/.test(oracleLower)) copyParams.linkedRequireCreature = true;
@@ -2964,30 +2605,25 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
     if (copyTargetZone) { copyParams.copyTargetZone = copyTargetZone; copyParams.copyTargetZoneOwner = copyTargetZoneOwner; }
-    // "…a copy of another target artifact or creature you control" (Saheeli, Sublime Artificer),
-    // "a creature an opponent controls" (Mocking Doppelganger): who controls what is copied.
-    // "a creature that crewed it this turn" (Mindlink Mech): the site keeps no record of who
+    // "…a copy of another target artifact or creature you control" (Saheeli, Sublime Artificer), "a creature an opponent controls" (Mocking
+    // Doppelganger): who controls what is copied. "a creature that crewed it this turn" (Mindlink Mech): the site keeps no record of who
     // crewed, but only creatures you control can crew (CR 702.122a), so that much is read.
     else if (!_massCopy) {
       if (/\b(?:you control|that crewed it)\b/.test(targetDesc)) copyParams.sourceYouControl = true;
       else if (/\b(?:an opponent controls|you don't control)\b/.test(targetDesc)) copyParams.sourceOpponentControls = true;
     }
     // Imprint: "becomes a copy of the exiled card" — Dermotaxi.
-    // The copy source is resolved at apply time from the most-recent imprinted exile entry.
-    // Self-target the source perm so the result of the activated ability is visible in the
-    // inspector once the user has imprinted a card (the user's intent in imprinting + selecting
-    // the card is to see what the copy looks like).
+    // The copy source is resolved at apply time from the most-recent imprinted exile entry. Self-target the source perm so the result of
+    // the activated ability is visible in the inspector once the user has imprinted a card (the user's intent in imprinting + selecting the
+    // card is to see what the copy looks like).
     const _isExiledCardCopy = /^the\s+(?:exiled|imprinted)\s+cards?$/.test(targetDesc.trim());
-    if (_isExiledCardCopy) {
-      copyParams.copyFromExiledCard = true;
-    }
+    if (_isExiledCardCopy) copyParams.copyFromExiledCard = true;
     if (exceptClause) {
-      // "except he's a legendary 4/4 Human Villain creature in addition to his other types"
-      // (Absorbing Man) — a compound copy modification mixing a supertype, an embedded P/T,
-      // a card type, and subtypes, all added on top of the copied characteristics. Gendered
-      // pronouns ("he's"/"he has") are normalized to "this card is/has" earlier in parseCardEffects,
-      // so the subject here is it/this card/permanent/creature/token; the body can also contain a
-      // P/T whose "/" breaks the simpler [\w\s]+ capture used by alsoMatch below.
+      // "except he's a legendary 4/4 Human Villain creature in addition to his other types" (Absorbing Man) — a compound copy modification
+      // mixing a supertype, an embedded P/T, a card type, and subtypes, all added on top of the copied characteristics. Gendered pronouns
+      // ("he's"/"he has") are normalized to "this card is/has" earlier in parseCardEffects, so the subject here is it/this
+      // card/permanent/creature/token; the body can also contain a P/T whose "/" breaks the simpler [\w\s]+ capture used by alsoMatch
+      // below.
       let inAdditionHandled = false;
       const addnMatch = exceptClause.match(/(?:it|this (?:card|permanent|creature|token))(?:'s| is| are)\s+(?:an?\s+)?(.+?)\s+in addition to (?:its|his|her|their) other types/i);
       if (addnMatch) {
@@ -2998,27 +2634,21 @@ function parseCardEffects(permanent, card, opts = {}) {
           copyParams.setPT = { power: parseInt(ptm[1]), toughness: parseInt(ptm[2]) };
           body = (body.slice(0, ptm.index) + body.slice(ptm.index + ptm[0].length)).replace(/\s+/g, ' ').trim();
         }
-        // "except it's 4/3, it's a Vehicle artifact in addition to its other types" (Mindlink
-        // Mech): the lazy capture starts at the first "it's", so the types are the words after
-        // the last subject ("it's" and "a" are no subtypes).
+        // "except it's 4/3, it's a Vehicle artifact in addition to its other types" (Mindlink Mech): the lazy capture starts at the first
+        // "it's", so the types are the words after the last subject ("it's" and "a" are no subtypes).
         body = body.replace(/^.*\b(?:it|this (?:card|permanent|creature|token))(?:'s| is| are)\s+(?:an?\s+)?/i, '').replace(/^[\s,]*(?:and\s+)?/i, '').trim();
         const SUPERTYPE_WORDS = { legendary: 'Legendary', basic: 'Basic', snow: 'Snow', world: 'World' };
         const TYPE_WORDS = { artifact: 'Artifact', creature: 'Creature', enchantment: 'Enchantment', land: 'Land', planeswalker: 'Planeswalker', battle: 'Battle' };
         for (const w of body.split(/[\s,]+/)) {
           const lw = w.toLowerCase();
           if (!lw) continue;
-          if (SUPERTYPE_WORDS[lw]) {
-            (copyParams.addSupertypes ||= []).push(SUPERTYPE_WORDS[lw]);
-          } else if (TYPE_WORDS[lw]) {
-            (copyParams.addTypes ||= []).push(TYPE_WORDS[lw]);
-          } else {
-            (copyParams.addSubtypes ||= []).push(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
-          }
+          if (SUPERTYPE_WORDS[lw]) (copyParams.addSupertypes ||= []).push(SUPERTYPE_WORDS[lw]);
+          else if (TYPE_WORDS[lw]) (copyParams.addTypes ||= []).push(TYPE_WORDS[lw]);
+          else (copyParams.addSubtypes ||= []).push(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
         }
       }
-      // "except it's also an artifact" / "except it's an artifact in addition to its other types" -> addTypes/addSubtypes
-      // Multi-word capture handles "vehicle artifact" (Mindlink Mech) — split words and bin
-      // each into types vs subtypes.
+      // "except it's also an artifact" / "except it's an artifact in addition to its other types" -> addTypes/addSubtypes Multi-word
+      // capture handles "vehicle artifact" (Mindlink Mech) — split words and bin each into types vs subtypes.
       const CARD_TYPES = ['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker', 'Battle'];
       const alsoMatch = exceptClause.match(/it(?:'s| is) also an? ([\w\s]+?)(?:\.|,|$)/i)
         || (!inAdditionHandled && exceptClause.match(/it(?:'s| is) an? ([\w\s]+?) in addition to/i));
@@ -3026,50 +2656,36 @@ function parseCardEffects(permanent, card, opts = {}) {
         const words = alsoMatch[1].trim().split(/\s+/);
         for (const w of words) {
           const cap = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-          if (CARD_TYPES.includes(cap)) {
-            (copyParams.addTypes ||= []).push(cap);
-          } else {
-            (copyParams.addSubtypes ||= []).push(cap);
-          }
+          (copyParams[CARD_TYPES.includes(cap) ? 'addTypes' : 'addSubtypes'] ||= []).push(cap);
         }
       }
-      // "except it's X/Y" or "except it is X/Y" -> setPT (Mindlink Mech: "it's 4/3")
-      // "he's 4/4" (Hulkling, Young Avenger) arrives here as "this card is 4/4".
+      // "except it's X/Y" or "except it is X/Y" -> setPT (Mindlink Mech: "it's 4/3") "he's 4/4" (Hulkling, Young Avenger) arrives here as
+      // "this card is 4/4".
       const itPTMatch = exceptClause.match(/\b(?:it|this (?:card|permanent|creature|token))(?:'s| is)\s+(\d+)\/(\d+)\b/i);
-      if (itPTMatch) {
-        copyParams.setPT = { power: parseInt(itPTMatch[1]), toughness: parseInt(itPTMatch[2]) };
-      }
-      // "except its name is still [X]" / "his name is [X]" -> keepName.
-      // Pronoun may be its/his/her/their (Marvel cards use gendered pronouns).
-      if (/(?:its|his|her|their) name is/i.test(exceptClause)) {
-        copyParams.keepName = true;
-      }
+      if (itPTMatch) copyParams.setPT = { power: parseInt(itPTMatch[1]), toughness: parseInt(itPTMatch[2]) };
+      // "except its name is still [X]" / "his name is [X]" -> keepName. Pronoun may be its/his/her/their (Marvel cards use gendered
+      // pronouns).
+      if (/(?:its|his|her|their) name is/i.test(exceptClause)) copyParams.keepName = true;
       // "except it's [color]" -> setColors
       for (const [cName, cCode] of Object.entries(COLOR_NAMES)) {
-        if (exceptClause.includes(cName) && /it(?:'s| is)\s/.test(exceptClause)) {
-          if (!copyParams.setColors) copyParams.setColors = [];
-          copyParams.setColors.push(cCode);
-        }
+        if (exceptClause.includes(cName) && /it(?:'s| is)\s/.test(exceptClause)) (copyParams.setColors ||= []).push(cCode);
       }
       // "except it has this card's other abilities" -> addAbilities from all other oracle lines
       if (/it (?:has|gains?)\s+this (?:card|token)'s other abilities/i.test(exceptClause)) {
-        // Gather all other ability lines from the original card's oracle text,
-        // excluding the copy line itself
+        // Gather all other ability lines from the original card's oracle text, excluding the copy line itself
         const allLines = _stripReminderText(card.oracle_text || '').split('\n').map(l => l.trim()).filter(Boolean);
         const copyLineRegex = /enters?\s+(?:the battlefield\s+)?as\s+a\s+copy\s+of/i;
         copyParams.addAbilities = allLines.filter(l => !copyLineRegex.test(l));
       }
       // "except it has [ability]" / "except it gains [ability]" / "and it has flying" -> addAbilities
       // Note: in triggered-ability text, "it" may have been converted to "target creature"
-      // by _addAbilityPseudo, so accept either subject. Split on commas/and to capture
-      // each ability separately (e.g. "..., and it has flying").
+      // by _addAbilityPseudo, so accept either subject. Split on commas/and to capture each ability separately (e.g. "..., and it has
+      // flying").
       else {
         const KEYWORD_RE = /\b(?:flying|trample|haste|vigilance|deathtouch|lifelink|reach|menace|first strike|double strike|hexproof|indestructible|defender|shroud|protection from \w+|prowess|skulk|fear|intimidate|flash|unblockable)\b/gi;
         const abilities = [];
         let kmatch;
-        while ((kmatch = KEYWORD_RE.exec(exceptClause)) !== null) {
-          abilities.push(kmatch[0].toLowerCase().replace(/\b\w/g, c => c.toUpperCase()));
-        }
+        while ((kmatch = KEYWORD_RE.exec(exceptClause)) !== null) abilities.push(kmatch[0].toLowerCase().replace(/\b\w/g, c => c.toUpperCase()));
         // Any other keyword named after "it has" / "it gains" ("…, and has myriad" — Auton Soldier).
         const hasKwRe = /\bit\s+(?:has|gains?)\s+([^".]+?)(?=,\s+it\s|\s+and\s+it\s|\s+in addition\b|\.|$)/gi;
         while ((kmatch = hasKwRe.exec(exceptClause)) !== null) {
@@ -3080,21 +2696,18 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
         if (abilities.length) copyParams.addAbilities = abilities;
       }
-      // "except it has this ability" (Volrath, the Shapestealer) — self-reference to the
-      // activated/triggered ability currently resolving. Not a named keyword, so KEYWORD_RE
-      // above never catches it; without this the copy would silently lose the very ability
-      // that turned it into a copy. _addAbilityPseudo's "it"->"target X" pronoun conversion
-      // (cards-battlefield.js) may have rewritten the subject, so accept any of them.
-      // permanent.abilityFullText carries the original "{cost}: ..." text (parsedEffectText/
-      // exceptClause only has the post-colon body, which can't reconstruct the cost).
-      // "he has flying and this ability" (Hulkling, Young Avenger): keywords may come first.
+      // "except it has this ability" (Volrath, the Shapestealer) — self-reference to the activated/triggered ability currently resolving.
+      // Not a named keyword, so KEYWORD_RE above never catches it; without this the copy would silently lose the very ability that turned
+      // it into a copy. _addAbilityPseudo's "it"->"target X" pronoun conversion (cards-battlefield.js) may have rewritten the subject, so
+      // accept any of them. permanent.abilityFullText carries the original "{cost}: ..." text (parsedEffectText/ exceptClause only has the
+      // post-colon body, which can't reconstruct the cost). "he has flying and this ability" (Hulkling, Young Avenger): keywords may come
+      // first.
       if (/\b(?:it|target\s+\w+|this card|this permanent)\s+(?:has|gains?)\s+(?:[a-z ,]+?\s+and\s+)?this ability\b/i.test(exceptClause) && permanent.abilityFullText) {
         (copyParams.addAbilities ||= []).push(permanent.abilityFullText);
       }
-      // "except ... it has '<quoted ability>'" — Sakashima the Impostor grants the copy a full
-      // quoted activated ability ("{2}{U}{U}: Return this card to its owner's hand ..."). copyRegex
-      // truncates exceptClause at the first period (which lives inside the quotes), so scan the
-      // original-case oracle to capture the ability verbatim (preserving mana symbols / casing).
+      // "except ... it has '<quoted ability>'" — Sakashima the Impostor grants the copy a full quoted activated ability ("{2}{U}{U}: Return
+      // this card to its owner's hand ..."). copyRegex truncates exceptClause at the first period (which lives inside the quotes), so scan
+      // the original-case oracle to capture the ability verbatim (preserving mana symbols / casing).
       const quotedAbilityRe = /\b(?:it|this card|this creature|this permanent)\s+(?:has|gains?)\s+"([^"]+)"/gi;
       let qMatch;
       while ((qMatch = quotedAbilityRe.exec(oracle)) !== null) {
@@ -3103,19 +2716,15 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       // "except its power and toughness are X/Y" -> setPT
       const ptMatch = exceptClause.match(/power and toughness (?:are|is) (\d+)\/(\d+)/i);
-      if (ptMatch) {
-        copyParams.setPT = { power: parseInt(ptMatch[1]), toughness: parseInt(ptMatch[2]) };
-      }
+      if (ptMatch) copyParams.setPT = { power: parseInt(ptMatch[1]), toughness: parseInt(ptMatch[2]) };
       // "except it's a [type]" -> setTypes (but not "if it's a X" conditional clauses)
       const typeMatch = exceptClause.match(/(?<!if )it(?:'s| is) (?:a |an )?(\w+)\b(?! also)/i);
       if (typeMatch && !alsoMatch && !inAdditionHandled) {
         const typeCap = typeMatch[1].charAt(0).toUpperCase() + typeMatch[1].slice(1);
-        if (['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker'].includes(typeCap)) {
-          copyParams.setTypes = [typeCap];
-        }
+        if (['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker'].includes(typeCap)) copyParams.setTypes = [typeCap];
       }
-      // "except it's not legendary" / "except it isn't legendary" -> notLegendary
-      // General form: "except it's not [type]" removes the specified type from the copy
+      // "except it's not legendary" / "except it isn't legendary" -> notLegendary General form: "except it's not [type]" removes the
+      // specified type from the copy
       const NOT_TYPE_MAP = { legendary: 'Legendary', artifact: 'Artifact', creature: 'Creature',
         enchantment: 'Enchantment', land: 'Land', planeswalker: 'Planeswalker' };
       // "except it's still legendary" / "except it is still [type]" -> keepLegendary / addSupertypes
@@ -3123,38 +2732,28 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (stillMatch) {
         const kept = NOT_TYPE_MAP[stillMatch[1].toLowerCase()];
         if (kept === 'Legendary') copyParams.keepLegendary = true;
-        else if (kept) { if (!copyParams.addSupertypes) copyParams.addSupertypes = []; copyParams.addSupertypes.push(kept); }
+        else if (kept) (copyParams.addSupertypes ||= []).push(kept);
       }
       // "except it's legendary in addition to its other types" -> keepLegendary (Sakashima pattern)
-      if (/it(?:'s| is)\s+legendary\s+in addition to/i.test(exceptClause)) {
-        copyParams.keepLegendary = true;
-      }
+      if (/it(?:'s| is)\s+legendary\s+in addition to/i.test(exceptClause)) copyParams.keepLegendary = true;
       const notTypeMatch = exceptClause.match(/it(?:'s| is)n?'?t?\s+(?:not\s+)?(\w+)/i);
-      if (notTypeMatch && notTypeMatch[1].toLowerCase() !== 'still'
-          && !/it(?:'s| is)\s+legendary\s+in addition/i.test(exceptClause)) {
+      if (notTypeMatch && notTypeMatch[1].toLowerCase() !== 'still' && !/it(?:'s| is)\s+legendary\s+in addition/i.test(exceptClause)) {
         const removed = NOT_TYPE_MAP[notTypeMatch[1].toLowerCase()];
         if (removed === 'Legendary') copyParams.notLegendary = true;
-        else if (removed) { if (!copyParams.removeTypes) copyParams.removeTypes = []; copyParams.removeTypes.push(removed); }
+        else if (removed) (copyParams.removeTypes ||= []).push(removed);
       }
     }
     // Also check full oracle for "that copy/it isn't legendary" (Spark Double pattern)
-    if (!copyParams.notLegendary) {
-      if (/(?:that copy|the copy|it(?:'s)?) (?:is not|isn'?t) legendary/i.test(oracle) ||
-          (_massCopy && /\bthose \w+ aren'?t legendary\b/i.test(oracle))) {
-        copyParams.notLegendary = true;
-      }
-    }
-    // For "enters as a copy" the source perm itself is what becomes the copy (selfTarget).
-    // For "becomes a copy" used inside a triggered ability, the effect's target is the
-    // underlying source perm (Vehicle), not the trigger pseudo-permanent — leave targetId
-    // unset and let _pinAbilityEffectsToSource pin it to the actual source.
+    if (!copyParams.notLegendary && (/(?:that copy|the copy|it(?:'s)?) (?:is not|isn'?t) legendary/i.test(oracle) ||
+        (_massCopy && /\bthose \w+ aren'?t legendary\b/i.test(oracle)))) copyParams.notLegendary = true;
+    // For "enters as a copy" the source perm itself is what becomes the copy (selfTarget). For "becomes a copy" used inside a triggered
+    // ability, the effect's target is the underlying source perm (Vehicle), not the trigger pseudo-permanent — leave targetId unset and let
+    // _pinAbilityEffectsToSource pin it to the actual source.
     //
-    // Inside an activated ability's effect text (Dermotaxi), don't emit the COPY effect
-    // statically — it will be re-parsed when the activated ability fires, and remapped to
-    // target the original source via _addAbilityPseudo. copyClauseSpans is still populated
-    // above so other regex parsers (addTypeRegex etc.) don't refire on the "except" clause.
-    // A copy on a line behind a toggle ("You may have this card become a copy of …. If you do,
-    // …" — Gogo, Mysterious Mime) waits for the toggle like the rest of the line.
+    // Inside an activated ability's effect text (Dermotaxi), don't emit the COPY effect statically — it will be re-parsed when the
+    // activated ability fires, and remapped to target the original source via _addAbilityPseudo. copyClauseSpans is still populated above
+    // so other regex parsers (addTypeRegex etc.) don't refire on the "except" clause. A copy on a line behind a toggle ("You may have this
+    // card become a copy of …. If you do, …" — Gogo, Mysterious Mime) waits for the toggle like the rest of the line.
     const _cpToggle = _getConditionForPos(copyMatch.index);
     const _cpAsked = _cpToggle && _cpToggle._toggle ? _cpToggle : null;
     if (_massCopy) {
@@ -3175,20 +2774,18 @@ function parseCardEffects(permanent, card, opts = {}) {
         { appliesTo: null, scope: 'targeted', selfTarget: !isBecomesCopy || _isExiledCardCopy },
         `${isBecomesCopy ? 'Becomes' : 'Enter as'} a copy of ${targetDesc}${exceptClause ? ', except ' + exceptClause : ''}.`);
       if (_cpAsked) _cpEff.asLongAsCondition = _cpAsked;
-      // "Any number of target creatures you control each become a copy of that creature"
-      // (Polymorphous Rush): the copies are the targets, as many as were picked.
+      // "Any number of target creatures you control each become a copy of that creature" (Polymorphous Rush): the copies are the targets,
+      // as many as were picked.
       if (isBecomesCopy) {
-        const _cpStart = Math.max(oracle.lastIndexOf('\n', copyMatch.index - 1), oracle.lastIndexOf('.', copyMatch.index - 1)) + 1;
+        const _cpStart = _sentStartBefore(copyMatch.index);
         const _cpSubject = oracle.substring(_cpStart, copyMatch.index).trim();
         if (/^(?:any number of|up to \w+) target\b/i.test(_cpSubject)) {
           const _cpApplies = buildAppliesToFromText(_cpSubject);
           if (_cpApplies && _cpApplies.isSpellTarget && _cpApplies.maxTargets > 1) _applyTargetInfo(_cpEff, _cpApplies, _cpApplies.fn);
         } else {
-          // "Target artifact or creature becomes a copy of …" (True Polymorph), "Until your next
-          // turn, target legendary creature you control becomes a copy of …" (The Animus): the
-          // copy is that target. Without its restriction the picker offered every permanent, and
-          // a fired ability pinned the copy to its own source (Shapesharer became the copy, not
-          // the Shapeshifter it targets).
+          // "Target artifact or creature becomes a copy of …" (True Polymorph), "Until your next turn, target legendary creature you
+          // control becomes a copy of …" (The Animus): the copy is that target. Without its restriction the picker offered every permanent,
+          // and a fired ability pinned the copy to its own source (Shapesharer became the copy, not the Shapeshifter it targets).
           const _cpOne = stripDurationPrefix(_cpSubject.replace(/^.*,\s+(?=target\b)/i, '')).trim();
           if (/^(?:up to one\s+)?(?:an?other\s+|other\s+)?target\b/i.test(_cpOne)) {
             const _cpApplies = buildAppliesToFromText(_cpOne);
@@ -3202,13 +2799,22 @@ function parseCardEffects(permanent, card, opts = {}) {
   // --- Generic Supertype Changes (Layer 4) ---
   // Handles "are basic", "are legendary", "becomes snow", and "isn't snow".
   const SUPERTYPE_BY_WORD = { basic: 'Basic', legendary: 'Legendary', snow: 'Snow', world: 'World' };
+  // One supertype change for `filterText` (the match's group 2 is the supertype); its clause is then consumed.
+  function _pushSupertypeEff(type, verb, match, filterText, subjPos) {
+    const supertype = SUPERTYPE_BY_WORD[match[2].toLowerCase()];
+    const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets } = buildAppliesToFromText(filterText);
+    const eff = pushEff('4', type, { supertypes: [supertype] },
+      { isSelf, isTargeted, fn, selfAffect: isSelf ? true : detectSelfAffect(filterText) }, `${filterText} ${verb} ${supertype}. ${desc}`,
+      { _oraclePos: subjPos });
+    _applyTargetInfo(eff, { isSpellTarget: !!needsTargetSelection, maxTargets: maxTargets || 1 }, fn);
+    copyClauseSpans.push({ start: match.index, end: match.index + match[0].length });
+  }
   const addSupertypeRegex = /(?:^|[.;])\s*(.+?)\s+(?:you (?:control|own)\s+)?(?:are|is|becomes?)\s+(basic|legendary|snow|world)\b(?:\s+until\s+(?:end\s+of\s+turn|your\s+next\s+turn))?/gmi;
   let addSupertypeMatch;
   while ((addSupertypeMatch = addSupertypeRegex.exec(oracle)) !== null) {
     if (_isInActivatedEffect(addSupertypeMatch.index) || _isInTriggeredSentence(addSupertypeMatch.index)) continue;
-    // Skip clauses already consumed by a copy "except …" (e.g. Sakashima "except it's
-    // legendary in addition to its other types") — that's a Layer-1 copy modification,
-    // not a separate Layer-4 supertype change.
+    // Skip clauses already consumed by a copy "except …" (e.g. Sakashima "except it's legendary in addition to its other types") — that's a
+    // Layer-1 copy modification, not a separate Layer-4 supertype change.
     const _asStart = addSupertypeMatch.index, _asEnd = addSupertypeMatch.index + addSupertypeMatch[0].length;
     if (copyClauseSpans.some(r => _asStart < r.end && _asEnd > r.start)) continue;
     // The subject is in the supertype's own sentence: the lazy match can start sentences earlier.
@@ -3218,57 +2824,35 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/^(?:then\s+)?if\b/i.test(filterText)) continue;
     filterText = filterText.replace(/\s+and\s+land\s+cards?\s+in\s+your\s+library\b.*$/i, '').trim();
     if (!filterText || !filterReferencesPermanents(filterText)) continue;
-    if (_youStrippedAfterSubject(addSupertypeMatch) && !/\byou (?:control|own)\b/i.test(filterText)) {
-      filterText += ' you control';
-    }
-    const parsedSupertype = SUPERTYPE_BY_WORD[addSupertypeMatch[2].toLowerCase()];
-    const bResult = buildAppliesToFromText(filterText);
-    const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets } = bResult;
-    const eff = pushEff('4', EFFECT_TYPE.ADD_TYPE,
-      { supertypes: [parsedSupertype] },
-      { isSelf, isTargeted, fn, selfAffect: isSelf ? true : detectSelfAffect(filterText) },
-      `${filterText} are ${parsedSupertype}. ${desc}`,
-      { _oraclePos: _asSubjPos });
-    _applyTargetInfo(eff, { isSpellTarget: !!needsTargetSelection, maxTargets: maxTargets || 1 }, fn);
-    copyClauseSpans.push({ start: addSupertypeMatch.index, end: addSupertypeMatch.index + addSupertypeMatch[0].length });
+    if (_youStrippedAfterSubject(addSupertypeMatch) && !/\byou (?:control|own)\b/i.test(filterText)) filterText += ' you control';
+    _pushSupertypeEff(EFFECT_TYPE.ADD_TYPE, 'are', addSupertypeMatch, filterText, _asSubjPos);
   }
 
   const removeSupertypeRegex = /(?:^|[.;])\s*(.+?)\s+(?:isn't|is not|aren't|are not|is no longer|are no longer)\s+(basic|legendary|snow|world)\b(?:\s+until\s+(?:end\s+of\s+turn|your\s+next\s+turn))?/gmi;
   let removeSupertypeMatch;
   while ((removeSupertypeMatch = removeSupertypeRegex.exec(oracle)) !== null) {
     if (_isInActivatedEffect(removeSupertypeMatch.index) || _isInTriggeredSentence(removeSupertypeMatch.index)) continue;
-    // Skip clauses already consumed by a copy "except …" (e.g. Spark Double "and it
-    // isn't legendary") — losing Legendary is part of the Layer-1 copy, not a separate
-    // Layer-4 supertype change.
+    // Skip clauses already consumed by a copy "except …" (e.g. Spark Double "and it isn't legendary") — losing Legendary is part of the
+    // Layer-1 copy, not a separate Layer-4 supertype change.
     const _rsStart = removeSupertypeMatch.index, _rsEnd = removeSupertypeMatch.index + removeSupertypeMatch[0].length;
     if (copyClauseSpans.some(r => _rsStart < r.end && _rsEnd > r.start)) continue;
     const _rsSpan = removeSupertypeMatch[1].trim();
-    // The subject is in the supertype's own sentence: the lazy match can start sentences earlier
-    // ("Return target creature card … to the battlefield. Then if the gift was promised and that
-    // creature isn't legendary, create a token …" — Coiling Rebirth, whose "if" is a condition).
+    // The subject is in the supertype's own sentence: the lazy match can start sentences earlier ("Return target creature card … to the
+    // battlefield. Then if the gift was promised and that creature isn't legendary, create a token …" — Coiling Rebirth, whose "if" is a
+    // condition).
     const filterText = _rsSpan.split(/\.\s+/).pop().trim();
     const _rsSubjPos = removeSupertypeMatch.index + removeSupertypeMatch[0].indexOf(removeSupertypeMatch[1]) + removeSupertypeMatch[1].lastIndexOf(filterText);
     if (/^(?:then\s+)?if\b/i.test(filterText)) continue;
     if (!filterText || !filterReferencesPermanents(filterText)) continue;
-    // "Create a … token that's a copy of that creature, except it's not legendary" (Delina, Wild
-    // Mage) describes the token, not anything on the battlefield.
-    // The rest of that sentence ("…, is a Reflection in addition to its other types, and has
-    // haste" — The Apprentice's Folly) is about the token too.
+    // "Create a … token that's a copy of that creature, except it's not legendary" (Delina, Wild Mage) describes the token, not anything on
+    // the battlefield. The rest of that sentence ("…, is a Reflection in addition to its other types, and has haste" — The Apprentice's
+    // Folly) is about the token too.
     if (/\bcreates?\b[^.]*\btokens?\b/i.test(_rsSpan)) {
       const _sentenceEnd = oracle.indexOf('.', _rsEnd);
       copyClauseSpans.push({ start: _rsStart, end: _sentenceEnd < 0 ? oracle.length : _sentenceEnd });
       continue;
     }
-    const parsedSupertype = SUPERTYPE_BY_WORD[removeSupertypeMatch[2].toLowerCase()];
-    const bResult = buildAppliesToFromText(filterText);
-    const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets } = bResult;
-    const eff = pushEff('4', EFFECT_TYPE.REMOVE_TYPE,
-      { supertypes: [parsedSupertype] },
-      { isSelf, isTargeted, fn, selfAffect: isSelf ? true : detectSelfAffect(filterText) },
-      `${filterText} isn't ${parsedSupertype}. ${desc}`,
-      { _oraclePos: _rsSubjPos });
-    _applyTargetInfo(eff, { isSpellTarget: !!needsTargetSelection, maxTargets: maxTargets || 1 }, fn);
-    copyClauseSpans.push({ start: removeSupertypeMatch.index, end: removeSupertypeMatch.index + removeSupertypeMatch[0].length });
+    _pushSupertypeEff(EFFECT_TYPE.REMOVE_TYPE, "isn't", removeSupertypeMatch, filterText, _rsSubjPos);
   }
 
   // --- Aura Target Restriction: parse "Enchant [permanent type(s)]" from oracle text ---
@@ -3277,28 +2861,11 @@ function parseCardEffects(permanent, card, opts = {}) {
   if (enchantLineMatch) {
     const enchantTarget = enchantLineMatch[1].trim();
     const auraRestriction = buildAuraRestriction(enchantTarget);
-    if (auraRestriction) {
-      for (const eff of effects) {
-        if (eff.scope === 'targeted' && !eff.selfTarget) eff.auraRestriction = auraRestriction;
-      }
-    }
+    if (auraRestriction) _markTargeted('auraRestriction', auraRestriction);
     if (!permanent._auraRestriction) permanent._auraRestriction = auraRestriction;
     if (auraRestriction && !permanent._auraTargetRestriction) permanent._auraTargetRestriction = buildEnchantTargetRestriction(enchantTarget);
     if (auraRestriction && ENCHANT_OTHER_AURA_RE.test(enchantTarget)) permanent._enchantNeedsOtherAura = true;
-    // "Enchant [type] an opponent controls" — restrict targeting to opponents' permanents
-    if (/\bopponent(?:'?s?)?\s+controls?\b/i.test(enchantTarget)) {
-      permanent._opponentControlRequired = true;
-      for (const eff of effects) {
-        if (eff.scope === 'targeted' && !eff.selfTarget) eff.opponentControlRequired = true;
-      }
-    }
-    // "Enchant [type] you control" — restrict targeting to same-controller permanents
-    if (/\byou\s+controls?\b/i.test(enchantTarget)) {
-      permanent._youControlRequired = true;
-      for (const eff of effects) {
-        if (eff.scope === 'targeted' && !eff.selfTarget) eff.youControlRequired = true;
-      }
-    }
+    _markEnchantControl(enchantTarget);
   }
 
   function detectSelfAffect(text) {
@@ -3312,16 +2879,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     const before = oracle.substring(0, idx);
     return Math.max(before.lastIndexOf('.'), before.lastIndexOf(';'), before.lastIndexOf('\n')) + 1;
   };
-  // Skip if matched text sits inside an activated-ability effect ("{cost}: …": colon
-  // in same clause). The effect is handled via the pseudo-perm when the ability fires.
+  // Skip if matched text sits inside an activated-ability effect ("{cost}: …": colon in same clause). The effect is handled via the
+  // pseudo-perm when the ability fires.
   const _losesAllCTMatch = /loses? all creature types/i.exec(oracle);
   const _isLosesInActivatedAbility = _losesAllCTMatch
     && oracle.substring(_clauseStart(_losesAllCTMatch.index), _losesAllCTMatch.index).includes(':');
-  // Skip when "lose all creature types" is in the same clause as "have base P/T"
-  // (handled by generalBasePTRegex with the correct filter).
+  // Skip when "lose all creature types" is in the same clause as "have base P/T" (handled by generalBasePTRegex with the correct filter).
   const _losesCTInBasePTClause = _losesAllCTMatch
-    && /have\s+base\s+power\s+and\s+toughness/i.test(
-        oracle.substring(_clauseStart(_losesAllCTMatch.index), _losesAllCTMatch.index + 30));
+    && /have\s+base\s+power\s+and\s+toughness/i.test(oracle.substring(_clauseStart(_losesAllCTMatch.index), _losesAllCTMatch.index + 30));
   // Self / targeted "[subject] gains/is/are/becomes all creature types".
   // - "Target creature gains all creature types until end of turn" (Amoeboid Changeling activated).
   // - "target creature has base power and toughness 4/4 and gains all creature types" (Glamer Gifter).
@@ -3331,22 +2896,19 @@ function parseCardEffects(permanent, card, opts = {}) {
   //   may be separated from the verb by an earlier conjunct (handled by the [^.;:]*? span). Matching
   //   it here avoids the generic setTypeRegex capturing "this creature gets +2/+2 and" as the filter.
   const gainsAllCTMatch = /\b(?:target\s+([\w][\w\s]*?(?=\s+(?:(?:has|have|gets?)\b[^.;:]*?(?:\band|,)\s+)?(?:gains?|is|are|becomes?)\s+all\s+creature\s+types))(?:\s+(?:has|have|gets?)\b[^.;:]*?(?:\band|,))?|(?:this\s+(?:creature|permanent|card|token)|it)\b[^.;:]*?)\s+(?:gains?|is|are|becomes?)\s+all\s+creature\s+types/i.exec(oracle);
-  const _isGainsInActivatedAbility = gainsAllCTMatch
-    && oracle.substring(_clauseStart(gainsAllCTMatch.index), gainsAllCTMatch.index).includes(':');
+  const _isGainsInActivatedAbility = gainsAllCTMatch && oracle.substring(_clauseStart(gainsAllCTMatch.index), gainsAllCTMatch.index).includes(':');
   if (gainsAllCTMatch && !_isGainsInActivatedAbility && !effects.some(e => e.params && e.params.gainsAllCreatureTypes && e.selfTarget && e.sourceId === permanent.id)) {
     const rawFilter = gainsAllCTMatch[1];
     const isSelf = !rawFilter;
     const { fn } = rawFilter ? buildAppliesToFromText(rawFilter.trim()) : { fn: null };
     const gainsAllCTCond = _getConditionForPos(gainsAllCTMatch.index);
-    pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true },
-      { appliesTo: fn, scope: 'targeted', selfTarget: isSelf },
+    pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, { appliesTo: fn, scope: 'targeted', selfTarget: isSelf },
       'Gains all creature types.',
       { targetRestriction: fn, asLongAsCondition: gainsAllCTCond || undefined });
   }
 
-  // "[subject] [gets +1/+1 and] has all names of nonlegendary creature cards in addition to its
-  // name" (Spy Kit): layer 3, its own name kept; "named X" then reads the names too
-  // (_stateHasName). The quality is the card's own words; the boost before "and" is read apart.
+  // "[subject] [gets +1/+1 and] has all names of nonlegendary creature cards in addition to its name" (Spy Kit): layer 3, its own name
+  // kept; "named X" then reads the names too (_stateHasName). The quality is the card's own words; the boost before "and" is read apart.
   {
     const allNamesRe = /(?:^|[.;\n]\s*)([^.;:\n]*?)\s+(?:(?:gets?|has|have)\b[^.;:\n]*?\band\s+)?(?:has|have|gains?)\s+all\s+names\s+of\s+([a-z\s-]*?)\s*cards\s+in\s+addition\s+to\s+(?:its|their)\s+names?/gi;
     let nm;
@@ -3367,17 +2929,17 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // A group as the subject: "creatures you control have base power and toughness X/X and gain all
-  // creature types" (Mirror Entity, fired), "creatures you control get +2/+0 and gain all creature
-  // types" (Volatile Claws). The base P/T or boost before the "and" is read by its own parser.
+  // A group as the subject: "creatures you control have base power and toughness X/X and gain all creature types" (Mirror Entity, fired),
+  // "creatures you control get +2/+0 and gain all creature types" (Volatile Claws). The base P/T or boost before the "and" is read by its
+  // own parser.
   {
     const groupAllCTRegex = /(?:^|[.;]\s*)([^.;:\n]*?)\s+(?:(?:have|has|gets?)\b[^.;:\n]*?\band\s+)?(?:gains?|are|is|becomes?)\s+all\s+creature\s+types/gim;
     let gm;
     while ((gm = groupAllCTRegex.exec(oracle)) !== null) {
       const subject = stripDurationPrefix(gm[1].trim());
       if (!subject || /^(?:(?:up to \w+ |another )?target\b|this\s|it$|that\s|those\s|enchanted\s|equipped\s)/i.test(subject)) continue;
-      // ("Creatures target player controls get +0/+1 and gain all creature types" — Shields of
-      // Velis Vel — is left to the target form above.)
+      // ("Creatures target player controls get +0/+1 and gain all creature types" — Shields of Velis Vel — is left to the target form
+      // above.)
       if (/\b(?:whenever|when|if|create|creates|target)\b/i.test(subject)) continue;
       const pos = gm.index + gm[0].length - 1;
       if (_isInActivatedEffect(pos) || _isInTriggeredSentence(pos)) continue;
@@ -3391,16 +2953,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // Changeling keyword ability → Layer 4 self-effect granting all creature types.
-  // (The keyword on a line of its own or in a keyword list — not "create a … token with
-  // changeling", which left Maskwood Nexus itself every creature type and its creatures not.)
+  // Changeling keyword ability → Layer 4 self-effect granting all creature types. (The keyword on a line of its own or in a keyword list —
+  // not "create a … token with changeling", which left Maskwood Nexus itself every creature type and its creatures not.)
   if (/^(?:[a-z ]+,\s*)*changeling\s*(?:,|$)/im.test(oracle) &&
       !effects.some(e => e.type === EFFECT_TYPE.ADD_TYPE && e.params.gainsAllCreatureTypes && e.selfTarget && e.sourceId === permanent.id)) {
-    pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true },
-      { appliesTo: null, scope: 'targeted', selfTarget: true },
+    pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, { appliesTo: null, scope: 'targeted', selfTarget: true },
       'Changeling — this permanent is every creature type.',
-      // Printed Changeling is a characteristic-defining ability (CR 702.73a): it applies
-      // before the other effects in its layer regardless of timestamp (CR 613.3).
+      // Printed Changeling is a characteristic-defining ability (CR 702.73a): it applies before the other effects in its layer regardless
+      // of timestamp (CR 613.3).
       { id: `${permanent.id}_eff_changeling`, isCDA: true });
   }
 
@@ -3414,9 +2974,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       const m = /\btarget\s+([\w][\w\s]*?(?=\s+loses?))/i.exec(oracle);
       if (m) losesAllCTAppliesTo = buildAppliesToFromText(m[1].trim()).fn;
     }
-    // The subject may sit before an earlier conjunct: "Target creature gets +3/-3 and loses all
-    // creature types" (Nameless Inversion), "Creatures target player controls get -2/-0 and lose
-    // all creature types" (Ego Erasure). Without it the effect would be global with no filter.
+    // The subject may sit before an earlier conjunct: "Target creature gets +3/-3 and loses all creature types" (Nameless Inversion),
+    // "Creatures target player controls get -2/-0 and lose all creature types" (Ego Erasure). Without it the effect would be global with no
+    // filter.
     let losesAllCTSubject = null;
     if (!isSelfLose && !isEnchanted && !isTargetedLose) {
       const loseIdx = oracle.search(/\bloses? all creature types/i);
@@ -3433,8 +2993,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         { isSelf, isTargeted, fn }, `Loses all creature types.`);
       _applyTargetInfo(eff, { isSpellTarget: !!needsTargetSelection, maxTargets: maxTargets || 1, isTargetPlayerControl: !!isTargetPlayerControl }, fn);
     } else {
-    pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { losesAllCreatureTypesOnly: true },
-      {
+    pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { losesAllCreatureTypesOnly: true }, {
         appliesTo: losesAllCTAppliesTo,
         scope: (isSelfLose || isEnchanted || isTargetedLose) ? 'targeted' : 'global',
         selfTarget: isSelfLose || false,
@@ -3446,13 +3005,12 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   // ---- Layer 4: Type changes ----
   const addTypeRegex = /(?:^|[.;])\s*(?:all\s+|each\s+)?(.+?)\s+(?:you (?:control|own)\s+)?(?:are|is|have|has|becomes?)\s+(.+?)\s+in addition to (?:its|their) other\b.*?types/gmi;
-  // skip-ranges merged with copyClauseSpans so other regex parsers don't refire
-  // on already-consumed copy/except text.
+  // skip-ranges merged with copyClauseSpans so other regex parsers don't refire on already-consumed copy/except text.
   const addTypeMatchRanges = copyClauseSpans.slice();
 
   // ---- "[subject] lose[s] all land types [and abilities][, and they gain "…" / and has "…"]" ----
-  // Alpine Moon ("Lands your opponents control named N lose …", once the name is chosen) and
-  // Ultima, Origin of Oblivion ("For as long as that land has a blight counter on it, it loses …").
+  // Alpine Moon ("Lands your opponents control named N lose …", once the name is chosen) and Ultima, Origin of Oblivion ("For as long as
+  // that land has a blight counter on it, it loses …").
   {
     const loseLandTypesRegex = /(?:^|[.;])\s*([^;\n"]+?)\s+loses?\s+all\s+land\s+types(\s+and\s+abilities)?(?:,?\s+and\s+(?:(?:they|it)\s+)?(?:gains?|ha(?:s|ve))\s+"([^"]+)")?/gmi;
     let llMatch;
@@ -3461,8 +3019,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (_isInActivatedEffect(llPos)) continue;
       if (!permanent.isSpell && !permanent.isManualEffect && _isInTriggeredSentence(llPos)) continue;
       let llSubject = llMatch[1].trim().split(/\.\s+/).pop().trim();
-      // "For as long as target land has a blight counter on it, target land …": true of the
-      // land itself, and read from it as it is now.
+      // "For as long as target land has a blight counter on it, target land …": true of the land itself, and read from it as it is now.
       let llCond = null;
       const llLasts = llSubject.match(/^for as long as .+? has an? ([\w+/]+) counter on it,\s*(.+)$/i);
       if (llLasts) {
@@ -3477,8 +3034,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       let llName = null;
       const llNamed = llSubject.match(/^(.+?)\s+named\s+(.+)$/i);
       if (llNamed) { llSubject = llNamed[1].trim(); llName = llNamed[2].trim().toLowerCase(); }
-      // An Aura's "Enchanted land loses all land types and abilities and has "…" and "…""
-      // (Lithoform Blight): the Aura parser reads the abilities; only the land types are lost here.
+      // An Aura's "Enchanted land loses all land types and abilities and has "…" and "…"" (Lithoform Blight): the Aura parser reads the
+      // abilities; only the land types are lost here.
       if (/^(?:enchanted|equipped|fortified)\s/i.test(llSubject)) {
         const e = pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { losesAllLandTypesOnly: true }, { appliesTo: null, scope: 'targeted' },
           `${llSubject} loses all land types.`);
@@ -3497,19 +3054,15 @@ function parseCardEffects(permanent, card, opts = {}) {
                       selfAffect: llBuilt.isSelf ? true : detectSelfAffect(llSubject) };
       const llWho = llName ? `${llSubject} named ${llNamed[2].trim()}` : llSubject;
       const llStart = effects.length;
-      pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { losesAllLandTypesOnly: true }, llCtx,
-        `${llWho} lose all land types. ${llBuilt.desc}`);
-      if (llMatch[2]) {
-        pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, llCtx, `${llWho} lose all abilities. ${llBuilt.desc}`);
-      }
+      pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { losesAllLandTypesOnly: true }, llCtx, `${llWho} lose all land types. ${llBuilt.desc}`);
+      if (llMatch[2]) pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, llCtx, `${llWho} lose all abilities. ${llBuilt.desc}`);
       if (llMatch[3]) {
         const llAbility = llMatch[3].trim();
         pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: llAbility }, llCtx, `${llWho} gain "${llAbility}". ${llBuilt.desc}`);
       }
       llCond = llCond || _getConditionForPos(llMatch.index);
-      // A counter the same spell or ability puts there ("put a blight counter on target land. For
-      // as long as that land has a blight counter on it, …") says how long the effect lasts; the
-      // site does not place that counter, so it is not asked for.
+      // A counter the same spell or ability puts there ("put a blight counter on target land. For as long as that land has a blight counter
+      // on it, …") says how long the effect lasts; the site does not place that counter, so it is not asked for.
       if ((permanent.isSpell || permanent.abilitySourceId) && /\bput an? [\w+/]+ counter on\b/i.test(oracle)) llCond = null;
       for (let ei = llStart; ei < effects.length; ei++) {
         effects[ei].abilityGroupId = `${permanent.id}_loseLandTypes_${llStart}`;
@@ -3522,16 +3075,15 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
   let addTypeMatch;
   while ((addTypeMatch = addTypeRegex.exec(oracle)) !== null) {
-    // Skip matches that overlap a copy clause already consumed by copyRegex
-    // (e.g. Mindlink Mech: "becomes a copy of …, except it is a vehicle artifact in
-    // addition to its other types" — the type is added via copyParams, not a separate effect).
-    // (measured from the match's content: its leading "." may be the copy sentence's own).
+    // Skip matches that overlap a copy clause already consumed by copyRegex (e.g. Mindlink Mech: "becomes a copy of …, except it is a
+    // vehicle artifact in addition to its other types" — the type is added via copyParams, not a separate effect). (measured from the
+    // match's content: its leading "." may be the copy sentence's own).
     const _atStart = _getMatchContentPos(addTypeMatch.index);
     const _atEnd = addTypeMatch.index + addTypeMatch[0].length;
     if (copyClauseSpans.some(r => _atStart < r.end && _atEnd > r.start)) continue;
-    // 'All Slivers have "{1}: This permanent becomes the creature type of your choice in addition
-    // to its other types …"' (Mistform Sliver): an "in addition to" inside a quote is the granted
-    // ability's own text, parsed when that ability is fired; the grant is the full-text reader's.
+    // 'All Slivers have "{1}: This permanent becomes the creature type of your choice in addition to its other types …"' (Mistform Sliver):
+    // an "in addition to" inside a quote is the granted ability's own text, parsed when that ability is fired; the grant is the full-text
+    // reader's.
     {
       const _atAddnPos = addTypeMatch.index + addTypeMatch[0].search(/\sin addition to (?:its|their) other\b/i);
       const _atLinePrefix = oracle.substring(oracle.lastIndexOf('\n', _atAddnPos - 1) + 1, _atAddnPos);
@@ -3539,10 +3091,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     let filterText = addTypeMatch[1].trim();
     let becomesText = addTypeMatch[2].trim();
-    // "Target land you control becomes a 0/0 creature with haste that's still a land. That land
-    // becomes an Island in addition to its other types" (earthbend on The Legend of Kyoshi): the
-    // lazy capture took the first sentence's verb. The sentence that says "in addition" is the
-    // last one, and the sentences before it are left for the other parsers.
+    // "Target land you control becomes a 0/0 creature with haste that's still a land. That land becomes an Island in addition to its other
+    // types" (earthbend on The Legend of Kyoshi): the lazy capture took the first sentence's verb. The sentence that says "in addition" is
+    // the last one, and the sentences before it are left for the other parsers.
     let _atRangeStart = addTypeMatch.index;
     if (!becomesText.includes('"') && /\.\s/.test(becomesText)) {
       const tail = becomesText.split(/\.\s+/).pop();
@@ -3556,15 +3107,14 @@ function parseCardEffects(permanent, card, opts = {}) {
         _atRangeStart = addTypeMatch.index + addTypeMatch[0].lastIndexOf(tail);
       }
     }
-    // "Target creature has flying and is an Angel in addition …" (Valkyrie's Call): the lazy
-    // capture took "has" as the verb, leaving the keywords at the front of the type text.
+    // "Target creature has flying and is an Angel in addition …" (Valkyrie's Call): the lazy capture took "has" as the verb, leaving the
+    // keywords at the front of the type text.
     let _addTypeFrontKeywords = [];
     {
       const frontKw = becomesText.match(/^([^"]+?)\s+and\s+(?:is|are|becomes?)\s+(.+)$/i);
-      // Likewise "it has flying and is a Knight in addition …" (Skyknight Squire) and "Each
-      // creature you control but don't own gets +2/+2, has menace and deathtouch, and is a
-      // Pirate …" (Don Andres). Not Auras and Equipment ("Enchanted creature gets +4/+4, has
-      // flying and first strike, and is an Angel …"), which have their own parser.
+      // Likewise "it has flying and is a Knight in addition …" (Skyknight Squire) and "Each creature you control but don't own gets +2/+2,
+      // has menace and deathtouch, and is a Pirate …" (Don Andres). Not Auras and Equipment ("Enchanted creature gets +4/+4, has flying and
+      // first strike, and is an Angel …"), which have their own parser.
       if (frontKw && !/\b(?:enchanted|equipped)\b/i.test(addTypeMatch[1]) && /^(?:you (?:control|own)\s+)?ha(?:s|ve)\b/i.test(addTypeMatch[0].slice(addTypeMatch[0].indexOf(addTypeMatch[1]) + addTypeMatch[1].length).trim())) {
         const parts = frontKw[1].toLowerCase().split(/,\s*(?:and\s+)?|\s+and\s+/).map(k => k.trim()).filter(Boolean);
         if (parts.length && parts.every(k => KEYWORD_SET.has(k))) {
@@ -3572,8 +3122,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           becomesText = frontKw[2].trim();
         }
       }
-      // "… have base power and toughness 4/4, have flying, and are Angels in addition …"
-      // (Sigarda's Summons): the keywords are the middle item of the list.
+      // "… have base power and toughness 4/4, have flying, and are Angels in addition …" (Sigarda's Summons): the keywords are the middle
+      // item of the list.
       const midKw = becomesText.match(/^base\s+power\s+and\s+toughness\s+(\d+\/\d+),\s+(?:ha(?:s|ve)|gains?)\s+([^".]+?),\s+and\s+(?:is|are|becomes?)\s+(.+)$/i);
       if (midKw && !_addTypeFrontKeywords.length && !/\b(?:enchanted|equipped)\b/i.test(addTypeMatch[1])) {
         const parts = midKw[2].toLowerCase().split(/,\s*(?:and\s+)?|\s+and\s+/).map(k => k.trim()).filter(Boolean);
@@ -3584,38 +3134,35 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
       }
     }
-    // "Create a token that's a copy of that creature, except it's a Spirit in addition to its
-    // other types" (Hofri Ghostforge) describes the token, not anything on the battlefield.
+    // "Create a token that's a copy of that creature, except it's a Spirit in addition to its other types" (Hofri Ghostforge) describes the
+    // token, not anything on the battlefield.
     if (/\bcreates?\b/i.test(filterText)) continue;
-    // The lazy capture starts at the line start, so an explicit target subject can arrive with
-    // the sentences before it attached ("Put it onto the battlefield. Target creature").
+    // The lazy capture starts at the line start, so an explicit target subject can arrive with the sentences before it attached ("Put it
+    // onto the battlefield. Target creature").
     {
       const lastSentence = filterText.split(/\.\s+/).pop().trim();
-      // ("Put each creature card exiled … onto the battlefield …. Any number of target creatures
-      // each are a 1/1 Spirit …" — Ghost Vacuum, once fired.)
+      // ("Put each creature card exiled … onto the battlefield …. Any number of target creatures each are a 1/1 Spirit …" — Ghost Vacuum,
+      // once fired.)
       if (lastSentence !== filterText && _lastSentenceTargetSubject(filterText) === lastSentence) {
         // On an ability line read as part of the whole card, that sentence waits for the ability to fire.
         if (!/^(?:(?:until|for as long as) [^,]+,\s*)?(?:up to \w+ |another )?target\s/i.test(lastSentence) &&
             (_isInTriggeredSentence(_atStart) || _isInActivatedEffect(_atStart))) continue;
         filterText = lastSentence;
       }
-      // "Put seven +1/+1 counters on this artifact. This artifact becomes a 0/0 Spirit creature in
-      // addition …" (Haunted Screen, fired): the source is the subject. Not on an ability line
-      // read as part of the whole card; that sentence is parsed when the ability fires.
-      // ("Put a +1/+1 counter on this card. Until end of turn, this card becomes a Dragon in
-      // addition …" — Sarkhan, Dragon Ascendant: the duration comes before the subject.)
+      // "Put seven +1/+1 counters on this artifact. This artifact becomes a 0/0 Spirit creature in addition …" (Haunted Screen, fired): the
+      // source is the subject. Not on an ability line read as part of the whole card; that sentence is parsed when the ability fires. ("Put
+      // a +1/+1 counter on this card. Until end of turn, this card becomes a Dragon in addition …" — Sarkhan, Dragon Ascendant: the
+      // duration comes before the subject.)
       else if (lastSentence !== filterText && /^this (?:card|creature|permanent|token|artifact|land|enchantment|vehicle|equipment)$/i.test(stripDurationPrefix(lastSentence)) &&
                !_isInTriggeredSentence(_atStart + addTypeMatch[0].search(/\S/)) && !_isInActivatedEffect(_atStart)) filterText = stripDurationPrefix(lastSentence);
-      // "…Put those cards onto the battlefield under your control. Then each creature you control
-      // becomes a Phyrexian in addition …" (Breach the Multiverse): a spell's last sentence about
-      // everything of one kind you control.
+      // "…Put those cards onto the battlefield under your control. Then each creature you control becomes a Phyrexian in addition …"
+      // (Breach the Multiverse): a spell's last sentence about everything of one kind you control.
       else if (lastSentence !== filterText && permanent.isSpell && /^(?:each|all)\s+[\w-]+$/i.test(lastSentence) &&
                /\byou control\s+(?:are|is|becomes?)\b/i.test(addTypeMatch[0])) filterText = lastSentence.replace(/^(?:each|all)\s+/i, '');
     }
     // Skip triggered/activated ability text that matched the regex
     const _atFLower = filterText.toLowerCase();
-    if (_atFLower.includes('whenever ') || _atFLower.includes('when ') ||
-        _atFLower.includes('if ') || _atFLower.length > 100) continue;
+    if (_atFLower.includes('whenever ') || _atFLower.includes('when ') || _atFLower.includes('if ') || _atFLower.length > 100) continue;
     // Skip if filterText doesn't reference permanents (e.g. "hand size", "life total")
     if (!filterReferencesPermanents(filterText)) continue;
     // Skip compound enchantment clauses (handled by enchant transform parser Fix 17)
@@ -3624,19 +3171,15 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/\bhave\s+base\s+power\s+and\s+toughness\b/i.test(filterText)) continue;
     // Multiplayer: restore "you control" stripped by optional regex group
     let addTypeFilterText = filterText;
-    if (_youStrippedAfterSubject(addTypeMatch) && !/\byou (?:control|own)\b/i.test(addTypeFilterText)) {
-      addTypeFilterText += ' you control';
-    }
+    if (_youStrippedAfterSubject(addTypeMatch) && !/\byou (?:control|own)\b/i.test(addTypeFilterText)) addTypeFilterText += ' you control';
     addTypeFilterText = stripDurationPrefix(addTypeFilterText)
       // "For as long as that creature has a shadow counter on it, target creature is a Wraith …"
       .replace(/^for as long as [^,]+,\s*/i, '')
-      // "Each creature you control but don't own gets +2/+2, has menace and deathtouch, and is a
-      // Pirate …" (Don Andres): the boost before the list's later items is the boost parser's.
-      // (Auras and Equipment have their own parser, as below.)
+      // "Each creature you control but don't own gets +2/+2, has menace and deathtouch, and is a Pirate …" (Don Andres): the boost before
+      // the list's later items is the boost parser's. (Auras and Equipment have their own parser, as below.)
       .replace(/^((?!.*\b(?:enchanted|equipped)\b).*?)\s+gets?\s+[+-][\dx]+\/[+-][\dx]+\s*,?$/i, '$1');
-    // "Target creature gains haste and becomes a Pirate in addition …" (Coercive Recruiter),
-    // "… has flying and is an Angel in addition …" (Valkyrie's Call): the keywords before the
-    // "and" belong to the same subject. haveAbilityRegex skips this span as already handled.
+    // "Target creature gains haste and becomes a Pirate in addition …" (Coercive Recruiter), "… has flying and is an Angel in addition …"
+    // (Valkyrie's Call): the keywords before the "and" belong to the same subject. haveAbilityRegex skips this span as already handled.
     let _addTypeLeadKeywords = [];
     {
       const leadKw = addTypeFilterText.match(/^(.+?)\s+(?:gains?|ha(?:s|ve))\s+([^".]+?)\s+and$/i);
@@ -3654,8 +3197,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _addTypeApplies = buildAppliesToFromText(addTypeFilterText);
     const { fn, desc, isSelf, isTargeted } = _addTypeApplies;
     const selfAffect = detectSelfAffect(addTypeFilterText);
-    // Strip quoted ability text from becomesText before parsing types
-    // e.g. 'lifelink and "Other commanders you control get +2/+2 and have lifelink," and is a Performer'
+    // Strip quoted ability text from becomesText before parsing types e.g. 'lifelink and "Other commanders you control get +2/+2 and have
+    // lifelink," and is a Performer'
     // -> 'lifelink and  and is a Performer' -> parseBecomesType only sees type words
     const cleanedBecomesText = becomesText.replace(/"(?:[^"\\]|\\.)*"/g, '').replace(/\s{2,}/g, ' ').trim();
     const parsed = parseBecomesType(cleanedBecomesText);
@@ -3663,9 +3206,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const addTypeCond = _getConditionForPos(addTypeMatch.index);
     const addTypeEffCountBefore = effects.length;
 
-    // Determine whether "in addition to" covers colors, types, or both.
-    // "in addition to its other colors and types" → both added
-    // "in addition to their other creature types" → only types added, colors are SET
+    // Determine whether "in addition to" covers colors, types, or both. "in addition to its other colors and types" → both added "in
+    // addition to their other creature types" → only types added, colors are SET
     const fullAdditionText = addTypeMatch[0];
     const inAdditionClause = fullAdditionText.match(/in addition to (?:its|their) other\b(.*?)types/i);
     const additionCoversColors = inAdditionClause && /colors?\b/i.test(inAdditionClause[1]);
@@ -3677,9 +3219,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const ptMatch = becomesText.match(/(\d+)\/(\d+)/);
     const _ctx = { isSelf, isTargeted, fn, selfAffect };
     if (ptMatch) {
-      pushEff('7b', EFFECT_TYPE.SET_PT,
-        { power: parseInt(ptMatch[1]), toughness: parseInt(ptMatch[2]) },
-        _ctx,
+      pushEff('7b', EFFECT_TYPE.SET_PT, { power: parseInt(ptMatch[1]), toughness: parseInt(ptMatch[2]) }, _ctx,
         `${filterText} have base P/T ${ptMatch[1]}/${ptMatch[2]}. ${desc}`);
       // generalBasePTRegex below does not repeat it.
       addTypeMatchRanges[addTypeMatchRanges.length - 1].setPT = true;
@@ -3689,8 +3229,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const afterMatchText = _throughSentenceEnd(oracle, _addTypeEnd, _addTypeEnd);
     const combinedMVText = becomesText + ' ' + afterMatchText;
     if (!ptMatch && /(?:base\s+)?power\s+and\s+(?:base\s+)?toughness\s+(?:each\s+)?equal\s+to\s+(?:its|their)\s+(?:mana\s+value|converted\s+mana\s+cost)/i.test(combinedMVText)) {
-      pushEff('7b', EFFECT_TYPE.SET_PT, { useMV: true }, _ctx,
-        `${filterText} have P/T equal to mana value. ${desc}`);
+      pushEff('7b', EFFECT_TYPE.SET_PT, { useMV: true }, _ctx, `${filterText} have P/T equal to mana value. ${desc}`);
     }
 
     // Also extract colors from becomesText
@@ -3701,41 +3240,35 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (addedColors.length > 0) {
       // "in addition to" covers colors → ADD; covers only types → SET.
       const colorEffectType = additionCoversColors ? EFFECT_TYPE.ADD_COLOR : EFFECT_TYPE.SET_COLOR;
-      pushEff('5', colorEffectType, { colors: addedColors }, _ctx,
-        `${filterText} become ${addedColors.join(', ')}. ${desc}`);
+      pushEff('5', colorEffectType, { colors: addedColors }, _ctx, `${filterText} become ${addedColors.join(', ')}. ${desc}`);
     }
 
     if (parsed.gainsAllLandTypes) {
       pushEff('4', EFFECT_TYPE.ADD_TYPE, parsed.nonbasicOnly ? { gainsAllLandTypes: true, nonbasicOnly: true } : { gainsAllLandTypes: true }, _ctx,
         `${filterText} are every ${parsed.nonbasicOnly ? 'nonbasic ' : ''}land type. ${desc}`);
     } else if (parsed.gainsAllCreatureTypes) {
-      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _ctx,
-        `${filterText} are every creature type. ${desc}`);
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _ctx, `${filterText} are every creature type. ${desc}`);
     } else if (parsed.types.length > 0 || parsed.subtypes.length > 0 || (parsed.supertypes && parsed.supertypes.length > 0)) {
-      pushEff('4', EFFECT_TYPE.ADD_TYPE,
-        { types: parsed.types, subtypes: parsed.subtypes, supertypes: parsed.supertypes || [] }, _ctx,
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: parsed.types, subtypes: parsed.subtypes, supertypes: parsed.supertypes || [] }, _ctx,
         `${filterText} are also ${becomesText}. ${desc}`);
     }
 
     // Handle "with [abilities]" from parseBecomesType
     if (parsed.grantedAbilities && parsed.grantedAbilities.length > 0) {
       if (parsed.grantedAbilities.includes('__NO_ABILITIES__')) {
-        pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, _ctx,
-          `${filterText} lose all abilities. ${desc}`);
+        pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, _ctx, `${filterText} lose all abilities. ${desc}`);
       } else {
         for (const ability of parsed.grantedAbilities) {
-          pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _ctx,
-            `${filterText} gain ${ability}. ${desc}`);
+          pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _ctx, `${filterText} gain ${ability}. ${desc}`);
         }
       }
     }
 
-    // Parse "and has [abilities]" text that follows "in addition to its other types"
-    // E.g., Bello: "...in addition to its other types and has indestructible, haste, and "...""
+    // Parse "and has [abilities]" text that follows "in addition to its other types" E.g., Bello: "...in addition to its other types and
+    // has indestructible, haste, and "...""
     const matchEndPos = addTypeMatch.index + addTypeMatch[0].length;
     const afterMatch = oracle.substring(matchEndPos);
-    // ("… in addition to its other types and it has annihilator 2" — Idol of False Gods: the
-    // pronoun repeats the subject.)
+    // ("… in addition to its other types and it has annihilator 2" — Idol of False Gods: the pronoun repeats the subject.)
     const andHasMatch = afterMatch.match(/^\s+and\s+(?:(?:it|they|he|she)\s+)?(?:has|have|gains?)\s+(.+)/i);
     if (andHasMatch) {
       // Extend the match range to include the "and has..." text for overlap detection
@@ -3748,8 +3281,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         return '';
       });
       // Parse keyword abilities. Use the canonical KEYWORD_SET (module scope).
-      const kwParts = cleanText.toLowerCase().trim()
-        .replace(/^(?:,\s*)?(?:and\s+)?/, '')
+      const kwParts = cleanText.toLowerCase().trim().replace(/^(?:,\s*)?(?:and\s+)?/, '')
         // ("gains flying, first strike, lifelink, and hexproof" — Enter the Avatar State.)
         .split(/,\s*(?:and\s+)?|\s+and\s+/).map(s => s.trim()).filter(Boolean);
       const parsedKws = [];
@@ -3759,15 +3291,12 @@ function parseCardEffects(permanent, card, opts = {}) {
         } else {
           // Parameterized: "ward {2}", "toxic 1"
           const pm = part.match(/^(\w+(?:\s+\w+)?)\s+(.+)$/);
-          if (pm && KEYWORD_SET.has(pm[1])) {
-            parsedKws.push(pm[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') + ' ' + pm[2]);
-          }
+          if (pm && KEYWORD_SET.has(pm[1])) parsedKws.push(pm[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') + ' ' + pm[2]);
         }
       }
       const allAbilities = [...parsedKws, ...quotedAbilities];
       for (const ability of allAbilities) {
-        pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _ctx,
-          `${filterText} gain ${ability}. ${desc}`);
+        pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _ctx, `${filterText} gain ${ability}. ${desc}`);
       }
     }
 
@@ -3777,17 +3306,12 @@ function parseCardEffects(permanent, card, opts = {}) {
 
     // Attach "as long as" condition to all effects generated from this addType match
     if (addTypeCond) {
-      for (let ei = addTypeEffCountBefore; ei < effects.length; ei++) {
-        effects[ei].asLongAsCondition = addTypeCond;
-      }
+      for (let ei = addTypeEffCountBefore; ei < effects.length; ei++) effects[ei].asLongAsCondition = addTypeCond;
     }
     // CR 613: Tag all effects from this ability with a shared group ID
-    for (let ei = addTypeEffCountBefore; ei < effects.length; ei++) {
-      effects[ei].abilityGroupId = _addAbilityGroupId;
-    }
-    // A "target X" subject keeps its restriction, without which a fired ability takes the
-    // effect for its source's own and pins it there (Neurok Transmuter, Doc Ock). Not a subject
-    // that is a guess for a pronoun, unless it is a rider resolved to its target or names
+    for (let ei = addTypeEffCountBefore; ei < effects.length; ei++) effects[ei].abilityGroupId = _addAbilityGroupId;
+    // A "target X" subject keeps its restriction, without which a fired ability takes the effect for its source's own and pins it there
+    // (Neurok Transmuter, Doc Ock). Not a subject that is a guess for a pronoun, unless it is a rider resolved to its target or names
     // several targets ("Up to two target creatures each are …"), which a guess never does.
     if (_addTypeApplies.isSpellTarget) {
       const _atGuessed = _isGuessedTargetSubject(addTypeFilterText, addTypeMatch.index);
@@ -3806,86 +3330,78 @@ function parseCardEffects(permanent, card, opts = {}) {
   while ((setTypeMatch = setTypeRegex.exec(oracle)) !== null) {
     const mStart = setTypeMatch.index;
     const mEnd = mStart + setTypeMatch[0].length;
-    // The match takes its closing period, which the next sentence on the same line needs as its
-    // opening one ("All creatures become black. All lands become Swamps."). Hand it back when
-    // that sentence has an "is / are / becomes" of its own; otherwise the search moves on as before.
-    // (Not on a triggered line read as part of the whole card: "When this creature dies, if it's
-    // not a Spirit, return it …. It's a Spirit Detective" — Otherworldly Escort — belongs to the
-    // trigger and is parsed when it fires.)
+    // The match takes its closing period, which the next sentence on the same line needs as its opening one ("All creatures become black.
+    // All lands become Swamps."). Hand it back when that sentence has an "is / are / becomes" of its own; otherwise the search moves on as
+    // before. (Not on a triggered line read as part of the whole card: "When this creature dies, if it's not a Spirit, return it …. It's a
+    // Spirit Detective" — Otherworldly Escort — belongs to the trigger and is parsed when it fires.)
     if (setTypeMatch[0].endsWith('.') && _stNextSentenceRegex.test(oracle.slice(mEnd - 1)) &&
         !_isInTriggeredSentence(mEnd)) setTypeRegex.lastIndex = mEnd - 1;
     const overlaps = addTypeMatchRanges.some(r => mStart < r.end && mEnd > r.start);
     if (overlaps) continue;
 
-    // "{T}: Target creature becomes …" is an activated ability: it does nothing until fired,
-    // and firing parses the effect text on its own, without the cost.
+    // "{T}: Target creature becomes …" is an activated ability: it does nothing until fired, and firing parses the effect text on its own,
+    // without the cost.
     if (_isInActivatedEffect(mStart)) continue;
     let filterText = setTypeMatch[1].trim();
-    // The lazy filter group can run across a sentence boundary ("Untap up to six target
-    // lands. Up to six target lands become …"). When the last sentence names its own
-    // targets, that alone is the subject. (Pronoun subjects — "…. It becomes" — are left
-    // as captured; they are resolved or skipped further down.)
+    // The lazy filter group can run across a sentence boundary ("Untap up to six target lands. Up to six target lands become …"). When the
+    // last sentence names its own targets, that alone is the subject. (Pronoun subjects — "…. It becomes" — are left as captured; they are
+    // resolved or skipped further down.)
     if (/\.\s/.test(filterText)) {
       const _lastSentence = filterText.split(/\.\s+/).pop().trim();
-      // (Not on a triggered line read as part of the whole card: "Whenever this creature deals
-      // combat damage to a player, you may choose any number of target lands … Each of those
-      // lands is an 8/8 …" — Liege of the Tangle — is the trigger's, parsed when it fires.)
+      // (Not on a triggered line read as part of the whole card: "Whenever this creature deals combat damage to a player, you may choose
+      // any number of target lands … Each of those lands is an 8/8 …" — Liege of the Tangle — is the trigger's, parsed when it fires.)
       if (/^(?:(?:up to \w+|any number of|\w+ or \w+|\w+)\s+(?:other\s+)?)?target\s/i.test(_lastSentence)) {
         if (!permanent.isSpell && !permanent.isManualEffect && _isInTriggeredSentence(mStart + setTypeMatch[0].search(/\S/))) continue;
         filterText = _lastSentence;
       }
-      // "…, then shuffle. Until end of turn, target land becomes …" (Rampaging Growth). Not on a
-      // triggered line read as part of the whole card (Sparkshaper Visionary). ("Untap target land
-      // you control. Until your next turn, it becomes a 5/5 Elemental creature" — Nissa, Vital
-      // Force, fired, its pronoun written out as the target.)
+      // "…, then shuffle. Until end of turn, target land becomes …" (Rampaging Growth). Not on a triggered line read as part of the whole
+      // card (Sparkshaper Visionary). ("Untap target land you control. Until your next turn, it becomes a 5/5 Elemental creature" — Nissa,
+      // Vital Force, fired, its pronoun written out as the target.)
       else if (/^until (?:end of turn|your next turn),\s*(?:(?:up to \w+|any number of|\w+ or \w+|\w+)\s+(?:other\s+)?)?target\s/i.test(_lastSentence) &&
                !_isInTriggeredSentence(mStart + setTypeMatch[0].search(/\S/))) filterText = _lastSentence;
-      // "Put two +1/+1 counters on this card. This card becomes a God Warrior Hero" (Donald Blake).
-      // Not on a triggered line read as a whole card ("When … dies, return it. She's a land named
-      // Moon", Princess Yue): that sentence belongs to the trigger and is parsed when it fires.
-      // ("Untap this card. Until your next turn, this card becomes a land" — Hydro-Man, Fluid
-      // Felon, fired: the duration comes before the subject.)
+      // "Put two +1/+1 counters on this card. This card becomes a God Warrior Hero" (Donald Blake). Not on a triggered line read as a whole
+      // card ("When … dies, return it. She's a land named Moon", Princess Yue): that sentence belongs to the trigger and is parsed when it
+      // fires. ("Untap this card. Until your next turn, this card becomes a land" — Hydro-Man, Fluid Felon, fired: the duration comes
+      // before the subject.)
       else if (/^this (?:card|creature|permanent|token)$/i.test(stripDurationPrefix(_lastSentence)) &&
                !_isInTriggeredSentence(mStart + setTypeMatch[0].search(/\S/))) filterText = stripDurationPrefix(_lastSentence);
-      // "Put a +1/+1 counter on target creature you control. Untap it. Until end of turn, it gets
-      // +1/+1 and becomes a Doctor" (I'm a Doctor, Not a . . .): "it" is the target named earlier,
-      // which is the subject. Left whole, the run of sentences failed the length check below.
+      // "Put a +1/+1 counter on target creature you control. Untap it. Until end of turn, it gets +1/+1 and becomes a Doctor" (I'm a
+      // Doctor, Not a . . .): "it" is the target named earlier, which is the subject. Left whole, the run of sentences failed the length
+      // check below.
       else if (/^(?:it|they)(?:\s+gets?\s+[+-][\dX]+\/[+-][\dX]+\s+and)?$/i.test(stripDurationPrefix(_lastSentence)) &&
                !_isInTriggeredSentence(mStart + setTypeMatch[0].search(/\S/))) {
         const _earlier = filterText.split(/\.\s+/).slice(0, -1).join('. ');
         const _targets = [..._earlier.matchAll(/\b(?:(?:up to \w+|another|other)\s+)*target\s+[^.;]+/gi)];
-        // ("turn any number of target tapped nontoken creatures face down. They're 2/2 Horror
-        // creatures" — Illithid Harvester: "face down" says what the verb does, not which creatures.)
+        // ("turn any number of target tapped nontoken creatures face down. They're 2/2 Horror creatures" — Illithid Harvester: "face down"
+        // says what the verb does, not which creatures.)
         if (_targets.length) filterText = _targets[_targets.length - 1][0].replace(/\s+face (?:down|up)$/i, '').trim();
       }
     }
     // "You may have target land become a Plains" (Graceful Antelope): the land is the subject.
     filterText = filterText.replace(/^you may have\s+(?=(?:up to \w+\s+)?(?:another\s+|other\s+)?target\b)/i, '');
-    // "…target creature or planeswalker that's green or white" (Noxious Grasp): a relative
-    // clause describing the object, not a sentence that sets anything.
+    // "…target creature or planeswalker that's green or white" (Noxious Grasp): a relative clause describing the object, not a sentence
+    // that sets anything.
     if (/\bthat$/i.test(filterText)) continue;
     let becomesText = setTypeMatch[2].trim();
     if (becomesText.toLowerCase().includes('in addition to')) continue;
-    // "becomes the creature type of your choice": nothing happens until a type is chosen, and
-    // the choice is then written into the text ("becomes a Goblin") before re-parsing.
+    // "becomes the creature type of your choice": nothing happens until a type is chosen, and the choice is then written into the text
+    // ("becomes a Goblin") before re-parsing.
     if (/\btype of your choice\b/i.test(becomesText)) continue;
 
-    // 'becomes a 3/3 red and green Elemental creature with "Whenever this creature attacks, …"'
-    // (Raging Ravine): the match stops at the first period inside the quoted ability. Lift the
-    // whole quote out; it is granted further down with the other "with" abilities.
+    // 'becomes a 3/3 red and green Elemental creature with "Whenever this creature attacks, …"' (Raging Ravine): the match stops at the
+    // first period inside the quoted ability. Lift the whole quote out; it is granted further down with the other "with" abilities.
     let _stQuotedAbility = null;
-    // 'becomes a Ferengi Officer and gains "You may play lands from your graveyard" and "You may
-    // play an additional land on each of your turns."' (Nog, Ambitious Cadet): a list of quoted
-    // grants is the quoted-ability parser's; cut it whole, or the first quote's words are read
-    // as what the permanent becomes.
+    // 'becomes a Ferengi Officer and gains "You may play lands from your graveyard" and "You may play an additional land on each of your
+    // turns."' (Nog, Ambitious Cadet): a list of quoted grants is the quoted-ability parser's; cut it whole, or the first quote's words are
+    // read as what the permanent becomes.
     const _qGainsList = /\s+and\s+(?:gains?|ha(?:s|ve))\s+"[^"]*"(?:,?\s+(?:and\s+)?"[^"]*")*,?\s+(?:and\s+)?"[^"]*"?$/i;
     if ((becomesText.split('"').length - 1) % 2 === 0) {
       const _ql = becomesText.match(_qGainsList);
       if (_ql && /"$/.test(_ql[0])) becomesText = becomesText.slice(0, _ql.index).trim();
     }
     if ((becomesText.split('"').length - 1) % 2 === 1) {
-      // ('becomes a Human Faerie Detective and gains "Whenever …. You may play that card this
-      // turn."' — Kellan, Planar Trailblazer: that grant is the quoted-ability parser's.)
+      // ('becomes a Human Faerie Detective and gains "Whenever …. You may play that card this turn."' — Kellan, Planar Trailblazer: that
+      // grant is the quoted-ability parser's.)
       const _ql = becomesText.match(_qGainsList);
       const _qOpen = _ql ? Object.assign([_ql[0], ' gains', ''], { index: _ql.index })
         : becomesText.match(/\s+(?:with|and(\s+(?:gains?|ha(?:s|ve)))?)\s+"([^"]*)$/i);
@@ -3897,9 +3413,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // A quote with no period in it arrives whole: 'becomes a Treasure artifact with "{T},
-    // Sacrifice this artifact: Add one mana of any color" and loses all other card types and
-    // abilities' (Vraska, Betrayal's Sting).
+    // A quote with no period in it arrives whole: 'becomes a Treasure artifact with "{T}, Sacrifice this artifact: Add one mana of any
+    // color" and loses all other card types and abilities' (Vraska, Betrayal's Sting).
     if (!_stQuotedAbility) {
       const _qWhole = becomesText.match(/\s+with\s+"([^"]+)"/);
       if (_qWhole) {
@@ -3909,8 +3424,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // "… for as long as you control this Saga" (Welcome to . . .): how long, not what it becomes.
     becomesText = becomesText.replace(/\s+for(?:\s+as\s+long\s+as\b.*)?$/i, '').trim();
-    // "… and loses all other [card types and] abilities": the same subject loses its abilities.
-    // (loseAllAbilitiesRegex, further down, sees that effect and does not make a second one.)
+    // "… and loses all other [card types and] abilities": the same subject loses its abilities. (loseAllAbilitiesRegex, further down, sees
+    // that effect and does not make a second one.)
     let _stLosesAllAbilities = false;
     {
       const _la = becomesText.match(/,?\s+and\s+loses?\s+all\s+(?:other\s+)?(?:card\s+types\s+and\s+)?abilities$/i);
@@ -3919,15 +3434,14 @@ function parseCardEffects(permanent, card, opts = {}) {
         becomesText = becomesText.slice(0, _la.index).trim();
       }
     }
-    // "becomes a 3/3 Elemental creature until end of turn, where 3 is the number of Allies you
-    // control" (Vastwood Animist, fired): the count is already written in.
+    // "becomes a 3/3 Elemental creature until end of turn, where 3 is the number of Allies you control" (Vastwood Animist, fired): the
+    // count is already written in.
     becomesText = becomesText.replace(/,?\s+where\s+\d+\s+is\s+the\s+number\s+of\b.*$/i, '').trim();
 
     // "becomes a legendary creature named Mileva, the Stalwart" (Tenth District Hero).
     let _stNewName = null, _stLegendary = false;
     {
-      // (Also "a legendary 0/0 Elemental creature with haste named Vitu-Ghazi", "a 6/6 legendary
-      // Horror creature named Fenric".)
+      // (Also "a legendary 0/0 Elemental creature with haste named Vitu-Ghazi", "a 6/6 legendary Horror creature named Fenric".)
       const _nm = becomesText.match(/^(an?\s+[\w\s/-]+?)\s+named\s+([A-Z][^"]*)$/);
       if (_nm) { _stNewName = _nm[2].trim(); becomesText = _nm[1].trim(); }
       if (/^an?\s+(?:\d+\/\d+\s+)?legendary\s/i.test(becomesText)) {
@@ -3980,32 +3494,31 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // Strip "until end of turn" / "until your next turn" duration clauses from becomesText.
-    // Without this, "creature until end of turn" adds "Until", "End", "Turn" as fake subtypes.
+    // Strip "until end of turn" / "until your next turn" duration clauses from becomesText. Without this, "creature until end of turn" adds
+    // "Until", "End", "Turn" as fake subtypes.
     becomesText = becomesText.replace(/\s+until\s+(?:end\s+of\s+(?:turn|combat|your\s+next\s+turn)|your\s+next\s+turn|the\s+end\s+of\s+(?:turn|combat)|beginning\s+of\s+(?:your|their)\s+next\s+\w+|this\s+(?:creature|card|permanent)\s+leaves\s+the\s+battlefield|its\s+controller's\s+next\s+untap\s+step|the\s+next\s+end\s+step)/i, '').trim();
 
-    // "…becomes a 2/2 blue and black Horror artifact creature until end of turn and can't be
-    // blocked this turn" (Dimir Keyrune): the evasion is not a characteristic.
+    // "…becomes a 2/2 blue and black Horror artifact creature until end of turn and can't be blocked this turn" (Dimir Keyrune): the
+    // evasion is not a characteristic.
     becomesText = becomesText.replace(/\s+and\s+can't\s+be\s+blocked(?:\s+this\s+turn)?$/i, '').trim();
 
-    // Strip trailing "and gets +X/+Y" (e.g. "becomes green and gets +1/+0") so the "get" skip-word
-    // doesn't abort the whole match. The boost itself is handled separately by boostRegex.
+    // Strip trailing "and gets +X/+Y" (e.g. "becomes green and gets +1/+0") so the "get" skip-word doesn't abort the whole match. The boost
+    // itself is handled separately by boostRegex.
     becomesText = becomesText.replace(/\s+and\s+gets?\s+[+-]\d+\/[+-]\d+/i, '').trim();
-    // "becomes a Dragon, gets +5/+3, and gains flying and trample" (Dragonsoul Knight): the list's
-    // later items are the boost parser's and the keyword parser's.
+    // "becomes a Dragon, gets +5/+3, and gains flying and trample" (Dragonsoul Knight): the list's later items are the boost parser's and
+    // the keyword parser's.
     becomesText = becomesText.replace(/,\s+gets?\s+[+-][\dX]+\/[+-][\dX]+(?:,?\s+and\s+(?:gains?|ha(?:s|ve))\s+[^"]*)?$/i, '').trim();
-    // "becomes a 9/9 Phyrexian Construct artifact creature, loses all abilities, and gains
-    // indestructible and toxic 9" (Monument to Perfection): the same list with a loss in the middle.
+    // "becomes a 9/9 Phyrexian Construct artifact creature, loses all abilities, and gains indestructible and toxic 9" (Monument to
+    // Perfection): the same list with a loss in the middle.
     becomesText = becomesText.replace(/,\s+loses?\s+all\s+abilities(?:,?\s+and\s+(?:gains?|ha(?:s|ve))\s+[^"]*)?$/i, '').trim();
 
-    // "becomes a 3/2 Construct artifact creature and loses flying" (Chimeric Sphere), "becomes a
-    // Bird Giant, and it loses defender" (Ageless Sentinels), "becomes an enchantment and loses
-    // all abilities until a player casts a creature spell" (Soul Sculptor): the loss is the
-    // ability-removal parsers'.
+    // "becomes a 3/2 Construct artifact creature and loses flying" (Chimeric Sphere), "becomes a Bird Giant, and it loses defender"
+    // (Ageless Sentinels), "becomes an enchantment and loses all abilities until a player casts a creature spell" (Soul Sculptor): the loss
+    // is the ability-removal parsers'.
     becomesText = becomesText.replace(/,?\s+and\s+(?:(?:it|this \w+|target [^,"]+?)\s+)?loses?\s+[^"]*$/i, '').trim();
 
-    // Extract "that's still a [type]" / "that is still a [type]" clauses (Gideon Blackblade pattern)
-    // These indicate types to preserve (ADD_TYPE rather than losing them)
+    // Extract "that's still a [type]" / "that is still a [type]" clauses (Gideon Blackblade pattern) These indicate types to preserve
+    // (ADD_TYPE rather than losing them)
     const _stKeepTypes = [];
     const stillMatch = becomesText.match(/\s+that(?:'s| is| are)\s+still\s+(?:a\s+|an\s+)?(.+)$/i);
     if (stillMatch) {
@@ -4023,8 +3536,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // Extract "with [keyword ability]" clauses from becomesText (e.g. "with indestructible", "with hexproof")
-    // These are abilities to grant, not type-change text. Strip before skipWords check.
+    // Extract "with [keyword ability]" clauses from becomesText (e.g. "with indestructible", "with hexproof") These are abilities to grant,
+    // not type-change text. Strip before skipWords check.
     const _stGrantAbilities = [];
     const KEYWORD_ABILITIES = ['deathtouch','defender','double strike','first strike','flash',
       'flying','haste','hexproof','indestructible','lifelink','menace','prowess',
@@ -4034,9 +3547,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const withKWMatch = becomesText.match(/\s+with\s+(.+)$/i);
     if (withKWMatch) {
       const withText = withKWMatch[1].trim();
-      // Check if the "with" clause contains keyword abilities (not "with power and toughness")
-      // ("with reach, indestructible, and haste" — Sylvan Awakening: the "and" after the last
-      // comma belongs to the separator, not to the keyword.)
+      // Check if the "with" clause contains keyword abilities (not "with power and toughness") ("with reach, indestructible, and haste" —
+      // Sylvan Awakening: the "and" after the last comma belongs to the separator, not to the keyword.)
       const withWords = withText.toLowerCase().split(/\s*,\s*(?:and\s+)?|\s+and\s+/);
       // ("with flying and ward {1}" — Dancing Sword: a ward cost is part of the keyword.)
       const foundKWs = withWords.filter(w => KEYWORD_ABILITIES.includes(w.trim()) || /^ward\s+(?:\{[^}]+\})+$/.test(w.trim()));
@@ -4058,10 +3570,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // Extract "with equip {N}[ and "[ability]",][ where N is [source] mana value]"
-    // This is the Bludgeon Brawl pattern: grants equip with cost = mana value,
-    // plus an optional quoted ability (e.g. "Equipped creature gets +1/+0,").
-    // Must be stripped before the skipWords check (blocks on "equipped"/"mana"/"cost"/etc.).
+    // Extract "with equip {N}[ and "[ability]",][ where N is [source] mana value]" This is the Bludgeon Brawl pattern: grants equip with
+    // cost = mana value, plus an optional quoted ability (e.g. "Equipped creature gets +1/+0,"). Must be stripped before the skipWords
+    // check (blocks on "equipped"/"mana"/"cost"/etc.).
     let _stEquipManaValue = false;
     let _stEquipGrantedAbility = null; // the quoted ability text, with variable substituted
     const equipMVMatch = becomesText.match(
@@ -4070,8 +3581,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (equipMVMatch) {
       becomesText = becomesText.slice(0, becomesText.length - equipMVMatch[0].length).trim();
       _stEquipManaValue = true;
-      // Capture the quoted ability (e.g. "Equipped creature gets +1/+0,") and replace
-      // the numeric variable with "{mana value}" so it reads correctly regardless of cost.
+      // Capture the quoted ability (e.g. "Equipped creature gets +1/+0,") and replace the numeric variable with "{mana value}" so it reads
+      // correctly regardless of cost.
       if (equipMVMatch[1]) {
         const varName = equipMVMatch[2] || '1'; // the variable token (e.g. "1" or "X")
         const varEscaped = varName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -4097,10 +3608,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (skipWords.some(w => bLower.includes(w))) continue;
 
     const fLower = filterText.toLowerCase();
-    // A closing "… an opponent controls" only says whose permanents (Kukemssa Serpent: "Target
-    // land an opponent controls becomes an Island"); players anywhere else are not a subject.
-    // ("Each creature target player controls loses all abilities and becomes a blue Frog …" —
-    // Polymorphist's Jest: the controller clause closes the subject, before "loses all abilities and".)
+    // A closing "… an opponent controls" only says whose permanents (Kukemssa Serpent: "Target land an opponent controls becomes an
+    // Island"); players anywhere else are not a subject. ("Each creature target player controls loses all abilities and becomes a blue Frog
+    // …" — Polymorphist's Jest: the controller clause closes the subject, before "loses all abilities and".)
     const _fNoCtrl = fLower.replace(/\s+loses?\s+all\s+(?:its\s+|their\s+)?abilities\s+and\s*$/, '')
       .replace(/\s+(?:an opponent|your opponents|target opponent|target player) controls?$/, '');
     // ("At the beginning of your end step, target land you control becomes …" is a trigger too.)
@@ -4109,41 +3619,34 @@ function parseCardEffects(permanent, card, opts = {}) {
         fLower.includes('equipped') || _fNoCtrl.includes('opponent') || _fNoCtrl.includes('player') ||
         fLower.includes('hand') || fLower.includes('library') || fLower.includes('graveyard') ||
         fLower.includes('life') || fLower.includes('spell') || fLower.length > 80) continue;
-    // "the chosen permanents become …" (Kitesail Larcenist) says nothing until they are chosen;
-    // the fired ability names them as targets.
+    // "the chosen permanents become …" (Kitesail Larcenist) says nothing until they are chosen; the fired ability names them as targets.
     if (/\bthe chosen (?:permanents?|creatures?|artifacts?|lands?)\b/i.test(fLower)) continue;
 
     // Skip if filterText doesn't reference permanents (e.g. "hand size", "life total")
     if (!filterReferencesPermanents(filterText)) continue;
 
-    // "It is still a [type]." is a continuation sentence for enchantTransformRegex aura/equip effects.
-    // Parsing it here would generate a selfTarget SET_TYPE on the source aura itself (wrong).
-    // enchantTransformRegex already merges "It is/has..." continuations and handles them correctly.
-    // ("He's still a planeswalker" — Gideon, Champion of Justice: the sentence before it kept the type.)
+    // "It is still a [type]." is a continuation sentence for enchantTransformRegex aura/equip effects. Parsing it here would generate a
+    // selfTarget SET_TYPE on the source aura itself (wrong). enchantTransformRegex already merges "It is/has..." continuations and handles
+    // them correctly. ("He's still a planeswalker" — Gideon, Champion of Justice: the sentence before it kept the type.)
     if (/^(?:it|he|she|they|this (?:card|creature|permanent))$/i.test(filterText) && /\bstill\b/i.test(becomesText)) continue;
 
     // Fix: Handle "X loses all abilities and is Y" pattern (e.g. Titania's Song).
-    // The setTypeRegex lazily matches the first standalone "is", so filterText becomes
-    // "noncreature artifact loses all abilities and" instead of "noncreature artifact".
-    // Strip the "loses ... and" suffix to recover the actual subject filter.
+    // The setTypeRegex lazily matches the first standalone "is", so filterText becomes "noncreature artifact loses all abilities and"
+    // instead of "noncreature artifact". Strip the "loses ... and" suffix to recover the actual subject filter.
     let _stSubjectText = filterText;
     // ("This creature loses this ability and becomes an Aura enchantment" — the Licids, fired.)
     const losesAbilitiesAndMatch = filterText.match(/^(.+?)\s+loses\s+(?:all\s+(?:its\s+)?abilities|this\s+ability)\s+and\s*$/i);
-    if (losesAbilitiesAndMatch) {
-      _stSubjectText = losesAbilitiesAndMatch[1].trim();
-    }
+    if (losesAbilitiesAndMatch) _stSubjectText = losesAbilitiesAndMatch[1].trim();
 
-    // Strip leading "Until [duration], " so "until your next turn, up to one target X becomes"
-    // correctly identifies the "target" keyword (e.g. Karn, the Great Creator +1 ability).
+    // Strip leading "Until [duration], " so "until your next turn, up to one target X becomes" correctly identifies the "target" keyword
+    // (e.g. Karn, the Great Creator +1 ability).
     _stSubjectText = _stSubjectText.replace(
       /^until\s+(?:end\s+of\s+(?:turn|combat)|your\s+next\s+turn|the\s+end\s+of\s+(?:turn|combat)|beginning\s+of\s+(?:your|their)\s+next\s+\w+)[,\s]+/i,
       ''
     ).trim();
 
     // Multiplayer: restore "you control" stripped by optional regex group
-    if (_youStrippedAfterSubject(setTypeMatch) && !/\byou (?:control|own)\b/i.test(_stSubjectText)) {
-      _stSubjectText += ' you control';
-    }
+    if (_youStrippedAfterSubject(setTypeMatch) && !/\byou (?:control|own)\b/i.test(_stSubjectText)) _stSubjectText += ' you control';
     const _stApplies = buildAppliesToFromText(_stSubjectText);
     const { fn, desc, isSelf, isTargeted } = _stApplies;
     const _stTargetRestriction = isTargeted ? fn : null;
@@ -4152,9 +3655,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _stAppliesTo = (isSelf || isTargeted) ? null : fn;
     const _stSelfTarget = isSelf || false;
 
-    // Assign a shared abilityGroupId so the engine knows all these effects are part of the
-    // same ability. CR 613: once any part of a continuous effect applies to a permanent,
-    // all other parts of that same effect also apply to that permanent.
+    // Assign a shared abilityGroupId so the engine knows all these effects are part of the same ability. CR 613: once any part of a
+    // continuous effect applies to a permanent, all other parts of that same effect also apply to that permanent.
     const _stAbilityGroupId = `${permanent.id}_setType_${effects.length}`;
 
     // "is not a creature" / "isn't a creature" → REMOVE_TYPE instead of SET_TYPE
@@ -4163,8 +3665,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       const notParsed = parseBecomesType(notATypeMatch[1]);
       if (notParsed.types.length > 0) {
         const setTypeCond = _getConditionForPos(setTypeMatch.index);
-        const eff = pushEff('4', EFFECT_TYPE.REMOVE_TYPE,
-          { types: notParsed.types },
+        const eff = pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { types: notParsed.types },
           { appliesTo: _stAppliesTo, scope: _stScope, selfTarget: _stSelfTarget, affectsSelf: selfAffect },
           `${filterText} is not a ${notParsed.types.join(', ')}. ${desc}`);
         if (setTypeCond) eff.asLongAsCondition = setTypeCond;
@@ -4196,10 +3697,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       pushEff('4', EFFECT_TYPE.ADD_TYPE, parsed.nonbasicOnly ? { gainsAllLandTypes: true, nonbasicOnly: true } : { gainsAllLandTypes: true }, _stCtx,
         `${filterText} are every ${parsed.nonbasicOnly ? 'nonbasic ' : ''}land type. ${desc}`);
     } else if (parsed.gainsAllCreatureTypes && (parsed.types.length > 0 || parsed.subtypes.length > 0)) {
-      // "becomes a 2/2 creature with all creature types. It's still a land." (Mutavault): every
-      // creature type, and the card type it names along with the one it keeps.
-      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _stCtx,
-        `${filterText} are every creature type. ${desc}`);
+      // "becomes a 2/2 creature with all creature types. It's still a land." (Mutavault): every creature type, and the card type it names
+      // along with the one it keeps.
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _stCtx, `${filterText} are every creature type. ${desc}`);
       const allTypes = [...new Set([...parsed.types, ..._stKeepTypes])];
       const keeps = _stKeepTypes.length > 0;
       _stKeepTypes.length = 0;
@@ -4207,25 +3707,21 @@ function parseCardEffects(permanent, card, opts = {}) {
         keeps ? { types: allTypes, subtypes: parsed.subtypes } : { types: allTypes, subtypes: parsed.subtypes, keepSupertypes: true },
         _stCtx, `${filterText} are ${becomesText}. ${desc}`);
     } else if (parsed.gainsAllCreatureTypes) {
-      // The standalone self/targeted "all creature types" parser above already emits the
-      // correctly-scoped effect for self subjects (e.g. Undercover Skrull's compound
-      // "this creature gets +2/+2 and is all creature types"). Skip here to avoid a second
-      // effect built from the lazily-captured (malformed) subject filter.
+      // The standalone self/targeted "all creature types" parser above already emits the correctly-scoped effect for self subjects (e.g.
+      // Undercover Skrull's compound "this creature gets +2/+2 and is all creature types"). Skip here to avoid a second effect built from
+      // the lazily-captured (malformed) subject filter.
       if (effects.some(e => e.params && e.params.gainsAllCreatureTypes && e.sourceId === permanent.id)) continue;
-      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _stCtx,
-        `${filterText} are every creature type. ${desc}`);
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _stCtx, `${filterText} are every creature type. ${desc}`);
     } else if (filterTypeInfo && filterTypeInfo.check === 'type' && parsed.isLandSubtype) {
       const category = filterTypeInfo.value.toLowerCase();
-      pushEff('4', EFFECT_TYPE.SET_TYPE,
-        { subtypes: parsed.subtypes, replaceSubtypeCategory: category, keepSupertypes: true, keepTypes: true },
+      pushEff('4', EFFECT_TYPE.SET_TYPE, { subtypes: parsed.subtypes, replaceSubtypeCategory: category, keepSupertypes: true, keepTypes: true },
         _stCtx, `${filterText} are ${becomesText}. ${desc}`);
     } else if (parsed.isLandSubtype && !filterTypeInfo) {
-      pushEff('4', EFFECT_TYPE.SET_TYPE,
-        { subtypes: parsed.subtypes, replaceSubtypeCategory: 'land', keepSupertypes: true, keepTypes: true },
+      pushEff('4', EFFECT_TYPE.SET_TYPE, { subtypes: parsed.subtypes, replaceSubtypeCategory: 'land', keepSupertypes: true, keepTypes: true },
         _stCtx, `${filterText} are ${becomesText}. ${desc}`);
     } else if (parsed.types.length === 0 && parsed.subtypes.length > 0) {
-      // Subtype-only: replace creature subtypes — unless filter restricts to a non-creature
-      // card type, in which case ADD_TYPE (Bludgeon Brawl: add Equipment without wiping).
+      // Subtype-only: replace creature subtypes — unless filter restricts to a non-creature card type, in which case ADD_TYPE (Bludgeon
+      // Brawl: add Equipment without wiping).
       const filterHasNonCreatureType = filterTypes.some(
         ft => ft !== 'Creature' && ['Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle'].includes(ft)
       );
@@ -4234,72 +3730,59 @@ function parseCardEffects(permanent, card, opts = {}) {
           `${filterText} gain subtype ${parsed.subtypes.join(', ')}. ${desc}`,
           { abilityGroupId: _stAbilityGroupId });
       } else {
-        pushEff('4', EFFECT_TYPE.SET_TYPE,
-          { subtypes: parsed.subtypes, replaceSubtypeCategory: 'creature', keepSupertypes: true, keepTypes: true },
+        pushEff('4', EFFECT_TYPE.SET_TYPE, { subtypes: parsed.subtypes, replaceSubtypeCategory: 'creature', keepSupertypes: true, keepTypes: true },
           _stCtx, `${filterText} are ${becomesText}. ${desc}`);
       }
     } else if (_stKeepTypes.length > 0) {
       // "still a [type]" — ADD_TYPE preserving existing types/subtypes.
       const allTypes = [...new Set([...parsed.types, ..._stKeepTypes])];
       _stKeepTypes.length = 0; // mark as merged so the legacy safety push below doesn't duplicate
-      pushEff('4', EFFECT_TYPE.ADD_TYPE,
-        { types: allTypes, subtypes: parsed.subtypes }, _stCtx,
-        `${filterText} are ${becomesText}. ${desc}`);
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: allTypes, subtypes: parsed.subtypes }, _stCtx, `${filterText} are ${becomesText}. ${desc}`);
     } else {
       // Filter "noncreature artifact" + becomes "artifact creature" → ADD_TYPE for new types only.
       const newTypes = parsed.types.filter(t => !filterTypes.includes(t));
       if (filterTypes.length > 0 && newTypes.length > 0 && filterTypes.every(ft => parsed.types.includes(ft))) {
-        pushEff('4', EFFECT_TYPE.ADD_TYPE,
-          { types: newTypes, subtypes: parsed.subtypes }, _stCtx,
-          `${filterText} are ${becomesText}. ${desc}`);
+        pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: newTypes, subtypes: parsed.subtypes }, _stCtx, `${filterText} are ${becomesText}. ${desc}`);
       } else if (parsed.types.length > 0 || parsed.subtypes.length > 0) {
         // Skip emission when both arrays empty — color-only "becomes green" is handled by SET_COLOR below.
-        pushEff('4', EFFECT_TYPE.SET_TYPE,
-          { types: parsed.types, subtypes: parsed.subtypes, keepSupertypes: true }, _stCtx,
+        pushEff('4', EFFECT_TYPE.SET_TYPE, { types: parsed.types, subtypes: parsed.subtypes, keepSupertypes: true }, _stCtx,
           `${filterText} are ${becomesText}. ${desc}`);
       }
     }
 
     if (_stNewName) {
-      pushEff('3', EFFECT_TYPE.SET_NAME, { name: _stNewName }, _stCtx,
-        `${filterText} is named "${_stNewName}". ${desc}`);
+      pushEff('3', EFFECT_TYPE.SET_NAME, { name: _stNewName }, _stCtx, `${filterText} is named "${_stNewName}". ${desc}`);
     }
     if (_stLegendary) {
-      pushEff('4', EFFECT_TYPE.ADD_TYPE, { supertypes: ['Legendary'] }, _stCtx,
-        `${filterText} are Legendary. ${desc}`);
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { supertypes: ['Legendary'] }, _stCtx, `${filterText} are Legendary. ${desc}`);
     }
 
     // "loses all [its] abilities and is ..." → Layer 6 REMOVE_ABILITIES on the same subject.
     if ((losesAbilitiesAndMatch && /\bloses\s+all\b/i.test(losesAbilitiesAndMatch[0])) || _stLosesAllAbilities) {
-      pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, _stCtx,
-        `${_stSubjectText} loses all abilities. ${desc}`);
+      pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, _stCtx, `${_stSubjectText} loses all abilities. ${desc}`);
     }
 
     // P/T from "are X/Y ..." (set variant, no "in addition to")
     const setPtMatch = becomesText.match(/(\d+)\/(\d+)/);
     if (setPtMatch) {
-      pushEff('7b', EFFECT_TYPE.SET_PT,
-        { power: parseInt(setPtMatch[1]), toughness: parseInt(setPtMatch[2]) }, _stCtx,
+      pushEff('7b', EFFECT_TYPE.SET_PT, { power: parseInt(setPtMatch[1]), toughness: parseInt(setPtMatch[2]) }, _stCtx,
         `${filterText} have base P/T ${setPtMatch[1]}/${setPtMatch[2]}. ${desc}`);
     }
 
     // Trailing "and have base power and toughness X/Y" (Kudo pattern)
     if (trailingBasePT) {
-      pushEff('7b', EFFECT_TYPE.SET_PT,
-        { power: trailingBasePT.power, toughness: trailingBasePT.toughness }, _stCtx,
+      pushEff('7b', EFFECT_TYPE.SET_PT, { power: trailingBasePT.power, toughness: trailingBasePT.toughness }, _stCtx,
         `${filterText} have base P/T ${trailingBasePT.power}/${trailingBasePT.toughness}. ${desc}`);
     }
 
     // "with/and power and toughness each equal to its mana value" (March of the Machines)
     if (useManaValue) {
-      pushEff('7b', EFFECT_TYPE.SET_PT, { useMV: true }, _stCtx,
-        `${filterText} have P/T equal to mana value. ${desc}`);
+      pushEff('7b', EFFECT_TYPE.SET_PT, { useMV: true }, _stCtx, `${filterText} have P/T equal to mana value. ${desc}`);
     }
 
     // Bludgeon Brawl: "is an Equipment with equip {X}[ and "ability"], where X is its mana value"
     if (_stEquipManaValue) {
-      pushEff('6', EFFECT_TYPE.ADD_ABILITY,
-        { ability: 'Equip {X}', xSource: 'target_mana_value' }, _stCtx,
+      pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: 'Equip {X}', xSource: 'target_mana_value' }, _stCtx,
         `${filterText} gain equip {mana value}. ${desc}`,
         { abilityGroupId: _stAbilityGroupId });
       if (_stEquipGrantedAbility) {
@@ -4317,63 +3800,53 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (setColors.length > 0 || becomesText.toLowerCase().includes('colorless')) _stColorRanges.push({ start: mStart, end: mEnd });
     if (setColors.length > 0) {
       const colorEffectType = _stKeepTypes.length > 0 ? EFFECT_TYPE.ADD_COLOR : EFFECT_TYPE.SET_COLOR;
-      pushEff('5', colorEffectType, { colors: setColors }, _stCtx,
-        `${filterText} become ${setColors.join(', ')}. ${desc}`);
+      pushEff('5', colorEffectType, { colors: setColors }, _stCtx, `${filterText} become ${setColors.join(', ')}. ${desc}`);
     } else if (becomesText.toLowerCase().includes('colorless')) {
-      pushEff('5', EFFECT_TYPE.SET_COLOR, { colors: [] }, _stCtx,
-        `${filterText} become colorless. ${desc}`);
+      pushEff('5', EFFECT_TYPE.SET_COLOR, { colors: [] }, _stCtx, `${filterText} become colorless. ${desc}`);
     }
 
     // "with [abilities]" from parseBecomesType
     if (parsed.grantedAbilities && parsed.grantedAbilities.length > 0) {
       if (parsed.grantedAbilities.includes('__NO_ABILITIES__')) {
-        pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, _stCtx,
-          `${filterText} lose all abilities. ${desc}`);
+        pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, {}, _stCtx, `${filterText} lose all abilities. ${desc}`);
       } else {
         for (const ability of parsed.grantedAbilities) {
-          pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _stCtx,
-            `${filterText} gain ${ability}. ${desc}`);
+          pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _stCtx, `${filterText} gain ${ability}. ${desc}`);
         }
       }
     }
 
     // "that's still a [type]" → ADD_TYPE preserving the type (Gideon: "still a planeswalker")
     if (_stKeepTypes.length > 0) {
-      pushEff('4', EFFECT_TYPE.ADD_TYPE,
-        { types: _stKeepTypes, subtypes: [] }, _stCtx,
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: _stKeepTypes, subtypes: [] }, _stCtx,
         `${filterText} is still a ${_stKeepTypes.join(', ')}. ${desc}`);
     }
 
     if (_stQuotedAbility) {
-      pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: _stQuotedAbility }, _stCtx,
-        `${filterText} gains "${_stQuotedAbility}". ${desc}`);
+      pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: _stQuotedAbility }, _stCtx, `${filterText} gains "${_stQuotedAbility}". ${desc}`);
     }
 
     // "with [keyword]" / "and has [keyword]" → ADD_ABILITY
     if (_stGrantAbilities.length > 0) {
       for (const rawAbility of _stGrantAbilities) {
         const ability = rawAbility.charAt(0).toUpperCase() + rawAbility.slice(1);
-        pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _stCtx,
-          `${filterText} gains ${ability}. ${desc}`);
+        pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _stCtx, `${filterText} gains ${ability}. ${desc}`);
       }
     }
 
     // Attach "as long as" condition to all effects generated from this setType match
     if (setTypeCond) {
-      for (let ei = setTypeEffCountBefore; ei < effects.length; ei++) {
-        effects[ei].asLongAsCondition = setTypeCond;
-      }
+      for (let ei = setTypeEffCountBefore; ei < effects.length; ei++) effects[ei].asLongAsCondition = setTypeCond;
     }
-    // CR 613: Tag all effects from this ability with a shared group ID so the engine
-    // knows they are part of the same continuous effect. Once any part applies to a
-    // permanent in its first layer, all subsequent parts also apply to that permanent.
+    // CR 613: Tag all effects from this ability with a shared group ID so the engine knows they are part of the same continuous effect.
+    // Once any part applies to a permanent in its first layer, all subsequent parts also apply to that permanent.
     for (let ei = setTypeEffCountBefore; ei < effects.length; ei++) {
       effects[ei].abilityGroupId = _stAbilityGroupId;
-      // In a fired ability, "This creature … becomes an Aura enchantment" (the Licids) is the
-      // ability's source: its position lets the pronoun step below pin it there (_sourceHalf).
+      // In a fired ability, "This creature … becomes an Aura enchantment" (the Licids) is the ability's source: its position lets the
+      // pronoun step below pin it there (_sourceHalf).
       if (_stSelfTarget && permanent.abilitySourceId && effects[ei]._oraclePos === undefined) effects[ei]._oraclePos = setTypeMatch.index;
-      // "Each creature target player controls … becomes a blue Frog" (Polymorphist's Jest):
-      // scoped to the chosen player, as the boost and lose-all parsers do.
+      // "Each creature target player controls … becomes a blue Frog" (Polymorphist's Jest): scoped to the chosen player, as the boost and
+      // lose-all parsers do.
       if (_stApplies.isTargetPlayerControl && effects[ei].scope === 'global') {
         effects[ei]._targetPlayerScoped = true;
         permanent._targetsChosenPlayer = true;
@@ -4390,17 +3863,16 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // ---- "[subject] isn't a [type/subtype]" → REMOVE_TYPE (layer 4) ----
-  // Handles standalone "this creature isn't a Human" and compound activated-ability forms like
-  // "this creature has base P/T 5/3, gains trample, and isn't a Human."
+  // Handles standalone "this creature isn't a Human" and compound activated-ability forms like "this creature has base P/T 5/3, gains
+  // trample, and isn't a Human."
   {
     const isntTypeRegex = /(?:^|[.;])\s*(.+?)\s+isn't\s+(?:a\s+|an\s+)?(\w+)/gmi;
     let isntMatch;
     while ((isntMatch = isntTypeRegex.exec(oracle)) !== null) {
       if (_isInActivatedEffect(isntMatch.index)) continue;
       let isntFilter = isntMatch[1].trim();
-      // "This card becomes a 2/1 Construct artifact creature …. It isn't an Equipment." (Dancing
-      // Sword): the subject is its own sentence's, and that "it" is the permanent the sentences
-      // before were about.
+      // "This card becomes a 2/1 Construct artifact creature …. It isn't an Equipment." (Dancing Sword): the subject is its own sentence's,
+      // and that "it" is the permanent the sentences before were about.
       if (/\.\s/.test(isntFilter)) {
         const before = isntFilter.split(/\.\s+/);
         const last = before.pop().trim();
@@ -4428,8 +3900,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       const isntAppliesTo = (isntApplies.isSelf || isntApplies.isTargeted) ? null : isntApplies.fn;
       const isntSelfTarget = isntApplies.isSelf || false;
       const isntCond = _getConditionForPos(isntMatch.index);
-      const eff = pushEff('4', EFFECT_TYPE.REMOVE_TYPE,
-        { types: isntParsed.types, subtypes: isntParsed.subtypes },
+      const eff = pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { types: isntParsed.types, subtypes: isntParsed.subtypes },
         { appliesTo: isntAppliesTo, scope: isntScope, selfTarget: isntSelfTarget, affectsSelf: isntSelf },
         `${isntFilter} isn't a ${isntWord}. ${isntApplies.desc}`);
       if (isntCond) eff.asLongAsCondition = isntCond;
@@ -4437,9 +3908,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // ---- Theros Gods: "As long as your devotion to [color] is less than [N], ~ isn't a creature" ----
-  // Single color: "devotion to [color] is less than [N]"
-  // Dual color: "devotion to [color] and [color] is less than [N]"
-  // Scryfall uses word-form numbers (five, seven, etc.) — uses module-scope WORD_TO_NUM.
+  // Single color: "devotion to [color] is less than [N]" Dual color: "devotion to [color] and [color] is less than [N]" Scryfall uses
+  // word-form numbers (five, seven, etc.) — uses module-scope WORD_TO_NUM.
   const devotionRegex = /as long as your devotion to (\w+)(?:\s+and\s+(\w+))?\s+is less than (\w+)/i;
   const devotionMatch = oracle.match(devotionRegex);
   if (devotionMatch) {
@@ -4448,8 +3918,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const thresholdRaw = devotionMatch[3].toLowerCase();
     const threshold = WORD_TO_NUM[thresholdRaw] !== undefined ? WORD_TO_NUM[thresholdRaw] : parseInt(thresholdRaw) || 5;
     if (color1) {
-      pushEff('4', EFFECT_TYPE.REMOVE_TYPE,
-        { types: ['Creature'], devotionCondition: { colors: color2 ? [color1, color2] : [color1], threshold } },
+      pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { types: ['Creature'], devotionCondition: { colors: color2 ? [color1, color2] : [color1], threshold } },
         { appliesTo: null, scope: 'targeted', selfTarget: true },
         `Not a creature unless devotion to ${devotionMatch[1]}${color2 ? ' and ' + devotionMatch[2] : ''} is ${threshold}+.`);
     }
@@ -4457,10 +3926,9 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   // ---- Layer 7c: P/T modification ----
   // Standard: "[filter] get +X/+Y"
-  // Anchor also matches after ", and " / " and " to catch compound sentences like
-  // "red creatures get +2/+0 and white creatures get +0/+2" (e.g. Agrus Kos).
-  // … and after a comma that opens another target's clause: "target creature gets +3/+3, up to
-  // one other target creature gets +2/+2, and …" (Arm the Cathars, Blue Dragon).
+  // Anchor also matches after ", and " / " and " to catch compound sentences like "red creatures get +2/+0 and white creatures get +0/+2"
+  // (e.g. Agrus Kos). … and after a comma that opens another target's clause: "target creature gets +3/+3, up to one other target creature
+  // gets +2/+2, and …" (Arm the Cathars, Blue Dragon).
   const boostRegex = /(?:^|\.|,?\s+and\s+|,\s+(?=(?:up to \w+\s+)?(?:(?:an)?other\s+)?target\b))\s*(.+?)\s+(?:you (?:control|own)\s+)?get[s]?\s+([+-]\d+)\/([+-]\d+)/gmi;
   let boostMatch;
   while ((boostMatch = boostRegex.exec(oracle)) !== null) {
@@ -4471,19 +3939,15 @@ function parseCardEffects(permanent, card, opts = {}) {
     // use only the last sentence segment as the actual filter text.
     if (filterText.includes('.')) {
       const segments = filterText.split(/\.\s*/);
-      // "Choose target creature. Until end of turn, target creature gets +2/+0" — the duration
-      // is not part of the subject.
+      // "Choose target creature. Until end of turn, target creature gets +2/+0" — the duration is not part of the subject.
       filterText = stripDurationPrefix(segments[segments.length - 1].trim());
-      // ("Choose target creature. Until end of turn, that creature gets …" keeps to the sentence
-      // that names the target. A spell only: in a fired ability a pronoun has been written out as
-      // the target it stands for - "Untap target creature. Target creature gets +2/+2" - so a
-      // second "target" there is no second target.)
-      // (Or a pronoun for the target of the sentence before, as for the grant below.)
+      // ("Choose target creature. Until end of turn, that creature gets …" keeps to the sentence that names the target. A spell only: in a
+      // fired ability a pronoun has been written out as the target it stands for - "Untap target creature. Target creature gets +2/+2" - so
+      // a second "target" there is no second target.) (Or a pronoun for the target of the sentence before, as for the grant below.)
       _boostCrossed = !!permanent.isSpell && (/\btarget\b/i.test(filterText) || /^(?:it|they|that (?:creature|permanent|land|artifact|enchantment)|those (?:creatures|permanents))$/i.test(filterText));
-      // "Untap target creature. It gets +3/+3" — resolve "It" pronoun to "target [type]"
-      // from the prior sentence, mirroring the same resolution in haveAbilityRegex.
-      // The controller words go with it: "Untap target creature you control. It gets +2/+2"
-      // (Vow to Erebor) offered the opponent's creatures too.
+      // "Untap target creature. It gets +3/+3" — resolve "It" pronoun to "target [type]" from the prior sentence, mirroring the same
+      // resolution in haveAbilityRegex. The controller words go with it: "Untap target creature you control. It gets +2/+2" (Vow to Erebor)
+      // offered the opponent's creatures too.
       if (/^it$/i.test(filterText) && segments.length >= 2) {
         const prevSeg = segments[segments.length - 2].trim();
         const tRef = prevSeg.match(/(?:^(?:choose\s+(?:a|an|one)|target)|\btarget)\s+([\w][\w\s]*?)(\s+you\s+(?:control|own))?$/i);
@@ -4491,10 +3955,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       if (!filterText) continue;
     }
-    // "Target player creates X 2/2 black Zombie creature tokens, then up to one target creature
-    // gets -1/-1 …" (Dark Salvation): the subject is the target after ", then". Likewise the card
-    // itself ("mill two cards, then this creature gets …", Stubborn Burrowfiend) and, in a spell,
-    // the target chosen before ("Mill four cards, then that creature gets …", Drown in Filth).
+    // "Target player creates X 2/2 black Zombie creature tokens, then up to one target creature gets -1/-1 …" (Dark Salvation): the subject
+    // is the target after ", then". Likewise the card itself ("mill two cards, then this creature gets …", Stubborn Burrowfiend) and, in a
+    // spell, the target chosen before ("Mill four cards, then that creature gets …", Drown in Filth).
     {
       const _thenParts = filterText.split(/,\s*then\s+/i);
       const _thenLast = _thenParts[_thenParts.length - 1].trim();
@@ -4507,77 +3970,65 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
     // Fix: Strip a leading ability-word prefix ("Animal May-Ham — Other Spiders … get +1/+1").
-    // Ability words are title-case flavor phrases followed by an em/en-dash and have no rules
-    // meaning (CR 207.2c); without stripping, "Animal May-Ham —" bleeds into the first subtype.
-    // Guarded to title-case words only so it never strips saga chapters ("I — ") or "Choose one —".
+    // Ability words are title-case flavor phrases followed by an em/en-dash and have no rules meaning (CR 207.2c); without stripping,
+    // "Animal May-Ham —" bleeds into the first subtype. Guarded to title-case words only so it never strips saga chapters ("I — ") or
+    // "Choose one —".
     filterText = filterText.replace(/^[A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*\s+[—–]\s+/, '').trim();
     // Fix: Strip trailing "gains [ability] and" artifact from "[filter] gains [ability] and gets [PT]" patterns.
     // The boostRegex captures everything before "gets", so "gains trample and" bleeds into the filter.
     filterText = filterText.replace(/\s+gains?\s+[\w\s]+?\s+and\s*$/i, '').trim();
     // Fix: Strip trailing "becomes [word(s)] and" from "[filter] becomes [color/type] and gets [PT]".
-    // e.g. "Target creature becomes green and gets +1/+0" → filterText "Target creature becomes green and"
-    // → strip → "Target creature". Without this, the filter requires a "Becomes" creature subtype.
+    // e.g. "Target creature becomes green and gets +1/+0" → filterText "Target creature becomes green and" → strip → "Target creature".
+    // Without this, the filter requires a "Becomes" creature subtype.
     filterText = filterText.replace(/\s+becomes?\s+[\w\s]+?\s+and\s*$/i, '').trim();
-    // The same in a three-part list: "this creature becomes a Dragon, gets +5/+3, and gains flying
-    // and trample" (Dragonsoul Knight).
+    // The same in a three-part list: "this creature becomes a Dragon, gets +5/+3, and gains flying and trample" (Dragonsoul Knight).
     filterText = filterText.replace(/\s+becomes?\s+[\w\s]+?,$/i, '').trim();
     if (!filterText) continue;
-    // "… the "legend rule" doesn't apply to them, and Samurai you control get +2/+2" (Mothers
-    // Yamazaki): the match began at the sentence, before a closed quote; the subject is the
-    // clause after the last ", and". (A quote left open means the "gets" is inside a quoted
+    // "… the "legend rule" doesn't apply to them, and Samurai you control get +2/+2" (Mothers Yamazaki): the match began at the sentence,
+    // before a closed quote; the subject is the clause after the last ", and". (A quote left open means the "gets" is inside a quoted
     // ability, skipped below.)
     if (filterText.includes('"') && (filterText.match(/"/g) || []).length % 2 === 0) {
       const _afterQuote = filterText.slice(filterText.lastIndexOf('"') + 1).match(/,\s+and\s+(.+)$/i);
       if (_afterQuote) filterText = _afterQuote[1].trim();
     }
     // Multiplayer: The optional "you control" group in boostRegex strips "you control" from group 1.
-    // Re-append it so buildAppliesToFromText can apply the controller filter wrapper.
-    // Only the subject's own sentence counts: in "Choose target creature you control. Until end
-    // of turn, target creature gets +2/+0" the "you control" belongs to the choosing sentence.
+    // Re-append it so buildAppliesToFromText can apply the controller filter wrapper. Only the subject's own sentence counts: in "Choose
+    // target creature you control. Until end of turn, target creature gets +2/+0" the "you control" belongs to the choosing sentence.
     if (/\byou (?:control|own)\b/i.test(boostMatch[0].split(/\.\s+/).pop()) && !/\byou (?:control|own)\b/i.test(filterText)) {
       filterText += ' you control';
     }
     // Skip if filterText doesn't reference permanents
     if (!filterReferencesPermanents(filterText)) continue;
-    // Skip if the filter contains a quote — it matched inside a quoted ability string
-    // (e.g. a saga chapter: 'II — This Saga gains "{2}, {T}: Create…" token gets +1/+1').
+    // Skip if the filter contains a quote — it matched inside a quoted ability string (e.g. a saga chapter: 'II — This Saga gains "{2},
+    // {T}: Create…" token gets +1/+1').
     if (filterText.includes('"')) continue;
-    // The regex prefix `(?:^|\.|,?\s+and\s+)` makes boostMatch.index point at the
-    // delimiter that ENDS the previous sentence (e.g. the period closing a triggered
-    // line above). Using that raw index for the line-based guards below would test the
-    // wrong (often triggered) line — e.g. Mantle of the Ancients' static boost sitting
-    // on its own line right after a "When this Aura enters, …" trigger. Recompute the
-    // start of the sentence that actually contains the "+N/+N", from the match end.
+    // The regex prefix `(?:^|\.|,?\s+and\s+)` makes boostMatch.index point at the delimiter that ENDS the previous sentence (e.g. the
+    // period closing a triggered line above). Using that raw index for the line-based guards below would test the wrong (often triggered)
+    // line — e.g. Mantle of the Ancients' static boost sitting on its own line right after a "When this Aura enters, …" trigger. Recompute
+    // the start of the sentence that actually contains the "+N/+N", from the match end.
     const _boostEnd = boostMatch.index + boostMatch[0].length;
-    const _boostSentPos = Math.max(
-      oracle.lastIndexOf('.', _boostEnd - 1),
-      oracle.lastIndexOf('\n', _boostEnd - 1)
-    ) + 1;
-    // Skip if this match falls inside a triggered-ability sentence ("Whenever/When/At...").
-    // e.g. "Whenever Agrus Kos attacks, attacking red creatures get +2/+0 and attacking
-    // white creatures get +0/+2" — both "get" clauses are part of the trigger, not static
-    // continuous effects. The trigger's pseudo-permanent parses them correctly on activation.
+    const _boostSentPos = _sentStartBefore(_boostEnd);
+    // Skip if this match falls inside a triggered-ability sentence ("Whenever/When/At..."). e.g. "Whenever Agrus Kos attacks, attacking red
+    // creatures get +2/+0 and attacking white creatures get +0/+2" — both "get" clauses are part of the trigger, not static continuous
+    // effects. The trigger's pseudo-permanent parses them correctly on activation.
     if (_isInTriggeredSentence(_boostSentPos)) continue;
     // Skip matches inside the effect portion of an activated ability ("{cost}: ...")
     if (_isInActivatedEffect(_boostSentPos)) continue;
     const boostMatchCond = _getConditionForPos(_boostSentPos);
     const boostEffCountBefore = effects.length;
-    // The boost's own sentence: a lazy match can start sentences earlier, and an earlier "for
-    // each" is not this count ("For each land card revealed this way, you create … token. Then
-    // creatures you control get +1/+1 … for each nonland card revealed this way." — Phabine).
+    // The boost's own sentence: a lazy match can start sentences earlier, and an earlier "for each" is not this count ("For each land card
+    // revealed this way, you create … token. Then creatures you control get +1/+1 … for each nonland card revealed this way." — Phabine).
     const fullSentence = _throughSentenceEnd(oracle, _boostSentPos, boostMatch.index + boostMatch[0].length) || boostMatch[0];
     const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets: _maxTgts, isTargetPlayerControl: _boostTPC } = buildAppliesToFromText(filterText);
     const _buildResult = { isSpellTarget: !!needsTargetSelection, maxTargets: _maxTgts || 1, isTargetPlayerControl: !!_boostTPC };
     const _needsTarget = isTargeted;
     const selfAffect = isSelf ? true : detectSelfAffect(filterText);
 
-    // Recipients of this boost. Normally a single filter, but a bestow conjunction —
-    // "This creature and enchanted creature each get +X/+X" (Nighthowler) — must be treated as a
-    // pure SELF boost, not a combined OR filter. buildAppliesToFromText would OR "this creature"
-    // (fn:()=>true) with "enchanted creature", producing a filter that matches EVERY permanent and
-    // leaks the boost onto the whole board. A self boost is correct for both states: while a
-    // creature on the battlefield it boosts only itself; once bestowed, engine-layer's bestow
-    // redirect (CR 702.102) moves the self-target effect onto the enchanted creature automatically.
+    // Recipients of this boost. Normally a single filter, but a bestow conjunction — "This creature and enchanted creature each get +X/+X"
+    // (Nighthowler) — must be treated as a pure SELF boost, not a combined OR filter. buildAppliesToFromText would OR "this creature"
+    // (fn:()=>true) with "enchanted creature", producing a filter that matches EVERY permanent and leaks the boost onto the whole board. A
+    // self boost is correct for both states: while a creature on the battlefield it boosts only itself; once bestowed, engine-layer's
+    // bestow redirect (CR 702.102) moves the self-target effect onto the enchanted creature automatically.
     let recipients = [{ isSelf, isTargeted: _needsTarget, fn, selfAffect, build: _buildResult, desc }];
     const _conjMatch = filterText.match(/^(.+?)\s+and\s+(.+?)$/i);
     if (_conjMatch) {
@@ -4586,12 +4037,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       const _selfPart = _pa.isSelf ? _pa : (_pb.isSelf ? _pb : null);
       const _enchPart = _pa.isTargeted ? _pa : (_pb.isTargeted ? _pb : null);
       if (_selfPart && _enchPart && _selfPart !== _enchPart) {
-        recipients = [
-          { isSelf: true, isTargeted: false, fn: _selfPart.fn, selfAffect: true,
+        recipients = [{ isSelf: true, isTargeted: false, fn: _selfPart.fn, selfAffect: true,
             build: { isSpellTarget: false, maxTargets: 1 }, desc: _selfPart.desc },
         ];
-        // "This creature and another target creature each get +1/+0" (Deadly Dancer): a chosen
-        // target is a second recipient, with a picker of its own.
+        // "This creature and another target creature each get +1/+0" (Deadly Dancer): a chosen target is a second recipient, with a picker
+        // of its own.
         if (_enchPart.needsTargetSelection && _enchPart.fn) {
           recipients.push({ isSelf: false, isTargeted: true, fn: _enchPart.fn, selfAffect: false,
             build: { isSpellTarget: true, maxTargets: _enchPart.maxTargets || 1 }, desc: _enchPart.desc });
@@ -4605,20 +4055,19 @@ function parseCardEffects(permanent, card, opts = {}) {
       const _ctx = { isSelf: rcpt.isSelf, isTargeted: rcpt.isTargeted, fn: rcpt.fn, selfAffect: rcpt.selfAffect };
       if (forEachMatch) {
         let countTarget = forEachMatch[1].trim().replace(/\.$/, '');
-        // The count ends where the sentence moves on to a second predicate — Nephilim Epochal:
-        // "for each other Nephilim you control and can't be blocked by monocolored creatures".
+        // The count ends where the sentence moves on to a second predicate — Nephilim Epochal: "for each other Nephilim you control and
+        // can't be blocked by monocolored creatures".
         countTarget = countTarget.replace(/,?\s+and\s+(?:is|are|has|have|gains?|gets?|loses?|can't|cannot|can|must|doesn't|don't|attacks?|blocks?)\b.*$/i, '').trim();
         // "… in your graveyard, then you may have this creature fight …" (Kraul Harpooner).
         countTarget = countTarget.replace(/(\bgraveyards?),\s+then\b.*$/i, '$1');
-        // "For each counter removed this way, this creature gets +1/+0" (Hex Parasite), "For each
-        // card discarded this way, creatures you control get +1/+0" (Pyretic Charge): the count
-        // comes first and ends at the comma before the boost's clause.
+        // "For each counter removed this way, this creature gets +1/+0" (Hex Parasite), "For each card discarded this way, creatures you
+        // control get +1/+0" (Pyretic Charge): the count comes first and ends at the comma before the boost's clause.
         const _ptInCount = countTarget.search(/[+-]\d+\/[+-]\d+/);
         if (_ptInCount > 0 && countTarget.lastIndexOf(',', _ptInCount) > 0 && !/\sand\s+[+-]\d+\/[+-]\d+\s+for each\s/i.test(countTarget)) {
           countTarget = countTarget.slice(0, countTarget.lastIndexOf(',', _ptInCount)).trim();
         }
-        // ", plus 3": what _normalizeWhereXIs writes for "where X is 3 plus the number of …"
-        // (Muscle Burst, Kjeldoran War Cry, Ancestral Anger).
+        // ", plus 3": what _normalizeWhereXIs writes for "where X is 3 plus the number of …" (Muscle Burst, Kjeldoran War Cry, Ancestral
+        // Anger).
         let forEachOffset = 0;
         const _offsetMatch = countTarget.match(/,\s*plus\s+(\d+)$/i);
         if (_offsetMatch) { forEachOffset = parseInt(_offsetMatch[1], 10); countTarget = countTarget.slice(0, _offsetMatch.index).trim(); }
@@ -4629,9 +4078,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           maxCount = parseInt(maxMatch[1]);
           countTarget = countTarget.replace(/,?\s*to a maximum of \d+/i, '').trim();
         }
-        // Handle "for each X and each Y" or "for each X you control and each Y in your graveyard",
-        // and "+1/+1 for each creature you control and +1/+1 for each Aura you control" (Eidolon
-        // of Countless Battles), each count with its own boost.
+        // Handle "for each X and each Y" or "for each X you control and each Y in your graveyard", and "+1/+1 for each creature you control
+        // and +1/+1 for each Aura you control" (Eidolon of Countless Battles), each count with its own boost.
         const _ptParts = countTarget.split(/\s+and\s+(?=[+-]\d+\/[+-]\d+\s+for each\s)/i);
         const andEachParts = (_ptParts.length > 1 ? _ptParts : countTarget.split(/\s+and\s+(?:each|every)\s+/i)).map((x, i) => {
           const own = i ? x.match(/^([+-]\d+)\/([+-]\d+)\s+for each\s+(.+)$/i) : null;
@@ -4660,15 +4108,13 @@ function parseCardEffects(permanent, card, opts = {}) {
           }
           return;
         }
-        // Keep "you control" in forEachDesc so _computeForEachCount filters by controller.
-        // "Each creature you control attacking a player gets … for each creature that player
-        // controls" (Jurin): that player is the one each creature is attacking.
-        // Keep "in your graveyard" too: whose graveyard it is is read from it (_countInGraveyards).
+        // Keep "you control" in forEachDesc so _computeForEachCount filters by controller. "Each creature you control attacking a player
+        // gets … for each creature that player controls" (Jurin): that player is the one each creature is attacking. Keep "in your
+        // graveyard" too: whose graveyard it is is read from it (_countInGraveyards).
         let cleanTarget = countTarget;
         if (/\battacking a player\b/i.test(fullSentence)) cleanTarget = cleanTarget.replace(/\bthat player controls$/i, 'defending player controls');
-        // A count the board cannot give is entered by hand on the row of the spell or ability
-        // (_isByHandCount). ("For each creature blocking it" is counted from the blocks picked on
-        // the blockers, _computeForEachCount.)
+        // A count the board cannot give is entered by hand on the row of the spell or ability (_isByHandCount). ("For each creature
+        // blocking it" is counted from the blocks picked on the blockers, _computeForEachCount.)
         const byHand = _isByHandCount(countTarget);
         const isGraveyard = !byHand && countTarget.toLowerCase().includes('graveyard');
         const _effFe = pushEff('7c', EFFECT_TYPE.MODIFY_PT, {
@@ -4692,35 +4138,29 @@ function parseCardEffects(permanent, card, opts = {}) {
         return;
       }
 
-      const _effBoost = pushEff('7c', EFFECT_TYPE.MODIFY_PT,
-        { power: parseInt(boostMatch[2]), toughness: parseInt(boostMatch[3]) },
-        _ctx,
+      const _effBoost = pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: parseInt(boostMatch[2]), toughness: parseInt(boostMatch[3]) }, _ctx,
         `${filterText} get ${boostMatch[2]}/${boostMatch[3]}. ${rcpt.desc}`,
-        // A match that began in an earlier sentence ("… and gains first strike until end of turn.
-        // Up to one other target creature gets +0/+2" - Rally Maneuver) is placed at the sentence
-        // its subject is in, so it gets that target's slot.
+        // A match that began in an earlier sentence ("… and gains first strike until end of turn. Up to one other target creature gets
+        // +0/+2" - Rally Maneuver) is placed at the sentence its subject is in, so it gets that target's slot.
         { _oraclePos: _boostCrossed ? _boostSentPos : boostMatch.index });
       _applyTargetInfo(_effBoost, rcpt.build, rcpt.fn);
     };
     for (const rcpt of recipients) {
       const _rcptStart = effects.length;
       _emitBoostFor(rcpt);
-      // The source's half of "this creature and another target creature each get …" keeps to the
-      // source when the other half's target is chosen (Battlefield.setTarget).
+      // The source's half of "this creature and another target creature each get …" keeps to the source when the other half's target is
+      // chosen (Battlefield.setTarget).
       if (recipients.length > 1 && rcpt.isSelf) for (let ei = _rcptStart; ei < effects.length; ei++) effects[ei]._sourceHalf = true;
     }
     // Apply "as long as" condition to newly generated effects
     if (boostMatchCond) {
-      for (let ei = boostEffCountBefore; ei < effects.length; ei++) {
-        effects[ei].asLongAsCondition = boostMatchCond;
-      }
+      for (let ei = boostEffCountBefore; ei < effects.length; ei++) effects[ei].asLongAsCondition = boostMatchCond;
     }
   }
 
   // ---- Layer 7c: "double [the] power/toughness of [filter]" / "double [X]'s power/toughness" ----
-  // Doubling a creature's power/toughness adds its current value as a +N/+N MODIFY_PT that is
-  // computed at apply time (engine-apply reads state.power/state.toughness via doublePower/
-  // doubleToughness flags). Two grammatical forms:
+  // Doubling a creature's power/toughness adds its current value as a +N/+N MODIFY_PT that is computed at apply time (engine-apply reads
+  // state.power/state.toughness via doublePower/ doubleToughness flags). Two grammatical forms:
   //   of-form:    "double the power and toughness of each creature you control"  (Unnatural Growth)
   //   possessive: "double target creature's power" / "double this card's power" (Unleash Fury, Tifa)
   // Triggered/activated sentences are skipped here and re-parsed from the pseudo-perm at fire time.
@@ -4738,8 +4178,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       let _dFilter = _dm[_df.filterGroup].trim();
       // Possessive pronouns ("its", "their") refer to the source permanent itself.
       if (/^(its|their|his|her)$/i.test(_dFilter)) _dFilter = 'it';
-      // "Choose target creature you control. Until end of turn, double its power …" (World War
-      // Hulk): "its" is the target named earlier on the same line.
+      // "Choose target creature you control. Until end of turn, double its power …" (World War Hulk): "its" is the target named earlier on
+      // the same line.
       if (_df.pronoun) {
         const _dLine = oracle.slice(oracle.lastIndexOf('\n', _dm.index) + 1, _dm.index);
         const _dNamed = _dLine.match(/.*\b((?:up to one\s+)?(?:another\s+)?target\s+[^.]+?)\.\s/i);
@@ -4750,8 +4190,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (_dFilter.includes('"')) continue;
       const _dDoublePower = /power/.test(_ptWhich);
       const _dDoubleToughness = /toughness/.test(_ptWhich);
-      // "Triple target creature's power and toughness" (Tifa's Limit Break) gives it twice its
-      // value; "double target creature's power X times" (Exponential Growth, X = 2) 2^X - 1 times.
+      // "Triple target creature's power and toughness" (Tifa's Limit Break) gives it twice its value; "double target creature's power X
+      // times" (Exponential Growth, X = 2) 2^X - 1 times.
       let _dFactor = /^triple/i.test(_dm[0]) ? 3 : 2;
       {
         const _dTimes = oracle.slice(_dm.index + _dm[0].length).match(/^\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+times\b/i);
@@ -4771,8 +4211,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // (A Saga chapter's doubling waits for its lore counter like the rest of the chapter.)
       const _dCond = _getConditionForPos(_dm.index);
       if (_dCond) _dEff.asLongAsCondition = _dCond;
-      // "… double its power and toughness and it gains trample" (World War Hulk): the keywords
-      // go to the same creature. haveAbilityRegex skips the span ("it" there is the source).
+      // "… double its power and toughness and it gains trample" (World War Hulk): the keywords go to the same creature. haveAbilityRegex
+      // skips the span ("it" there is the source).
       if (_df.pronoun) {
         const _dGrant = oracle.slice(_dm.index + _dm[0].length).match(/^\s+and\s+(?:it\s+)?(?:gains?|has)\s+([a-z, ]+?)(?=\s+until\b|[.\n]|$)/i);
         const _dKws = _dGrant ? _dGrant[1].toLowerCase().split(/,\s*(?:and\s+)?|\s+and\s+/).map(k => k.trim()).filter(Boolean) : [];
@@ -4796,11 +4236,9 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Boosts whose magnitude is a P/T characteristic rather than a fixed number.
   //   "its power"         → the recipient's OWN characteristic (Berserk: +X/+0, X = its power)
   //   "this creature's …" → the SOURCE permanent's characteristic
-  // The power dimension always gets +X; the toughness dimension gets +X only for "+X/+X".
-  // Triggered/activated sentences are skipped — the trigger's fire-time path substitutes X
-  // numerically (cards-battlefield.js) so the boost is re-parsed as a plain +N/+N later.
-  // "<target> gets +4/-X until end of turn, where X is its toughness minus 1" (Blood Lust): the
-  // toughness is the target's as the spell resolved.
+  // The power dimension always gets +X; the toughness dimension gets +X only for "+X/+X". Triggered/activated sentences are skipped — the
+  // trigger's fire-time path substitutes X numerically (cards-battlefield.js) so the boost is re-parsed as a plain +N/+N later. "<target>
+  // gets +4/-X until end of turn, where X is its toughness minus 1" (Blood Lust): the toughness is the target's as the spell resolved.
   {
     const toughLessRegex = /(?:^|\.|,)\s*([^.,\n]+?)\s+gets?\s+([+-]\d+)\/-X(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+its\s+toughness\s+minus\s+(\d+)/gmi;
     let tlMatch;
@@ -4810,8 +4248,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       const built = buildAppliesToFromText(tlFilter);
       // It shares the target of the branch before it, not a second pick.
       const earlier = effects.find(e => e.scope === 'targeted' && !e.selfTarget && e._oraclePos !== undefined);
-      const tlEff = pushEff('7c', EFFECT_TYPE.MODIFY_PT,
-        { power: parseInt(tlMatch[2]), toughness: 0, toughnessLessOwn: parseInt(tlMatch[3]) },
+      const tlEff = pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: parseInt(tlMatch[2]), toughness: 0, toughnessLessOwn: parseInt(tlMatch[3]) },
         { isSelf: built.isSelf, isTargeted: built.isTargeted, fn: built.fn, selfAffect: built.isSelf ? true : detectSelfAffect(tlFilter) },
         `Gets ${tlMatch[2]}/-X, where X is its toughness minus ${tlMatch[3]}. ${built.desc}`,
         { _oraclePos: tlMatch.index });
@@ -4824,13 +4261,10 @@ function parseCardEffects(permanent, card, opts = {}) {
   const charBoostRegex = /(?:^|\.|,?\s+and\s+)\s*(.+?)\s+get[s]?\s+[+-]X\/[+-](X|0)(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+(its|that\s+creature['’]s|this\s+(?:creature|permanent|card)['’]?s?)\s+(power|toughness)\b/gmi;
   let charBoostMatch;
   while ((charBoostMatch = charBoostRegex.exec(oracle)) !== null) {
-    // Recompute the start of the sentence containing the boost (the regex prefix points at
-    // the delimiter that ENDS the previous sentence), then skip triggered/activated lines.
+    // Recompute the start of the sentence containing the boost (the regex prefix points at the delimiter that ENDS the previous sentence),
+    // then skip triggered/activated lines.
     const _cbEnd = charBoostMatch.index + charBoostMatch[0].length;
-    const _cbSentPos = Math.max(
-      oracle.lastIndexOf('.', _cbEnd - 1),
-      oracle.lastIndexOf('\n', _cbEnd - 1)
-    ) + 1;
+    const _cbSentPos = _sentStartBefore(_cbEnd);
     if (_isInTriggeredSentence(_cbSentPos)) continue;
     if (_isInActivatedEffect(_cbSentPos)) continue;
     let cbFilter = charBoostMatch[1].trim();
@@ -4843,16 +4277,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     cbFilter = cbFilter.replace(/\s+becomes?\s+[\w\s]+?\s+and\s*$/i, '').trim();
     if (!cbFilter || !filterReferencesPermanents(cbFilter) || cbFilter.includes('"')) continue;
     const cbToughDim = /^x$/i.test(charBoostMatch[2]);          // toughness dimension gets +X?
-    // ("that creature's power" is what a fired ability's "its power" was rewritten to:
-    // Arahbo, Roar of the World.)
+    // ("that creature's power" is what a fired ability's "its power" was rewritten to: Arahbo, Roar of the World.)
     const cbFrom = /^(?:its|that\s)/i.test(charBoostMatch[3]) ? 'self' : 'source';
     const cbWhich = charBoostMatch[4].toLowerCase();            // 'power' | 'toughness'
     const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets } = buildAppliesToFromText(cbFilter);
     const cbBuild = { isSpellTarget: !!needsTargetSelection, maxTargets: maxTargets || 1 };
     const cbSelfAffect = isSelf ? true : detectSelfAffect(cbFilter);
     const cbSubj = cbFrom === 'self' ? 'its' : "this creature's";
-    const _cbEff = pushEff('7c', EFFECT_TYPE.MODIFY_PT,
-      { power: 0, toughness: 0, charBoost: true, charFrom: cbFrom, charWhich: cbWhich,
+    const _cbEff = pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0, charBoost: true, charFrom: cbFrom, charWhich: cbWhich,
         charPowerDim: true, charToughDim: cbToughDim },
       { isSelf, isTargeted, fn, selfAffect: cbSelfAffect },
       `Gets +X/+${cbToughDim ? 'X' : '0'}, where X is ${cbSubj} ${cbWhich}. ${desc}`,
@@ -4866,19 +4298,13 @@ function parseCardEffects(permanent, card, opts = {}) {
   while ((colorSetMatch = colorSetRegex.exec(oracle)) !== null) {
     const csFilterText = colorSetMatch[1].trim();
     if (/\bthat$/i.test(csFilterText)) continue; // relative clause ("…token that's red"), see setTypeRegex
-    // A condition, not a colour change: "When this Aura enters, if enchanted creature is red, tap
-    // it" (Ray of Frost made every permanent red).
+    // A condition, not a colour change: "When this Aura enters, if enchanted creature is red, tap it" (Ray of Frost).
     if (/\b(?:if|when|whenever|as long as|unless|while)\b/i.test(csFilterText)) continue;
     // Skip overlaps with "in addition to" (handled by addTypeRegex)
     const afterMatch = oracle.substring(colorSetMatch.index + colorSetMatch[0].length, colorSetMatch.index + colorSetMatch[0].length + 30);
     if (/in addition to/i.test(afterMatch)) continue;
-    // Compound subject naming permanents together with spells and/or cards outside the
-    // battlefield (Mycosynth Lattice: "All cards that aren't on the battlefield, spells,
-    // and permanents are colorless"). The single-class branches below can't represent this:
-    // filterReferencesPermanents bails the moment it sees "spells", and filterReferencesSpells
-    // bails on the comma-separated list. Detect the combined scope explicitly and emit one
-    // SET_COLOR that covers permanents, spells, and (flagged for the zone panels) cards in
-    // exile / graveyard / the command zone.
+    // Compound subject (Mycosynth Lattice: "All cards that aren't on the battlefield, spells, and permanents are
+    // colorless"): one SET_COLOR for permanents, spells and (flagged for the zone panels) cards outside the battlefield.
     const csNamesPermanents = /\bpermanents?\b/i.test(csFilterText);
     const csNamesSpells = /\bspells?\b/i.test(csFilterText);
     const csNamesNonBfCards = /\bcards?\b[^.]*\b(?:aren'?t|are not|isn'?t|is not)\b[^.]*\bon the battlefield\b/i.test(csFilterText);
@@ -4895,10 +4321,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // Spell path: "burn spells you cast are white"
     if (!filterReferencesPermanents(csFilterText) && filterReferencesSpells(csFilterText)) {
-      let csSpellFilter = csFilterText;
-      if (_youStrippedAfterSubject(colorSetMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(csSpellFilter)) {
-        csSpellFilter += ' you cast';
-      }
+      const csSpellFilter = _youStrippedAfterSubject(colorSetMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(csFilterText)
+        ? csFilterText + ' you cast' : csFilterText;
       const csSpellApplies = buildSpellAppliesToFromText(csSpellFilter);
       const csSpellColor = colorSetMatch[2].toLowerCase();
       const csSpellColors = csSpellColor === 'colorless' ? [] : [COLOR_NAMES[csSpellColor]];
@@ -4910,16 +4334,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     if (!filterReferencesPermanents(csFilterText)) continue;
     // setTypeRegex already emitted this sentence's colour (Darkest Hour: "All creatures are black").
-    {
-      const csStart = colorSetMatch.index, csEnd = csStart + colorSetMatch[0].length;
-      if (_stColorRanges.some(r => csStart < r.end && csEnd > r.start)) continue;
-    }
+    if (_stColorRanges.some(r => colorSetMatch.index < r.end && colorSetMatch.index + colorSetMatch[0].length > r.start)) continue;
     const csColor = colorSetMatch[2].toLowerCase();
-    // Multiplayer: restore "you control" stripped by optional regex group
-    let csSubjectText = csFilterText;
-    if (_youStrippedAfterSubject(colorSetMatch) && !/\byou (?:control|own)\b/i.test(csSubjectText)) {
-      csSubjectText += ' you control';
-    }
+    const csSubjectText = _withYouControl(colorSetMatch, csFilterText);
     const { fn: csFn, desc: csDesc, isSelf: csIsSelf, isTargeted: csIsTargeted } = buildAppliesToFromText(csSubjectText);
     const csColors = csColor === 'colorless' ? [] : [COLOR_NAMES[csColor]];
     pushEff('5', EFFECT_TYPE.SET_COLOR, { colors: csColors },
@@ -4932,8 +4349,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   let allColorsMatch;
   while ((allColorsMatch = allColorsRegex.exec(oracle)) !== null) {
     const acFilterText = allColorsMatch[1].trim();
-    // "This [type] is all colors" (Transguild Courier) is a characteristic-defining ability
-    // (CR 604.3): it applies in Layer 5 before any other colour effect, whatever its timestamp.
+    // "This [type] is all colors" (Transguild Courier) is a CDA (CR 604.3): Layer 5, before any other colour effect.
     if (/^\s*this\s+\w+\s*$/i.test(acFilterText)) {
       if (_isInActivatedEffect(allColorsMatch.index) || _isInTriggeredSentence(allColorsMatch.index)) continue;
       pushEff('5', EFFECT_TYPE.SET_COLOR, { colors: ['W', 'U', 'B', 'R', 'G'] },
@@ -4943,10 +4359,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       continue;
     }
     if (!filterReferencesPermanents(acFilterText)) continue;
-    let acSubjectText = acFilterText;
-    if (_youStrippedAfterSubject(allColorsMatch) && !/\byou (?:control|own)\b/i.test(acSubjectText)) {
-      acSubjectText += ' you control';
-    }
+    const acSubjectText = _withYouControl(allColorsMatch, acFilterText);
     const { fn: acFn, desc: acDesc, isSelf: acIsSelf, isTargeted: acIsTargeted } = buildAppliesToFromText(acSubjectText);
     pushEff('5', EFFECT_TYPE.SET_COLOR, { colors: ['W', 'U', 'B', 'R', 'G'] },
       { isSelf: acIsSelf, isTargeted: acIsTargeted, fn: acFn, selfAffect: detectSelfAffect(acSubjectText) },
@@ -4963,9 +4376,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const acAddFilterText = addColorMatch[1].trim();
     const acAddColor = addColorMatch[2].toLowerCase();
     const acAddColors = [COLOR_NAMES[acAddColor]];
-    // Compound subject (Painter's Servant: "All cards that aren't on the battlefield, spells,
-    // and permanents are the chosen color in addition to their other colors"). Same shape as
-    // the Mycosynth Lattice branch of colorSetRegex above, but additive.
+    // Compound subject (Painter's Servant): same shape as the Mycosynth Lattice branch of colorSetRegex, but additive.
     const acAddNamesPermanents = /\bpermanents?\b/i.test(acAddFilterText);
     const acAddNamesSpells = /\bspells?\b/i.test(acAddFilterText);
     const acAddNamesNonBfCards = /\bcards?\b[^.]*\b(?:aren'?t|are not|isn'?t|is not)\b[^.]*\bon the battlefield\b/i.test(acAddFilterText);
@@ -4980,10 +4391,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // Spell path
     if (!filterReferencesPermanents(acAddFilterText) && filterReferencesSpells(acAddFilterText)) {
-      let acAddSpellFilter = acAddFilterText;
-      if (_youStrippedAfterSubject(addColorMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(acAddSpellFilter)) {
-        acAddSpellFilter += ' you cast';
-      }
+      const acAddSpellFilter = _youStrippedAfterSubject(addColorMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(acAddFilterText)
+        ? acAddFilterText + ' you cast' : acAddFilterText;
       const acAddSpellApplies = buildSpellAppliesToFromText(acAddSpellFilter);
       pushEff('5', EFFECT_TYPE.ADD_COLOR, { colors: acAddColors },
         { appliesTo: acAddSpellApplies.fn, scope: 'global', selfTarget: false, affectsSelf: false },
@@ -4993,10 +4402,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     if (!filterReferencesPermanents(acAddFilterText)) continue;
     // Permanent path
-    let acAddSubjectText = acAddFilterText;
-    if (_youStrippedAfterSubject(addColorMatch) && !/\byou (?:control|own)\b/i.test(acAddSubjectText)) {
-      acAddSubjectText += ' you control';
-    }
+    const acAddSubjectText = _withYouControl(addColorMatch, acAddFilterText);
     const { fn: acAddFn, desc: acAddDesc, isSelf: acAddIsSelf, isTargeted: acAddIsTargeted } = buildAppliesToFromText(acAddSubjectText);
     pushEff('5', EFFECT_TYPE.ADD_COLOR, { colors: acAddColors },
       { isSelf: acAddIsSelf, isTargeted: acAddIsTargeted, fn: acAddFn, selfAffect: detectSelfAffect(acAddSubjectText) },
@@ -5004,19 +4410,16 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // ---- Layer 5: "[subject] becomes [color]" → SET_COLOR / ADD_COLOR ----
-  // Chaoslace ("Target spell or permanent becomes red"), Ancient Kavu ("This creature becomes
-  // colorless until end of turn"), Scrapbasket ("becomes all colors"), Indigo Faerie ("becomes
-  // blue in addition to its other colors") and the chosen-colour family (Rainbow Crow, Quickchange:
-  // "becomes the color or colors of your choice"). setTypeRegex only reaches the few of these
-  // whose text survives its skip-word list ("colorless" contains "less", "spell" is skipped).
-  // A colour that is chosen on resolution is emitted with params.colorChoice and no colours;
-  // Battlefield.setChosenColor fills it in from the colour dropdown on the spell / ability.
+  // Chaoslace ("Target spell or permanent becomes red"), Ancient Kavu, Scrapbasket ("becomes all colors"), Indigo Faerie
+  // ("... in addition to its other colors") and the chosen-colour family (Rainbow Crow, Quickchange: "the color or colors
+  // of your choice"). setTypeRegex reaches only the few whose text survives its skip-word list. A colour chosen on
+  // resolution is emitted with params.colorChoice and no colours; Battlefield.setChosenColor fills it in.
   const _bcColor = '(?:white|blue|black|red|green)';
   const becomesColorRegex = new RegExp(
     '(?:^|[.;,]\\s+|\\n)\\s*(?:until end of turn,\\s+)?(?:you may have\\s+)?' +
     '((?:(?:up to \\w+|any number of)\\s+)?(?:other\\s+)?target\\s+[^.,;:\\n]+?|this\\s+\\w+|(?:enchanted|equipped|that)\\s+\\w+)' +
-    // ("This card gains hexproof and becomes colorless" — Ultimate Spider-Man; "This creature gets
-    // +1/+1 and becomes the color of your choice" — Wild Mongrel: the same subject's other verb.)
+    // ("This card gains hexproof and becomes colorless", "This creature gets +1/+1 and becomes the color of your choice": the same subject's other
+    // verb.)
     '(?:\\s+(?:gets?\\s+[+-][\\dx]+\\/[+-][\\dx]+|(?:gains?|ha(?:s|ve))\\s+[^.,;:\\n"]+?)\\s+and)?' +
     '\\s+becomes?\\s+' +
     '(' + _bcColor + '(?:(?:,\\s*and\\s+|,\\s*|\\s+and\\s+)' + _bcColor + ')*|colorless|all colors' +
@@ -5030,8 +4433,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_stColorRanges.some(r => bcStart < r.end && bcEnd > r.start)) continue;
     if (_isInActivatedEffect(bcStart) || _isInTriggeredSentence(bcStart)) continue;
     const bcSubjectRaw = becomesColorMatch[1].trim();
-    // A spell on the stack cannot be picked as a target here; "spell or permanent" is offered
-    // as "permanent", and a spell-only target is left alone.
+    // A spell on the stack cannot be picked as a target here: "spell or permanent" is offered as "permanent", a spell-only target is left alone.
     let bcSubject = bcSubjectRaw.replace(/\bspell or permanent\b/i, 'permanent');
     if (/\bspells?\b/i.test(bcSubject)) continue;
     // "That creature" names the object the previous sentence targeted (Singe).
@@ -5043,13 +4445,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (bcIsChoice) {
       const bcChosen = COLOR_NAMES[String(permanent.chosenColor || '').toLowerCase()];
       bcColors = bcChosen ? [bcChosen] : [];
-    } else if (bcSpec === 'colorless') {
-      bcColors = [];
-    } else if (bcSpec === 'all colors') {
-      bcColors = ['W', 'U', 'B', 'R', 'G'];
-    } else {
-      bcColors = Object.keys(COLOR_NAMES).filter(c => new RegExp(`\\b${c}\\b`).test(bcSpec)).map(c => COLOR_NAMES[c]);
-    }
+    } else if (bcSpec === 'colorless') bcColors = [];
+    else if (bcSpec === 'all colors') bcColors = ['W', 'U', 'B', 'R', 'G'];
+    else bcColors = Object.keys(COLOR_NAMES).filter(c => new RegExp(`\\b${c}\\b`).test(bcSpec)).map(c => COLOR_NAMES[c]);
     const bcBuild = buildAppliesToFromText(bcSubject);
     const bcSubjectDesc = bcSubjectRaw.charAt(0).toUpperCase() + bcSubjectRaw.slice(1);
     const bcAdditive = !!becomesColorMatch[3];
@@ -5071,9 +4469,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // ---- Layer 7b: Set P/T ----
-  // Note: "enchanted/equipped creature gets +X/+Y" is handled by boostRegex above
-  // (buildAppliesToFromText returns isTargeted:true for those filter phrases).
-  // The old auraBoost parser was removed to prevent double-application.
+  // "enchanted/equipped creature gets +X/+Y" is boostRegex's (the old auraBoost parser was removed: double application).
   const auraSetPT = oracleLower.match(/(?:enchanted|equipped)\s+(?:(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\s+(?:has\s+)?base\s+power\s+and\s+toughness\s+(\d+)\/(\d+)/);
   if (auraSetPT) {
     pushEff('7b', EFFECT_TYPE.SET_PT,
@@ -5086,32 +4482,24 @@ function parseCardEffects(permanent, card, opts = {}) {
   const generalBasePTRegex = /(?:^|\.)\s*(.+?)\s+(?:you (?:control|own)\s+)?(?:have|has)\s+base\s+power\s+and\s+toughness\s+(\d+)\/(\d+)(?:\s+and\s+(?:are|is)\s+(\w+)((?:\s+in addition to\b)?))?/gmi;
   let generalBasePTMatch;
   while ((generalBasePTMatch = generalBasePTRegex.exec(oracle)) !== null) {
-    // The subject never spans sentences: "…on target creature. Until end of turn, each modified
-    // creature you control has base power and toughness 7/5" (Sephiroth, Fallen Hero).
-    // ("If it's a creature, it also has base power and toughness 2/2" — Azure Beastbinder: the
-    // rider's condition is taken out of the line and its "it" written out as the target, which
-    // leaves ", up to one target artifact, creature, or planeswalker an opponent controls also".)
-    // ('Target creature you control gains "…" and has base power and toughness 5/2' — Vincent's
-    // Limit Break: the quoted grant before the "and" is the quoted-ability parser's.)
-    // ("This creature becomes blue and has base power and toughness 5/4" — Surge Engine: the
-    // colour before the "and" is the colour parser's.)
+    // The subject never spans sentences: "…on target creature. Until end of turn, each modified creature you control has
+    // base power and toughness 7/5" (Sephiroth, Fallen Hero). ("If it's a creature, it also has …" - Azure Beastbinder: the
+    // rider's condition is taken out and its "it" written as the target, leaving ", up to one target … also".) A quoted grant
+    // before the "and" (Vincent's Limit Break) or a colour before it (Surge Engine) is the other parser's.
     const gbpFilterText = stripDurationPrefix(generalBasePTMatch[1].trim().split(/\.\s+/).pop().replace(/^["\u201d\s]+/, '').trim())
       .replace(/^,\s*/, '').replace(/\s+also$/i, '')
       .replace(/^((?:up to \w+ (?:other )?|another )?target [^,."]+?)\s+(?:gains?|has)\s+"[^"]*"\s+and$/i, '$1')
       .replace(/^([^,."]+?)\s+becomes?\s+(?:colorless|(?:white|blue|black|red|green)(?:(?:,\s*|\s+and\s+)(?:white|blue|black|red|green))*)\s+and$/i, '$1')
-      // ("That creature can't be blocked this turn and has base power and toughness 1/1" — Atomic
-      // Microsizer: the rule before the "and" is the can't-rule block's.)
+      // ("That creature can't be blocked this turn and has base power and toughness 1/1" - Atomic Microsizer: the can't-rule block's.)
       .replace(/^([^,."]+?)\s+can't\s+[^,."]+?\s+and$/i, '$1');
     const gbpFLower = gbpFilterText.toLowerCase();
     const gbpIsTargetPhrase = /^(?:up to \w+ (?:other )?|another )?target\b/.test(gbpFLower);
     // Skip enchanted/equipped (handled above) and non-permanent references
     if (/enchanted|equipped/i.test(gbpFLower)) continue;
-    // Skip triggered/activated ability text, and a conditional rider ("If it's not a Vehicle, it has …")
-    // (A "When …" inside a quoted ability the subject is also granted is not this sentence's.)
+    // Skip triggered/activated ability text, and a conditional rider ("If it's not a Vehicle, it has …"); a quoted "When …" is not this sentence's.
     const gbpRawLower = generalBasePTMatch[1].toLowerCase().replace(/"[^"]*"/g, '""');
-    // The length guard leaves out a trailing "with base power and toughness X/Y" qualifier, which
-    // the subject filter reads (_parseBasePTQualifier): "tapped creatures you control with base
-    // power and toughness 4/3 have base power and toughness 16/9" (Andrios, Roaming Explorer).
+    // The length guard leaves out a trailing "with base power and toughness X/Y" qualifier, which the subject filter reads
+    // (_parseBasePTQualifier; Andrios, Roaming Explorer).
     const gbpLenText = gbpFLower.replace(/\s+with\s+base\s+(?:power\s+and\s+toughness\s+\d+\/\d+|power\s+or\s+toughness\s+\d+|(?:power|toughness)\s+\d+)$/, '');
     if (gbpRawLower.includes('whenever ') || gbpRawLower.includes('when ') || /^(?:then\s+)?if\b/.test(gbpFLower) || (gbpLenText.length > 50 && !gbpIsTargetPhrase)) continue;
     if (_isInTriggeredSentence(generalBasePTMatch.index + generalBasePTMatch[0].length - 1)) continue;
@@ -5126,8 +4514,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _gbpPTPos = generalBasePTMatch.index + generalBasePTMatch[0].search(/base\s+power/i);
     if (addTypeMatchRanges.some(r => r.setPT && _gbpPTPos >= r.start && _gbpPTPos < r.end)) continue;
     // Multiplayer: restore "you control" stripped by optional regex group
-    const gbpSubjectText = (_youStrippedAfterSubject(generalBasePTMatch) && !/\byou (?:control|own)\b/i.test(gbpFilterText))
-      ? gbpFilterText + ' you control' : gbpFilterText;
+    const gbpSubjectText = _withYouControl(generalBasePTMatch, gbpFilterText);
     const gbpApplies = buildAppliesToFromText(gbpSubjectText);
     const gbpSelf = gbpApplies.isSelf ? true : detectSelfAffect(gbpFilterText);
     const gbpCond = _getConditionForPos(generalBasePTMatch.index);
@@ -5144,14 +4531,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       `${gbpFilterText} have base P/T ${generalBasePTMatch[2]}/${generalBasePTMatch[3]}. ${gbpApplies.desc}`,
       Object.assign({}, gbpCond ? { asLongAsCondition: gbpCond } : null,
         _isModalSpell ? { _oraclePos: generalBasePTMatch.index + generalBasePTMatch[0].search(/base\s+power/i) }
-          // A target's sentence is placed, so a spell with a target per sentence gets a slot for
-          // each ("Up to one target creature has base power and toughness 1/1 until end of turn.
-          // Up to one other target creature has base power and toughness 4/4" - Hostile Takeover).
-          // (A spell only, as for the boost above: Admiral Brass's fired "It has base power and
-          // toughness 4/4" reads "target Pirate creature has …", the target already named.)
+          // A target's sentence is placed, so a spell with a target per sentence gets a slot for each (Hostile Takeover);
+          // a spell only, as for the boost above (Admiral Brass's fired "It has base power and toughness 4/4" has its target named).
           : gbpIsTargetPhrase && permanent.isSpell ? { _oraclePos: Math.max(oracle.lastIndexOf('.', _gbpPTPos - 1), oracle.lastIndexOf('\n', _gbpPTPos - 1)) + 1 } : null));
-    // "Until your next turn, creatures target player controls have base power and toughness 1/1"
-    // (Mass Diminish): scoped to the chosen player, as the boost parser does (_applyTargetInfo).
+    // "Until your next turn, creatures target player controls have base power and toughness 1/1" (Mass Diminish): scoped to the chosen player.
     if (gbpApplies.isTargetPlayerControl) {
       for (let ei = _gbpEffCountBefore; ei < effects.length; ei++) effects[ei]._targetPlayerScoped = true;
       if (permanent) permanent._targetsChosenPlayer = true;
@@ -5174,8 +4557,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           gbpCond ? { asLongAsCondition: gbpCond } : undefined);
       }
     }
-    // Trailing "and lose[s] all creature types" (Curse of Conformity): SET_TYPE layer 4 with
-    // replaceSubtypeCategory:'creature' clears ONLY creature subtypes; the Creature type itself stays.
+    // Trailing "and lose[s] all creature types" (Curse of Conformity): clears only creature subtypes, the Creature type stays.
     const _gbpMatchEnd = generalBasePTMatch.index + generalBasePTMatch[0].length;
     if (/^\s*and\s+loses?\s+all\s+creature\s+types/i.test(oracle.substring(_gbpMatchEnd, _gbpMatchEnd + 50))) {
       pushEff('4', EFFECT_TYPE.SET_TYPE,
@@ -5217,21 +4599,16 @@ function parseCardEffects(permanent, card, opts = {}) {
     _applyTargetInfo(sbEff, sbApplies, sbApplies.fn);
   }
 
-  // "[filter] have base power and toughness each equal to the number of [countOf]"
-  // e.g. Porcelain Gallery: "Creatures you control have base power and toughness each equal
-  //   to the number of creatures you control."
+  // "[filter] have base power and toughness each equal to the number of [countOf]" (Porcelain Gallery)
   const equalToCountRegex = /(?:^|\.)\s*(.+?)\s+(?:you (?:control|own)\s+)?have\s+base\s+power\s+and\s+toughness\s+each\s+equal\s+to\s+the\s+number\s+of\s+(.+?)\s*\./gmi;
   let equalToCountMatch;
   while ((equalToCountMatch = equalToCountRegex.exec(oracle)) !== null) {
     const etcFilterRaw = equalToCountMatch[1].trim();
-    // An activated or triggered ability's ("{4}{G}{G}: Until end of turn, creatures you control
-    // have base power and toughness X/X, where X is …" — Jolrael) is the fired ability's.
+    // An activated or triggered ability's (Jolrael's "{4}{G}{G}: Until end of turn, creatures you control have …") is the fired ability's.
     if (_isInActivatedEffect(equalToCountMatch.index) || _isInTriggeredSentence(equalToCountMatch.index)) continue;
     if (!filterReferencesPermanents(etcFilterRaw)) continue;
     if (/^when(?:ever)?|^at\b/i.test(etcFilterRaw)) continue;
-    // Re-append "you control" if the optional regex group stripped it from the subject
-    const etcSubjectText = (_youStrippedAfterSubject(equalToCountMatch) && !/\byou (?:control|own)\b/i.test(etcFilterRaw))
-      ? etcFilterRaw + ' you control' : etcFilterRaw;
+    const etcSubjectText = _withYouControl(equalToCountMatch, etcFilterRaw);
     const etcCountOf = equalToCountMatch[2].trim();
     const etcApplies = buildAppliesToFromText(etcSubjectText);
     const etcCond = _getConditionForPos(equalToCountMatch.index);
@@ -5242,20 +4619,15 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // ---- Layer 7d: P/T switch ----
-  // Handles "Switch [filter]'s power and toughness" (Twisted Reflection, Inside Out, Mannichi, etc.)
-  // Three syntactic forms:
-  //   A. "Switch [filter]'s power and toughness [until end of turn]"
-  //   B. "Switch the power and toughness of [filter] [until end of turn]"
-  //   C. "[filter]'s power and toughness are switched"
+  // "Switch [filter]'s power and toughness" (Twisted Reflection, Inside Out, Mannichi), "Switch the power and toughness of
+  // [filter]" and "[filter]'s power and toughness are switched".
   const switchPTRegex = /(?:switch(?:es)?\s+(.+?)'s\s+(?:base\s+)?(?:power\s+and\s+toughness|toughness\s+and\s+power)|switch\s+the\s+(?:base\s+)?(?:power\s+and\s+toughness|toughness\s+and\s+power)\s+of\s+(.+?)|(.+?)'s\s+(?:base\s+)?(?:power\s+and\s+toughness|toughness\s+and\s+power)\s+(?:are|is)\s+switched)(?:\s+until\s+end\s+of\s+turn)?(?:\s*\.|$)/gmi;
   let switchPTMatch;
   while ((switchPTMatch = switchPTRegex.exec(oracle)) !== null) {
-    // ("Switch the power and toughness of each of up to two target creatures" — Invert: "each of"
-    // hid the target, and the switch reached every creature.)
+    // ("Switch the power and toughness of each of up to two target creatures" - Invert: "each of" hid the target.)
     const rawFilter = (switchPTMatch[1] || switchPTMatch[2] || switchPTMatch[3] || '').trim()
       .replace(/^each of\s+(?=(?:up to \w+\s+|any number of\s+|\w+\s+)?(?:other\s+|another\s+)?target\b)/i, '');
-    if (!rawFilter) continue;
-    if (!filterReferencesPermanents(rawFilter)) continue;
+    if (!rawFilter || !filterReferencesPermanents(rawFilter)) continue;
     const switchCond = _getConditionForPos(switchPTMatch.index);
     const { fn: switchFn, desc: switchDesc, isSelf: switchIsSelf, isTargeted: switchIsTargeted,
             needsTargetSelection: switchNeedsTarget, maxTargets: switchMaxTgts } = buildAppliesToFromText(rawFilter);
@@ -5271,19 +4643,16 @@ function parseCardEffects(permanent, card, opts = {}) {
   // ---- Layer 6: Ability granting (CDA P/T first) ----
   // "power and toughness equal to N plus the number of [thing]" (Tarmogoyf-likes).
   const _cdaSelfCtx = { appliesTo: null, scope: 'targeted', selfTarget: true };
-  // A CDA quoted inside another ability ('create a token with "This token's power and toughness
-  // are each equal to …"') belongs to the token, not to this card.
-  // (A land that "becomes a creature with" a quoted P/T ability does get it, in layer 7b: _cdaPush.)
+  // A CDA quoted inside another ability ('create a token with "This token's power and toughness are each equal to …"')
+  // belongs to the token. (A land that "becomes a creature with" a quoted P/T ability does get it, in layer 7b: _cdaPush.)
   const _cdaIsQuoted = (idx) => {
     const before = oracle.slice(oracle.lastIndexOf('\n', idx) + 1, idx);
     return (before.split('"').length - 1) % 2 === 1 && /\bcreates?\b[^"]*"[^"]*$/i.test(before);
   };
-  // An ability an object grants itself, or one an effect grants another object, is no
-  // characteristic-defining ability (CR 604.3a(2), (4)): "this artifact becomes a … creature with
-  // "This creature's power and toughness are each equal to …"" (Chimeric Mass, Svogthos, Myth
-  // Realized, Beorn's Hospitality, Druid Class) sets power and toughness in layer 7b, in
-  // timestamp order. A token created with one, or a copy given one as an exception (Colossal
-  // Clone Master), has it as a CDA (604.3a(2)).
+  // An ability an object grants itself, or one an effect grants another object, is no CDA (CR 604.3a(2), (4)): "this artifact
+  // becomes a … creature with "This creature's power and toughness are each equal to …"" (Chimeric Mass, Svogthos, Myth
+  // Realized, Beorn's Hospitality, Druid Class) sets P/T in layer 7b, in timestamp order. A token created with one, or a
+  // copy given one as an exception (Colossal Clone Master), has it as a CDA (604.3a(2)).
   const _cdaGranted = (idx) => {
     const before = oracle.slice(oracle.lastIndexOf('\n', idx) + 1, idx);
     if ((before.split('"').length - 1) % 2 !== 1) return false;
@@ -5314,8 +4683,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       cdaPlusCond ? { asLongAsCondition: cdaPlusCond } : {});
   }
 
-  // "During turns other than yours, this card's power and toughness are each 2." (Angry Mob):
-  // the other half of that characteristic-defining ability, a plain number.
+  // "During turns other than yours, this card's power and toughness are each 2." (Angry Mob): the other half of that CDA.
   const cdaFixedRegex = /(?:^|\.|\n)\s*(?:\x04\d+\x04)?this (?:card|creature|permanent)'s power and toughness are each (\d+)\s*(?:\.|$)/gmi;
   let cdaFixedMatch;
   while ((cdaFixedMatch = cdaFixedRegex.exec(oracle)) !== null) {
@@ -5357,8 +4725,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       `P/T equal to the greatest mana value among ${rawFilter}${youControl ? ' you control' : ''}.`);
   }
 
-  // CDA "power and toughness equal to the total mana value of [thing]" (Ancient Ooze).
-  // Distinct from the "number of" forms below — this sums mana values rather than counting cards.
+  // CDA "power and toughness equal to the total mana value of [thing]" (Ancient Ooze): sums mana values rather than counting cards.
   const cdaManaValueRegex = /(?:power and toughness|power\/toughness)\s+(?:are|is)\s+(?:each\s+)?equal\s+to\s+the\s+total\s+mana\s+value\s+of\s+(?:the\s+)?(.+?)(?:\.|$)/gmi;
   let cdaMVMatch;
   while ((cdaMVMatch = cdaManaValueRegex.exec(oracle)) !== null) {
@@ -5369,18 +4736,15 @@ function parseCardEffects(permanent, card, opts = {}) {
       `P/T equal to the total mana value of ${mvTarget}.`);
   }
 
-  // Values read off linked cards (Battlefield.addLinkedCard; the "Linked card" button).
-  // "As this creature enters, sacrifice any number of creatures. This creature's power becomes
-  // the total power of those creatures and its toughness becomes their total toughness."
-  // (Dracoplasm): the sacrificed creatures are linked to it.
+  // Values read off linked cards (Battlefield.addLinkedCard; the "Linked card" button). Dracoplasm: "As this creature enters,
+  // sacrifice any number of creatures. Its power becomes the total power of those creatures …": the sacrificed ones are linked.
   if (!permanent.isManualEffect && /\bsacrifice any number of creatures\.\s+this (?:creature|card)'s power becomes the total power of those creatures and its toughness becomes their total toughness/i.test(oracle)) {
     permanent._linkedCardSlot = { label: 'Sacrificed creatures', max: null };
     pushEff('7b', EFFECT_TYPE.SET_PT, { fromLinkedCards: true }, _cdaSelfCtx,
       `Power and toughness are the total power and total toughness of the creatures sacrificed as it entered.`);
   }
-  // "… until you reveal a creature card. Until your next turn, this creature's base power becomes
-  // twice that card's power and its base toughness becomes twice that card's toughness."
-  // (Amplifire, fired): the revealed card is linked to the fired trigger.
+  // Amplifire (fired): "… Until your next turn, this creature's base power becomes twice that card's power and its base
+  // toughness becomes twice that card's toughness": the revealed card is linked to the fired trigger.
   if (permanent.abilitySourceId && /\bthis (?:creature|card)'s base power becomes twice that card's power and its base toughness becomes twice that card's toughness/i.test(oracle)) {
     permanent._linkedCardSlot = { label: 'Revealed card', max: 1 };
     pushEff('7b', EFFECT_TYPE.SET_PT, { fromLinkedCards: true, linkedMultiplier: 2, linkedRequired: true },
@@ -5389,10 +4753,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       `Base power and toughness become twice the revealed card's power and toughness.`);
   }
 
-  // "power and toughness are each equal to the total power of the exiled cards used to craft
-  // it" (Wretched Bonemass): the cards tagged to it in the exile zone.
+  // "power and toughness are each equal to the total power of the exiled cards used to craft it" (Wretched Bonemass): tagged in exile.
   if (/(?:power and toughness|power\/toughness)\s+are\s+each\s+equal\s+to\s+the\s+total\s+power\s+of\s+the\s+exiled\s+cards\s+used\s+to\s+craft\s+it/i.test(oracle)) {
-    const craftedPower = () => (typeof _getImprintedExileEntries === 'function' ? _getImprintedExileEntries(permanent.id) : [])
+    const craftedPower = () => _getImprintedExileEntries(permanent.id)
       .reduce((sum, e) => sum + (parseInt(e.card && e.card.power, 10) || 0), 0);
     pushEff('7a', EFFECT_TYPE.CDA_PT, { craftedTotalPower: true, compute: craftedPower }, _cdaSelfCtx,
       `P/T equal to the total power of the exiled cards used to craft it.`, { isCDA: true });
@@ -5403,11 +4766,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       `Enchanted creature's toughness becomes its loyalty.`);
   }
 
-  // "power and toughness are each equal to the exiled card's mana value" (Living Lore): the
-  // card exiled with it, as tagged in the exile zone.
+  // "power and toughness are each equal to the exiled card's mana value" (Living Lore): the card exiled with it.
   if (/(?:power and toughness|power\/toughness)\s+are\s+each\s+equal\s+to\s+the\s+exiled\s+card['’]s\s+mana\s+value/i.test(oracle)) {
     const exiledMV = () => {
-      const entries = typeof _getImprintedExileEntries === 'function' ? _getImprintedExileEntries(permanent.id) : [];
+      const entries = _getImprintedExileEntries(permanent.id);
       const last = entries.length ? entries[entries.length - 1] : null;
       return last && last.card ? (last.card.cmc ?? _cmcFromManaCost(last.card.mana_cost) ?? 0) : 0;
     };
@@ -5420,32 +4782,24 @@ function parseCardEffects(permanent, card, opts = {}) {
   const cdaEqualRegex = /(?:power and toughness|power\/toughness)\s+(?:are|is)\s+(?:each\s+)?equal\s+to\s+(twice\s+)?(?:the\s+)?(?:number|total number|amount)\s+of\s+(.+?)(?:\.|$)/gmi;
   let cdaEqualMatch;
   while ((cdaEqualMatch = cdaEqualRegex.exec(oracle)) !== null) {
-    // A CDA is a static ability of the card itself. A "power and toughness are each
-    // equal to …" phrase that appears inside a triggered/activated ability (e.g.
-    // Kalonian Twingrove's "create a … token with \"This token's power and toughness
-    // are each equal to the number of Forests you control.\"") is a quoted ability
-    // granted to a OTHER object, not a CDA on this card — skip it.
-    if (_isInTriggeredSentence(cdaEqualMatch.index)) continue;
-    if (_isInActivatedEffect(cdaEqualMatch.index)) continue;
+    // A CDA is a static ability of the card itself. A phrase inside a triggered/activated ability (Kalonian Twingrove's token
+    // with "This token's power and toughness are each equal to …") is a quoted ability granted to ANOTHER object: skip it.
+    if (_isInTriggeredSentence(cdaEqualMatch.index) || _isInActivatedEffect(cdaEqualMatch.index)) continue;
     if (_cdaIsQuoted(cdaEqualMatch.index)) continue;
     // Skip overlaps with the "N plus …" handler above.
     const beforeMatch = oracle.substring(0, cdaEqualMatch.index + cdaEqualMatch[0].indexOf('of'));
     if (/\bplus\s+(?:twice\s+)?(?:the\s+)?(?:number|total number|amount)\s*$/i.test(beforeMatch)) continue;
     let countTarget = cdaEqualMatch[2].trim().replace(/\.$/, '');
     const _ceCtLower = countTarget.toLowerCase();
-    // Compound count: "[A] plus the number of [B]" (e.g. Soulless One —
-    // "Zombies on the battlefield plus the number of Zombie cards in all graveyards").
-    // Keep the full text and let _computeForEachCount sum both halves. Do NOT flag it as a
-    // pure graveyard count — that branch discards the battlefield half and ignores the
-    // subtype filter on the graveyard half (counting every card, not just the matching type).
+    // Compound count: "[A] plus the number of [B]" (Soulless One: "Zombies on the battlefield plus the number of Zombie cards in
+    // all graveyards"). Keep the full text for _computeForEachCount to sum both halves; a pure graveyard count would discard
+    // the battlefield half and the subtype filter on the graveyard half.
     const _ceIsCompound = /\bplus\s+(?:the\s+)?(?:number|total number|amount)\s+of\b/i.test(countTarget);
     const _ceIsExile = !_ceIsCompound && _ceCtLower.includes('exile');
     const _ceIsGrave = !_ceIsCompound && !_ceIsExile && _ceCtLower.includes('graveyard');
     const isGraveyard = _ceIsExile || _ceIsGrave;
-    // Keep "you control" and "in your / all graveyards" in forEachDesc so _computeForEachCount
-    // counts by controller and by whose graveyard it is.
-    // "As this creature enters, choose a player. … cards in the chosen player's graveyard"
-    // (Sewer Nemesis): the player list, with any player on it.
+    // "you control" and "in your / all graveyards" stay in forEachDesc so _computeForEachCount counts by controller and graveyard owner.
+    // "As this creature enters, choose a player. … cards in the chosen player's graveyard" (Sewer Nemesis): the player list.
     _flagChosenPlayerCount(permanent, countTarget, oracle);
     if (_ceIsGrave && /\bthe chosen player's graveyard$/i.test(countTarget) && !permanent.isManualEffect) {
       permanent._targetsChosenPlayer = true;
@@ -5458,26 +4812,22 @@ function parseCardEffects(permanent, card, opts = {}) {
       `P/T equal to ${cdaEqualMatch[1] ? 'twice ' : ''}the number of ${countTarget}.`);
   }
 
-  // CDA from life totals: "equal to your life total" (Serra Avatar), "half the highest life total
-  // among your opponents, rounded up" (Malignus), "20 minus the highest life total among players"
-  // (Scourge of the Skyclaves). The expression is evaluated by _computeLifeExpression. The forms
-  // that read an opponent's life also take a manual value, for boards with a single player.
+  // CDA from life totals: "equal to your life total" (Serra Avatar), "half the highest life total among your opponents, rounded
+  // up" (Malignus), "20 minus the highest life total among players" (Scourge of the Skyclaves), evaluated by
+  // _computeLifeExpression. The forms that read an opponent's life also take a manual value, for single-player boards.
   const cdaLifeRegex = /(?:power and toughness|power\/toughness)\s+(?:are|is)\s+(?:each\s+)?equal\s+to\s+([^.\n]*\blife\s+total\b[^.\n]*?)(?:\.|$)/gmi;
   let cdaLifeMatch;
   while ((cdaLifeMatch = cdaLifeRegex.exec(oracle)) !== null) {
-    if (_isInTriggeredSentence(cdaLifeMatch.index)) continue;
-    if (_isInActivatedEffect(cdaLifeMatch.index)) continue;
-    if (_cdaIsQuoted(cdaLifeMatch.index)) continue;
+    if (_isInTriggeredSentence(cdaLifeMatch.index) || _isInActivatedEffect(cdaLifeMatch.index) || _cdaIsQuoted(cdaLifeMatch.index)) continue;
     const lifeExpr = cdaLifeMatch[1].trim();
-    if (typeof _computeLifeExpression !== 'function' || _computeLifeExpression(lifeExpr, 'player_0', true) === null) continue;
+    if (_computeLifeExpression(lifeExpr, 'player_0', true) === null) continue;
     _cdaPush(cdaLifeMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: /\bopponents?\b/i.test(lifeExpr), forEachDesc: lifeExpr, compute: null },
       _cdaSelfCtx,
       `P/T equal to ${lifeExpr}.`);
   }
 
-  // "equal to the life paid as it entered" (Minion of the Wastes, Nameless Race): the amount is
-  // a choice made as the creature entered, so it is typed into the card's value box.
+  // "equal to the life paid as it entered" (Minion of the Wastes, Nameless Race): a choice made on entering, typed into the value box.
   const cdaLifePaidRegex = /(?:power and toughness|power\/toughness)\s+(?:are|is)\s+(?:each\s+)?equal\s+to\s+the\s+(life\s+paid\s+as\s+it\s+entered)/gi;
   let cdaLifePaidMatch;
   while ((cdaLifePaidMatch = cdaLifePaidRegex.exec(oracle)) !== null) {
@@ -5488,12 +4838,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       'P/T equal to the life paid as it entered.');
   }
 
-  // Single-characteristic CDA: "[self]'s power|toughness is equal to the number of [thing]" — sets only that
-  // characteristic; the other stays at its printed value.
-  // e.g. Namor the Sub-Mariner: "Namor's power is equal to the number of Merfolk you control."
-  // The possessive subject ("this card's"/"its") distinguishes this from the symmetric power-and-toughness forms.
-  // "This creature's power is equal to …" (Dragonfly Swarm) is the same; "… equal to 1 plus the
-  // number of …" (Nighthawk Scavenger, Haunting Apparition) adds the 1.
+  // Single-characteristic CDA: "[self]'s power|toughness is equal to the number of [thing]" sets only that characteristic
+  // (Namor the Sub-Mariner, Dragonfly Swarm; "equal to 1 plus the number of …": Nighthawk Scavenger, Haunting Apparition).
+  // The possessive subject ("this card's" / "its") tells it from the symmetric power-and-toughness forms.
   const cdaSingleCharRegex = /(?:^|\.|\n)\s*(?:this (?:card|creature)'s|its)\s+(power|toughness)\s+(?:is|are)\s+equal\s+to\s+(?:(\w+)\s+plus\s+)?(?:the\s+)?(?:number|total number|amount)\s+of\s+([^.]+?)(?:\.|$)/gmi;
   let cdaSingleCharMatch;
   while ((cdaSingleCharMatch = cdaSingleCharRegex.exec(oracle)) !== null) {
@@ -5509,9 +4856,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _coIsGrave = !_coIsExile && _coLower.includes('graveyard');
     const isGraveyard = _coIsExile || _coIsGrave;
     const _charParams = whichChar === 'toughness' ? { toughnessOnly: true } : { powerOnly: true };
-    // Keep "you control" in forEachDesc so _computeForEachCount filters by controller.
-    // "… in the chosen player's graveyard" after "As this creature enters, choose an opponent"
-    // (Haunting Apparition): the player list, as Sewer Nemesis has it.
+    // "you control" stays in forEachDesc so _computeForEachCount filters by controller. "… in the chosen player's graveyard"
+    // after "As this creature enters, choose an opponent" (Haunting Apparition): the player list, as Sewer Nemesis has it.
     _flagChosenPlayerCount(permanent, countTarget, oracle);
     if (_coIsGrave && /\bthe chosen player's graveyard$/i.test(countTarget) && !permanent.isManualEffect) {
       permanent._targetsChosenPlayer = true;
@@ -5525,10 +4871,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       `${whichChar === 'toughness' ? 'Toughness' : 'Power'} equal to ${_scBase ? _scBase + ' plus ' : ''}the number of ${countTarget}.`);
   }
 
-  // Single-characteristic CDA by a greatest value: "[self]'s power is equal to the greatest mana
-  // value among creatures you control" (Towering Gibbon, Daretti, Dodgy Jalopy; Kraven's has an
-  // ability word before it), "… among noncreature permanents you control and noncreature cards in
-  // your graveyard" (Dragon Man: the greater of the two, as Skanos Dragonheart's X).
+  // Single-characteristic CDA by a greatest value: "[self]'s power is equal to the greatest mana value among creatures you
+  // control" (Towering Gibbon, Daretti, Dodgy Jalopy; Kraven's has an ability word before it), "… among noncreature
+  // permanents you control and noncreature cards in your graveyard" (Dragon Man: the greater of the two, as Skanos's X).
   const cdaSingleGreatestRegex = /(?:^|\.|\n)\s*(?:[^.\n—]*—\s*)?(?:this (?:card|creature)'s|its)\s+(power|toughness)\s+(?:is|are)\s+equal\s+to\s+(the\s+greatest\s+(power|toughness|mana\s+value)\s+among\s+([^.]+?))(?:\.|$)/gmi;
   let cdaSingleGreatestMatch;
   while ((cdaSingleGreatestMatch = cdaSingleGreatestRegex.exec(oracle)) !== null) {
@@ -5552,9 +4897,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // "[self]'s power is equal to the greatest number noted for it this turn" (Bell Borca, Spectral
-  // Sergeant): the site keeps no record of the numbers noted, so the number is typed into the card's
-  // value box, as the life paid as Minion of the Wastes entered is.
+  // "[self]'s power is equal to the greatest number noted for it this turn" (Bell Borca, Spectral Sergeant): the site keeps no
+  // record of the numbers noted, so it is typed into the card's value box, as the life paid is for Minion of the Wastes.
   const cdaNotedRegex = /(?:^|\.|\n)\s*(?:this (?:card|creature)'s|its)\s+(power|toughness)\s+(?:is|are)\s+equal\s+to\s+(the\s+(?:greatest|highest)\s+number\s+noted\s+for\s+it(?:\s+this\s+turn)?)(?:\.|$)/gmi;
   let cdaNotedMatch;
   while ((cdaNotedMatch = cdaNotedRegex.exec(oracle)) !== null) {
@@ -5568,9 +4912,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       `${whichChar === 'toughness' ? 'Toughness' : 'Power'} equal to ${desc}.`);
   }
 
-  // "Shapeshifter's power is equal to the last chosen number and its toughness is equal to 7 minus
-  // that number" (a CDA, printed */7-*): the site keeps no record of the numbers chosen, so the
-  // last one is typed into the card's value box, as Bell Borca's is. Untyped is 0 (a legal choice).
+  // "Shapeshifter's power is equal to the last chosen number and its toughness is equal to 7 minus that number" (a CDA, */7-*):
+  // the last number is typed into the value box as Bell Borca's is; untyped is 0 (a legal choice).
   const cdaChosenMinusRegex = /(?:^|\.|\n)\s*(?:this (?:card|creature)'s|its)\s+power\s+is\s+equal\s+to\s+the\s+(?:last\s+)?chosen\s+number\s+and\s+its\s+toughness\s+is\s+equal\s+to\s+(\w+)\s+minus\s+that\s+number(?:\.|$)/gmi;
   let cdaChosenMinusMatch;
   while ((cdaChosenMinusMatch = cdaChosenMinusRegex.exec(oracle)) !== null) {
@@ -5584,10 +4927,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       `Power equal to the last chosen number and toughness equal to ${from} minus that number.`);
   }
 
-  // "As this creature enters, roll a six-sided die twice. Its base power becomes the first result
-  // and its base toughness becomes the second result." (Vedalken Squirrel-Whacker, Elvish
-  // Impersonators): the site rolls nothing, so the two results are typed on the card's row
-  // (perm.rollResults, Battlefield.setRollResult). Setting base P/T is layer 7b (CR 613.4b).
+  // "As this creature enters, roll a six-sided die twice. Its base power becomes the first result and its base toughness the
+  // second" (Vedalken Squirrel-Whacker, Elvish Impersonators): the site rolls nothing, so the two results are typed on the
+  // card's row (perm.rollResults, Battlefield.setRollResult). Setting base P/T is layer 7b (CR 613.4b).
   const rollPTRegex = /(?:^|\.|\n)\s*As this (?:card|creature) enters,\s+roll an? (\w+)-sided die twice\.\s*(?:its|this (?:card|creature)'s)\s+base power becomes the first result and (?:its|this (?:card|creature)'s)\s+base toughness becomes the second result(?:\.|$)/gmi;
   let rollPTMatch;
   while ((rollPTMatch = rollPTRegex.exec(oracle)) !== null) {
@@ -5598,31 +4940,26 @@ function parseCardEffects(permanent, card, opts = {}) {
       'Base power and toughness become the two die results.');
   }
 
-  // Known keywords: standard + landwalk + protection variants.
-  // Landwalk names follow the pattern "[land-type]walk".
-  // KEYWORD_LIST, KEYWORD_SET, PARAMETERIZED_KEYWORDS hoisted to module scope at file top.
+  // Known keywords: standard + landwalk ("[land-type]walk") + protection variants (KEYWORD_LIST, KEYWORD_SET and
+  // PARAMETERIZED_KEYWORDS are module-scope constants at the top of the file).
   const kwSet = KEYWORD_SET;
   const kwPattern = KEYWORD_LIST.join('|');
 
-  // Helper: given a string like "flying, vigilance, and first strike", extract all keywords
+  // Extracts every keyword from a string like "flying, vigilance, and first strike".
   function parseKeywordList(text) {
     const raw = text.trim().replace(/^(?:,\s*)?(?:and\s+)?/i, '');
     if (!raw) return [];
     const keywords = [];
-
-    // First, extract quoted abilities BEFORE lowercasing (preserve original case)
-    let remaining = raw;
+    // Quoted abilities come out BEFORE lowercasing (original case kept) and are appended at the end.
     const quotedAbilities = [];
-    remaining = remaining.replace(/"((?:[^"\\]|\\.)*)"/g, (m, inner) => {
-      // Clean trailing commas/periods from quoted abilities
+    let remaining = raw.replace(/"((?:[^"\\]|\\.)*)"/g, (m, inner) => {
       quotedAbilities.push(inner.trim().replace(/[,.]$/, '').trim());
       return '\x03'; // placeholder
     });
 
-    // Now lowercase for keyword matching
     remaining = remaining.toLowerCase();
 
-    // Extract protection phrases before splitting (they contain "from" which isn't a keyword)
+    // Protection phrases come out before splitting (they contain "from", which isn't a keyword).
     const protRegex = /protection from [^,]+(?:\s+and from [^,]+)*/gi;
     let protMatch;
     while ((protMatch = protRegex.exec(remaining)) !== null) {
@@ -5630,44 +4967,32 @@ function parseCardEffects(permanent, card, opts = {}) {
       for (const prot of splitProts) keywords.push(prot);
       remaining = remaining.replace(protMatch[0], '\x02'); // placeholder
     }
-    // Extract "hexproof from X" before splitting — "from" inside the phrase would otherwise
-    // confuse the comma/and split (same reason as the protection extraction above).
+    // "hexproof from X" likewise: its "from" would confuse the comma/and split.
     remaining = remaining.replace(
       /hexproof\s+from\s+((?:all|each)\s+\w+|\w+(?:\s+and\s+from\s+\w+)*)/gi,
       (m, qual) => { keywords.push(`Hexproof from ${qual}`); return '\x02'; }
     );
-    // Split on commas and "and"; consume trailing "and" after a comma so
-    // "flying, haste, and indestructible" doesn't leave "and indestructible" unmatched.
+    // Split on commas and "and"; a trailing "and" after a comma goes too ("flying, haste, and indestructible").
     const parts = remaining.split(/,\s*(?:and\s+)?|\s+and\s+/).map(s => s.trim()).filter(s => s && s !== '\x02' && s !== '\x03');
     for (const part of parts) {
       if (kwSet.has(part) || /^(?:(?:snow|nonbasic|legendary)\s+)?[a-z]+walk$/.test(part)) {
         // ("nonbasic landwalk" — Trailblazer's Boots; "snow swampwalk", "desertwalk".)
         keywords.push(part.charAt(0).toUpperCase() + part.slice(1));
       } else {
-        // Try two-word keywords like "first strike", "double strike", "totem armor"
-        const twoWord = part.trim();
-        if (kwSet.has(twoWord)) {
-          keywords.push(twoWord.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
-        } else {
-          // Check for parameterized keyword: "ward {2}", "crew 3", "toxic 1"
-          const paramMatch = part.match(/^(\w+(?:\s+\w+)?)\s+(.+)$/);
-          if (paramMatch && (kwSet.has(paramMatch[1]) || PARAMETERIZED_KEYWORDS.has(paramMatch[1]))) {
-            const kwBase = paramMatch[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-            keywords.push(`${kwBase} ${paramMatch[2]}`);
-          }
+        // Parameterized keyword: "ward {2}", "crew 3", "toxic 1"
+        const paramMatch = part.match(/^(\w+(?:\s+\w+)?)\s+(.+)$/);
+        if (paramMatch && (kwSet.has(paramMatch[1]) || PARAMETERIZED_KEYWORDS.has(paramMatch[1]))) {
+          const kwBase = paramMatch[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+          keywords.push(`${kwBase} ${paramMatch[2]}`);
         }
       }
     }
-    // Append extracted quoted abilities at the end (original case preserved)
-    for (const qa of quotedAbilities) {
-      keywords.push(qa);
-    }
+    keywords.push(...quotedAbilities); // original case preserved
     return keywords;
   }
 
-  // Keyword abilities: "Creatures you control have trample"
-  // Also handles: "[filter] get +X/+Y and have [keyword]" by stripping the "and" prefix.
-  // Also handles comma-separated keywords: "have flying, vigilance, and first strike"
+  // Keyword abilities: "Creatures you control have trample"; "[filter] get +X/+Y and have [keyword]" (the "and" prefix is
+  // stripped); comma-separated keywords: "have flying, vigilance, and first strike".
   const haveAbilityRegex = new RegExp(
     `(?:^|\\.|;)\\s*(.+?)\\s+(?:you (?:control|own)\\s+)?(?:have|has|gain|gains)\\s+(${kwPattern})`,
     'gmi'
@@ -5675,44 +5000,35 @@ function parseCardEffects(permanent, card, opts = {}) {
   let haveMatch;
   const haveAbilityParsed = new Set(); // track to avoid duplicates
   while ((haveMatch = haveAbilityRegex.exec(oracle)) !== null) {
-    // Cross-line anchor handling: the `(?:^|\.|;)\s*` anchor can match the "." at the end of
-    // the previous line, with `\s*` consuming the newline so the actual ability content sits
-    // on line N+1. _isInActivatedEffect / _isInTriggeredSentence on the anchor position would
-    // describe the WRONG line — re-anchor those checks to the content line.
+    // The `(?:^|\.|;)\s*` anchor can match the "." ending the previous line, `\s*` consuming the newline, so the ability sits on
+    // line N+1: the _isInActivatedEffect / _isInTriggeredSentence checks are re-anchored to the content line.
     const _lastNl = haveMatch[0].lastIndexOf('\n');
     const _checkPos = _lastNl >= 0 ? haveMatch.index + _lastNl + 1 : haveMatch.index;
     if (_isInActivatedEffect(_checkPos)) continue;
     if (_isInTriggeredSentence(_checkPos)) continue;
     let filterText = haveMatch[1].trim();
     const firstAbility = haveMatch[2].charAt(0).toUpperCase() + haveMatch[2].slice(1);
-    // "... as though it didn't have defender" / "... doesn't have flying" — a negated "have"
-    // is a combat/rules permission, NOT an ability grant. The captured filter ends with the
-    // negation word (e.g. "...as though it didn't"), so skip it. (Pride of Hull Clade.)
+    // "... as though it didn't have defender" / "... doesn't have flying": a negated "have" is a rules permission, not a grant
+    // (the filter ends with the negation word). (Pride of Hull Clade.)
     if (/(?:n['’]t|\bnot)$/i.test(filterText)) continue;
-    // 'it has "Equipped creature has flying."' (Rune cycle): the keyword sits inside an ability
-    // being granted, and the captured subject runs from outside the quote into it.
+    // (Rune cycle) 'it has "Equipped creature has flying."': the subject runs from outside the quote into the granted ability.
     if (/\b(?:has|have|gains?)\s+"[^"]*$/i.test(filterText)) continue;
-    // Fix: If the regex matched across sentence boundaries (filter contains "."),
-    // use only the last sentence segment as the actual filter text.
-    // e.g. "Put a +1/+1 counter on target creature you control. It" → "It"
-    // Set below, as for the boost: a spell's match began in an earlier sentence and the subject
-    // names its own target ("Target player investigates. Target creature gets +1/+0 and gains
-    // flying" - Panther Pounce): the effect is placed at the subject's sentence (haveStart).
+    // The regex matched across sentence boundaries (filter contains "."): only the last sentence is the filter ("Put a +1/+1
+    // counter on target creature you control. It" → "It"). _haveCrossed: a spell's match began in an earlier sentence and the
+    // subject names its own target ("Target player investigates. Target creature gets +1/+0 and gains flying" - Panther
+    // Pounce), so the effect is placed at the subject's sentence (haveStart).
     let _haveCrossed = false;
     if (filterText.includes('.')) {
       const segments = filterText.split(/\.\s*/);
       // A sentence ending inside a quoted ability leaves the closing quote on the next segment.
       filterText = segments[segments.length - 1].replace(/^["\u201d\s]+/, '').trim();
-      // (Or the subject is a pronoun for a target of the sentence before: "Put a +1/+1 counter on
-      // target creature you control. It gains indestructible …" — Origin of Metalbending's second
-      // mode. Placed where the match began, a line earlier, the pronoun took the words of the
-      // target before that line, and in a modal spell that is another mode's.)
+      // (Or the subject is a pronoun for a target of the sentence before: "Put a +1/+1 counter on target creature you control.
+      // It gains indestructible …" - Origin of Metalbending's second mode. Placed where the match began, a line earlier, the
+      // pronoun took the words of the target before that line, and in a modal spell that is another mode's.)
       _haveCrossed = !!permanent.isSpell && (/\btarget\b/i.test(filterText) || /^(?:it|they|that (?:creature|permanent|land|artifact|enchantment)|those (?:creatures|permanents))$/i.test(filterText));
-      // "Choose a [type] [restriction]. It gains [keyword]" — when the match spans
-      // "Choose a creature you control. It gains indestructible", the .split leaves
-      // "It" as the last segment. Resolve "It" to a targeted effect on the chosen type.
-      // "Create a token that's a copy of target creature you control. It gains haste" (Cabaretti
-      // Confluence's first mode): "it" is the token, which its own card carries.
+      // "Choose a creature you control. It gains indestructible": the split leaves "It" as the last segment; resolve it to a
+      // targeted effect on the chosen type. "Create a token that's a copy of target creature you control. It gains haste"
+      // (Cabaretti Confluence's first mode): "it" is the token, which its own card carries.
       if (/^it$/i.test(filterText) && segments.length >= 2 && /\bcreates?\b[^.]*\btokens?\b/i.test(segments[segments.length - 2])) continue;
       if (/^it$/i.test(filterText) && segments.length >= 2) {
         const prevSentence = segments[segments.length - 2].trim();
@@ -5721,98 +5037,72 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       if (!filterText) continue;
     }
-    // "This creature becomes a Human Detective with base power and toughness 4/4 and gains
-    // vigilance" (Tenth District Hero): the subject is what stands before "becomes".
-    {
-      const _becomesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*\band$/i);
-      if (_becomesAnd) filterText = _becomesAnd[1];
-    }
-    // "This card becomes a Construct with base power and toughness 6/6 and creatures you control
-    // gain trample" (Optimus Prime, Inspiring Leader): a new subject after the last "and" is the
-    // one that gains, not the card that becomes.
-    {
-      const _becomesAndNew = stripDurationPrefix(filterText).match(/^(?:this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*\band\s+([^"]+)$/i);
-      if (_becomesAndNew && !/^(?:it|they|this|that|those|its|their|gains?|has|have)\b/i.test(_becomesAndNew[1])
-          && filterReferencesPermanents(_becomesAndNew[1])) filterText = _becomesAndNew[1].trim();
-    }
-    // "She loses all abilities and gains haste" (Hellcat, Undying Vigilante): the subject is what
-    // stands before "loses"; the loss is loseAllAbilitiesRegex's, and _finalizeEffects puts it
-    // before the grant.
-    {
-      const _losesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+loses? all abilities,? and$/i);
-      if (_losesAnd) filterText = _losesAnd[1];
-    }
-    // "Untap it and target permanent gains haste" (Dominus of Fealty, its "it" already resolved):
-    // an instruction joined by "and" is not part of the subject.
-    {
-      const _instructionAnd = filterText.match(/^(?:untap|tap|goad|suspect|put\s+[^,.]*?\bcounters?\s+on)\s+[^,.]*?\s+and\s+((?:another\s+)?target\s+[^,.]+|this\s+[\w-]+)$/i);
-      if (_instructionAnd) filterText = _instructionAnd[1];
-    }
-    // "Create a token that's a copy of …, except … it has flying and haste" and "That token
-    // gains haste" describe a token the ability makes; the token's own card carries them.
+    // "This creature becomes a Human Detective with base power and toughness 4/4 and gains vigilance" (Tenth District Hero):
+    // the subject is what stands before "becomes".
+    const _becomesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*\band$/i);
+    if (_becomesAnd) filterText = _becomesAnd[1];
+    // "This card becomes a Construct with base power and toughness 6/6 and creatures you control gain trample" (Optimus Prime,
+    // Inspiring Leader): a new subject after the last "and" is the one that gains, not the card that becomes.
+    const _becomesAndNew = stripDurationPrefix(filterText).match(/^(?:this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*\band\s+([^"]+)$/i);
+    if (_becomesAndNew && !/^(?:it|they|this|that|those|its|their|gains?|has|have)\b/i.test(_becomesAndNew[1])
+        && filterReferencesPermanents(_becomesAndNew[1])) filterText = _becomesAndNew[1].trim();
+    // "She loses all abilities and gains haste" (Hellcat, Undying Vigilante): the subject is what stands before "loses"; the
+    // loss is loseAllAbilitiesRegex's, and _finalizeEffects puts it before the grant.
+    const _losesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+loses? all abilities,? and$/i);
+    if (_losesAnd) filterText = _losesAnd[1];
+    // "Untap it and target permanent gains haste" (Dominus of Fealty, its "it" already resolved): an instruction joined by "and" is not the subject.
+    const _instructionAnd = filterText.match(/^(?:untap|tap|goad|suspect|put\s+[^,.]*?\bcounters?\s+on)\s+[^,.]*?\s+and\s+((?:another\s+)?target\s+[^,.]+|this\s+[\w-]+)$/i);
+    if (_instructionAnd) filterText = _instructionAnd[1];
+    // "Create a token that's a copy of …, except … it has flying and haste" and "That token gains haste": the token's own card carries them.
     if (/\bcreates?\b/i.test(filterText) || /^(?:that|the|those)\s+tokens?$/i.test(filterText)) continue;
-    // Skip if this match overlaps with an addType match (already handled with "and has" parsing)
-    // An addType match is measured from the sentence the subject was cut down to above: the
-    // lazy capture starts at the line start, so "That land becomes a 0/0 Elemental creature in
-    // addition to its other types. It gains haste …" (Rootwise Survivor) would otherwise count
-    // as inside the first. A copy clause still hides the rest of its line ("Create a token
-    // that's a copy of …. It gains haste" — Tempestra, Dame of Games — is about the token).
+    // Skip if this match overlaps an addType match (already handled with "and has" parsing), measured from the sentence the
+    // subject was cut down to above (the lazy capture starts at the line start: "That land becomes a 0/0 Elemental creature in
+    // addition to its other types. It gains haste …" - Rootwise Survivor). A copy clause still hides the rest of its line
+    // ("Create a token that's a copy of …. It gains haste" - Tempestra, Dame of Games - is about the token).
     const _haveLastStop = haveMatch[1].search(/\.\s+(?!.*\.\s)/s);
     const haveStart = _haveLastStop >= 0 ? haveMatch.index + haveMatch[0].indexOf(haveMatch[1]) + _haveLastStop : haveMatch.index;
     const haveEnd = haveMatch.index + haveMatch[0].length;
-    // (Not a later sentence that names its own subjects: "…become a copy of another target
-    // creature you control …. If you do, this card and target creature you control each get
-    // +2/+0 and gain haste" — Gogo, Mysterious Mime.)
+    // (Not a later sentence that names its own subjects: "…become a copy of another target creature you control …. If you do,
+    // this card and target creature you control each get +2/+0 and gain haste" - Gogo, Mysterious Mime.)
     const _haveOwnSubject = /^this\s+[\w-]+\s+and\s+(?:another\s+|up to \w+\s+(?:other\s+)?)?target\b/i.test(filterText);
     const _haveOwnStart = haveMatch.index + haveMatch[0].indexOf(haveMatch[1]) + Math.max(_haveLastStop, 0);
     if (addTypeMatchRanges.some(r => (_haveOwnSubject ? _haveOwnStart : copyClauseSpans.includes(r) ? haveMatch.index : haveStart) < r.end && haveEnd > r.start)) continue;
-    // Skip only singular targeted enchanted/equipped patterns (e.g., "enchanted creature"),
-    // NOT plural/global ones (e.g., "Equipped creatures you control", "Enchanted creatures")
+    // Skip only singular targeted enchanted/equipped patterns ("enchanted creature"), not plural/global ones ("Equipped creatures you control")
     if (/^(?:enchanted|equipped)\s+(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle)$/i.test(filterText.trim())) continue;
     // Skip compound enchantment clauses (handled by enchant transform parser Fix 17)
     if (/(?:enchanted|equipped)\s+\w+\s+has\s+base\s+power|loses\s+all/i.test(filterText)) continue;
-    // Skip "It has [keyword]" continuation of enchanted/equipped sentences
-    // (e.g. "Enchanted creature is a Citizen... It has defender" — handled by enchant-transform)
+    // Skip an "It has [keyword]" continuation of an enchanted/equipped sentence (handled by enchant-transform)
     if (/^it$/i.test(filterText.trim())) {
       const textBefore = oracle.substring(0, haveMatch.index);
       if (/(?:enchanted|equipped)\s+(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle)\b/i.test(textBefore)) continue;
-      // "Choose a [type] [restriction]. It gains [keyword]" — resolve "It" to the chosen type.
-      // Handles Spree / modal-spell modes like "Choose a creature you control. It gains indestructible."
+      // "Choose a [type] [restriction]. It gains [keyword]" (Spree / modal modes): resolve "It" to the chosen type.
       const lastSentence = textBefore.split(/[.\n]/).map(s => s.trim()).filter(Boolean).pop() || '';
-      // "II — Create a 3/3 green Dinosaur creature token with trample. It gains haste" (Welcome
-      // to . . .): on a permanent's own line "it" is the token just made, not the permanent.
-      // (The lazy capture may hold that sentence itself, or the text before the match may.)
-      // So in a spell or fired ability: "This enchantment deals 1 damage to target creature.
-      // Create a 1/1 green Splinter creature token. It has flying …" (Splintering Wind) gave the
-      // target the token's abilities.
+      // "II — Create a 3/3 green Dinosaur creature token with trample. It gains haste" (Welcome to . . .): on a permanent's own
+      // line "it" is the token just made, not the permanent. (The lazy capture may hold that sentence itself, or the text
+      // before the match may.) So in a spell or fired ability: "This enchantment deals 1 damage to target creature. Create a
+      // 1/1 green Splinter creature token. It has flying …" (Splintering Wind) gave the target the token's abilities.
       if (/\bcreates?\b[^.]*\btokens?\b[^.]*\.\s+it$/i.test(haveMatch[1].trim()) ||
           /\bcreates?\b[^.\n]*\btokens?\b[^.\n]*\.\s*$/i.test(textBefore)) continue;
       const chooseItMatch = lastSentence.match(/^(?:choose\s+(?:a|an|one)|target)\s+([\w][\w\s]*?)(?:\s+you\s+(?:control|own))?$/i);
       if (chooseItMatch) filterText = 'target ' + chooseItMatch[1].trim();
     }
-    // Strip "... and" suffix from filter (e.g. "Other Merfolk get +1/+1 and" — "Other Merfolk")
-    // Fix: Compound "A gets +X/+Y and B have/has [keyword]" — extract B as the real filter.
-    // E.g. "this card gets +2/+2 and creatures" → "creatures" (Angelic Field Marshal)
-    // Strip leading "Until end of turn, " duration prefix that bleeds in from compound activated-ability
-    // text like "Until end of turn, this creature has base P/T 5/3, gains trample"
+    // Strip a "... and" suffix ("Other Merfolk get +1/+1 and"); a compound "A gets +X/+Y and B have/has [keyword]" keeps B
+    // (Angelic Field Marshal: "this card gets +2/+2 and creatures" → "creatures"); a leading "Until end of turn, " bleeds in
+    // from compound activated-ability text ("Until end of turn, this creature has base P/T 5/3, gains trample").
     filterText = stripDurationPrefix(filterText);
     // Strip trailing "has/have base power and toughness X/Y[,] [and]" clause
     filterText = filterText.replace(/\s+(?:has|have)\s+base\s+power\s+and\s+toughness\s+\d+\/\d+\s*,?(?:\s+and)?\s*$/i, '');
     // Strip trailing "gains [keyword(s)], and" remainder after the P/T clause
     filterText = filterText.replace(/\s+gains?\s+[^,]+,\s+and\s*$/i, '');
     const _ptAndFilter = filterText.match(/^.+?\s+get[s]?\s+[+-]?\d+\/[+-]?\d+\s+and\s+(.+)$/i);
-    if (_ptAndFilter) {
-      filterText = _ptAndFilter[1].trim();
-    }
+    if (_ptAndFilter) filterText = _ptAndFilter[1].trim();
     filterText = filterText.replace(/\s+and\s*$/i, '').replace(/\s+get[s]?\s+[+-]?\d+\/[+-]?\d+.*$/i, '').trim();
     if (!filterText) continue;
     // Spell path: "instant/sorcery/spell[s] you cast have [keyword]" → spell-targeting effect
     if (!filterReferencesPermanents(filterText) && filterReferencesSpells(filterText)) {
       // "you cast" is often consumed by the regex group; restore it for the appliesTo builder
-      let spellFilterText = filterText;
-      if (_youStrippedAfterSubject(haveMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(spellFilterText)) {
-        spellFilterText += ' you cast';
-      }
+      const spellFilterText = _youStrippedAfterSubject(haveMatch, 'cast|control|own') && !/\byou (?:cast|control)\b/i.test(filterText)
+        ? filterText + ' you cast' : filterText;
       const spellApplies = buildSpellAppliesToFromText(spellFilterText);
       const matchEnd2 = haveMatch.index + haveMatch[0].length;
       const restOfSentence2 = oracle.substring(matchEnd2);
@@ -5832,15 +5122,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // Skip if filterText doesn't reference permanents (and not spells — handled above)
     if (!filterReferencesPermanents(filterText)) continue;
-    // Multiplayer: restore "you control" stripped by optional regex group
-    // (Not the "you control" of a count: "target creature gets +1/+1 for each creature you control
-    // and gains reach" — Get a Leg Up — targets any creature.)
-    // Nor one in an earlier sentence: "you may tap two untapped creatures you control. When you
-    // do, target creature that player controls gets +2/+2 and gains trample" (Kitt Kanto).
+    // Multiplayer: restore "you control" stripped by the optional regex group. Not the "you control" of a count ("target creature
+    // gets +1/+1 for each creature you control and gains reach" - Get a Leg Up), nor one in an earlier sentence ("you may tap
+    // two untapped creatures you control. When you do, target creature that player controls gets +2/+2 …" - Kitt Kanto).
     const _haveMatchNoCount = haveMatch[0].split(/\.\s+/).pop().replace(/\bfor each\b.*?(?=\s+and\s+(?:have|has|gains?)\b)/i, '');
-    if (/\byou (?:control|own)\b/i.test(_haveMatchNoCount) && !/\byou (?:control|own)\b/i.test(filterText)) {
-      filterText += ' you control';
-    }
+    if (/\byou (?:control|own)\b/i.test(_haveMatchNoCount) && !/\byou (?:control|own)\b/i.test(filterText)) filterText += ' you control';
     // "Then each creature you control with power less than or equal to that land's power gains …"
     // (Earthshape): measured against what the spell picked, on the spell's snapshot.
     const _havePick = (permanent.isSpell || permanent.isManualEffect) ? _pickComparedSubject(filterText, permanent, haveMatch.index) : null;
@@ -5848,10 +5134,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _haveBuildResult = { isSpellTarget: !!_haveNTS, maxTargets: _haveMaxT || 1, isTargetPlayerControl: !!_haveTPC };
     const _haveNeedsTarget = isTargeted;
     const selfAffect = isSelf ? true : detectSelfAffect(filterText);
-    // "This card and target creature you control each get +2/+0 and gain haste" (Gogo, Mysterious
-    // Mime), "this creature and up to one other target creature you control both gain first
-    // strike" (Ballroom Brawlers): two recipients, as in the boost parser — the source, and a
-    // chosen target with its own picker. One combined filter would match every permanent.
+    // "This card and target creature you control each get +2/+0 and gain haste" (Gogo, Mysterious Mime), "this creature and up to
+    // one other target creature you control both gain first strike" (Ballroom Brawlers): two recipients, as in the boost
+    // parser, the source and a chosen target with its own picker. One combined filter would match every permanent.
     let _haveRecipients = [{ isSelf, needsTarget: _haveNeedsTarget, fn, selfAffect, build: _haveBuildResult, desc }];
     const _haveConj = filterText.match(/^(this\s+[\w-]+)\s+and\s+((?:another\s+|up to \w+\s+(?:other\s+)?)?target\s+.+?)(?:\s+(?:each|both))?$/i);
     if (_haveConj) {
@@ -5868,8 +5153,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // Collect ALL keywords from this sentence (including comma-separated ones)
-    // Look at text after the "have/has/gain/gains" up to end of sentence
+    // Collect ALL keywords from this sentence (including comma-separated ones), from after "have/has/gain/gains" to its end
     const matchEnd = haveMatch.index + haveMatch[0].length;
     const restOfSentence = oracle.substring(matchEnd);
     // Find sentence end outside quoted strings (skip .;\ inside "..." to preserve quoted abilities)
@@ -5882,28 +5166,22 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
     const remainingText = restOfSentence.substring(0, sentenceEnd === -1 ? undefined : sentenceEnd);
-    // Strip duration clauses before parsing keywords — "until end of turn" / "until your next turn"
-    // would otherwise get attached to the last keyword and prevent matching.
-    // The list ends at the duration even when the sentence goes on: "gain first strike and
-    // trample until end of turn and can't be blocked by creature tokens this turn" (Legion
-    // Loyalist), "gain intimidate and haste until end of turn, where 2 is your devotion to
-    // black" (Mogis's Marauder, fired). (Not a duration inside a quoted ability being granted.)
+    // Strip duration clauses before parsing keywords ("until end of turn" would stick to the last keyword). The list ends at the
+    // duration even when the sentence goes on: "gain first strike and trample until end of turn and can't be blocked by creature
+    // tokens this turn" (Legion Loyalist), "gain intimidate and haste until end of turn, where 2 is your devotion to black"
+    // (Mogis's Marauder, fired). (Not a duration inside a quoted ability being granted.)
     const _haveDurRe = /\s+until\s+(?:end of turn|your next turn|the end of your next turn)(?=$|,?\s)/i;
     const _haveDur = remainingText.match(_haveDurRe);
     const _haveDurOutsideQuote = _haveDur && (remainingText.slice(0, _haveDur.index).split('"').length - 1) % 2 === 0;
     const _haveEOTSuffix = _haveDurOutsideQuote ? ' until end of turn' : '';
     const remainingForKw = _haveDurOutsideQuote ? remainingText.slice(0, _haveDur.index) : remainingText;
-    
-    // Check if first ability is a parameterized keyword (e.g. "ward {2}", "toxic 1")
+    // A parameterized first ability ("ward {2}", "toxic 1") takes its cost
     let firstAbilityFull = firstAbility;
     if (PARAMETERIZED_KEYWORDS.has(haveMatch[2].toLowerCase())) {
       const paramCostMatch = remainingText.match(/^\s*((?:\{[^}]+\})+|\d+)/);
-      if (paramCostMatch) {
-        firstAbilityFull = `${firstAbility} ${paramCostMatch[1]}`;
-      }
+      if (paramCostMatch) firstAbilityFull = `${firstAbility} ${paramCostMatch[1]}`;
     }
-    // "hexproof from [qualifier]" — extend the keyword to include the color/quality qualifier.
-    // e.g. "gains hexproof from blue" → "Hexproof from blue" (not just "Hexproof").
+    // "hexproof from [qualifier]" extends the keyword with the colour/quality ("gains hexproof from blue" → "Hexproof from blue").
     if (/^hexproof$/i.test(haveMatch[2])) {
       const hexFromQual = remainingText.match(/^\s+from\s+((?:all|each)\s+\w+|\w+(?:\s+and\s+from\s+\w+)*)/i);
       if (hexFromQual) firstAbilityFull = `Hexproof from ${hexFromQual[1].trim()}`;
@@ -5914,25 +5192,20 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (remainingForKw.trim()) {
       const extraKws = parseKeywordList(remainingForKw);
       for (const kw of extraKws) {
-        if (!allKeywords.some(k => k.toLowerCase() === kw.toLowerCase())) {
-          allKeywords.push(kw);
-        }
+        if (!allKeywords.some(k => k.toLowerCase() === kw.toLowerCase())) allKeywords.push(kw);
       }
     }
 
     for (const ability of allKeywords) {
-      // For modal spells, include the match line position in the dedup key
-      // so identical modes (e.g. Cure and Cura both granting hexproof) each produce effects.
-      // A spell that says the same thing on two lines says it about two objects ("That creature
-      // gains haste." for each of Cauldron Dance's two creatures), and so does one that says it
-      // twice on a line about a target ("Up to one other target creature gains vigilance." for
-      // the second and third creatures of Arm the Cathars).
+      // A modal spell's dedup key includes the match line position, so identical modes (Cure and Cura both granting hexproof) each
+      // produce effects. A spell that says the same thing on two lines says it about two objects ("That creature gains haste." for
+      // each of Cauldron Dance's two creatures), and so does one that says it twice on a line about a target ("Up to one other
+      // target creature gains vigilance." for the second and third creatures of Arm the Cathars).
       const linePos = _isModalSpell ? `@${haveMatch.index}`
         : permanent.isSpell ? `@line${oracle.slice(0, haveMatch.index + haveMatch[0].length).split('\n').length}`
           + (/\btarget\b/i.test(filterText) ? `@${haveMatch.index}` : '') : '';
-      // The two branches of an "… instead" rider may grant the same keyword ("gains first strike
-      // … If that creature is equipped, it gains first strike and vigilance … instead" — Éowyn,
-      // Lady of Rohan): each branch line carries its own condition.
+      // The two branches of an "… instead" rider may grant the same keyword ("gains first strike … If that creature is equipped,
+      // it gains first strike and vigilance … instead" - Éowyn, Lady of Rohan): each branch line carries its own condition.
       const _haveLine = oracle.slice(0, _getMatchContentPos(haveMatch.index)).split('\n').length - 1;
       const branchPos = _branchInfo && _haveLine >= _branchInfo.baseLineCount ? `@branch${_haveLine}` : '';
       const key = `${filterText}|${ability}${linePos}${branchPos}`.toLowerCase();
@@ -5956,16 +5229,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // "This Saga/card/enchantment gains '[quoted ability]'" — used by Urza's Saga and similar cards.
-  // Chapters that grant the card itself a static activated ability generate a layer-6 ADD_ABILITY
-  // effect gated by the lore counter condition for that chapter.
+  // "This Saga/card/enchantment gains '[quoted ability]'" (Urza's Saga and similar): a chapter that grants the card itself a
+  // static activated ability is a layer-6 ADD_ABILITY gated by that chapter's lore counter condition.
   const sagaGainsQuotedRegex = /\bthis\s+(?:saga|card|enchantment|permanent)\s+gains?\s+"([^"]+)"/gmi;
   let sagaGainsMatch;
   while ((sagaGainsMatch = sagaGainsQuotedRegex.exec(oracle)) !== null) {
     if (_isInActivatedEffect(sagaGainsMatch.index)) continue;
-    // Don't treat a quoted ability granted inside a triggered ability's resolution
-    // (e.g. Princess Yue's "When she dies, … She gains \"{T}: Add {C}.\"") as a static
-    // Layer-6 grant — it only happens when the trigger resolves.
+    // Not a quoted ability granted inside a triggered ability's resolution (Princess Yue's "When she dies, … She gains
+    // "{T}: Add {C}."") as a static Layer-6 grant: it only happens when the trigger resolves.
     if (_isInTriggeredSentence(sagaGainsMatch.index)) continue;
     const quotedAbility = sagaGainsMatch[1].trim();
     const sagaGainsCond = _getConditionForPos(sagaGainsMatch.index);
@@ -5980,8 +5251,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   const walkAbilityRegex = /(?:^|\.|;)\s*(.+?)\s+(you (?:control|own)\s+)?(?:have|has|gain|gains)\s+((?:snow\s+|nonbasic\s+)?\w+walk)\b(?!\s+of the chosen type)/gmi;
   let walkMatch;
   while ((walkMatch = walkAbilityRegex.exec(oracle)) !== null) {
-    // The effect of an activated ability ("{5}: … This creature gains landwalk of the chosen
-    // type …" — Giant Slug) waits for the ability to be fired.
+    // The effect of an activated ability ("{5}: … gains landwalk of the chosen type …" - Giant Slug) waits for it to be fired.
     if (_isInActivatedEffect(_getMatchContentPos(walkMatch.index))) continue;
     let filterText = walkMatch[1].trim();
     // "Target creature you control gains …": whose creature it is limits the target.
@@ -6010,32 +5280,23 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (walkCond) walkEff.asLongAsCondition = walkCond;
   }
 
-  // Full-text abilities: 'Creatures you control have "Whenever this creature..."'
-  // Use a smarter regex that handles apostrophes inside quoted abilities
-  // Matches opening " then content (including apostrophes/single-quotes) until closing "
+  // Full-text abilities: 'Creatures you control have "Whenever this creature..."' (the regex allows apostrophes inside the quote)
   const fullTextAbilityRegex = /(?:^|[.;])\s*(.+?)\s+(?:you (?:control|own)\s+)?(?:have|has|gain|gains)\s+"((?:[^"\\]|\\.)*)"/gmi;
 
-  // Protection granting: "[filter] get/gets/gain/gains/has/have protection from [X]"
-  // Also handles comma phrases: "[filter] get +1/+1, have protection from [X]"
-  // Splits compound protection: "protection from black and from red" -> two separate abilities
+  // Protection granting: "[filter] get/gain/has/have protection from [X]", also after comma phrases ("get +1/+1, have protection from [X]").
+  // Compound protection is split: "protection from black and from red" -> two separate abilities.
   function _splitProtectionAbilities(protText) {
-    // "protection from black and from red" -> ["Protection from black", "Protection from red"]
-    // "protection from red, from blue, and from green" -> 3 separate
-    // "protection from all colors" -> ["Protection from all colors"] (no split)
-    // "protection from each color" -> ["Protection from each color"]
+    // "protection from black and from red" -> ["Protection from black", "Protection from red"]; "…red, from blue, and from green" -> 3;
+    // "protection from all colors" / "each color" -> one (no split)
     const lower = protText.toLowerCase();
     // Split on ", from " and " and from "
     const parts = lower.replace(/^protection from\s+/i, '').split(/,?\s+and\s+from\s+|,\s+from\s+/);
-    if (parts.length > 1) {
-      return parts.map(p => 'Protection from ' + p.trim());
-    }
+    if (parts.length > 1) return parts.map(p => 'Protection from ' + p.trim());
     // Also handle "protection from black, blue, and red" (comma-separated colors)
     const colorNames = ['white', 'blue', 'black', 'red', 'green'];
     const colorList = lower.replace(/^protection from\s+/i, '');
     const colorParts = colorList.split(/,\s*(?:and\s+)?|\s+and\s+/).map(s => s.trim()).filter(Boolean);
-    if (colorParts.length > 1 && colorParts.every(p => colorNames.includes(p))) {
-      return colorParts.map(c => 'Protection from ' + c);
-    }
+    if (colorParts.length > 1 && colorParts.every(p => colorNames.includes(p))) return colorParts.map(c => 'Protection from ' + c);
     return [protText.charAt(0).toUpperCase() + protText.slice(1)];
   }
 
@@ -6045,32 +5306,26 @@ function parseCardEffects(permanent, card, opts = {}) {
   while ((protMatch = protectionRegex.exec(oracle)) !== null) {
     let filterText = protMatch[1].trim();
     const rawAbility = protMatch[2].trim();
-    // The effect of an activated or triggered ability ("{R}: Target Goblin gains protection
-    // from white until end of turn.") is not a static grant — it is parsed when the ability
-    // is fired. Checked at the protection phrase itself, so the cost and its ":" are always
-    // in the line prefix whichever anchor the match started from.
+    // The effect of an activated or triggered ability ("{R}: Target Goblin gains protection from white until end of turn.") is
+    // parsed when the ability is fired. Checked at the protection phrase itself, so the cost and its ":" are always in the
+    // line prefix whichever anchor the match started from.
     const _protPos = protMatch.index + protMatch[0].length - protMatch[2].length;
     if (_isInActivatedEffect(_protPos) || _isInTriggeredSentence(_protPos)) continue;
-    // Same for a granted ability's own text ('this creature has "When this creature enters,
-    // creatures you control gain protection from black …"'): it belongs to the quote.
+    // Same for a granted ability's own text ('this creature has "When this creature enters, creatures you control gain protection from black …"').
     const _protLinePrefix = oracle.substring(oracle.lastIndexOf('\n', _protPos - 1) + 1, _protPos);
     if ((_protLinePrefix.match(/"/g) || []).length % 2 === 1) continue;
-    // Imprint: "protection from each of the exiled card's card types" is handled separately
-    // by the IMPRINT_PROTECTION_FROM_TYPES branch below — skip here so we don't emit a
-    // non-functional literal-string ADD_ABILITY.
+    // Imprint: "protection from each of the exiled card's card types" is the IMPRINT_PROTECTION_FROM_TYPES branch below (not a
+    // literal-string ADD_ABILITY).
     if (/each\s+of\s+the\s+(?:exiled|imprinted)\s+card['’]?s?\s+card\s+types?/i.test(rawAbility)) continue;
     if (filterText.toLowerCase().includes('enchanted')) continue;
-    // Fix: Compound "A gets +X/+Y and B have/has protection" — extract B as the real filter.
+    // Compound "A gets +X/+Y and B have/has protection": B is the real filter.
     const _protPtAndFilter = filterText.match(/^.+?\s+get[s]?\s+[+-]?\d+\/[+-]?\d+\s+and\s+(.+)$/i);
-    if (_protPtAndFilter) {
-      filterText = _protPtAndFilter[1].trim();
-    }
+    if (_protPtAndFilter) filterText = _protPtAndFilter[1].trim();
     // Clean filter of preceding clauses
     filterText = filterText.replace(/\s+and\s*$/i, '').replace(/\s+get[s]?\s+[+-]?\d+\/[+-]?\d+.*$/i, '').trim();
-    // The subject is the last sentence of the capture: "… each player votes for blue, black,
-    // red, or green. This creature" (Council Guardian). A pronoun there stands for the target
-    // an earlier sentence named: "Put a +1/+1 counter on target creature you control. It"
-    // (Feat of Resistance).
+    // The subject is the last sentence of the capture: "… each player votes for blue, black, red, or green. This creature"
+    // (Council Guardian). A pronoun there stands for the target an earlier sentence named: "Put a +1/+1 counter on target
+    // creature you control. It" (Feat of Resistance).
     const _protSentences = filterText.split(/\.\s+/);
     if (_protSentences.length > 1) {
       const _protSubject = _protSentences.pop().replace(/^(?:then|if you do),?\s+/i, '').trim();
@@ -6080,16 +5335,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     if (!filterText) continue;
     // "You and creatures you control" → "creatures you control" (player protection isn't modeled)
-    if (/^you\s+and\s+/i.test(filterText) && /\byou (?:control|own)\b/i.test(protMatch[0])) {
-      filterText = filterText.replace(/^you\s+and\s+/i, '') + ' you control';
-    }
-    // The regex takes "you control" out of the subject ("Target creature you control gains
-    // protection from …" — Mother of Runes); put it back so the filter keeps the controller.
+    if (/^you\s+and\s+/i.test(filterText) && /\byou (?:control|own)\b/i.test(protMatch[0])) filterText = filterText.replace(/^you\s+and\s+/i, '') + ' you control';
+    // The regex takes "you control" out of the subject ("Target creature you control gains protection from …" - Mother of
+    // Runes); put it back so the filter keeps the controller.
     const _protAfterSubject = protMatch[0].slice(protMatch[0].indexOf(protMatch[1]) + protMatch[1].length);
     if (/^\s+you (?:control|own)\s/i.test(_protAfterSubject) && protMatch[1].trim().endsWith(filterText)
-        && !/\byou (?:control|own)\b/i.test(filterText)) {
-      filterText += ' you control';
-    }
+        && !/\byou (?:control|own)\b/i.test(filterText)) filterText += ' you control';
     if (!filterReferencesPermanents(filterText)) continue;
     const splitAbilities = _splitProtectionAbilities(rawAbility);
     const { fn, desc, isSelf, isTargeted: _protBuiltTargeted, maxTargets: _protMaxTargets } = buildAppliesToFromText(filterText);
@@ -6104,11 +5355,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       const protEff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: abilityCapitalized },
         { isSelf, isTargeted, fn, selfAffect },
         `${filterText} have ${abilityCapitalized}. ${desc}`);
-      // For "target X" wording, attach a target restriction so the UI picker filters
-      // by type and so _pinAbilityEffectsToSource doesn't silently auto-target the source.
+      // A "target X" wording gets a target restriction (the picker filters by type; _pinAbilityEffectsToSource won't auto-target the source).
       if (isTargeted && !isSelf) protEff.targetRestriction = fn;
-      // "X target creatures gain protection from the chosen color" (Prismatic Boon): a picker of
-      // that many targets, as _applyTargetInfo gives the other grants.
+      // "X target creatures gain protection from the chosen color" (Prismatic Boon): a picker of that many targets, as _applyTargetInfo gives other
+      // grants.
       if (isTargeted && !isSelf && _protMaxTargets > 1) { protEff.maxTargets = _protMaxTargets; protEff.targetIds = []; }
       // "you control" → restrict picker to permanents controlled by the source's controller.
       if (isTargeted && /\byou\s+control\b/i.test(filterText)) protEff.youControlRequired = true;
@@ -6133,29 +5383,25 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
   let ftMatch;
   while ((ftMatch = fullTextAbilityRegex.exec(oracle)) !== null) {
-    // Skip if this match overlaps with an addType "and has/have" range already consumed
-    // (measured, as in haveAbilityRegex, from the sentence the subject is cut down to: 'Target
-    // attacking Vampire … becomes a Demon in addition to its other types. It gains "…"' —
-    // Clavileño, First of the Blessed — is not inside the first sentence's match).
+    // Skip if this match overlaps an addType "and has/have" range already consumed (measured, as in haveAbilityRegex, from the
+    // sentence the subject is cut down to: 'Target attacking Vampire … becomes a Demon in addition to its other types. It
+    // gains "…"' - Clavileño, First of the Blessed - is not inside the first sentence's match).
     const _ftLastStop = ftMatch[1].search(/\.\s+(?!.*\.\s)/s);
     const _ftStart = _ftLastStop >= 0 ? ftMatch.index + ftMatch[0].indexOf(ftMatch[1]) + _ftLastStop : ftMatch.index;
     const _ftEnd = ftMatch.index + ftMatch[0].length;
     if (addTypeMatchRanges.some(r => (copyClauseSpans.includes(r) ? ftMatch.index : _ftStart) < r.end && _ftEnd > r.start)) continue;
     let filterText = _lastSentenceTargetSubject(ftMatch[1].trim());
-    // 'It's goaded for the rest of the game and it gains "…"' (Jon Irenicus, Shattered One): a
-    // goaded / suspected clause joined by "and" is not part of the subject.
-    {
-      const _ftTraitAnd = filterText.split(/\.\s+/).pop().match(/^[^,.]+?\s+(?:is|are|becomes?)\s+(?:goaded|suspected)\b[^,.]*?\s+and\s+(it|they|that \w+|(?:another\s+)?target\s+[^,.]+)$/i);
-      if (_ftTraitAnd) filterText = _ftTraitAnd[1];
-    }
+    // 'It's goaded for the rest of the game and it gains "…"' (Jon Irenicus, Shattered One): a goaded / suspected clause joined by "and" is not the
+    // subject.
+    const _ftTraitAnd = filterText.split(/\.\s+/).pop().match(/^[^,.]+?\s+(?:is|are|becomes?)\s+(?:goaded|suspected)\b[^,.]*?\s+and\s+(it|they|that \w+|(?:another\s+)?target\s+[^,.]+)$/i);
+    if (_ftTraitAnd) filterText = _ftTraitAnd[1];
     // "…. This creature gains "…"" in a fired ability (Tenth District Hero): the source alone.
     if ((permanent.isTriggeredAbility || permanent.isActivatedAbility) && /\.\s/.test(filterText)) {
       const _ftSelf = filterText.split(/\.\s+/).pop().trim();
       if (/^this (?:card|creature|permanent|land|artifact|enchantment)$/i.test(_ftSelf)) filterText = _ftSelf;
     }
-    // "Add {R} for each attacking creature you control. Attacking creatures you control gain "…""
-    // (Dragonrage): a spell's sentence about a kind of permanent you control, after sentences
-    // that name nothing it could be about, is its own subject.
+    // "Add {R} for each attacking creature you control. Attacking creatures you control gain "…"" (Dragonrage): a spell's sentence
+    // about a kind of permanent you control, after sentences naming nothing it could be about, is its own subject.
     if (permanent.isSpell && /\.\s/.test(filterText) && /\byou control\s+(?:have|gain)\s+"/i.test(ftMatch[0])) {
       const _ftLast = filterText.split(/\.\s+/).pop().trim();
       const _ftEarlier = filterText.slice(0, filterText.length - _ftLast.length);
@@ -6168,8 +5414,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // (Also a group: 'each creature you control becomes a black Shade and gains "…"' — Shade's Breath.)
       const _ftBecomesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?|(?:each|all) [^,.]+?)\s+becomes?\s+[^"]*\band$/i);
       if (_ftBecomesAnd) filterText = _ftBecomesAnd[1];
-      // 'Untap this card. Until your next turn, this card becomes a land and gains "…"' (Hydro-Man,
-      // Fluid Felon, fired): the source, after a sentence of its own and a duration.
+      // 'Untap this card. Until your next turn, this card becomes a land and gains "…"' (Hydro-Man, Fluid Felon, fired): the source, after a
+      // sentence and a duration.
       else if ((permanent.isTriggeredAbility || permanent.isActivatedAbility) && /\.\s/.test(filterText)) {
         const _ftLastBecomes = stripDurationPrefix(filterText.split(/\.\s+/).pop().trim())
           .match(/^(this (?:card|creature|permanent|land|artifact|enchantment))\s+becomes?\s+[^"]*\band$/i);
@@ -6177,45 +5423,33 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
     const abilityText = ftMatch[2].trim().replace(/,$/, '').trim();
-    // A grant made by a permanent's triggered ability ('At end of combat, … Each of those
-    // creatures gains "…"' — Dread Wight) happens when the trigger is fired, not statically.
+    // A grant by a permanent's triggered ability ('At end of combat, … Each of those creatures gains "…"' - Dread Wight) happens when it fires.
     if (!permanent.isSpell && !permanent.isManualEffect && _isInTriggeredSentence(ftMatch.index + ftMatch[0].indexOf('"'))) continue;
     if (filterText.toLowerCase().includes('enchanted')) continue;
     // 'Create a token … with "…"' / 'That token gains "…"': the token's own card carries it.
     if (/\bcreates?\b/i.test(filterText) || /^(?:that|the|those)\s+tokens?$/i.test(filterText)) continue;
-    // 'Create a 0/1 Eldrazi Spawn creature token. It has "Sacrifice this token: Add {C}."' —
-    // "has" right after the token is made defines the token. ("It gains haste" does not.)
-    {
-      const head = ftMatch[0].match(/^([\s\S]*?)\s+(?:you (?:control|own)\s+)?(have|has|gains?)\s+"/i);
-      const subjAt = ftMatch.index + (head ? head[1].length - filterText.length : 0);
-      const prevSentence = oracle.slice(0, Math.max(0, subjAt)).split(/\n/).pop().split(/\.\s+/).filter(x => x.trim()).pop() || '';
-      if (head && /^ha/i.test(head[2]) && /\bcreates?\b[^.]*\btokens?\b/i.test(prevSentence)) continue;
-    }
+    // 'Create a 0/1 Eldrazi Spawn creature token. It has "Sacrifice this token: Add {C}."': "has" right after the token is made defines it ("It
+    // gains haste" does not).
+    const head = ftMatch[0].match(/^([\s\S]*?)\s+(?:you (?:control|own)\s+)?(have|has|gains?)\s+"/i);
+    const subjAt = ftMatch.index + (head ? head[1].length - filterText.length : 0);
+    const prevSentence = oracle.slice(0, Math.max(0, subjAt)).split(/\n/).pop().split(/\.\s+/).filter(x => x.trim()).pop() || '';
+    if (head && /^ha/i.test(head[2]) && /\bcreates?\b[^.]*\btokens?\b/i.test(prevSentence)) continue;
     // Skip triggered/activated ability text that matched the regex
     const _ftFLower = filterText.toLowerCase();
-    if (_ftFLower.includes('whenever ') || _ftFLower.includes('when ') ||
-        _ftFLower.length > 80) continue;
-    // Fix: Compound "A gets +X/+Y and B has '[ability]'" — extract B as the real filter.
-    // E.g. "this card gets +2/+2 and" → "this card" (Demon of Wailing Agonies)
+    if (_ftFLower.includes('whenever ') || _ftFLower.includes('when ') || _ftFLower.length > 80) continue;
+    // Compound "A gets +X/+Y and B has '[ability]'": B is the real filter ("this card gets +2/+2 and" → "this card", Demon of Wailing Agonies)
     const _ftPtAndFilter = filterText.match(/^.+?\s+get[s]?\s+[+-]?\d+\/[+-]?\d+\s+and\s+(.+)$/i);
-    if (_ftPtAndFilter) {
-      filterText = _ftPtAndFilter[1].trim();
-    }
+    if (_ftPtAndFilter) filterText = _ftPtAndFilter[1].trim();
     filterText = filterText.replace(/\s+and\s*$/i, '').replace(/\s+get[s]?\s+[+-]?\d+\/[+-]?\d+.*$/i, '').trim();
-    // Strip leading "Until end of turn, " that bleeds in from activated-ability grant text
-    // like "Until end of turn, target creature you control gains \"…\"" (Pride of Hull Clade).
+    // Strip a leading "Until end of turn, " that bleeds in from activated-ability grant text (Pride of Hull Clade).
     filterText = stripDurationPrefix(filterText);
     if (!filterText) continue;
-    // Multiplayer: restore the "you control" the regex's optional group took from the subject
-    // ('target creature you control gains "…"' — Not Dead After All), as haveAbilityRegex does.
+    // Multiplayer: restore the "you control" the regex's optional group took from the subject ('target creature you control
+    // gains "…"' - Not Dead After All), as haveAbilityRegex does.
     if (/\byou (?:control|own)\s+(?:have|has|gains?)\s+"/i.test(ftMatch[0]) && !/\byou (?:control|own)\b/i.test(filterText) &&
-        filterReferencesPermanents(filterText)) {
-      filterText += ' you control';
-    }
-    // Dedup against the saga/self quoted-ability grant (sagaGainsQuotedRegex), which already
-    // handled "This Saga/card/enchantment gains \"…\"" earlier in this pass.
-    // (Not across the modes of a modal spell: each tier of Vincent's Limit Break grants the
-    // same quoted ability, and each mode's effect is found by where it was read.)
+        filterReferencesPermanents(filterText)) filterText += ' you control';
+    // Dedup against the saga/self quoted-ability grant (sagaGainsQuotedRegex) of "This Saga/card/enchantment gains "…"" earlier in this
+    // pass. (Not across the modes of a modal spell: each tier of Vincent's Limit Break grants the same quoted ability.)
     const _ftQuotePos = ftMatch.index + ftMatch[0].indexOf('"');
     if (!_isModalSpell && effects.some(e => e.layer === '6' && e.params && e.params.ability === abilityText && e.sourceId === permanent.id)) continue;
     const { fn, desc, isSelf, isTargeted, needsTargetSelection: _ftNTS, maxTargets: _ftMaxT } = buildAppliesToFromText(filterText);
@@ -6228,8 +5462,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       _isModalSpell ? { _oraclePos: _ftQuotePos } : undefined);
     _applyTargetInfo(ftEff, { isSpellTarget: !!_ftNTS, maxTargets: _ftMaxT || 1 }, fn);
     if (ftMatchCond) ftEff.asLongAsCondition = ftMatchCond;
-    // Fix #7: Check for "and" continuation quoted abilities after this match
-    // Pattern: ... has "ability1" and "ability2" and "ability3" ...
+    // Fix #7: "and" continuation quoted abilities after this match: ... has "ability1" and "ability2" and "ability3" ...
     let restOfText = oracle.substring(ftMatch.index + ftMatch[0].length);
     const andQuoteRegex = /^\s+and\s+"((?:[^"\\]|\\.)*)"/gi;
     let andMatch;
@@ -6238,42 +5471,34 @@ function parseCardEffects(permanent, card, opts = {}) {
       const andEff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: contAbility },
         { isSelf, isTargeted, fn, selfAffect },
         `${filterText} have "${contAbility}". ${desc}`);
-      // The same target as the first quoted ability: without its restriction a fired ability's
-      // effect is taken for the source's own and pinned to it (Elemental Expressionist).
+      // The same target as the first quoted ability: without its restriction a fired ability is pinned to the source (Elemental Expressionist).
       _applyTargetInfo(andEff, { isSpellTarget: !!_ftNTS, maxTargets: _ftMaxT || 1 }, fn);
       if (ftMatchCond) andEff.asLongAsCondition = ftMatchCond;
       // Advance the main regex past this and-continuation
       fullTextAbilityRegex.lastIndex = ftMatch.index + ftMatch[0].length + andMatch.index + andMatch[0].length;
       restOfText = restOfText.substring(andMatch.index + andMatch[0].length);
     }
-    // Check for "and lose all other abilities" / "and lose all abilities" continuation
+    // "and lose all other abilities" / "and lose all abilities" continuation
     const andLoseMatch = restOfText.match(/^\s+and\s+loses?\s+all(?:\s+other)?\s+abilities/i);
     if (andLoseMatch) {
-      // Collect all quoted abilities added by this match (from ftMatchEffectStart onward)
-      // and convert from ADD_ABILITY to REMOVE_ABILITIES with replaceWith
+      // The quoted abilities added by this match iteration (from ftMatchEffectStart on) become REMOVE_ABILITIES' replaceWith
       const abilitiesToKeep = [];
-      // Remove only effects added in this fullTextAbility match iteration
       for (let ei = effects.length - 1; ei >= ftMatchEffectStart; ei--) {
         const e = effects[ei];
-        if (e.layer === '6' && e.type === EFFECT_TYPE.ADD_ABILITY) {
-          abilitiesToKeep.unshift(e.params.ability);
-          effects.splice(ei, 1);
-        }
+        if (e.layer === '6' && e.type === EFFECT_TYPE.ADD_ABILITY) { abilitiesToKeep.unshift(e.params.ability); effects.splice(ei, 1); }
       }
       const laEff = pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES,
         { replaceWith: abilitiesToKeep.length > 0 ? abilitiesToKeep : undefined },
         { isSelf, isTargeted, fn, selfAffect },
         `${filterText} lose all abilities${abilitiesToKeep.length ? ' and gain: ' + abilitiesToKeep.join(', ') : ''}. ${desc}`);
       if (ftMatchCond) laEff.asLongAsCondition = ftMatchCond;
-      // restOfText starts at: ftMatch.index + ftMatch[0].length (plus any and-quoted offsets)
-      // andLoseMatch[0].length is the length consumed from restOfText
+      // restOfText starts at ftMatch.index + ftMatch[0].length (plus any and-quoted offsets); andLoseMatch[0] is what was consumed from it
       fullTextAbilityRegex.lastIndex = oracle.length - restOfText.length + andLoseMatch[0].length;
     }
   }
 
-  // Enchanted creature keyword abilities (includes landwalk + catch-all walk)
-  // Handle comma-separated keywords: "enchanted creature has flying, vigilance, first strike"
-  // Also handles parameterized keywords: "enchanted creature has ward {2}"
+  // Enchanted creature keyword abilities (includes landwalk + catch-all walk): comma-separated ("has flying, vigilance, first
+  // strike") and parameterized ("has ward {2}")
   const enchantAbilityRegex = new RegExp(
     `(?:enchanted|equipped)\\s+(?:(?:non\\w+\\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\\s+(?:has|gains?)\\s+((?:${kwPattern}|(?:(?:snow|nonbasic|legendary)\\s+)?\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?(?:\\s*,\\s*(?:and\\s+)?(?:${kwPattern}|(?:(?:snow|nonbasic|legendary)\\s+)?\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?)*)(?:\\s*,?\\s*and\\s+(?:${kwPattern}|(?:(?:snow|nonbasic|legendary)\\s+)?\\w+walk)(?:\\s+(?:\\{[^}]+\\}|\\d+))?)?`,
     'gmi'
@@ -6281,8 +5506,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   let enchantAbMatch;
   while ((enchantAbMatch = enchantAbilityRegex.exec(oracleLower)) !== null) {
     if (_isInActivatedEffect(enchantAbMatch.index)) continue;
-    // "When this Aura enters, enchanted creature gains first strike until end of turn" (Aspect
-    // of Manticore) happens when the trigger is fired.
+    // "When this Aura enters, enchanted creature gains first strike until end of turn" (Aspect of Manticore) happens when the trigger is fired.
     if (!permanent.isSpell && !permanent.isManualEffect && _isInTriggeredSentence(enchantAbMatch.index)) continue;
     const matchCond = _getConditionForPos(enchantAbMatch.index);
     const fullAbilityText = enchantAbMatch[0].replace(/^(?:enchanted|equipped)\s+(?:(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\s+(?:has|gains?)\s+/i, '');
@@ -6315,14 +5539,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Parse "the type X and the subtype Y" / "the type X" / "the subtype Y"
     const typeMatches = lostDesc.match(/the\s+type\s+(\w+)/gi);
     const subtypeMatches = lostDesc.match(/the\s+subtype\s+(\w+)/gi);
-    const lostTypes = (typeMatches || []).map(m => {
-      const w = m.replace(/^the\s+type\s+/i, '').trim();
-      return w.charAt(0).toUpperCase() + w.slice(1);
-    });
-    const lostSubtypes = (subtypeMatches || []).map(m => {
-      const w = m.replace(/^the\s+subtype\s+/i, '').trim();
-      return w.charAt(0).toUpperCase() + w.slice(1);
-    });
+    const _lostWords = (ms, re) => (ms || []).map(m => { const w = m.replace(re, '').trim(); return w.charAt(0).toUpperCase() + w.slice(1); });
+    const lostTypes = _lostWords(typeMatches, /^the\s+type\s+/i);
+    const lostSubtypes = _lostWords(subtypeMatches, /^the\s+subtype\s+/i);
     if (lostTypes.length > 0 || lostSubtypes.length > 0) {
       const eff = pushEff('4', EFFECT_TYPE.REMOVE_TYPE,
         { types: lostTypes, subtypes: lostSubtypes },
@@ -6333,31 +5552,25 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // ---- Fix: Specific ability removal: "loses flying", "loses deathtouch, vigilance, and first strike" ----
-  // Also handles: "[filter] lose/loses [abilities]" and "enchanted creature loses [abilities]"
-  // The subject keeps to its own sentence ([^.;\n], as loseAllAbilitiesRegex below): "Vertigo deals
-  // 2 damage to target creature with flying. That creature loses flying" read the whole line as the
-  // subject, a filter that took flying from no creature, and the spell had no target.
+  // Also "[filter] lose/loses [abilities]" and "enchanted creature loses [abilities]". The subject keeps to its own sentence
+  // ([^.;\n], as loseAllAbilitiesRegex below): "Vertigo deals 2 damage to target creature with flying. That creature loses
+  // flying" read the whole line as the subject, a filter that took flying from no creature, and the spell had no target.
   const losesSpecificRegex = /(?:^|[.;])\s*([^.;\n]+?)\s+(?:you (?:control|own)\s+)?(?:loses?)\s+(?!all\b)(.+?)(?:\.|$)/gmi;
   let losesSpecificMatch;
   while ((losesSpecificMatch = losesSpecificRegex.exec(oracle)) !== null) {
-    // The effect of a triggered or activated ability waits for the ability to be fired ("When
-    // this creature blocks, it becomes a Bird Giant, and it loses defender" — Ageless Sentinels).
+    // The effect of a triggered or activated ability waits for it to be fired ("When this creature blocks, it becomes a Bird Giant, and it loses
+    // defender" - Ageless Sentinels).
     if (_isInActivatedEffect(losesSpecificMatch.index) || _isInTriggeredSentence(losesSpecificMatch.index)) continue;
     let filterText = stripDurationPrefix(losesSpecificMatch[1].trim());
-    // "This artifact becomes a 3/2 Construct artifact creature and loses flying" (Chimeric
-    // Sphere): the subject is what stands before "becomes"; "… becomes a Bird Giant, and target
-    // creature loses defender" (Ageless Sentinels, fired) names it again.
-    {
-      const _becomesAndLoses = filterText.match(/^(this [\w-]+|(?:up to \w+ |another )?target [^,."]+?)\s+becomes?\s+[^"]*?(?:\s+and|,\s+and\s+(it|this [\w-]+|target [^,."]+))$/i);
-      if (_becomesAndLoses) filterText = _becomesAndLoses[2] && !/^it$/i.test(_becomesAndLoses[2]) ? _becomesAndLoses[2] : _becomesAndLoses[1];
-    }
+    // "This artifact becomes a 3/2 Construct artifact creature and loses flying" (Chimeric Sphere): the subject is what stands
+    // before "becomes"; "… becomes a Bird Giant, and target creature loses defender" (Ageless Sentinels, fired) names it again.
+    const _becomesAndLoses = filterText.match(/^(this [\w-]+|(?:up to \w+ |another )?target [^,."]+?)\s+becomes?\s+[^"]*?(?:\s+and|,\s+and\s+(it|this [\w-]+|target [^,."]+))$/i);
+    if (_becomesAndLoses) filterText = _becomesAndLoses[2] && !/^it$/i.test(_becomesAndLoses[2]) ? _becomesAndLoses[2] : _becomesAndLoses[1];
     const lostText = losesSpecificMatch[2].trim().toLowerCase()
-      // "…lose indestructible until end of turn, then destroy all creatures and Vehicles"
-      // (Spectacular Pileup): what happens next is not part of what is lost.
+      // "…lose indestructible until end of turn, then destroy all creatures and Vehicles" (Spectacular Pileup): what comes next is not lost.
       .replace(/,\s+then\s+.*$/, '')
       .replace(/\s+(?:until end of turn|until your next turn|for as long as[^.]*)\s*$/, '');
-    // "This creature loses this ability and becomes an Aura enchantment …" (the Licids, fired):
-    // the ability fired, as its source has it, and nothing after "and".
+    // "This creature loses this ability and becomes an Aura enchantment …" (the Licids, fired): the ability fired, and nothing after "and".
     if (/^this ability\b/.test(lostText)) {
       if (!permanent.abilitySourceId || !permanent.abilityFullText) continue;
       const _ltaResult = buildAppliesToFromText(filterText);
@@ -6372,13 +5585,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // Skip if this looks like "loses all abilities" or "loses all creature types"
     if (lostText.includes('all ')) continue;
-    // 'has "… you don't lose this mana as steps and phases end."' (Mark of Sakiko): words of a
-    // quoted ability, and a player not losing something.
+    // 'has "… you don't lose this mana as steps and phases end."' (Mark of Sakiko): words of a quoted ability, a player not losing something.
     if ((filterText.split('"').length - 1) % 2 || /\b(?:don't|doesn't|can't)$/i.test(filterText)) continue;
     // A quoted ability is handled by losesQuotedRegex below.
     if (lostText.startsWith('"')) continue;
-    // "target opponent loses 1 life", "loses the game": a player losing something, not an ability.
-    // "When you lose control of this card" (Khârn the Betrayer) likewise.
+    // "target opponent loses 1 life", "loses the game", "When you lose control of this card" (Khârn the Betrayer): not an ability.
     if (/\blife\b|\bthe game\b|^control of\b/.test(lostText)) continue;
     // "If you lose the flip, …" (Squee's Revenge, Goblin Kites): a player losing a coin flip.
     if (/^(?:the|a) flip\b/.test(lostText)) continue;
@@ -6386,8 +5597,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/^the\s+(?:type|subtype)\b/.test(lostText)) continue;
     // Skip non-permanent filters
     if (!filterReferencesPermanents(filterText)) continue;
-    // "Target creature loses its name" (Fear of Forgetting Names): a name, not an ability. The
-    // permanent has no name from then on (layer 3, as a rename is).
+    // "Target creature loses its name" (Fear of Forgetting Names): a name, not an ability; no name from then on (layer 3, as a rename is).
     if (/^(?:its|their)\s+names?$/.test(lostText)) {
       const _lnResult = buildAppliesToFromText(filterText);
       const { fn, desc, isSelf, isTargeted } = _lnResult;
@@ -6464,52 +5674,36 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // ---- General "lose all abilities" / "lose all other abilities" parser ----
-  // Handles: "[filter] lose all abilities", "[filter] lose all other abilities",
-  //          "[filter] lose all abilities except mana abilities"
-  // Does NOT handle enchanted/equipped (those are handled by the enchant transform parser below).
-  // Does NOT handle "have [ability] and lose all" (handled by fullTextAbilityRegex continuation above).
-  // The subject is captured with [^.;] (not .) so it cannot cross a sentence boundary —
-  // e.g. The Wondrous Wasp's fired effect "tap up to one target creature. target creature
-  // loses all abilities …" must capture "target creature", not the whole preceding sentence.
+  // "[filter] lose all abilities", "… all other abilities", "… all abilities except mana abilities". Not enchanted/equipped (the
+  // enchant transform parser below), nor "have [ability] and lose all" (fullTextAbilityRegex's continuation above). The subject
+  // is captured with [^.;] so it cannot cross a sentence boundary: The Wondrous Wasp's fired "tap up to one target creature.
+  // target creature loses all abilities …" must capture "target creature", not the whole preceding sentence.
   const loseAllAbilitiesRegex = /(?:^|[.;])\s*([^.;\n]+?)\s+(?:you (?:control|own)\s+)?loses?\s+all(?:\s+other)?\s+abilities(?:\s+except\s+mana\s+abilities)?/gmi;
   let loseAllMatch;
   while ((loseAllMatch = loseAllAbilitiesRegex.exec(oracle)) !== null) {
     let filterSubject = loseAllMatch[1].trim();
-    // The optional "you control" group in the regex takes it out of the subject; put it back so
-    // "Creatures you control lose all abilities" (Overwhelming Splendor, once "enchanted player
-    // controls" has been read as "you control") does not reach every creature.
-    if (/\byou (?:control|own)\s+loses?\s+all\b/i.test(loseAllMatch[0]) && !/\byou (?:control|own)\b/i.test(filterSubject)) {
-      filterSubject += ' you control';
-    }
-    // The effect of an activated ability ("Discard a card: Until end of turn, this card becomes
-    // a Human …, loses all abilities, and gains hexproof" — Chromium, the Mutable) waits for the
-    // ability to be fired.
+    // The regex's optional "you control" group takes it out of the subject; put it back so "Creatures you control lose all
+    // abilities" (Overwhelming Splendor, once "enchanted player controls" has been read as "you control") does not reach every creature.
+    if (/\byou (?:control|own)\s+loses?\s+all\b/i.test(loseAllMatch[0]) && !/\byou (?:control|own)\b/i.test(filterSubject)) filterSubject += ' you control';
+    // The effect of an activated ability ("Discard a card: Until end of turn, this card becomes a Human …, loses all abilities,
+    // and gains hexproof" - Chromium, the Mutable) waits for the ability to be fired.
     if (_isInActivatedEffect(_getMatchContentPos(loseAllMatch.index))) continue;
-    // "… this card becomes a Human with base power and toughness 1/1, loses all abilities, …":
-    // the subject is what stands before "becomes" (also Dance of the Skywise, Dragonshift).
-    {
-      const _becomesList = stripDurationPrefix(filterSubject).match(/^(this (?:card|creature|permanent)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*,$/i);
-      if (_becomesList) filterSubject = _becomesList[1];
-    }
-    // "…, gain control of target Human or artifact an opponent controls, target Human or artifact
-    // loses all abilities, …" (Opportunistic Dragon): the subject is the last item of the list,
-    // not the clauses before it.
-    {
-      const _afterControl = filterSubject.match(/\bgain control of [^,]+,\s+(?:and\s+)?((?:up to \w+ |another )?target [^,]+)$/i);
-      if (_afterControl) filterSubject = _afterControl[1];
-    }
-    // 'This card gains equip {3} and "Equipped creature gets +3/+3" and loses all other
-    // abilities' (The Irencrag, fired): the subject is what stands before "gains"; what it gains
-    // is the keyword parser's, and _finalizeEffects puts the loss before it.
-    {
-      const _gainsAnd = /\bother\s+abilities\b/i.test(loseAllMatch[0]) &&
-        filterSubject.match(/^(this (?:card|creature|permanent|artifact|land|enchantment)|(?:up to \w+ |another )?target [^,."]+?)\s+(?:gains?|has)\s+.*\band$/i);
-      if (_gainsAnd) filterSubject = _gainsAnd[1];
-    }
+    // "… this card becomes a Human with base power and toughness 1/1, loses all abilities, …": the subject is what stands before
+    // "becomes" (also Dance of the Skywise, Dragonshift).
+    const _becomesList = stripDurationPrefix(filterSubject).match(/^(this (?:card|creature|permanent)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*,$/i);
+    if (_becomesList) filterSubject = _becomesList[1];
+    // "…, gain control of target Human or artifact an opponent controls, target Human or artifact loses all abilities, …"
+    // (Opportunistic Dragon): the subject is the last item of the list, not the clauses before it.
+    const _afterControl = filterSubject.match(/\bgain control of [^,]+,\s+(?:and\s+)?((?:up to \w+ |another )?target [^,]+)$/i);
+    if (_afterControl) filterSubject = _afterControl[1];
+    // 'This card gains equip {3} and "Equipped creature gets +3/+3" and loses all other abilities' (The Irencrag, fired): the
+    // subject is what stands before "gains"; what it gains is the keyword parser's, and _finalizeEffects puts the loss before it.
+    const _gainsAnd = /\bother\s+abilities\b/i.test(loseAllMatch[0]) &&
+      filterSubject.match(/^(this (?:card|creature|permanent|artifact|land|enchantment)|(?:up to \w+ |another )?target [^,."]+?)\s+(?:gains?|has)\s+.*\band$/i);
+    if (_gainsAnd) filterSubject = _gainsAnd[1];
     // Skip enchanted/equipped — handled below
     if (/enchanted|equipped/i.test(filterSubject)) continue;
-    // "Cards in [zone] lose all abilities" (e.g. Yixlid Jailer, "Cards in graveyards lose all abilities.")
-    // These scope to non-battlefield zone cards only — filtered via zoneCardsOnly in effectAppliesToPerm.
+    // "Cards in [zone] lose all abilities" (Yixlid Jailer): non-battlefield zone cards only, filtered via zoneCardsOnly in effectAppliesToPerm.
     const _zoneOnlyMatch = filterSubject.match(/^cards?\s+in\s+(graveyards?|exile|(?:the\s+)?command\s+zones?)/i);
     if (_zoneOnlyMatch) {
       if (_isInTriggeredSentence(loseAllMatch.index)) continue;
@@ -6523,13 +5717,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       continue;
     }
     if (!filterReferencesPermanents(filterSubject)) continue;
-    // "…faces a villainous choice — That creature becomes a 1/1 … and loses all abilities, or …"
-    // (Hunted by The Family) is one branch of a choice, not something that simply happens.
+    // "…faces a villainous choice — That creature becomes a 1/1 … and loses all abilities, or …" (Hunted by The Family) is one branch of a choice.
     if (filterSubject.includes('—')) continue;
-    // Skip if this match falls inside a triggered-ability sentence
-    // ("When/Whenever/At ..."). Those effects apply only when the trigger
-    // resolves (via the pseudo-permanent created by fireTriggeredAbility),
-    // not as static continuous effects on the source permanent.
+    // Skip a match inside a triggered-ability sentence ("When/Whenever/At ..."): it applies when the trigger resolves (the pseudo-permanent
+    // of fireTriggeredAbility), not as a static continuous effect on the source.
     if (_isInTriggeredSentence(loseAllMatch.index)) continue;
     // Skip if filterSubject contains a quoted ability (continuation case handled by fullTextAbilityRegex)
     if (/[""\u201c\u201d]/.test(filterSubject)) continue;
@@ -6552,14 +5743,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       `${filterSubject} lose all${exceptMana ? ' non-mana' : ''} abilities. ${desc}`,
       { _oraclePos: loseAllMatch.index });
     if (laCond) laEff.asLongAsCondition = laCond;
-    // Apply target restriction so _pinAbilityEffectsToSource doesn't auto-pin
-    // "target creature loses all abilities" effects to the source permanent.
+    // A target restriction keeps _pinAbilityEffectsToSource from auto-pinning "target creature loses all abilities" to the source.
     _applyTargetInfo(laEff, _laBResult, fn);
 
-    // Compound continuation: additional clauses chained after "loses all abilities".
-    // Handles:
-    //   "and have/has base power and toughness X/Y" (Humility)
-    //   ", becomes a X in addition to its other types[, and has base power and toughness X/Y]" (Curious Colossus)
+    // Compound continuation: clauses chained after "loses all abilities": "and have/has base power and toughness X/Y" (Humility),
+    // ", becomes a X in addition to its other types[, and has base power and toughness X/Y]" (Curious Colossus).
     const _pushCompoundBasePT = (p, t) => {
       const e = pushEff('7b', EFFECT_TYPE.SET_PT, { power: parseInt(p), toughness: parseInt(t) },
         _laCtx, `${filterSubject} have base P/T ${p}/${t}. ${desc}`);
@@ -6600,30 +5788,21 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // CR 613: tag all effects from this match with a shared group ID so the engine
-    // knows they are one continuous ability and applies them to the same permanents.
+    // CR 613: all effects from this match share a group ID: one continuous ability, applied to the same permanents.
     if (effects.length > _loseAllEffsStart + 1) {
       const _loseAllGroupId = `${permanent.id}_loseAll_${loseAllMatch.index}`;
-      for (let _ei = _loseAllEffsStart; _ei < effects.length; _ei++) {
-        effects[_ei].abilityGroupId = _loseAllGroupId;
-      }
+      for (let _ei = _loseAllEffsStart; _ei < effects.length; _ei++) effects[_ei].abilityGroupId = _loseAllGroupId;
     }
-
-    if (_compoundAdvance > 0) {
-      loseAllAbilitiesRegex.lastIndex = loseAllMatch.index + loseAllMatch[0].length + _compoundAdvance;
-    }
+    if (_compoundAdvance > 0) loseAllAbilitiesRegex.lastIndex = loseAllMatch.index + loseAllMatch[0].length + _compoundAdvance;
   }
 
   // ---- Unified enchantment transformation parser ----
-  // Handles "Enchanted [permanent type] is a [color] [subtype] [type] with [P/T]" framework.
-  // Uses "is" = REPLACE characteristics. "in addition to" = ADD characteristics.
-  // Missing brackets (no color, no P/T, etc.) = no change in those areas.
-  // Also handles compound clauses: loses all abilities, has [keyword], etc.
+  // "Enchanted [permanent type] is a [color] [subtype] [type] with [P/T]": "is" = REPLACE characteristics, "in addition to" = ADD;
+  // a missing part (no color, no P/T) = no change there. Also compound clauses: loses all abilities, has [keyword], etc.
   const enchantTransformRegex = /(?:enchanted|equipped)\s+(?:(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle|plains|island|swamp|mountain|forest))\s+(.+)/gi;
   let enchantTransformMatch;
   while ((enchantTransformMatch = enchantTransformRegex.exec(oracle)) !== null) {
-    // Extract the enchant target type (creature, permanent, land, etc.)
-    // Used to determine whether the effect scopes to creature-only characteristics.
+    // The enchant target type (creature, permanent, land, ...) decides whether the effect scopes to creature-only characteristics.
     const _enchantTargetTypeMatch = enchantTransformMatch[0].match(/(?:enchanted|equipped)\s+((?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle|plains|island|swamp|mountain|forest))/i);
     const enchantTargetIsCreatureOnly = _enchantTargetTypeMatch && _enchantTargetTypeMatch[1].toLowerCase().trim() === 'creature';
 
@@ -6634,27 +5813,23 @@ function parseCardEffects(permanent, card, opts = {}) {
     if ((textBefore.match(/["“”]/g) || []).length % 2 !== 0) continue;
     // "{2}: Enchanted Forest becomes a 4/4 …" (Genju cycle) applies only once activated.
     if (_isInActivatedEffect(matchPos)) continue;
-    // "Whenever equipped creature attacks, choose up to one target creature. That creature …
-    // has base power and toughness 1/1" (Atomic Microsizer) happens when the trigger is fired.
+    // "Whenever equipped creature attacks, choose up to one target creature. That creature … has base power and toughness 1/1" (Atomic Microsizer)
+    // happens when fired.
     if (!permanent.isSpell && !permanent.isManualEffect && _isInTriggeredSentence(matchPos)) continue;
     const lineNum = textBefore.split('\n').length - 1;
     const _matchConditionIdx = _lineConditionMap.has(lineNum) ? _lineConditionMap.get(lineNum) : -1;
     const _matchCondition = _matchConditionIdx >= 0 ? _asLongAsConditions[_matchConditionIdx] : null;
     const effectCountBefore = effects.length; // track to apply condition to new effects
 
-    // Merge multi-sentence continuations: "is a Citizen. It has defender and ..."
-    // Sentences starting with "It " that continue the enchant effect are merged.
+    // Merge multi-sentence continuations ("is a Citizen. It has defender and ...": a sentence starting "It has/loses/is/gains" continues the effect)
     let fullClauseText = enchantTransformMatch[1].replace(/\.\s*$/, '').trim();
-    // Merge "It has/loses/is/gains" continuation sentences
-    // Also handles ." It (quote then period before It)
     fullClauseText = fullClauseText.replace(/[.""\u201d]*\.\s+It\s+(has|loses|is|gains|gets|doesn't|can't|has\s+base)/gi,
       (m, verb) => ', ' + verb);
     // Also handle: '." It loses' where the period is inside or right after a quote
     fullClauseText = fullClauseText.replace(/[""\u201d]\s+It\s+(has|loses|is|gains|gets|doesn't|can't|has\s+base)/gi,
       (m, verb) => '", ' + verb);
 
-    // Split into clauses on commas and "and" (but preserve compound phrases)
-    // First, extract and protect quoted abilities from splitting
+    // Split into clauses on commas and "and" (compound phrases preserved); quoted abilities are extracted and protected first
     const _quotedPlaceholders = [];
     let _fullClauseForSplit = fullClauseText.replace(/[""\u201c]([^""\u201d]*(?:'[^""\u201d]*)*)[""\u201d]/g, (m, inner) => {
       const idx = _quotedPlaceholders.length;
@@ -6674,9 +5849,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // Protect color pairs: "green and white", "red and black", etc.
       .replace(/\b(white|blue|black|red|green)\s+and\s+(white|blue|black|red|green)\b/gi,
         (m, a, b) => `${a}\x00and\x00${b}`);
-    // Protect "with [abilities]" inside "is" clauses from being split.
-    // "is a 1/1 Bird with flying, haste, and vigilance" must keep the "with" part intact.
-    // Use \x01 as sentinel for commas within "with" clause (restored to comma after split).
+    // Protect "with [abilities]" inside "is" clauses ("is a 1/1 Bird with flying, haste, and vigilance"); \x01 stands for its commas (restored
+    // after the split).
     protectedText = protectedText.replace(
       /(\bwith\s+)((?:(?!\band\s+(?:it\s+)?(?:loses|is\b|has\b|gains?\b)).)*)/gi,
       (m, withWord, rest) => withWord + rest.replace(/,/g, '\x01').replace(/\band\b/gi, '\x00and\x00')
@@ -6718,27 +5892,13 @@ function parseCardEffects(permanent, card, opts = {}) {
       // Skip clauses already handled by earlier parsers
       if (cl.match(/^gets?\s+[+-]\d+\/[+-]\d+/)) continue; // auraBoost
 
-      // "loses all creature types"
-      if (cl.includes('loses all') && cl.includes('creature types')) {
-        hasLoseAllCreatureTypes = true; continue;
-      }
-      // "loses all other abilities" / "loses all abilities"
-      if (cl.includes('loses all') && (cl.includes('abilities') || cl.includes('ability'))) {
-        hasLoseAbilities = true; continue;
-      }
-      // Standalone "all abilities" / "all creature types" from clause splitting on "and"
-      // (e.g. "loses all other card types and all abilities" splits into "loses all other card types" + "all abilities")
-      if (/^all\s+(?:other\s+)?(?:abilities|ability)[.\s]*$/.test(cl)) {
-        hasLoseAbilities = true; continue;
-      }
-      if (/^all\s+(?:other\s+)?creature\s+types[.\s]*$/.test(cl)) {
-        hasLoseAllCreatureTypes = true; continue;
-      }
-      // Bare "abilities" from splitting "loses all other card types and abilities"
-      // The "loses all other" context is already captured by hasLoseCardTypes
-      if (/^(?:other\s+)?(?:abilities|ability)[.\s]*$/.test(cl)) {
-        hasLoseAbilities = true; continue;
-      }
+      if (cl.includes('loses all') && cl.includes('creature types')) { hasLoseAllCreatureTypes = true; continue; }
+      if (cl.includes('loses all') && (cl.includes('abilities') || cl.includes('ability'))) { hasLoseAbilities = true; continue; }
+      // Standalone "all abilities" / "all creature types" / bare "abilities" left by splitting on "and" ("loses all other card types
+      // and all abilities"; the "loses all other" context is already captured by hasLoseCardTypes)
+      if (/^all\s+(?:other\s+)?(?:abilities|ability)[.\s]*$/.test(cl)) { hasLoseAbilities = true; continue; }
+      if (/^all\s+(?:other\s+)?creature\s+types[.\s]*$/.test(cl)) { hasLoseAllCreatureTypes = true; continue; }
+      if (/^(?:other\s+)?(?:abilities|ability)[.\s]*$/.test(cl)) { hasLoseAbilities = true; continue; }
       // "loses ... card types, and subtypes" (Imprisoned in the Moon)
       if (cl.includes('card types')) { hasLoseCardTypes = true; continue; }
       if (cl === 'subtypes') { hasLoseSubtypes = true; continue; }
@@ -6759,18 +5919,14 @@ function parseCardEffects(permanent, card, opts = {}) {
 
       // "has base power and toughness X/Y" (standalone only; skip if inside an "is" clause)
       const basePTMatch = !cl.startsWith('is ') && cl.match(/(?:has\s+)?base\s+power\s+and\s+toughness\s+(\d+)\/(\d+)/);
-      if (basePTMatch) {
-        extractedPT = { power: parseInt(basePTMatch[1]), toughness: parseInt(basePTMatch[2]) };
-        continue;
-      }
+      if (basePTMatch) { extractedPT = { power: parseInt(basePTMatch[1]), toughness: parseInt(basePTMatch[2]) }; continue; }
       // "has power and toughness each equal to its mana value" (standalone clause)
       if (!cl.startsWith('is ') && /(?:has\s+)?(?:base\s+)?power\s+and\s+(?:base\s+)?toughness\s+(?:each\s+)?equal\s+to\s+(?:its|their)\s+(?:mana\s+value|converted\s+mana\s+cost)/.test(cl)) {
         extractedUseMV = true;
         continue;
       }
 
-      // "is a [color] [subtype] [type] [with P/T]" — the main "is" clause
-      // "becomes" is semantically equivalent to "is" for continuous type-setting effects (Layer 4)
+      // "is a [color] [subtype] [type] [with P/T]", the main "is" clause ("becomes" is equivalent for continuous type-setting effects, Layer 4)
       const isMatch = cl.match(/^(?:is|becomes?)\s+(?:a\s+|an\s+)?(.+)/);
       if (isMatch) {
         hasIsClause = true;
@@ -6784,32 +5940,25 @@ function parseCardEffects(permanent, card, opts = {}) {
           const additionScope = (addMatch[2] || '').toLowerCase();
           isTypeAddition = /types?\b/.test(additionScope);
           isColorAddition = /colors?\b/.test(additionScope);
-          // If neither matched (fallback), treat both as addition
-          if (!isTypeAddition && !isColorAddition) {
-            isTypeAddition = true;
-            isColorAddition = true;
-          }
+          if (!isTypeAddition && !isColorAddition) isTypeAddition = isColorAddition = true; // neither matched (fallback): both are additions
           isText = addMatch[1];
         }
 
-        // Check "that's still a [type]" — "still" means preserve existing types/subtypes,
-        // functionally equivalent to "in addition to its other types".
-        // E.g. Living Terrain: "is a 5/6 green Treefolk creature that's still a land."
-        // Don't strip the "still" type — the word parser will pick it up as a type to add.
-        // "still" itself is already in the exclusion list (skipped as a subtype).
+        // "that's still a [type]" means preserve existing types/subtypes, like "in addition to its other types" (Living Terrain: "is a 5/6
+        // green Treefolk creature that's still a land."). The "still" type isn't stripped: the word parser picks it up as a type to add
+        // ("still" itself is already skipped as a subtype).
         if (/\bstill\s+(?:a\s+|an\s+)?(?:creature|land|artifact|enchantment|planeswalker)\b/i.test(isText)) {
           isTypeAddition = true;
           isColorAddition = true;
         }
 
-        // Extract inline P/T: "X/Y [subtype] [type]" or "[subtype] [type] with base power and toughness X/Y"
-        // IMPORTANT: Check "with base power and toughness X/Y" FIRST so the greedy
-        // inline P/T regex doesn't strip the digits and leave "with base power and toughness" mangled.
+        // Inline P/T: "X/Y [subtype] [type]" or "[subtype] [type] with base power and toughness X/Y". "with base power and toughness X/Y"
+        // is checked FIRST so the greedy inline P/T regex doesn't strip the digits and leave it mangled.
         const withPT = isText.match(/with\s+(?:base\s+)?power\s+and\s+toughness\s+(\d+)\/(\d+)/i);
         if (withPT) {
           extractedPT = { power: parseInt(withPT[1]), toughness: parseInt(withPT[2]) };
-          // 'with base power and toughness 1/1 and "{T}: Add {C}" named Humble Merchant' (Honest
-          // Work): what follows the "and" is still part of the "with" list.
+          // 'with base power and toughness 1/1 and "{T}: Add {C}" named Humble Merchant' (Honest Work): what follows the "and" is still part of the
+          // "with" list.
           isText = isText.replace(/with\s+(?:base\s+)?power\s+and\s+toughness\s+\d+\/\d+(\s+and\s+(?=\S))?/i,
             (m, more) => more ? 'with ' : '').trim();
         }
@@ -6841,13 +5990,10 @@ function parseCardEffects(permanent, card, opts = {}) {
           if (/^no\s+abilit/i.test(withText)) {
             hasLoseAbilities = true;
           } else {
-            // Quoted abilities: "with '{T}: Add {C}'" or "with "{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.""
-            // Use double-quote matching that allows apostrophes inside
+            // Quoted abilities: "with '{T}: Add {C}'" or with a double-quoted ability (apostrophes allowed inside)
             const quotedMatch = withText.match(/[""\u201c]((?:[^""\u201d]|'(?!(?:\s|$|,)))*)[""\u201d]/g);
             if (quotedMatch) {
-              for (const q of quotedMatch) {
-                quotedAbilities.push(q.replace(/^[""\u201c]|[""\u201d]$/g, '').trim().replace(/\.$/, ''));
-              }
+              for (const q of quotedMatch) quotedAbilities.push(q.replace(/^[""\u201c]|[""\u201d]$/g, '').trim().replace(/\.$/, ''));
             }
             // Keyword abilities: "with indestructible"
             const kwText = withText.replace(/[""\u201c](?:[^""\u201d]|'(?!(?:\s|$|,)))*[""\u201d]/g, '')
@@ -6860,8 +6006,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           isText = isText.replace(/\s+with\s+.*/i, '').trim();
         }
 
-        // Now parse remaining isText for colors, types, subtypes
-        // First, extract "named [Name]" — everything after "named" is the new name
+        // Now parse the remaining isText for colors, types, subtypes; first "named [Name]": everything after "named" is the new name
         const namedMatch = isText.match(/\bnamed\s+(.+)/i);
         if (namedMatch) {
           extractedName = namedMatch[1].replace(/[.,;]+$/, '').trim();
@@ -6883,10 +6028,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           const ls = LAND_SUBTYPE_WORDS[wl];
           if (ls) { extractedSubtypes.push(ls); isLandSubtype = true; continue; }
           // Keyword that appeared before "with" (like "Indestructible 0/1")
-          if (KEYWORD_LIST.some(k => wl === k)) {
-            abilitiesToGrant.push(wl.charAt(0).toUpperCase() + wl.slice(1));
-            continue;
-          }
+          if (KEYWORD_LIST.some(k => wl === k)) { abilitiesToGrant.push(wl.charAt(0).toUpperCase() + wl.slice(1)); continue; }
           // Subtype (capitalized word not in skip list)
           const cap = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase().replace(/[.,;]/g, '');
           if (TypeCatalog.officialCreatureTypes.has(word) || cap.length > 1 && !['In', 'To', 'Of', 'Their', 'Its', 'Other', 'Still', 'Also',
@@ -6912,21 +6054,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         const origHasKw = clause.match(/^(?:has|gains?)\s+(.+)$/i);
         const origKwText = origHasKw ? origHasKw[1].trim() : kwText;
         const quotedMatch = origKwText.match(/[""\u201c]((?:[^""\u201d]|'(?!(?:\s|$|,)))*)[""\u201d]/);
-        if (quotedMatch) {
-          quotedAbilities.push(quotedMatch[1].trim().replace(/\.$/, ''));
-          continue;
-        }
-        // Check for protection (may be compound: "protection from black and from red")
-        if (kwText.startsWith('protection from')) {
-          const splitProts = _splitProtectionAbilities(kwText);
-          for (const prot of splitProts) abilitiesToGrant.push(prot);
-          continue;
-        }
+        if (quotedMatch) { quotedAbilities.push(quotedMatch[1].trim().replace(/\.$/, '')); continue; }
+        // Protection (may be compound: "protection from black and from red")
+        if (kwText.startsWith('protection from')) { abilitiesToGrant.push(..._splitProtectionAbilities(kwText)); continue; }
         const kws = parseKeywordList(kwText);
-        if (kws.length > 0) {
-          for (const kw of kws) abilitiesToGrant.push(kw);
-          continue;
-        }
+        if (kws.length > 0) { abilitiesToGrant.push(...kws); continue; }
         // Single keyword fallback
         if (KEYWORD_LIST.some(k => kwText.toLowerCase() === k) || /^\w+$/.test(kwText)) {
           abilitiesToGrant.push(kwText.charAt(0).toUpperCase() + kwText.slice(1));
@@ -6934,11 +6066,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
       }
 
-      // Standalone keyword without "has" prefix (e.g. "lifelink" as orphaned clause from "has trample and lifelink")
-      if (kwSet.has(cl) || KEYWORD_LIST.some(k => cl === k)) {
-        abilitiesToGrant.push(cl.charAt(0).toUpperCase() + cl.slice(1));
-        continue;
-      }
+      // Standalone keyword without "has" prefix ("lifelink" as an orphaned clause from "has trample and lifelink")
+      if (kwSet.has(cl) || KEYWORD_LIST.some(k => cl === k)) { abilitiesToGrant.push(cl.charAt(0).toUpperCase() + cl.slice(1)); continue; }
       // Parameterized keyword without "has" prefix (e.g. "ward {2}", "toxic 1")
       const paramKwMatch = cl.match(/^(\w+(?:\s+\w+)?)\s+(.+)$/);
       if (paramKwMatch && (kwSet.has(paramKwMatch[1]) || PARAMETERIZED_KEYWORDS.has(paramKwMatch[1]))) {
@@ -6951,43 +6080,28 @@ function parseCardEffects(permanent, card, opts = {}) {
         abilitiesToGrant.push(cl.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
         continue;
       }
-      // Fix #7: Bare quoted ability without "has" prefix (e.g. from 'has "ability1" and "ability2"')
-      // After splitting on "and", the second clause may just be a quoted ability
-      const bareQuotedMatch = clause.match(/^[""\u201c]((?:[^""\u201d]|'(?!(?:\s|$|,)))*)[""\u201d]$/);
-      if (bareQuotedMatch) {
-        quotedAbilities.push(bareQuotedMatch[1].trim().replace(/\.$/, ''));
-        continue;
-      }
+      // Fix #7: Bare quoted ability without "has" prefix (the second clause of 'has "ability1" and "ability2"' after splitting on "and")
+      const bareQuotedMatch = clause.match(/^[""“]((?:[^""”]|'(?!(?:\s|$|,)))*)[""”]$/);
+      if (bareQuotedMatch) { quotedAbilities.push(bareQuotedMatch[1].trim().replace(/\.$/, '')); continue; }
     }
 
-    // Validate extracted subtypes against Scryfall's TypeCatalog:
-    // filter out words that aren't real MTG subtypes (parser noise).
-    if (typeof TypeCatalog !== 'undefined' && TypeCatalog.loaded) {
-      extractedSubtypes = extractedSubtypes.filter(s => TypeCatalog.classifySubtype(s) !== 'unknown');
-    }
+    // Validate extracted subtypes against Scryfall's TypeCatalog: filter out words that aren't real MTG subtypes (parser noise).
+    if (TypeCatalog.loaded) extractedSubtypes = extractedSubtypes.filter(s => TypeCatalog.classifySubtype(s) !== 'unknown');
 
     // Infer: if land subtypes found but no Land type, add Land
     if (isLandSubtype && !extractedTypes.includes('Land')) extractedTypes.push('Land');
-    // Infer: if creature subtypes found but no Creature type (and no Land/Artifact-only type), add Creature
-    // This handles "is a Citizen" — "is a Creature — Citizen", "is a Frog" — "is a Creature — Frog"
-    if (extractedSubtypes.length > 0 && !isLandSubtype && extractedTypes.length === 0) {
-      extractedTypes.push('Creature');
-    }
-    // If creature subtypes present alongside other types (like Artifact), also add Creature
-    // if the subtypes look like creature types (not artifact subtypes like Treasure, Equipment, etc.)
+    // Infer: creature subtypes but no Creature type (and no Land/Artifact-only type) add Creature: "is a Citizen", "is a Frog"
+    if (extractedSubtypes.length > 0 && !isLandSubtype && extractedTypes.length === 0) extractedTypes.push('Creature');
+    // Creature subtypes alongside other types (like Artifact) also add Creature (unless they are artifact subtypes like Treasure, Equipment, etc.)
     if (extractedSubtypes.length > 0 && extractedTypes.length > 0 && !extractedTypes.includes('Creature')) {
       const ofAnotherType = (s) => ['artifact', 'enchantment', 'land', 'planeswalker', 'battle'].some(kind => TypeCatalog[kind + 'Types'].has(s));
       const hasCreatureSubtype = extractedSubtypes.some(s => !ofAnotherType(s));
       if (hasCreatureSubtype) extractedTypes.push('Creature');
     }
 
-
-    // General rule: unless the card explicitly states a new permanent type (e.g. "is a Creature"),
-    // assume the enchanted permanent retains its existing types — only add the new subtypes.
-    // typeWasExplicit is false when Creature was inferred from creature subtypes only.
-    if (hasIsClause && !typeWasExplicit && !isLandSubtype && !isTypeAddition) {
-      subtypeOnlyReplace = true; // replace subtypes only, keep existing permanent types
-    }
+    // Unless the card explicitly states a new permanent type ("is a Creature"), the enchanted permanent keeps its existing types and only
+    // the subtypes are replaced (typeWasExplicit is false when Creature was inferred from creature subtypes alone).
+    if (hasIsClause && !typeWasExplicit && !isLandSubtype && !isTypeAddition) subtypeOnlyReplace = true;
     // --- Generate effects, deduplicating against earlier parsers ---
     const sid = permanent.id;
     const hasTargetedEffect = (type, layer) =>
@@ -6995,11 +6109,8 @@ function parseCardEffects(permanent, card, opts = {}) {
 
     const _enchCtx = { appliesTo: null, scope: 'targeted' };
 
-    // Layer 3: Name change (e.g. "named Legitimate Businessperson")
-    if (extractedName) {
-      pushEff('3', EFFECT_TYPE.SET_NAME, { name: extractedName }, _enchCtx,
-        `Enchanted permanent is named "${extractedName}".`);
-    }
+    // Layer 3: Name change ("named Legitimate Businessperson")
+    if (extractedName) pushEff('3', EFFECT_TYPE.SET_NAME, { name: extractedName }, _enchCtx, `Enchanted permanent is named "${extractedName}".`);
 
     // Layer 4: Type change (only if "is" clause found with types/subtypes)
     if (hasIsClause && (extractedTypes.length > 0 || extractedSubtypes.length > 0)) {
@@ -7011,8 +6122,7 @@ function parseCardEffects(permanent, card, opts = {}) {
             `Enchanted permanent is also ${[...extractedTypes, ...extractedSubtypes].join(' ')}.`);
         }
       } else if (subtypeOnlyReplace) {
-        // "is a [subtype]" with no explicit type word: REPLACE creature subtypes,
-        // KEEP existing types and supertypes.
+        // "is a [subtype]" with no explicit type word: REPLACE creature subtypes, KEEP existing types and supertypes.
         if (!hasTargetedEffect(EFFECT_TYPE.SET_TYPE, '4')) {
           pushEff('4', EFFECT_TYPE.SET_TYPE,
             { subtypes: extractedSubtypes, replaceSubtypeCategory: 'creature', keepSupertypes: true, keepTypes: true },
@@ -7022,9 +6132,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       } else {
         // "is a [Type]" with explicit type = SET_TYPE (full replacement, supertypes preserved).
         if (!hasTargetedEffect(EFFECT_TYPE.SET_TYPE, '4')) {
-          // "Enchant creature" + only Creature type → scope to creature characteristics only
-          // (Kenrith's Transformation preserves Ashaya's Land type/Forest subtype). "Enchant
-          // permanent" + "loses all card types" replaces the full type line (Song of the Dryads).
+          // "Enchant creature" + only Creature type → scope to creature characteristics only (Kenrith's Transformation preserves
+          // Ashaya's Land type/Forest subtype). "Enchant permanent" + "loses all card types" replaces the full type line (Song of the Dryads).
           const useCreatureOnlySemantics = enchantTargetIsCreatureOnly && !hasLoseCardTypes
             && !isLandSubtype && extractedTypes.every(t => t === 'Creature');
           const params = useCreatureOnlySemantics
@@ -7093,26 +6202,18 @@ function parseCardEffects(permanent, card, opts = {}) {
 
     // Attach "as long as" condition to all effects generated from this match
     if (_matchCondition) {
-      for (let ei = effectCountBefore; ei < effects.length; ei++) {
-        effects[ei].asLongAsCondition = _matchCondition;
-      }
+      for (let ei = effectCountBefore; ei < effects.length; ei++) effects[ei].asLongAsCondition = _matchCondition;
     }
-    // CR 613: Tag all effects from this enchant-transform ability with a shared group ID
-    // so the engine knows they are all part of the same continuous effect.
+    // CR 613: all effects from this enchant-transform ability share a group ID: one continuous effect.
     if (effects.length > effectCountBefore + 1) {
       const _enchGroupId = `${sid}_enchTransform_${effectCountBefore}`;
-      for (let ei = effectCountBefore; ei < effects.length; ei++) {
-        effects[ei].abilityGroupId = _enchGroupId;
-      }
+      for (let ei = effectCountBefore; ei < effects.length; ei++) effects[ei].abilityGroupId = _enchGroupId;
     }
   }
 
-  // Store conditional ability indices on the permanent so the engine can exclude them
-  // from the base state, while keeping them visible in the UI for display.
-  // Saga chapter lines are NOT conditional abilities — they have separate saga threshold display.
-  // Class level lines are NOT conditional abilities — they have separate class level display.
-  // Leveler lines are NOT conditional abilities — they have separate leveler display.
-  // Store as Map<abilityIndex, conditionFunction> so UI can evaluate condition state.
+  // Store conditional ability indices on the permanent so the engine can exclude them from the base state, while keeping them
+  // visible in the UI for display, as Map<abilityIndex, conditionFunction> so the UI can evaluate the condition. Saga chapter,
+  // Class level and Leveler lines are NOT conditional abilities: each has its own display.
   if (_lineConditionMap.size > 0 && permanent.printedAbilities) {
     const condMap = new Map();
     for (const [li, condIdx] of _lineConditionMap) {
@@ -7121,9 +6222,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (_classLineThresholds.has(li)) continue;
       if (_levelerLineData.has(li)) continue;
       if (_spacecraftLineData.has(li)) continue;
-      // Exclude lines already handled by KNOWN_ABILITY_EFFECTS — those effects
-      // have their own condition logic (e.g. asLongAsCondition) and should not
-      // also be treated as conditional abilities by the generic display path.
+      // Lines already handled by KNOWN_ABILITY_EFFECTS have their own condition logic (asLongAsCondition), not the generic display path's.
       if (_knownHandledLines.has(li)) continue;
       // Branch lines are not printed ability lines, and a line with an "Otherwise" branch
       // applies one way or the other whatever its condition says.
@@ -7137,91 +6236,50 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // Generate SET_PT effects for leveler P/T brackets.
-  // Each bracket's P/T override is conditional on level counters being in range.
+  // SET_PT effects for leveler P/T brackets: each bracket's P/T override is conditional on level counters being in range.
   if (_isLeveler && _levelerBrackets.length > 0) {
-    const srcId = permanent.id;
     for (const bracket of _levelerBrackets) {
       if (bracket.power === null || bracket.toughness === null) continue;
-      const minLvl = bracket.min;
-      const maxLvl = bracket.max;
-      const levelerPTCond = (_permState, allStates) => {
-        if (allStates) {
-          const srcState = allStates.get(srcId);
-          if (srcState) {
-            const lvlCount = (srcState.counters && srcState.counters['level']) || 0;
-            return lvlCount >= minLvl && lvlCount <= maxLvl;
-          }
-        }
-        return false;
-      };
       pushEff('7b', EFFECT_TYPE.SET_PT,
         { power: bracket.power, toughness: bracket.toughness },
         { appliesTo: null, scope: 'targeted', selfTarget: true, affectsSelf: true },
-        `LEVEL ${minLvl}${maxLvl === Infinity ? '+' : '-' + maxLvl}: Set base P/T to ${bracket.power}/${bracket.toughness}.`,
-        { asLongAsCondition: levelerPTCond });
+        `LEVEL ${_levelRangeTag(bracket.min, bracket.max)}: Set base P/T to ${bracket.power}/${bracket.toughness}.`,
+        { asLongAsCondition: _counterRangeCond(permanent.id, 'level', bracket.min, bracket.max) });
     }
   }
 
-  // Generate ADD_ABILITY effects for leveler bracket abilities.
-  // Each ability line within a bracket is conditional on level counters being in range.
-  // These replace the base state abilities that were filtered out.
+  // ADD_ABILITY effects for leveler bracket abilities: each ability line within a bracket is conditional on level counters being
+  // in range. These replace the base state abilities that were filtered out.
   if (_isLeveler && _levelerBrackets.length > 0) {
-    const srcId = permanent.id;
     for (let bIdx = 0; bIdx < _levelerBrackets.length; bIdx++) {
       const bracket = _levelerBrackets[bIdx];
-      const minLvl = bracket.min;
-      const maxLvl = bracket.max;
-      
-      // Find ability lines for this bracket from the leveler data
+      const _lvlTag = _levelRangeTag(bracket.min, bracket.max);
       for (const [lineIdx, data] of _levelerLineData) {
         if (data.bracket !== bIdx || data.isStructural || data.isPT || data.isLevelUp) continue;
-        // This is an ability line in this bracket
         const abilityText = permanent.printedAbilities[lineIdx];
         if (!abilityText) continue;
-        
-        const levelerAbilCond = (_permState, allStates) => {
-          if (allStates) {
-            const srcState = allStates.get(srcId);
-            if (srcState) {
-              const lvlCount = (srcState.counters && srcState.counters['level']) || 0;
-              return lvlCount >= minLvl && lvlCount <= maxLvl;
-            }
-          }
-          return false;
-        };
-        
-        // Pure-keyword-line check (e.g. "Flying, first strike") vs full ability text.
-        // Handles parameterized keywords: "protection from X", "ward {N}", "hexproof from X".
+        const levelerAbilCond = _counterRangeCond(permanent.id, 'level', bracket.min, bracket.max);
+        // Pure-keyword line ("Flying, first strike"; also "protection from X", "ward {N}", "hexproof from X") vs full ability text.
         const kwText = abilityText.trim();
         const kwCandidates = kwText.toLowerCase().split(/\s*,\s*|\s+and\s+/).map(s => s.trim()).filter(Boolean);
         const allKeywords = kwCandidates.every(_isKeywordLikeToken);
-        
         const _selfCondCtx = { appliesTo: null, scope: 'targeted', selfTarget: true, affectsSelf: true };
         if (allKeywords && kwCandidates.length > 0) {
-          // Pure keyword line — add each keyword separately
           for (const kw of kwCandidates) {
             pushEff('6', EFFECT_TYPE.ADD_ABILITY,
               { ability: kw.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') },
-              _selfCondCtx,
-              `LEVEL ${minLvl}${maxLvl === Infinity ? '+' : '-' + maxLvl}: Gain ${kw}.`,
-              { asLongAsCondition: levelerAbilCond });
+              _selfCondCtx, `LEVEL ${_lvlTag}: Gain ${kw}.`, { asLongAsCondition: levelerAbilCond });
           }
         } else {
-          // Complex ability (activated/triggered) — add full text
           pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: kwText }, _selfCondCtx,
-            `LEVEL ${minLvl}${maxLvl === Infinity ? '+' : '-' + maxLvl}: Gain ability.`,
-            { asLongAsCondition: levelerAbilCond });
+            `LEVEL ${_lvlTag}: Gain ability.`, { asLongAsCondition: levelerAbilCond });
         }
       }
     }
   }
 
-  // Parse quoted ability text that itself grants global effects (e.g. Dancer's Chakram:
-
-  // Generate effects for spacecraft station abilities.
-  // For creature transformation: ADD_TYPE Creature + SET_PT at creatureThreshold.
-  // For each N+ | ability line: parse the ability text part for keywords, boosts, etc.
+  // Spacecraft station abilities: the creature transformation (ADD_TYPE Creature + SET_PT at creatureThreshold), and for each
+  // N+ | ability line the keywords of its ability text (the part after the pipe).
   if (_isSpacecraft && permanent._spacecraftData) {
     const srcId = permanent.id;
     const sData = permanent._spacecraftData;
@@ -7229,13 +6287,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Creature transformation at creatureThreshold
     if (sData.creatureThreshold !== null) {
       const minCharge = sData.creatureThreshold;
-      const ctCond = (_permState, allStates) => {
-        if (allStates) {
-          const srcState = allStates.get(srcId);
-          if (srcState) return ((srcState.counters && srcState.counters['charge']) || 0) >= minCharge;
-        }
-        return false;
-      };
+      const ctCond = _counterRangeCond(srcId, 'charge', minCharge);
       const _selfCondCtxSC = { appliesTo: null, scope: 'targeted', selfTarget: true, affectsSelf: true };
       pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: ['Creature'] }, _selfCondCtxSC,
         `Station ${minCharge}+: Becomes an artifact creature.`,
@@ -7250,20 +6302,13 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // For each N+ | ability line, generate ADD_ABILITY effects for keywords.
-    // The ability text after the pipe is what matters.
+    // For each N+ | ability line: ADD_ABILITY effects for its keywords
     for (const [lineIdx, info] of sData.thresholds) {
       const minCharge = info.min;
       const abilityText = info.abilityText;
       if (!abilityText) continue;
 
-      const spacecraftAbilCond = (_permState, allStates) => {
-        if (allStates) {
-          const srcState = allStates.get(srcId);
-          if (srcState) return ((srcState.counters && srcState.counters['charge']) || 0) >= minCharge;
-        }
-        return false;
-      };
+      const spacecraftAbilCond = _counterRangeCond(srcId, 'charge', minCharge);
 
       const kwCandidates = abilityText.toLowerCase().split(/\s*,\s*|\s+and\s+/).map(s => s.trim()).filter(Boolean);
       const allKeywords = kwCandidates.every(_isKeywordLikeToken);
@@ -7278,32 +6323,26 @@ function parseCardEffects(permanent, card, opts = {}) {
             { asLongAsCondition: spacecraftAbilCond });
         }
       }
-      // Non-keyword abilities (like "Other creatures you control get +1/+1") are handled
-      // by the generic parser since the "N+ | " prefix gets stripped by em-dash stripping.
-      // We don't need to generate ADD_ABILITY for those — they create their own effects.
+      // Non-keyword abilities ("Other creatures you control get +1/+1") make their own effects in the generic parser (the "N+ | " prefix is
+      // stripped by em-dash stripping).
     }
   }
 
-  // (Defined ahead of the trait sections below, whose pronouns use it too.)
-  // The restriction of the last "target …" before a pronoun effect's position (outside quotes),
-  // or null when there is none or it is not a permanent on the battlefield ("return target
-  // creature card …. It gains haste": the card is the antecedent, not a permanent yet).
-  // (The position can be 0 for an effect read from its sentence alone; then the text must name
-  // exactly one target.)
-  // Only for a text whose sentence has a pronoun for its subject: "This creature and up to one
-  // other target creature each get +3/+3" (Razorgrass Invoker) is the source's own effect.
-  // ("Those creatures can't block this turn" after "up to three target creatures" — Wrap in Flames.)
-  // ("Choose target nonland permanent. Until your next turn, it can't attack or block" — Academic
-  // Probation: the antecedent's words restrict the target. "Untap target creature you don't
-  // control. That creature blocks this turn if able" — Provoke.)
+  // (Defined ahead of the trait sections below, whose pronouns use it too.) The restriction of the last "target …" before a
+  // pronoun effect's position (outside quotes), or null when there is none or it is not a permanent on the battlefield ("return
+  // target creature card …. It gains haste": the card is the antecedent, not a permanent yet). (The position can be 0 for an
+  // effect read from its sentence alone; then the text must name exactly one target.) Only for a text whose sentence has a pronoun
+  // for its subject: "This creature and up to one other target creature each get +3/+3" (Razorgrass Invoker) is the source's own
+  // effect. ("Those creatures can't block this turn" after "up to three target creatures" - Wrap in Flames; "Choose target nonland
+  // permanent. Until your next turn, it can't attack or block" - Academic Probation: the antecedent's words restrict the target.
+  // "Untap target creature you don't control. That creature blocks this turn if able" - Provoke.)
   const _pronounSubjectSentence = /(?:^|[.;]\s*|\n)(?:(?:until end of turn|until your next turn|then|if you do|when you do),?\s+)?(?:it|they|that (?:creature|permanent|land|artifact|enchantment)|those (?:creatures|permanents))\s+(?:also\s+)?(?:gets?|gains?|has|have|becomes?|loses?|is|are|can't|(?:doesn't|don't) untap|(?:attacks?|blocks?|attack or block|attacks or blocks|must be blocked)\b[^.;\n]*?\bif able)\b/i;
   function _pronounAntecedentRestriction(pos) {
     const info = _pronounAntecedentInfo(pos);
     return info ? info.fn : null;
   }
-  // The same antecedent, read whole: its restriction (fn) and how many it allows (maxTargets) —
-  // "deals 1 damage to each of up to two target creatures. Those creatures can't block this turn"
-  // (Sparkmage's Gambit) is two targets, not one.
+  // The same antecedent, read whole: its restriction (fn) and how many it allows (maxTargets): "deals 1 damage to each of up to
+  // two target creatures. Those creatures can't block this turn" (Sparkmage's Gambit) is two targets, not one.
   function _pronounAntecedentInfo(pos, anyVerb) {
     // (anyVerb: the caller has read the pronoun's sentence itself — "It phases out.")
     if (!anyVerb && !_pronounSubjectSentence.test(oracle.replace(/["“][^"”]*["”]/g, '""'))) return null;
@@ -7319,33 +6358,26 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "… and gain control of it", "… and untap it", ", where X is …": what is done to it.
       .replace(/,?\s+(?:and|then)\s+(?:gain|gains|untap|untaps|tap|taps|put|puts|attach|it|that|you|return|exile|destroy|sacrifice|draw|create)\b.*$/i, '')
       .replace(/,\s+(?:where|then)\b.*$/i, '')
-      // "… on target creature you control if its power is 4 or greater. Then that creature gets
-      // +1/+1 …" (Ent's Fury): when the counter is put, not which creature.
+      // "… on target creature you control if its power is 4 or greater. Then that creature gets +1/+1 …" (Ent's Fury): when, not which.
       .replace(/,?\s+if\b.*$/i, '')
       // "Gain control of target creature until end of turn": how long, not which creature.
       .replace(/\s+(?:until|for as long as|this turn|during)\b.*$/i, '')
       .replace(/\s+face (?:down|up)$/i, '')
-      // "Double target creature's power and it gains first strike" (Legion Leadership), "double
-      // target creature's power …. That creature must be blocked" (Neyith): the creature, not its
-      // power ("power" read as a required subtype left the picker empty).
+      // "Double target creature's power and it gains first strike" (Legion Leadership), "… That creature must be blocked" (Neyith): the
+      // creature, not its power ("power" read as a required subtype left the picker empty).
       .replace(/['’]s\s+(?:base\s+)?(?:power|toughness)\b.*$/i, '')
-      // "Choose target non-Wall creature the active player has controlled continuously since the
-      // beginning of the turn. That creature attacks …" (Norritt): any player's, as in
-      // buildAppliesToFromText.
+      // "Choose target non-Wall creature the active player has controlled continuously since the beginning of the turn. That creature
+      // attacks …" (Norritt): any player's, as in buildAppliesToFromText.
       .replace(/\s+the active player\b.*$/i, '').trim();
-    // The predicate is not the target's words: "Until end of turn, target creature gets +1/+1 for
-    // each creature you control and gains trample. It must be blocked this turn if able" (King
-    // Harald's Revenge: the target is any creature). Nor is a player before it: "Target player
-    // gains control of up to three target nonattacking creatures …. They block this turn if able"
-    // (Domineering Will).
-    {
-      const lastTarget = [...phrase.matchAll(/\b(?:(?:up to \w+|another|other|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)*target\s/gi)].pop();
-      if (lastTarget) phrase = phrase.slice(lastTarget.index);
-    }
+    // The predicate is not the target's words: "Until end of turn, target creature gets +1/+1 for each creature you control and
+    // gains trample. It must be blocked this turn if able" (King Harald's Revenge: any creature). Nor is a player before it: "Target
+    // player gains control of up to three target nonattacking creatures …. They block this turn if able" (Domineering Will).
+    const lastTarget = [...phrase.matchAll(/\b(?:(?:up to \w+|another|other|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)*target\s/gi)].pop();
+    if (lastTarget) phrase = phrase.slice(lastTarget.index);
     phrase = phrase
       .replace(/\s+(?:gets?|gains?|has|have|becomes?|loses?|can't|attacks?|blocks?|must|deals?|fights?)\b.*$/i, (m, off, str) => /\b(?:that|which|who)$/i.test(str.slice(0, off)) ? m : '').trim();
-    // "Return target creature card with mana value 3 or less from your graveyard to the
-    // battlefield. It gains …" (Can't Stay Away): the card as the permanent it became.
+    // "Return target creature card with mana value 3 or less from your graveyard to the battlefield. It gains …" (Can't Stay Away): the card as the
+    // permanent it became.
     const _returned = _returnedCardTargetPhrase(phrase);
     if (_returned) {
       const info = buildAppliesToFromText(_returned);
@@ -7358,27 +6390,23 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Trait parsing: goaded, suspected, detained, and similar status traits ---
-  // Matches patterns like: "goads target creature", "suspect it", "becomes goaded",
-  // "is goaded", "[filter] are goaded", "[filter] becomes suspected", "detain target creature"
-  // (CR 701.35: until that player's next turn it can't attack or block and its activated
-  // abilities can't be activated; kept as "Detained by Player 1", like goad).
+  // "goads target creature", "suspect it", "becomes goaded", "is goaded", "[filter] are goaded", "[filter] becomes suspected",
+  // "detain target creature" (CR 701.35: until that player's next turn it can't attack or block and its activated abilities can't
+  // be activated; kept as "Detained by Player 1", like goad).
   const TRAIT_KEYWORDS = {
     'goaded': 'Goaded', 'goad': 'Goaded', 'goads': 'Goaded',
     'suspected': 'Suspected', 'suspect': 'Suspected', 'suspects': 'Suspected',
     'detain': 'Detained', 'detains': 'Detained',
   };
-  // Pattern: "[filter] is/are/becomes goaded/suspected"
-  // ("that creature is also goaded" — Hot Pursuit.)
+  // "[filter] is/are/becomes goaded/suspected" ("that creature is also goaded" - Hot Pursuit)
   const traitStateRegex = /\b(.+?)\s+(?:is|are|becomes?)\s+(?:also\s+)?(goaded|suspected)\b/gi;
   let traitStateMatch;
   while ((traitStateMatch = traitStateRegex.exec(oracle)) !== null) {
-    // The subject is the last clause before the verb, not the sentences in front of it ("You may
-    // have an opponent gain control of it. It is goaded …" — Vislor Turlough — goaded every
-    // permanent the opponents control).
+    // The subject is the last clause before the verb, not the sentences in front of it ("You may have an opponent gain control of
+    // it. It is goaded …" - Vislor Turlough - goaded every permanent the opponents control). "Equipped creature gets +2/+0 and is
+    // goaded" (Bloodthirsty Blade): the subject ends at its first verb (read as a filter, "equipped creature gets +2/+0 and" goaded
+    // every Equipped creature on the board).
     let filterText = traitStateMatch[1].trim().split(/\.\s+|,\s+/).pop().trim();
-    // "Equipped creature gets +2/+0 and is goaded" (Bloodthirsty Blade): the subject ends at its
-    // first verb. (Read as a filter, "equipped creature gets +2/+0 and" goaded every Equipped
-    // creature on the board.)
     if (/\s+and$/i.test(filterText)) filterText = filterText.replace(/\s+(?:gets?|gains?|has|have|loses?|can't|can|becomes?|is|are)\b.*$/i, '');
     const traitName = TRAIT_KEYWORDS[traitStateMatch[2].toLowerCase()];
     if (!traitName) continue;
@@ -7387,15 +6415,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     const traitStatePos = traitStateMatch.index + traitStateMatch[0].lastIndexOf(filterText);
     const traitStateCond = _getConditionForPos(traitStatePos);
     const traitStateDesc = `${filterText} ${traitStateMatch[0].includes('are') ? 'are' : 'is'} ${traitName.toLowerCase()}.`;
-    // "Suspect target creature an opponent controls. As long as this enchantment remains on the
-    // battlefield, that creature is also goaded." (Hot Pursuit, fired): "that creature" has been
-    // written out as the target's words, which name the same target, not every such creature.
+    // "Suspect target creature an opponent controls. As long as this enchantment remains on the battlefield, that creature is also
+    // goaded." (Hot Pursuit, fired): "that creature" is written out as the target's words, naming the same target, not every such creature.
     const _sameTarget = (permanent.isSpell || permanent.isManualEffect) && /^target\s/i.test(filterText) &&
       oracle.slice(0, traitStatePos).toLowerCase().includes(filterText.toLowerCase());
     if (_sameTarget || /^(?:it|that (?:creature|permanent))$/i.test(filterText)) {
-      // A pronoun: in a permanent's own ability it waits for the ability to be fired. Fired (or
-      // in a spell) it is the target already named, or with no target the ability's source,
-      // which _pinAbilityEffectsToSource fills in.
+      // A pronoun: in a permanent's own ability it waits for the ability to be fired. Fired (or in a spell) it is the target already
+      // named, or with no target the ability's source, which _pinAbilityEffectsToSource fills in.
       if (!permanent.isSpell && !permanent.isManualEffect) continue;
       const named = /\btarget\b/i.test(oracle.slice(0, traitStatePos));
       const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: traitName, isTrait: true, traitOnly: true },
@@ -7404,13 +6430,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (traitStateCond) eff.asLongAsCondition = traitStateCond;
       continue;
     }
-    // "Creatures your opponents control with power less than Baeloth Barrityl's power are goaded":
-    // measured against the source.
+    // "Creatures your opponents control with power less than Baeloth Barrityl's power are goaded": measured against the source.
     const vsSource = _sourceComparedSubject(filterText, permanent);
     const { fn, desc: filterDesc } = vsSource || buildAppliesToFromText(filterText);
-    // "Enchanted creature is goaded" (The Sound of Drums): the permanent it is attached to, like
-    // every other "enchanted creature" effect, not a filter (which held for every permanent, so
-    // the Aura goaded the whole board with nothing attached).
+    // "Enchanted creature is goaded" (The Sound of Drums): the permanent it is attached to, like every other "enchanted creature"
+    // effect, not a filter (which held for every permanent, so the Aura goaded the whole board with nothing attached).
     const attachedSubject = /^(?:enchanted|equipped|fortified)\s+[a-z]+$/i.test(filterText);
     const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY,
       { ability: traitName, isTrait: true, traitOnly: true },
@@ -7421,9 +6445,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (vsSource) eff._judgedAfterPT = true;
     if (traitStateCond && traitStateCond._toggle) eff.asLongAsCondition = traitStateCond;
   }
-  // "Target Mount you control becomes saddled until end of turn" (Guidelight Matrix): the same
-  // Saddled trait the Saddle ability sets. Only for a target of a spell or fired ability —
-  // "as long as this creature is saddled" is a condition, not a grant.
+  // "Target Mount you control becomes saddled until end of turn" (Guidelight Matrix): the same Saddled trait the Saddle ability sets.
+  // Only for a target of a spell or fired ability ("as long as this creature is saddled" is a condition, not a grant).
   if (permanent.isManualEffect || permanent.isSpell) {
     const saddledRegex = /\b((?:another\s+)?target\s+[^.,"]+?)\s+becomes\s+saddled\b/gi;
     let saddledMatch;
@@ -7443,21 +6466,16 @@ function parseCardEffects(permanent, card, opts = {}) {
     const verb = traitVerbMatch[1].toLowerCase();
     const traitName = TRAIT_KEYWORDS[verb];
     if (!traitName) continue;
-    // 'gains "When this creature dies, return it … and suspect it."' (Presumed Dead): the verb
-    // belongs to the ability being granted.
+    // 'gains "When this creature dies, return it … and suspect it."' (Presumed Dead): the verb belongs to the ability being granted.
     if ((oracle.slice(0, traitVerbMatch.index).match(/"/g) || []).length % 2) continue;
     const targetText = traitVerbMatch[2].trim();
     const _traitBuilt = buildAppliesToFromText(targetText);
     const { fn, desc: filterDesc, isSpellTarget } = _traitBuilt;
-    // A pronoun in a permanent's own triggered or activated ability is goaded when the ability
-    // is fired, not statically ("At the beginning of combat …, … Goad that creature." — Kitt
-    // Kanto, Mayhem Diva — goaded every creature while she was on the battlefield).
-    // ("When this creature enters, suspect it." — Barbed Servitor — is a trigger like any other:
-    // fired, it suspects its source.)
-    // (Any object but a target: "you may suspect one of the other creatures" — Frantic Scapegoat.)
-    // (A target too: "When this creature enters, detain target creature an opponent controls" —
-    // Azorius Arrester; "… goad target creature that player controls" — Alela, Cunning Conqueror —
-    // gave the unfired card a target picker of its own.)
+    // A pronoun or target in a permanent's own triggered or activated ability is goaded when the ability is fired, not statically
+    // ("At the beginning of combat …, … Goad that creature." - Kitt Kanto, Mayhem Diva, goaded every creature while on the battlefield;
+    // "When this creature enters, suspect it." - Barbed Servitor - fired, suspects its source; any object but a target: "you may suspect
+    // one of the other creatures" - Frantic Scapegoat; a target too: "detain target creature an opponent controls" - Azorius Arrester,
+    // "goad target creature that player controls" - Alela, Cunning Conqueror - gave the unfired card a target picker of its own).
     if (!permanent.isSpell && !permanent.isManualEffect &&
         (_isInTriggeredSentence(traitVerbMatch.index) || _isInActivatedEffect(traitVerbMatch.index))) continue;
     const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY,
@@ -7471,31 +6489,26 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "Untap and goad that creature" (Besmirch): the creature already named, not every creature.
       eff.scope = 'targeted';
       eff.appliesTo = null;
-      // ("Up to three target creatures can't block this turn. Goad them." — Coronation of Chaos:
-      // "them" names no kind of permanent, and its filter held for none, which emptied the
-      // picker. The target's own words restrict it.)
+      // ("Up to three target creatures can't block this turn. Goad them." - Coronation of Chaos: "them" names no kind of permanent,
+      // its filter held for none and emptied the picker. The target's own words restrict it.)
       eff.targetRestriction = /^(?:it|them)$/i.test(targetText) ? null : (fn || null);
       eff._pronounTarget = true; // never a target slot of its own (Kitt Kanto, Mayhem Diva)
     }
-    // A condition on its line gates it like any other effect ("When you do, … Goad that creature."
-    // behind the toggle for what was done — Kitt Kanto).
+    // A condition on its line gates it like any other effect ("When you do, … Goad that creature." behind the toggle - Kitt Kanto).
     const traitVerbCond = _getConditionForSentence(traitVerbMatch.index);
     if (traitVerbCond) eff.asLongAsCondition = traitVerbCond;
   }
 
   // --- Attaching, in a fired ability ---
-  // "When this Equipment enters, attach it to target creature you control" (Embercleave), "{1}{W}:
-  // Attach this Aura to target creature you control" (Felidar Umbra), "Attach target Equipment you
-  // control to target creature you control" (Brass Squire). Attaching is done, not kept: each
-  // target is a marker (_attachMarker) that applies to nothing and only gives the ability its
-  // pickers; Battlefield.setTarget / setSlottedTarget attach the permanent once they are picked
-  // (_applyFiredAttach). "It" is the ability's source only when the trigger names it ("When this
-  // Equipment enters", not "Whenever an Equipment you control enters" — Sigarda's Aid) or the
-  // ability makes it an Aura first (the Licids). A token the ability makes ("create a Role token
-  // and attach it") and "any number of Equipment" are not read. A condition on the line ("if the gift
-  // was promised", "When you do") gets no toggle: the attaching is done only once a target is picked.
-  // (A spell: "Attach target Aura you control to target creature" — Aura Finesse.)
-  if ((permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) && typeof Battlefield !== 'undefined') {
+  // "When this Equipment enters, attach it to target creature you control" (Embercleave), "{1}{W}: Attach this Aura to target
+  // creature you control" (Felidar Umbra), "Attach target Equipment you control to target creature you control" (Brass Squire),
+  // a spell's "Attach target Aura you control to target creature" (Aura Finesse). Attaching is done, not kept: each target is a
+  // marker (_attachMarker) that applies to nothing and only gives the ability its pickers; Battlefield.setTarget / setSlottedTarget
+  // attach the permanent once they are picked (_applyFiredAttach). "It" is the ability's source only when the trigger names it
+  // ("When this Equipment enters", not "Whenever an Equipment you control enters" - Sigarda's Aid) or the ability makes it an Aura
+  // first (the Licids). A token the ability makes ("create a Role token and attach it") and "any number of Equipment" are not read.
+  // A condition on the line ("if the gift was promised", "When you do") gets no toggle: attaching is done only once a target is picked.
+  if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
     const _attSrc = Battlefield.getPermById(permanent.abilitySourceId);
     const _attSubs = (_attSrc && _attSrc.printedSubtypes) || [];
     const _attFull = String(permanent.abilityFullText || '');
@@ -7505,9 +6518,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _attEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const _attSelfRe = new RegExp('^(?:this (?:equipment|aura|artifact|card|creature|permanent)|~' +
       _attNames.map(n => '|' + _attEsc(n)).join('') + ')$', 'i');
-    // A trigger whose own subject is the source ("When Mithril Coat enters", "When this Equipment is
-    // turned face up", "Whenever equipped creature dies").
-    // (After an ability word: "A Test of Your Reflexes! — When this Equipment enters" — Magitek Scythe.)
+    // A trigger whose own subject is the source ("When Mithril Coat enters", "When this Equipment is turned face up", "Whenever
+    // equipped creature dies"; after an ability word: "A Test of Your Reflexes! — When this Equipment enters" - Magitek Scythe).
     const _attCond = permanent.isTriggeredAbility ? (_attFull.replace(/^[^{\n.;"—]+—\s*/, '').match(/^(?:when|whenever|at)\b([^,]*)/i) || [])[1] || '' : '';
     const _attCondIsSelf = new RegExp('^\\s*(?:this (?:equipment|aura|artifact|card|creature|permanent)|~' +
       _attNames.map(n => '|' + _attEsc(n)).join('') + ')\\s+(?:enters|is turned face up)\\b', 'i').test(_attCond);
@@ -7540,9 +6552,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (!isSelf) continue;
       mkMarker(toBuilt, toText, 'attach', attM.index);
     }
-    // "Gain control of target Equipment an opponent controls until end of turn. Attach it to this
-    // creature." (Ogre Geargrabber): the target named before is attached to the ability's source.
-    // One marker, the same pick as that target (_pronounTarget: no picker of its own).
+    // "Gain control of target Equipment an opponent controls until end of turn. Attach it to this creature." (Ogre Geargrabber): the
+    // target named before is attached to the ability's source. One marker, the same pick as that target (_pronounTarget: no picker).
     const attachToSelfRe = /\battach\s+(?:it|that (?:equipment|aura))\s+to\s+([^.;]+?)\s*(?=[.;]|$)/gi;
     while ((attM = attachToSelfRe.exec(oracle)) !== null) {
       if ((oracle.slice(0, attM.index).match(/"/g) || []).length % 2) continue;
@@ -7561,39 +6572,34 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Rules about attacking, blocking and being targeted, kept as traits ---
-  // "Creatures your opponents control can't block this turn", "Enchanted creature can't attack
-  // or block" (Pacifism), "Creatures can't attack you unless their controller pays {2} for each
-  // creature they control that's attacking you" (Propaganda). The trait is the rule as written,
-  // without its duration; the engine fills in the players (_resolveTraitText). A card's own
-  // printed "This creature can't block" stays rules text and gets no trait.
+  // "Creatures your opponents control can't block this turn", "Enchanted creature can't attack or block" (Pacifism), "Creatures
+  // can't attack you unless their controller pays {2} for each creature they control that's attacking you" (Propaganda). The trait
+  // is the rule as written, without its duration; the engine fills in the players (_resolveTraitText). A card's own printed "This
+  // creature can't block" stays rules text and gets no trait.
   {
     const _cantFired = !!(permanent.isSpell || permanent.isManualEffect);
     const _cantSeen = new Set();
-    // The requirements too (CR 508.1d, 509.1c): "Target creature attacks this turn if able"
-    // (Basandra), "Target creature blocks this creature this turn if able" (Burning-Tree
-    // Bloodscale), "Enchanted creature attacks each combat if able", "… must be blocked this turn
-    // if able" (Irresistible Prey), and "All creatures able to block target creature this turn do
-    // so" (Alluring Scent), whose subject is the creature to be blocked.
+    // The requirements too (CR 508.1d, 509.1c): "Target creature attacks this turn if able" (Basandra), "Target creature blocks this
+    // creature this turn if able" (Burning-Tree Bloodscale), "Enchanted creature attacks each combat if able", "… must be blocked
+    // this turn if able" (Irresistible Prey), and "All creatures able to block target creature this turn do so" (Alluring Scent),
+    // whose subject is the creature to be blocked.
     const _ruleHits = [];
     for (const m of oracle.matchAll(/\bcan't\s+(attack|block|be blocked|be the targets?)\b/gi)) _ruleHits.push({ m, kind: 'cant' });
     for (const m of oracle.matchAll(/\b(must be blocked|attacks or blocks|attack or block|attacks?|blocks?)\b([^.;,\n"]*?)\s*\bif able\b/gi)) _ruleHits.push({ m, kind: 'must' });
     for (const m of oracle.matchAll(/\ball creatures able to block\s+([^.;,\n"]+?)(?:\s+(?:this turn|this combat|each combat))?\s+do so\b/gi)) _ruleHits.push({ m, kind: 'lure' });
-    // "All creatures your opponents control able to block that creature this turn do so" (You Look
-    // Upon the Tarrasque): the same requirement, its blockers named in the rule.
+    // "All creatures your opponents control able to block that creature this turn do so" (You Look Upon the Tarrasque): its blockers are named.
     for (const m of oracle.matchAll(/\ball creatures (your opponents control|an opponent controls|defending player controls) able to block\s+([^.;,\n"]+?)(?:\s+(?:this turn|this combat|each combat))?\s+do so\b/gi)) {
       const m2 = [m[0], m[2]]; m2.index = m.index;
       _ruleHits.push({ m: m2, kind: 'lure', ctrl: m[1].toLowerCase() });
     }
-    // And "doesn't untap during its controller's (next) untap step" (Claustrophobia, Frost
-    // Breath's "Those creatures don't untap …", Choke's "Islands don't untap during their
-    // controllers' untap steps"): a rule about the permanent, not a tap (that stays the player's).
+    // And "doesn't untap during its controller's (next) untap step" (Claustrophobia, Frost Breath's "Those creatures don't untap …",
+    // Choke's "Islands don't untap during their controllers' untap steps"): a rule about the permanent, not a tap (that stays the player's).
     for (const m of oracle.matchAll(/\b(?:doesn't|don't|does not|do not) untap during\s+([^.;\n"]+)/gi)) _ruleHits.push({ m, kind: 'untap' });
     _ruleHits.sort((a, b) => a.m.index - b.m.index);
-    // A fired trigger about the card itself ("When this creature attacks, target creature
-    // defending player controls blocks it this combat if able" — Avalanche Tusker), or a fired
-    // activated ability: "it" is the card. Not "Whenever a creature you control attacks, … blocks
-    // it" (Fighter Class), "Whenever equipped creature attacks" (Grappling Hook), nor a spell's
-    // "Another target creature blocks it" (Feral Contest).
+    // A fired trigger about the card itself ("When this creature attacks, target creature defending player controls blocks it this
+    // combat if able" - Avalanche Tusker), or a fired activated ability: "it" is the card. Not "Whenever a creature you control
+    // attacks, … blocks it" (Fighter Class), "Whenever equipped creature attacks" (Grappling Hook), nor a spell's "Another target
+    // creature blocks it" (Feral Contest).
     const _itIsTheCard = () => {
       if (permanent.isActivatedAbility) return true;
       if (!permanent.isTriggeredAbility) return false;
@@ -7618,24 +6624,22 @@ function parseCardEffects(permanent, card, opts = {}) {
         const after = oracle.slice(cantMatch.index + cantMatch[0].length);
         const sentEnd = after.search(/[.;\n"]/);
         let tail = sentEnd < 0 ? after : after.slice(0, sentEnd);
-        // What follows an "and" with its own verb is another clause ("can't block this turn and
-        // becomes a Coward", "can't block, and they can't attack you …").
+        // What follows an "and" with its own verb is another clause ("can't block this turn and becomes a Coward", "can't block, and they can't
+        // attack you …").
         tail = tail.replace(/,?\s+and\s+(?:they|it|their|its|you|gets?|gains?|has|have|becomes?|loses?|is|are|can't|must|attacks?|deals?)\b.*$/i, '')
           .replace(/,\s+and\s+.*\bcan't\b.*$/i, '')
           .replace(/\s+(?:this turn|until end of turn|(?:this|that) combat|until your next turn)\b/gi, '')
           .replace(/\s+for$/i, '')
           .replace(/[,\s]+$/, '');
         rule = `Can't ${cantMatch[1].toLowerCase().replace(/^be the targets$/, 'be the target')}${tail}`.replace(/\s+/g, ' ').trim();
-        // "Creatures with power less than this creature's power can't block it" (Aura Gnarlid):
-        // in a permanent's own text "it" is the permanent.
+        // "Creatures with power less than this creature's power can't block it" (Aura Gnarlid): in a permanent's own text "it" is the permanent.
         if (!_cantFired) rule = rule.replace(/^(Can't (?:block|attack)) it\b/, '$1 this creature');
       } else if (hit.kind === 'must') {
         const verb = cantMatch[1].toLowerCase();
         let mid = cantMatch[2].replace(/\b(?:this turn|until end of turn|(?:this|that) combat|until your next turn)\b/gi, '')
           .replace(/\s+/g, ' ').trim();
-        // Whom it attacks or blocks must be known: not another target ("Target creature blocks
-        // target creature this turn if able" — Hunt Down; "attacks target opponent" — Dulcet
-        // Sirens) nor "that Wolf" / "that player".
+        // Whom it attacks or blocks must be known: not another target ("Target creature blocks target creature this turn if able" -
+        // Hunt Down; "attacks target opponent" - Dulcet Sirens) nor "that Wolf" / "that player".
         if (/\b(?:target|that|those|chosen)\b/i.test(mid)) continue;
         if (/^(?:it|them)$/i.test(mid)) {
           if (!_itIsTheCard()) continue;
@@ -7646,16 +6650,14 @@ function parseCardEffects(permanent, card, opts = {}) {
           : /^attack/.test(verb) ? 'Attacks' : 'Blocks';
         rule = `${V}${mid ? ' ' + mid : ''} if able`;
       } else if (hit.kind === 'untap') {
-        // The rule is whose untap step, said of one permanent; another clause after "and" is not
-        // the rule's ("and its activated abilities can't be activated" — Hold for Questioning),
-        // nor how long it lasts ("for as long as this artifact remains tapped" — Amber Prison).
+        // The rule is whose untap step, said of one permanent; another clause after "and" is not the rule's ("and its activated abilities
+        // can't be activated" - Hold for Questioning), nor how long it lasts ("for as long as this artifact remains tapped" - Amber Prison).
         let tail = cantMatch[1]
           .replace(/,?\s+and\s+(?:its|their|it|they|can't|at|put|gets?|gains?|has|have|loses?|is|are)\b.*$/i, '')
           .replace(/,?\s+(?:for\s+)?as long as\b.*$/i, '')
           .replace(/[,\s]+$/, '');
-        // ("Creatures that player controls don't untap during the player's next untap step" —
-        // Pollen Lullaby: that player controls them.)
-        // ("Lands target player controls don't untap during their next untap step" — Mana Vapors.)
+        // ("Creatures that player controls don't untap during the player's next untap step" - Pollen Lullaby: that player controls them;
+        // "Lands target player controls don't untap during their next untap step" - Mana Vapors.)
         tail = tail.replace(/^(?:their controllers?'s?|that player's|the player's|his or her|their(?=\s+(?:next\s+)?untap\b))\s+/i, "its controller's ")
           .replace(/\b(?<!two )untap steps\b/i, 'untap step');
         // Only whose step the board knows: not "target player's" (Blinding Beam), "the Hydra's".
@@ -7665,12 +6667,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         rule = hit.ctrl ? `All creatures ${hit.ctrl} able to block it do so` : 'All creatures able to block it do so';
       }
       let subj = (hit.kind === 'lure' ? cantMatch[1] : oracle.slice(contentStart, cantMatch.index)).trim().replace(/^(?:•\s*|[^—\n]*—\s*)/, '');
-      // (A condition already taken out of the text leaves its comma: "Target creature … can't
-      // block this turn. , that creature attacks during its controller's next combat phase if
-      // able" — Sizzling Soloist's "If this is the second time …".)
+      // (A condition already taken out of the text leaves its comma: "Target creature … can't block this turn. , that creature attacks
+      // during its controller's next combat phase if able" - Sizzling Soloist's "If this is the second time …".)
       subj = subj.replace(/^[,\s]+/, '');
-      // "Tap all creatures target player controls. Those creatures don't untap during that
-      // player's next untap step" (Sleep): "those" is the group just tapped, not a target.
+      // "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step" (Sleep): "those" is the group
+      // just tapped, not a target.
       if (hit.kind === 'untap' && /^(?:they|those (?:creatures|permanents|lands|artifacts))$/i.test(subj)) {
         const tapped = oracle.slice(0, contentStart).match(/\btap all ([^.;\n]+?)\.\s*$/i);
         if (tapped) subj = tapped[1].trim();
@@ -7690,53 +6691,43 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (comma < 0) continue;
         subj = subj.slice(comma + 2);
       }
-      // An instruction or another subject's clause in front, joined by "and": "put a +1/+1
-      // counter on this creature and it can't be blocked" (Sahagin), "you draw a card and this
-      // card can't be blocked" (Gollum, Scheming Guide), "Spells you control can't be countered
-      // …, and creatures you control can't be the targets of …" (Autumn's Veil).
-      {
-        const lastAnd = subj.match(/^(?:you|put|draw|destroy|remove|untap|tap|create|return|exile|sacrifice|discard|gain|scry|surveil)\b.*\band\s+(.+)$/i)
-          || subj.match(/\bcan't\b.*,\s+and\s+(.+)$/i);
-        if (lastAnd) subj = lastAnd[1];
-      }
-      // "A creature dealt damage this way can't block this turn" (Ballista Wielder): which
-      // creature that was is not known here.
+      // An instruction or another subject's clause in front, joined by "and": "put a +1/+1 counter on this creature and it can't be
+      // blocked" (Sahagin), "you draw a card and this card can't be blocked" (Gollum, Scheming Guide), "Spells you control can't be
+      // countered …, and creatures you control can't be the targets of …" (Autumn's Veil).
+      const lastAnd = subj.match(/^(?:you|put|draw|destroy|remove|untap|tap|create|return|exile|sacrifice|discard|gain|scry|surveil)\b.*\band\s+(.+)$/i)
+        || subj.match(/\bcan't\b.*,\s+and\s+(.+)$/i);
+      if (lastAnd) subj = lastAnd[1];
+      // "A creature dealt damage this way can't block this turn" (Ballista Wielder): which creature that was is not known here.
       if (/\bthis way\b/i.test(subj)) continue;
       if (hit.kind !== 'cant') {
-        // "If this creature attacks, all creatures you control attack if able" (Viashino Bey),
-        // "If a creature an opponent controls attacks, all creatures that opponent controls
-        // attack if able" (War's Toll, Magnetic Web): it binds only as that attack is declared.
-        // (Read in the printed text: the parser may have taken the "if" out already.)
+        // "If this creature attacks, all creatures you control attack if able" (Viashino Bey), "If a creature an opponent controls
+        // attacks, all creatures that opponent controls attack if able" (War's Toll, Magnetic Web): it binds only as that attack is
+        // declared. (Read in the printed text: the parser may have taken the "if" out already.)
         {
           const printed = String(permanent.oracleText || '').replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));
           const at = printed.toLowerCase().indexOf(cantMatch[0].toLowerCase());
           const lead = at < 0 ? '' : printed.slice(Math.max(printed.lastIndexOf('.', at), printed.lastIndexOf('\n', at)) + 1, at);
           if (/^\s*if\b[^,]*\battacks?,/i.test(lead)) continue;
         }
-        // "If they don't pay, the creature attacks this turn if able" (Arcum's Whistle): the
-        // creature chosen.
+        // "If they don't pay, the creature attacks this turn if able" (Arcum's Whistle): the creature chosen.
         subj = subj.replace(/^the (creature|permanent)$/i, 'that $1')
           // "Each of those creatures attacks that combat if able" (Illusionist's Gambit).
           .replace(/^each of (those|them)\b/i, '$1')
-          // "All creatures able to block this creature or enchanted creature do so" (Noble
-          // Quarry): the card's own rule is its text; the enchanted creature's is a trait.
+          // "All creatures able to block this creature or enchanted creature do so" (Noble Quarry): the card's own rule is its text; the enchanted
+          // creature's is a trait.
           .replace(/^this (?:creature|permanent) or\s+(?=(?:enchanted|equipped)\s)/i, '');
-        // "That token attacks this combat if able" (Legion Warboss): the token the ability
-        // creates, which the site does not make; nor "those creatures" with no target before
-        // them (the creatures Illusionist's Gambit removed from combat).
+        // "That token attacks this combat if able" (Legion Warboss): the token the ability creates, which the site does not make; nor "those
+        // creatures" with no target before them (the creatures Illusionist's Gambit removed from combat).
         if (/\btokens?\b/i.test(subj) && /^th(?:at|ose)\b/i.test(subj)) continue;
         if (/^(?:them|th(?:at|ose)\b)/i.test(subj) && !/\btarget\b/i.test(before)) continue;
       }
-      // A second target in the same sentence, after a rule of the first one: "up to one target
-      // creature attacks or blocks this combat if able and up to one target creature can't attack
-      // or block this combat" (Boros Battleshaper). It is its own target (_secondTargetAt).
+      // A second target in the same sentence, after a rule of the first one: "up to one target creature attacks or blocks this combat
+      // if able and up to one target creature can't attack or block this combat" (Boros Battleshaper). It is its own target (_secondTargetAt).
       let _secondTargetAt = -1;
-      {
-        const sec = subj.match(/^.*?\b(?:if able|can't [^.]*?)\s*,?\s+and\s+((?:(?:up to \w+|another|other)\s+)*target\b.*)$/i);
-        if (sec) {
-          subj = sec[1];
-          _secondTargetAt = oracle.indexOf(subj, contentStart);
-        }
+      const sec = subj.match(/^.*?\b(?:if able|can't [^.]*?)\s*,?\s+and\s+((?:(?:up to \w+|another|other)\s+)*target\b.*)$/i);
+      if (sec) {
+        subj = sec[1];
+        _secondTargetAt = oracle.indexOf(subj, contentStart);
       }
       // A legend named by the first part of its name ("Fear Gas — Wraith can't be blocked").
       {
@@ -7746,50 +6737,43 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
       }
       subj = subj.replace(/^(?:then|and)\s+/i, '')
-        // ("Target creature you don't control gets -2/-0 … and attacks this turn if able" —
-        // Chemister's Trick: "don't control" is the subject's.)
-        // (Not the verb of the subject's own "that" clause: "Creatures you control that are
-        // enchanted get +1/+1 and can't be blocked except by …" — Infiltrator's Magemark.)
+        // ("Target creature you don't control gets -2/-0 … and attacks this turn if able" - Chemister's Trick: "don't control" is the
+        // subject's. Not the verb of the subject's own "that" clause: "Creatures you control that are enchanted get +1/+1 and can't be
+        // blocked except by …" - Infiltrator's Magemark.)
         .replace(/,?(?<!\b(?:that|which|who))\s+(?:(?:and|also|each|both)\s+)*(?:gets?|gains?|has|have|is|are|becomes?|loses?|deals?|enters?|attacks?|blocks?|can|can't|must|doesn't(?!\s+control)|don't(?!\s+control)|untaps?|fights?|phases?)\b.*$/i, '')
         .replace(/,?\s+(?:and|also)$/i, '').trim();
       if (!subj || /\b(?:that|which|who)$/i.test(subj)) continue;
-      // A player is not a permanent ("You can't attack that player this turn" — Call for Aid),
-      // and what a creature did earlier is not on the board ("Creatures that attacked during
-      // their controller's last turn can't attack" — Halls of Mist).
+      // A player is not a permanent ("You can't attack that player this turn" - Call for Aid), and what a creature did earlier is not
+      // on the board ("Creatures that attacked during their controller's last turn can't attack" - Halls of Mist).
       if (/^(?:you|players?|each (?:player|opponent)|your opponents|target (?:player|opponent)|that player)$/i.test(subj)) continue;
       if (/\bthat (?:attacked|blocked|entered|didn't|weren't|wasn't)\b/i.test(subj)) continue;
-      // "The chosen creatures attack if able, and other creatures can't attack" (Oracle en-Vec):
-      // which creatures were chosen is not on the board.
+      // "The chosen creatures attack if able, and other creatures can't attack" (Oracle en-Vec): which creatures were chosen is not on the board.
       if (/^other\b/i.test(subj) && /\bthe chosen creatures\b/i.test(oracle.slice(contentStart, cantMatch.index))) continue;
-      // "Target opponent chooses a creature they control. Other creatures they control can't block
-      // this turn" (Goblin War Cry, Eunuchs' Intrigues): the group is that opponent's creatures
-      // (the "target opponent" pass in cards-parser-post.js scopes a global effect to the picked
-      // opponent), less the one they chose, picked with the reference picker (permanent._refPick,
+      // "Target opponent chooses a creature they control. Other creatures they control can't block this turn" (Goblin War Cry,
+      // Eunuchs' Intrigues): the group is that opponent's creatures (the "target opponent" pass in cards-parser-post.js scopes a
+      // global effect to the picked opponent), less the one they chose, picked with the reference picker (permanent._refPick,
       // params.exceptRef). Nobody is reached until both are picked.
       let _ocGroup = null, _ocNoun = null;
-      {
-        const ocSubj = subj.match(/^other\s+(.+?)\s+they control$/i);
-        const ocChoose = ocSubj && /\btarget opponent chooses an?\s+([a-z -]+?)\s+they control\.\s*$/i.exec(oracle.slice(0, contentStart));
-        if (ocChoose) { _ocGroup = ocSubj[1]; _ocNoun = ocChoose[1].trim().toLowerCase(); }
-      }
+      const ocSubj = subj.match(/^other\s+(.+?)\s+they control$/i);
+      const ocChoose = ocSubj && /\btarget opponent chooses an?\s+([a-z -]+?)\s+they control\.\s*$/i.exec(oracle.slice(0, contentStart));
+      if (ocChoose) { _ocGroup = ocSubj[1]; _ocNoun = ocChoose[1].trim().toLowerCase(); }
       const key = `${contentStart}|${subj}|${rule}`.toLowerCase();
       if (_cantSeen.has(key)) continue;
       _cantSeen.add(key);
       const params = { ability: rule, isTrait: true, traitOnly: true, traitPlayers: true };
       const ruleDesc = hit.kind === 'lure' ? `All creatures able to block ${subj} do so.`
         : `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`;
-      // (The condition of its own sentence: "Up to one target creature can't block this turn. If
-      // you're the monarch, creatures can't block this turn." — the first rule has none.)
+      // (The condition of its own sentence: "Up to one target creature can't block this turn. If you're the monarch, creatures can't block this
+      // turn." - the first rule has none.)
       const cantCond = _getConditionOfOwnSentence(contentStart);
-      // The target slot of the sentence's other effects ("Target creature gets +2/+0 and can't
-      // be blocked this turn") is theirs by position.
+      // The target slot of the sentence's other effects ("Target creature gets +2/+0 and can't be blocked this turn") is theirs by position.
       const _sameSentence = effects.find(e => e._oraclePos !== undefined && _getMatchContentPos(e._oraclePos) === contentStart);
       const cantPos = _secondTargetAt >= 0 ? _secondTargetAt : _sameSentence ? _sameSentence._oraclePos : contentStart;
       let eff;
       // ("Tap target land an opponent controls. That land doesn't untap …" — Stensia Innkeeper.)
       if (/^(?:it|they|that (?:creature|permanent|land|artifact|enchantment)|those (?:creatures|permanents|lands|artifacts|enchantments))$/i.test(subj)) {
-        // A pronoun: in a permanent's own text it is what an Aura or Equipment is attached to;
-        // fired (or in a spell) the target already named, or with no target the source.
+        // A pronoun: in a permanent's own text it is what an Aura or Equipment is attached to; fired (or in a spell) the target already named, or
+        // with no target the source.
         const attached = !_cantFired && before.match(/\b((?:enchanted|equipped)\s+(?:creature|permanent|land|artifact))\b(?![\s\S]*\b(?:enchanted|equipped)\s)/i);
         if (!_cantFired && !attached) continue;
         if (attached) {
@@ -7799,37 +6783,32 @@ function parseCardEffects(permanent, card, opts = {}) {
         } else {
           eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, params,
             { appliesTo: null, scope: 'targeted', selfTarget: false }, ruleDesc, { _oraclePos: cantPos });
-          // It takes its target's words: "Return target creature card with mana value 2 or less
-          // from your graveyard to the battlefield. That creature can't attack or block …"
-          // (Extraction Specialist), "… deals 2 damage to target creature. That creature can't
-          // block this turn" (Mugging). With nothing else to restrict the target, the picker
-          // offered every permanent.
+          // It takes its target's words: "Return target creature card with mana value 2 or less from your graveyard to the battlefield.
+          // That creature can't attack or block …" (Extraction Specialist), "… deals 2 damage to target creature. That creature can't
+          // block this turn" (Mugging). With nothing else to restrict the target, the picker offered every permanent.
           if (/\btarget\b/i.test(before)) {
             const ante = _pronounAntecedentInfo(contentStart);
             eff.targetRestriction = (ante && ante.fn) || (() => true);
             eff._pronounTarget = true;
-            // "… to each of up to two target creatures. Those creatures can't block this turn"
-            // (Sparkmage's Gambit, Wrap in Flames): as many targets as the antecedent allows.
+            // "… to each of up to two target creatures. Those creatures can't block this turn" (Sparkmage's Gambit, Wrap in Flames): as many
+            // targets as the antecedent allows.
             if (/^(?:they|those\s)/i.test(subj) && ante && ante.maxTargets > 1) { eff.maxTargets = ante.maxTargets; eff.targetIds = []; }
           }
         }
       } else {
-        // "This creature and up to one other target creature can't be blocked this turn"
-        // (Martha Jones): the source, and a chosen target with its own picker.
+        // "This creature and up to one other target creature can't be blocked this turn" (Martha Jones): the source, and a chosen target with its
+        // own picker.
         const conj = subj.match(/^(this\s+[\w-]+)\s+and\s+((?:another\s+|up to \w+\s+(?:other\s+)?)?target\s+.+?)(?:\s+(?:each|both))?$/i);
         for (let part of conj ? [conj[1], conj[2]] : [_ocGroup || subj]) {
           if (!filterReferencesPermanents(part) && !/^this\s+[\w-]+$/i.test(part)) continue;
-          // "Target player can't cast spells this turn, and creatures that player controls can't
-          // attack this turn" (Oriss, Samite Guardian): the player picked for "target player".
-          // ("During target opponent's next turn, creatures that player controls attack Gideon
-          // Jura if able.")
-          {
-            const tp = /\btarget (player|opponent)\b/i.exec(oracle.slice(contentStart, cantMatch.index));
-            if (tp && /\bthat player controls?$/i.test(part)) part = part.replace(/\bthat player controls?$/i, `target ${tp[1].toLowerCase()} controls`);
-          }
+          // "Target player can't cast spells this turn, and creatures that player controls can't attack this turn" (Oriss, Samite
+          // Guardian): the player picked for "target player". ("During target opponent's next turn, creatures that player controls
+          // attack Gideon Jura if able.")
+          const tp = /\btarget (player|opponent)\b/i.exec(oracle.slice(contentStart, cantMatch.index));
+          if (tp && /\bthat player controls?$/i.test(part)) part = part.replace(/\bthat player controls?$/i, `target ${tp[1].toLowerCase()} controls`);
           let b = buildAppliesToFromText(part);
-          // "Creatures with power less than this creature's power" (Aura Gnarlid), "… less than the
-          // number of Islands you control" (Kraken of the Straits): measured against the source.
+          // "Creatures with power less than this creature's power" (Aura Gnarlid), "… less than the number of Islands you control" (Kraken of the
+          // Straits): measured against the source.
           const vsSource = _sourceComparedSubject(part, permanent);
           if (vsSource) b = vsSource;
           if (b.isSelf && !_cantFired) continue;
@@ -7855,17 +6834,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // Parse quoted ability text
-  // equipped creature has "Other commanders you control get +2/+2 and have lifelink").
-  // When such an ADD_ABILITY effect is targeted (scope:'targeted'), the quoted text may
-  // contain boost or keyword-grant patterns that should generate real global effects,
-  // conditioned on the source being equipped/attached (targetId being set).
+  // Quoted ability text that itself grants global effects (Dancer's Chakram: equipped creature has "Other commanders you control get
+  // +2/+2 and have lifelink"). When such an ADD_ABILITY effect is targeted (scope:'targeted'), the quoted text may contain boost or
+  // keyword-grant patterns that should generate real global effects, conditioned on the source being equipped/attached (targetId set).
   _parseGrantedGlobalAbilities(permanent, effects, _parseCondition);
 
-  // --- "target player gains control of target [types] you control" → Layer 2 CONTROL
-  // effect where the new controller is a user-chosen player (dropdown). Pattern: Bazaar Trader.
-  // Guard against activated abilities on the static permanent: only emit when this is a
-  // fired/manual-effect pseudo-permanent (the `{T}:` prefix is stripped by extractActivatedAbilities).
+  // --- "target player gains control of target [types] you control" → Layer 2 CONTROL effect with a user-chosen new controller
+  // (dropdown; Bazaar Trader). Only for a fired/manual-effect pseudo-permanent, not an activated ability on the static permanent
+  // (the `{T}:` prefix is stripped by extractActivatedAbilities).
   {
     const tpgcRegex = /\btarget player gains control of target (.+?) you control\b/i;
     const tpgcMatch = oracle.match(tpgcRegex);
@@ -7875,20 +6851,12 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (!_isModalSpell) permanent._youControlRequired = true;
       const chosenPlayer = permanent._targetPlayerId || null;
       const typeText = tpgcMatch[1].trim();
-      // Build a target-filter function from the captured type text so the UI can
-      // render a permanent-picker dropdown filtered to e.g. "artifact, creature, or land".
-      // Handle disjunctive type lists ("X, Y, or Z") by splitting and OR-ing, since
-      // buildAppliesToFromText alone collapses comma-separated types into an AND.
+      // A target-filter function from the captured type text, so the UI can render a permanent picker filtered to e.g. "artifact,
+      // creature, or land". Disjunctive type lists ("X, Y, or Z") are split and OR-ed (buildAppliesToFromText alone ANDs them).
       let targetRestriction = null;
       const parts = typeText.split(/\s*,\s*|\s+or\s+/i).map(s => s.trim()).filter(Boolean);
-      const subFns = [];
-      for (const part of parts) {
-        const br = buildAppliesToFromText(part);
-        if (br && br.fn) subFns.push(br.fn);
-      }
-      if (subFns.length) {
-        targetRestriction = (st) => subFns.some(fn => fn(st));
-      }
+      const subFns = parts.map(part => buildAppliesToFromText(part)).filter(br => br && br.fn).map(br => br.fn);
+      if (subFns.length) targetRestriction = (st) => subFns.some(fn => fn(st));
       pushEff('2', EFFECT_TYPE.CONTROL,
         { newController: chosenPlayer },
         { appliesTo: null, scope: 'targeted', selfTarget: false },
@@ -7902,14 +6870,13 @@ function parseCardEffects(permanent, card, opts = {}) {
   if (!effects.some(e => e.type === EFFECT_TYPE.CONTROL)) {
     const gainControlRegex = /\bgains? control of (target |enchanted )?(.+?)(?:\s+until end of turn)?\.?(?:\s|$)/gi;
     const _isSpellLike = permanent.isManualEffect || permanent.isSpell;
-    // A player other than "you" as the subject: "target opponent gains control of …",
-    // "you may have that player gain control of …", "they gain control of …".
+    // A player other than "you" as the subject: "target opponent gains control of …", "you may have that player gain control of …", "they gain
+    // control of …".
     const otherPlayerSubjectRe = /(?:^|[\s,])((?:(?:target|that|an|each|another|the chosen)\s+(?:opponent|player)(?:\s+of your choice)?|the\s+player(?:\s+(?:to your (?:left|right)|with the most life))?|they|its\s+(?:owner|controller))(?:\s+each)?)\s+(?:may\s+)?$/i;
     let gcMatch;
     let emittedControl = false;
-    // A control effect on a line behind a toggle ("If [additional cost paid], You may gain
-    // control of target permanent …" — Dominus of Fealty) waits for the toggle like the rest
-    // of the line. Run for the effects of the match before, and once after the last.
+    // A control effect on a line behind a toggle ("If [additional cost paid], You may gain control of target permanent …" - Dominus of
+    // Fealty) waits for the toggle like the rest of the line. Run for the effects of the match before, and once after the last.
     let _gcPrev = null;
     const _gcTakeToggle = () => {
       const toggle = _gcPrev ? _getConditionForPos(_gcPrev.pos) : null;
@@ -7944,16 +6911,14 @@ function parseCardEffects(permanent, card, opts = {}) {
       const targetType = gcMatch[2].trim();
       let isTargeted = qualifier === 'target' || qualifier === 'enchanted';
 
-      // The non-greedy (.+?) stops at the first space, so gcMatch[0] only contains
-      // "gain control of target creature " — "an opponent controls" and "until end of turn"
-      // are left unmatched. Use the full oracle sentence (to the next period) for these checks.
+      // The non-greedy (.+?) stops at the first space, so gcMatch[0] is only "gain control of target creature ": "an opponent controls"
+      // and "until end of turn" are left unmatched. The full oracle sentence (to the next period) serves these checks.
       const sentenceStart = oracle.lastIndexOf('\n', gcMatch.index) + 1;
       const dotIdx = oracle.indexOf('.', gcMatch.index);
       const sentenceEnd = dotIdx === -1 ? oracle.length : dotIdx + 1;
       const fullSentence = oracle.slice(sentenceStart, sentenceEnd);
 
-      // Everything after "gain(s) control of " in this sentence, minus duration and trailing
-      // clauses: the thing being taken.
+      // Everything after "gain(s) control of " in this sentence, minus duration and trailing clauses: the thing being taken.
       const objectStart = gcMatch.index + gcMatch[0].match(/^gains? control of /i)[0].length;
       let objectText = oracle.slice(objectStart, sentenceEnd)
         .replace(/[.,;]?\s*$/, '')
@@ -7963,20 +6928,18 @@ function parseCardEffects(permanent, card, opts = {}) {
         .replace(/,\s+(?:it|they|target [^,]+?)\s+(?:loses?|gains?|gets?|has|have|becomes?)\b.*$/i, '')
         .replace(/\s+and\s+(?:it|they|untap|that)\b.*$/i, '')
         .trim();
-      // "… for as long as you control this creature" (Mind Flayer, Master Thief, Merieke Ri
-      // Berit): Pattern B has already cut "as long as …" out and left "for", which the target's
-      // words took as a subtype "For", so the picker listed nothing and the pick was refused.
+      // "… for as long as you control this creature" (Mind Flayer, Master Thief, Merieke Ri Berit): Pattern B has already cut "as long as …"
+      // out and left "for", which the target's words took as a subtype "For", so the picker listed nothing and the pick was refused.
       // The condition cut from that spot is how long the control lasts.
       let controlDuration = null;
       if (/\s+for$/i.test(objectText)) {
         controlDuration = _conditionAtPos(objectStart + objectText.length);
         objectText = objectText.replace(/\s+for$/i, '');
       }
-      // "… until Squidnapper leaves the battlefield or that player pays the ransom" (the card's
-      // name is already "this card"): left in the target's words, "until", "leaves" and the rest
-      // became required subtypes and the picker listed nothing. The control lasts while the card
-      // is on the battlefield, as "for as long as this creature remains on the battlefield" does;
-      // an "or …" the board cannot show is asked (a toggle, No to begin) and ends it once Yes.
+      // "… until Squidnapper leaves the battlefield or that player pays the ransom" (the card's name is already "this card"): left in the
+      // target's words, "until", "leaves" and the rest became required subtypes and the picker listed nothing. The control lasts while
+      // the card is on the battlefield, as "for as long as this creature remains on the battlefield" does; an "or …" the board cannot
+      // show is asked (a toggle, No to begin) and ends it once Yes.
       const untilLeavesM = !controlDuration
         && objectText.match(/\s+until (this [\w-]+) leaves the battlefield(?:\s+or\s+(.+))?$/i);
       if (untilLeavesM) {
@@ -7992,7 +6955,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           const words = paysM ? `${paysM[1]} paid` : untilLeavesM[2];
           permanent['additionalCostLabel' + suffix] = words.charAt(0).toUpperCase() + words.slice(1);
           ended = () => {
-            const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(permanent.id) : null;
+            const src = Battlefield.getPermById(permanent.id);
             return !!(src && src['additionalCostPaid' + suffix]);
           };
         }
@@ -8001,21 +6964,19 @@ function parseCardEffects(permanent, card, opts = {}) {
       const subjectText = oracle.slice(_clauseStart(gcMatch.index), gcMatch.index);
       // "other players can't gain control of them" (Guardian Beast) grants no control.
       if (/\bcan't\s+$/i.test(subjectText)) continue;
-      // "that creature instead if …", "that permanent, it loses all abilities, …": the pronoun
-      // phrase leads and the rest is another clause.
+      // "that creature instead if …", "that permanent, it loses all abilities, …": the pronoun phrase leads, the rest is another clause.
       const pronounM = objectText.match(/^(it|them|(?:that|those)\s+\w+|the\s+(?:chosen\s+)?(?:creature|permanent|artifact))(?=$|[,\s])/i);
       const objectIsPronoun = !!pronounM;
 
-      // "You and target opponent each gain control of all creatures the other controls"
-      // (Reins of Power, Twist Allegiance): every matching permanent changes hands, in both
-      // directions. The chosen player comes from the dropdown; the engine swaps per permanent.
+      // "You and target opponent each gain control of all creatures the other controls" (Reins of Power, Twist Allegiance): every matching
+      // permanent changes hands, in both directions. The chosen player comes from the dropdown; the engine swaps per permanent.
       const mutualM = _isSpellLike && /\byou and (?:target|that) (?:opponent|player)\s+each\s+$/i.test(subjectText)
         && objectText.match(/^all\s+(.+?)\s+the other controls$/i);
       if (mutualM) {
         const mutualResult = buildAppliesToFromText(mutualM[1]);
         if (mutualResult.fn) {
-          // Uses the "target opponent" dropdown; _finalizeEffects must not restrict this
-          // effect to the opponent's permanents, since both sides' creatures change hands.
+          // Uses the "target opponent" dropdown; _finalizeEffects must not restrict it to the opponent's permanents (both sides' creatures change
+          // hands).
           permanent._targetsOpponentPlayer = true;
           pushEff('2', EFFECT_TYPE.CONTROL,
             { newController: permanent._targetOpponentPlayerId || null, mutualSwap: true, untilEndOfTurn: /until end of turn/i.test(fullSentence) },
@@ -8026,16 +6987,14 @@ function parseCardEffects(permanent, card, opts = {}) {
         continue;
       }
 
-      // "that player untaps this card and gains control of it" (Karona): the third-person verb
-      // alone says the subject is someone else.
+      // "that player untaps this card and gains control of it" (Karona): the third-person verb alone says the subject is someone else.
       const otherSubject = subjectText.match(otherPlayerSubjectRe)
         || (/^gains/i.test(gcMatch[0]) ? [null, 'that player'] : null);
       if (otherSubject) {
         const who = otherSubject[1].toLowerCase().replace(/\s+each$/, '');
-        // "Each player gains control of all creatures they own" (Homeward Path).
-        // "Each player gains control of all nonland permanents other than this card controlled
-        // by the next player to the left" (Aminatou, the Fateshifter, once left or right is
-        // chosen): everything moves one seat, read off the board as the ability resolved.
+        // "Each player gains control of all creatures they own" (Homeward Path). "Each player gains control of all nonland permanents
+        // other than this card controlled by the next player to the left" (Aminatou, the Fateshifter, once left or right is chosen):
+        // everything moves one seat, read off the board as the ability resolved.
         const rotateM = _isSpellLike && /^each player$/.test(who)
           && objectText.match(/^all\s+(.+?)(\s+other than this \w+)?\s+controlled by the next player to the (left|right)$/i);
         if (rotateM) {
@@ -8048,9 +7007,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           }
           continue;
         }
-        // "For each nonland permanent, choose a player at random. Then each player gains control
-        // of each permanent for which they were chosen." (Scrambleverse): the players are rolled
-        // as the spell is cast and kept on it (Battlefield.addSpell).
+        // "For each nonland permanent, choose a player at random. Then each player gains control of each permanent for which they were
+        // chosen." (Scrambleverse): the players are rolled as the spell is cast and kept on it (Battlefield.addSpell).
         if (permanent.isSpell && /^each player$/.test(who) && /^each permanent for which they were chosen$/i.test(objectText)
             && /\bfor each nonland permanent, choose a player at random\b/i.test(oracle)) {
           pushEff('2', EFFECT_TYPE.CONTROL, { randomController: true },
@@ -8059,8 +7017,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           emittedControl = true;
           continue;
         }
-        // "… of each land they own that you control" (Herald of Leshrac): only what the
-        // ability's controller holds.
+        // "… of each land they own that you control" (Herald of Leshrac): only what the ability's controller holds.
         const ownM = /^each player$/.test(who) && objectText.match(/^(?:all|each)\s+(.+?)\s+they own(\s+that you control)?$/i);
         if (ownM) {
           const ownResult = buildAppliesToFromText(ownM[1]);
@@ -8074,9 +7031,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           }
           continue;
         }
-        // Otherwise the new controller is a player picked from the dropdown. Only fired
-        // abilities and spells; "all X the other controls" (Twist Allegiance) is not expressible.
-        // "Target opponent gains control of all other permanents you control" (Sky Swallower):
+        // Otherwise the new controller is a player picked from the dropdown. Only fired abilities and spells; "all X the other controls"
+        // (Twist Allegiance) is not expressible. "Target opponent gains control of all other permanents you control" (Sky Swallower):
         // a global effect scoped to the source's controller, handed to the chosen player.
         const allYouControlM = _isSpellLike && !/^each player$/.test(who)
           && objectText.match(/^all\s+(?:other\s+)?(.+?\s+you control)$/i);
@@ -8099,12 +7055,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (!_isSpellLike || /^(?:all|each)\b/i.test(objectText)) continue;
         const objInfo = extractTargetInfo(objectText);
         let objRestriction = null, objMax = 1, objYouControl = false;
-        // "this creature", "it", "equipped creature" are the ability's own source or what it
-        // is attached to: left unrestricted so _addAbilityPseudo pins the effect there.
+        // "this creature", "it", "equipped creature" are the ability's own source or what it is attached to: left unrestricted so _addAbilityPseudo
+        // pins the effect there.
         const objIsSource = /^(?:this\b|it$|(?:equipped|enchanted|fortified)\s)/i.test(objectText);
         if (!objIsSource) {
-          // Anything else is picked by the user. An unreadable description still needs a
-          // picker rather than auto-pinning to the source.
+          // Anything else is picked by the user. An unreadable description still needs a picker rather than auto-pinning to the source.
           let objNoun = objInfo.needsTargetSelection ? objInfo.cleaned
             : objectText.replace(/^(?:an?|that|those|the(?:\s+chosen)?)\s+/i, '');
           objYouControl = /\byou control\b/i.test(objNoun);
@@ -8113,8 +7068,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           objMax = objInfo.maxTargets || 1;
         }
         permanent._targetsChosenPlayer = true;
-        // "Target opponent gains control of …" (Harmless Offering), "Choose another player. That
-        // player gains control of …" (Discerning Financier): the player picker leaves you out.
+        // "Target opponent gains control of …" (Harmless Offering), "Choose another player. That player gains control of …" (Discerning Financier):
+        // the picker leaves you out.
         if (/\bopponent$/.test(who)) permanent._chosenPlayerNotYou = 'target opponent';
         else if (/^that player$/.test(who) && /\bchoose another player\.\s*$/i.test(oracle.slice(lineStart + 1, gcMatch.index).replace(/that player\s*$/i, ''))) {
           permanent._chosenPlayerNotYou = 'another player';
@@ -8131,59 +7086,52 @@ function parseCardEffects(permanent, card, opts = {}) {
         continue;
       }
 
-      // Skip a conditional duration restatement: "..., gain control of that creature
-      // until the end of your next turn instead." — the "instead" replaces the duration
-      // of a control we already emitted (e.g. Evil's Thrall: "Gain control of target
-      // creature until end of turn. If you control a Villain ..., gain control of that
-      // creature ... instead."). It refers back to the same target via a "that <noun>"/
-      // "it"/"them" pronoun, so it is not a separate control of additional permanents.
+      // Skip a conditional duration restatement: "..., gain control of that creature until the end of your next turn instead." replaces
+      // the duration of a control already emitted (Evil's Thrall: "Gain control of target creature until end of turn. If you control a
+      // Villain ..., gain control of that creature ... instead."). It refers back to the same target via a "that <noun>" / "it" /
+      // "them" pronoun, so it is not a separate control of additional permanents.
       const refersBackToPriorTarget = /^(?:that\b|it$|them$)/i.test(targetType);
       if (emittedControl && refersBackToPriorTarget && /\binstead\b/i.test(fullSentence)) continue;
 
       const isUntilEOT = /until end of turn/i.test(fullSentence);
-      // ("Target creature you don't control" — Firbolg Flutist, Spreading Insurrection — likewise.)
-      // ("For each opponent, gain control of target permanent that player controls" — Blatant
-      // Thievery: an opponent's.)
+      // ("Target creature you don't control" - Firbolg Flutist, Spreading Insurrection - likewise. "For each opponent, gain control of
+      // target permanent that player controls" - Blatant Thievery: an opponent's.)
       let opponentCtrlRequired = /\bopponent(?:'?s?)?\s+controls?\b/i.test(fullSentence)
         || /\btarget\b[^.,]*?\byou\s+don'?t\s+control\b/i.test(objectText)
         || (/\bfor each opponent\b/i.test(fullSentence) && /\bthat player controls\b/i.test(objectText));
 
-      // For spells (isManualEffect): if "target" appears anywhere in the sentence
-      // (e.g. "Untap target permanent and gain control of it"), the "it" pronoun
-      // refers to the spell's target. Treat as 'targeted' so the engine requires
-      // a targetId before applying — prevents contaminating all permanents' states.
-      // That only holds when the thing taken is itself a target or a pronoun for one — not
-      // "all creatures target opponent controls" (Call for Aid).
+      // For spells (isManualEffect): if "target" appears anywhere in the sentence ("Untap target permanent and gain control of it"), "it"
+      // is the spell's target. Treat as 'targeted' so the engine requires a targetId before applying (else every permanent's state is
+      // contaminated). That only holds when the thing taken is itself a target or a pronoun for one, not "all creatures target
+      // opponent controls" (Call for Aid).
       const objectTargetInfo = extractTargetInfo(objectText);
       let controlRestriction = null, controlMaxTargets = 1;
       if (objectTargetInfo.needsTargetSelection) {
         isTargeted = true;
         const restrictText = objectTargetInfo.cleaned
           .replace(/\s+(?:an?\s+)?(?:opponent(?:'?s?)?\s+controls?|that player controls|you\s+(?:control|don'?t\s+control))\b/i, '')
-          // ("… controlled by a player who was dealt combat damage by three or more Pirates this
-          // turn" — Admiral Beckett Brass: the board keeps no damage, so any player's.)
+          // ("… controlled by a player who was dealt combat damage by three or more Pirates this turn" - Admiral Beckett Brass: the board keeps no
+          // damage, so any player's.)
           .replace(/\s+controlled by an? (?:player|opponent) who\b.*$/i, '')
           .trim();
-        // ("… with mana value less than or equal to the number of Vampires you control" —
-        // Dominating Vampire; "… with power less than this creature's power" — Vodalian Mindsinger.)
+        // ("… with mana value less than or equal to the number of Vampires you control" - Dominating Vampire; "… with power less than this
+        // creature's power" - Vodalian Mindsinger.)
         controlRestriction = restrictText ? (_sourceComparedSubject(restrictText, permanent) || buildAppliesToFromText(restrictText)).fn : null;
         controlMaxTargets = objectTargetInfo.maxTargets || 1;
-        // "For each opponent, gain control of up to one target creature that player controls"
-        // (Mass Mutiny): one slot per opponent.
+        // "For each opponent, gain control of up to one target creature that player controls" (Mass Mutiny): one slot per opponent.
         if (/\bfor each opponent\b/i.test(fullSentence) && controlMaxTargets === 1) {
-          const nPlayers = (typeof Battlefield !== 'undefined' && Battlefield.players) ? Battlefield.players.length : 2;
+          const nPlayers = Battlefield.players ? Battlefield.players.length : 2;
           controlMaxTargets = Math.max(1, nPlayers - 1);
         }
       } else if ((_isSpellLike || _onSagaChapterLine(gcMatch.index)) && objectIsPronoun
           && !/\b(?:all|each|every)\s+\w+/i.test(oracle.slice(sentenceStart, gcMatch.index))) {
-        // "gain control of that creature" / "of it": the antecedent is a target named earlier
-        // (Disharmony) or something the ability refers to (Loki). The user picks it; the
-        // restriction keeps a fired ability from auto-pinning the control to its own source.
+        // "gain control of that creature" / "of it": the antecedent is a target named earlier (Disharmony) or something the ability refers
+        // to (Loki). The user picks it; the restriction keeps a fired ability from auto-pinning the control to its own source.
         isTargeted = true;
         const nounM = pronounM[1].match(/^(?:that|those|the(?:\s+chosen)?)\s+(\w+)$/i);
         controlRestriction = (nounM && buildAppliesToFromText(nounM[1]).fn) || (() => true);
-        // The one target named before it: "Choose target creature an opponent controls, then roll
-        // a d20. … 20 | Gain control of it …" (Power of Persuasion). Its words are the pick's.
+        // The one target named before it: "Choose target creature an opponent controls, then roll a d20. … 20 | Gain control of it …" (Power of
+        // Persuasion): its words are the pick's.
         const _priorTargets = [...oracle.slice(0, gcMatch.index).replace(/["\u201c][^"\u201d]*["\u201d]/g, '').matchAll(/\btarget\s+([^.;,\n]+)/gi)];
         if (_priorTargets.length === 1) {
           // ("Untap target permanent and gain control of it" — Word of Seizing: not what is done to it.)
@@ -8198,12 +7146,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       const effectScope = isTargeted ? 'targeted' : 'global';
 
-      // For global scope, extract the full target type from fullSentence (the non-greedy regex
-      // only captures the first word of the type, e.g. "all" from "gain control of all creatures").
-      // Also resolves pronouns: "gain control of them" where "them" refers to "all [type]"
-      // earlier in the same sentence (e.g. Insurrection: "Untap all creatures and gain control
-      // of them until end of turn.").
-      // Build an appliesTo filter so e.g. Insurrection only affects creatures, not all permanents.
+      // For global scope, extract the full target type from fullSentence (the non-greedy regex only captures the first word, e.g. "all"
+      // from "gain control of all creatures"). Also resolves pronouns: "gain control of them" where "them" refers to "all [type]"
+      // earlier in the same sentence (Insurrection: "Untap all creatures and gain control of them until end of turn."). Builds an
+      // appliesTo filter so e.g. Insurrection only affects creatures, not all permanents.
       let appliesToFn = null;
       let globalTargetPlayerScoped = false;
       if (effectScope === 'global') {
@@ -8236,11 +7182,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
       }
 
-      // A global control effect with no readable filter would take every permanent on the
-      // battlefield ("all Equipment that were attached to it"); emit nothing instead.
-      // "Gain control of all Auras and Equipment that were attached to it" (Fumble, Murderous
-      // Spoils): "it" is the spell's target, which leaves the battlefield. The spell takes that
-      // target, and the control goes to what was attached to it when it was picked.
+      // A global control effect with no readable filter would take every permanent on the battlefield ("all Equipment that were attached
+      // to it"); emit nothing instead. "Gain control of all Auras and Equipment that were attached to it" (Fumble, Murderous Spoils): "it" is
+      // the spell's target, which leaves the battlefield. The spell takes that target, and the control goes to what was attached to it when picked.
       const attachedM = _isSpellLike && effectScope === 'global'
         && objectText.match(/^all\s+(.+?)\s+that were attached to (?:it|that \w+)$/i);
       const attachedTargetM = attachedM && oracle.slice(0, gcMatch.index).match(/\btarget\s+([^.,]+?)(?=\s+to\b|[.,])/i);
@@ -8274,9 +7218,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         controlEff.asLongAsCondition = dur;
       }
       if (controlMaxTargets > 1) { controlEff.maxTargets = controlMaxTargets; controlEff.targetIds = []; }
-      // A Saga chapter's control waits for its chapter, as the chapter's other effects do (The
-      // Akroan War took the creature before a lore counter was on it), and for a delayed "At the
-      // beginning of the next combat this turn, gain control …" (_nextCombatToggleAt).
+      // A Saga chapter's control waits for its chapter, as the chapter's other effects do (The Akroan War took the creature before a lore
+      // counter was on it), and for a delayed "At the beginning of the next combat this turn, gain control …" (_nextCombatToggleAt).
       if (_onSagaChapterLine(gcMatch.index)) {
         const chapter = _getConditionForPos(gcMatch.index);
         if (chapter) _andCond(controlEff, chapter, false);
@@ -8284,10 +7227,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (t) _andCond(controlEff, t, true);
       }
       emittedControl = true;
-      // "Gain control of target creature if its toughness is 2 or less. If this spell's madness
-      // cost was paid, instead gain control of that creature if its toughness is X or less."
-      // (Welcome to the Fold): the target's toughness as the spell resolved, against 2 or,
-      // with the cost toggle on, X.
+      // "Gain control of target creature if its toughness is 2 or less. If this spell's madness cost was paid, instead gain control of that
+      // creature if its toughness is X or less." (Welcome to the Fold): the target's toughness as the spell resolved, against 2 or, with the cost
+      // toggle on, X.
       const ptIf = effectScope === 'targeted'
         && oracle.slice(gcMatch.index).match(/^gains? control of (target [^.]+?) if its (power|toughness) is (\d+) or (less|greater)\./i);
       if (ptIf) {
@@ -8296,7 +7238,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         const threshold = (n) => _parseCondition(`on resolution its ${ptIf[2]} is ${/^\d+$/.test(n) ? n : 0} or ${ptIf[4]}`);
         const unpaid = threshold(ptIf[3]), paid = alt ? threshold(alt[2]) : null;
         const cond = (state, allStates) => {
-          const src = paid && typeof Battlefield !== 'undefined' ? Battlefield.getPermById(permanent.id) : null;
+          const src = paid ? Battlefield.getPermById(permanent.id) : null;
           return (src && src.additionalCostPaid ? paid : unpaid)(state, allStates);
         };
         cond._onResolution = cond._finalPT = true;
@@ -8304,9 +7246,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         controlEff.targetRestriction = buildAppliesToFromText(ptIf[1].replace(/^target\s+/i, '')).fn || controlRestriction;
         if (alt) permanent.additionalCostLabel = alt[1].charAt(0).toUpperCase() + alt[1].slice(1).toLowerCase() + ' cost paid';
       }
-      // "Gain control of target creature if its power is less than or equal to the number of
-      // colors of mana spent to cast this spell" (Exert Influence): any creature can be targeted,
-      // and whether the comparison held as the spell resolved is asked (a toggle, No to begin).
+      // "Gain control of target creature if its power is less than or equal to the number of colors of mana spent to cast this spell" (Exert
+      // Influence): any creature can be targeted, and whether the comparison held as the spell resolved is asked (a toggle, No to begin).
       const askIf = !ptIf && effectScope === 'targeted'
         && oracle.slice(gcMatch.index).match(/^gains? control of (target [^.]+?) if its (power|toughness) is ([^.]+?)\./i);
       if (askIf) {
@@ -8315,7 +7256,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         const suffix = n > 1 ? String(n) : '';
         permanent['additionalCostLabel' + suffix] = `Its ${askIf[2].toLowerCase()} is ${askIf[3]}`;
         const asked = () => {
-          const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(permanent.id) : null;
+          const src = Battlefield.getPermById(permanent.id);
           return !!(src && src['additionalCostPaid' + suffix]);
         };
         asked._toggle = true;
@@ -8349,10 +7290,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       const captured = exchMatch[1].trim();
       const capLower = captured.toLowerCase();
 
-      // "Choose any number of creatures target player controls. Choose the same number of
-      // creatures another target player controls. Those players exchange control of those
-      // creatures." (Cultural Exchange): any number of picks; each goes to the other of the two
-      // players who controlled them as the spell resolved.
+      // "Choose any number of creatures target player controls. Choose the same number of creatures another target player controls. Those
+      // players exchange control of those creatures." (Cultural Exchange): any number of picks; each goes to the other of the two players
+      // who controlled them as the spell resolved.
       const groupSwapM = /^those\s+/i.test(captured) && oracle.slice(0, exchMatch.index)
         .match(/\bchoose any number of (\w+) target player controls\.\s+choose the same number of \w+ another target player controls\./i);
       if (groupSwapM) {
@@ -8383,18 +7323,14 @@ function parseCardEffects(permanent, card, opts = {}) {
         maxTargets = 1;
         targetTypeText = captured.replace(/^this\s+\S+\s+and\s+/i, '').trim();
       } else if (/^two\s+(?:other\s+)?target\s+/i.test(captured)) {
-        // Pattern B: "two target [type]", "two other target creatures controlled by different
-        // players" (Kitsune, Dragon's Daughter: neither may be the source).
+        // Pattern B: "two target [type]", "two other target creatures controlled by different players" (Kitsune, Dragon's Daughter: neither may be
+        // the source).
         targetTypeText = captured.replace(/^two\s+(?:other\s+)?target\s+/i, '').trim();
-      } else if (/^target\s+.+?\s+and\s+(?:another\s+)?target\s+/i.test(captured)) {
-        // Pattern B variant: "target X and target Y" (Trade the Helm)
-        targetTypeText = captured;
       } else if (/^those\s+/i.test(captured)) {
         // Pattern D: "those permanents/creatures" (Confusion in the Ranks pronoun)
         targetTypeText = captured.replace(/^those\s+/i, '').trim();
       } else {
-        // Generic fallback
-        targetTypeText = captured;
+        targetTypeText = captured; // generic fallback, incl. "target X and target Y" (Trade the Helm)
       }
 
       // Parse constraints from full sentence
@@ -8419,16 +7355,13 @@ function parseCardEffects(permanent, card, opts = {}) {
         .replace(/^(?:up\s+to\s+\w+\s+)?(?:target\s+)?/i, '')
         .replace(/[.,;]\s*$/, '')
         .trim();
-      // For "target X and target Y" this is X. Each target's own type text (Oko, Thief of
-      // Crowns' B "creature with power 3 or less") is exchangeSlotRules.typeA / typeB, which the
-      // exchange-control picker and the engine use in its place (cards-targeting.js).
+      // For "target X and target Y" this is X. Each target's own type text (Oko, Thief of Crowns' B "creature with power 3 or less") is
+      // exchangeSlotRules.typeA / typeB, which the exchange-control picker and the engine use in its place (cards-targeting.js).
       const splitTargets = cleanTypeText.match(/^(.+?)\s+and\s+(?:another\s+)?target\s+(.+)$/i);
       if (splitTargets) cleanTypeText = splitTargets[1].trim();
       if (cleanTypeText) {
         const btResult = buildAppliesToFromText(cleanTypeText);
-        if (btResult && btResult.fn) {
-          targetRestriction = (st) => btResult.fn(st);
-        }
+        if (btResult && btResult.fn) targetRestriction = (st) => btResult.fn(st);
       }
 
       // Who controls each of two targets, and a bound B sets against A (Spawnbroker).
@@ -8458,24 +7391,20 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // Every targeted effect of `group` takes the target count of the one that has it ("Up to two
-  // target creatures each get +1/+0 and gain haste": the grant is of the same two).
+  // Every targeted effect of `group` takes the target count of the one that has it ("Up to two target creatures each get +1/+0 and
+  // gain haste": the grant is of the same two).
   function _propagateMaxTargets(group) {
     const maxT = group.find(e => e.maxTargets)?.maxTargets;
     if (!maxT) return;
     for (const eff of group) {
-      if (eff.scope === 'targeted' && !eff.selfTarget) {
-        eff.maxTargets = maxT;
-        if (!eff.targetIds) eff.targetIds = [];
-      }
+      if (eff.scope === 'targeted' && !eff.selfTarget) { eff.maxTargets = maxT; if (!eff.targetIds) eff.targetIds = []; }
     }
   }
 
-  // A Saga chapter's "it" / "that creature" (_onSagaChapterLine): the target its line names, as a
-  // spell's pronoun is (the block below). "I — Put a +1/+1 counter on target creature you control.
-  // It gains first strike and vigilance until end of turn." (Origin of Captain America) gave the
-  // Saga itself first strike, and the chapter had no target picker. Not on a line where the Saga
-  // speaks of itself ("This Saga gains …"), whose self effects stay its own.
+  // A Saga chapter's "it" / "that creature" (_onSagaChapterLine): the target its line names, as a spell's pronoun is (the block below).
+  // "I — Put a +1/+1 counter on target creature you control. It gains first strike and vigilance until end of turn." (Origin of
+  // Captain America) gave the Saga itself first strike, and the chapter had no target picker. Not on a line where the Saga speaks
+  // of itself ("This Saga gains …"), whose self effects stay its own.
   if (_sagaLineThresholds.size && !permanent.isSpell && !permanent.isManualEffect) {
     const masked = oracle.replace(/["\u201c][^"\u201d]*["\u201d]/g, (q) => ' '.repeat(q.length));
     for (const eff of effects) {
@@ -8495,9 +7424,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       eff.selfTarget = false;
       eff._pronounTarget = true; // same target as the line's, never a slot of its own
       eff.appliesTo = null;
-      // Its target's words, the controller as the control effect reads it (a rule of its own,
-      // judged by who controlled the permanent before): read off the board, "an opponent
-      // controls" dropped the creature from the list once the chapter had taken it.
+      // Its target's words, the controller as the control effect reads it (a rule of its own, judged by who controlled the permanent
+      // before): read off the board, "an opponent controls" dropped the creature from the list once the chapter had taken it.
       const tm = [...line.slice(0, at).matchAll(/\btarget\s+([^.;\n]+)/gi)].pop();
       // (Not "or": "target creature or Vehicle you control" — Tales of Master Seshiro.)
       const words = tm ? tm[1].replace(/,?\s+(?:and|then)\b.*$/i, '').trim() : '';
@@ -8517,25 +7445,19 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // Post-process: for instant/sorcery spell effects that have scope:'targeted' from
-  // "target [type]" parsing, attach targetRestriction and maxTargets so the UI can
-  // show appropriate target dropdowns with type filtering.
-  // Real spells come from Battlefield.addSpell, which clears isManualEffect so the spell joins
-  // evaluation; they are recognised by isSpell instead.
+  // Post-process: for instant/sorcery spell effects with scope:'targeted' from "target [type]" parsing, attach targetRestriction and
+  // maxTargets so the UI can show target dropdowns with type filtering. Real spells come from Battlefield.addSpell, which clears
+  // isManualEffect so the spell joins evaluation; they are recognised by isSpell instead.
   if (permanent.isManualEffect || permanent.isSpell) {
-    // Tag all effects from spells so the engine can enforce timestamp-order targeting:
-    // spell effects only affect permanents that existed before the spell was cast.
-    for (const eff of effects) { eff.isSpellEffect = true; }
-    // For spells, "It"/"that creature" pronouns refer to the spell's target, not
-    // the spell card itself. Convert selfTarget effects to targeted effects with
-    // a dropdown so the user can select which creature the spell targets.
+    // Spell effects only affect permanents that existed before the spell was cast (the engine enforces timestamp-order targeting).
+    for (const eff of effects) eff.isSpellEffect = true;
+    // For spells, "It"/"that creature" pronouns refer to the spell's target, not the spell card itself: selfTarget effects become
+    // targeted effects with a dropdown so the user can select which creature the spell targets.
     for (const eff of effects) {
-      // The card's own characteristics stay on the card: printed Changeling, "This card is
-      // colorless" (Ghostfire), and characteristic-defining P/T.
+      // The card's own characteristics stay on the card: printed Changeling, "This card is colorless" (Ghostfire), and characteristic-defining P/T.
       if (permanent.isSpell && (eff.isCDA || (eff.type === EFFECT_TYPE.CDA_PT && !eff.notCDA) || eff.type === EFFECT_TYPE.SET_COLOR)) continue;
-      // "That creature gets -13/-13 until end of turn instead if …" (Tragic Slip) replaces the
-      // sentence before it. Until that replacement is modelled, leave it off the target
-      // rather than stacking it on top of the effect it replaces.
+      // "That creature gets -13/-13 until end of turn instead if …" (Tragic Slip) replaces the sentence before it. Until that replacement
+      // is modelled, leave it off the target rather than stacking it on top of the effect it replaces.
       if (permanent.isSpell && eff.selfTarget === true && eff._oraclePos !== undefined) {
         let sStart = eff._oraclePos;
         while (sStart < oracle.length && /[.\s;]/.test(oracle[sStart])) sStart++;
@@ -8546,27 +7468,24 @@ function parseCardEffects(permanent, card, opts = {}) {
         eff.selfTarget = false;
         eff._pronounTarget = true; // same target as the sentence before, never a slot of its own
         eff.appliesTo = null;
-        // In a fired ability, "this card / this creature gets …" is the ability's source (its name
-        // is written "this card", an "it" naming the source "this creature": _resolveItToAbilitySource).
-        // It is pinned there and must stay when the target is picked (setTarget): "Target creature
-        // gets -0/-X … and this card gets +X/+0" (Drana, Kalastria Bloodchief), "This creature gets
-        // +2/+2 …. Target creature gets -2/-2" (Fleshformer) gave the target both halves.
+        // In a fired ability, "this card / this creature gets …" is the ability's source (its name is written "this card", an "it" naming
+        // the source "this creature": _resolveItToAbilitySource). It is pinned there and must stay when the target is picked (setTarget):
+        // "Target creature gets -0/-X … and this card gets +X/+0" (Drana, Kalastria Bloodchief), "This creature gets +2/+2 …. Target
+        // creature gets -2/-2" (Fleshformer) gave the target both halves.
         if (permanent.abilitySourceId && eff._oraclePos !== undefined &&
             /^[\s.,;]*(?:and\s+|then\s+)?this\s+[a-z]+\s+(?:gets?|gains?|has|loses?|becomes?|can't|can\b)/i.test(oracle.slice(eff._oraclePos, eff._oraclePos + 60))) {
           eff._sourceHalf = true;
         }
-        // The pronoun takes its target's words: "Put a +1/+1 counter on target creature you
-        // control. It gains hexproof until end of turn" (Snakeskin Veil). With no restriction the
-        // picker offered every permanent, the opponent's and lands included.
+        // The pronoun takes its target's words: "Put a +1/+1 counter on target creature you control. It gains hexproof until end of turn"
+        // (Snakeskin Veil). With no restriction the picker offered every permanent, the opponent's and lands included.
         if (!eff.targetRestriction) {
           const _r = _pronounAntecedentRestriction(eff._oraclePos);
           if (_r) eff.targetRestriction = _r;
         }
       }
     }
-    // The same in a fired ability, where the pronoun was already written out as the target: "If a
-    // creature died this turn, target creature gets -13/-13 until end of turn instead" (Tragic
-    // Banshee) is left out rather than given a second target slot beside the -1/-1 it replaces.
+    // The same in a fired ability, where the pronoun was already written out as the target: "If a creature died this turn, target creature
+    // gets -13/-13 until end of turn instead" (Tragic Banshee) is left out rather than given a second target slot beside the -1/-1 it replaces.
     if (permanent.isManualEffect && !permanent.isSpell) {
       for (let i = effects.length - 1; i >= 0; i--) {
         const eff = effects[i];
@@ -8581,47 +7500,32 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
       }
     }
-    for (const eff of effects) {
-      if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetRestriction) {
-        // Re-extract target info from the effect's desc to get restriction + maxTargets
-        const descLower = (eff.desc || '').toLowerCase();
-        // Try to find the original filter text from the desc (before "get"/"have"/"gains" etc.)
-        // The restriction fn is already set as appliesTo for global effects, but for targeted
-        // effects appliesTo is null. We need to rebuild it from the desc or store it.
-        // Since buildAppliesToFromText now returns the info, store it during creation.
-        // For effects that didn't go through _applyTargetInfo, build from oracle text.
-      }
-    }
-    // Also scan for maxTargets from any effect that has it and propagate to all from same source.
-    // (A modal spell's modes are each a spell of their own, so there it is done mode by mode once
-    // the modes are tagged, below: "Two target creatures each get +2/+0" gave Invigorated Rampage's
-    // other mode, "Target creature gets +4/+0", a picker of two.)
+    // Also scan for maxTargets from any effect that has it and propagate to all from the same source. (A modal spell's modes are each a
+    // spell of their own, so there it is done mode by mode once the modes are tagged, below: "Two target creatures each get +2/+0" gave
+    // Invigorated Rampage's other mode, "Target creature gets +4/+0", a picker of two.)
     if (!(_isModalSpell && _modalModeLineMap.size > 0)) _propagateMaxTargets(effects);
   }
 
   // --- Phasing out a target, in a fired ability or a spell (CR 702.26) ---
-  // (Before the modes are tagged: "• Target creature an opponent controls phases out" is a mode — Sapphire Charm.)
-  // "Target creature phases out." (Vodalian Illusionist), "Any number of target nonland permanents
-  // you control phase out." (Clever Concealment), "Put a +1/+1 counter on target creature. It
-  // phases out." (Slip Out the Back), "Untap another target nonland permanent, then it phases
-  // out" (The Pandorica). Phasing is done, not kept, as turning face down is: each is a marker
-  // (_phaseMarker) that applies to nothing and gives the ability its picker; once a target is
-  // picked Battlefield._applyFiredPhase phases it out, and the engine treats it as though it
-  // doesn't exist. Not one that phases out later ("at the beginning of the next end step" —
-  // Vronos, Masked Inquisitor; "at end of combat"). How long it stays out ("until this
-  // enchantment leaves the battlefield" — Oubliette) is the player's: removing the fired
-  // ability phases it back in.
+  // (Before the modes are tagged: "• Target creature an opponent controls phases out" is a mode - Sapphire Charm.)
+  // "Target creature phases out." (Vodalian Illusionist), "Any number of target nonland permanents you control phase out." (Clever
+  // Concealment), "Put a +1/+1 counter on target creature. It phases out." (Slip Out the Back), "Untap another target nonland
+  // permanent, then it phases out" (The Pandorica). Phasing is done, not kept, as turning face down is: each is a marker (_phaseMarker)
+  // that applies to nothing and gives the ability its picker; once a target is picked Battlefield._applyFiredPhase phases it out, and
+  // the engine treats it as though it doesn't exist. Not one that phases out later ("at the beginning of the next end step" - Vronos,
+  // Masked Inquisitor; "at end of combat"). How long it stays out ("until this enchantment leaves the battlefield" - Oubliette) is
+  // the player's: removing the fired ability phases it back in.
   if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
     const masked = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));
-    // (Commas inside the subject — "Target artifact, creature, or land phases out" (Reality
-    // Ripple) — but not ", then it phases out", which is the pronoun's.)
+    // (Commas inside the subject - "Target artifact, creature, or land phases out" (Reality Ripple) - but not ", then it phases out", which is the
+    // pronoun's.)
     const phaseRegex = /\b((?:up to \w+\s+|any number of\s+)?(?:another\s+|other\s+)?target\s+(?:(?!,\s*then\b)[^.;:"])+?|it|they|that (?:creature|permanent)|those (?:creatures|permanents))\s+phases?\s+out\b/gi;
     let pm;
     const _phasedAt = new Set();
     while ((pm = phaseRegex.exec(masked)) !== null) {
       const before = masked.slice(0, pm.index);
-      // "When this card enters, it and up to one target creature you control phase out"
-      // (U.S.S. Defiant, Mirror Migrant): the card phases out beside the target.
+      // "When this card enters, it and up to one target creature you control phase out" (U.S.S. Defiant, Mirror Migrant): the card phases out
+      // beside the target.
       const withSelf = /\btarget\b/i.test(pm[1]) ? before.match(/\b(?:it|this (?:creature|permanent|artifact|card))\s+and\s+$/i) : null;
       // The subject opens its sentence or clause ("When …, target creature phases out", "…, then it phases out").
       if (!/(?:^|[.;:,—•\n]\s*|\bthen\s+|\bif you do,?\s+)$/i.test(withSelf ? before.slice(0, withSelf.index) : before)) continue;
@@ -8653,22 +7557,19 @@ function parseCardEffects(permanent, card, opts = {}) {
         desc, { _oraclePos: pm.index, _phaseMarker: true });
       _applyTargetInfo(eff, built, built.fn);
       if (!eff.targetRestriction) eff.targetRestriction = built.fn || null;
-      // ("Target creature phases out. If this spell was kicked, … instead" — Galadriel's
-      // Dismissal; "If that permanent is black, exile it instead" — Divine Smite.)
+      // ("Target creature phases out. If this spell was kicked, … instead" - Galadriel's Dismissal; "If that permanent is black, exile it instead"
+      // - Divine Smite.)
       const cond = _getConditionForSentence(pm.index);
       if (cond) eff.asLongAsCondition = cond;
       _phasedAt.add(pm.index);
     }
-    // No target: the card itself ("{3}{U}{U}: This creature phases out." — Mist Dragon; "• Vision
-    // phases out." — a mode; "if Kaito entered this turn, he phases out"), what it is attached to
-    // ("{U}{U}: Enchanted creature phases out." — Vanishing; Robe of Stars), or a group ("All
-    // permanents you control phase out." — Teferi's Protection; "each creature target player
-    // controls phases out instead" — Galadriel's Dismissal kicked; "untap all creatures, then
-    // those creatures phase out" — Out of Time). Each is a marker too (_phaseWho 'source' /
-    // 'attached' / 'group'); _applyFiredPhase works out who it is once, as the ability resolves,
-    // and keeps that list. Not a group the player chooses ("that weren't chosen this way",
-    // "permanents of that type", "Those permanents", after "choose") and not "this creature and
-    // that creature" (Dream Fighter: the other is whatever it fought).
+    // No target: the card itself ("{3}{U}{U}: This creature phases out." - Mist Dragon; "• Vision phases out." - a mode; "if Kaito entered
+    // this turn, he phases out"), what it is attached to ("{U}{U}: Enchanted creature phases out." - Vanishing; Robe of Stars), or a
+    // group ("All permanents you control phase out." - Teferi's Protection; "each creature target player controls phases out instead" -
+    // Galadriel's Dismissal kicked; "untap all creatures, then those creatures phase out" - Out of Time). Each is a marker too
+    // (_phaseWho 'source' / 'attached' / 'group'); _applyFiredPhase works out who it is once, as the ability resolves, and keeps that
+    // list. Not a group the player chooses ("that weren't chosen this way", "permanents of that type", "Those permanents", after
+    // "choose") and not "this creature and that creature" (Dream Fighter: the other is whatever it fought).
     const otherRegex = /\b(this (?:creature|permanent|artifact|enchantment|land|card)|equipped creature|enchanted (?:creature|permanent)|he|she|(?:all|each) (?:(?!\b(?:and|then)\b)[^.;:,"])+?|those creatures|they)\s+phases?\s+out\b/gi;
     while ((pm = otherRegex.exec(masked)) !== null) {
       if (_phasedAt.has(pm.index)) continue;
@@ -8723,15 +7624,12 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Turning face down / face up, in a fired ability or a spell ---
-  // (Before the modes are tagged, like phasing: "• Turn target face-down creature face up" is a
-  // mode — Expose the Culprit.)
-  // "Turn target creature face down. It's a 2/2 Cyberman artifact creature." (Cyber Conversion),
-  // "turn any number of target tapped nontoken creatures face down. They're 2/2 Horror creatures."
-  // (Illithid Harvester), "Turn target face-down creature face up." (Ixidor, Reality Sculptor).
-  // Turning is done, not kept: as with attaching, each target is a marker (_faceMarker) that
-  // applies to nothing and only gives the ability its picker; once a target is picked
-  // Battlefield._applyFiredFace turns it. The sentence after "face down" that says what it is
-  // gives its face-down characteristics (CR 708.2a) and no effect of its own: the target-picked
+  // (Before the modes are tagged, like phasing: "• Turn target face-down creature face up" is a mode - Expose the Culprit.)
+  // "Turn target creature face down. It's a 2/2 Cyberman artifact creature." (Cyber Conversion), "turn any number of target tapped
+  // nontoken creatures face down. They're 2/2 Horror creatures." (Illithid Harvester), "Turn target face-down creature face up."
+  // (Ixidor, Reality Sculptor). Turning is done, not kept: as with attaching, each target is a marker (_faceMarker) that applies to
+  // nothing and only gives the ability its picker; once a target is picked Battlefield._applyFiredFace turns it. The sentence after
+  // "face down" that says what it is gives its face-down characteristics (CR 708.2a) and no effect of its own: the target-picked
   // 2/2 Cyberman artifact creature is what is face down, not a face-down 2/2 that later becomes one.
   if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
     const faceRegex = /\bturn\s+((?:up to \w+\s+|any number of\s+)?(?:another\s+)?target\s+[^.;]+?)\s+face\s+(down|up)\b/gi;
@@ -8755,8 +7653,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           }
           if (types.includes('Creature')) {
             as = { power: parseInt(am[1], 10), toughness: parseInt(am[2], 10), types, subtypes };
-            // The type and base P/T effects that sentence made (they carry no position): what
-            // it says is what is face down.
+            // The type and base P/T effects that sentence made (they carry no position): what it says is what is face down.
             const same = (a, b) => (a || []).slice().sort().join() === (b || []).slice().sort().join();
             for (let i = effects.length - 1; i >= 0; i--) {
               const e = effects[i];
@@ -8780,11 +7677,10 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- A target compared with a number the player noted, in a fired ability ---
-  // "Tap target creature with power less than or equal to the highest number you noted for cards
-  // named Custodi Peacekeeper." The number is noted while drafting, so the board cannot show it:
-  // it is typed into the fired ability's value box (cdaUserValue; untyped is 0), as Bell Borca's
-  // noted number is. Tapping stays the player's, so the target is a marker (_tapMarker) that
-  // applies to nothing and only gives the ability its picker, narrowed by the typed number.
+  // "Tap target creature with power less than or equal to the highest number you noted for cards named Custodi Peacekeeper." The
+  // number is noted while drafting, so the board cannot show it: it is typed into the fired ability's value box (cdaUserValue;
+  // untyped is 0), as Bell Borca's noted number is. Tapping stays the player's, so the target is a marker (_tapMarker) that applies
+  // to nothing and only gives the ability its picker, narrowed by the typed number.
   if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
     const notedRegex = /\btap\s+((?:up to \w+\s+)?target\s+[^.;]+?)\s+with\s+(power|toughness|mana\s+value)\s+(less|greater)\s+than\s+(or\s+equal\s+to\s+)?the\s+(?:highest|greatest)\s+number\s+you\s+noted\b[^.;]*/gi;
     let nm;
@@ -8800,7 +7696,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (!baseFn(st, all, ctrl)) return false;
         const v = stat === 'manaValue' ? (st.manaValue || 0) : st[stat];
         if (v === null || v === undefined) return false;
-        const holder = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(pseudoId) : null;
+        const holder = Battlefield.getPermById(pseudoId);
         const ref = (holder && holder.cdaUserValue) || 0;
         return less ? (orEqual ? v <= ref : v < ref) : (orEqual ? v >= ref : v > ref);
       };
@@ -8815,9 +7711,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Tag and sort modal spell effects by mode order ---
-  // For modal spells, tag each effect with its modalModeIndex based on which oracle
-  // line it was parsed from. Uses _oraclePos (regex match position) when available,
-  // falling back to desc-based specificity matching.
+  // For modal spells, tag each effect with its modalModeIndex based on which oracle line it was parsed from. Uses _oraclePos (regex
+  // match position) when available, falling back to desc-based specificity matching.
   if (_isModalSpell && _modalModeLineMap.size > 0) {
     // Helper: map oracle char position → modal mode index
     function _getModalModeForPos(pos) {
@@ -8829,9 +7724,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const oLines = oracle.split('\n');
     const sortedModes = [..._modalModeLineMap.entries()].sort((a, b) => a[0] - b[0]);
     for (const eff of effects) {
-      // On a permanent, a characteristic-defining ability is a static ability of the card
-      // (CR 604.3), never a mode. Guessed into one by its words, "Domain — this card's power and
-      // toughness are each equal to …" went with the modes of "Whenever this creature attacks,
+      // On a permanent, a characteristic-defining ability is a static ability of the card (CR 604.3), never a mode. Guessed into one by
+      // its words, "Domain — this card's power and toughness are each equal to …" went with the modes of "Whenever this creature attacks,
       // choose one —" (Territorial Kavu).
       if (((eff.type === EFFECT_TYPE.CDA_PT && !eff.notCDA) || eff.isCDA) &&
           !permanent.isSpell && !permanent.abilitySourceId && !permanent.isManualEffect) continue;
@@ -8839,14 +7733,12 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (eff._oraclePos !== undefined) {
         const mode = _getModalModeForPos(eff._oraclePos);
         if (mode >= 0) { eff.modalModeIndex = mode; continue; }
-        // A d20 spell's lines outside its table happen whatever the roll: "Creatures you control
-        // gain vigilance and trample until end of turn. Roll a d20." (Overwhelming Encounter).
+        // A d20 spell's lines outside its table happen whatever the roll: "Creatures you control gain vigilance and trample until end of turn. Roll
+        // a d20." (Overwhelming Encounter).
         if (_isD20Spell) continue;
-        // On a permanent, a line outside the bullets is no mode at all: "Attacking creatures
-        // you control have deathtouch. / {1}{G}, {T}: Choose one — • …" (Bow of Nylea). Guessed
-        // into a mode by its words, the static effect was switched off with that mode.
-        // (The position can miss a line that is a mode, so the line's own words decide: one
-        // that is the text of a mode belongs to it.)
+        // On a permanent, a line outside the bullets is no mode at all: "Attacking creatures you control have deathtouch. / {1}{G}, {T}:
+        // Choose one — • …" (Bow of Nylea). Guessed into a mode by its words, the static effect was switched off with that mode. (The
+        // position can miss a line that is a mode, so the line's own words decide: one that is the text of a mode belongs to it.)
         if (!permanent.isSpell && !permanent.abilitySourceId && !permanent.isManualEffect) {
           const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
           let at = eff._oraclePos;
@@ -8879,11 +7771,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       if (bestMode >= 0) eff.modalModeIndex = bestMode;
     }
-    // On a permanent, the modes of a triggered ability ("When this creature enters or the
-    // creature it haunts dies, choose one — • Creatures you control get +1/+1 until end of
-    // turn. • …", Orzhov Pontiff) are the trigger's: they do nothing until it is fired, and
-    // firing parses the picked mode on its own. Read with the card, the first mode stood as
-    // a static effect.
+    // On a permanent, the modes of a triggered ability ("When this creature enters or the creature it haunts dies, choose one — •
+    // Creatures you control get +1/+1 until end of turn. • …", Orzhov Pontiff) are the trigger's: they do nothing until it is fired, and
+    // firing parses the picked mode on its own. Read with the card, the first mode stood as a static effect.
     if (!permanent.isSpell && !permanent.abilitySourceId && !permanent.isManualEffect) {
       // (By the lines' words, not their numbers: lines have come and gone since the modes were counted.)
       const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -8903,8 +7793,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (effects[i].modalModeIndex !== undefined && ofTrigger(effects[i].modalModeIndex)) effects.splice(i, 1);
       }
     }
-    // A permanent none of whose effects is a mode's has no mode to pick on it: its bullets are
-    // an ability's, chosen when that is fired, so the Modes button stays off the card.
+    // A permanent none of whose effects is a mode's has no mode to pick: its bullets are an ability's, chosen when that is fired, so the Modes
+    // button stays off the card.
     if (!permanent.isSpell && !permanent.abilitySourceId && !permanent.isManualEffect &&
         !effects.some(e => e.modalModeIndex !== undefined)) permanent.isModalSpell = false;
     // Sort effects by modalModeIndex to ensure card text order
@@ -8924,15 +7814,12 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- "exiled with" / "in exile with" ability-granting effects (Layer 6) ---
-  // Generic parser for:
-  //   "[subject] (has|have) all activated abilities of [all] cards [you own] (in exile with | exiled with) <ref>."
-  // Covers Mairsil the Pretender ("...all cards you own in exile with cage counters on them")
-  // and Agatha's Soul Cauldron ("creatures you control with +1/+1 counters ... exiled with this card").
-  // oracleRaw is already self-ref-normalized (card name → "this card").
+  // "[subject] (has|have) all activated abilities of [all] cards [you own] (in exile with | exiled with) <ref>." Covers Mairsil the
+  // Pretender ("...all cards you own in exile with cage counters on them") and Agatha's Soul Cauldron ("creatures you control with
+  // +1/+1 counters ... exiled with this card"). oracleRaw is already self-ref-normalized (card name → "this card").
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_EXILE)) {
-    // The optional word before "cards" is captured so a "creature cards exiled with…" scope
-    // (Agatha's Soul Cauldron) can be honored — the engine then only gains from cards that are
-    // creatures in exile, using their COMPUTED zone state (so Grist, the Hunger Tide qualifies).
+    // The optional word before "cards" is captured so a "creature cards exiled with…" scope (Agatha's Soul Cauldron) can be honored:
+    // the engine then only gains from cards that are creatures in exile, using their COMPUTED zone state (so Grist, the Hunger Tide qualifies).
     const exiledWithRegex = /^(.+?)\s+(?:has|have)\s+all\s+activated(\s+and\s+triggered)?\s+abilities\s+of\s+(?:all\s+|each\s+)?(\w+\s+)?cards?\s+(you\s+own\s+)?(?:in\s+exile\s+with|exiled\s+with)\s+([^.\n]+)/im;
     const exiledWithMatch = exiledWithRegex.exec(oracleRaw);
     if (exiledWithMatch) {
@@ -8940,8 +7827,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const includeTriggered = !!exiledWithMatch[2];
       const _typeWord3 = (exiledWithMatch[3] || '').trim().toLowerCase();
       const requireCreature = _typeWord3 === 'creature';
-      // Any other type qualifier ("land cards exiled with…" — Steward of the Harvest) gates the
-      // engine on the exiled card's printed type line. Creature keeps its computed-zone path below.
+      // Any other type qualifier ("land cards exiled with…" - Steward of the Harvest) gates the engine on the exiled card's printed type line.
+      // Creature keeps its computed-zone path below.
       const _typeInfo3 = (_typeWord3 && !requireCreature) ? normalizeTypeWord(_typeWord3) : null;
       const requireCardType = _typeInfo3 ? _typeInfo3.value : null;
       const requireOwnerMatch = !!(exiledWithMatch[4] && /you\s+own/i.test(exiledWithMatch[4]));
@@ -8952,33 +7839,17 @@ function parseCardEffects(permanent, card, opts = {}) {
       let filterTagToSource = false;
       // "cage counters on them" / "cage counter on them" → filterCounter='cage'
       const counterOnThemMatch = refRaw.match(/^([\w+\-/]+(?:\s+[\w+\-/]+)?)\s+counters?\s+on\s+them$/);
-      if (counterOnThemMatch) {
-        filterCounter = counterOnThemMatch[1].replace(/\s+counters?$/, '').trim();
-        filterTagToSource = false;
-      } else if (/^(?:it|this card|this creature|this permanent|this artifact)$/.test(refRaw)) {
-        filterTagToSource = true;
-      } else {
-        // Unrecognized reference — skip
-      }
+      if (counterOnThemMatch) filterCounter = counterOnThemMatch[1].replace(/\s+counters?$/, '').trim();
+      else if (/^(?:it|this card|this creature|this permanent|this artifact)$/.test(refRaw)) filterTagToSource = true;
+      // (An unrecognized reference is skipped.)
 
       if (filterCounter !== null || filterTagToSource) {
-        // Parse the subject into scope/appliesTo
-        let selfTarget = false;
-        let scope = 'global';
-        let appliesToFn = null;
-
-        if (subjectRaw === 'this card' || subjectRaw === 'this creature' || subjectRaw === 'this permanent') {
-          selfTarget = true;
-          scope = 'targeted';
-        } else {
-          // Normalize for buildAppliesToFromText: "creatures you control with +1/+1 counters"
-          // → "creatures you control with a +1/+1 counter on them" so existing filter matches
-          let normalizedSubject = subjectRaw
-            .replace(/\bwith\s+\+1\/\+1\s+counters(?:\s+on\s+(?:it|them))?\b/, 'with a +1/+1 counter on them')
-            .replace(/\bwith\s+([\w+\-/]+)\s+counters(?:\s+on\s+(?:it|them))?\b/, 'with a $1 counter on them');
-          const bResult = buildAppliesToFromText(normalizedSubject);
-          appliesToFn = bResult ? bResult.fn : null;
-        }
+        // "creatures you control with +1/+1 counters" → "creatures you control with a +1/+1 counter on them" so the existing filter matches
+        const normalizedSubject = subjectRaw
+          .replace(/\bwith\s+\+1\/\+1\s+counters(?:\s+on\s+(?:it|them))?\b/, 'with a +1/+1 counter on them')
+          .replace(/\bwith\s+([\w+\-/]+)\s+counters(?:\s+on\s+(?:it|them))?\b/, 'with a $1 counter on them');
+        const { selfTarget, scope, appliesToFn } = _abilitySubjectScope(
+          normalizedSubject, subjectRaw === 'this card' || subjectRaw === 'this creature' || subjectRaw === 'this permanent');
 
         // Build desc
         const descSubject = selfTarget ? 'This card' : subjectRaw.charAt(0).toUpperCase() + subjectRaw.slice(1);
@@ -8987,8 +7858,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         const descAbilities = includeTriggered ? 'activated and triggered abilities' : 'activated abilities';
         const desc = `${descSubject} has all ${descAbilities} of ${descRef}.`;
 
-        // A global subject like "Creatures you control" includes the source itself unless it says
-        // "other" — so the granting permanent also gains the abilities when it matches the filter.
+        // A global subject like "Creatures you control" includes the source itself unless it says "other", so the granting permanent also gains the
+        // abilities when it matches.
         const affectsSelf = selfTarget ? true : detectSelfAffect(subjectRaw);
         pushEff('6', EFFECT_TYPE.GAIN_ACTIVATED_FROM_EXILE,
           { filterCounter, filterTagToSource, requireOwnerMatch, includeTriggered, requireCreature, requireCardType },
@@ -8999,9 +7870,9 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- "<subject> has all activated [and triggered] abilities of all <type> on the battlefield" (Layer 6) ---
-  // Covers Manascape Refractor ("This artifact has all activated abilities of all lands on the battlefield.").
-  // Emits GAIN_ACTIVATED_FROM_OTHERS with a type filter; the engine scans every permanent's current
-  // abilities. Unlike Marvin (same controller, different name), this gains from ALL matching permanents.
+  // Covers Manascape Refractor ("This artifact has all activated abilities of all lands on the battlefield."). Emits
+  // GAIN_ACTIVATED_FROM_OTHERS with a type filter; the engine scans every permanent's current abilities. Unlike Marvin (same
+  // controller, different name), this gains from ALL matching permanents.
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS)) {
     const fromBattlefieldRegex = /^(.+?)\s+(?:has|have)\s+all\s+activated(\s+and\s+triggered)?\s+abilities\s+of\s+(?:all\s+|each\s+|every\s+)?([a-z]+)\s+on\s+the\s+battlefield\b/im;
     const bfMatch = fromBattlefieldRegex.exec(oracleRaw);
@@ -9013,14 +7884,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const requireType = typeInfo ? typeInfo.value : null; // null = "permanents" (any type)
       // Only proceed when the qualifier is a recognized card-type word (land/creature/artifact/…).
       if (typeInfo) {
-        let selfTarget = false, scope = 'global', appliesToFn = null;
-        if (/^this\s+(?:card|creature|permanent|artifact|enchantment|land|planeswalker)$/.test(subjectRaw)) {
-          selfTarget = true;
-          scope = 'targeted';
-        } else {
-          const bResult = buildAppliesToFromText(subjectRaw);
-          appliesToFn = bResult ? bResult.fn : null;
-        }
+        const { selfTarget, scope, appliesToFn } = _abilitySubjectScope(
+          subjectRaw, /^this\s+(?:card|creature|permanent|artifact|enchantment|land|planeswalker)$/.test(subjectRaw));
         const descSubject = selfTarget ? 'This permanent' : subjectRaw.charAt(0).toUpperCase() + subjectRaw.slice(1);
         const descAbilities = includeTriggered ? 'activated and triggered abilities' : 'activated abilities';
         pushEff('6', EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS,
@@ -9031,10 +7896,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // --- Stickers (CR 123.7a): "<subject> has all abilities of ability stickers on this Equipment"
-  // (Pin Collection) / "… on other permanents you own [and cards in your graveyard]" (Clandestine
-  // Chameleon). The abilities are read off the stickers as the effect applies (engine-apply.js),
-  // those on cards in its owner's graveyard too when it says so. ---
+  // --- Stickers (CR 123.7a): "<subject> has all abilities of ability stickers on this Equipment" (Pin Collection) / "… on other
+  // permanents you own [and cards in your graveyard]" (Clandestine Chameleon). The abilities are read off the stickers as the effect
+  // applies (engine-apply.js), those on cards in its owner's graveyard too when it says so. ---
   {
     const stkM = /(?:^|[.\n]\s*)([^.\n]*?)\s+(?:gets [^.\n]*? and )?(?:has|have)\s+all\s+abilities\s+of\s+ability\s+stickers\s+on\s+(this\s+[a-z]+|other\s+permanents\s+you\s+own)(\s+and\s+cards\s+in\s+your\s+graveyard)?\b/i.exec(oracleRaw);
     if (stkM) {
@@ -9052,8 +7916,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- "<subject> has all activated [and triggered] abilities of [each other] <type> with a +1/+1 counter on it" (Layer 6) ---
-  // Covers Experiment Kraj ("Experiment Kraj has all activated abilities of each other creature with a +1/+1 counter on it.").
-  // Like the "on the battlefield" form above, but restricted to permanents that currently have a +1/+1
+  // Covers Experiment Kraj. Like the "on the battlefield" form above, but restricted to permanents that currently have a +1/+1
   // counter. "Other" is handled by the engine's self-skip; the counter restriction rides on requireCounter.
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS)) {
     const counterQualRegex = /^(.+?)\s+(?:has|have)\s+all\s+activated(\s+and\s+triggered)?\s+abilities\s+of\s+(?:all\s+|each\s+|every\s+)?(?:other\s+)?([a-z]+)\s+with\s+a\s+\+1\/\+1\s+counter\s+on\s+(?:it|them)\b/im;
@@ -9065,14 +7928,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const typeInfo = normalizeTypeWord(typeWord);
       const requireType = typeInfo ? typeInfo.value : null; // null = any type
       if (typeInfo) {
-        let selfTarget = false, scope = 'global', appliesToFn = null;
-        if (/^this\s+(?:card|creature|permanent|artifact|enchantment|land|planeswalker)$/.test(subjectRaw)) {
-          selfTarget = true;
-          scope = 'targeted';
-        } else {
-          const bResult = buildAppliesToFromText(subjectRaw);
-          appliesToFn = bResult ? bResult.fn : null;
-        }
+        const { selfTarget, scope, appliesToFn } = _abilitySubjectScope(
+          subjectRaw, /^this\s+(?:card|creature|permanent|artifact|enchantment|land|planeswalker)$/.test(subjectRaw));
         const descSubject = selfTarget ? 'This permanent' : subjectRaw.charAt(0).toUpperCase() + subjectRaw.slice(1);
         const descAbilities = includeTriggered ? 'activated and triggered abilities' : 'activated abilities';
         pushEff('6', EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS,
@@ -9083,12 +7940,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // --- "<subject> has all activated abilities of [all] [other] [legendary] <type> (you control |
-  //     your opponents control | on the battlefield) [except mana abilities]" (Layer 6) ---
-  // Covers Robaran Mercenaries (legendary creatures you control), Drana and Linvala (creatures
-  // your opponents control), Sharkey (lands your opponents control, except mana abilities) and
-  // Nicol Bolas, Dragon-God ("all loyalty abilities of all other planeswalkers on the battlefield").
-  // "As long as this artifact is on the battlefield, it has …" is the same static ability.
+  // --- "<subject> has all activated abilities of [all] [other] [legendary] <type> (you control | your opponents control | on the
+  //     battlefield) [except mana abilities]" (Layer 6) ---
+  // Covers Robaran Mercenaries (legendary creatures you control), Drana and Linvala (creatures your opponents control), Sharkey
+  // (lands your opponents control, except mana abilities) and Nicol Bolas, Dragon-God ("all loyalty abilities of all other
+  // planeswalkers on the battlefield"). "As long as this artifact is on the battlefield, it has …" is the same static ability.
   const _gainAbilitiesSelfSubject = /^(?:it|this\s+(?:card|creature|permanent|artifact|enchantment|land|planeswalker))$/;
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS)) {
     const scopedRegex = /^(?:[A-Z][\w' ]* — )?(?:as long as this \w+ is on the battlefield,\s*)?(.+?)\s+(?:has|have)\s+all\s+(activated|loyalty)(\s+and\s+triggered)?\s+abilities\s+of\s+(?:all\s+|each\s+|every\s+)?(?:other\s+)?(?:(legendary|snow|basic)\s+)?([a-z]+)\s+(you control|your opponents control|an opponent controls|on the battlefield)(?:\s+except\s+(?:for\s+)?(mana|loyalty)\s+abilities)?(?=\s*(?:\.|$))/im;
@@ -9101,14 +7957,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       const supertypeWord = (scMatch[4] || '').toLowerCase();
       const whose = scMatch[6].toLowerCase();
       const except = (scMatch[7] || '').toLowerCase();
-      let selfTarget = false, scope = 'global', appliesToFn = null;
-      if (_gainAbilitiesSelfSubject.test(subjectRaw)) {
-        selfTarget = true;
-        scope = 'targeted';
-      } else {
-        const bResult = buildAppliesToFromText(subjectRaw);
-        appliesToFn = bResult ? bResult.fn : null;
-      }
+      const { selfTarget, scope, appliesToFn } = _abilitySubjectScope(subjectRaw, _gainAbilitiesSelfSubject.test(subjectRaw));
       if (selfTarget || appliesToFn) {
         const params = { requireType: typeInfo.value, includeTriggered,
           sameController: whose === 'you control', differentName: false };
@@ -9126,11 +7975,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // --- "<this> has all activated abilities of the chosen permanent [except for loyalty
-  //     abilities]" (Layer 6) ---
-  // Covers Scheming Fence ("As this creature enters, you may choose a nonland permanent.").
-  // The chosen permanent is picked with the reference picker (permanent._refPick); unlike the
-  // fired-ability form (Quicksilver Elemental) it is read live, so params.refLive is set.
+  // --- "<this> has all activated abilities of the chosen permanent [except for loyalty abilities]" (Layer 6) ---
+  // Covers Scheming Fence ("As this creature enters, you may choose a nonland permanent."). The chosen permanent is picked with the
+  // reference picker (permanent._refPick); unlike the fired-ability form (Quicksilver Elemental) it is read live (params.refLive).
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS)) {
     const chosenMatch = /^(.+?)\s+has\s+all\s+activated\s+abilities\s+of\s+the\s+chosen\s+(?:permanent|creature|artifact|land|enchantment)(?:\s+except\s+(?:for\s+)?(mana|loyalty)\s+abilities)?(?=\s*(?:\.|$))/im.exec(oracleRaw);
     const chooseLine = chosenMatch && /^as this \w+ enters, (?:you may )?choose an? ([^.\n]+?)\./im.exec(oracleRaw);
@@ -9148,11 +7995,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // --- "As long as the top card of your library is a <type or subtype> card, <this> has all
-  //     activated abilities of that card" (Layer 6) ---
-  // Covers Conspicuous Snoop (a Goblin card) and Skill Borrower (an artifact or creature card).
-  // The card comes from the controller's "Top of library" slot (player.libraryTop); the
-  // condition and the card filter are the same test, so it rides on the effect's params.
+  // --- "As long as the top card of your library is a <type or subtype> card, <this> has all activated abilities of that card" (Layer 6) ---
+  // Covers Conspicuous Snoop (a Goblin card) and Skill Borrower (an artifact or creature card). The card comes from the controller's
+  // "Top of library" slot (player.libraryTop); the condition and the card filter are the same test, so it rides on the effect's params.
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS)) {
     const libTopMatch = /^as long as the top card of your library is an? ([a-z]+(?: or [a-z]+)*) card,\s*(.+?)\s+has\s+all\s+activated\s+abilities\s+of\s+that\s+card(?=\s*(?:\.|$))/im.exec(oracleRaw);
     if (libTopMatch && _gainAbilitiesSelfSubject.test(libTopMatch[2].trim().toLowerCase())) {
@@ -9165,9 +8010,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         pushEff('6', EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS, params,
           { appliesTo: null, scope: 'targeted', selfTarget: true, affectsSelf: true },
           `This permanent has all activated abilities of the top card of your library while it is ${/^[aeiou]/i.test(libTopMatch[1]) ? 'an' : 'a'} ${libTopMatch[1]} card.`);
-        // The condition is the card filter above. The general "as long as" pass may have read
-        // "is an artifact or creature card" as a test of this permanent and filed the line as a
-        // conditional ability, which would hide it from the base state; it is always there.
+        // The condition is the card filter above. The general "as long as" pass may have read "is an artifact or creature card" as a test of
+        // this permanent and filed the line as a conditional ability, which would hide it from the base state; it is always there.
         if (permanent._conditionalAbilityIndices) {
           (permanent.printedAbilities || []).forEach((ab, i) => {
             if (!/has all activated abilities of that card/i.test(ab)) return;
@@ -9179,11 +8023,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // --- "<this> has all activated abilities of all <type or subtype> cards in (all graveyards |
-  //     your graveyard)" (Layer 6) ---
-  // Covers Mirran Safehouse (land cards in all graveyards), Thranduil, the Elvenking (Elf cards
-  // in your graveyard) and Trazyn the Infinite (artifact cards in your graveyard). Necrotic
-  // Ooze's creature-cards form has the same shape.
+  // --- "<this> has all activated abilities of all <type or subtype> cards in (all graveyards | your graveyard)" (Layer 6) ---
+  // Covers Mirran Safehouse (land cards in all graveyards), Thranduil, the Elvenking (Elf cards in your graveyard) and Trazyn the
+  // Infinite (artifact cards in your graveyard). Necrotic Ooze's creature-cards form has the same shape.
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS)) {
     const gyRegex = /^(?:[A-Z][\w' ]* — )?(?:as long as this \w+ is on the battlefield,\s*)?(.+?)\s+(?:has|have)\s+all\s+activated\s+abilities\s+of\s+(?:all\s+|each\s+)?([a-z]+)\s+cards\s+in\s+(all graveyards|your graveyard)(?=\s*(?:\.|$))/im;
     const gyMatch = gyRegex.exec(oracleRaw);
@@ -9201,9 +8043,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- "<this> has all activated [and triggered] abilities of the last chosen card" (Layer 6) ---
-  // Covers Koh, the Face Stealer ("Pay 1 life: Choose a creature card exiled with Koh."). The
-  // card is picked among those exiled with the permanent (permanent._chosenExileId, set by
-  // Battlefield.setChosenExileCard); nothing is gained until one is chosen.
+  // Covers Koh, the Face Stealer ("Pay 1 life: Choose a creature card exiled with Koh."). The card is picked among those exiled with
+  // the permanent (permanent._chosenExileId, set by Battlefield.setChosenExileCard); nothing is gained until one is chosen.
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_EXILE)) {
     const lastChosenMatch = /^(.+?)\s+has\s+all\s+activated(\s+and\s+triggered)?\s+abilities\s+of\s+the\s+last\s+chosen\s+card(?=\s*(?:\.|$))/im.exec(oracleRaw);
     const chooseExiled = lastChosenMatch && /\bchoose an? (creature )?card exiled with\b/i.exec(oracleRaw);
@@ -9219,27 +8060,18 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Imprint-style "<subject> has all activated [and triggered] abilities of the exiled card" ---
-  // Covers Idris, Soul of the TARDIS ("Idris has all activated and triggered abilities of the exiled card...").
-  // Distinct from exiledWithRegex above because the reference is the singular "the exiled card",
-  // not "cards exiled with <ref>". Always filters to exile entries tagged with this source.
+  // Covers Idris, Soul of the TARDIS. Distinct from exiledWithRegex above: the reference is the singular "the exiled card", not
+  // "cards exiled with <ref>". Always filters to exile entries tagged with this source.
   if (!effects.some(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_EXILE)) {
-    // "has each activated ability of the exiled cards used to craft it" (Locus of Enlightenment)
-    // names the same set: craft materials are exiled with the permanent.
+    // "has each activated ability of the exiled cards used to craft it" (Locus of Enlightenment) names the same set: craft materials are exiled
+    // with the permanent.
     const imprintAbilitiesRegex = /^(.+?)\s+(?:has|have)\s+(?:all|each)\s+activated(\s+and\s+triggered)?\s+abilit(?:ies|y)\s+of\s+the\s+exiled\s+cards?\b/im;
     const imprintMatch = imprintAbilitiesRegex.exec(oracleRaw);
     if (imprintMatch) {
       const subjectRaw = imprintMatch[1].trim().toLowerCase();
       const includeTriggered = !!imprintMatch[2];
-      let selfTarget = false;
-      let scope = 'global';
-      let appliesToFn = null;
-      if (subjectRaw === 'this card' || subjectRaw === 'this creature' || subjectRaw === 'this permanent') {
-        selfTarget = true;
-        scope = 'targeted';
-      } else {
-        const bResult = buildAppliesToFromText(subjectRaw);
-        appliesToFn = bResult ? bResult.fn : null;
-      }
+      const { selfTarget, scope, appliesToFn } = _abilitySubjectScope(
+        subjectRaw, subjectRaw === 'this card' || subjectRaw === 'this creature' || subjectRaw === 'this permanent');
       const descSubject = selfTarget ? 'This card' : subjectRaw.charAt(0).toUpperCase() + subjectRaw.slice(1);
       const descAbilities = includeTriggered ? 'activated and triggered abilities' : 'activated abilities';
       pushEff('6', EFFECT_TYPE.GAIN_ACTIVATED_FROM_EXILE,
@@ -9250,8 +8082,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Imprint "<subject> has the power, toughness, and creature types of the last creature card exiled with it" ---
-  // Covers Duplicant. P/T (Layer 7b) and creature subtypes (Layer 4) are resolved at apply time
-  // from the most-recent imprinted exile entry that is itself a creature card.
+  // Covers Duplicant. P/T (Layer 7b) and creature subtypes (Layer 4) are resolved at apply time from the most-recent imprinted exile
+  // entry that is itself a creature card.
   {
     const duplicantRegex = /^(.+?)\s+has\s+the\s+power,?\s+toughness,?\s+and\s+creature\s+types\s+of\s+(?:the\s+(?:last|imprinted|exiled)\s+)?creature\s+card(?:\s+exiled\s+with\s+it)?/im;
     const duplicantMatch = duplicantRegex.exec(oracleRaw);
@@ -9285,8 +8117,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Imprint "<subject> gets +X/+Y, where X is the exiled card's power and Y is its toughness" ---
-  // Covers Phyrexian Ingester. X and Y vary independently — we cannot reuse "for each"
-  // (which multiplies a single count by both base values). Emits MODIFY_PT with a
+  // Covers Phyrexian Ingester. X and Y vary independently (not "for each", which multiplies one count by both base values): MODIFY_PT
+  // with a fromExiledCardPT flag that the engine resolves at apply time.
   // fromExiledCardPT flag that the engine resolves at apply time.
   {
     const exiledPTRegex = /^(.+?)\s+gets\s+\+X\/\+Y,?\s+where\s+X\s+is\s+the\s+(?:exiled|imprinted)\s+(?:creature\s+)?card['’]?s?\s+power\s+and\s+Y\s+is\s+its\s+toughness/im;
@@ -9302,8 +8134,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Imprint "<subject> ... gets +X/+X, where X is the exiled card's mana value" ---
-  // Covers Idris, Soul of the TARDIS. Emits MODIFY_PT with a fromExiledCardMV flag that the
-  // engine resolves at apply time from the most-recent exile entry tagged with this source.
+  // Covers Idris, Soul of the TARDIS: MODIFY_PT with a fromExiledCardMV flag the engine resolves at apply time from the most-recent exile entry
+  // tagged with this source.
   {
     const exiledMVRegex = /^(.+?)\s+(?:has|have|gets?)\b[^.\n]*?\bgets?\s+\+X\/\+X,?\s+where\s+X\s+is\s+the\s+(?:exiled|imprinted)\s+card['’]?s?\s+mana\s+value|^(.+?)\s+gets?\s+\+X\/\+X,?\s+where\s+X\s+is\s+the\s+(?:exiled|imprinted)\s+card['’]?s?\s+mana\s+value/im;
     const exiledMVMatch = exiledMVRegex.exec(oracleRaw);
@@ -9332,8 +8164,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       e._slotPos = onBase.length ? Math.min(...onBase) : -1 - baseLine;
     }
   }
-  // "Those creatures gain vigilance" after a sentence that named its targets one by one (Arm
-  // the Cathars) was written out once for each target: each copy has that target's slot.
+  // "Those creatures gain vigilance" after a sentence that named its targets one by one (Arm the Cathars) was written out once for each target:
+  // each copy has that target's slot.
   {
     const located = effects.filter(e => e.scope === 'targeted' && !e.selfTarget && e._oraclePos !== undefined);
     const within = (e, span) => { const p = _getMatchContentPos(e._oraclePos); return p >= span[0] && p < span[1]; };
@@ -9346,3 +8178,30 @@ function parseCardEffects(permanent, card, opts = {}) {
   return _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text, _getMatchContentPos);
 }
 /* [END: PARSE] */
+
+// Condition for a Leveler / Spacecraft effect: the source has between min and max of the named counter.
+function _counterRangeCond(srcId, counter, min, max = Infinity) {
+  return (_permState, allStates) => {
+    const srcState = allStates && allStates.get(srcId);
+    if (!srcState) return false;
+    const n = (srcState.counters && srcState.counters[counter]) || 0;
+    return n >= min && n <= max;
+  };
+}
+
+// "2-3" / "4+" tail of a LEVEL effect's description
+function _levelRangeTag(min, max) {
+  return `${min}${max === Infinity ? '+' : '-' + max}`;
+}
+
+// Scope of a "<subject> has all abilities of …" effect: the card itself (targeted) or a global filter built from the subject.
+function _abilitySubjectScope(subjectRaw, isSelfSubject) {
+  if (isSelfSubject) return { selfTarget: true, scope: 'targeted', appliesToFn: null };
+  const bResult = buildAppliesToFromText(subjectRaw);
+  return { selfTarget: false, scope: 'global', appliesToFn: bResult ? bResult.fn : null };
+}
+
+// A subject whose optional "you control" the regex group stripped gets it back (multiplayer scoping).
+function _withYouControl(m, text) {
+  return _youStrippedAfterSubject(m) && !/\byou (?:control|own)\b/i.test(text) ? text + ' you control' : text;
+}

@@ -7,11 +7,9 @@ let _scryfallLastResults = [];
 async function searchScryfall(query, opts = {}) {
   const { loadMore = false, searchTokens = false } = opts;
   let url;
-  if (loadMore && _scryfallNextPage) {
-    url = _scryfallNextPage;
-  } else {
-    let q = query;
-    if (searchTokens) q = `is:token ${q}`;
+  if (loadMore && _scryfallNextPage) url = _scryfallNextPage;
+  else {
+    const q = searchTokens ? `is:token ${query}` : query;
     url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(q)}&order=name&unique=cards`;
     _scryfallLastResults = [];
   }
@@ -30,9 +28,7 @@ async function searchScryfall(query, opts = {}) {
   }
 }
 
-function hasMoreScryfallResults() {
-  return !!_scryfallNextPage;
-}
+function hasMoreScryfallResults() { return !!_scryfallNextPage; }
 
 async function fetchCardByName(name) {
   const url = `https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(name)}`;

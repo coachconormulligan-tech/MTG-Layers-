@@ -4,31 +4,24 @@ function _isTransformedPerm(permanent) {
   if (!permanent || permanent.isFaceDown || (permanent.activeFaceIndex || 0) !== 1) return false;
   const card = permanent.scryfallData;
   if (!card || !card.card_faces) return false;
-  return card.layout === 'transform' || (typeof _isTransformingToken === 'function' && _isTransformingToken(card));
+  return card.layout === 'transform' || _isTransformingToken(card);
 }
 
 /* [KEY: STATE]  —  Construct mutable state; snapshot for deep clone */
 function createBaseState(permanent) {
   const allPrinted = [...(permanent.printedAbilities || [])];
-  // Filter out abilities from conditional lines (they're added by Layer 6/7 effects when conditions are met)
+  // Conditional lines are added by Layer 6/7 effects when their conditions are met; abilities
+  // in non-base leveler brackets (incl. LEVEL headers and P/T lines) depend on level counters.
   const condIndices = permanent._conditionalAbilityIndices;
-  // Filter out leveler bracket abilities — abilities in non-base brackets are conditional on level counters.
-  // Also filter structural lines (LEVEL headers, P/T lines) since they're not real abilities.
   const levelerData = permanent._levelerData;
-  // Filter out spacecraft bracket abilities — abilities gated by charge counter thresholds.
-  const spacecraftData = permanent._spacecraftData;
   const abilities = allPrinted.filter((_, i) => {
     if (condIndices && condIndices.has(i)) return false;
     if (levelerData && levelerData.abilityIndexToBracket) {
       const bracketIdx = levelerData.abilityIndexToBracket.get(i);
-      if (bracketIdx !== undefined && bracketIdx > 0) {
-        // Non-base bracket: all lines excluded from base state (structural + ability lines)
-        return false;
-      }
+      if (bracketIdx !== undefined && bracketIdx > 0) return false;
     }
     return true;
   });
-  const hasChangeling = abilities.some(a => /\bchangeling\b/i.test(a));
   return {
     name:       permanent.name,
     types:      [...permanent.printedTypes],
@@ -49,7 +42,7 @@ function createBaseState(permanent) {
     isEmblem:   permanent.isEmblem || false, // an emblem's state: no permanent, so no count sees it (CR 114.5)
     isZoneCard: permanent.isZoneCard || false, // a graveyard / exile / command-zone card on computeZoneCardState's board: no permanent either
     oracleText: permanent.oracleText || '',
-    hasChangeling: hasChangeling,
+    hasChangeling: abilities.some(a => /\bchangeling\b/i.test(a)),
     isAllCreatureTypes: false, // computed at Layer 4 based on whether changeling is present at that point
     isAllLandTypes: false,
     opponentsControlEffects: [], // track effects that say "your opponents control"
@@ -77,22 +70,14 @@ function createBaseState(permanent) {
     levelerData: permanent._levelerData || null,
     spacecraftData: permanent._spacecraftData || null,
     owner: permanent.owner || 'player_0',
-    // Always start from owner, not from permanent.controller. The engine writes back the
-    // computed controller to permanent.controller after Layer 2 (for UI use), so reading it
-    // back here would make the base state already "post-control-effect", which means the
-    // CONTROL effect would produce no delta and Layer 2 would show as unmodified.
-    // Starting from owner is the correct base: Layer 2 effects then apply on top.
+    // Start from owner, not permanent.controller: the engine writes the computed controller back
+    // after Layer 2, so reading it here would make CONTROL effects produce no delta.
     // (A card put onto the battlefield under another player's control starts there, CR 110.2a:
     // "Return enchanted creature card to the battlefield under your control" — Animate Dead.)
     controller: permanent._enteredUnderControlOf || permanent.owner || 'player_0',
     tapped: permanent.tapped || false,
-    isCommander: (() => {
-      if (typeof Battlefield === 'undefined' || !Battlefield.isCommander) return false;
-      if (Battlefield.isCommander(permanent.id)) return true;
-      // If this permanent is in a mutate stack, check if any card in the stack is a commander
-      const stack = Battlefield.getStack ? Battlefield.getStack(permanent.id) : null;
-      if (stack) return stack.some(id => Battlefield.isCommander(id));
-      return false;
-    })(),
+    // A card in its mutate stack being a commander counts too.
+    isCommander: !!Battlefield.isCommander(permanent.id) ||
+      (Battlefield.getStack(permanent.id) || []).some(id => Battlefield.isCommander(id)),
   };
 }

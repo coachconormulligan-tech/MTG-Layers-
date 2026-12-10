@@ -18,7 +18,7 @@ function _isAuraNotCreature(st) {
    sorted ascending by timestamp — so .at(-1) gives the most recently imprinted card
    (Duplicant's "last creature card exiled with it"). Face-down entries are excluded. */
 function _getImprintedExileEntries(sourceId) {
-  if (typeof Battlefield === 'undefined' || !Battlefield.exile) return [];
+  if (!Battlefield.exile) return [];
   return Battlefield.exile
     .filter(e => e.exiledWithId === sourceId && !e.isFaceDown)
     .sort((a, b) => a.timestamp - b.timestamp);
@@ -29,12 +29,11 @@ function _getImprintedExileEntries(sourceId) {
    now live on B — so their effective source ID is B's ID (and vice versa). */
 function _effectiveSourceId(effect, allStates) {
   if (!allStates || !effect.sourceId) return effect.sourceId;
-  // Re-parsed effects already carry the correct sourceId (the permanent that now has the text).
+  // Re-parsed effects already carry the sourceId of the permanent that now has the text;
   // textExchangedTo remapping only applies to stale pre-exchange effects.
   if (effect._reparsedEffect) return effect.sourceId;
   const srcState = allStates.get(effect.sourceId);
-  if (srcState && srcState.textExchangedTo != null) return srcState.textExchangedTo;
-  return effect.sourceId;
+  return srcState && srcState.textExchangedTo != null ? srcState.textExchangedTo : effect.sourceId;
 }
 
 /* Return the display name for an effect's source, appending the permanent's label if it
@@ -47,7 +46,7 @@ function _effectDisplayName(effect, allStates) {
   const computedName = allStates && effSourceId
     ? (allStates.get(effSourceId)?.name || effect.sourceName)
     : effect.sourceName;
-  if (typeof Battlefield !== 'undefined' && Battlefield.permanents) {
+  if (Battlefield.permanents) {
     const perm = Battlefield.getPermById(effSourceId);
     if (perm && perm.label) return `${computedName} ${perm.label}`;
   }
@@ -71,7 +70,7 @@ function _isPermanent(p, keepPhasedBy) {
   if (!p.phasedOut) return true;
   if (keepPhasedBy == null) return false;
   if (p.phasedOutBy === keepPhasedBy) return true;
-  const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(keepPhasedBy) : null;
+  const src = Battlefield.getPermById(keepPhasedBy);
   return !!(src && src.phasedOut && src.phasedOutWith === p.id);
 }
 
@@ -130,8 +129,7 @@ function snapshotState(state) {
     isZoneCard: state.isZoneCard || false,
     oracleText: state.oracleText || '',
     hasChangeling: state.hasChangeling || state.abilities.some(a => /\bchangeling\b/i.test(a)),
-    // isAllCreatureTypes: set once at Layer 4 based on whether changeling exists at that point
-    // After Layer 4, it persists even if changeling is later removed in Layer 6
+    // isAllCreatureTypes: set once at Layer 4 (changeling at that point); persists if changeling is later removed in Layer 6
     isAllCreatureTypes: state.isAllCreatureTypes || false,
     isAllLandTypes: state.isAllLandTypes || false,
     allNames:   state.allNames || null,
@@ -178,7 +176,7 @@ function getEffectControllerId(effect, allStates) {
    attachment link (an Aura's targeted effect, an Equipment's tracker), or null while it is
    attached to nothing. Only links to a permanent in `allStates` count when it is given. */
 function _attachedPermIdOf(sourceId, allStates) {
-  if (typeof Battlefield === 'undefined' || !Battlefield.effects) return null;
+  if (!Battlefield.effects) return null;
   const link = Battlefield.effects.find(e => e.sourceId === sourceId && e.scope === 'targeted' &&
     e.targetId && !e.selfTarget && !e.isSpellEffect && (!allStates || allStates.has(e.targetId)));
   return link ? link.targetId : null;
@@ -193,8 +191,8 @@ const _ATTACHED_WORDS_RE = /\b(?:enchanted|equipped|fortified) (?:creature|perma
    creature" the source by name. Returns null when the rule says nothing about this permanent
    ("can't attack you" on a creature of the player it protects). */
 function _resolveTraitText(ab, effect, state) {
-  const name = (id) => (typeof Battlefield !== 'undefined' && Battlefield.getPlayerName) ? Battlefield.getPlayerName(id) : id;
-  const livePerm = (!effect._allStates && typeof Battlefield !== 'undefined' && Battlefield.getPermById) ? Battlefield.getPermById(effect.sourceId) : null;
+  const name = (id) => Battlefield.getPlayerName(id);
+  const livePerm = !effect._allStates ? Battlefield.getPermById(effect.sourceId) : null;
   const srcCtrl = (livePerm && livePerm.controller) || getEffectControllerId(effect, effect._allStates);
   if (ab === 'Goaded') return `Goaded by ${name(srcCtrl)}`;
   // Detained until the detaining player's next turn (CR 701.35a).
@@ -206,10 +204,10 @@ function _resolveTraitText(ab, effect, state) {
   // (Public Enemy), who is not attacked by their own creatures.
   const attCtrlRe = /\b(?:enchanted|equipped) (?:creature|permanent)'s controller\b/gi;
   if (attCtrlRe.test(ab)) {
-    const live = typeof Battlefield !== 'undefined' && Battlefield.getPermById ? Battlefield.getPermById(effect.sourceId) : null;
+    const live = Battlefield.getPermById(effect.sourceId);
     const onId = _attachedPermIdOf((live && live.abilitySourceId) || effect.sourceId, null);
     const onState = onId && effect._allStates ? effect._allStates.get(onId) : null;
-    const onPerm = onId && Battlefield.getPermById ? Battlefield.getPermById(onId) : null;
+    const onPerm = onId ? Battlefield.getPermById(onId) : null;
     const onCtrl = (onState && onState.controller) || (onPerm && onPerm.controller);
     if (!onCtrl) return null;
     if (/^(?:can't attack|attacks?) /i.test(ab) && state.controller === onCtrl) return null;
@@ -219,7 +217,7 @@ function _resolveTraitText(ab, effect, state) {
   let srcName = _effectDisplayName(effect, effect._allStates);
   // A fired ability's "this creature" is the card with the ability (CR 113.7: "Target creature
   // can't block this creature this turn" — Burning-Tree Bloodscale), not "… (activated)".
-  const srcPerm = (typeof Battlefield !== 'undefined' && Battlefield.getPermById) ? Battlefield.getPermById(effect.sourceId) : null;
+  const srcPerm = Battlefield.getPermById(effect.sourceId);
   if (srcPerm && srcPerm.abilitySourceId) {
     const card = Battlefield.getPermById(srcPerm.abilitySourceId);
     srcName = card ? _effectDisplayName({ sourceId: card.id, sourceName: card.name }, effect._allStates)
@@ -240,13 +238,9 @@ function _resolveTraitText(ab, effect, state) {
 
 /* Compare two states for meaningful differences. */
 function statesAreDifferent(a, b) {
-  if ([...a.types].sort().join() !== [...b.types].sort().join()) return true;
-  if ([...a.subtypes].sort().join() !== [...b.subtypes].sort().join()) return true;
-  if ([...a.supertypes].sort().join() !== [...b.supertypes].sort().join()) return true;
-  if ([...a.abilities].sort().join() !== [...b.abilities].sort().join()) return true;
-  if ([...a.colors].sort().join() !== [...b.colors].sort().join()) return true;
-  if (a.power !== b.power || a.toughness !== b.toughness) return true;
-  return false;
+  const key = arr => [...arr].sort().join();
+  return ['types', 'subtypes', 'supertypes', 'abilities', 'colors'].some(k => key(a[k]) !== key(b[k])) ||
+    a.power !== b.power || a.toughness !== b.toughness;
 }
 
 /* CR 613.8 dependency: compare what an additive effect (ADD_TYPE, ADD_COLOR,
@@ -257,23 +251,12 @@ function statesAreDifferent(a, b) {
    on Taiga, but Life-and-Limb still adds exactly Creature + Saproling either way. */
 function additiveDeltaDiffers(before1, after1, before2, after2) {
   const diff = (arrA, arrB) => arrA.filter(x => !arrB.includes(x)).sort().join();
-  // Types
-  if (diff(after1.types, before1.types) !== diff(after2.types, before2.types)) return true;
-  // Subtypes
-  if (diff(after1.subtypes, before1.subtypes) !== diff(after2.subtypes, before2.subtypes)) return true;
-  // Supertypes
-  if (diff(after1.supertypes, before1.supertypes) !== diff(after2.supertypes, before2.supertypes)) return true;
-  // Colors
-  if (diff(after1.colors, before1.colors) !== diff(after2.colors, before2.colors)) return true;
-  // Abilities
-  if (diff(after1.abilities, before1.abilities) !== diff(after2.abilities, before2.abilities)) return true;
+  if (['types', 'subtypes', 'supertypes', 'colors', 'abilities'].some(k =>
+      diff(after1[k], before1[k]) !== diff(after2[k], before2[k]))) return true;
   // P/T delta (for MODIFY_PT)
-  const pDelta1 = (after1.power ?? 0) - (before1.power ?? 0);
-  const pDelta2 = (after2.power ?? 0) - (before2.power ?? 0);
-  const tDelta1 = (after1.toughness ?? 0) - (before1.toughness ?? 0);
-  const tDelta2 = (after2.toughness ?? 0) - (before2.toughness ?? 0);
-  if (pDelta1 !== pDelta2 || tDelta1 !== tDelta2) return true;
-  return false;
+  const delta = (before, after, k) => (after[k] ?? 0) - (before[k] ?? 0);
+  return delta(before1, after1, 'power') !== delta(before2, after2, 'power') ||
+    delta(before1, after1, 'toughness') !== delta(before2, after2, 'toughness');
 }
 
 // Does this effect read something from an object picked after its ability was fired
@@ -290,7 +273,7 @@ function _takesFromRef(effect) {
 // "… the tapped creature's power" — Nihiloor). The picked object is read off the ability's
 // fire-time snapshot; nothing is within the bound until it is picked.
 function _withinChosenObjectBound(st, sourceId, bound) {
-  const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(sourceId) : null;
+  const src = Battlefield.getPermById(sourceId);
   const refId = src && src._chosenRefPermId;
   const ref = refId && src._firedAtStates ? src._firedAtStates.get(refId) : null;
   const v = ref ? ref[bound.refStat] : null, x = st ? st[bound.stat] : null;
@@ -301,7 +284,7 @@ function _withinChosenObjectBound(st, sourceId, bound) {
 // The card a mass copy reads off its fired ability's "Linked card" slot (Deceiver of Form:
 // "…become copies of that card"), or null when nothing usable is linked.
 function _massCopyLinkedCard(effect) {
-  const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(effect.sourceId) : null;
+  const src = Battlefield.getPermById(effect.sourceId);
   const card = src && src.linkedCards && src.linkedCards[0];
   if (!card) return null;
   if (effect.params.linkedRequireCreature) {
@@ -314,7 +297,7 @@ function _massCopyLinkedCard(effect) {
 /* Power and toughness read off the cards linked to an effect's source (see
    Battlefield.addLinkedCard): the sum over all of them. Null when nothing is linked. */
 function _linkedCardsPT(sourceId) {
-  const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(sourceId) : null;
+  const src = Battlefield.getPermById(sourceId);
   const cards = (src && src.linkedCards) || [];
   if (!cards.length) return null;
   const num = (v) => parseInt(v, 10) || 0;
@@ -329,14 +312,14 @@ function _controllerAtResolution(effect, permId) {
   const snaps = _resolutionStates(effect);
   const snap = snaps && snaps.get ? snaps.get(permId) : null;
   if (snap && snap.controller) return snap.controller;
-  const perm = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(permId) : null;
+  const perm = Battlefield.getPermById(permId);
   return perm ? (perm.controller || perm.owner || null) : null;
 }
 
 /* The board a spell or fired ability resolved against: the states kept when it was added to the
    timeline (a fired ability's fire-time states, a spell's cast-time states), or null. */
 function _resolutionStates(effect) {
-  const src = typeof Battlefield !== 'undefined' ? Battlefield.getPermById(effect.sourceId) : null;
+  const src = Battlefield.getPermById(effect.sourceId);
   return effect._firedAtStates || (src && (src._firedAtStates || src._castStates)) || null;
 }
 
@@ -349,7 +332,7 @@ function _resolutionStates(effect) {
    spell resolves uses _resolutionBoard instead). Counters a spell or ability places are put on
    by hand before it is added, so the snapshot holds them. */
 function _stateAsResolved(snapState, permId, effect) {
-  if (!snapState || typeof Battlefield === 'undefined') return snapState;
+  if (!snapState) return snapState;
   let types = null, subtypes = null, set = null, dp = 0, dt = 0;
   for (const e of Battlefield.effects) {
     if (e === effect || e.sourceId !== effect.sourceId || e.asLongAsCondition || e.disabled) continue;
@@ -391,7 +374,6 @@ function _stateAsResolved(snapState, permId, effect) {
    target): the target of the same source's nearest targeted effect before `pos`. Null while
    nothing is picked. */
 function _pickedTargetId(sourceId, pos) {
-  if (typeof Battlefield === 'undefined') return null;
   let pick = null;
   for (const e of Battlefield.effects) {
     if (e.sourceId !== sourceId || e.scope !== 'targeted' || e.selfTarget || !e.targetId || e.disabled) continue;
@@ -418,8 +400,7 @@ function _defendingPlayerIds(allStates, ctrl) {
   const mine = attackers.filter(s => (s.controller || s.owner || 'player_0') === ctrl);
   const ids = new Set((mine.length ? mine : attackers).map(_attackedPlayerId).filter(Boolean));
   if (!ids.size) {
-    const players = (typeof Battlefield !== 'undefined' && Battlefield.players) || [];
-    for (const pl of players) if (pl.id !== ctrl) ids.add(pl.id);
+    for (const pl of Battlefield.players || []) if (pl.id !== ctrl) ids.add(pl.id);
   }
   return ids;
 }
@@ -429,8 +410,7 @@ function _defendingPlayerIds(allStates, ctrl) {
    attacking its controller (it must block an attacker, CR 509.1a). Battlefield.syncCombat drops
    what breaks this; the target lists below are read from it. */
 function _turnPlayerId() {
-  const players = (typeof Battlefield !== 'undefined' && Battlefield.players) || [];
-  const pl = players.find(x => x.gameState && x.gameState.isYourTurn);
+  const pl = (Battlefield.players || []).find(x => x.gameState && x.gameState.isYourTurn);
   return pl ? pl.id : null;
 }
 function _combatCtrl(st) { return (st && (st.controller || st.owner)) || 'player_0'; }
@@ -460,7 +440,7 @@ function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
   const traits = (target && target.traits) || [];
   const attacking = traits.includes('Attacking'), blocking = traits.includes('Blocking');
   const tCtrl = _combatCtrl(target);
-  const srcPerm = sourceId && typeof Battlefield !== 'undefined' ? Battlefield.getPermById(sourceId) : null;
+  const srcPerm = sourceId ? Battlefield.getPermById(sourceId) : null;
   // (A fired ability is judged on the board it was fired on, as its targets are.)
   if (srcPerm && srcPerm._firedAtStates) allStates = srcPerm._firedAtStates;
   const get = (id) => (id && allStates && allStates.get && allStates.get(id)) || null;
@@ -476,7 +456,7 @@ function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
     srcId = e ? e.targetId : null;
     if (!srcId) return false;
   }
-  const src = srcId ? (get(srcId) || (typeof Battlefield !== 'undefined' ? Battlefield.getAllFinalStates().get(srcId) : null)) : null;
+  const src = srcId ? (get(srcId) || Battlefield.getAllFinalStates().get(srcId)) : null;
   const wantBlocker = kind !== 'blockedBy', wantAttacker = kind === 'blockedBy' || kind === 'either';
   if (!src) return (attacking && wantAttacker || blocking && wantBlocker) && (!effectCtrl || tCtrl !== effectCtrl);
   if (wantAttacker && attacking && (src.traits || []).includes('Blocking') && src.blockingId === target.permId) return true;
@@ -489,7 +469,7 @@ function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
 // no other player.
 function _attackedPlayerId(st) {
   if (!st || !(st.traits || []).includes('Attacking')) return null;
-  const players = (typeof Battlefield !== 'undefined' && Battlefield.players) || [];
+  const players = Battlefield.players || [];
   const ctrl = st.controller || st.owner || 'player_0';
   if (st.attackingPlayerId && st.attackingPlayerId !== ctrl && players.some(pl => pl.id === st.attackingPlayerId)) return st.attackingPlayerId;
   const other = players.find(pl => pl.id !== ctrl);

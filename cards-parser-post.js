@@ -72,7 +72,7 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
     if (/^\{/.test(abilityText)) continue;
     // '"This creature gets +X/+0, where X is the number of creature cards in your graveyard."'
     // (Criminal Past) is read as "+1/+0 for each creature card in your graveyard".
-    const boostText = typeof _normalizeWhereXIs === 'function' ? _normalizeWhereXIs(abilityText) : abilityText;
+    const boostText = _normalizeWhereXIs(abilityText);
     const boostInAbility = /^(.+?)\s+(?:you (?:control|own)\s+)?get[s]?\s+([+-]\d+)\/([+-]\d+)/i.exec(boostText);
     if (boostInAbility) {
       const filterText = boostInAbility[1].trim();
@@ -234,7 +234,7 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
       }
     }
   }
-  for (const e of toAdd) effects.push(e);
+  effects.push(...toAdd);
 }
 
 /* Simple keyword list parser for _parseGrantedGlobalAbilities. */
@@ -258,19 +258,17 @@ function _parseSimpleKeywordList(text) {
   for (const part of parts) {
     if (SIMPLE_KWS.has(part)) {
       results.push(part.charAt(0).toUpperCase() + part.slice(1));
-    } else {
-      const pm = part.match(/^(\w+(?:\s+\w+)?)\s+(.+)$/);
-      if (pm && SIMPLE_KWS.has(pm[1])) {
-        const base = pm[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-        results.push(`${base} ${pm[2]}`);
-      }
+      continue;
+    }
+    const pm = part.match(/^(\w+(?:\s+\w+)?)\s+(.+)$/);
+    if (pm && SIMPLE_KWS.has(pm[1])) {
+      const base = pm[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+      results.push(`${base} ${pm[2]}`);
     }
   }
   return results;
 }
 
-/* Helper: mark equipment effects with requiresCreatureTarget flag,
-   and propagate auraRestriction to all targeted effects */
 /* Characteristic-defining abilities (CR 604.3): a static ability of the card that defines its own
    colour, subtypes or power and toughness, with no condition. Every CDA_PT is one (but a granted one,
    notCDA, CR 604.3a(4)), and the parser
@@ -305,9 +303,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     const isLoss = (e) => e.type === EFFECT_TYPE.REMOVE_ABILITIES && e.layer === '6' && !(e.params && e.params.specificAbilities);
     const firstGrant = effects.findIndex(e => e.type === EFFECT_TYPE.ADD_ABILITY && e.layer === '6' && e.scope === 'targeted');
     const loss = effects.findIndex(isLoss);
-    if (firstGrant >= 0 && loss > firstGrant && effects[loss].scope === 'targeted') {
-      effects.splice(firstGrant, 0, effects.splice(loss, 1)[0]);
-    }
+    if (firstGrant >= 0 && loss > firstGrant && effects[loss].scope === 'targeted') effects.splice(firstGrant, 0, effects.splice(loss, 1)[0]);
   }
   // On a permanent, "target opponent" inside a triggered or activated ability is that ability's
   // and says nothing about the card's static effects: "Other Zombie creatures you control get
@@ -344,18 +340,13 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   if (permanent?._isEnchantPlayer) {
     const chosenPlayer = permanent._enchantedPlayerId || null;
     for (const eff of effects) {
-      if (eff.scope === 'global') {
-        eff._enchantedPlayerScoped = true;
-        if (chosenPlayer) eff._enchantedPlayerId = chosenPlayer;
-      }
+      if (eff.scope !== 'global') continue;
+      eff._enchantedPlayerScoped = true;
+      if (chosenPlayer) eff._enchantedPlayerId = chosenPlayer;
     }
   }
   if (isEquipmentSource) {
-    for (const eff of effects) {
-      if (eff.scope === 'targeted' && !eff.selfTarget) {
-        eff.requiresCreatureTarget = true;
-      }
-    }
+    for (const eff of effects) if (eff.scope === 'targeted' && !eff.selfTarget) eff.requiresCreatureTarget = true;
   }
   // An Aura with no continuous effect on its target (Pacifism: "Enchanted creature can't
   // attack or block") parses to nothing targeted, so it would get no target dropdown and
@@ -382,11 +373,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   const auraR = effects.find(e => e.auraRestriction)?.auraRestriction
     || permanent?._auraRestriction;
   if (auraR) {
-    for (const eff of effects) {
-      if (eff.scope === 'targeted' && !eff.selfTarget && !eff.auraRestriction) {
-        eff.auraRestriction = auraR;
-      }
-    }
+    for (const eff of effects) if (eff.scope === 'targeted' && !eff.selfTarget && !eff.auraRestriction) eff.auraRestriction = auraR;
   }
   // A controller rule found on one targeted effect holds for the card's other targeted effects,
   // but not across two modes of a modal spell (Rules of Acquisition: "an opponent controls" in
@@ -403,9 +390,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   }
   if (permanent) {
     const ownerId = permanent.owner || 'player_0';
-    for (const eff of effects) {
-      if (!eff.ownerId) eff.ownerId = ownerId;
-    }
+    for (const eff of effects) if (!eff.ownerId) eff.ownerId = ownerId;
   }
   // Multi-target-slot detection: if this spell has multiple targeted effects originating
   // from distinct oracle positions, each position is its own independently selectable target.
@@ -426,9 +411,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     const _slotPosOf = (e) => { const p = e._slotPos !== undefined ? e._slotPos : e._oraclePos; return contentPos ? contentPos(p) : p; };
     const _distinctPos = [...new Set(_slottable.map(_slotPosOf))].sort((a, b) => a - b);
     if (_distinctPos.length > 1) {
-      for (const eff of _slottable) {
-        eff._targetSlot = _distinctPos.indexOf(_slotPosOf(eff));
-      }
+      for (const eff of _slottable) eff._targetSlot = _distinctPos.indexOf(_slotPosOf(eff));
     }
   }
   _markCharacteristicDefining(effects, permanent);

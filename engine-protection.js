@@ -46,13 +46,9 @@ function _parseOneProtectionClause(clauseRaw) {
   if (firstWord === 'equipment') return { kind: 'subtype', value: 'Equipment', raw: clauseRaw };
   if (firstWord === 'aura' || firstWord === 'auras') return { kind: 'subtype', value: 'Aura', raw: clauseRaw };
   // Card type / subtype: try the full phrase first, then first word
-  const sing = (typeof singularizeCreatureType === 'function')
-    ? singularizeCreatureType(x)
-    : (x.endsWith('s') ? x.charAt(0).toUpperCase() + x.slice(1, -1) : x.charAt(0).toUpperCase() + x.slice(1));
+  const sing = singularizeCreatureType(x);
   if (_CARD_TYPES_FOR_PROTECTION.has(sing)) return { kind: 'cardType', value: sing, raw: clauseRaw };
-  const singFirst = (typeof singularizeCreatureType === 'function')
-    ? singularizeCreatureType(firstWord)
-    : firstWord.charAt(0).toUpperCase() + firstWord.slice(1).replace(/s$/, '');
+  const singFirst = singularizeCreatureType(firstWord);
   if (_CARD_TYPES_FOR_PROTECTION.has(singFirst)) return { kind: 'cardType', value: singFirst, raw: clauseRaw };
   // Otherwise treat as subtype (Goblin, Cleric, Zombie, etc.) — use first word
   return { kind: 'subtype', value: singFirst, raw: clauseRaw };
@@ -91,13 +87,7 @@ function _parseProtectionAbility(abilityLine) {
 function _getStateProtection(state) {
   if (!state || !state.abilities) return [];
   if (state._protectionFrom) return state._protectionFrom;
-  const all = [];
-  for (const ab of state.abilities) {
-    const parsed = _parseProtectionAbility(ab);
-    for (const p of parsed) all.push(p);
-  }
-  state._protectionFrom = all;
-  return all;
+  return (state._protectionFrom = state.abilities.flatMap(ab => _parseProtectionAbility(ab)));
 }
 
 /* Find the timestamp at which a permanent acquired a particular protection entry.
@@ -108,37 +98,24 @@ function _getStateProtection(state) {
    protection grant resolves "before" protection existed and ignores it. */
 function _protectionGrantTimestamp(targetPerm, protEntry) {
   // Default to printed: the protection was on the perm from the start.
-  let printedTs = (targetPerm && targetPerm.timestamp) || 0;
-  // Check whether this entry came from the perm's PRINTED abilities (it was always there).
-  const printed = (targetPerm && targetPerm.printedAbilities) || [];
-  const matchesEntry = (parsedList) => parsedList.some(q =>
-    q.kind === protEntry.kind && q.value === protEntry.value);
-  for (const ab of printed) {
+  const printedTs = (targetPerm && targetPerm.timestamp) || 0;
+  const matchesEntry = (parsedList) => parsedList.some(q => q.kind === protEntry.kind && q.value === protEntry.value);
+  for (const ab of (targetPerm && targetPerm.printedAbilities) || []) {
     if (matchesEntry(_parseProtectionAbility(ab))) return printedTs;
   }
   // Otherwise look for the granting effect on the battlefield.
-  if (typeof Battlefield === 'undefined' || !Battlefield.effects) return printedTs;
+  if (!Battlefield.effects) return printedTs;
   let earliest = Infinity;
   for (const eff of Battlefield.effects) {
-    if (eff.type !== EFFECT_TYPE.ADD_ABILITY) continue;
-    if (!eff.params || !eff.params.ability) continue;
+    if (eff.type !== EFFECT_TYPE.ADD_ABILITY || !eff.params || !eff.params.ability) continue;
     if (!matchesEntry(_parseProtectionAbility(eff.params.ability))) continue;
-    // Check whether this effect actually targets/applies to targetPerm.
-    if (eff.scope === 'targeted') {
-      if (eff.targetId === targetPerm.id) {
-        if (eff.timestamp != null && eff.timestamp < earliest) earliest = eff.timestamp;
-      } else if (Array.isArray(eff.targetIds) && eff.targetIds.includes(targetPerm.id)) {
-        if (eff.timestamp != null && eff.timestamp < earliest) earliest = eff.timestamp;
-      }
-    } else if (eff.scope === 'global' && typeof eff.appliesTo === 'function') {
-      // Approximate: if the effect's filter would match this perm by name (we
-      // can't easily run appliesTo here without state), be permissive — assume
-      // the grant exists at the effect's timestamp.
-      if (eff.timestamp != null && eff.timestamp < earliest) earliest = eff.timestamp;
-    }
+    // A global effect's filter can't be run here without state: permissively assume it grants at its timestamp.
+    const reaches = eff.scope === 'targeted'
+      ? eff.targetId === targetPerm.id || (Array.isArray(eff.targetIds) && eff.targetIds.includes(targetPerm.id))
+      : eff.scope === 'global' && typeof eff.appliesTo === 'function';
+    if (reaches && eff.timestamp != null && eff.timestamp < earliest) earliest = eff.timestamp;
   }
-  if (earliest !== Infinity) return earliest;
-  return printedTs;
+  return earliest === Infinity ? printedTs : earliest;
 }
 
 /* CR 113.7: the source of a fired triggered or activated ability (a pseudo-permanent) is the
@@ -147,16 +124,12 @@ function _protectionGrantTimestamp(targetPerm, protEntry) {
 function _protectionRealSource(sourceState, sourcePerm, allStates) {
   let realSourcePerm = sourcePerm;
   let realSourceState = sourceState;
-  if (sourcePerm && sourcePerm.abilitySourceId &&
-      (sourcePerm.isTriggeredAbility || sourcePerm.isActivatedAbility) &&
-      typeof Battlefield !== 'undefined') {
+  if (sourcePerm && sourcePerm.abilitySourceId && (sourcePerm.isTriggeredAbility || sourcePerm.isActivatedAbility)) {
     const orig = Battlefield.getPermById(sourcePerm.abilitySourceId);
     if (orig) {
       realSourcePerm = orig;
-      // Use the real source's state: the in-progress one during evaluation, otherwise
-      // its final state via Battlefield.
-      const fs = allStates || (typeof Battlefield.getAllFinalStates === 'function'
-        ? Battlefield.getAllFinalStates() : null);
+      // The real source's state: the in-progress one during evaluation, otherwise its final state.
+      const fs = allStates || Battlefield.getAllFinalStates();
       const rs = fs && fs.get && fs.get(orig.id);
       if (rs) realSourceState = rs;
     }
@@ -187,17 +160,12 @@ function _isProtectedFromSource(targetState, sourceState, sourcePerm, targetPerm
   const prots = _getStateProtection(targetState);
   if (!prots.length) return null;
   const { perm: realSourcePerm, state: realSourceState } = _protectionRealSource(sourceState, sourcePerm, allStates);
-  // One-time-effect bypass: filter out protection entries acquired AFTER this source's timestamp.
-  // Use the pseudo-perm's timestamp for the bypass (that's when the ability was activated/triggered),
-  // not the real-source perm's timestamp.
-  const isOneTimeSource = sourcePerm && sourcePerm.isManualEffect;
+  // One-time-effect bypass: drop protection entries acquired AFTER this source's timestamp (the
+  // pseudo-perm's, i.e. when the ability was activated/triggered, not the real source's).
   const sourceTs = sourcePerm && sourcePerm.timestamp;
   let activeProts = prots;
-  if (isOneTimeSource && targetPerm && sourceTs != null) {
-    activeProts = prots.filter(p => {
-      const grantTs = _protectionGrantTimestamp(targetPerm, p);
-      return grantTs <= sourceTs;
-    });
+  if (sourcePerm && sourcePerm.isManualEffect && targetPerm && sourceTs != null) {
+    activeProts = prots.filter(p => _protectionGrantTimestamp(targetPerm, p) <= sourceTs);
   }
   if (!activeProts.length) return null;
   return activeProts.find(p => _sourceHasQuality(p, realSourcePerm, realSourceState)) || null;
@@ -229,8 +197,7 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
     case 'subtype':
       if (sSubs.includes(p.value)) return true;
       // Changeling / "is every creature type"
-      return sIsAllCreatureTypes && typeof TypeCatalog !== 'undefined' &&
-        TypeCatalog.everyCreatureType().has(p.value);
+      return sIsAllCreatureTypes && TypeCatalog.everyCreatureType().has(p.value);
     case 'name': return sName === p.value;
   }
   return false;

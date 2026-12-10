@@ -36,9 +36,7 @@ const TOKEN_ONLY_KINDS = ['creature', 'artifact', 'enchantment'];
 const TYPE_IN_USE_RE = /((?:\p{Lu}[\p{L}'-]*\s+)+)(?:(?:artifact|enchantment|land|legendary|snow|colorless)\s+)*(?:creatures?|tokens?)\b/gu;
 const TYPE_ASSEMBLED_RE = /\bassembles?\s+(?:an?|two|three|X)\s+(\p{Lu}[\p{L}'-]*)/gu;
 
-function _scryfallWords(s) {
-  return String(s || '').replace(/’/g, "'");
-}
+function _scryfallWords(s) { return String(s || '').replace(/’/g, "'"); }
 
 function _isSanctionedCard(card) {
   const legal = card.legalities || {};
@@ -146,8 +144,7 @@ function deriveSubtypes(cards, catalogs, known, today) {
 
   const out = { official: {}, seen: {} };
   for (const k of SUBTYPE_KINDS) {
-    out.official[k] = {};
-    for (const [w, why] of [...official[k]].sort((a, b) => (a[0] < b[0] ? -1 : 1))) out.official[k][w] = why;
+    out.official[k] = Object.fromEntries([...official[k]].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
     out.seen[k] = [...seen[k]].sort();
   }
   return out;
@@ -210,9 +207,7 @@ function _subtypeForms() {
   return _typeForms;
 }
 
-function _knownTypeWord(word) {
-  return _subtypeForms().map.get(String(word).toLowerCase()) || null;
-}
+function _knownTypeWord(word) { return _subtypeForms().map.get(String(word).toLowerCase()) || null; }
 
 /* Lower-case rules text with each creature type that is not one plain word written as one:
    conditions and "for each" counts are read a \w+ at a time, and singularizeCreatureType
@@ -276,12 +271,17 @@ function _mentionsTypePhrase(text) {
    legal. A new creature type is checked against Scryfall's creature catalog first, which
    is how one type of two words is told from two types; if the catalog in hand has not
    got it, it is asked for again (_confirmNewTypes). */
+function _officialListsByKind() {
+  const known = {};
+  for (const k of SUBTYPE_KINDS) known[k] = TypeCatalog.officialList(k);
+  return known;
+}
 const _typesToConfirm = [];
 let _confirming = null;
 
 function learnTypesFromCard(card, confirmed) {
   // (Its name too, for "all names of nonlegendary creature cards": Spy Kit.)
-  if (typeof _learnCardName === 'function') _learnCardName(card);
+  _learnCardName(card);
   // (Only Scryfall's card objects: not the cards the site makes up for abilities and copies.)
   // (A legal card is real whichever printing is in hand: an Unfinity card, a gold-bordered or
   // Magic Online printing of Taiga. Otherwise the printing has to say so.)
@@ -311,10 +311,8 @@ function learnTypesFromCard(card, confirmed) {
     _typesToConfirm.push(card);
     Promise.resolve().then(_confirmNewTypes);   // (one request at a time)
   } else {
-    const known = {};
-    for (const k of SUBTYPE_KINDS) known[k] = TypeCatalog.officialList(k);
     const today = new Date().toISOString().slice(0, 10);
-    const { official } = deriveSubtypes([card], catalogs, known, today), found = {};
+    const { official } = deriveSubtypes([card], catalogs, _officialListsByKind(), today), found = {};
     for (const k of SUBTYPE_KINDS) found[k] = Object.keys(official[k]);
     changed = changed.concat(TypeCatalog.addOfficialTypes(found));
   }
@@ -363,9 +361,7 @@ const TYPES_UPDATE_MAX_PAGES = 60;        // per window: one has about 8
 const TYPES_UPDATE_MAX_NEW = 300;         // per window
 const TYPES_UPDATE_PAUSE_MS = 1100;       // half of Scryfall's limit, leaving the player's searches room
 
-function _dayPlus(day, n) {
-  return new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
-}
+function _dayPlus(day, n) { return new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10); }
 
 function _typesUpdateQuery(from, to) {
   return `date>=${from} date<=${to} (((f:vintage or f:legacy or f:commander or banned:vintage or banned:commander) -is:reprint) or t:plane or t:dungeon)`;
@@ -441,9 +437,7 @@ async function updateTypesFromScryfall(store, now) {
     const catalogs = TypeCatalog.scryfallCatalogs;
     for (const [from, to] of _typeUpdateWindows(asOf, today, covered)) {
       const cards = await _fetchCardsForTypes(_typesUpdateQuery(from, to));
-      const known = {};
-      for (const k of SUBTYPE_KINDS) known[k] = TypeCatalog.officialList(k);
-      const derived = deriveSubtypes(cards, catalogs, known, today);
+      const derived = deriveSubtypes(cards, catalogs, _officialListsByKind(), today);
       const fresh = {};
       let count = 0;
       for (const k of SUBTYPE_KINDS) {
