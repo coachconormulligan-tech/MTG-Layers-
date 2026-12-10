@@ -1,0 +1,15 @@
+{
+  "name": "Order: Living Lands waits for Blood Moon (CR 613.8a)",
+  "notes": "Dependency-order set. Living Lands (\"All Forests are 1/1 creatures that are still lands\") is older than Blood Moon, but Blood Moon changes what Living Lands applies to (Breeding Pool stops being a Forest), so Living Lands depends on it and applies after it. Breeding Pool is a Mountain and not a creature; the basic Forest is a 1/1 land creature.",
+  "steps": [
+    { "add": "Living Lands" },
+    { "add": "Breeding Pool" },
+    { "add": "Forest" },
+    { "add": "Blood Moon" }
+  ],
+  "asserts": [
+    { "order": { "4": ["Blood Moon", "Living Lands"] } },
+    { "perm": "Breeding Pool", "final": { "types": ["Land"], "subtypes": ["Mountain"], "power": null } },
+    { "perm": "Forest", "final": { "types": { "$includes": ["Land", "Creature"] }, "subtypes": ["Forest"], "power": 1, "toughness": 1 } }
+  ]
+}

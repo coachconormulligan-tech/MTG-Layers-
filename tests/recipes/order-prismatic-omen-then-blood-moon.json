@@ -1,0 +1,50 @@
+{
+  "name": "Order: Prismatic Omen then Blood Moon, by timestamp (no dependency)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Neither changes what the other applies to or whether it exists, so timestamps decide in layer 4. Blood Moon is newer: Breeding Pool ends a Mountain only (CR 305.7). The basic Forest is not nonbasic, so it keeps every type the Omen gave it.",
+  "steps": [
+    {
+      "add": "Prismatic Omen"
+    },
+    {
+      "add": "Breeding Pool"
+    },
+    {
+      "add": "Forest"
+    },
+    {
+      "add": "Blood Moon"
+    }
+  ],
+  "asserts": [
+    {
+      "order": {
+        "4": [
+          "Prismatic Omen",
+          "Blood Moon"
+        ]
+      }
+    },
+    {
+      "perm": "Breeding Pool",
+      "final": {
+        "subtypes": [
+          "Mountain"
+        ]
+      }
+    },
+    {
+      "perm": "Forest",
+      "final": {
+        "subtypes": {
+          "$includes": [
+            "Plains",
+            "Island",
+            "Swamp",
+            "Mountain",
+            "Forest"
+          ]
+        }
+      }
+    }
+  ]
+}

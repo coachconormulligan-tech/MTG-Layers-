@@ -1,0 +1,57 @@
+{
+  "name": "Order: Giant Growth cast before Turn to Frog still counts (7b before 7c)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Setting base P/T (7b) comes before modifying it (7c, counters included) whatever the timestamps. Grizzly Bears with a +1/+1 counter, Giant Growth, then Turn to Frog: base 1/1, +3/+3, +1/+1 = 5/5 blue Frog.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@bears",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "add": "Giant Growth",
+      "spell": true,
+      "as": "gg"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@gg",
+        "@bears"
+      ]
+    },
+    {
+      "add": "Turn to Frog",
+      "spell": true,
+      "as": "frog"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@frog",
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 5,
+        "toughness": 5,
+        "colors": [
+          "U"
+        ],
+        "subtypes": [
+          "Frog"
+        ]
+      }
+    }
+  ]
+}

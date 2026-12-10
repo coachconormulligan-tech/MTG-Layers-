@@ -1,0 +1,27 @@
+{
+  "name": "Order: Levitation's flying (6) counts for Favorable Winds (7c)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Favorable Winds (\"Creatures you control with flying get +1/+1\") is older, but layer 6 comes before 7c, so Grizzly Bears has flying from Levitation when Favorable Winds looks: 3/3.",
+  "steps": [
+    {
+      "add": "Favorable Winds"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Levitation"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": [
+          "Flying"
+        ],
+        "power": 3,
+        "toughness": 3
+      }
+    }
+  ]
+}

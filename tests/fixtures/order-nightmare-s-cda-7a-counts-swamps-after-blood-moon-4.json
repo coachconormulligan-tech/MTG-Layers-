@@ -1,0 +1,972 @@
+{
+ "name": "Order: Nightmare's CDA (7a) counts Swamps after Blood Moon (4)",
+ "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). A characteristic-defining ability is applied in 7a, after every type change. Blood Moon makes Watery Grave a Mountain only, so Nightmare counts one Swamp (the basic): 1/1.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Swamp"
+   },
+   {
+    "add": "Watery Grave"
+   },
+   {
+    "add": "Nightmare"
+   },
+   {
+    "add": "Blood Moon"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Watery Grave",
+   "final": {
+    "subtypes": [
+     "Mountain"
+    ]
+   }
+  },
+  {
+   "perm": "Nightmare",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "b233b117-9369-45c1-80c5-cc857386b6be",
+     "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+     "multiverse_ids": [],
+     "tcgplayer_id": 723325,
+     "name": "Swamp",
+     "lang": "en",
+     "released_at": "2027-04-09",
+     "uri": "https://api.scryfall.com/cards/b233b117-9369-45c1-80c5-cc857386b6be",
+     "scryfall_uri": "https://scryfall.com/card/mdd/296/swamp?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-09T20:40:37Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.jpg?1791578437",
+      "normal": "https://cards.scryfall.io/normal/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.jpg?1791578437",
+      "large": "https://cards.scryfall.io/large/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.jpg?1791578437",
+      "png": "https://cards.scryfall.io/png/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.png?1791578437",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.jpg?1791578437",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.jpg?1791578437",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.webp?1791578437",
+      "grid": "https://cards.scryfall.io/grid/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.webp?1791578437",
+      "display": "https://cards.scryfall.io/display/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.webp?1791578437",
+      "art": "https://cards.scryfall.io/art/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.webp?1791578437",
+      "crop": "https://cards.scryfall.io/crop/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.webp?1791578437",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.jpg?1791578437"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Basic Land — Swamp",
+     "oracle_text": "({T}: Add {B}.)",
+     "colors": [],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "B"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set": "mdd",
+     "set_name": "Marvel: Darkhold Destiny",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amdd&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mdd?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b233b117-9369-45c1-80c5-cc857386b6be/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A56719f6a-1a6c-4c0a-8d21-18f7d7350b68&unique=prints",
+     "collector_number": "296",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"Svartalfheim is the realm of the Dark Elves, so keep your wits about you, heroes. They battle with foul magic and poisoned blades, and they care not if they win. They care only that we lose.\"\n—Sif",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Maojin Lee",
+     "artist_ids": [
+      "aa40e688-7c3b-4242-b2d3-4bc7b722fbb5"
+     ],
+     "illustration_id": "03bb3921-9cb4-4a4d-a43d-203f80349168",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "preview": {
+      "source": "TheGamer",
+      "source_uri": "https://www.thegamer.com/mtg-marvel-darkhold-destiny-universes-beyond-reveal/",
+      "previewed_at": "2026-10-09"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSwamp",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSwamp",
+      "edhrec": "https://edhrec.com/route/?cc=Swamp"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F723325%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Swamp&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Swamp&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "5525d6a6-e532-4047-9da4-bfae7927fecc",
+     "oracle_id": "fc9ec820-4245-4a96-b009-5308a818ca58",
+     "multiverse_ids": [],
+     "resource_id": "9CEBD06C1D29E964DB7BE1DD63F073A7402799A07357ADF1816F0DD2098F2205",
+     "mtgo_id": 158752,
+     "tcgplayer_id": 729649,
+     "cardmarket_id": 918010,
+     "name": "Watery Grave",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/5525d6a6-e532-4047-9da4-bfae7927fecc",
+     "scryfall_uri": "https://scryfall.com/card/trk/306/watery-grave?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-14T13:47:40Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.jpg?1784036860",
+      "normal": "https://cards.scryfall.io/normal/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.jpg?1784036860",
+      "large": "https://cards.scryfall.io/large/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.jpg?1784036860",
+      "png": "https://cards.scryfall.io/png/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.png?1784036860",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.jpg?1784036860",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.jpg?1784036860",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.webp?1784036860",
+      "grid": "https://cards.scryfall.io/grid/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.webp?1784036860",
+      "display": "https://cards.scryfall.io/display/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.webp?1784036860",
+      "art": "https://cards.scryfall.io/art/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.webp?1784036860",
+      "crop": "https://cards.scryfall.io/crop/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.webp?1784036860",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/5/5525d6a6-e532-4047-9da4-bfae7927fecc.jpg?1784036860"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land — Island Swamp",
+     "oracle_text": "({T}: Add {U} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped.",
+     "colors": [],
+     "color_identity": [
+      "B",
+      "U"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "B",
+      "U"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b47039dc-da5a-448c-8feb-e77d458108a6",
+     "set": "trk",
+     "set_name": "Star Trek",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/b47039dc-da5a-448c-8feb-e77d458108a6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5525d6a6-e532-4047-9da4-bfae7927fecc/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Afc9ec820-4245-4a96-b009-5308a818ca58&unique=prints",
+     "collector_number": "306",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Earth's restored cetacean population eventually came to see the wreck of the *Bounty* as a sort of holy site.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Raymond Bonilla",
+     "artist_ids": [
+      "39fcaaac-bf5d-4c43-ae20-4cf4921a44fa"
+     ],
+     "illustration_id": "6de13c1f-9fa8-447f-b017-50c4d5d629df",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 49,
+     "penny_rank": 46,
+     "prices": {
+      "usd": "7.62",
+      "usd_foil": "8.31",
+      "usd_etched": null,
+      "eur": "7.16",
+      "eur_foil": "7.64",
+      "tix": "0.01"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWatery%2BGrave",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWatery%2BGrave",
+      "edhrec": "https://edhrec.com/route/?cc=Watery+Grave"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F729649%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=918010&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/158752?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "052022ff-795f-4f50-a45c-91cf8be9fbe9",
+     "oracle_id": "375932e6-1b3e-48dc-8154-9b664c3add34",
+     "multiverse_ids": [
+      429906
+     ],
+     "mtgo_id": 64328,
+     "mtgo_foil_id": 64329,
+     "tcgplayer_id": 131391,
+     "cardmarket_id": 297409,
+     "name": "Nightmare",
+     "lang": "en",
+     "released_at": "2017-04-15",
+     "uri": "https://api.scryfall.com/cards/052022ff-795f-4f50-a45c-91cf8be9fbe9",
+     "scryfall_uri": "https://scryfall.com/card/w17/17/nightmare?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:55:47Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.jpg?1783936547",
+      "normal": "https://cards.scryfall.io/normal/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.jpg?1783936547",
+      "large": "https://cards.scryfall.io/large/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.jpg?1783936547",
+      "png": "https://cards.scryfall.io/png/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.png?1783936547",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.jpg?1783936547",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.jpg?1783936547",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.webp?1783936547",
+      "grid": "https://cards.scryfall.io/grid/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.webp?1783936547",
+      "display": "https://cards.scryfall.io/display/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.webp?1783936547",
+      "art": "https://cards.scryfall.io/art/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.webp?1783936547",
+      "crop": "https://cards.scryfall.io/crop/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.webp?1783936547",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/5/052022ff-795f-4f50-a45c-91cf8be9fbe9.jpg?1783936547"
+     },
+     "mana_cost": "{5}{B}",
+     "cmc": 6,
+     "type_line": "Creature — Nightmare Horse",
+     "oracle_text": "Flying (This creature can't be blocked except by creatures with flying or reach.)\nNightmare's power and toughness are each equal to the number of Swamps you control.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "2027da7f-c82a-4080-af34-4b9edf7c5132",
+     "set": "w17",
+     "set_name": "Welcome Deck 2017",
+     "set_type": "starter",
+     "set_uri": "https://api.scryfall.com/sets/2027da7f-c82a-4080-af34-4b9edf7c5132",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aw17&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/w17?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/052022ff-795f-4f50-a45c-91cf8be9fbe9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A375932e6-1b3e-48dc-8154-9b664c3add34&unique=prints",
+     "collector_number": "17",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "The thunder of its hooves beats dreams into despair.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Vance Kovacs",
+     "artist_ids": [
+      "b5516011-4722-4fc8-8542-102cecc52b71"
+     ],
+     "illustration_id": "39886f87-d550-428a-90d5-eabfcf2451a8",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "starterdeck"
+     ],
+     "edhrec_rank": 14341,
+     "penny_rank": 11649,
+     "prices": {
+      "usd": "0.24",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.13",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=429906&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNightmare",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNightmare",
+      "edhrec": "https://edhrec.com/route/?cc=Nightmare"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F131391%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=297409&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/64328?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "d072e9ca-aae7-45dc-8025-3ce590bae63f",
+     "oracle_id": "94fac5fe-97d5-4c12-a80c-8efff9d853ae",
+     "multiverse_ids": [
+      489791
+     ],
+     "mtgo_id": 82270,
+     "tcgplayer_id": 218848,
+     "cardmarket_id": 485929,
+     "name": "Blood Moon",
+     "lang": "en",
+     "released_at": "2020-08-07",
+     "uri": "https://api.scryfall.com/cards/d072e9ca-aae7-45dc-8025-3ce590bae63f",
+     "scryfall_uri": "https://scryfall.com/card/2xm/118/blood-moon?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:09:31Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "normal": "https://cards.scryfall.io/normal/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "large": "https://cards.scryfall.io/large/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "png": "https://cards.scryfall.io/png/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.png?1783930171",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "grid": "https://cards.scryfall.io/grid/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "display": "https://cards.scryfall.io/display/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "art": "https://cards.scryfall.io/art/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "crop": "https://cards.scryfall.io/crop/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171"
+     },
+     "mana_cost": "{2}{R}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "Nonbasic lands are Mountains.",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "banned",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "banned",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set": "2xm",
+     "set_name": "Double Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2xm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2xm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d072e9ca-aae7-45dc-8025-3ce590bae63f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A94fac5fe-97d5-4c12-a80c-8efff9d853ae&unique=prints",
+     "collector_number": "118",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Heavy light flooded across the landscape, cloaking everything in deep crimson.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Franz Vohwinkel",
+     "artist_ids": [
+      "3a243c17-3baa-4b53-9599-645311cd7d3d"
+     ],
+     "illustration_id": "4dbd1828-6c6b-45ac-a32a-534a44ee0a28",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1592,
+     "preview": {
+      "source": "MTGGoldfish",
+      "source_uri": "https://www.mtggoldfish.com/articles/turning-red-exclusive-double-masters-previews",
+      "previewed_at": "2020-07-27"
+     },
+     "prices": {
+      "usd": "7.18",
+      "usd_foil": "8.23",
+      "usd_etched": null,
+      "eur": "6.28",
+      "eur_foil": "9.31",
+      "tix": "2.42"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489791&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBlood%2BMoon",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBlood%2BMoon",
+      "edhrec": "https://edhrec.com/route/?cc=Blood+Moon"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F218848%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=485929&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/82270?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Swamp",
+    "final": {
+     "name": "Swamp",
+     "controller": "player_0",
+     "supertypes": [
+      "Basic"
+     ],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Swamp"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {B}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Watery Grave",
+    "final": {
+     "name": "Watery Grave",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Mountain"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {R}."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Blood Moon"
+     ]
+    }
+   },
+   {
+    "perm": "Nightmare",
+    "final": {
+     "name": "Nightmare",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Nightmare",
+      "Horse"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Flying",
+      "this card's power and toughness are each equal to the number of Swamps you control."
+     ]
+    },
+    "changedBy": {
+     "7a": [
+      "Nightmare"
+     ]
+    }
+   },
+   {
+    "perm": "Blood Moon",
+    "final": {
+     "name": "Blood Moon",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Nonbasic lands are Mountains."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Blood Moon"
+   ],
+   "7a": [
+    "Nightmare"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Nightmare",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "Swamps you control",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Blood Moon",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "global",
+    "params": {
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "land",
+     "subtypes": [
+      "Mountain"
+     ]
+    }
+   }
+  ]
+ }
+}

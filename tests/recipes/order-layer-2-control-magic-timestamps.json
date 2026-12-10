@@ -1,0 +1,86 @@
+{
+  "name": "Order: two Control Magics on one creature, the newer wins (layer 2 timestamps)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Control-changing effects apply in timestamp order, so the later Control Magic decides. Grizzly Bears (the opponent's) was taken by my Control Magic, then taken back by the opponent's: the opponent controls it and my Glorious Anthem does not reach it (2/2). Runeclaw Bear (mine) was taken by the opponent, then taken back by me: 3/3.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Glorious Anthem"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "theirs",
+      "controller": "p2"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "as": "mine"
+    },
+    {
+      "add": "Control Magic",
+      "as": "m1"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@m1",
+        "@theirs"
+      ]
+    },
+    {
+      "add": "Control Magic",
+      "as": "t1",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t1",
+        "@theirs"
+      ]
+    },
+    {
+      "add": "Control Magic",
+      "as": "t2",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t2",
+        "@mine"
+      ]
+    },
+    {
+      "add": "Control Magic",
+      "as": "m2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@m2",
+        "@mine"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "power": 3,
+        "toughness": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Order: Clone copies copiable values (layer 1), not Turn to Frog's changes",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). A copy takes only the copiable values (CR 707.2): Grizzly Bears under Turn to Frog is a 1/1 blue Frog, but Clone copying it is a 2/2 green Bear named Grizzly Bears.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Turn to Frog",
+      "spell": true,
+      "as": "frog"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@frog",
+        "@bears"
+      ]
+    },
+    {
+      "add": "Clone",
+      "as": "clone"
+    },
+    {
+      "copy": [
+        "@clone",
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Clone",
+      "final": {
+        "name": "Grizzly Bears",
+        "power": 2,
+        "toughness": 2,
+        "colors": [
+          "G"
+        ],
+        "subtypes": [
+          "Bear"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 1,
+        "toughness": 1,
+        "colors": [
+          "U"
+        ],
+        "subtypes": [
+          "Frog"
+        ]
+      }
+    }
+  ]
+}

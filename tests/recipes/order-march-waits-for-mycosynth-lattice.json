@@ -1,0 +1,88 @@
+{
+  "name": "Order: March of the Machines waits for Mycosynth Lattice (CR 613.8a)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). March of the Machines is older, but Mycosynth Lattice makes every permanent an artifact and so changes what March applies to: March depends on Lattice. Every noncreature permanent becomes an artifact creature with P/T equal to its mana value (layer 7b), then Glorious Anthem adds +1/+1 (7c) to all of them, itself included. Grizzly Bears was already a creature, so March leaves its P/T alone; Lattice makes everything colorless (layer 5).",
+  "steps": [
+    {
+      "add": "March of the Machines"
+    },
+    {
+      "add": "Forest"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Glorious Anthem"
+    },
+    {
+      "add": "Mycosynth Lattice"
+    }
+  ],
+  "asserts": [
+    {
+      "order": {
+        "4": [
+          "Mycosynth Lattice",
+          "March of the Machines"
+        ]
+      }
+    },
+    {
+      "perm": "Forest",
+      "final": {
+        "types": {
+          "$includes": [
+            "Land",
+            "Artifact",
+            "Creature"
+          ]
+        },
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "perm": "Glorious Anthem",
+      "final": {
+        "types": {
+          "$includes": [
+            "Enchantment",
+            "Artifact",
+            "Creature"
+          ]
+        },
+        "power": 4,
+        "toughness": 4,
+        "colors": []
+      }
+    },
+    {
+      "perm": "Mycosynth Lattice",
+      "final": {
+        "power": 7,
+        "toughness": 7
+      }
+    },
+    {
+      "perm": "March of the Machines",
+      "final": {
+        "power": 5,
+        "toughness": 5
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "types": {
+          "$includes": [
+            "Artifact",
+            "Creature"
+          ]
+        },
+        "power": 3,
+        "toughness": 3,
+        "colors": []
+      }
+    }
+  ]
+}

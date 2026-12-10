@@ -1,0 +1,58 @@
+{
+  "name": "Order: Life and Limb / Blood Moon dependency loop, Blood Moon older (CR 613.8b)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). The same loop with Blood Moon older, so it applies first: Breeding Pool becomes a Mountain (no longer a Forest), and the Changeling is not a land yet, so Blood Moon leaves it alone. Then Life and Limb: Breeding Pool is no Forest or Saproling, so it stays a plain Mountain land; the Changeling becomes a green 1/1 Saproling Forest land creature and stays a Forest, as Blood Moon has already been applied.",
+  "steps": [
+    {
+      "add": "Blood Moon"
+    },
+    {
+      "add": "Breeding Pool"
+    },
+    {
+      "add": "Amoeboid Changeling"
+    },
+    {
+      "add": "Life and Limb"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Breeding Pool",
+      "final": {
+        "types": [
+          "Land"
+        ],
+        "subtypes": [
+          "Mountain"
+        ],
+        "colors": [],
+        "power": null
+      }
+    },
+    {
+      "perm": "Amoeboid Changeling",
+      "final": {
+        "types": {
+          "$includes": [
+            "Land",
+            "Creature"
+          ]
+        },
+        "subtypes": {
+          "$includes": [
+            "Forest",
+            "Saproling"
+          ],
+          "$excludes": [
+            "Mountain"
+          ]
+        },
+        "colors": [
+          "G"
+        ],
+        "power": 1,
+        "toughness": 1
+      }
+    }
+  ]
+}

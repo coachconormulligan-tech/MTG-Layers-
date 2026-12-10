@@ -1,0 +1,82 @@
+{
+  "name": "Order: two base-P/T setters follow timestamps in 7b",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Turn to Frog (base 1/1) and Sorceress Queen's ability (base 0/2) are both 7b with no dependency, so the later one wins. Bears A: Frog, then Queen = 0/2. Bears B: Queen, then Frog = 1/1.",
+  "steps": [
+    {
+      "add": "Sorceress Queen",
+      "as": "queen"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "a"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Turn to Frog",
+      "spell": true,
+      "as": "fa"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@fa",
+        "@a"
+      ]
+    },
+    {
+      "fire": "@queen",
+      "activated": 0,
+      "as": "qa"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@qa",
+        "@a"
+      ]
+    },
+    {
+      "fire": "@queen",
+      "activated": 0,
+      "as": "qb"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@qb",
+        "@b"
+      ]
+    },
+    {
+      "add": "Turn to Frog",
+      "spell": true,
+      "as": "fb"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@fb",
+        "@b"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears A",
+      "final": {
+        "power": 0,
+        "toughness": 2
+      }
+    },
+    {
+      "perm": "Grizzly Bears B",
+      "final": {
+        "power": 1,
+        "toughness": 1
+      }
+    }
+  ]
+}

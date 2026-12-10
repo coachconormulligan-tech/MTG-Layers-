@@ -1,0 +1,33 @@
+{
+  "name": "Order: Dress Down older than the Slivers, their grants never start (CR 613.8a)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Dress Down is older than Winged Sliver and Muscle Sliver. Removing the Slivers' abilities changes whether their effects exist, so those effects depend on Dress Down and wait for it, and then do not exist: no Sliver flies or gets +1/+1. (By timestamp alone Winged Sliver's flying would come after Dress Down and stay.)",
+  "steps": [
+    {
+      "add": "Dress Down"
+    },
+    {
+      "add": "Winged Sliver"
+    },
+    {
+      "add": "Muscle Sliver"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Winged Sliver",
+      "final": {
+        "abilities": [],
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "perm": "Muscle Sliver",
+      "final": {
+        "abilities": [],
+        "power": 1,
+        "toughness": 1
+      }
+    }
+  ]
+}

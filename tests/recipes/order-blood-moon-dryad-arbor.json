@@ -1,0 +1,44 @@
+{
+  "name": "Order: Blood Moon on Dryad Arbor changes only its land type",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Blood Moon sets a nonbasic land's land type (CR 305.7): Dryad Arbor is a Mountain Dryad land creature with {T}: Add {R}, still green (its color indicator) and 1/1.",
+  "steps": [
+    {
+      "add": "Dryad Arbor"
+    },
+    {
+      "add": "Blood Moon"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Dryad Arbor",
+      "final": {
+        "types": {
+          "$includes": [
+            "Land",
+            "Creature"
+          ]
+        },
+        "subtypes": {
+          "$includes": [
+            "Mountain",
+            "Dryad"
+          ],
+          "$excludes": [
+            "Forest"
+          ]
+        },
+        "colors": [
+          "G"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "abilities": {
+          "$includes": [
+            "{T}: Add {R}."
+          ]
+        }
+      }
+    }
+  ]
+}

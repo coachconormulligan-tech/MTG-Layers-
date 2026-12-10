@@ -1,0 +1,51 @@
+{
+  "name": "Order: Control Magic (layer 2) decides who Glorious Anthem reaches (7c)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Control changes come first, so the opponent's Grizzly Bears, taken with Control Magic, is a creature I control when Glorious Anthem applies: 3/3. The opponent's Runeclaw Bear stays 2/2.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Glorious Anthem"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "stolen",
+      "controller": "p2"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "controller": "p2"
+    },
+    {
+      "add": "Control Magic",
+      "as": "cm"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@cm",
+        "@stolen"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 3,
+        "toughness": 3
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    }
+  ]
+}

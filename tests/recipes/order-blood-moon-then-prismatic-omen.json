@@ -1,0 +1,39 @@
+{
+  "name": "Order: Blood Moon then Prismatic Omen, by timestamp (no dependency)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). The same board with Prismatic Omen newer: Breeding Pool becomes a Mountain, then gains every basic land type.",
+  "steps": [
+    {
+      "add": "Blood Moon"
+    },
+    {
+      "add": "Breeding Pool"
+    },
+    {
+      "add": "Prismatic Omen"
+    }
+  ],
+  "asserts": [
+    {
+      "order": {
+        "4": [
+          "Blood Moon",
+          "Prismatic Omen"
+        ]
+      }
+    },
+    {
+      "perm": "Breeding Pool",
+      "final": {
+        "subtypes": {
+          "$includes": [
+            "Plains",
+            "Island",
+            "Swamp",
+            "Mountain",
+            "Forest"
+          ]
+        }
+      }
+    }
+  ]
+}

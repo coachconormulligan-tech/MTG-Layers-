@@ -1,0 +1,47 @@
+{
+  "name": "Order: Kormus Bell waits for Urborg (CR 613.8a)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Kormus Bell (\"All Swamps are 1/1 black creatures that are still lands\") is older than Urborg, but Urborg makes every land a Swamp and so changes what Kormus Bell applies to: Kormus Bell depends on Urborg and applies after it. A basic Forest is a 1/1 black Forest Swamp land creature.",
+  "steps": [
+    {
+      "add": "Kormus Bell"
+    },
+    {
+      "add": "Forest"
+    },
+    {
+      "add": "Urborg, Tomb of Yawgmoth"
+    }
+  ],
+  "asserts": [
+    {
+      "order": {
+        "4": [
+          "Urborg, Tomb of Yawgmoth",
+          "Kormus Bell"
+        ]
+      }
+    },
+    {
+      "perm": "Forest",
+      "final": {
+        "types": {
+          "$includes": [
+            "Land",
+            "Creature"
+          ]
+        },
+        "subtypes": {
+          "$includes": [
+            "Forest",
+            "Swamp"
+          ]
+        },
+        "power": 1,
+        "toughness": 1,
+        "colors": [
+          "B"
+        ]
+      }
+    }
+  ]
+}

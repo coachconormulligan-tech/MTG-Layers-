@@ -1,0 +1,84 @@
+{
+  "name": "Order: Magical Hack's text change (layer 3) comes before Living Lands and Blood Moon (layer 4)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Magical Hack changes Living Lands to \"All Islands are 1/1 creatures that are still lands\" in layer 3, before any type change. The basic Island is a 1/1 land creature, the basic Forest is not. Breeding Pool (Forest Island) would be an Island, but the changed Living Lands still depends on Blood Moon (newer), which makes it a Mountain only: no creature.",
+  "steps": [
+    {
+      "add": "Living Lands",
+      "as": "ll"
+    },
+    {
+      "add": "Island"
+    },
+    {
+      "add": "Forest"
+    },
+    {
+      "add": "Breeding Pool"
+    },
+    {
+      "add": "Blood Moon"
+    },
+    {
+      "add": "Magical Hack",
+      "spell": true,
+      "as": "hack"
+    },
+    {
+      "call": [
+        "setTextChangeConfig",
+        "@hack",
+        "@ll",
+        [
+          {
+            "from": "Forest",
+            "to": "Island"
+          }
+        ]
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Living Lands",
+      "final": {
+        "abilities": [
+          "All Islands are 1/1 creatures that are still lands."
+        ]
+      }
+    },
+    {
+      "perm": "Island",
+      "final": {
+        "types": {
+          "$includes": [
+            "Land",
+            "Creature"
+          ]
+        },
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "perm": "Forest",
+      "final": {
+        "types": [
+          "Land"
+        ],
+        "power": null
+      }
+    },
+    {
+      "perm": "Breeding Pool",
+      "final": {
+        "types": [
+          "Land"
+        ],
+        "subtypes": [
+          "Mountain"
+        ],
+        "power": null
+      }
+    }
+  ]
+}

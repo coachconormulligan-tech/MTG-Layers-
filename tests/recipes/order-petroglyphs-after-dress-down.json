@@ -1,0 +1,35 @@
+{
+  "name": "Order: Muraganda Petroglyphs (7c) sees what Dress Down left (6)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Losing abilities (layer 6) comes before P/T changes (7c), whatever the timestamps: under Dress Down, Serra Angel has no abilities, so Muraganda Petroglyphs gives it +2/+2 (6/6); Grizzly Bears had none anyway (4/4).",
+  "steps": [
+    {
+      "add": "Muraganda Petroglyphs"
+    },
+    {
+      "add": "Serra Angel"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Dress Down"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": [],
+        "power": 6,
+        "toughness": 6
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 4,
+        "toughness": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Order: Levitation then Gravity Sphere, by timestamp; Favorable Winds sees no flying",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Granting flying to my creatures and \"All creatures lose flying\" do not depend on each other, so the newer, Gravity Sphere, wins: Grizzly Bears has no flying, and Favorable Winds gives it nothing (2/2).",
+  "steps": [
+    {
+      "add": "Favorable Winds"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Levitation"
+    },
+    {
+      "add": "Gravity Sphere"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": [],
+        "power": 2,
+        "toughness": 2
+      }
+    }
+  ]
+}

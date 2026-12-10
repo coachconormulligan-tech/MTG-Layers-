@@ -1,0 +1,53 @@
+{
+  "name": "Order: Humility + Opalescence, Humility newer",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). The other half of the classic puzzle (the Opalescence-newer board is its own recipe). Opalescence makes Humility a creature (layer 4); in 7b both set base P/T and the later timestamp wins, so with Humility newer every creature, Humility included, is 1/1. Opalescence is not a creature (it says \"each other\").",
+  "steps": [
+    {
+      "add": "Opalescence"
+    },
+    {
+      "add": "Humility"
+    },
+    {
+      "add": "Grizzly Bears"
+    }
+  ],
+  "asserts": [
+    {
+      "order": {
+        "7b": [
+          "Opalescence",
+          "Humility"
+        ]
+      }
+    },
+    {
+      "perm": "Humility",
+      "final": {
+        "types": [
+          "Enchantment",
+          "Creature"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "abilities": []
+      }
+    },
+    {
+      "perm": "Opalescence",
+      "final": {
+        "types": [
+          "Enchantment"
+        ],
+        "power": null
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 1,
+        "toughness": 1
+      }
+    }
+  ]
+}

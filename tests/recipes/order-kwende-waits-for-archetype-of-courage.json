@@ -1,0 +1,39 @@
+{
+  "name": "Order: Kwende waits for Archetype of Courage in layer 6 (CR 613.8a)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Kwende (\"Creatures you control with first strike have double strike\") is older, but Archetype of Courage gives first strike to my creatures and so changes what Kwende applies to: Kwende depends on it and applies after it. Grizzly Bears and the Archetype itself have first strike and double strike.",
+  "steps": [
+    {
+      "add": "Kwende, Pride of Femeref"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Archetype of Courage"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "First strike",
+            "Double strike"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Archetype of Courage",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "First strike",
+            "Double strike"
+          ]
+        }
+      }
+    }
+  ]
+}

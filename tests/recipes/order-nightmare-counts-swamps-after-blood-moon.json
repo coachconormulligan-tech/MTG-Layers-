@@ -1,0 +1,35 @@
+{
+  "name": "Order: Nightmare's CDA (7a) counts Swamps after Blood Moon (4)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). A characteristic-defining ability is applied in 7a, after every type change. Blood Moon makes Watery Grave a Mountain only, so Nightmare counts one Swamp (the basic): 1/1.",
+  "steps": [
+    {
+      "add": "Swamp"
+    },
+    {
+      "add": "Watery Grave"
+    },
+    {
+      "add": "Nightmare"
+    },
+    {
+      "add": "Blood Moon"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Watery Grave",
+      "final": {
+        "subtypes": [
+          "Mountain"
+        ]
+      }
+    },
+    {
+      "perm": "Nightmare",
+      "final": {
+        "power": 1,
+        "toughness": 1
+      }
+    }
+  ]
+}

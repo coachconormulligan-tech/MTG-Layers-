@@ -1,0 +1,90 @@
+{
+  "name": "Order: Flight and Frogify follow timestamps in layer 6 (CR 613.7)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Granting flying and losing all abilities are both layer 6 and neither depends on the other (Frogify takes the creature's abilities, not Flight's), so timestamps decide. Bears A got Flight, then Frogify: no flying. Bears B got Frogify, then Flight: flying. Both are 1/1 blue Frogs.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "a"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Flight",
+      "as": "f1"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@f1",
+        "@a"
+      ]
+    },
+    {
+      "add": "Frogify",
+      "as": "g1"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@g1",
+        "@a"
+      ]
+    },
+    {
+      "add": "Frogify",
+      "as": "g2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@g2",
+        "@b"
+      ]
+    },
+    {
+      "add": "Flight",
+      "as": "f2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@f2",
+        "@b"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears A",
+      "final": {
+        "abilities": [],
+        "power": 1,
+        "toughness": 1,
+        "colors": [
+          "U"
+        ],
+        "subtypes": [
+          "Frog"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears B",
+      "final": {
+        "abilities": [
+          "Flying"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "colors": [
+          "U"
+        ],
+        "subtypes": [
+          "Frog"
+        ]
+      }
+    }
+  ]
+}

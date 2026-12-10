@@ -1,0 +1,60 @@
+{
+  "name": "Order: Maskwood Nexus (layer 4) reaches Lord of Atlantis's bonus (layers 6, 7c) whatever the timestamps",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Maskwood Nexus is newer than Lord of Atlantis, but type changes (layer 4) come before ability grants (6) and P/T changes (7c), so my Grizzly Bears is a Merfolk when the Lord's bonus is applied: 3/3 with islandwalk. The opponent's Runeclaw Bear is not a Merfolk; the Lord's \"other\" leaves it out itself.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Lord of Atlantis"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "controller": "p2"
+    },
+    {
+      "add": "Maskwood Nexus"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "subtypes": {
+          "$includes": [
+            "Bear",
+            "Merfolk"
+          ]
+        },
+        "power": 3,
+        "toughness": 3,
+        "abilities": {
+          "$includes": [
+            "Islandwalk"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "power": 2,
+        "toughness": 2,
+        "abilities": []
+      }
+    },
+    {
+      "perm": "Lord of Atlantis",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    }
+  ]
+}

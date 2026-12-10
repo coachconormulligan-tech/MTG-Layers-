@@ -1,0 +1,70 @@
+{
+  "name": "Order: Life and Limb / Blood Moon dependency loop, Life and Limb older (CR 613.8b)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). With a nonland Saproling (Amoeboid Changeling) and a nonbasic Forest (Breeding Pool) on the board, each effect depends on the other: Blood Moon stops Breeding Pool being a Forest (what Life and Limb applies to), and Life and Limb makes the Changeling a nonbasic land (what Blood Moon applies to). A loop is applied in timestamp order. Life and Limb first: both become green 1/1 Saproling Forest land creatures; then Blood Moon makes both Mountains. The colour and P/T come with Life and Limb's layer-4 part (CR 613.6). Without the Changeling only Life and Limb depends, and Breeding Pool would end a plain Mountain (the Taiga recipe).",
+  "steps": [
+    {
+      "add": "Life and Limb"
+    },
+    {
+      "add": "Breeding Pool"
+    },
+    {
+      "add": "Amoeboid Changeling"
+    },
+    {
+      "add": "Blood Moon"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Breeding Pool",
+      "final": {
+        "types": {
+          "$includes": [
+            "Land",
+            "Creature"
+          ]
+        },
+        "subtypes": {
+          "$includes": [
+            "Mountain",
+            "Saproling"
+          ],
+          "$excludes": [
+            "Forest",
+            "Island"
+          ]
+        },
+        "colors": [
+          "G"
+        ],
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "perm": "Amoeboid Changeling",
+      "final": {
+        "types": {
+          "$includes": [
+            "Land",
+            "Creature"
+          ]
+        },
+        "subtypes": {
+          "$includes": [
+            "Mountain"
+          ],
+          "$excludes": [
+            "Forest"
+          ]
+        },
+        "colors": [
+          "G"
+        ],
+        "power": 1,
+        "toughness": 1
+      }
+    }
+  ]
+}

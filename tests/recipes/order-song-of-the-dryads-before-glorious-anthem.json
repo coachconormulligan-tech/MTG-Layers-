@@ -1,0 +1,41 @@
+{
+  "name": "Order: Song of the Dryads makes Serra Angel a land before Glorious Anthem looks (CR 305.7)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Song of the Dryads sets the Angel's types to Forest land (layer 4): it is no creature, so Glorious Anthem does not reach it (the engine keeps a noncreature's printed P/T as data, which the site shows only on creatures, so P/T is not asserted), and as its land type was set it has only the Forest's mana ability (CR 305.7), not flying or vigilance. It is colorless (layer 5).",
+  "steps": [
+    {
+      "add": "Glorious Anthem"
+    },
+    {
+      "add": "Serra Angel",
+      "as": "angel"
+    },
+    {
+      "add": "Song of the Dryads",
+      "as": "song"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@song",
+        "@angel"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "types": [
+          "Land"
+        ],
+        "subtypes": [
+          "Forest"
+        ],
+        "colors": [],
+        "abilities": [
+          "{T}: Add {G}."
+        ]
+      }
+    }
+  ]
+}
