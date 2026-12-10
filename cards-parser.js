@@ -5109,7 +5109,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Skip triggered/activated ability text, and a conditional rider ("If it's not a Vehicle, it has …")
     // (A "When …" inside a quoted ability the subject is also granted is not this sentence's.)
     const gbpRawLower = generalBasePTMatch[1].toLowerCase().replace(/"[^"]*"/g, '""');
-    if (gbpRawLower.includes('whenever ') || gbpRawLower.includes('when ') || /^(?:then\s+)?if\b/.test(gbpFLower) || (gbpFLower.length > 50 && !gbpIsTargetPhrase)) continue;
+    // The length guard leaves out a trailing "with base power and toughness X/Y" qualifier, which
+    // the subject filter reads (_parseBasePTQualifier): "tapped creatures you control with base
+    // power and toughness 4/3 have base power and toughness 16/9" (Andrios, Roaming Explorer).
+    const gbpLenText = gbpFLower.replace(/\s+with\s+base\s+(?:power\s+and\s+toughness\s+\d+\/\d+|power\s+or\s+toughness\s+\d+|(?:power|toughness)\s+\d+)$/, '');
+    if (gbpRawLower.includes('whenever ') || gbpRawLower.includes('when ') || /^(?:then\s+)?if\b/.test(gbpFLower) || (gbpLenText.length > 50 && !gbpIsTargetPhrase)) continue;
     if (_isInTriggeredSentence(generalBasePTMatch.index + generalBasePTMatch[0].length - 1)) continue;
     // "{1}: This creature has base power and toughness 4/4 …" is handled when the ability fires.
     if (_isInActivatedEffect(generalBasePTMatch.index + generalBasePTMatch[0].length - 1)) continue;

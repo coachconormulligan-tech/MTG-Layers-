@@ -1,0 +1,25 @@
+{
+  "name": "Order: three-effect dependency loop, Life and Limb / Yavimaya / Blood Moon, then Yavimaya waits (CR 613.8b-c)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Timestamps: Life and Limb, then Yavimaya, Cradle of Growth, then Blood Moon. On this board the three form one loop: Life and Limb depends on Yavimaya (Yavimaya makes Plains and Yavimaya Forests, so Life and Limb would apply to them), Yavimaya depends on Blood Moon (Blood Moon makes Yavimaya a Mountain, and it loses its ability, CR 305.7), and Blood Moon depends on Life and Limb (Life and Limb makes Amoeboid Changeling, a nonland Saproling, a nonbasic land). Nothing goes the other way except, by the letter of 613.8a, Yavimaya on Life and Limb. No effect is free, so the loop is applied in timestamp order (613.8b): Life and Limb first, while nothing but the Changeling is a Forest or Saproling. Then the order is worked out again (613.8c): Yavimaya still depends on Blood Moon and Blood Moon no longer depends on anything left, so Blood Moon applies next: Yavimaya and the Changeling (now a nonbasic land) become Mountains, losing Forest, and Yavimaya loses its ability, so its effect never applies. Plains stays a plain Plains: applying the three in plain timestamp order instead would make it a Forest. The Changeling keeps Life and Limb's green and 1/1, whose set was fixed in layer 4 (613.6).",
+  "steps": [
+    { "add": "Life and Limb" },
+    { "add": "Plains" },
+    { "add": "Amoeboid Changeling" },
+    { "add": "Yavimaya, Cradle of Growth" },
+    { "add": "Blood Moon" }
+  ],
+  "asserts": [
+    { "perm": "Plains", "final": { "types": ["Land"], "subtypes": ["Plains"] } },
+    { "perm": "Yavimaya, Cradle of Growth", "final": { "types": ["Land"], "subtypes": ["Mountain"] } },
+    {
+      "perm": "Amoeboid Changeling",
+      "final": {
+        "types": { "$includes": ["Land", "Creature"] },
+        "subtypes": { "$includes": ["Mountain", "Saproling"], "$excludes": ["Forest"] },
+        "colors": ["G"],
+        "power": 1,
+        "toughness": 1
+      }
+    }
+  ]
+}

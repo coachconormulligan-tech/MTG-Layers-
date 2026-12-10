@@ -1,0 +1,1004 @@
+{
+ "name": "Order: Andrios waits for Zhalfirin Shapecraft in layer 7b (CR 613.8a)",
+ "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Andrios, Roaming Explorer is attacking and tapped: \"tapped creatures you control with base power and toughness 4/3 have base power and toughness 16/9\". My tapped Grizzly Bears then get Zhalfirin Shapecraft (\"Target creature has base power and toughness 4/3\"), newer. Both set base P/T (layer 7b), and applying the Shapecraft changes what Andrios applies to, so Andrios depends on it and applies after it, though older: the Bears are 4/3, then 16/9. Nothing Andrios does changes the Shapecraft. Andrios itself is printed 4/3 and is 16/9. In plain timestamp order the Bears would end 4/3. Before 2026-12-10 the parser gave Andrios no effect: the subject with its \"with base power and toughness 4/3\" was longer than the base-P/T parser's 50-character limit (generalBasePTRegex, cards-parser.js); the qualifier is now left out of that count.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Andrios, Roaming Explorer",
+    "as": "andrios"
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "bears"
+   },
+   {
+    "call": [
+     "toggleAttacking",
+     "@andrios"
+    ]
+   },
+   {
+    "call": [
+     "toggleTapped",
+     "@andrios"
+    ]
+   },
+   {
+    "call": [
+     "toggleTapped",
+     "@bears"
+    ]
+   },
+   {
+    "add": "Zhalfirin Shapecraft",
+    "as": "zs",
+    "spell": true
+   },
+   {
+    "call": [
+     "setTarget",
+     "@zs",
+     "@bears"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "order": {
+    "7b": [
+     "Zhalfirin Shapecraft",
+     "Andrios, Roaming Explorer"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 16,
+    "toughness": 9
+   }
+  },
+  {
+   "perm": "Andrios, Roaming Explorer",
+   "final": {
+    "power": 16,
+    "toughness": 9
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "597c73b0-c772-4870-b9e3-9498a70fcc3a",
+     "oracle_id": "e1c8c6bf-09e2-49de-9de0-17174b3b8a59",
+     "multiverse_ids": [],
+     "cardmarket_id": 924020,
+     "name": "Andrios, Roaming Explorer",
+     "lang": "en",
+     "released_at": "2022-08-01",
+     "uri": "https://api.scryfall.com/cards/597c73b0-c772-4870-b9e3-9498a70fcc3a",
+     "scryfall_uri": "https://scryfall.com/card/ph21/1/andrios-roaming-explorer?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-11-20T10:30:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.jpg?1795170621",
+      "normal": "https://cards.scryfall.io/normal/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.jpg?1795170621",
+      "large": "https://cards.scryfall.io/large/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.jpg?1795170621",
+      "png": "https://cards.scryfall.io/png/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.png?1795170621",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.jpg?1795170621",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.jpg?1795170621",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.webp?1795170621",
+      "grid": "https://cards.scryfall.io/grid/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.webp?1795170621",
+      "display": "https://cards.scryfall.io/display/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.webp?1795170621",
+      "art": "https://cards.scryfall.io/art/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.webp?1795170621",
+      "crop": "https://cards.scryfall.io/crop/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.webp?1795170621",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.jpg?1795170621"
+     },
+     "mana_cost": "{5}{G}",
+     "cmc": 6,
+     "type_line": "Legendary Artifact Creature — Wizard",
+     "oracle_text": "Reach\nAs long as Andrios is attacking, tapped creatures you control with base power and toughness 4/3 have base power and toughness 16/9.\n{T}: Add {W}{U}{B}{R}{G}. Creature spells you spend this mana to cast have their base power and toughness become 4/3.",
+     "power": "4",
+     "toughness": "3",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "keywords": [
+      "Reach"
+     ],
+     "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "38549f4f-6e79-46d9-b2f9-52ab0245ee06",
+     "set": "ph21",
+     "set_name": "2021 Heroes of the Realm",
+     "set_type": "funny",
+     "set_uri": "https://api.scryfall.com/sets/38549f4f-6e79-46d9-b2f9-52ab0245ee06",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aph21&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ph21?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/597c73b0-c772-4870-b9e3-9498a70fcc3a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae1c8c6bf-09e2-49de-9de0-17174b3b8a59&unique=prints",
+     "collector_number": "1",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Borja Pindado",
+     "artist_ids": [
+      "1624a1a8-3492-4c0b-9abc-83dcf2653111"
+     ],
+     "illustration_id": "b95c8d14-bb17-4dcf-a38b-91ed3a85a557",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAndrios%252C%2BRoaming%2BExplorer",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAndrios%252C%2BRoaming%2BExplorer",
+      "edhrec": "https://edhrec.com/route/?cc=Andrios%2C+Roaming+Explorer"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DAndrios%252C%2BRoaming%2BExplorer%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=924020&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Andrios%2C+Roaming+Explorer&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": true,
+    "traits": [
+     "Attacking",
+     "Tapped"
+    ],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8174,
+     "penny_rank": 11136,
+     "prices": {
+      "usd": "0.24",
+      "usd_foil": "3.29",
+      "usd_etched": null,
+      "eur": "0.18",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": true,
+    "traits": [
+     "Tapped"
+    ],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "e446a380-0316-46f7-8ac9-22bce773b35f",
+     "oracle_id": "cf459f47-e565-4bbb-89e4-ed54da8adae1",
+     "multiverse_ids": [
+      607116
+     ],
+     "mtgo_id": 110004,
+     "arena_id": 84352,
+     "tcgplayer_id": 491755,
+     "cardmarket_id": 704782,
+     "name": "Zhalfirin Shapecraft",
+     "lang": "en",
+     "released_at": "2023-04-21",
+     "uri": "https://api.scryfall.com/cards/e446a380-0316-46f7-8ac9-22bce773b35f",
+     "scryfall_uri": "https://scryfall.com/card/mom/87/zhalfirin-shapecraft?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:30:19Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.jpg?1783917019",
+      "normal": "https://cards.scryfall.io/normal/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.jpg?1783917019",
+      "large": "https://cards.scryfall.io/large/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.jpg?1783917019",
+      "png": "https://cards.scryfall.io/png/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.png?1783917019",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.jpg?1783917019",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.jpg?1783917019",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.webp?1783917019",
+      "grid": "https://cards.scryfall.io/grid/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.webp?1783917019",
+      "display": "https://cards.scryfall.io/display/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.webp?1783917019",
+      "art": "https://cards.scryfall.io/art/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.webp?1783917019",
+      "crop": "https://cards.scryfall.io/crop/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.webp?1783917019",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/4/e446a380-0316-46f7-8ac9-22bce773b35f.jpg?1783917019"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Instant",
+     "oracle_text": "Target creature has base power and toughness 4/3 until end of turn.\nDraw a card.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set": "mom",
+     "set_name": "March of the Machine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e446a380-0316-46f7-8ac9-22bce773b35f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Acf459f47-e565-4bbb-89e4-ed54da8adae1&unique=prints",
+     "collector_number": "87",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Patient and observant, the people of Zhalfir lurked beyond the veil of time until their moment came to finally strike at Phyrexia.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Aldo Domínguez",
+     "artist_ids": [
+      "b701136e-c578-4a48-9383-1c2a5381ecb2"
+     ],
+     "illustration_id": "48750989-3072-41fa-a502-90eeab11a47a",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 14116,
+     "penny_rank": 13518,
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": "0.13",
+      "usd_etched": null,
+      "eur": "0.07",
+      "eur_foil": "0.23",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=607116&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DZhalfirin%2BShapecraft",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DZhalfirin%2BShapecraft",
+      "edhrec": "https://edhrec.com/route/?cc=Zhalfirin+Shapecraft"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F491755%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=704782&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/110004?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 4,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Andrios, Roaming Explorer",
+        "types": [
+         "Artifact",
+         "Creature"
+        ],
+        "supertypes": [
+         "Legendary"
+        ],
+        "subtypes": [
+         "Wizard"
+        ],
+        "power": 16,
+        "toughness": 9,
+        "basePower": 16,
+        "baseToughness": 9,
+        "abilities": [
+         "Reach",
+         "{T}: Add {W}{U}{B}{R}{G}. Creature spells you spend this mana to cast have their base power and toughness become 4/3."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 6,
+        "manaCost": "{5}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Reach\nAs long as this card is attacking, tapped creatures you control with base power and toughness 4/3 have base power and toughness 16/9.\n{T}: Add {W}{U}{B}{R}{G}. Creature spells you spend this mana to cast have their base power and toughness become 4/3.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Attacking",
+         "Tapped"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Reach",
+         "As long as this card is attacking, tapped creatures you control with base power and toughness 4/3 have base power and toughness 16/9.",
+         "{T}: Add {W}{U}{B}{R}{G}. Creature spells you spend this mana to cast have their base power and toughness become 4/3."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": {},
+        "conditionalAbilityConditions": {},
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": true,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "oracleTextModified": false,
+        "copySource": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Tapped"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": true,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Andrios, Roaming Explorer",
+       "imageUri": "https://cards.scryfall.io/small/front/5/9/597c73b0-c772-4870-b9e3-9498a70fcc3a.jpg?1795170621",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "tapped": true,
+       "traits": [
+        "Attacking",
+        "Tapped"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Wizard"
+       ],
+       "printedPower": 4,
+       "printedToughness": 3,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "tapped": true,
+       "traits": [
+        "Tapped"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Andrios, Roaming Explorer",
+    "final": {
+     "name": "Andrios, Roaming Explorer",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Wizard"
+     ],
+     "power": 16,
+     "toughness": 9,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Reach",
+      "{T}: Add {W}{U}{B}{R}{G}. Creature spells you spend this mana to cast have their base power and toughness become 4/3."
+     ],
+     "traits": [
+      "Attacking",
+      "Tapped"
+     ]
+    },
+    "changedBy": {
+     "7b": [
+      "Andrios, Roaming Explorer"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 16,
+     "toughness": 9,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "traits": [
+      "Tapped"
+     ]
+    },
+    "changedBy": {
+     "7b": [
+      "Zhalfirin Shapecraft",
+      "Andrios, Roaming Explorer"
+     ]
+    }
+   },
+   {
+    "perm": "Zhalfirin Shapecraft",
+    "final": {
+     "name": "Zhalfirin Shapecraft",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Target creature has base power and toughness 4/3 until end of turn.",
+      "Draw a card."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "7b": [
+    "Zhalfirin Shapecraft",
+    "Andrios, Roaming Explorer"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Andrios, Roaming Explorer",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "global",
+    "params": {
+     "power": 16,
+     "toughness": 9
+    }
+   },
+   {
+    "source": "Zhalfirin Shapecraft",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "power": 4,
+     "toughness": 3
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "Order: Andrios waits for Zhalfirin Shapecraft in layer 7b (CR 613.8a)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Andrios, Roaming Explorer is attacking and tapped: \"tapped creatures you control with base power and toughness 4/3 have base power and toughness 16/9\". My tapped Grizzly Bears then get Zhalfirin Shapecraft (\"Target creature has base power and toughness 4/3\"), newer. Both set base P/T (layer 7b), and applying the Shapecraft changes what Andrios applies to, so Andrios depends on it and applies after it, though older: the Bears are 4/3, then 16/9. Nothing Andrios does changes the Shapecraft. Andrios itself is printed 4/3 and is 16/9. In plain timestamp order the Bears would end 4/3. Before 2026-12-10 the parser gave Andrios no effect: the subject with its \"with base power and toughness 4/3\" was longer than the base-P/T parser's 50-character limit (generalBasePTRegex, cards-parser.js); the qualifier is now left out of that count.",
+  "steps": [
+    {
+      "add": "Andrios, Roaming Explorer",
+      "as": "andrios"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "call": [
+        "toggleAttacking",
+        "@andrios"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@andrios"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@bears"
+      ]
+    },
+    {
+      "add": "Zhalfirin Shapecraft",
+      "as": "zs",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@zs",
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "order": {
+        "7b": [
+          "Zhalfirin Shapecraft",
+          "Andrios, Roaming Explorer"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 16,
+        "toughness": 9
+      }
+    },
+    {
+      "perm": "Andrios, Roaming Explorer",
+      "final": {
+        "power": 16,
+        "toughness": 9
+      }
+    }
+  ]
+}

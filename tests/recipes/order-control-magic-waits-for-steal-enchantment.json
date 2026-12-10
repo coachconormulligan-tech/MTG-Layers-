@@ -1,0 +1,18 @@
+{
+  "name": "Order: Control Magic waits for Steal Enchantment in layer 2 (CR 613.8a)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). The opponent's Control Magic takes my Grizzly Bears; then my Steal Enchantment, newer, takes the Control Magic. \"You\" in Control Magic is its controller, so applying Steal Enchantment changes what Control Magic does: Control Magic depends on it and applies after it, though older. Steal Enchantment does not depend on Control Magic. So I control the Control Magic, Control Magic gives me the Bears, and my Glorious Anthem makes them 3/3. In plain timestamp order the opponent would keep the Bears (2/2).",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Glorious Anthem" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Control Magic", "as": "cm", "controller": "p2" },
+    { "call": ["setTarget", "@cm", "@bears"] },
+    { "add": "Steal Enchantment", "as": "se" },
+    { "call": ["setTarget", "@se", "@cm"] }
+  ],
+  "asserts": [
+    { "order": { "2": ["Steal Enchantment", "Control Magic"] } },
+    { "perm": "Control Magic", "final": { "controller": "player_0" } },
+    { "perm": "Grizzly Bears", "final": { "controller": "player_0", "power": 3, "toughness": 3 } }
+  ]
+}
