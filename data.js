@@ -83,7 +83,7 @@ const TypeCatalog = {
      (updateTypesFromScryfall). No other file may keep a copy of a subtype list. */
 
   // The day of the Scryfall card file the lists were written from.
-  typesAsOf: '2026-11-25',
+  typesAsOf: '2026-12-11',
 
   /* The official subtypes of every card type but creature and kindred (theirs follow). What
      "every land type" gives and "choose a land type" offers, and the parser's vocabulary. */
