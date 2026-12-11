@@ -1,0 +1,71 @@
+{
+  "name": "Tribal Golem, Tek — each item of the list has its own \"as long as\"",
+  "notes": "Sweep self-condition setup, 2026-12-11. A line keeps only its first condition, so every grant of Tribal Golem waited for a Beast and every one of Tek's for a Plains. Each effect of such a list now gets the condition written after its own words. With a Goblin only, Tribal Golem has haste and not trample; with an Island only, Tek has flying and is still 2/2.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Tribal Golem"
+    },
+    {
+      "add": "Tek"
+    },
+    {
+      "add": "Raging Goblin"
+    },
+    {
+      "add": "Island"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Tribal Golem",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Haste"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Tribal Golem",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Trample",
+            "Flying",
+            "First strike"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Tek",
+      "final": {
+        "power": 2,
+        "toughness": 2,
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Tek",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "First strike",
+            "Trample"
+          ]
+        }
+      }
+    }
+  ]
+}

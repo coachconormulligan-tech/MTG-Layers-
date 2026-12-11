@@ -569,7 +569,8 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
       // Check what comes before this match
       const before = result.substring(Math.max(0, offset - 30), offset);
       // Non-subject contexts: after articles, "is a/an", "becomes a", "colorless/color words"
-      if (/\b(?:a|an|the|is\s+a|is\s+an|becomes?\s+a|becomes?\s+an|colorless|white|blue|black|red|green)\s*$/i.test(before)) return match;
+      // (On the same line: "protection from black" ending the line before is no adjective of the name — Spirit of the Night.)
+      if (/\b(?:a|an|the|is\s+a|is\s+an|becomes?\s+a|becomes?\s+an|colorless|white|blue|black|red|green)[ \t]*$/i.test(before)) return match;
       // "creatures you control named Timberpack Wolf", "exactly two permanents named Mothers
       // Yamazaki": a name to match, not the card itself (CR 201.4).
       if (/\bnamed\s+$/i.test(before)) return match;

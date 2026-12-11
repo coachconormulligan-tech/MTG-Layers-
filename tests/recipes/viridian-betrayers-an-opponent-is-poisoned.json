@@ -1,0 +1,46 @@
+{
+  "name": "Viridian Betrayers — \"has infect as long as an opponent is poisoned\" with the opponent at one poison counter",
+  "notes": "Sweep self-condition setup, 2026-12-11. \"an opponent is poisoned\" was read by the \"is a [subtype]\" branch as the subtype Poisoned. Now the opponents' poison counters (one or more).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Viridian Betrayers"
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "p2"
+      ]
+    },
+    {
+      "call": [
+        "updateGameState",
+        "poisonCounters",
+        1
+      ]
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "p1"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Viridian Betrayers",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Infect"
+          ]
+        }
+      }
+    }
+  ]
+}

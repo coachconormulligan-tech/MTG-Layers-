@@ -1,0 +1,1084 @@
+{
+ "name": "Tribal Golem, Tek — each item of the list has its own \"as long as\"",
+ "notes": "Sweep self-condition setup, 2026-12-11. A line keeps only its first condition, so every grant of Tribal Golem waited for a Beast and every one of Tek's for a Plains. Each effect of such a list now gets the condition written after its own words. With a Goblin only, Tribal Golem has haste and not trample; with an Island only, Tek has flying and is still 2/2.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Tribal Golem"
+   },
+   {
+    "add": "Tek"
+   },
+   {
+    "add": "Raging Goblin"
+   },
+   {
+    "add": "Island"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Tribal Golem",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Tribal Golem",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample",
+      "Flying",
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Tek",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Tek",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "First strike",
+      "Trample"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "6e208be1-8b24-4048-90b2-6389f08043d1",
+     "oracle_id": "9027d519-2e89-404f-b357-22799aee1874",
+     "multiverse_ids": [
+      30764
+     ],
+     "mtgo_id": 18227,
+     "mtgo_foil_id": 18228,
+     "tcgplayer_id": 10468,
+     "cardmarket_id": 1942,
+     "name": "Tribal Golem",
+     "lang": "en",
+     "released_at": "2002-10-07",
+     "uri": "https://api.scryfall.com/cards/6e208be1-8b24-4048-90b2-6389f08043d1",
+     "scryfall_uri": "https://scryfall.com/card/ons/311/tribal-golem?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:17:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.jpg?1783945030",
+      "normal": "https://cards.scryfall.io/normal/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.jpg?1783945030",
+      "large": "https://cards.scryfall.io/large/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.jpg?1783945030",
+      "png": "https://cards.scryfall.io/png/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.png?1783945030",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.jpg?1783945030",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.jpg?1783945030",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.webp?1783945030",
+      "grid": "https://cards.scryfall.io/grid/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.webp?1783945030",
+      "display": "https://cards.scryfall.io/display/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.webp?1783945030",
+      "art": "https://cards.scryfall.io/art/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.webp?1783945030",
+      "crop": "https://cards.scryfall.io/crop/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.webp?1783945030",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/e/6e208be1-8b24-4048-90b2-6389f08043d1.jpg?1783945030"
+     },
+     "mana_cost": "{6}",
+     "cmc": 6,
+     "type_line": "Artifact Creature — Golem",
+     "oracle_text": "This creature has trample as long as you control a Beast, haste as long as you control a Goblin, first strike as long as you control a Soldier, flying as long as you control a Wizard, and \"{B}: Regenerate this creature\" as long as you control a Zombie.",
+     "power": "4",
+     "toughness": "4",
+     "colors": [],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Regenerate"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "914a6c6d-cb3b-45e8-a2db-9978a2339faf",
+     "set": "ons",
+     "set_name": "Onslaught",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/914a6c6d-cb3b-45e8-a2db-9978a2339faf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aons&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ons?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6e208be1-8b24-4048-90b2-6389f08043d1/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9027d519-2e89-404f-b357-22799aee1874&unique=prints",
+     "collector_number": "311",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Edward P. Beard, Jr.",
+     "artist_ids": [
+      "b845b8ee-aeea-4822-bcf9-7230625ac95c"
+     ],
+     "illustration_id": "02d6d2d2-2c93-4734-9390-0d58bcf82f02",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 32468,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "2.23",
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": "3.93",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=30764&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTribal%2BGolem",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTribal%2BGolem",
+      "edhrec": "https://edhrec.com/route/?cc=Tribal+Golem"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F10468%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=1942&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/18227?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "c1f38104-a699-4bb9-930a-699f7bbc338a",
+     "oracle_id": "f85aef9b-b6ad-4716-b48b-5e26b474a59d",
+     "multiverse_ids": [
+      23229
+     ],
+     "mtgo_id": 14821,
+     "mtgo_foil_id": 14822,
+     "tcgplayer_id": 7697,
+     "cardmarket_id": 3689,
+     "name": "Tek",
+     "lang": "en",
+     "released_at": "2000-10-02",
+     "uri": "https://api.scryfall.com/cards/c1f38104-a699-4bb9-930a-699f7bbc338a",
+     "scryfall_uri": "https://scryfall.com/card/inv/313/tek?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:27:29Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.jpg?1783945649",
+      "normal": "https://cards.scryfall.io/normal/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.jpg?1783945649",
+      "large": "https://cards.scryfall.io/large/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.jpg?1783945649",
+      "png": "https://cards.scryfall.io/png/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.png?1783945649",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.jpg?1783945649",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.jpg?1783945649",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.webp?1783945649",
+      "grid": "https://cards.scryfall.io/grid/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.webp?1783945649",
+      "display": "https://cards.scryfall.io/display/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.webp?1783945649",
+      "art": "https://cards.scryfall.io/art/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.webp?1783945649",
+      "crop": "https://cards.scryfall.io/crop/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.webp?1783945649",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/1/c1f38104-a699-4bb9-930a-699f7bbc338a.jpg?1783945649"
+     },
+     "mana_cost": "{5}",
+     "cmc": 5,
+     "type_line": "Artifact Creature — Dragon",
+     "oracle_text": "This creature gets +0/+2 as long as you control a Plains, has flying as long as you control an Island, gets +2/+0 as long as you control a Swamp, has first strike as long as you control a Mountain, and has trample as long as you control a Forest.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "b9ae5e02-7726-47ca-b5e4-5ec402b41cd1",
+     "set": "inv",
+     "set_name": "Invasion",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/b9ae5e02-7726-47ca-b5e4-5ec402b41cd1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ainv&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/inv?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c1f38104-a699-4bb9-930a-699f7bbc338a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af85aef9b-b6ad-4716-b48b-5e26b474a59d&unique=prints",
+     "collector_number": "313",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chippy",
+     "artist_ids": [
+      "a36f01a0-e51a-48b2-a556-b9b3bc73f969"
+     ],
+     "illustration_id": "dcaf50b6-5b97-452b-8eae-18431681675d",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28973,
+     "prices": {
+      "usd": "0.51",
+      "usd_foil": "15.08",
+      "usd_etched": null,
+      "eur": "0.39",
+      "eur_foil": "15.18",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=23229&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTek",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTek",
+      "edhrec": "https://edhrec.com/route/?cc=Tek"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F7697%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=3689&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/14821?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "3480927c-10da-4817-9954-10aea2bc7100",
+     "oracle_id": "30997b43-fc13-41d3-8064-1ccc2cb6fd2b",
+     "multiverse_ids": [],
+     "arena_id": 68784,
+     "name": "Raging Goblin",
+     "lang": "en",
+     "released_at": "2018-07-14",
+     "uri": "https://api.scryfall.com/cards/3480927c-10da-4817-9954-10aea2bc7100",
+     "scryfall_uri": "https://scryfall.com/card/oana/43/raging-goblin?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-07-13T09:20:05Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "normal": "https://cards.scryfall.io/normal/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "large": "https://cards.scryfall.io/large/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "png": "https://cards.scryfall.io/png/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.png?1783934405",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "grid": "https://cards.scryfall.io/grid/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "display": "https://cards.scryfall.io/display/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "art": "https://cards.scryfall.io/art/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "crop": "https://cards.scryfall.io/crop/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.webp?1783934405",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/4/3480927c-10da-4817-9954-10aea2bc7100.jpg?1783934405"
+     },
+     "mana_cost": "{R}",
+     "cmc": 1,
+     "type_line": "Creature — Goblin Berserker",
+     "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Haste"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b6072801-1d75-48e6-bdc1-f9c19ed48ecc",
+     "set": "oana",
+     "set_name": "Arena New Player Experience Cards",
+     "set_type": "starter",
+     "set_uri": "https://api.scryfall.com/sets/b6072801-1d75-48e6-bdc1-f9c19ed48ecc",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aoana&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/oana?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3480927c-10da-4817-9954-10aea2bc7100/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A30997b43-fc13-41d3-8064-1ccc2cb6fd2b&unique=prints",
+     "collector_number": "43",
+     "digital": true,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jakub Kasper",
+     "artist_ids": [
+      "36901417-ce61-4636-8b77-6db14a9cb68a"
+     ],
+     "illustration_id": "f470d448-7855-48b6-bce6-387cf23d734e",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 16564,
+     "penny_rank": 7317,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRaging%2BGoblin",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRaging%2BGoblin",
+      "edhrec": "https://edhrec.com/route/?cc=Raging+Goblin"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "1335d293-3dd2-4f13-bd2c-22181f4528ee",
+     "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+     "multiverse_ids": [],
+     "tcgplayer_id": 723324,
+     "name": "Island",
+     "lang": "en",
+     "released_at": "2027-04-09",
+     "uri": "https://api.scryfall.com/cards/1335d293-3dd2-4f13-bd2c-22181f4528ee",
+     "scryfall_uri": "https://scryfall.com/card/mdd/294/island?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-09T20:40:24Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.jpg?1791578424",
+      "normal": "https://cards.scryfall.io/normal/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.jpg?1791578424",
+      "large": "https://cards.scryfall.io/large/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.jpg?1791578424",
+      "png": "https://cards.scryfall.io/png/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.png?1791578424",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.jpg?1791578424",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.jpg?1791578424",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.webp?1791578424",
+      "grid": "https://cards.scryfall.io/grid/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.webp?1791578424",
+      "display": "https://cards.scryfall.io/display/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.webp?1791578424",
+      "art": "https://cards.scryfall.io/art/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.webp?1791578424",
+      "crop": "https://cards.scryfall.io/crop/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.webp?1791578424",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.jpg?1791578424"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Basic Land — Island",
+     "oracle_text": "({T}: Add {U}.)",
+     "colors": [],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "U"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set": "mdd",
+     "set_name": "Marvel: Darkhold Destiny",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amdd&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mdd?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1335d293-3dd2-4f13-bd2c-22181f4528ee/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab2c6aa39-2d2a-459c-a555-fb48ba993373&unique=prints",
+     "collector_number": "294",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"The Dream Dimension. A benevolent fountain of ideals, the source of humanity's collective inspiration, and the home of the muses themselves. Its wonder never ceases to amaze me.\"\n—Doctor Strange",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Eren Arik",
+     "artist_ids": [
+      "c37cc97a-271c-410d-92c3-8ed8107ae0b9"
+     ],
+     "illustration_id": "d21e40be-ed1b-44d8-9cb9-fd2ad4f1d66e",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "preview": {
+      "source": "TheGamer",
+      "source_uri": "https://www.thegamer.com/mtg-marvel-darkhold-destiny-universes-beyond-reveal/",
+      "previewed_at": "2026-10-09"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DIsland",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DIsland",
+      "edhrec": "https://edhrec.com/route/?cc=Island"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F723324%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Island&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Island&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Tribal Golem",
+    "final": {
+     "name": "Tribal Golem",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Golem"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [],
+     "abilities": [
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Tribal Golem"
+     ]
+    }
+   },
+   {
+    "perm": "Tek",
+    "final": {
+     "name": "Tek",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Dragon"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [],
+     "abilities": [
+      "This creature gets +0/+2 as long as you control a Plains, has flying as long as you control an Island, gets +2/+0 as long as you control a Swamp, has first strike as long as you control a Mountain, and has trample as long as you control a Forest.",
+      "Flying"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Tek"
+     ]
+    }
+   },
+   {
+    "perm": "Raging Goblin",
+    "final": {
+     "name": "Raging Goblin",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Goblin",
+      "Berserker"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Haste"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Island",
+    "final": {
+     "name": "Island",
+     "controller": "player_0",
+     "supertypes": [
+      "Basic"
+     ],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Island"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {U}."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Tribal Golem",
+    "Tribal Golem",
+    "Tribal Golem",
+    "Tribal Golem",
+    "Tribal Golem",
+    "Tek",
+    "Tek",
+    "Tek"
+   ],
+   "7c": [
+    "Tek",
+    "Tek"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Tribal Golem",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Tribal Golem",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Tribal Golem",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "First strike"
+    }
+   },
+   {
+    "source": "Tribal Golem",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Tribal Golem",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "{B}: Regenerate this creature"
+    }
+   },
+   {
+    "source": "Tek",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 0,
+     "toughness": 2
+    }
+   },
+   {
+    "source": "Tek",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Tek",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Tek",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "First strike"
+    }
+   },
+   {
+    "source": "Tek",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Trample"
+    }
+   }
+  ]
+ }
+}

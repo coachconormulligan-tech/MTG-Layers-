@@ -1,0 +1,47 @@
+{
+  "name": "Scoria Cat, Fen Stalker — \"as long as you control no untapped lands\" with every land tapped",
+  "notes": "Sweep self-condition setup, 2026-12-11. \"no\" was taken for a subtype by the \"you control a [subtype]\" catch-all, so the condition was never true. With the only land tapped, Scoria Cat is 6/6 and Fen Stalker has fear.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Scoria Cat"
+    },
+    {
+      "add": "Fen Stalker"
+    },
+    {
+      "add": "Mountain",
+      "as": "m"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@m"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Scoria Cat",
+      "final": {
+        "power": 6,
+        "toughness": 6
+      }
+    },
+    {
+      "perm": "Fen Stalker",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Fear"
+          ]
+        }
+      }
+    }
+  ]
+}

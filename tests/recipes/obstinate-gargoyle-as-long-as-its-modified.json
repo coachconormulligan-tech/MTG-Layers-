@@ -1,0 +1,36 @@
+{
+  "name": "Obstinate Gargoyle — \"has flying as long as it's modified\" with a +1/+1 counter",
+  "notes": "Sweep self-condition setup, 2026-12-11. \"it's modified\" was read by the \"is a [subtype]\" branch as the subtype Modified. Now CR 700.9: a counter on it, or an Equipment or Aura attached.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Obstinate Gargoyle",
+      "as": "g"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "+1/+1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Obstinate Gargoyle",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    }
+  ]
+}

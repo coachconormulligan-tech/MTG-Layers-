@@ -1,0 +1,77 @@
+{
+  "name": "Gatebreaker Ram, Kolvori, Ice-Fang Coatl — \"you control two or more Gates / three or more legendary creatures / at least three other snow permanents\"",
+  "notes": "Sweep self-condition setup, 2026-12-11. The catch-all \"you control a [subtype]\" reader took the count's first word for the type (\"two\", \"three\", \"at\"), so these conditions were never true. Now a count of the group _countGroupReader reads, among the source controller's permanents; \"other\" leaves the card out. Ice-Fang Coatl is snow itself, so three Snow-Covered Forests are the three others.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Gatebreaker Ram"
+    },
+    {
+      "add": "Azorius Guildgate"
+    },
+    {
+      "add": "Boros Guildgate"
+    },
+    {
+      "add": "Kolvori, God of Kinship // The Ringhart Crest"
+    },
+    {
+      "add": "Isamaru, Hound of Konda"
+    },
+    {
+      "add": "Thalia, Guardian of Thraben"
+    },
+    {
+      "add": "Ice-Fang Coatl"
+    },
+    {
+      "add": "Snow-Covered Forest"
+    },
+    {
+      "add": "Snow-Covered Island"
+    },
+    {
+      "add": "Snow-Covered Swamp"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Gatebreaker Ram",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Vigilance",
+            "Trample"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Kolvori, God of Kinship",
+      "final": {
+        "power": 6,
+        "toughness": 6,
+        "abilities": {
+          "$includes": [
+            "Vigilance"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Ice-Fang Coatl",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Deathtouch"
+          ]
+        }
+      }
+    }
+  ]
+}

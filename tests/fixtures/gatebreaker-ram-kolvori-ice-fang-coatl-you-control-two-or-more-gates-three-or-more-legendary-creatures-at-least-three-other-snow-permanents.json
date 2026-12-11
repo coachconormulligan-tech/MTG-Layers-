@@ -1,0 +1,2456 @@
+{
+ "name": "Gatebreaker Ram, Kolvori, Ice-Fang Coatl — \"you control two or more Gates / three or more legendary creatures / at least three other snow permanents\"",
+ "notes": "Sweep self-condition setup, 2026-12-11. The catch-all \"you control a [subtype]\" reader took the count's first word for the type (\"two\", \"three\", \"at\"), so these conditions were never true. Now a count of the group _countGroupReader reads, among the source controller's permanents; \"other\" leaves the card out. Ice-Fang Coatl is snow itself, so three Snow-Covered Forests are the three others.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Gatebreaker Ram"
+   },
+   {
+    "add": "Azorius Guildgate"
+   },
+   {
+    "add": "Boros Guildgate"
+   },
+   {
+    "add": "Kolvori, God of Kinship // The Ringhart Crest"
+   },
+   {
+    "add": "Isamaru, Hound of Konda"
+   },
+   {
+    "add": "Thalia, Guardian of Thraben"
+   },
+   {
+    "add": "Ice-Fang Coatl"
+   },
+   {
+    "add": "Snow-Covered Forest"
+   },
+   {
+    "add": "Snow-Covered Island"
+   },
+   {
+    "add": "Snow-Covered Swamp"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Gatebreaker Ram",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Kolvori, God of Kinship",
+   "final": {
+    "power": 6,
+    "toughness": 6,
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Ice-Fang Coatl",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "5ef592d1-e5e1-4252-8741-402c32d65dfd",
+     "oracle_id": "3b0a97e2-e125-4f91-8581-307e3fa6b048",
+     "multiverse_ids": [
+      457270
+     ],
+     "mtgo_id": 71252,
+     "arena_id": 69254,
+     "tcgplayer_id": 183333,
+     "cardmarket_id": 368600,
+     "name": "Gatebreaker Ram",
+     "lang": "en",
+     "released_at": "2019-01-25",
+     "uri": "https://api.scryfall.com/cards/5ef592d1-e5e1-4252-8741-402c32d65dfd",
+     "scryfall_uri": "https://scryfall.com/card/rna/126/gatebreaker-ram?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:07:51Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.jpg?1783933671",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.jpg?1783933671",
+      "large": "https://cards.scryfall.io/large/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.jpg?1783933671",
+      "png": "https://cards.scryfall.io/png/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.png?1783933671",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.jpg?1783933671",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.jpg?1783933671",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.webp?1783933671",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.webp?1783933671",
+      "display": "https://cards.scryfall.io/display/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.webp?1783933671",
+      "art": "https://cards.scryfall.io/art/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.webp?1783933671",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.webp?1783933671",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5ef592d1-e5e1-4252-8741-402c32d65dfd.jpg?1783933671"
+     },
+     "mana_cost": "{2}{G}",
+     "cmc": 3,
+     "type_line": "Creature — Sheep",
+     "oracle_text": "This creature gets +1/+1 for each Gate you control.\nAs long as you control two or more Gates, this creature has vigilance and trample.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "97a7fd84-8d89-45a3-b48b-c951f6a3f9f1",
+     "set": "rna",
+     "set_name": "Ravnica Allegiance",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/97a7fd84-8d89-45a3-b48b-c951f6a3f9f1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Arna&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/rna?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5ef592d1-e5e1-4252-8741-402c32d65dfd/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3b0a97e2-e125-4f91-8581-307e3fa6b048&unique=prints",
+     "collector_number": "126",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "So-called \"battering rams\" pale in comparison to the real thing.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Even Amundsen",
+     "artist_ids": [
+      "127faa6a-6c02-49a0-beba-ae76d06dd153"
+     ],
+     "illustration_id": "09b6d56f-0274-4fa4-873a-b5806890ab56",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 12807,
+     "penny_rank": 1946,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/magic",
+      "previewed_at": "2019-01-10"
+     },
+     "prices": {
+      "usd": "0.30",
+      "usd_foil": "1.41",
+      "usd_etched": null,
+      "eur": "0.17",
+      "eur_foil": "1.57",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=457270&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGatebreaker%2BRam",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGatebreaker%2BRam",
+      "edhrec": "https://edhrec.com/route/?cc=Gatebreaker+Ram"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F183333%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=368600&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/71252?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "f98a7264-0a83-42c8-a94d-05ad4c234242",
+     "oracle_id": "ad1712d8-809f-410c-8b91-ffe6fb8a69a1",
+     "multiverse_ids": [
+      680822
+     ],
+     "resource_id": "27B49C926D230AD3A0843CEC1D6EA572AE9E5CA54922A1FB24D692B00564C1FC",
+     "mtgo_id": 134702,
+     "arena_id": 94111,
+     "tcgplayer_id": 591088,
+     "cardmarket_id": 796130,
+     "name": "Azorius Guildgate",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/f98a7264-0a83-42c8-a94d-05ad4c234242",
+     "scryfall_uri": "https://scryfall.com/card/fdn/683/azorius-guildgate?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:15:07Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.jpg?1783908907",
+      "normal": "https://cards.scryfall.io/normal/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.jpg?1783908907",
+      "large": "https://cards.scryfall.io/large/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.jpg?1783908907",
+      "png": "https://cards.scryfall.io/png/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.png?1783908907",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.jpg?1783908907",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.jpg?1783908907",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.webp?1783908907",
+      "grid": "https://cards.scryfall.io/grid/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.webp?1783908907",
+      "display": "https://cards.scryfall.io/display/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.webp?1783908907",
+      "art": "https://cards.scryfall.io/art/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.webp?1783908907",
+      "crop": "https://cards.scryfall.io/crop/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.webp?1783908907",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/9/f98a7264-0a83-42c8-a94d-05ad4c234242.jpg?1783908907"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land — Gate",
+     "oracle_text": "This land enters tapped.\n{T}: Add {W} or {U}.",
+     "colors": [],
+     "color_identity": [
+      "U",
+      "W"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "U",
+      "W"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/f98a7264-0a83-42c8-a94d-05ad4c234242/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aad1712d8-809f-410c-8b91-ffe6fb8a69a1&unique=prints",
+     "collector_number": "683",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Enter the Senate, the seat of justice and the foundation of Ravnican society.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Drew Baker",
+     "artist_ids": [
+      "a8c4ef83-94ad-41c7-861f-95debea16868"
+     ],
+     "illustration_id": "98d1d930-416d-4df3-8217-e6d5c574a551",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 2168,
+     "penny_rank": 1260,
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680822&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAzorius%2BGuildgate",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAzorius%2BGuildgate",
+      "edhrec": "https://edhrec.com/route/?cc=Azorius+Guildgate"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591088%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796130&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134702?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "3e3c74ea-40e9-4ad9-a491-c208403b68ad",
+     "oracle_id": "73c423b7-cab8-4e69-8070-9edbf96a6c2c",
+     "multiverse_ids": [
+      680823
+     ],
+     "resource_id": "B857C458591BA422C0C8A615AC7CBCE1FF678B972308C8383CD74CCE52BB8D86",
+     "mtgo_id": 134704,
+     "arena_id": 94112,
+     "tcgplayer_id": 591089,
+     "cardmarket_id": 796131,
+     "name": "Boros Guildgate",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/3e3c74ea-40e9-4ad9-a491-c208403b68ad",
+     "scryfall_uri": "https://scryfall.com/card/fdn/684/boros-guildgate?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:15:03Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.jpg?1783908903",
+      "normal": "https://cards.scryfall.io/normal/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.jpg?1783908903",
+      "large": "https://cards.scryfall.io/large/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.jpg?1783908903",
+      "png": "https://cards.scryfall.io/png/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.png?1783908903",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.jpg?1783908903",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.jpg?1783908903",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.webp?1783908903",
+      "grid": "https://cards.scryfall.io/grid/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.webp?1783908903",
+      "display": "https://cards.scryfall.io/display/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.webp?1783908903",
+      "art": "https://cards.scryfall.io/art/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.webp?1783908903",
+      "crop": "https://cards.scryfall.io/crop/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.webp?1783908903",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/e/3e3c74ea-40e9-4ad9-a491-c208403b68ad.jpg?1783908903"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land — Gate",
+     "oracle_text": "This land enters tapped.\n{T}: Add {R} or {W}.",
+     "colors": [],
+     "color_identity": [
+      "R",
+      "W"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "R",
+      "W"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3e3c74ea-40e9-4ad9-a491-c208403b68ad/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A73c423b7-cab8-4e69-8070-9edbf96a6c2c&unique=prints",
+     "collector_number": "684",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Enter with merciful hearts. Exit with battle cries.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Titus Lunter",
+     "artist_ids": [
+      "b11e6b3a-f4ca-4cf1-8fd7-475696de5f5c"
+     ],
+     "illustration_id": "c5a0b009-1d1a-45df-a477-a3dcd012a7ba",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 1935,
+     "penny_rank": 2066,
+     "prices": {
+      "usd": "0.26",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680823&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBoros%2BGuildgate",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBoros%2BGuildgate",
+      "edhrec": "https://edhrec.com/route/?cc=Boros+Guildgate"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591089%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796131&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134704?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "b76bed98-30b1-4572-b36c-684ada06826c",
+     "oracle_id": "490ac985-79b5-438d-a2e7-f47683b29683",
+     "multiverse_ids": [
+      503796,
+      503797
+     ],
+     "mtgo_id": 87703,
+     "arena_id": 75227,
+     "tcgplayer_id": 230143,
+     "cardmarket_id": 530307,
+     "name": "Kolvori, God of Kinship // The Ringhart Crest",
+     "lang": "en",
+     "released_at": "2021-02-05",
+     "uri": "https://api.scryfall.com/cards/b76bed98-30b1-4572-b36c-684ada06826c",
+     "scryfall_uri": "https://scryfall.com/card/khm/181/kolvori-god-of-kinship-the-ringhart-crest?utm_source=api",
+     "layout": "modal_dfc",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:36:55Z",
+     "cmc": 4,
+     "type_line": "Legendary Creature — God // Legendary Artifact",
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Kolvori, God of Kinship",
+       "mana_cost": "{2}{G}{G}",
+       "type_line": "Legendary Creature — God",
+       "oracle_text": "As long as you control three or more legendary creatures, Kolvori gets +4/+2 and has vigilance.\n{1}{G}, {T}: Look at the top six cards of your library. You may reveal a legendary creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+       "colors": [
+        "G"
+       ],
+       "power": "2",
+       "toughness": "4",
+       "artist": "Grzegorz Rutkowski",
+       "artist_id": "b5f49d0d-8056-48e3-b614-090e656b4f9c",
+       "illustration_id": "8a65028e-20a7-4470-ab12-9b6b90b95e14",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "normal": "https://cards.scryfall.io/normal/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "large": "https://cards.scryfall.io/large/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "png": "https://cards.scryfall.io/png/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.png?1783928215",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "thumb": "https://cards.scryfall.io/thumb/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "grid": "https://cards.scryfall.io/grid/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "display": "https://cards.scryfall.io/display/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "art": "https://cards.scryfall.io/art/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "crop": "https://cards.scryfall.io/crop/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "jpeg": "https://cards.scryfall.io/normal/front/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215"
+       }
+      },
+      {
+       "object": "card_face",
+       "name": "The Ringhart Crest",
+       "mana_cost": "{1}{G}",
+       "type_line": "Legendary Artifact",
+       "oracle_text": "As The Ringhart Crest enters, choose a creature type.\n{T}: Add {G}. Spend this mana only to cast a creature spell of the chosen type or a legendary creature spell.",
+       "colors": [
+        "G"
+       ],
+       "flavor_text": "Kolvori's love for her family knows no bounds.",
+       "artist": "Grzegorz Rutkowski",
+       "artist_id": "b5f49d0d-8056-48e3-b614-090e656b4f9c",
+       "illustration_id": "de379e44-b3d7-4c1f-bdf1-faf9c0fa2842",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "normal": "https://cards.scryfall.io/normal/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "large": "https://cards.scryfall.io/large/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "png": "https://cards.scryfall.io/png/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.png?1783928215",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215",
+        "thumb": "https://cards.scryfall.io/thumb/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "grid": "https://cards.scryfall.io/grid/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "display": "https://cards.scryfall.io/display/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "art": "https://cards.scryfall.io/art/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "crop": "https://cards.scryfall.io/crop/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.webp?1783928215",
+        "jpeg": "https://cards.scryfall.io/normal/back/b/7/b76bed98-30b1-4572-b36c-684ada06826c.jpg?1783928215"
+       }
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set": "khm",
+     "set_name": "Kaldheim",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/khm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b76bed98-30b1-4572-b36c-684ada06826c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A490ac985-79b5-438d-a2e7-f47683b29683&unique=prints",
+     "collector_number": "181",
+     "digital": false,
+     "rarity": "rare",
+     "artist": "Grzegorz Rutkowski",
+     "artist_ids": [
+      "b5f49d0d-8056-48e3-b614-090e656b4f9c"
+     ],
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 9026,
+     "penny_rank": 7112,
+     "preview": {
+      "source": "TCGplayer",
+      "source_uri": "https://infinite.tcgplayer.com/article/Kolvori-God-of-Kinship/b6d433c3-6f0b-4b0e-803d-5ea72e901cf1",
+      "previewed_at": "2021-01-08"
+     },
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": "0.46",
+      "usd_etched": null,
+      "eur": "0.32",
+      "eur_foil": "0.43",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=503796&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKolvori%252C%2BGod%2Bof%2BKinship%2B%252F%252F%2BThe%2BRinghart%2BCrest",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKolvori%252C%2BGod%2Bof%2BKinship%2B%252F%252F%2BThe%2BRinghart%2BCrest",
+      "edhrec": "https://edhrec.com/route/?cc=Kolvori%2C+God+of+Kinship"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F230143%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=530307&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/87703?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "6afead32-3542-44c4-82d6-b6a81beb9f90",
+     "oracle_id": "cfb756dd-6fe1-430a-8f04-8b10cac62a86",
+     "multiverse_ids": [
+      489597
+     ],
+     "arena_id": 72175,
+     "tcgplayer_id": 216011,
+     "cardmarket_id": 472669,
+     "name": "Isamaru, Hound of Konda",
+     "lang": "en",
+     "released_at": "2020-07-17",
+     "uri": "https://api.scryfall.com/cards/6afead32-3542-44c4-82d6-b6a81beb9f90",
+     "scryfall_uri": "https://scryfall.com/card/jmp/113/isamaru-hound-of-konda?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:14:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.jpg?1783930470",
+      "normal": "https://cards.scryfall.io/normal/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.jpg?1783930470",
+      "large": "https://cards.scryfall.io/large/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.jpg?1783930470",
+      "png": "https://cards.scryfall.io/png/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.png?1783930470",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.jpg?1783930470",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.jpg?1783930470",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.webp?1783930470",
+      "grid": "https://cards.scryfall.io/grid/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.webp?1783930470",
+      "display": "https://cards.scryfall.io/display/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.webp?1783930470",
+      "art": "https://cards.scryfall.io/art/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.webp?1783930470",
+      "crop": "https://cards.scryfall.io/crop/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.webp?1783930470",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/a/6afead32-3542-44c4-82d6-b6a81beb9f90.jpg?1783930470"
+     },
+     "mana_cost": "{W}",
+     "cmc": 1,
+     "type_line": "Legendary Creature — Dog",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "0f6ccf25-a627-4263-86df-5757137f1696",
+     "set": "jmp",
+     "set_name": "Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/0f6ccf25-a627-4263-86df-5757137f1696",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ajmp&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/jmp?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6afead32-3542-44c4-82d6-b6a81beb9f90/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Acfb756dd-6fe1-430a-8f04-8b10cac62a86&unique=prints",
+     "collector_number": "113",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "The hound sniffed the air and let slip a low growl. General Takeno looked down at the faithful Isamaru and calmed him with a touch. \"Alert the guard. The kami are coming.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Christopher Moeller",
+     "artist_ids": [
+      "21e10012-06ae-44f2-b38d-3824dd2e73d4"
+     ],
+     "illustration_id": "fd026360-3680-43e3-9403-7a7bf8092f40",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 7462,
+     "penny_rank": 1007,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://twitter.com/wizards_magic/status/1273364353744375808",
+      "previewed_at": "2020-06-17"
+     },
+     "prices": {
+      "usd": "1.74",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.25",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489597&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DIsamaru%252C%2BHound%2Bof%2BKonda",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DIsamaru%252C%2BHound%2Bof%2BKonda",
+      "edhrec": "https://edhrec.com/route/?cc=Isamaru%2C+Hound+of+Konda"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F216011%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=472669&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Isamaru%2C+Hound+of+Konda&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "c9f8b8fb-1cd8-450e-a1fe-892e7a323479",
+     "oracle_id": "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee",
+     "multiverse_ids": [
+      540872
+     ],
+     "mtgo_id": 94372,
+     "arena_id": 78820,
+     "tcgplayer_id": 252859,
+     "cardmarket_id": 581320,
+     "name": "Thalia, Guardian of Thraben",
+     "lang": "en",
+     "released_at": "2021-11-19",
+     "uri": "https://api.scryfall.com/cards/c9f8b8fb-1cd8-450e-a1fe-892e7a323479",
+     "scryfall_uri": "https://scryfall.com/card/vow/38/thalia-guardian-of-thraben?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:41:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.jpg?1783924909",
+      "normal": "https://cards.scryfall.io/normal/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.jpg?1783924909",
+      "large": "https://cards.scryfall.io/large/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.jpg?1783924909",
+      "png": "https://cards.scryfall.io/png/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.png?1783924909",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.jpg?1783924909",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.jpg?1783924909",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.webp?1783924909",
+      "grid": "https://cards.scryfall.io/grid/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.webp?1783924909",
+      "display": "https://cards.scryfall.io/display/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.webp?1783924909",
+      "art": "https://cards.scryfall.io/art/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.webp?1783924909",
+      "crop": "https://cards.scryfall.io/crop/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.webp?1783924909",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/9/c9f8b8fb-1cd8-450e-a1fe-892e7a323479.jpg?1783924909"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Legendary Creature — Human Soldier",
+     "oracle_text": "First strike\nNoncreature spells cost {1} more to cast.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "First strike"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "8144b676-569f-4716-8005-bc8f0778f3fa",
+     "set": "vow",
+     "set_name": "Innistrad: Crimson Vow",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/8144b676-569f-4716-8005-bc8f0778f3fa",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Avow&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/vow?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c9f8b8fb-1cd8-450e-a1fe-892e7a323479/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee&unique=prints",
+     "collector_number": "38",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Thraben belongs to the living. I will not rest until it is cleansed.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Magali Villeneuve",
+     "artist_ids": [
+      "9e6a55ae-be4d-4c23-a2a5-135737ffd879"
+     ],
+     "illustration_id": "dd372f20-0ea6-4e69-92b5-c3d3d1a2ba2e",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2433,
+     "penny_rank": 110,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/videos/1189365133",
+      "previewed_at": "2021-10-28"
+     },
+     "prices": {
+      "usd": "0.44",
+      "usd_foil": "0.57",
+      "usd_etched": null,
+      "eur": "0.56",
+      "eur_foil": "0.97",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=540872&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThalia%252C%2BGuardian%2Bof%2BThraben",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThalia%252C%2BGuardian%2Bof%2BThraben",
+      "edhrec": "https://edhrec.com/route/?cc=Thalia%2C+Guardian+of+Thraben"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F252859%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=581320&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/94372?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_7",
+    "scryfallData": {
+     "object": "card",
+     "id": "6a55cfed-e76c-4ade-ac78-a546e05fe8da",
+     "oracle_id": "f4b1bbd1-f1b2-4c7d-bafd-9d2857f92a89",
+     "multiverse_ids": [
+      464152
+     ],
+     "mtgo_id": 72778,
+     "tcgplayer_id": 190654,
+     "cardmarket_id": 374427,
+     "name": "Ice-Fang Coatl",
+     "lang": "en",
+     "released_at": "2019-06-14",
+     "uri": "https://api.scryfall.com/cards/6a55cfed-e76c-4ade-ac78-a546e05fe8da",
+     "scryfall_uri": "https://scryfall.com/card/mh1/203/ice-fang-coatl?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:58:01Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.jpg?1783933081",
+      "normal": "https://cards.scryfall.io/normal/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.jpg?1783933081",
+      "large": "https://cards.scryfall.io/large/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.jpg?1783933081",
+      "png": "https://cards.scryfall.io/png/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.png?1783933081",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.jpg?1783933081",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.jpg?1783933081",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.webp?1783933081",
+      "grid": "https://cards.scryfall.io/grid/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.webp?1783933081",
+      "display": "https://cards.scryfall.io/display/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.webp?1783933081",
+      "art": "https://cards.scryfall.io/art/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.webp?1783933081",
+      "crop": "https://cards.scryfall.io/crop/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.webp?1783933081",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/a/6a55cfed-e76c-4ade-ac78-a546e05fe8da.jpg?1783933081"
+     },
+     "mana_cost": "{G}{U}",
+     "cmc": 2,
+     "type_line": "Snow Creature — Snake",
+     "oracle_text": "Flash\nFlying\nWhen this creature enters, draw a card.\nThis creature has deathtouch as long as you control at least three other snow permanents.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G",
+      "U"
+     ],
+     "color_identity": [
+      "G",
+      "U"
+     ],
+     "keywords": [
+      "Flying",
+      "Flash"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d7efccd6-55bc-4fb8-9138-e72577510a99",
+     "set": "mh1",
+     "set_name": "Modern Horizons",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/d7efccd6-55bc-4fb8-9138-e72577510a99",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh1&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh1?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6a55cfed-e76c-4ade-ac78-a546e05fe8da/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af4b1bbd1-f1b2-4c7d-bafd-9d2857f92a89&unique=prints",
+     "collector_number": "203",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Filip Burburan",
+     "artist_ids": [
+      "66082c3b-a623-4d34-be51-2475214b85d3"
+     ],
+     "illustration_id": "618d9828-5d59-4d50-848a-86459410ed81",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8504,
+     "penny_rank": 1104,
+     "preview": {
+      "source": "Merchant",
+      "source_uri": "https://twitter.com/Merchant_MTG/status/1130421870505996289",
+      "previewed_at": "2019-05-20"
+     },
+     "prices": {
+      "usd": "0.46",
+      "usd_foil": "1.86",
+      "usd_etched": null,
+      "eur": "0.91",
+      "eur_foil": "7.13",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=464152&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DIce-Fang%2BCoatl",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DIce-Fang%2BCoatl",
+      "edhrec": "https://edhrec.com/route/?cc=Ice-Fang+Coatl"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F190654%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=374427&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/72778?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_8",
+    "scryfallData": {
+     "object": "card",
+     "id": "ca17acea-f079-4e53-8176-a2f5c5c408a1",
+     "oracle_id": "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d",
+     "multiverse_ids": [
+      503904
+     ],
+     "mtgo_id": 87919,
+     "arena_id": 75335,
+     "tcgplayer_id": 230146,
+     "cardmarket_id": 530282,
+     "name": "Snow-Covered Forest",
+     "lang": "en",
+     "released_at": "2021-02-05",
+     "uri": "https://api.scryfall.com/cards/ca17acea-f079-4e53-8176-a2f5c5c408a1",
+     "scryfall_uri": "https://scryfall.com/card/khm/284/snow-covered-forest?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:36:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.jpg?1783928164",
+      "normal": "https://cards.scryfall.io/normal/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.jpg?1783928164",
+      "large": "https://cards.scryfall.io/large/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.jpg?1783928164",
+      "png": "https://cards.scryfall.io/png/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.png?1783928164",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.jpg?1783928164",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.jpg?1783928164",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.webp?1783928164",
+      "grid": "https://cards.scryfall.io/grid/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.webp?1783928164",
+      "display": "https://cards.scryfall.io/display/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.webp?1783928164",
+      "art": "https://cards.scryfall.io/art/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.webp?1783928164",
+      "crop": "https://cards.scryfall.io/crop/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.webp?1783928164",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/a/ca17acea-f079-4e53-8176-a2f5c5c408a1.jpg?1783928164"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Basic Snow Land — Forest",
+     "oracle_text": "({T}: Add {G}.)",
+     "colors": [],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set": "khm",
+     "set_name": "Kaldheim",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/khm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ca17acea-f079-4e53-8176-a2f5c5c408a1/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d&unique=prints",
+     "collector_number": "284",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Adam Paquette",
+     "artist_ids": [
+      "89023dad-e6c0-41e0-83fb-eb2bfbbdc3f2"
+     ],
+     "illustration_id": "b65c5dfb-fc5b-4ca9-b937-eae7ba395b34",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "snow"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "prices": {
+      "usd": "1.20",
+      "usd_foil": "0.85",
+      "usd_etched": null,
+      "eur": "0.83",
+      "eur_foil": "1.10",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=503904&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSnow-Covered%2BForest",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSnow-Covered%2BForest",
+      "edhrec": "https://edhrec.com/route/?cc=Snow-Covered+Forest"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F230146%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=530282&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/87919?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 8,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_9",
+    "scryfallData": {
+     "object": "card",
+     "id": "3bfa5ebc-5623-4eec-89ea-dc187489ee4a",
+     "oracle_id": "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0",
+     "multiverse_ids": [
+      503898
+     ],
+     "mtgo_id": 87907,
+     "arena_id": 75329,
+     "tcgplayer_id": 230148,
+     "cardmarket_id": 530267,
+     "name": "Snow-Covered Island",
+     "lang": "en",
+     "released_at": "2021-02-05",
+     "uri": "https://api.scryfall.com/cards/3bfa5ebc-5623-4eec-89ea-dc187489ee4a",
+     "scryfall_uri": "https://scryfall.com/card/khm/278/snow-covered-island?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:36:07Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.jpg?1783928167",
+      "normal": "https://cards.scryfall.io/normal/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.jpg?1783928167",
+      "large": "https://cards.scryfall.io/large/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.jpg?1783928167",
+      "png": "https://cards.scryfall.io/png/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.png?1783928167",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.jpg?1783928167",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.jpg?1783928167",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.webp?1783928167",
+      "grid": "https://cards.scryfall.io/grid/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.webp?1783928167",
+      "display": "https://cards.scryfall.io/display/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.webp?1783928167",
+      "art": "https://cards.scryfall.io/art/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.webp?1783928167",
+      "crop": "https://cards.scryfall.io/crop/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.webp?1783928167",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/b/3bfa5ebc-5623-4eec-89ea-dc187489ee4a.jpg?1783928167"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Basic Snow Land — Island",
+     "oracle_text": "({T}: Add {U}.)",
+     "colors": [],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "U"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set": "khm",
+     "set_name": "Kaldheim",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/khm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3bfa5ebc-5623-4eec-89ea-dc187489ee4a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0&unique=prints",
+     "collector_number": "278",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Piotr Dura",
+     "artist_ids": [
+      "aff176e8-1d15-432e-ad1d-207a474decba"
+     ],
+     "illustration_id": "3b6bfcc2-75e3-40ac-be3f-7b0acdbb85df",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "snow"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/videos/864684586",
+      "previewed_at": "2021-01-07"
+     },
+     "prices": {
+      "usd": "1.21",
+      "usd_foil": "1.56",
+      "usd_etched": null,
+      "eur": "1.51",
+      "eur_foil": "1.54",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=503898&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSnow-Covered%2BIsland",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSnow-Covered%2BIsland",
+      "edhrec": "https://edhrec.com/route/?cc=Snow-Covered+Island"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F230148%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=530267&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/87907?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 9,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_10",
+    "scryfallData": {
+     "object": "card",
+     "id": "6aa85af8-15f5-4620-8aea-0b45c28372ed",
+     "oracle_id": "d8239a86-7184-4005-ba1e-2dddcd756c47",
+     "multiverse_ids": [
+      503900
+     ],
+     "mtgo_id": 87911,
+     "arena_id": 75331,
+     "tcgplayer_id": 230149,
+     "cardmarket_id": 530272,
+     "name": "Snow-Covered Swamp",
+     "lang": "en",
+     "released_at": "2021-02-05",
+     "uri": "https://api.scryfall.com/cards/6aa85af8-15f5-4620-8aea-0b45c28372ed",
+     "scryfall_uri": "https://scryfall.com/card/khm/280/snow-covered-swamp?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:36:06Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.jpg?1783928166",
+      "normal": "https://cards.scryfall.io/normal/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.jpg?1783928166",
+      "large": "https://cards.scryfall.io/large/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.jpg?1783928166",
+      "png": "https://cards.scryfall.io/png/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.png?1783928166",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.jpg?1783928166",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.jpg?1783928166",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.webp?1783928166",
+      "grid": "https://cards.scryfall.io/grid/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.webp?1783928166",
+      "display": "https://cards.scryfall.io/display/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.webp?1783928166",
+      "art": "https://cards.scryfall.io/art/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.webp?1783928166",
+      "crop": "https://cards.scryfall.io/crop/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.webp?1783928166",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/a/6aa85af8-15f5-4620-8aea-0b45c28372ed.jpg?1783928166"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Basic Snow Land — Swamp",
+     "oracle_text": "({T}: Add {B}.)",
+     "colors": [],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "B"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set": "khm",
+     "set_name": "Kaldheim",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/khm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6aa85af8-15f5-4620-8aea-0b45c28372ed/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad8239a86-7184-4005-ba1e-2dddcd756c47&unique=prints",
+     "collector_number": "280",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Adam Paquette",
+     "artist_ids": [
+      "89023dad-e6c0-41e0-83fb-eb2bfbbdc3f2"
+     ],
+     "illustration_id": "c98feb84-c9a6-428e-ac9f-0ed1b5b69312",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "snow"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "prices": {
+      "usd": "0.71",
+      "usd_foil": "0.95",
+      "usd_etched": null,
+      "eur": "0.70",
+      "eur_foil": "0.95",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=503900&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSnow-Covered%2BSwamp",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSnow-Covered%2BSwamp",
+      "edhrec": "https://edhrec.com/route/?cc=Snow-Covered+Swamp"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F230149%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=530272&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/87911?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 10,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Gatebreaker Ram",
+    "final": {
+     "name": "Gatebreaker Ram",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Sheep"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "This creature gets +1/+1 for each Gate you control.",
+      "Vigilance",
+      "Trample"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Gatebreaker Ram",
+      "Gatebreaker Ram"
+     ],
+     "7c": [
+      "Gatebreaker Ram"
+     ]
+    }
+   },
+   {
+    "perm": "Azorius Guildgate",
+    "final": {
+     "name": "Azorius Guildgate",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Gate"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "This land enters tapped.",
+      "{T}: Add {W} or {U}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Boros Guildgate",
+    "final": {
+     "name": "Boros Guildgate",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Gate"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "This land enters tapped.",
+      "{T}: Add {R} or {W}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Kolvori, God of Kinship",
+    "final": {
+     "name": "Kolvori, God of Kinship",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "God"
+     ],
+     "power": 6,
+     "toughness": 6,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "{1}{G}, {T}: Look at the top six cards of your library. You may reveal a legendary creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+      "Vigilance"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Kolvori, God of Kinship"
+     ],
+     "7c": [
+      "Kolvori, God of Kinship"
+     ]
+    }
+   },
+   {
+    "perm": "Isamaru, Hound of Konda",
+    "final": {
+     "name": "Isamaru, Hound of Konda",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dog"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "W"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Thalia, Guardian of Thraben",
+    "final": {
+     "name": "Thalia, Guardian of Thraben",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Soldier"
+     ],
+     "power": 2,
+     "toughness": 1,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "First strike",
+      "Noncreature spells cost {1} more to cast."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Ice-Fang Coatl",
+    "final": {
+     "name": "Ice-Fang Coatl",
+     "controller": "player_0",
+     "supertypes": [
+      "Snow"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Snake"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G",
+      "U"
+     ],
+     "abilities": [
+      "Flash",
+      "Flying",
+      "When this creature enters, draw a card.",
+      "Deathtouch"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Ice-Fang Coatl"
+     ]
+    }
+   },
+   {
+    "perm": "Snow-Covered Forest",
+    "final": {
+     "name": "Snow-Covered Forest",
+     "controller": "player_0",
+     "supertypes": [
+      "Basic",
+      "Snow"
+     ],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Forest"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {G}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Snow-Covered Island",
+    "final": {
+     "name": "Snow-Covered Island",
+     "controller": "player_0",
+     "supertypes": [
+      "Basic",
+      "Snow"
+     ],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Island"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {U}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Snow-Covered Swamp",
+    "final": {
+     "name": "Snow-Covered Swamp",
+     "controller": "player_0",
+     "supertypes": [
+      "Basic",
+      "Snow"
+     ],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Swamp"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {B}."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Gatebreaker Ram",
+    "Gatebreaker Ram",
+    "Kolvori, God of Kinship",
+    "Ice-Fang Coatl"
+   ],
+   "7c": [
+    "Gatebreaker Ram",
+    "Kolvori, God of Kinship"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Gatebreaker Ram",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": 1,
+     "baseToughness": 1,
+     "forEachDesc": "Gate you control",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Gatebreaker Ram",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Gatebreaker Ram",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Kolvori, God of Kinship",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 4,
+     "toughness": 2
+    }
+   },
+   {
+    "source": "Kolvori, God of Kinship",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Ice-Fang Coatl",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Deathtouch"
+    }
+   }
+  ]
+ }
+}

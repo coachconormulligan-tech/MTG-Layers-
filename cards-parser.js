@@ -99,7 +99,14 @@ const SIMPLE_TRAIT_CONDITIONS = [{ re: /\bis legendary\b/, fn: s => s.supertypes
   // "As long as this creature is untapped, …" (K-9, Mark I; Pristine Angel): the Tap toggle.
   { re: /^it is tapped$|^it (?:isn'?t|is not) untapped$/, fn: s => !!s.tapped || (s.traits || []).includes('Tapped') },
   { re: /^it is untapped$|^it (?:isn'?t|is not) tapped$/, fn: s => !s.tapped && !(s.traits || []).includes('Tapped') },
+  // "As long as it's modified" (Obstinate Gargoyle, Skyward Spider; CR 700.9): a counter on it, or an Equipment or Aura attached, as the
+  // "modified creatures" filter reads it. Was read as the subtype "Modified" by the "is a [subtype]" branch.
+  { re: /^it is modified$/, fn: s => _stateIsModified(s) },
+  { re: /^it (?:isn'?t|is not) modified$/, fn: s => !_stateIsModified(s) },
 ];
+function _stateIsModified(s) {
+  return Object.values(s.counters || {}).some(v => v > 0) || (s.traits || []).includes('Enchanted') || (s.traits || []).includes('Equipped');
+}
 
 /* Shared lookup tables hoisted to module scope (were duplicated inline in 5+ sections). */
 const COLOR_NAMES = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
@@ -324,7 +331,8 @@ const CONDITION_PARSERS = [
     const m = ct.match(/\bis (?:a |an )?(\w+)\s*$/);
     if (!m) return null;
     const word = m[1].toLowerCase();
-    if (COLOR_NAMES[word] || CARD_TYPE_WORDS[word]) return null;
+    // ("an opponent is poisoned", Viridian Betrayers: the poison counters below.)
+    if (COLOR_NAMES[word] || CARD_TYPE_WORDS[word] || word === 'poisoned') return null;
     const subtype = singularizeCreatureType(word);
     return (s) => s.subtypes.includes(subtype);
   },
@@ -359,9 +367,10 @@ const CONDITION_PARSERS = [
   // "an opponent has three or more poison counters" (Corrupted — Zealot's Conviction, Bonepicker Skirge): the Poison counters of every
   // other player in Game State. Must precede the counters-on-this-permanent check below.
   (ct, srcId) => {
-    const m = ct.match(/\b(an|each) opponent has (\w+) or more poison counters?\b/);
+    // ("an opponent is poisoned", Viridian Betrayers: one or more, CR 122.1g.)
+    const m = ct.match(/\b(an|each) opponent (?:has (\w+) or more poison counters?|is poisoned)\b/);
     if (!m) return null;
-    const threshold = _wordThresh(m[2]);
+    const threshold = m[2] ? _wordThresh(m[2]) : 1;
     return (state, allStates) => {
       const you = ((allStates && allStates.get(srcId)) || state || {}).controller || Battlefield.activePlayerId;
       const opps = (Battlefield.players || []).filter(pl => pl.id !== you);
@@ -660,6 +669,29 @@ const CONDITION_PARSERS = [
     return (state, allStates) => !allStates || [...allStates.values()].some(s =>
       (!typeInfo || typeInfo.check === 'any' || (typeInfo.check === 'type' && s.types.includes(typeInfo.value))) &&
       s.counters && s.counters[counterType] && s.counters[counterType] > 0);
+  },
+  // "you control two or more Gates" (Gatebreaker Ram), "three or more legendary creatures" (Kolvori), "five or more modified creatures"
+  // (Remnant of the Rising Star), "at least three other snow permanents" (Ice-Fang Coatl), "no untapped lands" (Fen Stalker, Scoria Cat),
+  // "no other creatures" (Jeskai Infiltrator): how many of the group _countGroupReader reads (any card type's subtypes, states,
+  // supertypes, colours) the source's controller controls; "other" leaves the card out. The count's word was read as a subtype by the
+  // catch-all below ("two", "no", "at"), so these were never true. A group the reader does not read is left to the entries below.
+  (ct, srcId, selfId) => {
+    const m = ct.match(/^you control (no|(\w+) or (more|fewer|less)|at least (\w+)) (other )?(.+)$/);
+    if (!m) return null;
+    const g = _countGroupReader(m[6] + ' you control');
+    if (!g) return null;
+    const k = m[1] === 'no' ? 0 : _wordThresh(m[2] || m[4]);
+    const atMost = m[1] === 'no' || /^(?:fewer|less)$/.test(m[3] || '');
+    return (state, allStates) => {
+      if (!allStates) return true;
+      const src = allStates.get(srcId) || Battlefield.getPermById(srcId) || state || {};
+      let n = 0;
+      for (const [id, s] of allStates) {
+        if (s.isEmblem || s.isZoneCard || s.isSpell || (m[5] && id === selfId)) continue;
+        try { if (g.fn(s, allStates, src.controller)) n++; } catch (e) { /* not of the group */ }
+      }
+      return atMost ? n <= k : n >= k;
+    };
   },
   // "you control N or more [type]" (Starfield of Nyx).
   (ct) => {
@@ -8203,6 +8235,26 @@ function parseCardEffects(permanent, card, opts = {}) {
       const named = located.filter(e => within(e, to)).map(e => e._oraclePos);
       if (!named.length) continue;
       for (const e of located) if (within(e, from)) e._slotPos = Math.min(...named);
+    }
+  }
+  // "This creature has trample as long as you control a Beast, haste as long as you control a Goblin, …" (Tribal Golem), "This creature
+  // gets +0/+2 as long as you control a Plains, has flying as long as you control an Island, …" (Tek): a list whose every item has a
+  // condition of its own. A line keeps only its first condition, so every item waited for the first (a Beast). Each effect the list made
+  // gets the condition written after its own words.
+  for (const sent of oracleRaw.split(/\n|(?<=\.)\s+/)) {
+    const items = sent.replace(/\.$/, '').split(/,\s*(?:and\s+)?/);
+    if (items.length < 2 || !items.every(it => /\sas long as\s/i.test(it))) continue;
+    for (const it of items) {
+      const [, grant, condText] = it.match(/^(.*?)\s+as long as\s+(.+)$/i);
+      const cond = _parseCondition(condText);
+      if (!cond) continue;
+      const g = grant.replace(/^.*?\b(?:has|have|gets?)\s+/i, '').replace(/^["\u201c]|["\u201d]$/g, '').trim().toLowerCase();
+      const pt = g.match(/^([+-]\d+)\/([+-]\d+)$/);
+      for (const e of effects) {
+        const hit = pt ? e.type === EFFECT_TYPE.MODIFY_PT && e.params && e.params.power === parseInt(pt[1]) && e.params.toughness === parseInt(pt[2])
+          : e.type === EFFECT_TYPE.ADD_ABILITY && e.params && String(e.params.ability || '').toLowerCase() === g;
+        if (hit) e.asLongAsCondition = cond;
+      }
     }
   }
   return _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text, _getMatchContentPos);

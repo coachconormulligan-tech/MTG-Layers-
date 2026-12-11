@@ -1,0 +1,34 @@
+{
+  "name": "Spirit of the Night — its name on the line after \"protection from black\" is the card",
+  "notes": "Sweep self-condition setup, 2026-12-11. _replaceProperNounSelfRef skipped a name after a colour word (\"a black Noggle\") and read across the line break, so \"Spirit of the Night has first strike as long as it's attacking\" stayed a filter that reached nothing. Attacking, it has first strike.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Spirit of the Night",
+      "as": "s"
+    },
+    {
+      "call": [
+        "toggleAttacking",
+        "@s"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Spirit of the Night",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "First strike"
+          ]
+        }
+      }
+    }
+  ]
+}

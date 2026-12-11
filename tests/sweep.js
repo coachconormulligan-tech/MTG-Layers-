@@ -1524,6 +1524,229 @@ function judgeSelf(text, sigOf, head) {
   return [row];
 }
 
+/* ─── A condition on the card itself, set up on the board ───
+   "As long as you control an Island, this creature gets +1/+1", "Threshold — As long as seven or
+   more cards are in your graveyard, …", "This creature has first strike as long as it's attacking".
+   The self check above leaves a sentence whose condition the witness board does not meet inert.
+   conditionSetup reads the condition's own words (never the parser's reading) and puts on the
+   board what they ask for, as amountSetup does for an amount; every part of the condition must be
+   read (parts joined by "and" each, the first of "or" alternatives), else null. The setup is
+   { early(card), late(perm), what, plain, failed }: plain when the sentence without its condition
+   is a plain self sentence (then the card still unchanged is "nobody"), failed when the board
+   refused a step (a noncreature cannot attack). */
+const C_NUM = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20 };
+const _cNum = (w) => C_NUM[String(w).toLowerCase()] || parseInt(w, 10) || null;
+const C_CARD_TYPES = ['Creature', 'Instant', 'Sorcery', 'Land', 'Artifact', 'Enchantment', 'Planeswalker', 'Battle'];
+const C_PERMANENT_TYPES = ['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker'];
+const C_COLOR = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
+// The sentence cut into its condition and the rest, or null.
+function _selfCondition(text) {
+  let t = text.replace(/^\s*[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*/, '').replace(/^\s*[A-Z][^{\n.;:"“”—]{0,40}—\s*/, '').trim();
+  t = t.replace(/^until (?:end of turn|your next turn)\s*,\s*/i, '');
+  let m = t.match(/^(as long as|for as long as|during|while)\s+([^,]+),\s*(.+)$/i);
+  if (m) return { kind: m[1].toLowerCase(), cond: m[2].trim(), rest: m[3] };
+  m = t.match(/^(.+?)\s+(as long as|for as long as|during|while)\s+([^,.;"]+)\.?$/i);
+  if (m) return { kind: m[2].toLowerCase(), cond: m[3].trim(), rest: m[1] + '.' };
+  return null;
+}
+// The type line a noun phrase of the condition names ("Island", "Jace planeswalker", "another
+// multicolored permanent", "legendary creatures", "snow land"), or null for words not read.
+function _condPermanent(np) {
+  np = np.replace(/^(?:other|more)\s+/i, '');
+  const named = np.match(/^permanents? named (.+)$/i);
+  if (named) return { name: named[1].trim(), line: 'Artifact', colors: [] };
+  const pw = np.match(/^([A-Z][\w'\-]*) planeswalkers?$/);
+  if (pw) return { name: pw[1], line: 'Legendary Planeswalker — ' + pw[1], colors: [] };
+  const words = np.split(/\s+/);
+  let sup = [], type = null, sub = null, colors = [], state = {};
+  for (const w0 of words) {
+    const w = w0.toLowerCase();
+    if (/^(?:legendary|snow|basic)$/.test(w)) sup.push(w[0].toUpperCase() + w.slice(1));
+    else if (w === 'multicolored') colors = ['W', 'U'];
+    else if (C_COLOR[w]) colors = [C_COLOR[w]];
+    else if (w === 'modified') state.counter = '+1/+1';
+    else if (w === 'untapped') { /* a new witness is untapped */ }
+    else if (w === 'tapped') state.tapped = true;
+    else if (/^(?:creatures?|lands?|artifacts?|enchantments?|planeswalkers?|permanents?)$/.test(w)) type = type || w.replace(/s$/, '');
+    else if (/^[A-Z]/.test(w0)) {
+      let s = w0, k = _subtypeOf(s);
+      if (!k) { s = _ownSingular(w0); k = _subtypeOf(s); }
+      if (!k) return null;
+      sub = s; type = type || { creatureTypes: 'creature', landTypes: 'land', artifactTypes: 'artifact', enchantmentTypes: 'enchantment' }[k];
+      if (k === 'landTypes' && ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'].includes(s) && !sup.includes('Basic')) sup.push('Basic');
+    } else return null;
+  }
+  if (!type) return null;
+  if (type === 'permanent') type = 'creature';
+  const T = type[0].toUpperCase() + type.slice(1);
+  return { name: sub || T, line: (sup.length ? sup.join(' ') + ' ' : '') + T + (sub ? ' — ' + sub : ''), colors: T === 'Creature' && !colors.length ? ['B'] : colors, state };
+}
+// The graveyard cards a qualifier names ("seven or more cards", "four or more card types among
+// cards", "a Lesson card", "an instant card and a sorcery card", "a creature card with flying").
+function _condGraveyardCards(Q) {
+  const q = Q.replace(/\s+cards?$/i, '');
+  let n = 1, rest = q;
+  const nm = q.match(/^(?:at least\s+)?(\w+)(?:\s+or more)?(?:\s+(.*))?$/i);
+  if (nm && _cNum(nm[1])) { n = _cNum(nm[1]); rest = nm[2] || ''; }
+  let types = [], sub = null, flying = false;
+  if (/^(?:card types|mana values) among(?: cards)?$/i.test(rest)) types = C_CARD_TYPES;
+  else {
+    rest = rest.replace(/\bcards?\b/gi, ' ').replace(/\b(?:and\/or|and|or)\b/gi, ' ').replace(/\b(?:an?)\b/gi, ' ');
+    if (/\bwith flying\b/i.test(rest)) { flying = true; rest = rest.replace(/\bwith flying\b/i, ' '); }
+    for (const w0 of rest.split(/\s+/).filter(Boolean)) {
+      const w = w0.toLowerCase();
+      if (w === 'permanent') types.push(...C_PERMANENT_TYPES);
+      else if (w === 'historic') types.push('Legendary Artifact');
+      else if (C_CARD_TYPES.includes(w0[0].toUpperCase() + w.slice(1))) types.push(w0[0].toUpperCase() + w.slice(1));
+      else if (/^[A-Z]/.test(w0)) {
+        const k = _subtypeOf(w0) || (TypeCatalog.spellTypes.has(w0) ? 'spellTypes' : null);
+        if (!k) return null;
+        sub = w0; types.push({ creatureTypes: 'Creature', landTypes: 'Land', artifactTypes: 'Artifact', enchantmentTypes: 'Enchantment', spellTypes: 'Sorcery' }[k]);
+      } else return null;
+    }
+  }
+  if (flying) types = ['Creature'];
+  if (!types.length) types = C_CARD_TYPES;
+  n = Math.max(n, new Set(types).size === types.length ? types.length : 1);
+  const cards = [];
+  for (let i = 0; i < n; i++) {
+    const T = types[i % types.length], land = /Land/.test(T), creature = /Creature/.test(T);
+    const c = { name: 'Condition Card ' + (i + 1), type_line: T + (sub ? ' — ' + sub : ''), mana_cost: land ? '' : '{' + (i + 1) + '}', cmc: land ? 0 : i + 1,
+      layout: 'normal', oracle_text: flying ? 'Flying' : '', colors: [], keywords: flying ? ['Flying'] : [] };
+    if (creature) { c.power = '2'; c.toughness = '2'; }
+    if (/Planeswalker/.test(T)) c.loyalty = '3';
+    if (/Battle/.test(T)) c.defense = '3';
+    cards.push(c);
+  }
+  return cards;
+}
+function conditionSetup(text, shortName, ownCard) {
+  const sc = _selfCondition(text);
+  if (!sc) return null;
+  const opp = () => (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id;
+  const gs = (id) => (Battlefield.players.find(pl => pl.id === id) || {}).gameState || {};
+  const me = new RegExp("^(?:it|this \\w+|" + _reEsc(shortName || 'this') + ")(?:'s|\\s+is)?\\s*", 'i');
+  const steps = [], what = [];
+  // [order, what, fn(card) -> false when the board refused it]: whose turn first, then the rest.
+  const read = (c) => {
+    let m;
+    if (/^(?:your turn|it's your turn)$/i.test(c)) return [0, 'your turn', () => { Battlefield.setTurnPlayer('player_0'); return true; }];
+    if (/^(?:turns other than yours|an opponent's turn|it's not your turn)$/i.test(c)) return [0, "an opponent's turn", () => { Battlefield.setTurnPlayer(opp()); return true; }];
+    if ((m = c.match(/^(?:you|(an opponent)) ha(?:ve|s) no cards in hand$/i))) return [1, 'no cards in hand', () => { gs(m[1] ? opp() : 'player_0').handSize = 0; return true; }];
+    if ((m = c.match(/^you have (\w+) or more life$/i)) && _cNum(m[1])) return [1, m[1] + ' life', () => { gs('player_0').currentLife = _cNum(m[1]); return true; }];
+    if ((m = c.match(/^an opponent has (\w+) or less life$/i)) && _cNum(m[1])) return [1, 'an opponent at ' + m[1] + ' life', () => { gs(opp()).currentLife = _cNum(m[1]); return true; }];
+    if ((m = c.match(/^your life total is (?:at least (\w+) )?greater than your starting life total$/i))) return [1, 'life above the starting total', () => { const g = gs('player_0'); g.currentLife = (g.startingLife || 20) + ((m[1] && _cNum(m[1])) || 1); return true; }];
+    if ((m = c.match(/^an opponent (?:has (\w+) or more poison counters|is poisoned)$/i))) return [1, 'an opponent poisoned', () => { gs(opp()).poisonCounters = (m[1] && _cNum(m[1])) || 1; return true; }];
+    if ((m = c.match(/^you've drawn (\w+) or more cards this turn$/i)) && _cNum(m[1])) return [1, m[1] + ' cards drawn', () => { gs('player_0').drawsThisTurn = _cNum(m[1]); return true; }];
+    if (/^you have the city's blessing$/i.test(c)) return [1, "the city's blessing", () => { gs('player_0').hasCityBlessing = true; return true; }];
+    if (/^you're the monarch$/i.test(c)) return [1, 'the monarch', () => { gs('player_0').isMonarch = true; return true; }];
+    if (/^you have the initiative$/i.test(c)) return [1, 'the initiative', () => { gs('player_0').hasInitiative = true; return true; }];
+    // Graveyard cards: "there are seven or more cards in your graveyard", "a Lesson card is in your
+    // graveyard", "an opponent has eight or more cards in their graveyard".
+    let gy = null;
+    if ((m = c.match(/^there (?:are|is|'s)\s+(.+?)\s+(?:in|among cards in) (your|a single|a|their) graveyards?$/i))) gy = [m[1].replace(/ among$/i, ' among cards'), m[2]];
+    else if ((m = c.match(/^there's\s+(.+?)\s+in (your) graveyard$/i))) gy = [m[1], m[2]];
+    else if ((m = c.match(/^(.+?\bcards?(?: with flying)?) (?:is|are) in (your|a) graveyard$/i))) gy = [m[1], m[2]];
+    else if ((m = c.match(/^an opponent has (.+?) in their graveyard$/i))) gy = [m[1], 'opp'];
+    else if ((m = c.match(/^there are (.+?) among cards in (your) graveyard$/i))) gy = [m[1] + ' among cards', m[2]];
+    if (gy) {
+      const cards = _condGraveyardCards(gy[0].replace(/\s+among cards$/i, ' among cards').replace(/^(.+? (?:card types|mana values))$/i, '$1 among cards'));
+      if (!cards) return null;
+      return [1, cards.length + ' card' + (cards.length > 1 ? 's' : '') + ' (' + [...new Set(cards.map(c => c.type_line))].join(', ') + ') in ' + (gy[1] === 'opp' ? "an opponent's" : 'your') + ' graveyard', () => {
+        const who = gy[1] === 'opp' ? opp() : 'player_0';
+        for (const card of cards) Battlefield.addToGraveyard(who, JSON.parse(JSON.stringify(card)));
+        for (const p of Battlefield.permanents) if (p._firedAtGraveyards) p._firedAtGraveyards = _snapshotGraveyards();
+        return true;
+      }];
+    }
+    // The card itself: attacking, enchanted, equipped, modified, tapped, counters on it.
+    const self = c.match(me);
+    if (self || /^attacking(?: alone)?$/i.test(c)) {
+      const s = self ? c.slice(self[0].length).trim() : c;
+      if (/^attacking(?: alone)?$/i.test(s)) return [2, 'the card attacking', (card) => {
+        if (!(Battlefield.players.find(pl => pl.id === 'player_0').gameState || {}).isYourTurn) Battlefield.setTurnPlayer('player_0');
+        return (Battlefield.getPermById(card.id).traits || []).includes('Attacking') || Battlefield.toggleAttacking(card.id);
+      }];
+      if (/^(?:enchanted|modified)$/i.test(s)) return [2, 'an Aura attached to the card', (card) => {
+        const a = Battlefield.addPermanent({ name: 'Condition Aura', layout: 'normal', type_line: 'Enchantment — Aura', oracle_text: 'Enchant creature',
+          mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] }, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+        Battlefield.setTarget(a.id, card.id);
+        return true;
+      }];
+      if (/^equipped$/i.test(s)) return [2, 'the Gear attached to the card', (card) => {
+        const g = witnessIds.find(id => /Gear player_0/.test((Battlefield.getPermById(id) || {}).name || ''));
+        if (!g) return false;
+        Battlefield.applyEquipAttachment(g, 0, card.id);
+        return true;
+      }];
+      if (/^(?:tapped|untapped)$/i.test(s)) return [2, 'the card ' + s.toLowerCase(), (card) => {
+        if (!!Battlefield.getPermById(card.id).tapped !== /^tapped$/i.test(s)) Battlefield.toggleTapped(card.id);
+        return true;
+      }];
+      if ((m = s.match(/^has (a|an|one|\w+ or more|at least \w+) ([+-]\d+\/[+-]\d+|[a-z]+) counters? on it$/i))) {
+        const n = _cNum(m[1].replace(/^at least /i, '').replace(/ or more$/i, '')) || 1, kind = m[2].toLowerCase();
+        return [2, n + ' ' + kind + ' counter' + (n > 1 ? 's' : '') + ' on the card', (card) => { Battlefield.addCounter(card.id, kind, n); return true; }];
+      }
+      return null;
+    }
+    // Permanents: "you control an Island", "you control another multicolored permanent", "you
+    // control three or more Gates", "you control no untapped lands", "an opponent controls a
+    // planeswalker", "defending player controls an artifact" (the card attacking).
+    if ((m = c.match(/^(you|an opponent|defending player) controls? (.+)$/i))) {
+      const side = /^you$/i.test(m[1]) ? 'you' : 'opp', np0 = m[2];
+      if (/^no untapped lands$/i.test(np0)) return [3, 'your lands tapped', (card) => {
+        for (const p of Battlefield.permanents) if (p.controller === 'player_0' && p.id !== card.id && (p.printedTypes || []).includes('Land') && !p.tapped) Battlefield.toggleTapped(p.id);
+        return true;
+      }];
+      if (side === 'you' && /^your commander$/i.test(np0)) return [3, 'your commander', () => {
+        const p = Battlefield.addPermanent(witnessCard(['Commander', 'Legendary Creature — Human', ['W'], ''], 'player_0'), { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+        Battlefield.commanders.push({ card: null, name: p.name, imageUri: null, castCount: 0, linkedPermId: p.id });
+        return true;
+      }];
+      const nm = np0.match(/^(a|an|another|(\w+) or more|at least (\w+)(?: other)?)\s+(.+)$/i);
+      if (!nm) return null;
+      const n = nm[2] ? _cNum(nm[2]) : nm[3] ? _cNum(nm[3]) : 1;
+      if (!n) return null;
+      const np = nm[4].split(/\s+or\s+(?:an?\s+)?/i)[0];
+      const w = _condPermanent(np);
+      if (!w) return null;
+      const def = /^defending/i.test(m[1]);
+      return [3, n + ' ' + np + ' (' + w.line + (/named/.test(np) ? ' named ' + w.name : '') + ')' + (side === 'you' ? ' of yours' : " of the opponent's") + (def ? ', the card attacking' : ''), (card) => {
+        const who = side === 'you' ? 'player_0' : opp(), was = Battlefield.activePlayerId;
+        Battlefield.activePlayerId = who;
+        for (let i = 0; i < n; i++) {
+          const wc = witnessCard([w.name, w.line, w.colors, '', w.state], who);
+          if (/named/.test(np)) wc.name = w.name;
+          const p = Battlefield.addPermanent(wc, { suppressPrompt: true, controller: who, owner: who });
+          if (w.state && w.state.counter) Battlefield.addCounter(p.id, w.state.counter, 1);
+          if (w.state && w.state.tapped) Battlefield.toggleTapped(p.id);
+        }
+        Battlefield.activePlayerId = was;
+        if (!def) return true;
+        if (!(Battlefield.players.find(pl => pl.id === 'player_0').gameState || {}).isYourTurn) Battlefield.setTurnPlayer('player_0');
+        return (Battlefield.getPermById(card.id).traits || []).includes('Attacking') || Battlefield.toggleAttacking(card.id);
+      }];
+    }
+    return null;
+  };
+  for (const part of sc.cond.split(/\s+and\s+(?=(?:you|it|it's|an opponent|there|your|defending|this)\b)/i)) {
+    let got = null;
+    for (const alt of part.split(/\s+or\s+(?=(?:you|it|it's|an opponent|there|your|defending|this)\b)/i)) if ((got = read(alt.trim()))) break;
+    if (!got) return null;
+    steps.push(got); what.push(got[1]);
+  }
+  if (sc.kind === 'during' && !steps.every(s => s[0] === 0)) return null;
+  steps.sort((a, b) => a[0] - b[0]);
+  const restHead = selfHead(sc.rest.trim(), true);
+  const setup = (p) => { setup.early(p); setup.late(p); };
+  setup.early = (card) => { for (const s of steps) if (s[2](card) === false) setup.failed = true; Battlefield._invalidate(); };
+  setup.late = () => {};
+  setup.what = what;
+  setup.failed = false;
+  setup.plain = !!(restHead && restHead.plain);
+  return setup;
+}
+
 // Every sentence of one face on the witness board: [{ ctx, text, rows }].
 function subjectFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex);
@@ -1592,6 +1815,33 @@ function subjectFace(card, faceIndex) {
         const side = rows.find(r => /^side: /.test(r.k));
         if (!rows.some(settled) && side && /\bgets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(text) && !/—/.test(text))
           rows.push({ k: 'amount', what: side.what, verdict: 'nobody', hit: 'nothing', amount: amt.what.join('; ') });
+      }
+    }
+    // The card itself, still unchanged under a condition the board does not meet: judged again with
+    // the condition set up as its own words ask (conditionSetup), then with the amount as well. A
+    // plain sentence that still leaves the card as it was is "nobody", unless the board refused a step.
+    const cnd = head && rows.some(r => r.k === 'self' && r.verdict === 'inert') ? conditionSetup(text, shortName, card) : null;
+    if (cnd) {
+      const tries = [cnd];
+      if (amt) {
+        const both = (p) => { both.early(p); both.late(p); };
+        both.early = (c) => { cnd.early(c); amt.early(c); };
+        both.late = (p) => { cnd.late(p); amt.late(p); };
+        both.what = cnd.what.concat(amt.what);
+        tries.push(both);
+      }
+      for (const su of tries) {
+        cnd.failed = false;
+        let a = null;
+        try { a = judgeSelf(text, (t) => sigOf(t, su), Object.assign({}, head, { plain: cnd.plain }))[0]; } catch (e) { continue; }
+        const label = { condition: cnd.what.join('; ') };
+        if (su !== cnd) label.amount = amt.what.join('; ');
+        const done = settled(a) || (a.plain && !cnd.failed);
+        rows = rows.map(r => r.k !== 'self' || r.verdict !== 'inert' ? r
+          : settled(a) ? Object.assign({}, a, label)
+          : a.plain && !cnd.failed ? Object.assign({}, a, label, { verdict: 'nobody' })
+          : Object.assign({}, r, { condTried: cnd.what.join('; ') + (cnd.failed ? ' (refused)' : '') }));
+        if (done) break;
       }
     }
     // The card itself, still unchanged: a plain sentence is a finding, and so is a +N/+N by an
