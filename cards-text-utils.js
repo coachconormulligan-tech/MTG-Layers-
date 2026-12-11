@@ -964,7 +964,7 @@ function _splitConditionalBranches(text, isSpell, canParse) {
       // "If that creature is an Ally, it also gains flying" (Yip Yip!) and, in a fired ability
       // whose "it" has been spelled out, "If target creature is equipped, target creature gains …"
       // (Éowyn, Lady of Rohan) are riders about "it".
-      const riderText = sentences[i].replace(/^(If|As long as)\s+(?:that (?:creature|permanent|artifact|land)|target (?:creature|permanent))\s+(is|isn't|has|doesn't have)\b/i, '$1 it $2');
+      const riderText = sentences[i].replace(/^(If|As long as)\s+(?:that (?:creature|permanent|artifact|land)|target (?:creature|permanent)|this (?:creature|permanent))\s+(is|isn't|has|doesn't have)\b/i, '$1 it $2');
       const rider = !quoted && i > 0 && riderText.match(_BRANCH_RIDER_RE);
       // Not "If it's not your turn, …" (that "it" is no object), nor a rider about a card just
       // revealed or exiled ("If it's a land card, …").
@@ -978,6 +978,21 @@ function _splitConditionalBranches(text, isSpell, canParse) {
         body = body.replace(/^instead\s+|\s+instead$/i, '');
         const isAddition = /^(?:it|that \w+|target [^,]+?) is an?\s[^.]*\bin addition to its other\b/i.test(body);
         if (instead && !_branchIsContinuous(body) && insteadOfNothing(cond)) continue;
+        // "{R}: This creature gets +1/+0 until end of turn. If it's an Aura, enchanted creature gets
+        // +1/+0 until end of turn instead." (Everflame Eidolon, Erebos's Emissary — bestow): the
+        // sentence before holds while the card is no Aura; the replacement needs no condition, as
+        // "enchanted creature" is nobody until the card is attached as an Aura (and its "it" is not
+        // the enchanted creature, which the condition would be read against).
+        if (instead && /^it is an aura$/i.test(cond) && /^(?:enchanted|equipped) creature\s/i.test(body) && _branchIsContinuous(body) &&
+            /^this (?:creature|permanent)\b/i.test(prev)) {
+          const replaced = replacedPrev();
+          if (!replaced) continue;
+          add(`${isSpell ? 'If on resolution' : 'As long as'} it is not true that ${cond}, ${replaced}`, li);
+          add(`${cap1(body)}.`, li);
+          moved.add(i - 1);
+          moved.add(i);
+          continue;
+        }
         // The condition's "it" must be what the rider changes: a pronoun, the target, or this permanent.
         // ("up to one target artifact, creature, or planeswalker an opponent controls", the "it"
         // of Azure Beastbinder's fired rider written out, is a target too.)

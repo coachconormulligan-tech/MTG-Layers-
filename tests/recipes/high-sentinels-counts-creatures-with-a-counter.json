@@ -1,0 +1,17 @@
+{
+  "name": "High Sentinels of Arashin — \"for each other creature you control with a +1/+1 counter on it\" counts those creatures",
+  "notes": "Found by the sweep's self-subject check, 2026-12-11. The count fell into the \"+1/+1 counters on it\" reading of _computeForEachCount (engine-compute.js) and counted the Sentinels' own counters. A \"<group> with a [kind] counter on it\" is now the group's members with such a counter: the Bears with a counter counts, the Bears without one, the opponent's countered Bears and the Sentinels' own two counters do not (the old reading counted those: 7/8).",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "High Sentinels of Arashin", "as": "h" },
+    { "add": "Grizzly Bears", "as": "b1" },
+    { "add": "Grizzly Bears", "as": "b2" },
+    { "add": "Grizzly Bears", "as": "b3", "controller": "p2" },
+    { "call": ["addCounter", "@b1", "+1/+1", 1] },
+    { "call": ["addCounter", "@b3", "+1/+1", 1] },
+    { "call": ["addCounter", "@h", "+1/+1", 2] }
+  ],
+  "asserts": [
+    { "perm": "High Sentinels of Arashin", "final": { "power": 6, "toughness": 7 } }
+  ]
+}

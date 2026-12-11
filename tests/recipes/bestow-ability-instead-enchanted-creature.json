@@ -1,0 +1,17 @@
+{
+  "name": "Everflame Eidolon, Erebos's Emissary — \"This creature gets … If it's an Aura, enchanted creature gets … instead\"",
+  "notes": "Found by the sweep's self-subject check, 2026-12-11. The rider about the card (\"If it's an Aura\" / \"If this permanent is an Aura\") gated both sentences of the line, so the unbestowed Eidolon's {R} did nothing. _splitConditionalBranches (cards-text-utils.js) now gives the sentence before the negated condition and writes the \"enchanted creature\" replacement on a line of its own with none; _pinAboutAttached (cards-battlefield.js) sends an \"Enchanted / Equipped … \" effect of a fired ability to what the source is attached to or bestowed on, and to nobody while it is attached to nothing (it had been pinned to the card itself, so the Emissary got +4/+4).",
+  "steps": [
+    { "add": "Everflame Eidolon", "as": "e" },
+    { "fire": "@e", "activated": 1, "as": "a" },
+    { "add": "Erebos's Emissary", "as": "m" },
+    { "add": "Grizzly Bears", "as": "b" },
+    { "call": ["applyBestow", "@m", "@b"] },
+    { "fire": "@m", "activated": 1, "as": "x" }
+  ],
+  "asserts": [
+    { "perm": "Everflame Eidolon", "final": { "power": 2, "toughness": 1 } },
+    { "perm": "Erebos's Emissary", "final": { "types": ["Enchantment"] } },
+    { "perm": "Grizzly Bears", "final": { "power": 7, "toughness": 7 } }
+  ]
+}

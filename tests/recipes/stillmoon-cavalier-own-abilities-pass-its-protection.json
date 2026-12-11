@@ -1,0 +1,12 @@
+{
+  "name": "Stillmoon Cavalier — its own {W/B} abilities reach it through protection from white and from black",
+  "notes": "Found by the sweep's self-subject check, 2026-12-11. A fired ability's effect pinned to its own source (\"This creature gains flying until end of turn\") was refused by the protection check in effectAppliesToPerm (engine-deps.js), as the ability's source is the white and black Cavalier. Protection stops damage, attaching, blocking and targeting only (CR 702.16b-e); an effect pinned to the ability's source (_autoTargetSource) targets nothing.",
+  "steps": [
+    { "add": "Stillmoon Cavalier", "as": "c" },
+    { "fire": "@c", "activated": 1, "as": "fly" },
+    { "fire": "@c", "activated": 3, "as": "pump" }
+  ],
+  "asserts": [
+    { "perm": "Stillmoon Cavalier", "final": { "power": 3, "toughness": 1, "abilities": { "$includes": ["Flying"] } } }
+  ]
+}

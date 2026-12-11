@@ -231,7 +231,11 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       // The "_nonTargetingSelection" flag (UI pronoun-to-target conversion) bypasses
       // protection ONLY for non-attachment effects. Auras/equipment attaching always count.
       const isAttachment = !!effect.auraRestriction || !!effect.requiresCreatureTarget;
-      const isNonTargeting = sourcePerm && sourcePerm._nonTargetingSelection && !isAttachment;
+      // An effect pinned to the ability's own source ("{W/B}: This creature gains flying" on Stillmoon
+      // Cavalier, protection from white and from black) targets nothing: protection stops damage,
+      // attaching, blocking and targeting only (CR 702.16b-e). Not the half of a pair that follows a picker.
+      const isNonTargeting = (sourcePerm && sourcePerm._nonTargetingSelection && !isAttachment)
+        || (effect._autoTargetSource && !effect._followsCopyTarget && !isAttachment);
       if (!isNonTargeting && _isProtectedFromSource(permState, sourceState, sourcePerm, permanent, allStates)) {
         return false;
       }

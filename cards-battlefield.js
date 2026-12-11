@@ -994,6 +994,10 @@ const Battlefield = {
         }
       }
       if (_attachedTargetId) this._pinToAttached(newEffects, sourcePermId, parsedEffectText);
+      else this._pinAboutAttached(newEffects, sourcePermId, null);
+    } else {
+      // A bestow creature's "enchanted creature …" (Everflame Eidolon): the creature it is bestowed on, or nobody.
+      this._pinAboutAttached(newEffects, sourcePermId, null);
     }
     this.effects.push(...newEffects);
     // A source the ability attaches ("… becomes an Aura enchantment … Attach it to target creature" — a Licid) with no targeted effect of its
@@ -1028,8 +1032,21 @@ const Battlefield = {
      pinned to the source, go to what it is attached to. Also after a re-parse (an X typed in: Pact Weapon). */
   _pinToAttached(effects, sourcePermId, text) {
     const attachedId = this._attachedOfSource(sourcePermId);
+    this._pinAboutAttached(effects, sourcePermId, attachedId);
     if (!attachedId || !/\b(?:enchanted|equipped|fortified)\s+\w+/i.test(text || '')) return;
     for (const eff of effects) if (eff._autoTargetSource && eff.targetId === sourcePermId) eff.targetId = attachedId;
+  },
+
+  /* An effect whose own subject is "Enchanted / Equipped / Fortified <perm>" (its desc, as the parser wrote it), pinned to the source by
+     _pinAbilityEffectsToSource, goes to what the source is attached to (or bestowed on), and reaches nobody while it is attached to
+     nothing: "{R}: This creature gets +1/+0 … If it's an Aura, enchanted creature gets +1/+0 … instead." (Everflame Eidolon) once gave
+     the unbestowed card both, and the bestowed one the "this creature" half on the enchanted creature too. attachedId: what an
+     Aura, Equipment or Fortification source is attached to, as the caller found it (a bestow creature's target is looked up here). */
+  _pinAboutAttached(effects, sourcePermId, attachedId) {
+    const about = (e) => e._autoTargetSource && e.targetId === sourcePermId && /^(?:enchanted|equipped|fortified)\s+\w+/i.test(e.desc || '');
+    if (!effects.some(about)) return;
+    const on = this.getBestowTarget(sourcePermId) || attachedId || null;
+    for (const e of effects) if (about(e)) e.targetId = on;
   },
 
   addTriggeredAbility(sourcePermId, abilityIdx, effectText, fullText, firedAtStates, savedGuesses) {

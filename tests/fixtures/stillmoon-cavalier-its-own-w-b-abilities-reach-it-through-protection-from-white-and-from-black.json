@@ -1,0 +1,626 @@
+{
+ "name": "Stillmoon Cavalier — its own {W/B} abilities reach it through protection from white and from black",
+ "notes": "Found by the sweep's self-subject check, 2026-12-11. A fired ability's effect pinned to its own source (\"This creature gains flying until end of turn\") was refused by the protection check in effectAppliesToPerm (engine-deps.js), as the ability's source is the white and black Cavalier. Protection stops damage, attaching, blocking and targeting only (CR 702.16b-e); an effect pinned to the ability's source (_autoTargetSource) targets nothing.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Stillmoon Cavalier",
+    "as": "c"
+   },
+   {
+    "fire": "@c",
+    "activated": 1,
+    "as": "fly"
+   },
+   {
+    "fire": "@c",
+    "activated": 3,
+    "as": "pump"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Stillmoon Cavalier",
+   "final": {
+    "power": 3,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "400dc91e-96c0-49bf-b307-677d6f80f3ed",
+     "oracle_id": "9c430b5a-83b6-4f4f-b1d3-5737e1f61947",
+     "multiverse_ids": [
+      153037
+     ],
+     "mtgo_id": 30068,
+     "mtgo_foil_id": 30069,
+     "tcgplayer_id": 27215,
+     "cardmarket_id": 19557,
+     "name": "Stillmoon Cavalier",
+     "lang": "en",
+     "released_at": "2008-07-25",
+     "uri": "https://api.scryfall.com/cards/400dc91e-96c0-49bf-b307-677d6f80f3ed",
+     "scryfall_uri": "https://scryfall.com/card/eve/95/stillmoon-cavalier?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:37:54Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+      "large": "https://cards.scryfall.io/large/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+      "png": "https://cards.scryfall.io/png/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.png?1783942674",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.webp?1783942674",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.webp?1783942674",
+      "display": "https://cards.scryfall.io/display/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.webp?1783942674",
+      "art": "https://cards.scryfall.io/art/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.webp?1783942674",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.webp?1783942674",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674"
+     },
+     "mana_cost": "{1}{W/B}{W/B}",
+     "cmc": 3,
+     "type_line": "Creature — Zombie Knight",
+     "oracle_text": "Protection from white and from black\n{W/B}: This creature gains flying until end of turn.\n{W/B}: This creature gains first strike until end of turn.\n{W/B}{W/B}: This creature gets +1/+0 until end of turn.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [
+      "Protection"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "86b4dfef-f2d1-49d6-825d-7df6bda44357",
+     "set": "eve",
+     "set_name": "Eventide",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/86b4dfef-f2d1-49d6-825d-7df6bda44357",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeve&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/eve?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/400dc91e-96c0-49bf-b307-677d6f80f3ed/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9c430b5a-83b6-4f4f-b1d3-5737e1f61947&unique=prints",
+     "collector_number": "95",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Christopher Moeller",
+     "artist_ids": [
+      "21e10012-06ae-44f2-b38d-3824dd2e73d4"
+     ],
+     "illustration_id": "2174de68-4a83-4534-aa76-12287c582f6f",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 27255,
+     "penny_rank": 4406,
+     "prices": {
+      "usd": "3.20",
+      "usd_foil": "14.78",
+      "usd_etched": null,
+      "eur": "1.60",
+      "eur_foil": "10.62",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=153037&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DStillmoon%2BCavalier",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DStillmoon%2BCavalier",
+      "edhrec": "https://edhrec.com/route/?cc=Stillmoon+Cavalier"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F27215%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=19557&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/30068?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_1_1_2",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 2,
+    "effectText": "This creature gains flying until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{W/B}: This creature gains flying until end of turn.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Stillmoon Cavalier",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Zombie",
+        "Knight"
+       ],
+       "power": 2,
+       "toughness": 1,
+       "colors": [
+        "B",
+        "W"
+       ],
+       "abilities": [
+        "Protection from white and from black",
+        "{W/B}: This creature gains flying until end of turn.",
+        "{W/B}: This creature gains first strike until end of turn.",
+        "{W/B}{W/B}: This creature gets +1/+0 until end of turn."
+       ],
+       "oracleText": "Protection from white and from black\n{W/B}: This creature gains flying until end of turn.\n{W/B}: This creature gains first strike until end of turn.\n{W/B}{W/B}: This creature gets +1/+0 until end of turn.",
+       "manaValue": 3,
+       "manaCost": "{1}{W/B}{W/B}",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Stillmoon Cavalier",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Zombie",
+        "Knight"
+       ],
+       "printedPower": 2,
+       "printedToughness": 1,
+       "timestamp": 1
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "act_perm_1_3_3",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 3,
+    "timestamp": 3,
+    "effectText": "This creature gets +1/+0 until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{W/B}{W/B}: This creature gets +1/+0 until end of turn.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Stillmoon Cavalier",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Zombie",
+        "Knight"
+       ],
+       "power": 2,
+       "toughness": 1,
+       "basePower": 2,
+       "baseToughness": 1,
+       "abilities": [
+        "Protection from white and from black",
+        "{W/B}: This creature gains flying until end of turn.",
+        "{W/B}: This creature gains first strike until end of turn.",
+        "{W/B}{W/B}: This creature gets +1/+0 until end of turn.",
+        "Flying"
+       ],
+       "colors": [
+        "B",
+        "W"
+       ],
+       "manaValue": 3,
+       "manaCost": "{1}{W/B}{W/B}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Protection from white and from black\n{W/B}: This creature gains flying until end of turn.\n{W/B}: This creature gains first strike until end of turn.\n{W/B}{W/B}: This creature gets +1/+0 until end of turn.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Protection from white and from black",
+        "{W/B}: This creature gains flying until end of turn.",
+        "{W/B}: This creature gains first strike until end of turn.",
+        "{W/B}{W/B}: This creature gets +1/+0 until end of turn."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Stillmoon Cavalier",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Zombie",
+        "Knight"
+       ],
+       "printedPower": 2,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "act_perm_1_1_2",
+       "name": "Stillmoon Cavalier (activated)",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/400dc91e-96c0-49bf-b307-677d6f80f3ed.jpg?1783942674",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isActivatedAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Stillmoon Cavalier",
+    "final": {
+     "name": "Stillmoon Cavalier",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Zombie",
+      "Knight"
+     ],
+     "power": 3,
+     "toughness": 1,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "Protection from white and from black",
+      "{W/B}: This creature gains flying until end of turn.",
+      "{W/B}: This creature gains first strike until end of turn.",
+      "{W/B}{W/B}: This creature gets +1/+0 until end of turn.",
+      "Flying"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Stillmoon Cavalier (activated)"
+     ],
+     "7c": [
+      "Stillmoon Cavalier (activated)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Stillmoon Cavalier (activated)"
+   ],
+   "7c": [
+    "Stillmoon Cavalier (activated)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Stillmoon Cavalier (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Stillmoon Cavalier",
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Stillmoon Cavalier (activated)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Stillmoon Cavalier",
+    "params": {
+     "power": 1,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

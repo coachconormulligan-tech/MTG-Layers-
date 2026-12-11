@@ -652,6 +652,12 @@ function addCard(card, faceIndex, isSpell) {
     if (perm._classLevelThresholds) Battlefield.setClassLevel(perm.id, 99);
     if (perm._levelerData) Battlefield.addCounter(perm.id, 'level', 20);
     if (perm._spacecraftData) Battlefield.addCounter(perm.id, 'charge', 20);
+    // A Vehicle crewed, so what its text does to its power and toughness shows (CR 208.3).
+    try {
+      const st = Battlefield.getAllFinalStates().get(perm.id);
+      const crew = Battlefield.extractActivatedAbilities((st && st.abilities) || []).find(a => a.isCrew);
+      if (crew && !(perm.printedSubtypes || []).some(t => /^(?:Equipment|Aura|Fortification)$/.test(t))) Battlefield.applyCrew(perm.id, crew.index, crew.fullText);
+    } catch (e) { /* stays uncrewed */ }
     // A Saga with every chapter reached: each chapter waits for its lore counter.
     const lore = (perm._sagaMaxChapter || 0) - ((perm.counters && perm.counters.lore) || 0);
     if (lore > 0) Battlefield.addCounter(perm.id, 'lore', lore);
@@ -1184,15 +1190,20 @@ const AMOUNT_GRAVEYARD = [
   { name: 'Graveyard Land', type_line: 'Land', mana_cost: '', cmc: 0, layout: 'normal', oracle_text: '', colors: [] },
   { name: 'Graveyard Relic', type_line: 'Artifact', mana_cost: '{3}', cmc: 3, layout: 'normal', oracle_text: '', colors: [] },
 ];
-function amountSetup(text, shortName) {
+// ownCard, given for a sentence whose subject is the card itself, makes "it" the card ("for each
+// oil counter on it", "for each Aura attached to it") and adds what the count's own kind asks for
+// (countKindSetup: "named <the card>", "Assassin card in your graveyard", "Officer token").
+function amountSetup(text, shortName, ownCard) {
   const am = text.match(AMOUNT_RE);
   if (!am) return null;
   const A = am[1], early = [], late = [], what = [];
-  const self = new RegExp("^(?:this \\w+|him|her|" + (shortName ? shortName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : 'this') + ")\\b", 'i');
+  // ("for each oil counter on it": the card; "each other creature with a +1/+1 counter on it": not.)
+  const itIsCard = !!ownCard && !/\bwith(?:out)?\b/i.test(A);
+  const self = new RegExp("^(?:this \\w+|him|her|" + (itIsCard ? 'it|' : '') + (shortName ? shortName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : 'this') + ")\\b", 'i');
   const c = A.match(/(?:(?:^|\s)([+-]\d+\/[+-]\d+|[a-z]+)\s+)?counters?\s+on\s+(.+)$/i);
   if (c && !/^(?:experience|poison|energy|rad|lore)$/i.test(c[1] || '') && !/\bamong\b/i.test(A)) {
     const kind = c[1] && !/^(?:of|the|a|an|each|more)$/i.test(c[1]) ? c[1].toLowerCase() : 'charge';
-    if (/^(?:it|them)\b/i.test(c[2])) {
+    if (/^(?:it|them)\b/i.test(c[2]) && !(itIsCard && /^it\b/i.test(c[2]))) {
       what.push(kind + ' counter on each creature witness');
       early.push(() => { for (const id of witnessIds) { const p = Battlefield.getPermById(id); if (p && (p.printedTypes || []).includes('Creature')) Battlefield.addCounter(id, kind, 1); } });
     } else if (self.test(c[2].trim())) {
@@ -1212,7 +1223,15 @@ function amountSetup(text, shortName) {
   if (att) {
     // The board's Equipment (the Gear), each side's own, looked up on the board as it is then.
     const gears = () => witnessIds.filter(id => /Gear/.test((Battlefield.getPermById(id) || {}).name || ''));
-    if (/^(?:it|them)\b/i.test(att[1])) {
+    if (itIsCard && /^it\b/i.test(att[1]) && /\bAuras?\b/.test(A)) {
+      what.push('an Aura attached to the card');
+      early.push((card) => {
+        const a = Battlefield.addPermanent({ name: 'Amount Aura', layout: 'normal', type_line: 'Enchantment — Aura', oracle_text: 'Enchant creature',
+          mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] }, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+        Battlefield.setTarget(a.id, card.id);
+      });
+    }
+    if (/^(?:it|them)\b/i.test(att[1]) && !(itIsCard && /^it\b/i.test(att[1]))) {
       what.push('the Gear attached to a creature witness');
       early.push(() => gears().forEach((g, i) => Battlefield.applyEquipAttachment(g, 0, witnessIds[i * (witnessIds.length / 2)])));
     } else if (self.test(att[1].trim())) {
@@ -1221,9 +1240,11 @@ function amountSetup(text, shortName) {
     }
   }
   if (/\bgraveyards?\b/i.test(A)) {
-    what.push('four cards in each graveyard');
+    // ("each graveyard with seven or more cards in it": that many.)
+    const atLeast = (A.match(/\b(\w+) or more cards\b/i) || [])[1], nCards = Math.max(4, (atLeast && _parseWordNumber(atLeast)) || 0);
+    what.push(nCards + ' cards in each graveyard');
     early.push(() => {
-      for (const pl of Battlefield.players) for (const gc of AMOUNT_GRAVEYARD) Battlefield.addToGraveyard(pl.id, JSON.parse(JSON.stringify(gc)));
+      for (const pl of Battlefield.players) for (let i = 0; i < nCards; i++) Battlefield.addToGraveyard(pl.id, JSON.parse(JSON.stringify(AMOUNT_GRAVEYARD[i % AMOUNT_GRAVEYARD.length])));
       // A spell already cast reads the graveyards it was cast into (_firedAtGraveyards): it is
       // cast into these, as a fired ability is fired after them.
       for (const p of Battlefield.permanents) if (p._firedAtGraveyards) p._firedAtGraveyards = _snapshotGraveyards();
@@ -1249,6 +1270,11 @@ function amountSetup(text, shortName) {
         Battlefield.activePlayerId = was;
       });
     }
+  }
+  if (ownCard) {
+    // (Named only when it put something on the board or in a graveyard.)
+    const size = () => Battlefield.permanents.length + Battlefield.players.reduce((n, pl) => n + (pl.graveyard || []).length, 0);
+    early.push((card) => { const n0 = size(); countKindSetup(card, A, ownCard); if (size() !== n0 && !what.includes('what the count names')) what.push('what the count names'); });
   }
   // A count the site asks for by hand ("for each card discarded this way").
   late.push((p) => { if (Battlefield.effects.some(e => e.sourceId === p.id && e.params && e.params.byHandCount)) { Battlefield.setCDAValue(p.id, 2); what.includes('a count of 2 typed in') || what.push('a count of 2 typed in'); } });
@@ -1427,29 +1453,104 @@ function probeSubject(text, sigOf) {
   return rows;
 }
 
+/* ─── Probing a sentence whose subject is the card itself ───
+   "This creature gets +1/+1 …", "Until end of turn, this land becomes a 3/3 …", "Winter Soldier
+   gains …", and in a fired ability "it" after a trigger condition about the card alone ("Whenever
+   this creature attacks, it gets +1/+0") or after a sentence of the same unit about the card. The
+   group probe leaves these out (S_NOT_GROUP), so a self effect that reached nobody, or another
+   permanent, went unseen (Xathrid Slyblade, 2026-12-11). On the witness board, against the same
+   text with the sentence replaced by "Draw a card.", the card must change and no witness may
+   (elsewhere). A sentence that changes nothing is inert, unless it is plain (no condition or
+   ability word, only +N/+N and keyword lists, at least one of them given): then it is nobody. A
+   sentence with a second, group subject ("This creature and other Elves you control get …") is
+   judged on the card alone; its group half is the group probe's. */
+const SELF_SKIP = '(?:turn|way|ability|abilities|spell|emblem|card|combat|effect|game|phase|step)\\b';
+const SELF_OTHER_OBJ = /\b(?:another|other|target|enchanted|equipped|fortified|each|all)\b|\b(?:a|an|one or more|that|those|any|two or more)\s+(?:[\w\-]+\s+){0,2}?(?:creatures?|permanents?|artifacts?|lands?|enchantments?|tokens?|planeswalkers?|battles?)\b/i;
+// ("becomes a Human", "becomes a 2/2 creature with all creature types": no copy, no choice.)
+const SELF_GRANT = "(?:gets? [+-]\\d+\\/[+-]\\d+|(?:ha(?:s|ve)|gains?|loses?) " + P_KW + "(?:(?:,| and|, and) " + P_KW + ")*"
+  + "|becomes? an? (?!cop(?:y|ies)\\b|target\\b|monarch\\b)(?:\\d+\\/\\d+ )?[\\w'\\-]+(?: (?!until\\b)[\\w'\\-]+)*?)";
+const SELF_PLAIN = new RegExp("^" + SELF_GRANT + "(?:(?:,| and|, and) " + SELF_GRANT + ")*(?: until end of turn)?\\.?$", 'i');
+const _reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Does the sentence open with the card as its subject? -> { subj, plain, cond } or null.
+function selfHead(text, itOk) {
+  let t = text.replace(/^\s*[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*/, '');
+  let cond = t !== text;
+  const aw = t.replace(/^\s*[A-Z][^{\n.;:"“”—]{0,40}—\s*/, '');
+  if (aw !== t) { cond = true; t = aw; }
+  t = t.trim();
+  const dur = (t.match(/^until (?:end of turn|your next turn)\s*,\s*/i) || [''])[0];
+  t = t.slice(dur.length);
+  const pre = (t.match(/^(?:as long as|during|if|while|for as long as)\b[^,]*,\s*/i) || [''])[0];
+  if (pre) cond = true;
+  t = t.slice(pre.length);
+  const names = subjectCardNames.filter(n => n && n.length > 2).map(_reEsc);
+  const subj = '(?:this\\s+(?!' + SELF_SKIP + ")[A-Za-z][\\w\\-]*" + (names.length ? '|' + names.join('|') : '') + (itOk ? '|it' : '') + ')';
+  const m = t.match(new RegExp('^(' + subj + ")(?:'s\\s+(?:base\\s+)?(?:power|toughness)\\b[^.]*?\\b(?:is|are)\\b|\\s+(?:gets?|gains?|has|loses?|becomes?|is|can't)\\b)", 'i'));
+  if (!m) return null;
+  const rest = t.slice(m[1].length).trim();
+  return { subj: m[1], cond, plain: !cond && SELF_PLAIN.test(rest) && /^(?:gets?|has|gains?|becomes?)\b|(?:,| and) (?:gets?|has|gains?|becomes?)\b/i.test(rest) };
+}
+// The self check of one sentence: [{ k: 'self', what, verdict, hit, plain? }].
+function judgeSelf(text, sigOf, head) {
+  const row = { k: 'self', what: head.subj };
+  try {
+    const ref = sigOf('Draw a card.'), got = sigOf(text);
+    const src = got.length - 1, WC = W_CARDS.concat(extraW), n = WC.length;
+    const aff = got.map((s, i) => s !== ref[i]);
+    row.hit = aff.map((y, i) => !y ? null : i === src ? 'the card' : (i < n ? 'my ' : 'their ') + WC[i % n][0]).filter(Boolean).join(', ') || 'nothing';
+    let others = subjectClauses(text).clauses.length < 2 && aff.slice(0, src).some(Boolean);
+    // Confirmed on the card with this sentence alone: another of its sentences may read what this
+    // one changes ("Creatures with power less than this creature's power can't block it").
+    if (others && head.alone) {
+      const r1 = head.alone('Draw a card.'), g1 = head.alone(text);
+      if (!g1.slice(0, g1.length - 1).some((s1, i) => s1 !== r1[i])) { others = false; row.alone = true; }
+    }
+    if (others) row.verdict = 'elsewhere';
+    else if (aff[src]) row.verdict = 'ok';
+    else {
+      row.verdict = 'inert';
+      // Only what can show on the card as it is on the board: power and toughness on a creature
+      // (CR 208.3: a noncreature has none), "becomes a …" in words it does not have already.
+      let st = null;
+      try { st = JSON.parse(ref[src]); } catch (e) { /* no state */ }
+      const has = st ? [].concat(st[0] || [], st[1] || [], st[2] || []).map(w => String(w).toLowerCase()) : [];
+      row.creature = has.includes("creature");
+      const pt = /\bgets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(text), grants = /\b(?:gains?|has)\b/i.test(text);
+      const bec = (text.match(/\bbecomes? an? ([\w'\- ]+?)(?: until\b|\.|$)/i) || [])[1];
+      const becShows = bec && bec.toLowerCase().split(/\s+/).some(w => !has.includes(w) && !has.includes(w.replace(/s$/, '')));
+      if (head.plain && (grants || becShows || (pt && row.creature))) row.plain = true;
+    }
+  } catch (e) { row.verdict = 'error'; row.msg = String(e && e.message); }
+  return [row];
+}
+
 // Every sentence of one face on the witness board: [{ ctx, text, rows }].
 function subjectFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex);
   const isSpell = /\b(instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  // (A sticker sheet is no permanent: "this creature" on it is whatever it is stuck to.)
+  const noSelf = isSpell || /\bStickers\b/.test(face.type_line || card.type_line || '');
   const W = _stripReminderText(face.oracle_text || '');
   const out = [];
   if (!W.trim()) return out;
-  // Cheap look before any parsing: is there a group subject anywhere?
-  const hasSubject = (t) => { const { m, clauses } = subjectClauses(t); return clauses.some(c => subjectParts(t, m, c.a, c.v)); };
+  // A legend's short name that is also a creature type ("Fear Gas — Wraith can't be blocked",
+  // Wraith, Vicious Vigilante) is the card, not a group: its subtype check says nothing.
+  const shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
+  subjectCardNames = [shortName, (_resolveCardFace(card, faceIndex).name || '').toLowerCase()];
+  // Cheap look before any parsing: is there a group subject anywhere, or (on a permanent) the card itself?
+  const hasSubject = (t) => { const { m, clauses } = subjectClauses(t); return clauses.some(c => subjectParts(t, m, c.a, c.v)) || (!noSelf && !!selfHead(t, true)); };
   if (!splitSentences(W).some(s => hasSubject(s.text) || hasSubject(s.text.replace(/^[^:"]*:\s*/, '')))) return out;
   // sigOf(t, setup): setup(perm) is run on the spell, permanent or fired ability before the board
   // is read. A sentence that reaches nobody is judged again with each thing the site asks about
   // the card answered Yes (kicked, "{G} was spent", "if you do"), one at a time and then all at
   // once; the first answer under which it reaches somebody is the one its checks are made under.
   const toggles = (p) => [1, 2, 3, 4, 5, 6].map(n => [n, p && p['additionalCostLabel' + (n > 1 ? n : '')]]).filter(l => l[1]);
-  // A legend's short name that is also a creature type ("Fear Gas — Wraith can't be blocked",
-  // Wraith, Vicious Vigilante) is the card, not a group: its subtype check says nothing.
-  const shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
-  subjectCardNames = [shortName, (_resolveCardFace(card, faceIndex).name || '').toLowerCase()];
   const notOwnName = (rows) => rows.filter(r => !(r.k === 'subtype' && String(r.what || '').toLowerCase() === shortName));
-  const probe = (ctx, text, sigOf, labelsOf) => {
+  const probe = (ctx, text, sigOf, labelsOf, head) => {
     const settled = (r) => r.verdict !== 'inert' && r.verdict !== 'error';
-    let rows = notOwnName(probeSubject(text, (t) => sigOf(t, null)));
+    // The group probe, then (when the card is the subject) the self check.
+    const judge = (t, sg) => head ? probeSubject(t, sg).concat(judgeSelf(t, sg, head)) : probeSubject(t, sg);
+    let rows = notOwnName(judge(text, (t) => sigOf(t, null)));
     if (rows.length && !rows.every(settled)) {
       let labels = [];
       try { labels = [...new Set(labelsOf().map(l => l[1]))]; } catch (e) { /* nothing is asked */ }
@@ -1459,7 +1560,7 @@ function subjectFace(card, faceIndex) {
         // (By what is asked, not by its place: with a clause taken out, the text asks one thing fewer.)
         const setup = (p) => { for (const [slot, label] of toggles(p)) if (ask.includes(label)) Battlefield.setAdditionalCostPaid(p.id, true, slot); };
         let again = [];
-        try { again = notOwnName(probeSubject(text, (t) => sigOf(t, setup))); } catch (e) { continue; }
+        try { again = notOwnName(judge(text, (t) => sigOf(t, setup))); } catch (e) { continue; }
         // Each subject of the sentence keeps the first answer under which it reaches somebody.
         if (again.length !== rows.length) continue;
         rows = rows.map((r, i) => !settled(r) && again[i].k === r.k && settled(again[i]) ? Object.assign({}, again[i], { asked: ask.join(' + ') }) : r);
@@ -1467,10 +1568,10 @@ function subjectFace(card, faceIndex) {
       }
     }
     // Still nobody, and the sentence has an amount: judged again with some of it on the board.
-    const amt = rows.length && !rows.every(settled) ? amountSetup(text, shortName) : null;
+    const amt = rows.length && !rows.every(settled) ? amountSetup(text, shortName, head ? card : null) : null;
     if (amt) {
       let again = [];
-      try { again = notOwnName(probeSubject(text, (t) => sigOf(t, amt))); } catch (e) { again = []; }
+      try { again = notOwnName(judge(text, (t) => sigOf(t, amt))); } catch (e) { again = []; }
       // ("When you do, each other creature gets -X/-X …, where X is the number of cards exiled
       // this way": the amount and what the site asks, together.)
       let asked = [];
@@ -1480,7 +1581,7 @@ function subjectFace(card, faceIndex) {
         both.early = amt.early;
         both.late = (p) => { amt.late(p); for (const [slot, label] of toggles(p)) if (asked.includes(label)) Battlefield.setAdditionalCostPaid(p.id, true, slot); };
         try {
-          const withAsked = notOwnName(probeSubject(text, (t) => sigOf(t, both)));
+          const withAsked = notOwnName(judge(text, (t) => sigOf(t, both)));
           if (withAsked.length === rows.length) again = withAsked.map(r => Object.assign(r, { asked: asked.join(' + ') }));
         } catch (e) { /* keep the first answer */ }
       }
@@ -1493,6 +1594,11 @@ function subjectFace(card, faceIndex) {
           rows.push({ k: 'amount', what: side.what, verdict: 'nobody', hit: 'nothing', amount: amt.what.join('; ') });
       }
     }
+    // The card itself, still unchanged: a plain sentence is a finding, and so is a +N/+N by an
+    // amount the board now has (not under a condition or an ability word).
+    rows = rows.map(r => r.k !== 'self' || r.verdict !== 'inert' ? r
+      : r.plain ? Object.assign({}, r, { verdict: 'nobody' })
+      : amt && amt.what.length && r.creature && !head.cond && /^\S+(?:\s+\S+)*?\s+gets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(text) ? Object.assign({}, r, { verdict: 'nobody', amount: amt.what.join('; ') }) : r);
     if (rows.length) out.push({ ctx, text, rows });
   };
   // A sentence on a mode's line ("• …", Spree's "+ {1} — …", "{P}{P} — …") is read with that
@@ -1530,32 +1636,45 @@ function subjectFace(card, faceIndex) {
       ];
       for (const [kind, ab] of jobs) {
         const bullets = ab.options && /\n\s*•/.test(ab.fullText);
+        // "It" is the card after a trigger condition about the card alone, or after a sentence of
+        // the same unit about the card alone.
+        const full = String(ab.fullText || ''), condText = full.indexOf(ab.effectText) > 0 ? full.slice(0, full.indexOf(ab.effectText)) : '';
+        const condIt = kind === 'trigger' && !bullets && /^\s*(?:when(?:ever)?|at)\b/i.test(condText) &&
+          new RegExp('\\b(?:this\\s+(?!' + SELF_SKIP + ')[a-z][\\w\\-]*' + subjectCardNames.filter(n => n && n.length > 2).map(n => '|' + _reEsc(n)).join('') + ')\\b', 'i').test(condText) &&
+          !SELF_OTHER_OBJ.test(condText.replace(/\bthis\s+[a-z][\w\-]*/gi, ''));
         for (const unit of bullets ? ab.options : [ab.effectText]) {
           if (!unit) continue;
+          let itOk = condIt;
           for (const s of splitSentences(unit)) {
             const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
-            probe(kind, unit.slice(at, s.end), (t, setup) => {
+            const st = unit.slice(at, s.end), head = noSelf ? null : selfHead(st, itOk);
+            itOk = !!head && !SELF_OTHER_OBJ.test(st.slice(st.indexOf(head.subj) + head.subj.length));
+            probe(kind, st, (t, setup) => {
               const u = unit.slice(0, at) + t + unit.slice(s.end);
               // An amount set up on the board is there before the ability is fired: X is counted then.
               let at0;
               if (setup && setup.early) { base = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell); setup.early(base); at0 = Battlefield.getAllFinalStates(); boardOf = null; }
               else { onBoard(); at0 = states; }
               return fireAbility(base, withText(ab, unit, u), kind, u, at0, null, (pseudo) => { if (setup) (setup.late || setup)(pseudo); return boardSig(base.id); });
-            }, () => { onBoard(); return fireAbility(base, ab, kind, unit, states, null, toggles); });
+            }, () => { onBoard(); return fireAbility(base, ab, kind, unit, states, null, toggles); }, head);
           }
         }
       }
     } catch (e) { out.push({ ctx: 'ability', text: '', rows: [{ k: 'error', what: '', verdict: 'error', msg: String(e && e.message) }] }); }
 
     const modeLines = lines.map((l, i) => /^\s*(?:\u2022|\+\s*\{|(?:\{P\})+\s*\u2014)/.test(l) ? i : -1).filter(i => i >= 0);
+    let itLine = -1;
     for (const s of splitSentences(W)) {
       if (abilityLine.has(s.line)) continue;
       const lead = W.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
       const mode = modeLines.indexOf(s.line);
+      const st = W.slice(at, s.end), head = noSelf ? null : selfHead(st, itLine === s.line);
+      if (head) head.alone = (t) => boardSig(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell).id);
+      itLine = head && !SELF_OTHER_OBJ.test(st.slice(st.indexOf(head.subj) + head.subj.length)) ? s.line : -1;
       const put = (t) => { const p = addCard(withOracle(card, faceIndex, W.slice(0, at) + t + W.slice(s.end)), faceIndex, isSpell); pickMode(p, mode); return p; };
       probe(isSpell ? 'spell' : 'static', W.slice(at, s.end),
         (t, setup) => { const p = put(t); if (setup) setup(p); return boardSig(p.id); },
-        () => toggles(put(W.slice(at, s.end))));
+        () => toggles(put(W.slice(at, s.end))), head);
     }
   } finally { witnessBoard = false; }
   return out;
@@ -1777,8 +1896,11 @@ function countKindSetup(perm, desc, ownCard) {
     }
   }
   if (/\byou control but don'?t own\b/.test(d) && sides.length > 1) {
-    Battlefield.activePlayerId = sides[0];
-    Battlefield.addPermanent(make('Borrowed ' + (typeWords[0] || 'permanent'), sides[0], false), { suppressPrompt: true, controller: sides[0], owner: sides[1] });
+    // (addPermanent makes the active player the owner: the card is the other player's, put onto
+    // the battlefield under yours, CR 110.2a.)
+    Battlefield.activePlayerId = sides[1];
+    const borrowed = Battlefield.addPermanent(make('Borrowed ' + (typeWords[0] || 'permanent'), sides[0], false), { suppressPrompt: true });
+    borrowed._enteredUnderControlOf = sides[0];
   }
   Battlefield.activePlayerId = was;
   Battlefield._invalidate();

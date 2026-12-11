@@ -1,0 +1,12 @@
+{
+  "name": "Debris Field Crusher — a fired \"This Spacecraft gets +2/+0\" is the card's own",
+  "notes": "Found while checking the sweep's self-subject findings, 2026-12-11. In a fired ability \"This Spacecraft\" was read as a group of a subtype \"Thi Spacecraft\": the pseudo-permanent has no subtypes for _ownTypeAsSelf, and Spacecraft (a subtype with rules of its own) was missing from the \"this vehicle / land / … → this card\" list in cards-parser.js.",
+  "steps": [
+    { "add": "Debris Field Crusher", "as": "c" },
+    { "call": ["addCounter", "@c", "charge", 8] },
+    { "fire": "@c", "activated": 3, "as": "a" }
+  ],
+  "asserts": [
+    { "perm": "Debris Field Crusher", "final": { "types": ["Artifact", "Creature"], "power": 3, "toughness": 5 } }
+  ]
+}

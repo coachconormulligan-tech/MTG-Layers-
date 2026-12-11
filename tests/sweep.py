@@ -35,6 +35,11 @@ tests/sweep/report.md and tests/sweep/singletons.md. No network. Two kinds of re
      board: attached to one of my witnesses, then to one of theirs, it must reach that witness
      alone ("elsewhere" if it reaches another, "nobody" for a plain +N/+N or keyword list that
      reaches no one), and unattached it must reach nobody (attachedFace in tests/sweep.js).
+     A sentence whose subject is the card itself ("This creature gets ...", the card's name,
+     and in a fired ability "it" after a trigger condition about the card alone) must change
+     the card and no witness ("elsewhere", confirmed with the sentence alone on the card);
+     a plain one (+N/+N, keyword lists, "becomes a ...", no condition) or a +N/+N by an amount
+     set up on the board that changes nothing is "nobody" (selfHead / judgeSelf in tests/sweep.js).
 
   5. Effects in the wrong layer. The effects a sentence made (with it and not without it) are
      checked against the layers its own words call for, from a closed vocabulary that never
@@ -690,6 +695,7 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'subtype': 'Subtype', 'token': 'Token', 'legendary': 'Legendary', 'has keyword': 'With keyword',
                  'size': 'Power / toughness N', 'attached: yours': 'Attached to yours', 'attached: theirs': 'Attached to theirs',
                  'unattached': 'Attached to nothing', 'reach': 'Reaches somebody', 'amount': 'Amount on the board',
+                 'self': 'The card itself',
                  'error': 'Error'}
 
 
@@ -741,7 +747,11 @@ def write_subject(records):
          'Fortification\'s "enchanted / equipped / fortified ..." sentence (and a trigger\'s "it" when its condition names '
          'that permanent) is judged with the card attached to one of my witnesses, then one of theirs: it must reach that '
          'witness alone (**elsewhere** if it reaches another; **nobody** for a plain +N/+N or keyword list that reaches '
-         'no one), and attached to nothing it must reach nobody. An inert check '
+         'no one), and attached to nothing it must reach nobody. A sentence whose subject is the card itself ("This creature '
+         'gets ...", the card\'s name, a fired ability\'s "it" after a trigger condition about the card alone) must change the card '
+         'and no witness (**elsewhere** if a witness changes even with that sentence alone on the card; **nobody** for a plain '
+         '+N/+N, keyword list or "becomes a ..." with no condition, or a +N/+N by an amount set up on the board, that leaves the '
+         'card as it was; power and toughness only on a creature, CR 208.3). A Vehicle is crewed. An inert check '
          'says nothing either way. A finding means "check this card".\n',
          '%d checks on %d cards; %d findings on %d cards.%s\n' % (
              total, len(cards), len(findings), len({f['card'] for f in findings}),

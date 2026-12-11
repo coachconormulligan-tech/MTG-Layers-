@@ -694,6 +694,19 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
 
   // --- Counter patterns (checked BEFORE bare subtype to avoid changeling false positives) ---
 
+  // "[other] creature you control with a +1/+1 counter on it" (High Sentinels of Arashin), "permanent you
+  // control with an everything counter on it": the members of the group that have such a counter, not the
+  // counters on the source (which the "+1/+1 counters on it" reading below would count).
+  const withCounterMatch = desc.match(/^(.+?)\s+with\s+(?:an?|one or more)\s+(?:([+-]\d+\/[+-]\d+|[a-z]+)\s+)?counters?\s+on\s+(?:it|them)$/);
+  const withCounterGroup = withCounterMatch && _countGroupReader(withCounterMatch[1]);
+  if (withCounterGroup) {
+    const kind = withCounterMatch[2];
+    const has = (st) => kind ? (st.counters || {})[kind] > 0 : _sumCounts(st.counters || {}) > 0;
+    let n = 0;
+    for (const [, st] of pool) if (has(st) && _groupFnSafe(withCounterGroup, st, allStates, ctrlId)) n++;
+    return n;
+  }
+
   // "[kind] counter on it / on them / on that creature": on the permanent being modified (Clamavus, Toxrill,
   // Luxior); "on this creature" / "on <name>": on the effect's source. A named kind counts only that kind
   // (Thelon's spore counters); no kind counts every counter.

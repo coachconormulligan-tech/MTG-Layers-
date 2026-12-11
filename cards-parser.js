@@ -1435,7 +1435,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   oracle = _ownTypeAsSelf(oracle, permanent);   // "this Gizmo": the card's own subtype, whatever it is
   // Normalize "this [card-type]" to "this card" so self-reference detection works for all card types. e.g. "this enchantment becomes..."
   // (Daxos' Torment), "this artifact gains...", etc. Skip "this creature" and "this permanent" — those are already handled as self-refs.
-  oracle = oracle.replace(/\bthis\s+(enchantment|artifact|land|planeswalker|battle|vehicle|instant|sorcery|case)\b/gi, 'this card');
+  // ("{1}{R}: This Spacecraft gets +2/+0 …" — Debris Field Crusher: a fired ability's pseudo-permanent has no subtype for _ownTypeAsSelf.)
+  oracle = oracle.replace(/\bthis\s+(enchantment|artifact|land|planeswalker|battle|vehicle|spacecraft|instant|sorcery|case)\b/gi, 'this card');
   // "This Equipment becomes a 2/1 Construct artifact creature …" (Dancing Sword): the same, for a subtype word, where the permanent itself
   // is what changes.
   oracle = oracle.replace(/\bthis\s+(?:equipment|aura)\s+(?=becomes?\b)/gi, 'this card ');
