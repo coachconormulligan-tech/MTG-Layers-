@@ -1,0 +1,24 @@
+{
+  "name": "Order: Gaea's Liege and Angry Mob set their P/T under a condition, so layer 7b, newer than Godhead of Awe (CR 604.3a(5), 613.4b)",
+  "notes": "Dependency-order set (hand-written answers from CR 613, not recorded from the engine). Godhead of Awe (\"Other creatures have base power and toughness 1/1\") enters first, then two Gaea's Lieges and Angry Mob. A static ability that sets power and toughness only if a condition is met is no characteristic-defining ability (CR 604.3a(5)), so \"As long as Gaea's Liege isn't attacking / is attacking, its power and toughness are each equal to …\" and Angry Mob's \"During your turn, …\" apply in layer 7b in timestamp order, after Godhead's older 1/1. Player 1 controls three Forests, Player 2 two Forests and one Swamp; it is Player 1's turn. The Liege that is not attacking is 3/3 (Forests you control), the attacking one 2/2 (Forests the defending player controls), Angry Mob 3/3 (2 plus one opposing Swamp). Before 2026-12-11 the parser made all of them layer-7a CDAs, applied before Godhead whatever the timestamps, so each was 1/1; and the Liege's two halves had no condition, so the attacking half won even when not attacking. Found by the sweep's layer probe (tests/sweep/layer.md); fix in _cdaPush and the fixed-P/T CDA reader in cards-parser.js.",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"] },
+    { "add": "Godhead of Awe", "as": "godhead" },
+    { "add": "Forest", "as": "f1" },
+    { "add": "Forest", "as": "f2" },
+    { "add": "Forest", "as": "f3" },
+    { "add": "Forest", "as": "g1", "controller": "p2" },
+    { "add": "Forest", "as": "g2", "controller": "p2" },
+    { "add": "Swamp", "as": "s1", "controller": "p2" },
+    { "add": "Gaea's Liege", "as": "home" },
+    { "add": "Gaea's Liege", "as": "attacker" },
+    { "call": ["toggleAttacking", "@attacker"] },
+    { "add": "Angry Mob", "as": "mob" }
+  ],
+  "asserts": [
+    { "perm": "Gaea's Liege A", "final": { "power": 3, "toughness": 3 } },
+    { "perm": "Gaea's Liege B", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Angry Mob", "final": { "power": 3, "toughness": 3 } },
+    { "perm": "Godhead of Awe", "final": { "power": 4, "toughness": 4 } }
+  ]
+}

@@ -286,9 +286,10 @@ function probeSentence(unit, s, sigsOf, baseSigs) {
      a name · 4 a card type, supertype, subtype, "types", an N/N creature after its verb · 5 a
      colour after its verb (not "from <colour>") · 6 gains / has / loses / can't / must / with,
      a keyword, a quoted ability · 7a "this <card>'s power [and toughness] is / are [each] equal
-     to …" in its own static ability with no condition (CR 604.3) · 7b base power, an unsigned
-     N/N, "power [and toughness] is / are / become …" · 7c a signed +N/-N, double, triple, counters
-     · 7d switch.
+     to …" in its own static ability with no condition, or given to a created token or by a copy
+     (CR 604.3a), and then not 7b · 7b base power, an unsigned N/N, and every other "power [and
+     toughness] is / are / become …" (conditional, or a quote an object grants itself), and then
+     not 7a · 7c a signed +N/-N, double, triple, counters · 7d switch.
    Findings:
      stray   - an effect in a layer none of the sentence's words call for;
      missing - words that read only one way ("gets +2/+2", "gains control of", "switch … power
@@ -344,18 +345,25 @@ function layerWords(text, ctx, star) {
   if (/\b(?:gains?|gain|ha(?:s|ve)|loses?|lose|can't|cannot|doesn't|don't|must|with|without|attacks?|blocks?|blocked|goad(?:ed|s)?|suspect(?:ed|s)?|detain(?:ed|s)?|protection|able|phases?|untaps?|abilit(?:y|ies)|target|cast|activate|tap)\b/.test(tail) ||
       /["\u201c]/.test(m) || tail.split(/[^a-z' -]+/).some(w => w.trim() && KEYWORD_SET.has(w.trim()))) allow.add('6');
   const powerWords = /\b(?:power|toughness)\b/.test(low);
-  // A card printed with a * is defined by its own static ability, conditions and all (Angry Mob's
-  // "During your turn …" and "During turns other than yours …" together).
+  // Words that define power or toughness are a CDA, layer 7a only, or not, layer 7b only (CR 604.3a):
+  // a CDA is (2) printed on the card, given to a token by the effect that created it, or acquired by
+  // a copy or text change, (4) not granted by the object to itself, and (5) not set only under a
+  // condition. So "During your turn, this card's power …" (Angry Mob) and "As long as this card
+  // isn't attacking, its power …" (Gaea's Liege) are 7b; a * is then 0 in every other zone.
   // ("Domain — this card's power …": the ability word is no part of the ability.)
-  const plain = low.replace(/^[^\u2014"]{1,40}\u2014\s*/, '');
+  const plain = low.replace(/^[^—"]{1,40}—\s*/, '');
   const selfPT = new RegExp("^(?:(?:during|as long as)\\b[^,]*,\\s*)?(?:this [\\w-]+'s|its" + (star ? "|[\\w .,'-]+'s" : '') + ") (?:power|toughness)(?: and toughness)? (?:is|are) ").test(plain);
-  if (powerWords && ctx === 'static' && selfPT &&
-      (star || (!/^(?:during|as long as)\b/.test(plain) && /\bequal to\b|\bnumber of\b|\bfor each\b/.test(plain)))) allow.add('7a');
-  // A token made with that ability has it as a CDA (CR 604.3a(2)); one an object grants itself does not (604.3a(4)).
+  const ownCda = powerWords && ctx === 'static' && selfPT && !/^(?:during|as long as)\b/.test(plain) &&
+    (star || /\bequal to\b|\bnumber of\b|\bfor each\b/.test(plain));
+  if (ownCda) { allow.add('7a'); demand.add('7a'); }
+  // A token made with that ability has it as a CDA (604.3a(2)); one an object grants itself does not (604.3a(4)).
   // So is one a copy effect gives it (Colossal Clone Master's "except it has "This creature's power …"").
-  if (/\bcreates?\b[^.]*["\u201c]this (?:token|creature)'s power\b|\bcop(?:y|ies) of\b[^.]*["\u201c]this (?:token|creature)'s power\b/.test(low)) allow.add('7a');
+  const qm = low.match(/(?:\bcreates?\b|\bcop(?:y|ies) of\b)[^.]*?(["“]this (?:token|creature)'s power\b[^"”]*["”]?)/);
+  if (qm) allow.add('7a');
+  // The P/T words of a CDA call for 7a and not 7b.
+  const ptWords = ownCda ? '' : qm ? low.replace(qm[1], '') : low;
   if (/\bbase (?:power|toughness)\b/.test(low) || L_UNSIGNED_PT.test(tail) ||
-      /\b(?:power|toughness)(?: and toughness)? (?:is|are|becomes?|become|each become)\b|\bpower (?:and toughness )?(?:each )?equal to\b|\bthe power(?:, toughness)?\b[^.]*\bof\b/.test(low)) allow.add('7b');
+      /\b(?:power|toughness)(?: and toughness)? (?:is|are|becomes?|become|each become)\b|\bpower (?:and toughness )?(?:each )?equal to\b|\bthe power(?:, toughness)?\b[^.]*\bof\b/.test(ptWords)) allow.add('7b');
   // Keyword actions with layered results: earthbend N (a land becomes a 0/0 creature with haste
   // and gets N +1/+1 counters).
   if (/\bearthbends?\b/.test(ml)) for (const l of ['4', '6', '7b', '7c']) allow.add(l);
@@ -367,7 +375,9 @@ function layerWords(text, ctx, star) {
     if (isCopy && layer !== '1') continue;
     if (re.test(layer === '7b' || layer === '5' ? htail : hm)) { demand.add(layer); allow.add(layer); }
   }
-  return { allow, demand };
+  // A sentence defining its own card's P/T is a CDA or not by its own words: a later sentence
+  // that points back does not make it the other (layerJudge).
+  return { allow, demand, ownPT: powerWords && ctx === 'static' && selfPT ? (ownCda ? '7a' : '7b') : null };
 }
 
 // The effects in fullSigs and not in restSigs, as { layer, type }. One that only changed (the
@@ -409,11 +419,12 @@ function laterTexts(unit, s, norm) {
 function layerJudge(text, ctx, fullSigs, restSigs, star, later, extra) {
   const made = _addedEffects(fullSigs, restSigs);
   if (!made.length) return null;
-  const { allow, demand } = layerWords(text, ctx, star);
+  const { allow, demand, ownPT } = layerWords(text, ctx, star);
   // Words that only structure the card (Level up, Station, "Choose one", a keyword action such
   // as earthbend) call for no layer at all: nothing to judge.
   if (!allow.size) return { g: [...new Set(made.map(e => e.layer))].sort().join(' '), a: '' };
-  for (const t of later || []) for (const l of layerWords(t, ctx, star).allow) allow.add(l);
+  const notPT = ownPT === '7a' ? '7b' : ownPT === '7b' ? '7a' : null;
+  for (const t of later || []) for (const l of layerWords(t, ctx, star).allow) if (l !== notPT) allow.add(l);
   for (const l of extra || []) allow.add(l);
   const got = new Set(made.map(e => e.layer));
   const b = [];

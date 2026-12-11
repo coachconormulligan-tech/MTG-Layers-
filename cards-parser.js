@@ -4659,9 +4659,27 @@ function parseCardEffects(permanent, card, opts = {}) {
     const opened = before.slice(0, before.lastIndexOf('"'));
     return !/\bcreates?\b[^"]*$|\bcop(?:y|ies) of\b[^"]*$/i.test(opened);
   };
+  // Nor is one that sets P/T only under a condition (604.3a(5)): "As long as Gaea's Liege isn't attacking, its power and toughness
+  // are each equal to …", "During your turn, Angry Mob's power and toughness …": layer 7b, and the * is 0 in every other zone.
+  // (The condition is the effect's own: Gaea's Liege's two halves had none, and the attacking one always won. A line keeps only
+  // its first condition, so the one read is the last whose marker stood before `pos` in the same sentence: _markerAt.)
+  const _conditionOfSentence = (pos) => {
+    pos = _getMatchContentPos(pos);
+    const lineStart = oracle.lastIndexOf('\n', pos - 1) + 1;
+    const lineNum = oracle.substring(0, lineStart).split('\n').length - 1;
+    let best = -1, idx = null;
+    for (const [key, i] of _markerAt) {
+      const [ln, col] = key.split(':').map(Number);
+      if (ln === lineNum && col <= pos - lineStart && col > best) { best = col; idx = i; }
+    }
+    if (idx === null || /[.;](?=\s|$)/.test(oracle.slice(lineStart + best, pos))) return null;
+    return _asLongAsConditions[idx];
+  };
   const _cdaPush = (idx, ...args) => {
     const eff = pushEff(...args);
-    if (_cdaGranted(idx)) { eff.layer = '7b'; eff.notCDA = true; }
+    const cond = eff.asLongAsCondition || (_cdaGranted(idx) ? null : _conditionOfSentence(idx));
+    if (cond && !eff.asLongAsCondition) eff.asLongAsCondition = cond;
+    if (_cdaGranted(idx) || cond) { eff.layer = '7b'; eff.notCDA = true; }
     return eff;
   };
   const cdaPlusRegex = /(?:power and toughness|power\/toughness)\s+(?:are|is)\s+(?:each\s+)?equal\s+to\s+(\w+)\s+plus\s+(twice\s+)?(?:the\s+)?(?:number|total number|amount)\s+of\s+(.+?)(?:\.|$)/gmi;
@@ -4683,16 +4701,17 @@ function parseCardEffects(permanent, card, opts = {}) {
       cdaPlusCond ? { asLongAsCondition: cdaPlusCond } : {});
   }
 
-  // "During turns other than yours, this card's power and toughness are each 2." (Angry Mob): the other half of that CDA.
+  // "During turns other than yours, this card's power and toughness are each 2." (Angry Mob): the other half of that ability.
   const cdaFixedRegex = /(?:^|\.|\n)\s*(?:\x04\d+\x04)?this (?:card|creature|permanent)'s power and toughness are each (\d+)\s*(?:\.|$)/gmi;
   let cdaFixedMatch;
   while ((cdaFixedMatch = cdaFixedRegex.exec(oracle)) !== null) {
     if (_cdaIsQuoted(cdaFixedMatch.index)) continue;
     const n = parseInt(cdaFixedMatch[1]);
     const cdaFixedCond = _getConditionForPos(cdaFixedMatch.index);
-    pushEff('7a', EFFECT_TYPE.SET_PT, { power: n, toughness: n }, _cdaSelfCtx,
+    // (Set only under a condition, it is no CDA: 7b, CR 604.3a(5).)
+    pushEff(cdaFixedCond ? '7b' : '7a', EFFECT_TYPE.SET_PT, { power: n, toughness: n }, _cdaSelfCtx,
       `Power and toughness are each ${n}.`,
-      { isCDA: true, ...(cdaFixedCond ? { asLongAsCondition: cdaFixedCond } : {}) });
+      cdaFixedCond ? { asLongAsCondition: cdaFixedCond } : { isCDA: true });
   }
 
   // Asymmetric CDA: "power is equal to N of X and its toughness is that plus M" (Tarmogoyf-like).
