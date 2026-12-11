@@ -3634,8 +3634,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // The setTypeRegex lazily matches the first standalone "is", so filterText becomes "noncreature artifact loses all abilities and"
     // instead of "noncreature artifact". Strip the "loses ... and" suffix to recover the actual subject filter.
     let _stSubjectText = filterText;
-    // ("This creature loses this ability and becomes an Aura enchantment" — the Licids, fired.)
-    const losesAbilitiesAndMatch = filterText.match(/^(.+?)\s+loses\s+(?:all\s+(?:its\s+)?abilities|this\s+ability)\s+and\s*$/i);
+    // ("This creature loses this ability and becomes an Aura enchantment" — the Licids, fired; "This creature loses defender and becomes a
+    // Human" — Wishful Merfolk.)
+    const losesAbilitiesAndMatch = filterText.match(/^(.+?)\s+loses\s+(?:all\s+(?:its\s+)?abilities|this\s+ability|[^",.]+?),?\s+and\s*$/i);
     if (losesAbilitiesAndMatch) _stSubjectText = losesAbilitiesAndMatch[1].trim();
 
     // Strip leading "Until [duration], " so "until your next turn, up to one target X becomes" correctly identifies the "target" keyword
@@ -4008,6 +4009,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // the start of the sentence that actually contains the "+N/+N", from the match end.
     const _boostEnd = boostMatch.index + boostMatch[0].length;
     const _boostSentPos = _sentStartBefore(_boostEnd);
+    // A sentence inside a quoted ability belongs to that ability, granted to something else: 'have "At the beginning of your upkeep, exile
+    // the top card of your library. This creature gets +X/+0 until end of turn, …"' (Tavern Brawler) is no boost of the card's own.
+    if (_insideQuote(oracle, _boostEnd)) continue;
     // Skip if this match falls inside a triggered-ability sentence ("Whenever/When/At..."). e.g. "Whenever Agrus Kos attacks, attacking red
     // creatures get +2/+0 and attacking white creatures get +0/+2" — both "get" clauses are part of the trigger, not static continuous
     // effects. The trigger's pseudo-permanent parses them correctly on activation.
@@ -4050,7 +4054,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
 
     // Check for "for each [thing]" pattern — make it a CDA with auto-compute
-    const forEachMatch = fullSentence.match(/for each\s+(.+?)(?:\.|$)/i);
+    // A quoted ability is no part of the count: 'Equipped creature gets +2/+2 and has "Whenever this creature deals combat damage to a
+    // player, draw a card for each modified creature you control."' (Biorganic Carapace) is a plain +2/+2.
+    const forEachMatch = fullSentence.replace(/["“][^"”]*(?:["”]|$)/g, ' ').match(/for each\s+(.+?)(?:\.|$)/i);
     const _emitBoostFor = (rcpt) => {
       const _ctx = { isSelf: rcpt.isSelf, isTargeted: rcpt.isTargeted, fn: rcpt.fn, selfAffect: rcpt.selfAffect };
       if (forEachMatch) {
@@ -4165,8 +4171,10 @@ function parseCardEffects(permanent, card, opts = {}) {
   //   possessive: "double target creature's power" / "double this card's power" (Unleash Fury, Tifa)
   // Triggered/activated sentences are skipped here and re-parsed from the pseudo-perm at fire time.
   const _doubleForms = [
+    // (The possessive stays in its sentence, and "double strike" is a keyword: "… gains double strike until end of turn. If that
+    // creature's power is 4 or greater, …" — Aradesh — doubles nothing.)
     { re: /\b(?:double|triple)\s+(?:the\s+)?(power and toughness|power|toughness)\s+of\s+(.+?)(?=\s+until\b|[.,]|$)/gi, ptGroup: 1, filterGroup: 2 },
-    { re: /\b(?:double|triple)\s+(.+?)['’]s\s+(power and toughness|power|toughness)\b/gi, ptGroup: 2, filterGroup: 1 },
+    { re: /\b(?:double(?!\s+strike\b)|triple)\s+([^.]+?)['’]s\s+(power and toughness|power|toughness)\b/gi, ptGroup: 2, filterGroup: 1 },
     { re: /\b(?:double|triple)\s+(its)\s+(power and toughness|power|toughness)\b/gi, ptGroup: 2, filterGroup: 1, pronoun: true },
   ];
   for (const _df of _doubleForms) {
@@ -5066,8 +5074,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_becomesAndNew && !/^(?:it|they|this|that|those|its|their|gains?|has|have)\b/i.test(_becomesAndNew[1])
         && filterReferencesPermanents(_becomesAndNew[1])) filterText = _becomesAndNew[1].trim();
     // "She loses all abilities and gains haste" (Hellcat, Undying Vigilante): the subject is what stands before "loses"; the
-    // loss is loseAllAbilitiesRegex's, and _finalizeEffects puts it before the grant.
-    const _losesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+loses? all abilities,? and$/i);
+    // loss is loseAllAbilitiesRegex's, and _finalizeEffects puts it before the grant. So with a named loss: "This creature loses
+    // hexproof and gains first strike and deathtouch" (Xathrid Slyblade) grants to this creature.
+    const _losesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+loses? (?:all abilities|[^",.]+?),? and$/i);
     if (_losesAnd) filterText = _losesAnd[1];
     // "Untap it and target permanent gains haste" (Dominus of Fealty, its "it" already resolved): an instruction joined by "and" is not the subject.
     const _instructionAnd = filterText.match(/^(?:untap|tap|goad|suspect|put\s+[^,.]*?\bcounters?\s+on)\s+[^,.]*?\s+and\s+((?:another\s+)?target\s+[^,.]+|this\s+[\w-]+)$/i);
@@ -5628,8 +5637,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       _applyTargetInfo(eff, _lnResult, fn);
       continue;
     }
-    // Parse the abilities list: "flying, deathtouch, and vigilance" -> ["Flying", "Deathtouch", "Vigilance"]
-    const parts = lostText.split(/\s*,\s*|\s+and\s+/).map(s => s.trim()).filter(Boolean);
+    // Parse the abilities list: "flying, deathtouch, and vigilance" -> ["Flying", "Deathtouch", "Vigilance"]. The list ends where a
+    // clause with a verb of its own starts: "loses defender and becomes a Human" (Wishful Merfolk) loses defender only.
+    const parts = lostText.replace(/(?:,\s*and\s+|\s+and\s+|,\s+)(?:it\s+|they\s+)?(?:becomes?|gets?|gains?|ha(?:s|ve)|is|are|can't|cannot|must|deals?|attacks?|blocks?)\b.*$/i, '').split(/\s*,\s*|\s+and\s+/).map(s => s.trim()).filter(Boolean);
     const abilities = [];
     for (const part of parts) {
       if (kwSet.has(part) || KEYWORD_LIST.some(k => part === k)) {

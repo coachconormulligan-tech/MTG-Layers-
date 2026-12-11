@@ -1,0 +1,13 @@
+{
+  "name": "Aradesh, the Founder — \"gains double strike\" doubles no power",
+  "notes": "Found by the sweep's layer probe (word swaps), 2026-12-11. The fired trigger \"… the creature that attacked gains double strike until end of turn. If that creature's power is 4 or greater, draw a card.\" was read by the possessive doubling form (\"double X's power\") across the sentence end, giving a doublePower effect. The form now stays in its sentence and never starts at \"double strike\". After firing, nothing is doubled.",
+  "steps": [
+    { "add": "Aradesh, the Founder", "as": "aradesh" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "fire": "@aradesh", "trigger": 1, "as": "t" }
+  ],
+  "asserts": [
+    { "perm": "Aradesh, the Founder", "final": { "power": 1, "toughness": 4 } },
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2 } }
+  ]
+}

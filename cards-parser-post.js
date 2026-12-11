@@ -69,7 +69,12 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
     if (eff.type !== EFFECT_TYPE.ADD_ABILITY) continue;
     const abilityText = (eff.params && eff.params.ability) || '';
     if (!abilityText || abilityText.length < 10 || !/\b(?:get[s]?|have|has|gain[s]?)\b/i.test(abilityText)) continue;
-    if (/^\{/.test(abilityText)) continue;
+    // Only a static ability works by being there. A granted triggered or activated ability
+    // ('"Whenever a creature you control enters, this creature gets +1/+1 until end of turn."',
+    // Nurturing Presence; '"Sacrifice a creature: This creature gets +2/+1 …"', Fallen Ideal;
+    // '"[+1]: Up to one target creature gets +2/+0 …"', Rowan's Talent) does nothing until it is
+    // fired: the lazy filter match below took "Whenever …, this creature" for a group.
+    if (/^\{/.test(abilityText) || /^(?:when|whenever|at)\b/i.test(abilityText) || /^[^."]*?:\s/.test(abilityText)) continue;
     // '"This creature gets +X/+0, where X is the number of creature cards in your graveyard."'
     // (Criminal Past) is read as "+1/+0 for each creature card in your graveyard".
     const boostText = _normalizeWhereXIs(abilityText);

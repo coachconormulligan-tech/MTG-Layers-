@@ -1,0 +1,15 @@
+{
+  "name": "Biorganic Carapace — the quote's \"for each\" is no part of the Equipment's +2/+2",
+  "notes": "Found by the sweep's layer probe (word swaps), 2026-12-11. 'Equipped creature gets +2/+2 and has \"Whenever this creature deals combat damage to a player, draw a card for each modified creature you control.\"': the boost parser read \"for each\" anywhere in the sentence, quote included, so the boost was +2/+2 for each modified creature. Equipped Bears A and Bears B with a +1/+1 counter are both modified: Bears A must be 4/4 (it was 6/6), Bears B 3/3.",
+  "steps": [
+    { "add": "Grizzly Bears", "as": "bearsA" },
+    { "add": "Grizzly Bears", "as": "bearsB" },
+    { "call": ["addCounter", "@bearsB", "+1/+1", 1] },
+    { "add": "Biorganic Carapace", "as": "carapace" },
+    { "call": ["applyEquipAttachment", "@carapace", 0, "@bearsA"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears A", "final": { "power": 4, "toughness": 4 } },
+    { "perm": "Grizzly Bears B", "final": { "power": 3, "toughness": 3 } }
+  ]
+}

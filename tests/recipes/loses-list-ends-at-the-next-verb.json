@@ -1,0 +1,55 @@
+{
+  "name": "A \"loses …\" list ends where a clause with its own verb starts — Xathrid Slyblade, Wishful Merfolk",
+  "notes": "Found by the sweep's layer probe (word swaps), 2026-12-11. \"This creature loses hexproof and gains first strike and deathtouch\" lost [Hexproof, Gains first strike, Deathtouch], so Xathrid Slyblade lost the deathtouch it gains; \"loses defender and becomes a Human\" lost [Defender, Becomes a human]. The list is cut at \", and / and <verb>\" (cards-parser.js, specific-ability removal). Same fix: the Archetypes' \"and can't have or gain …\", Arcane Lighthouse, Gargoyle Sentinel, Jaded Analyst, Surge Engine. Building this recipe showed the gains themselves reached nobody: \"<this creature> loses <X> and gains / becomes …\" kept \"this creature loses X and\" as the subject, so the global effect matched no permanent. The subject rules for \"loses all abilities and\" (haveAbilityRegex) and \"loses this ability and\" (the becomes parser) now take any named loss; Gargoyle Sentinel, Manor Gargoyle and Jaded Analyst were fixed by it too.",
+  "steps": [
+    {
+      "add": "Xathrid Slyblade",
+      "as": "sly"
+    },
+    {
+      "fire": "@sly",
+      "activated": 1,
+      "as": "a1"
+    },
+    {
+      "add": "Wishful Merfolk",
+      "as": "merfolk"
+    },
+    {
+      "fire": "@merfolk",
+      "activated": 1,
+      "as": "a2"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Xathrid Slyblade",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "First strike",
+            "Deathtouch"
+          ],
+          "$excludes": [
+            "Hexproof"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Wishful Merfolk",
+      "final": {
+        "subtypes": {
+          "$includes": [
+            "Human"
+          ]
+        },
+        "abilities": {
+          "$excludes": [
+            "Defender"
+          ]
+        }
+      }
+    }
+  ]
+}

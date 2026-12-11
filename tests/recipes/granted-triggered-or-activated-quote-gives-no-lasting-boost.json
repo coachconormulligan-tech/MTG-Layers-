@@ -1,0 +1,21 @@
+{
+  "name": "A granted triggered or activated ability gives no lasting boost — Nurturing Presence, Oblivion Crown, Field-Tested Frying Pan, Tavern Brawler",
+  "notes": "Found by the sweep's layer probe (word swaps, tests/sweep/layer.md), 2026-12-11. _parseGrantedGlobalAbilities (cards-parser-post.js) read a quoted triggered or activated ability as a static boost: its lazy filter match took \"Whenever a creature you control enters, this creature\" or \"Discard a card: This creature\" for a group, so the enchanted or equipped creature had +1/+1 for good. Such an ability does nothing until it is fired. Tavern Brawler (an enchantment with no P/T) is here for its recorded effects: the main boost loop read the quote's second sentence, \"This creature gets +X/+0 until end of turn\", as Tavern Brawler's own self-boost (now skipped inside a quote). Each Grizzly Bears must stay 2/2.",
+  "steps": [
+    { "add": "Grizzly Bears", "as": "bearsA" },
+    { "add": "Grizzly Bears", "as": "bearsB" },
+    { "add": "Grizzly Bears", "as": "bearsC" },
+    { "add": "Nurturing Presence", "as": "presence" },
+    { "call": ["setTarget", "@presence", "@bearsA"] },
+    { "add": "Oblivion Crown", "as": "crown" },
+    { "call": ["setTarget", "@crown", "@bearsB"] },
+    { "add": "Field-Tested Frying Pan", "as": "pan" },
+    { "call": ["applyEquipAttachment", "@pan", 0, "@bearsC"] },
+    { "add": "Tavern Brawler" }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears A", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Grizzly Bears B", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Grizzly Bears C", "final": { "power": 2, "toughness": 2 } }
+  ]
+}
