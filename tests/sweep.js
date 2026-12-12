@@ -21,7 +21,9 @@
    (8) A sentence that produced an effect is checked against the layers its own words call for
        (see layerJudge); sentences[].ly = { g: layers made, a: layers allowed, b?: findings }.
        Each word swapped and clause removed in (5) is checked against its own layers
-       (see probeSentence); sentences[].lyw = [{ k: 'word' | 'clause', kind, what, layer, want, tried }]. */
+       (see probeSentence); sentences[].lyw = [{ k: 'word' | 'clause', kind, what, layer, want, tried }].
+   (9) The card as printed, and each ability as fired in full, is checked for printed lines the
+       parser joined or lost (see lineJoins); rec.lines = [{ ctx, k, line, into, printed, working, events }]. */
 
 /* ─── Engine shims (same as tests/harness.js) ─── */
 var _args;
@@ -724,6 +726,125 @@ function fireAbility(perm, ab, kind, effectText, states, check, read) {
   return effs;
 }
 
+/* ─── Printed lines kept apart ───
+   From the point where the condition markers are cleaned (cards-parser.js, _parserLineHook) line i
+   of the parser's working text must be printed line i: _lineConditionMap, the saga / class /
+   leveler maps and _conditionalAbilityIndices all count lines. A regex whose \s eats the newline
+   before a later line glues that line onto the one before and shifts every line after it
+   (Multiclass Baldric's Equip line was taken for a conditional ability). The check never asks the
+   parser what the text means: each printed line must still hold a run of its own words (three, or
+   all of a shorter line) in its own slot. One that is found in another line instead is "joined"
+   when that line still holds its own words too, else "moved" (shifted by a join or a lost line
+   above it); a working text with fewer lines than the printed one is "fewer lines". Lines the
+   parser adds at the end (Tek split, branches, "The same is true for") are not printed lines.
+   Every replace during the parse that left its string with fewer newlines is recorded with its
+   regex and call site, so a finding names the regex that did it. */
+let lineCheck = null;           // while set: { found: Map }
+let _parseEvents = null;        // replaces of the parseCardEffects call in progress that ate a newline
+const _nlCount = (s) => { let n = 0, i = -1; while ((i = s.indexOf('\n', i + 1)) >= 0) n++; return n; };
+function _callSite() {
+  const frames = String(new Error().stack || '').split('\n');
+  for (let i = 2; i < frames.length; i++) {
+    const m = frames[i].match(/([\w.\-]+\.js):(\d+):\d+/);
+    if (m && m[1] !== 'sweep.js') return m[1] + ':' + m[2];
+  }
+  return '?';
+}
+function _wrapReplace(orig) {
+  return function (pattern) {
+    'use strict';
+    const out = orig.apply(this, arguments);
+    if (_parseEvents && typeof this === 'string' && typeof out === 'string' && this.indexOf('\n') >= 0 && _nlCount(out) < _nlCount(this)) {
+      const re = pattern instanceof RegExp ? String(pattern) : JSON.stringify(String(pattern));
+      _parseEvents.push({ re: re.length > 160 ? re.slice(0, 157) + '...' : re, site: _callSite() });
+    }
+    return out;
+  };
+}
+function installLineCheck() {
+  String.prototype.replace = _wrapReplace(String.prototype.replace);
+  if (String.prototype.replaceAll) String.prototype.replaceAll = _wrapReplace(String.prototype.replaceAll);
+  const parse = globalThis.parseCardEffects;
+  globalThis.parseCardEffects = function () {
+    if (!lineCheck) return parse.apply(this, arguments);
+    const saved = _parseEvents;
+    _parseEvents = [];
+    try { return parse.apply(this, arguments); } finally { _parseEvents = saved; }
+  };
+  globalThis._parserLineHook = (h) => {
+    if (!lineCheck || !_parseEvents) return;
+    // The printed lines as the parser first reads them (oracleRaw before its rewrites).
+    const raw = _replaceProperNounSelfRef(h.name, _stripReminderText(h.printed), h.isToken);
+    const events = [];
+    for (const e of _parseEvents) if (!events.some(x => x.re === e.re && x.site === e.site)) events.push(e);
+    for (const f of lineJoins(raw, h.working, h.appendedFrom, h.modalHeaderLines)) {
+      f.events = events; f.text = h.working;
+      const key = JSON.stringify([f.k, f.line, f.into, f.printed]);
+      if (!lineCheck.found.has(key)) lineCheck.found.set(key, f);
+    }
+  };
+}
+const _lnTok = (s) => s.toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9{}+\-\/]+/).filter(Boolean);
+// How much of a printed line a working line holds: the share of the printed line's runs of three
+// words (all its words, for a shorter line) found in it. A line of one or two words ("Flying",
+// "Cycling {3}") is held only by a line of about its own length, not by any line naming it.
+function _lineShare(wt, rt) {
+  const n = Math.min(3, rt.length);
+  if (!n) return 0;
+  if (rt.length < 3 && wt.length > rt.length + 2) return 0;
+  const w = ' ' + wt.join(' ') + ' ';
+  let hit = 0, all = 0;
+  for (let i = 0; i + n <= rt.length; i++, all++) if (w.includes(' ' + rt.slice(i, i + n).join(' ') + ' ')) hit++;
+  return hit / all;
+}
+const LINE_HELD = 0.4;   // a line elsewhere holds the printed line when it has this share of its runs
+// appendedFrom: the first line the parser added at the end (branches, Tek split), when it did;
+// headers: the "Choose one —" / "Spree" / "Tiered" lines of a modal card, which it drops on purpose
+// (_modalHeaderLines; the lines after them move up, and its mode map counts the moved lines). Only a
+// printed one counts: a header the parser wrote itself (a d20 table's, "your choice of") was never a
+// printed line, and the lines it wrote with it are.
+function lineJoins(raw, working, appendedFrom, headers) {
+  const R = raw.split('\n'), Wl = working.split('\n');
+  const rt = R.map(_lnTok), wt = Wl.map(_lnTok);
+  const limit = appendedFrom == null ? Infinity : appendedFrom;
+  const dropped = new Set();
+  let hi = 0;
+  // (By the header's words: the parser may have rewritten it a little before dropping it.)
+  for (let j = 0; j < R.length && hi < (headers || []).length; j++) {
+    if (R[j].trim() === headers[hi] || (rt[j].length && _lineShare(_lnTok(headers[hi]), rt[j]) >= 0.6)) { dropped.add(j); hi++; }
+  }
+  const want = [], rawAt = new Map();
+  let gone = 0;
+  for (let j = 0; j < R.length; j++) {
+    if (dropped.has(j)) { gone++; want.push(-1); continue; }
+    want.push(j - gone);
+    rawAt.set(j - gone, j);
+  }
+  const out = [];
+  for (let j = 0; j < R.length; j++) {
+    const w = want[j];
+    if (w < 0 || !rt[j].length) continue;
+    // Its own slot holding any run of its words is enough: the parser rewrites a line in place
+    // (a condition cut, "this creature" for the name) and another line can share its phrases.
+    const ownShare = w < Wl.length ? _lineShare(wt[w], rt[j]) : 0;
+    if (ownShare > 0) continue;
+    let at = -1, best = LINE_HELD;
+    wt.forEach((x, k) => { if (k !== w && k < limit) { const sh = _lineShare(x, rt[j]); if (sh > ownShare && (sh > best || (at < 0 && sh >= best))) { best = sh; at = k; } } });
+    if (at < 0) continue;
+    const own = rawAt.get(at);
+    const joined = own !== undefined && _lineShare(wt[at], rt[own]) > 0;
+    out.push({ k: joined ? 'joined' : 'moved', line: j, want: w, into: at, printed: R[j], working: Wl[at] });
+  }
+  const expect = R.length - dropped.size;
+  if (!out.length && Wl.length < expect) out.push({ k: 'fewer lines', line: Wl.length, want: -1, into: -1, printed: expect + ' lines', working: Wl.length + ' lines' });
+  return out;
+}
+function takeLineFindings(ctx, into) {
+  if (!lineCheck) return;
+  for (const f of lineCheck.found.values()) into.push(Object.assign({ ctx }, f));
+  lineCheck = null;
+}
+
 // probes: how many parts and clauses were tried; dead: the ones the parser did not read.
 function withProbes(sentence, pr) {
   if (pr && pr.n) { sentence.probes = pr.n; if (pr.dead.length) sentence.dead = pr.dead; if (pr.wrong && pr.wrong.length) sentence.lyw = pr.wrong; }
@@ -747,8 +868,11 @@ function sweepFace(card, faceIndex) {
 
   /* 1. The card exactly as printed. */
   let perm;
+  const lineFindings = [];
   try {
-    perm = addCard(card, faceIndex, isSpell);
+    lineCheck = { found: new Map() };
+    try { perm = addCard(card, faceIndex, isSpell); } finally { takeLineFindings('card', lineFindings); }
+    if (lineFindings.length) rec.lines = lineFindings;
     rec.nEffects = ownEffects(perm).length;
     checkEffects(ownEffects(perm), rec.nonsense);
   } catch (e) { rec.errors.push(errInfo('add', e)); return rec; }
@@ -792,7 +916,10 @@ function sweepFace(card, faceIndex) {
     for (const [kind, ab] of jobs) {
       try {
         const check = { errors: rec.errors, nonsense: rec.nonsense };
-        const full = fireAbility(base, ab, kind, ab.effectText, states, check);
+        lineCheck = { found: new Map() };
+        let full;
+        try { full = fireAbility(base, ab, kind, ab.effectText, states, check); } finally { takeLineFindings(kind + ' ' + ab.index, lineFindings); }
+        if (lineFindings.length) rec.lines = lineFindings;
         const fullSigs = effectSigs(full);
         for (const l of fullSigs ? fullSigs.split('\n') : []) rec.fx.push(kind + ' ' + ab.index + '|' + l);
         // "+1/-1 or -1/+1"-style abilities are offered as separate options in the site.
@@ -2550,6 +2677,7 @@ function countsFace(card, faceIndex) {
     TypeCatalog[k] = new Set([...(TypeCatalog[k] || []), ...catalog[k]]);
   }
   TypeCatalog.loaded = true;
+  installLineCheck();
   VALID_LAYERS = new Set(Object.keys(LAYER_MAP));
   VALID_TYPES = new Set(Object.values(EFFECT_TYPE));
   globalThis.prompt = () => { throw new Error('prompt() called headlessly'); };

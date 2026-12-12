@@ -1,0 +1,12 @@
+{
+  "name": "Storvald, Frost Giant Jarl — the trigger's base 1/1 mode does nothing until it is fired",
+  "notes": "Found by the sweep's line check (2026-12-12), with Ferocification: both modes open 'Target creature has base power and toughness', so the 24-letter match found only the first, and once the newline after 'choose one or both —' was kept the second mode stood as a static effect.",
+  "steps": [
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Storvald, Frost Giant Jarl", "as": "storvald" },
+    { "call": ["setTarget", "@storvald", "@bears"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2 } }
+  ]
+}

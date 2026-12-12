@@ -1577,8 +1577,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (offPt) {
       pushEff('7b', EFFECT_TYPE.SET_PT, { power: parseInt(offPt[1]), toughness: parseInt(offPt[2]) }, offCtx, offDesc, offZoneFlags);
     }
-    // Strip the consumed sentence so Pattern A / addTypeRegex don't re-emit it unflagged.
-    oracle = oracle.replace(offBfTypeRegex, '').replace(/^\s*\n/gm, '');
+    // Strip the consumed sentence so Pattern A / addTypeRegex don't re-emit it unflagged. Its line stays, emptied: every later line keeps its
+    // index (Grist, the Hunger Tide's loyalty abilities moved up a line when the empty line was taken out).
+    oracle = oracle.replace(offBfTypeRegex, '');
   }
 
   // Saga chapter lore counter conditions: before stripping em-dash prefixes, detect saga chapter lines and store their thresholds by line
@@ -1593,6 +1594,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         const numerals = cm[1].split(',').map(s => s.trim());
         const values = numerals.map(n => ROMAN_MAP[n]).filter(v => v !== undefined);
         if (values.length > 0) _sagaLineThresholds.set(li, Math.min(...values));
+      } else if (/^\s*\u2022/.test(oLines[li]) && _sagaLineThresholds.has(li - 1)) {
+        // "I, II — Choose one — / • … / • …" (Life of Toshiro Umezawa): the modes are the chapter's and wait for its lore counter too.
+        _sagaLineThresholds.set(li, _sagaLineThresholds.get(li - 1));
       }
     }
   }
@@ -1780,6 +1784,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // effects can be tagged with modalModeIndex for ordering + toggling.
   let _isModalSpell = false;
   const _modalModeLineMap = new Map(); // cleaned line index → modal mode index (0-based)
+  const _modalHeaderLines = [];        // the header lines dropped below, in order (read only by the sweep's line check)
   {
     const oLines = oracle.split('\n');
     // Detect modal header: "Choose one/two/three/N", "Choose one or both", "Spree", "Tiered", or pawprint "Choose up to N {P}".
@@ -1820,7 +1825,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       for (const line of oLines) {
         const trimmed = line.trim();
         // Skip modal header lines entirely (no layer effects)
-        if (isModalHeader(trimmed)) continue;
+        if (isModalHeader(trimmed)) { _modalHeaderLines.push(trimmed); continue; }
         let modeText = null;
         // Strip bullet "• " prefix (standard modal: "• Creatures you control get +2/+0...")
         if (trimmed.startsWith('\u2022')) {
@@ -1915,7 +1920,9 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Exclude lines with { before the em dash (those are activated ability costs, not ability words). Exclude lines where the em dash appears
   // inside a quoted string (e.g. "Ward—Pay 3 life,"). Loop to handle multiple prefixes: saga chapters + ability words, e.g. "I, II, III, IV
   // — Stampede! — Other creatures get +1/+0" → "Other creatures get +1/+0"
-  { let prev; do { prev = oracle; oracle = oracle.replace(/^([^{\n.;"—\u2014]+)\s*[\u2014—]\s*/gm, ''); } while (oracle !== prev); }
+  // The spaces around the dash never include a newline: "At the beginning of your end step, choose one —" (Abiding Grace) ends its line, and
+  // eating the newline after it moved every later line up one, out of step with the line maps.
+  { let prev; do { prev = oracle; oracle = oracle.replace(/^([^{\n.;"—\u2014]+)[^\S\n]*[\u2014—][^\S\n]*/gm, ''); } while (oracle !== prev); }
 
   // Strip spacecraft station "N+ | " prefixes from oracle text so generic parsers see the ability text. E.g. "2+ | Other creatures you
   // control get +1/+1." → "Other creatures you control get +1/+1." The conditions were already captured in _spacecraftLineData above.
@@ -2228,6 +2235,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
   oracle = oracleLines.join('\n');
+  // Debug hook for the sweep's line check (tests/sweep.js): from here on line i of the working text is printed line i (_lineConditionMap,
+  // the saga / class / leveler maps, _conditionalAbilityIndices), so the sweep compares the two. Never set on the site.
+  if (typeof globalThis._parserLineHook === 'function') {
+    globalThis._parserLineHook({ printed: card.oracle_text || '', name: card.name, isToken: isTokenCard, working: oracle,
+      appendedFrom: _branchInfo ? _branchInfo.baseLineCount : null, modalHeaderLines: _modalHeaderLines });
+  }
   function _conditionAtPos(pos) {
     const lineStart = oracle.lastIndexOf('\n', pos - 1) + 1;
     const lineNum = oracle.substring(0, lineStart).split('\n').length - 1;
@@ -6338,6 +6351,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       // applies one way or the other whatever its condition says.
       if (_branchInfo && (li >= _branchInfo.baseLineCount || _branchInfo.alwaysOnLines.has(li))) continue;
       if (_midAbilityConditions.has(condIdx)) continue;
+      // A mode of a permanent's ability is part of that ability: its condition is the mode's own ("It's a green Dinosaur … for as long as
+      // it has a saurian counter on it", Sauron, Dino Devotee), not a condition for the card to have the line. (Once the lines were kept
+      // in step, this put the mode itself out of the card's abilities; before, the shift put the other mode out.)
+      if (_modalModeLineMap.has(li) && !permanent.isSpell && !permanent.isManualEffect) continue;
       condMap.set(li, _asLongAsConditions[condIdx]);
     }
     if (condMap.size > 0) {
@@ -7892,10 +7909,21 @@ function parseCardEffects(permanent, card, opts = {}) {
       // The card's text as printed: by now the trigger's own line has been taken out of what is parsed.
       const nowLines = String(permanent.oracleText || card.oracle_text || '').split('\n');
       const isBullet = (l) => /^\s*\u2022/.test(l || '');
-      const modeOfLine = (l) => { const n = norm(l); return n ? modeNorms.findIndex(m => m && (m.includes(n.slice(0, 24)) || n.includes(m.slice(0, 24)))) : -1; };
+      // A mode's own words first: two modes can open alike ("Target creature you control gets +2/+0 …" / "Target creature you control gains
+      // menace and haste …", Ferocification), and the first 24 letters then found only the first.
+      const modeOfLine = (l) => {
+        const n = norm(l);
+        if (!n) return -1;
+        const exact = modeNorms.indexOf(n);
+        return exact >= 0 ? exact : modeNorms.findIndex(m => m && (m.includes(n.slice(0, 24)) || n.includes(m.slice(0, 24))));
+      };
+      // A mode the parser rewrote ("• Earthbend 3." read as "Target land you control becomes a 0/0 creature …", Bumi, King of Three Trials)
+      // has no words of the printed line: when every bullet is a mode, the mode's bullet is the one in its place.
+      const bulletLines = nowLines.map((l, i) => isBullet(l) ? i : -1).filter(i => i >= 0);
       const ofTrigger = (mode) => {
         let line = nowLines.findIndex(l => isBullet(l) && modeOfLine(l) === mode);
-        if (line < 0) return false;
+        if (line < 0 && bulletLines.length === modeNorms.length) line = bulletLines[mode];
+        if (line === undefined || line < 0) return false;
         while (line > 0 && isBullet(nowLines[line])) line--;
         const head = (nowLines[line] || '').trim();
         return !isBullet(head) && _isTriggeredSentence(head) && /\bchoose\b[^.]*$/i.test(head);

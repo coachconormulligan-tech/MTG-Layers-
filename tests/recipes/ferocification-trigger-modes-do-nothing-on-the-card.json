@@ -1,0 +1,12 @@
+{
+  "name": "Ferocification — the trigger's modes do nothing until it is fired",
+  "notes": "Found by the sweep's line check (2026-12-12). Ability-word stripping ate the newline after 'At the beginning of combat on your turn, choose one —', moving every later line up one. Fixed, the second mode stood as a static effect of the card: the 'is this mode a trigger's?' test matched a mode by its first 24 letters, and both modes open 'Target creature you control'. A mode is now matched by its own words first.",
+  "steps": [
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Ferocification", "as": "fero" },
+    { "call": ["setTarget", "@fero", "@bears"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2, "abilities": { "$excludes": ["Haste", "Menace"] } } }
+  ]
+}

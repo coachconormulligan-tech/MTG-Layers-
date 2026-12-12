@@ -1,0 +1,58 @@
+{
+  "name": "Sauron, Dino Devotee — both modes stay among the card's abilities",
+  "notes": "Found by the sweep's line check (2026-12-12). Ability-word stripping ate the newline after 'Whenever this card enters or attacks, choose one —', so the second mode's 'for as long as it has a saurian counter on it' was filed under the first mode's line and Cure Cancer went out of the card's abilities. With the lines in step the second mode went out instead: a mode's condition is the mode's own, so a mode line of a permanent's ability is never a conditional line of the card.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Sauron, Dino Devotee",
+      "as": "sauron"
+    },
+    {
+      "fire": "@sauron",
+      "trigger": 1,
+      "mode": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@bears",
+        "saurian",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Sauron, Dino Devotee",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "• Cure Cancer — You gain 3 life.",
+            "• Turn People into Dinosaurs — Put a saurian counter on another target creature. It's a green Dinosaur with base power and toughness 5/5 for as long as it has a saurian counter on it."
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "subtypes": [
+          "Dinosaur"
+        ],
+        "power": 5,
+        "toughness": 5
+      }
+    }
+  ]
+}

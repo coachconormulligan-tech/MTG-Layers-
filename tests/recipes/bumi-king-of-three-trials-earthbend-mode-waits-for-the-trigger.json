@@ -1,0 +1,12 @@
+{
+  "name": "Bumi, King of Three Trials — the Earthbend mode waits for the trigger",
+  "notes": "Found by the sweep's line check (2026-12-12). The parser reads '• Earthbend 3.' as 'Target land you control becomes a 0/0 creature with haste …', so no word of the printed bullet names the mode and the trigger's mode stood as a static effect once the lines were kept in step. When every bullet is a mode, the mode's bullet is now the one in its place.",
+  "steps": [
+    { "add": "Forest", "as": "forest" },
+    { "add": "Bumi, King of Three Trials", "as": "bumi" },
+    { "call": ["setTarget", "@bumi", "@forest"] }
+  ],
+  "asserts": [
+    { "perm": "Forest", "final": { "types": ["Land"], "abilities": { "$excludes": ["Haste"] } } }
+  ]
+}

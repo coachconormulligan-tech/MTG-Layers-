@@ -69,6 +69,17 @@ tests/sweep/report.md and tests/sweep/singletons.md. No network. Two kinds of re
      reads one way only ("gets +2/+2", "gains control of", "switch") with nothing in its layer.
      Listed in tests/sweep/layer.md, most-played cards first; cards legal in no format left out.
 
+  6. Printed lines the parser joined or lost. From the point where the condition markers are
+     cleaned, line i of the parser's working text must be printed line i (_lineConditionMap and
+     the saga / class / leveler maps count lines). cards-parser.js hands the sweep both texts
+     (_parserLineHook, never set on the site) and lineJoins in tests/sweep.js checks that each
+     printed line still holds a run of its own words in its own slot: one found in another line is
+     "joined" (or "moved", shifted by a join, an inserted or a lost line above it). Lines the parser
+     appends and the modal headers it drops on purpose do not count. Every replace in the parse that
+     left its string with fewer newlines is recorded with its regex and call site, and the findings
+     in tests/sweep/lines.md are clustered by it, permanents first (only their line maps read
+     printed lines). The card as printed and each fired ability.
+
 A cluster shared by many cards is a generic parser gap; one that appears on a single card is
 a special-case candidate. tests/sweep.js does the parsing; this file filters and clusters.
 """
@@ -592,6 +603,9 @@ def write_report(records, keywords, meta):
     totals['layer_checks'], layer = write_layer(records)
     totals['layer_findings'] = len(layer)
     totals['layer_cards'] = len({f['card'] for f in layer})
+    totals['line_checks'], lines = write_lines(records)
+    totals['line_findings'] = len(lines)
+    totals['line_cards'] = len({u['card'] for u in lines})
     shared = [c for c in clusters if len(c['cards']) >= 2]
     single = [c for c in clusters if len(c['cards']) == 1]
     flagged_cards = len({n for c in clusters for n in c['cards']})
@@ -615,6 +629,8 @@ def write_report(records, keywords, meta):
              % (totals['subject_checks'], totals['subject_findings'], totals['subject_cards']))
     L.append('| Sentences whose effects were checked against the layers their words call for | %d, with %d findings on %d cards (listed in [layer.md](layer.md)) |'
              % (totals['layer_checks'], totals['layer_findings'], totals['layer_cards']))
+    L.append('| Faces whose printed lines were checked for joins (card and fired abilities) | %d, with %d findings on %d cards (listed in [lines.md](lines.md)) |'
+             % (totals['line_checks'], totals['line_findings'], totals['line_cards']))
     L.append('| Single-card clusters | %d (listed in [singletons.md](singletons.md)) |' % len(single))
     L.append('| Distinct crashes | %d, on %d card faces |' % (len(crashes), totals['faces_with_errors']))
     L.append('| Distinct kinds of nonsense output | %d |' % len(nonsense))
@@ -892,6 +908,77 @@ def write_layer(records):
     return checked, findings
 
 
+LINE_FINDING = {'joined': 'joined onto another line', 'moved': 'moved to another line',
+                'fewer lines': 'fewer lines than printed'}
+
+
+def write_lines(records):
+    """tests/sweep/lines.md: printed lines the parser joined onto another or lost, clustered by the
+    regex that ate the newline (lineJoins in tests/sweep.js)."""
+    ranks = load_ranks()
+    units, checked = [], 0
+    for r in records:
+        checked += 1
+        by_ctx = collections.OrderedDict()
+        for x in r.get('lines', ()):
+            by_ctx.setdefault(x['ctx'], []).append(x)
+        for ctx, xs in by_ctx.items():
+            # A join shifts every line after it: the first join (else the first line found
+            # elsewhere) stands for the unit, the rest are counted.
+            first = next((x for x in xs if x['k'] == 'joined'), xs[0])
+            events = first.get('events') or []
+            key = ' + '.join('%s %s' % (e['site'], e['re']) for e in events) or '(no replace ate a newline: lines added or taken out by a split and join)'
+            # A spell's lines are matched with nothing printed: only a permanent's line maps
+            # (_conditionalAbilityIndices, saga / class / leveler / station) read printed lines.
+            spell = ctx != 'card' or bool(re.search(r'\b(?:instant|sorcery)\b', r.get('typeLine', ''), re.I))
+            units.append({'card': r['name'], 'face': r['face'], 'rank': ranks.get(r['name']), 'where': ctx, 'spell': spell,
+                          'finding': first['k'], 'line': first['line'], 'into': first['into'],
+                          'printed': first['printed'], 'working': first['working'], 'shifted': len(xs) - 1,
+                          'events': events, 'cluster': key})
+    def clustered(us):
+        clusters = collections.OrderedDict()
+        for u in sorted(us, key=lambda u: (u['rank'] is None, u['rank'] or 0, u['card'])):
+            clusters.setdefault(u['cluster'], []).append(u)
+        return sorted(clusters.items(), key=lambda kv: -len(kv[1]))
+    perm = clustered([u for u in units if not u['spell']])
+    rest = clustered([u for u in units if u['spell']])
+    S = ['# Parser sweep: printed lines kept apart\n',
+         'Generated by `python3 tests/sweep.py`. From the point where the condition markers are cleaned '
+         '(`_parserLineHook` in cards-parser.js) line i of the parser\'s working text must be printed line i: '
+         '`_lineConditionMap`, the saga, class and leveler maps and `_conditionalAbilityIndices` count lines. '
+         'The check (`lineJoins` in tests/sweep.js) does not ask the parser what the text means: each printed line must '
+         'still hold a run of its own words (three, or all of a shorter line) in its own slot. One found in another line '
+         'instead is **joined** when that line still holds its own words too, else **moved** (shifted by a join or a lost '
+         'line above it); a working text with fewer lines than the printed one is **fewer lines**. Lines the parser adds at '
+         'the end (Tek split, branches, "The same is true for") are not printed lines. Every replace during the parse that '
+         'left its string with fewer newlines is recorded with its regex and call site; findings are clustered by those. '
+         'Checked: the card as printed, and every triggered and activated ability fired in full.\n',
+         '%d faces checked; %d findings on %d cards (%d on permanents).\n' % (
+             checked, len(units), len({u['card'] for u in units}), sum(len(us) for _, us in perm))]
+    for title, order, note in (
+            ('Permanents', perm, 'A permanent\'s line maps read printed lines, so every one of these is out of step.'),
+            ('Spells and fired abilities', rest, 'Nothing reads these lines against printed ones (the condition and mode maps are '
+             'built on the working text itself), so a finding here is for review only.')):
+        S.append('## %s\n' % title)
+        S.append(note + '\n')
+        if not order:
+            S.append('None.\n')
+        for key, us in order:
+            S.append('### %s (%d)\n' % (md(key), len(us)))
+            S.append('| EDHREC rank | Card | Where | Finding | Printed line | Working line | Lines shifted |\n|---:|---|---|---|---|---|---:|')
+            for u in us:
+                S.append('| %s | %s | %s | %s | %s | %s | %d |' % (
+                    u['rank'] or '', md(u['card']), u['where'],
+                    '%s (%d into %d)' % (LINE_FINDING[u['finding']], u['line'], u['into']) if u['into'] >= 0 else LINE_FINDING[u['finding']],
+                    md(u['printed']), md(u['working']), u['shifted']))
+            S.append('')
+    with open(os.path.join(OUT_DIR, 'lines.md'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(S) + '\n')
+    with open(os.path.join(OUT_DIR, 'lines-findings.json'), 'w', encoding='utf-8') as f:
+        json.dump(units, f, indent=1, ensure_ascii=False)
+    return checked, units
+
+
 def record_keys(records):
     """One key per raw record: (name, face, type line, place among the records that share those).
     A card and its tokens often share a name (Shapeshifter, Ajani's Pridemate), so a key of name
@@ -1045,6 +1132,13 @@ def main():
                 print('   CRASH   %s: %s (%s)' % (e['stage'], e['msg'], e['where']))
             for n in r['nonsense']:
                 print('   NONSENSE %s' % n)
+            for x in r.get('lines', ()):
+                print('   LINE %s  %s: printed line %d%s' % (x['k'].upper(), x['ctx'], x['line'],
+                                                          (' is in working line %d' % x['into']) if x['into'] >= 0 else ''))
+                print('           printed: %s' % x['printed'])
+                print('           working: %s' % x['working'])
+                for e in x.get('events', ()):
+                    print('           newline eaten at %s by %s' % (e['site'], e['re']))
             for s in r['sentences']:
                 kind = classify(s['text'], tp.kw_re)
                 mark = 'ok     ' if s['covered'] else ('FLAGGED' if kind else 'nothing')
@@ -1115,8 +1209,10 @@ def main():
         totals['subject_checks'], totals['subject_findings'], totals['subject_cards']))
     print('%d sentences checked against the layers their words call for, %d findings on %d cards' % (
         totals['layer_checks'], totals['layer_findings'], totals['layer_cards']))
+    print('%d faces checked for printed lines joined or lost, %d findings on %d cards' % (
+        totals['line_checks'], totals['line_findings'], totals['line_cards']))
     print('Wrote tests/sweep/report.md, singletons.md, clusters.json, partial.md, partial-clusters.json, subject.md, '
-          'subject-findings.json, layer.md, layer-findings.json')
+          'subject-findings.json, layer.md, layer-findings.json, lines.md, lines-findings.json')
     return 0
 
 
