@@ -232,14 +232,14 @@ const CONDITION_PARSERS = [
   // A keyword counts only when it appears as a standalone token in a keyword-list ability line, never inside the rules text of a
   // triggered/activated/static ability (Odric's own trigger lists every keyword in its tail; a naive substring scan would treat Odric
   // himself as having all 13 keywords).
-  (ct) => {
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/^an?\s+(\w+(?:\s+\w+)?)\s+you\s+control\s+has\s+(.+)$/i);
     if (!m) return null;
     const typeInfo = normalizeTypeWord(m[1].toLowerCase());
     const abText = m[2].toLowerCase().trim();
     return (state, allStates) => {
       if (!allStates) return false;
-      const myCtrl = state.controller;
+      const myCtrl = _srcState(srcId, state, allStates, bearer).controller;
       for (const [, s] of allStates) {
         if (myCtrl && s.controller !== myCtrl) continue;
         if (typeInfo && typeInfo.check === 'type' && !s.types.includes(typeInfo.value)) continue;
@@ -650,7 +650,7 @@ const CONDITION_PARSERS = [
   // --- Stickers (CR 123.4): "you control a stickered permanent" (Scared Stiff, Grabby Tabby),
   // "you control a creature with a name sticker on it". Must precede the "you control" catch-all, which would read "stickered" as a type.
   // ---
-  (ct) => {
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/^you control (?:a|an|another) (?:(stickered) )?([a-z]+)(?: with (?:a|an) (?:(name|art|ability|power and toughness) )?sticker on it)?$/);
     if (!m || (!m[1] && !/ sticker on it$/.test(ct))) return null;
     const kind = { name: 'name', art: 'art', ability: 'ability', 'power and toughness': 'pt' }[m[3] || ''] || null;
@@ -658,9 +658,10 @@ const CONDITION_PARSERS = [
     if (m[2] !== 'permanent' && !(t && t.check === 'type')) return null;
     return (state, allStates) => {
       if (!allStates) return false;
+      const you = _srcState(srcId, state, allStates, bearer).controller;
       for (const [, s] of allStates) {
         if (s.isEmblem || s.isZoneCard || s.isSpell) continue;
-        if (state.controller && s.controller !== state.controller) continue;
+        if (you && s.controller !== you) continue;
         if (t && !s.types.includes(t.value)) continue;
         if ((s.stickers || []).some(k => !kind || k.kind === kind)) return true;
       }
@@ -1291,11 +1292,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       const kind = named[5], kindName = kind.charAt(0).toUpperCase() + kind.slice(1);
       // Without a number, "creatures named A and B" asks for one of each.
       const names = !named[1] ? named[6].split(/\s+and\s+/) : [named[6]];
-      const srcId = permanent.id;
+      const srcId = permanent.id, bearer = _condBearer;
       return (state, allStates) => {
         if (!allStates) return false;
         // "You" is whoever controls this spell or ability, not the creature it targets (Festering Newt's target is an opponent's).
-        const you = (allStates.get(srcId) || {}).controller || permanent.controller || state.controller;
+        const you = bearer ? state.controller : (allStates.get(srcId) || {}).controller || permanent.controller || state.controller;
         return names.every(name => {
           let n = 0;
           for (const [id, s] of allStates) {
@@ -1314,10 +1315,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/\bopponent\s+controls?\b/.test(ct)) {
       const m = ct.match(/opponent\s+controls?\s+(?:a |an )?(.+)/);
       const typeInfo = m ? normalizeTypeWord(m[1].trim()) : null;
+      // An opponent of the source's controller (CR 109.5), not of the permanent the effect reaches (_srcState).
+      const oppSrc = permanent.id, bearer = _condBearer;
       if (typeInfo) {
         return (state, allStates) => {
           if (!allStates) return false;
-          const myCtrl = state.controller;
+          const myCtrl = _srcState(oppSrc, state, allStates, bearer).controller;
           for (const [, s] of allStates) {
             if (s.controller === myCtrl) continue;
             if (typeInfo.check === 'type' && s.types.includes(typeInfo.value)) return true;
@@ -1326,9 +1329,18 @@ function parseCardEffects(permanent, card, opts = {}) {
           return false;
         };
       }
+      // "an opponent controls a black permanent" (Black Scarab), "a nontoken red permanent" (Ivory Guardians): the group's words, read by
+      // the count reader; they were dropped, so any permanent of an opponent's met them.
+      const g = m && _countGroupReader(m[1].trim());
       return (state, allStates) => {
         if (!allStates) return false;
-        for (const [, s] of allStates) if (s.controller !== state.controller) return true;
+        const you = _srcState(oppSrc, state, allStates, bearer).controller;
+        for (const [, s] of allStates) {
+          if (s.controller === you) continue;
+          if (!g) return true;
+          if (s.isEmblem || s.isZoneCard || s.isSpell) continue;
+          try { if (g.fn(s, allStates, s.controller)) return true; } catch (e) { /* not of the group */ }
+        }
         return false;
       };
     }

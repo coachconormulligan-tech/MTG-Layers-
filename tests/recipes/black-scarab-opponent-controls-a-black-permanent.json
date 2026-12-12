@@ -1,0 +1,19 @@
+{
+  "name": "Black Scarab — \"as long as an opponent controls a black permanent\" reads black, and an opponent of the Aura's controller",
+  "notes": "2026-12-11. The \"an opponent controls a …\" condition reader dropped words it could not take as one card type, so any permanent of any other player met \"a black permanent\"; and \"opponent\" was an opponent of the enchanted creature's controller. The group's words are now read by _countGroupReader, and the opponent is one of the source's controller (CR 109.5). Here the opponent controls no black permanent and you do: neither Scarab gives +2/+2.",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Walking Corpse" },
+    { "add": "Llanowar Elves", "controller": "p2" },
+    { "add": "Gray Ogre", "as": "ogre", "controller": "p2" },
+    { "add": "Black Scarab", "as": "s1" },
+    { "call": ["setTarget", "@s1", "@bears"] },
+    { "add": "Black Scarab", "as": "s2" },
+    { "call": ["setTarget", "@s2", "@ogre"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Gray Ogre", "final": { "power": 2, "toughness": 2 } }
+  ]
+}
