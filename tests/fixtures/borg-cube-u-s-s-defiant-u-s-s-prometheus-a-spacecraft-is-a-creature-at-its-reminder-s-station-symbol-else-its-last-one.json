@@ -1,0 +1,938 @@
+{
+ "name": "Borg Cube / U.S.S. Defiant / U.S.S. Prometheus — a Spacecraft is a creature at its reminder's station symbol, else its last one",
+ "notes": "2026-12-12. The creature threshold was read only from the reminder text \"It's an artifact creature at N+.\", which several Spacecraft do not print (Borg Cube, Squadron Carrier, Candela, U.S.S. Discovery, Romulan Bird-of-Prey, ...): they never became creatures. Now _parseSpacecraftStations (cards-permanent.js) takes the reminder's N when there is one, else the last station symbol's, when the card has a printed P/T box (CR 722.2b). Defiant is one short of its 8+. Prometheus prints its box at 4+ of 4+ / 8+ (Conor: a creature at 4+), so it must not be read as the last symbol.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Borg Cube",
+    "as": "cube"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@cube",
+     "charge",
+     12
+    ]
+   },
+   {
+    "add": "U.S.S. Defiant, Mirror Migrant",
+    "as": "def"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@def",
+     "charge",
+     7
+    ]
+   },
+   {
+    "add": "U.S.S. Prometheus, Prototype",
+    "as": "pro"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@pro",
+     "charge",
+     4
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Borg Cube",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "power": 6,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "U.S.S. Defiant, Mirror Migrant",
+   "final": {
+    "types": [
+     "Artifact"
+    ]
+   }
+  },
+  {
+   "perm": "U.S.S. Prometheus, Prototype",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "power": 6,
+    "toughness": 6
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc",
+     "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace",
+     "multiverse_ids": [],
+     "resource_id": "E8489360E73F65E2BE38CDC961062E2ADAFA046487166C0AEE1541D2623CC133",
+     "mtgo_id": 158594,
+     "arena_id": 106804,
+     "tcgplayer_id": 725033,
+     "cardmarket_id": 918554,
+     "name": "Borg Cube",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc",
+     "scryfall_uri": "https://scryfall.com/card/trk/227/borg-cube?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-20T14:58:05Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.jpg?1792508285",
+      "normal": "https://cards.scryfall.io/normal/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.jpg?1792508285",
+      "large": "https://cards.scryfall.io/large/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.jpg?1792508285",
+      "png": "https://cards.scryfall.io/png/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.png?1792508285",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.jpg?1792508285",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.jpg?1792508285",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.webp?1792508285",
+      "grid": "https://cards.scryfall.io/grid/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.webp?1792508285",
+      "display": "https://cards.scryfall.io/display/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.webp?1792508285",
+      "art": "https://cards.scryfall.io/art/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.webp?1792508285",
+      "crop": "https://cards.scryfall.io/crop/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.webp?1792508285",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/5/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc.jpg?1792508285"
+     },
+     "mana_cost": "{5}{W}{B}",
+     "cmc": 7,
+     "type_line": "Artifact — Spacecraft",
+     "oracle_text": "Affinity for artifact creatures\nWhenever this Spacecraft enters or attacks, assimilate a creature card exiled with it. If you can't, exile up to one target creature. (To assimilate a card, put it onto the battlefield under your control with a +1/+1 counter. It's a Borg artifact creature and loses all other creature types.)\nStation\n12+ | Artifact creatures you control have flying.",
+     "power": "6",
+     "toughness": "6",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [
+      "Assimilate",
+      "Affinity",
+      "Station"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "b47039dc-da5a-448c-8feb-e77d458108a6",
+     "set": "trk",
+     "set_name": "Star Trek",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/b47039dc-da5a-448c-8feb-e77d458108a6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e58f7310-3fd5-48d5-b6b7-a5d3e1808bbc/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa59b854c-0e04-4581-b9d3-1516263d7ace&unique=prints",
+     "collector_number": "227",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Alexander Forssberg",
+     "artist_ids": [
+      "85908891-3cc7-42b0-9b54-27ed0fe89c53"
+     ],
+     "illustration_id": "77a45cd5-6bac-47bf-b96f-5757b84c3520",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 15260,
+     "prices": {
+      "usd": "19.80",
+      "usd_foil": "27.59",
+      "usd_etched": null,
+      "eur": "20.48",
+      "eur_foil": "24.55",
+      "tix": "0.10"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBorg%2BCube",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBorg%2BCube",
+      "edhrec": "https://edhrec.com/route/?cc=Borg+Cube"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F725033%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=918554&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/158594?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "charge": 12
+    },
+    "counterTimestamps": {
+     "charge": 2
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "6c347d57-4a92-42eb-b703-d4bec298e94b",
+     "oracle_id": "c7c529c4-08eb-480b-a699-0d783215419b",
+     "multiverse_ids": [],
+     "resource_id": "2F0141F6428CB44AE757EBB75E4D9C404F20CEEEA90BF6C91EB57C4486F98052",
+     "mtgo_id": 157032,
+     "tcgplayer_id": 727684,
+     "cardmarket_id": 920245,
+     "name": "U.S.S. Defiant, Mirror Migrant",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/6c347d57-4a92-42eb-b703-d4bec298e94b",
+     "scryfall_uri": "https://scryfall.com/card/trc/124/uss-defiant-mirror-migrant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-29T13:41:46Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.jpg?1793281306",
+      "normal": "https://cards.scryfall.io/normal/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.jpg?1793281306",
+      "large": "https://cards.scryfall.io/large/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.jpg?1793281306",
+      "png": "https://cards.scryfall.io/png/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.png?1793281306",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.jpg?1793281306",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.jpg?1793281306",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.webp?1793281306",
+      "grid": "https://cards.scryfall.io/grid/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.webp?1793281306",
+      "display": "https://cards.scryfall.io/display/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.webp?1793281306",
+      "art": "https://cards.scryfall.io/art/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.webp?1793281306",
+      "crop": "https://cards.scryfall.io/crop/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.webp?1793281306",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/c/6c347d57-4a92-42eb-b703-d4bec298e94b.jpg?1793281306"
+     },
+     "mana_cost": "{2}",
+     "cmc": 2,
+     "type_line": "Legendary Artifact — Spacecraft",
+     "oracle_text": "Flash\nWhen U.S.S. Defiant enters, it and up to one target creature you control phase out. (Treat them and anything attached to them as though they don't exist until your next turn.)\nStation\n8+ | Flying",
+     "power": "5",
+     "toughness": "5",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Station",
+      "Flash"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set": "trc",
+     "set_name": "Star Trek Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6c347d57-4a92-42eb-b703-d4bec298e94b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac7c529c4-08eb-480b-a699-0d783215419b&unique=prints",
+     "collector_number": "124",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Arthur Yuan",
+     "artist_ids": [
+      "0c066852-6fdb-42d0-aab9-db4038850da0"
+     ],
+     "illustration_id": "622e49dc-8a78-4a28-8455-dc07dab341fc",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 16722,
+     "preview": {
+      "source": "Good Luck High Five",
+      "source_uri": "https://www.youtube.com/watch?v=io9Eaz6kBP0",
+      "previewed_at": "2026-10-29"
+     },
+     "prices": {
+      "usd": "1.21",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.28",
+      "eur_foil": null,
+      "tix": "0.69"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DU.S.S.%2BDefiant%252C%2BMirror%2BMigrant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DU.S.S.%2BDefiant%252C%2BMirror%2BMigrant",
+      "edhrec": "https://edhrec.com/route/?cc=U.S.S.+Defiant%2C+Mirror+Migrant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F727684%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=920245&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/157032?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "charge": 7
+    },
+    "counterTimestamps": {
+     "charge": 4
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "69ed6b4e-f4de-4c68-9db9-9692dc247897",
+     "oracle_id": "d19ebe9f-c24d-405c-b8e8-a602274076c3",
+     "multiverse_ids": [],
+     "resource_id": "A59E943AE81FE3C62820497DF3DC20CE880D186385909D698E2E3C1A0C5A8148",
+     "mtgo_id": 157040,
+     "tcgplayer_id": 726409,
+     "cardmarket_id": 919528,
+     "name": "U.S.S. Prometheus, Prototype",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/69ed6b4e-f4de-4c68-9db9-9692dc247897",
+     "scryfall_uri": "https://scryfall.com/card/trc/128/uss-prometheus-prototype?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-27T14:37:07Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.jpg?1793111827",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.jpg?1793111827",
+      "large": "https://cards.scryfall.io/large/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.jpg?1793111827",
+      "png": "https://cards.scryfall.io/png/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.png?1793111827",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.jpg?1793111827",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.jpg?1793111827",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.webp?1793111827",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.webp?1793111827",
+      "display": "https://cards.scryfall.io/display/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.webp?1793111827",
+      "art": "https://cards.scryfall.io/art/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.webp?1793111827",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.webp?1793111827",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/69ed6b4e-f4de-4c68-9db9-9692dc247897.jpg?1793111827"
+     },
+     "mana_cost": "{5}",
+     "cmc": 5,
+     "type_line": "Legendary Artifact — Spacecraft",
+     "oracle_text": "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 4+.)\n4+ | Flying\n8+ | Multivector Assault Mode — Whenever U.S.S. Prometheus deals combat damage to an opponent, it deals that much damage to each other opponent.",
+     "power": "6",
+     "toughness": "6",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Station"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set": "trc",
+     "set_name": "Star Trek Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/69ed6b4e-f4de-4c68-9db9-9692dc247897/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad19ebe9f-c24d-405c-b8e8-a602274076c3&unique=prints",
+     "collector_number": "128",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jetfreak-7",
+     "artist_ids": [
+      "0fd3c3dd-eec3-42d1-84e3-4749249372e9"
+     ],
+     "illustration_id": "f78797f9-36b6-49f3-9187-97c9ed099125",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 16380,
+     "preview": {
+      "source": "LoadingReadyRun",
+      "source_uri": "https://www.youtube.com/watch?v=lI6pzIWFViA",
+      "previewed_at": "2026-10-27"
+     },
+     "prices": {
+      "usd": "0.58",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.76",
+      "eur_foil": null,
+      "tix": "0.95"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DU.S.S.%2BPrometheus%252C%2BPrototype",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DU.S.S.%2BPrometheus%252C%2BPrototype",
+      "edhrec": "https://edhrec.com/route/?cc=U.S.S.+Prometheus%2C+Prototype"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F726409%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=919528&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/157040?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "charge": 4
+    },
+    "counterTimestamps": {
+     "charge": 6
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Borg Cube",
+    "final": {
+     "name": "Borg Cube",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Spacecraft"
+     ],
+     "power": 6,
+     "toughness": 6,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "Affinity for artifact creatures",
+      "Whenever this Spacecraft enters or attacks, assimilate a creature card exiled with it. If you can't, exile up to one target creature.",
+      "Station",
+      "12+ | Artifact creatures you control have flying.",
+      "Flying"
+     ],
+     "counters": {
+      "charge": 12
+     }
+    },
+    "changedBy": {
+     "4": [
+      "Borg Cube"
+     ],
+     "6": [
+      "Borg Cube"
+     ],
+     "7b": [
+      "Borg Cube"
+     ]
+    }
+   },
+   {
+    "perm": "U.S.S. Defiant, Mirror Migrant",
+    "final": {
+     "name": "U.S.S. Defiant, Mirror Migrant",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Spacecraft"
+     ],
+     "power": 5,
+     "toughness": 5,
+     "colors": [],
+     "abilities": [
+      "Flash",
+      "When this card enters, it and up to one target creature you control phase out.",
+      "Station",
+      "8+ | Flying"
+     ],
+     "counters": {
+      "charge": 7
+     }
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "U.S.S. Prometheus, Prototype",
+    "final": {
+     "name": "U.S.S. Prometheus, Prototype",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Spacecraft"
+     ],
+     "power": 6,
+     "toughness": 6,
+     "colors": [],
+     "abilities": [
+      "Station",
+      "4+ | Flying",
+      "8+ | Multivector Assault Mode — Whenever this card deals combat damage to an opponent, it deals that much damage to each other opponent.",
+      "Flying"
+     ],
+     "counters": {
+      "charge": 4
+     }
+    },
+    "changedBy": {
+     "4": [
+      "U.S.S. Prometheus, Prototype"
+     ],
+     "6": [
+      "Borg Cube"
+     ],
+     "7b": [
+      "U.S.S. Prometheus, Prototype"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Borg Cube",
+    "U.S.S. Defiant, Mirror Migrant",
+    "U.S.S. Prometheus, Prototype"
+   ],
+   "6": [
+    "Borg Cube",
+    "U.S.S. Defiant, Mirror Migrant",
+    "U.S.S. Prometheus, Prototype"
+   ],
+   "7b": [
+    "Borg Cube",
+    "U.S.S. Defiant, Mirror Migrant",
+    "U.S.S. Prometheus, Prototype"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Borg Cube",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Borg Cube",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Borg Cube",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 6,
+     "toughness": 6
+    }
+   },
+   {
+    "source": "U.S.S. Defiant, Mirror Migrant",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "U.S.S. Defiant, Mirror Migrant",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 5,
+     "toughness": 5
+    }
+   },
+   {
+    "source": "U.S.S. Defiant, Mirror Migrant",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "U.S.S. Prometheus, Prototype",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "U.S.S. Prometheus, Prototype",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 6,
+     "toughness": 6
+    }
+   },
+   {
+    "source": "U.S.S. Prometheus, Prototype",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   }
+  ]
+ }
+}

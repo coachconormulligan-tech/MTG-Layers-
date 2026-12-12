@@ -1,0 +1,74 @@
+{
+  "name": "Borg Cube / U.S.S. Defiant / U.S.S. Prometheus — a Spacecraft is a creature at its reminder's station symbol, else its last one",
+  "notes": "2026-12-12. The creature threshold was read only from the reminder text \"It's an artifact creature at N+.\", which several Spacecraft do not print (Borg Cube, Squadron Carrier, Candela, U.S.S. Discovery, Romulan Bird-of-Prey, ...): they never became creatures. Now _parseSpacecraftStations (cards-permanent.js) takes the reminder's N when there is one, else the last station symbol's, when the card has a printed P/T box (CR 722.2b). Defiant is one short of its 8+. Prometheus prints its box at 4+ of 4+ / 8+ (Conor: a creature at 4+), so it must not be read as the last symbol.",
+  "steps": [
+    {
+      "add": "Borg Cube",
+      "as": "cube"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@cube",
+        "charge",
+        12
+      ]
+    },
+    {
+      "add": "U.S.S. Defiant, Mirror Migrant",
+      "as": "def"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@def",
+        "charge",
+        7
+      ]
+    },
+    {
+      "add": "U.S.S. Prometheus, Prototype",
+      "as": "pro"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@pro",
+        "charge",
+        4
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Borg Cube",
+      "final": {
+        "types": [
+          "Artifact",
+          "Creature"
+        ],
+        "power": 6,
+        "toughness": 6
+      }
+    },
+    {
+      "perm": "U.S.S. Defiant, Mirror Migrant",
+      "final": {
+        "types": [
+          "Artifact"
+        ]
+      }
+    },
+    {
+      "perm": "U.S.S. Prometheus, Prototype",
+      "final": {
+        "types": [
+          "Artifact",
+          "Creature"
+        ],
+        "power": 6,
+        "toughness": 6
+      }
+    }
+  ]
+}

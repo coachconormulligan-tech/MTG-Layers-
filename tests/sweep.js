@@ -511,9 +511,15 @@ function laterTexts(unit, s, norm) {
     (modeAt >= 0 && t.end <= modeAt)).map(t => norm ? norm(t.text) : t.text);
 }
 
+// A LEVEL block, or a station symbol ("8+ | Flying", CR 722.2: its striation may hold the card's power/toughness box, which
+// makes it a creature with that base P/T, 722.2b), gives the card's sentences layers 4, 6 and 7b.
+function _structureLayers(W) {
+  return /^(?:LEVEL|STATION) \d|^\d+\+ \|/im.test(W) ? ['4', '6', '7b'] : null;
+}
+
 // { g: layers made, a: layers allowed, b: [{ k: 'stray' | 'missing', layer, type? }] }
-// extra: layers the card's structure gives every sentence (a LEVEL or STATION block is a static
-// ability that sets base P/T and grants its abilities: CR 711.2, 721).
+// extra: layers the card's structure gives every sentence (a LEVEL block or station symbol is a static
+// ability that sets base P/T and grants its abilities: CR 711.2, 722.2b; `_structureLayers`).
 function layerJudge(text, ctx, fullSigs, restSigs, star, later, extra) {
   const made = _addedEffects(fullSigs, restSigs);
   if (!made.length) return null;
@@ -617,8 +623,27 @@ function resetBoard() {
   dummyId = d.id;
 }
 
+// The sweep reads a card's text without its reminder text (`_stripReminderText`), as the parser does. A few
+// facts are read from the reminder itself, off the raw oracle (a Spacecraft's "It's an artifact creature at
+// N+.", which names the station symbol its P/T box is printed in: U.S.S. Prometheus, CR 722.2b), so each line
+// of `text` that is still a printed line as stripped gets that line's reminder text back. A line the probe
+// changed or removed gets none.
+function _withReminders(printed, text) {
+  const back = new Map();
+  for (const line of String(printed || '').split('\n')) {
+    const reminders = line.match(/\([^)]+\)/g);
+    if (!reminders) continue;
+    const key = _stripReminderText(line);
+    if (key && !back.has(key)) back.set(key, reminders.join(' '));
+  }
+  if (!back.size) return text;
+  return String(text).split('\n').map(l => back.has(l.trim()) ? l + ' ' + back.get(l.trim()) : l).join('\n');
+}
+
 function withOracle(card, faceIndex, text) {
   const c = JSON.parse(JSON.stringify(card));
+  const face = c.card_faces && c.card_faces[faceIndex];
+  text = _withReminders(face && face.oracle_text !== undefined ? face.oracle_text : c.oracle_text, text);
   if (c.card_faces && c.card_faces[faceIndex] && c.card_faces[faceIndex].oracle_text !== undefined) {
     // A Room is swept as one face holding both doors' text, so the other door must not
     // keep its own copy or removing one of its sentences would change nothing.
@@ -1011,9 +1036,9 @@ function sweepFace(card, faceIndex) {
     }
     // A sentence of an ability is probed where it was fired; any other, in the card's own text.
     if (covered && !wasFired) {
-      try { pr = probeSentence(W, s, (t) => ownEffects(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell)), baseEffs, /^(?:LEVEL|STATION) \d/im.test(W) ? ['4', '6', '7b'] : null); }
+      try { pr = probeSentence(W, s, (t) => ownEffects(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell)), baseEffs, _structureLayers(W)); }
       catch (e) { rec.errors.push(errInfo('probe', e)); }
-      if (restSigs !== null) ly = layerJudge(text, ctx, layerSigs(baseEffs), restSigs, /\*/.test(String(face.power || card.power || '') + String(face.toughness || card.toughness || '')), laterTexts(W, s, norm), /^(?:LEVEL|STATION) \d/im.test(W) ? ['4', '6', '7b'] : null);
+      if (restSigs !== null) ly = layerJudge(text, ctx, layerSigs(baseEffs), restSigs, /\*/.test(String(face.power || card.power || '') + String(face.toughness || card.toughness || '')), laterTexts(W, s, norm), _structureLayers(W));
     }
     const sent = withProbes({ ctx, text, line: norm(lines[s.line] || ''), covered }, pr);
     if (ly) sent.ly = ly;

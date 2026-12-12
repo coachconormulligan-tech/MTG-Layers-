@@ -300,7 +300,7 @@ function createPermanent(card, timestamp, opts = {}) {
 
   // Spacecraft station: "N+ | [ability]" lines gated by charge counters >= N (cumulative); adds the 'charge' counter type.
   if (perm.printedAbilities.length > 0 && !perm._classLevelThresholds && !perm._levelerData) {
-    perm._spacecraftData = _parseSpacecraftStations(perm.printedAbilities, rawOracle);
+    perm._spacecraftData = _parseSpacecraftStations(perm.printedAbilities, perm.printedPower !== null && perm.printedToughness !== null, rawOracle);
     if (perm._spacecraftData && !perm.oracleCounterTypes.includes('charge')) perm.oracleCounterTypes.push('charge');
   }
 
@@ -426,14 +426,18 @@ function _parseLevelerLevels(abilities, printedPower, printedToughness) {
      2+ | Other creatures you control get +1/+1.
      12+ | Flying, lifelink
    "N+ | ability" on the same line, gated by charge counters >= N (cumulative).
-   The creature transformation threshold comes from reminder text "artifact creature at N+".
+   A printed power/toughness box makes it a creature with that base P/T as long as it has N or more charge counters, N being
+   the station symbol whose striation holds the box (CR 722.2b). Scryfall does not say which striation that is; the box is
+   printed in the last one, except on U.S.S. Prometheus, Prototype (box at 4+ of 4+ / 8+). So N is the reminder text's "It's an
+   artifact creature at N+." when the card has it (it names the box's symbol), else the last station symbol's: several cards print
+   no reminder (Squadron Carrier, Candela, Borg Cube), and the sweep strips it.
    Returns object with:
      stationLineIndex: index of the "Station" keyword line
      thresholds: Map<abilityIndex, {min, abilityText}>
      abilityIndexToBracket: Map<abilityIndex, minCharge>  (-1 for keyword line)
-     creatureThreshold: N from "artifact creature at N+" or null
+     creatureThreshold: with a printed P/T box, the reminder's N, else the last station symbol's; null without a box
    Or null if not a station card. */
-function _parseSpacecraftStations(abilities, rawOracleText) {
+function _parseSpacecraftStations(abilities, hasPTBox, rawOracleText) {
   // Find the "Station" keyword line
   const stationKeyIdx = abilities.findIndex(a => /^Station$/i.test(a.trim()));
   if (stationKeyIdx < 0) return null;
@@ -465,9 +469,11 @@ function _parseSpacecraftStations(abilities, rawOracleText) {
 
   if (thresholds.size === 0) return null;
 
-  // Extract creature threshold from raw oracle text reminder: "It's an artifact creature at N+."
-  const ctMatch = rawOracleText && rawOracleText.match(/it'?s an artifact creature at (\d+)\+/i);
-  const creatureThreshold = ctMatch ? parseInt(ctMatch[1], 10) : null;
+  // The P/T box's station symbol (CR 722.2b; see above): the reminder's, else the last one.
+  let lastSymbol = null;
+  for (const [i, info] of thresholds) if (stationAbilityRegex.test(abilities[i])) lastSymbol = info.min;
+  const reminder = rawOracleText && rawOracleText.match(/it'?s an artifact creature at (\d+)\+/i);
+  const creatureThreshold = !hasPTBox ? null : reminder ? parseInt(reminder[1], 10) : lastSymbol;
   return { stationLineIndex: stationKeyIdx, thresholds, abilityIndexToBracket, creatureThreshold };
 }
 
