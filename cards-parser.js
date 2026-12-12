@@ -2017,7 +2017,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     const lines = oracle.split('\n'), extra = [];
     lines.forEach((line, li) => {
       if (li >= _branchInfo.baseLineCount) return;
-      const list = line.match(/^(this [\w-]+) ((?:gets|has) [^,.]+? as long as [^,.]+)((?:, (?:and )?(?:gets|has) [^,.]+? as long as [^,.]+)+)\.$/i);
+      let list = line.match(/^(this [\w-]+) ((?:gets|has) [^,.]+? as long as [^,.]+)((?:, (?:and )?(?:gets|has) [^,.]+? as long as [^,.]+)+)\.$/i);
+      // "Equipped creature has lifelink if you control a Cleric, deathtouch if you control a Rogue, …, and flying if you control a Wizard."
+      // (Multiclass Baldric): the same, with one verb for every item. Kept on one line, every item took the first item's condition.
+      if (!list && !_isTriggeredSentence(line)) {
+        list = line.match(/^([^.:"]+? (?:has|have|gets?|gains?)) ([^,.;:"]+? if [^,.;:"]+)((?:, (?:and )?[^,.;:"]+? if [^,.;:"]+)+)\.$/i);
+      }
       if (!list) return;
       lines[li] = `${list[1]} ${list[2]}.`;
       for (const item of list[3].split(/, (?:and )?/).filter(Boolean)) {
@@ -2119,8 +2124,12 @@ function parseCardEffects(permanent, card, opts = {}) {
   });
 
   // Pattern B: trailing "as long as [condition]" at end of sentence
+  // Also a later line's leading "As long as …, <a rule not read above>" ("As long as this creature is untapped, creatures can't attack you
+  // …" — Archangel of Tithes), but without the newline before it: eating it joined the line to the one before ("As long as you have a full
+  // party, prevent all damage …" — Multiclass Baldric), so every later line's index moved and the Equip line was taken for a conditional
+  // line. Pattern D's "if" likewise stays on its line.
   // Exception: preserve "as long as your devotion" (Theros gods)
-  oracle = oracle.replace(/\s+as long as\s+(?!your devotion\b)([^.,;\n]+)(?=[.,;]|$)/gi, (match, condText, offset, full) => {
+  oracle = oracle.replace(/(?:[ \t]+|(?<=\n))as long as\s+(?!your devotion\b)([^.,;\n]+)(?=[.,;]|$)/gi, (match, condText, offset, full) => {
     // An "as long as" inside a quoted ability belongs to that ability, not to the grant ('Equipped creature gets +0/+1 and has "This
     // creature has hexproof as long as it's untapped."' — Giant's Amulet: the +0/+1 always applies).
     if (_insideQuote(full, offset)) return match;
@@ -2160,7 +2169,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // effects — those get parsed separately when the pseudo-permanent is created from effectText (no trigger prefix). Registering the
   // condition here would put the trigger line in _conditionalAbilityIndices and the engine's base state would filter the triggered ability
   // out entirely.
-  oracle = oracle.replace(/\s+if\s+([^.,;\n]+)(?=[.,;\n]|$)/gi, (match, condText, offset, full) => {
+  oracle = oracle.replace(/[ \t]+if\s+([^.,;\n]+)(?=[.,;\n]|$)/gi, (match, condText, offset, full) => {
     let sentStart = 0;
     for (let k = offset - 1; k >= 0; k--) {
       const ch = full[k];

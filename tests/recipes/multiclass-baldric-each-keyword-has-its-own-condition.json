@@ -1,0 +1,54 @@
+{
+  "name": "Multiclass Baldric: each keyword has its own condition",
+  "notes": "Memory: project_multiclass_baldric_per_item_if_2026-12-12. 'Equipped creature has lifelink if you control a Cleric, deathtouch if you control a Rogue, haste if you control a Warrior, and flying if you control a Wizard.' was one line, and a line keeps only its first condition: every keyword waited on a Cleric (plus a junk 'Flying .'), and a Wizard alone gave nothing. The items now go on lines of their own (the Tek split in cards-parser.js, extended to one verb with an 'if' per item). Also: the trailing 'as long as' / 'if' readers matched the newline before a line starting 'As long as' ('As long as you have a full party, prevent all damage …'), joining it to the line before, so the Equip line was taken for a conditional line and left out of the card's abilities.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Prodigal Sorcerer",
+      "as": "sorcerer"
+    },
+    {
+      "add": "Multiclass Baldric",
+      "as": "baldric"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@baldric",
+        2,
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ],
+          "$excludes": [
+            "Lifelink",
+            "Deathtouch",
+            "Haste",
+            "Flying ."
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Multiclass Baldric",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Equip {2}"
+          ]
+        }
+      }
+    }
+  ]
+}
