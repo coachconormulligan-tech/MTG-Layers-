@@ -1389,8 +1389,9 @@ function probeSubject(text, sigOf) {
     }
     if (kwMade.length) {
       let withKw = [];
-      extraW = kwMade;
-      try { withKw = judgeSubject(text, sigOf, null); } catch (e) { withKw = []; } finally { extraW = []; }
+      const was = extraW;
+      extraW = was.concat(kwMade);
+      try { withKw = judgeSubject(text, sigOf, null); } catch (e) { withKw = []; } finally { extraW = was; }
       rows.forEach((row, i) => {
         const t = twin(withKw, row);
         if (row.k === 'has keyword' && (row.verdict === 'unread' || row.verdict === 'inert') && settled(t)) rows[i] = Object.assign({}, t, { witness: witnessLabel(kwMade) });
@@ -1417,10 +1418,11 @@ function probeSubject(text, sigOf) {
   }
   let withW = [];
   const same = (o, w) => o[1] === w[1] && String(o[2]) === String(w[2]) && JSON.stringify(o[4] || null) === JSON.stringify(w[4] || null);
-  const added = made.filter((w, i, all) => !W_CARDS.concat(all.slice(0, i)).some(o => same(o, w)));
+  const added = made.filter((w, i, all) => !W_CARDS.concat(extraW, all.slice(0, i)).some(o => same(o, w)));
   if (added.length) {
-    extraW = added;
-    try { withW = judgeSubject(text, sigOf, null); } catch (e) { withW = []; } finally { extraW = []; }
+    const was = extraW;
+    extraW = was.concat(added);
+    try { withW = judgeSubject(text, sigOf, null); } catch (e) { withW = []; } finally { extraW = was; }
   }
   const label = witnessLabel(added);
   rows.forEach((row, i) => {
@@ -1579,7 +1581,16 @@ function selfAfterGroup(text) {
    refused a step (a noncreature cannot attack).
    att, given for an Aura's or Equipment's "enchanted / equipped …" sentence, returns the id of the
    permanent the card is attached to (null when unattached): there "it" and "enchanted creature" in
-   the condition are that permanent, and a step about it is skipped while the card is unattached. */
+   the condition are that permanent, and a step about it is skipped while the card is unattached.
+   A quality of that permanent ("as long as it's white / legendary / an enchantment / a Goblin")
+   is no step but setup.pick, a test of a W_CARDS entry: attachedFace attaches the card to a
+   witness that passes it.
+   member, given for a group sentence whose subject is "each / every …" ({ S, ps }: the subject's
+   words and subtype parts), makes "it" in the condition each one of the group: "it has an odor
+   counter on it" puts that counter on every witness, "it's a creature" adds a witness of the
+   subject that is also a creature to each side (setup.witnesses, put in extraW while judged).
+   A trailing "if …" is a condition as well ("… doesn't untap during your untap step if this Aura
+   has a pupa counter on it", whose "during" is the rule's own), unless the rest has another "if". */
 const C_NUM = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20 };
 const _cNum = (w) => C_NUM[String(w).toLowerCase()] || parseInt(w, 10) || null;
 const C_CARD_TYPES = ['Creature', 'Instant', 'Sorcery', 'Land', 'Artifact', 'Enchantment', 'Planeswalker', 'Battle'];
@@ -1591,8 +1602,15 @@ function _selfCondition(text) {
   t = t.replace(/^until (?:end of turn|your next turn)\s*,\s*/i, '');
   let m = t.match(/^(as long as|for as long as|during|while)\s+([^,]+),\s*(.+)$/i);
   if (m) return { kind: m[1].toLowerCase(), cond: m[2].trim(), rest: m[3] };
-  m = t.match(/^(.+?)\s+(as long as|for as long as|during|while)\s+([^,.;"]+)\.?$/i);
-  if (m) return { kind: m[2].toLowerCase(), cond: m[3].trim(), rest: m[1] + '.' };
+  // ("Enchanted creature doesn't untap during your untap step if this Aura has a pupa counter on
+  // it": that "during" belongs to the rule, and the trailing "if …" is the condition.)
+  const hid = t.replace(/\bdo(?:es)?n't untap during\b(?=[^,.;"]*?\buntap steps?\b)/gi, (x) => x.replace(/during$/i, '\u0003'));
+  const back = (x) => x.replace(/\u0003/g, 'during');
+  m = hid.match(/^(.+?)\s+(as long as|for as long as|during|while)\s+([^,.;"]+)\.?$/i);
+  if (m) return { kind: m[2].toLowerCase(), cond: back(m[3].trim()), rest: back(m[1]) + '.' };
+  // (Not "lifelink if you control a Cleric, …, and flying if you control a Wizard": each part has its own.)
+  m = hid.match(/^(.+?)\s+if\s+([^,.;"]+)\.?$/i);
+  if (m && !/\bif\b/i.test(m[1])) return { kind: 'if', cond: back(m[2].trim()), rest: back(m[1]) + '.' };
   return null;
 }
 // The type line a noun phrase of the condition names ("Island", "Jace planeswalker", "another
@@ -1666,12 +1684,12 @@ function _condGraveyardCards(Q) {
   }
   return cards;
 }
-function conditionSetup(text, shortName, ownCard, att) {
+function conditionSetup(text, shortName, ownCard, att, member) {
   const sc = _selfCondition(text);
   if (!sc) return null;
   const opp = () => (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id;
   const gs = (id) => (Battlefield.players.find(pl => pl.id === id) || {}).gameState || {};
-  const me = new RegExp("^(?:" + (att ? '' : 'it|') + "this \\w+|" + _reEsc(shortName || 'this') + ")(?:'s|\\s+is)?\\s*", 'i');
+  const me = new RegExp("^(?:" + (att || member ? '' : 'it|') + "this \\w+|" + _reEsc(shortName || 'this') + ")(?:'s|\\s+is)?\\s*", 'i');
   const held = /^(?:it|(?:enchanted|equipped|fortified) \w+)(?:'s|\s+is)?\s*/i;
   // Only the player whose turn it is attacks (Battlefield.toggleAttacking): the turn is the attacker's controller's.
   const attackWith = (id) => {
@@ -1715,13 +1733,51 @@ function conditionSetup(text, shortName, ownCard, att) {
     // The card itself (or, with att, the permanent it is attached to): attacking, enchanted,
     // equipped, modified, tapped, counters on it.
     const self = c.match(me), heldBy = att && !self ? c.match(held) : null;
+    // (With member, "it" in "Each Vehicle you control gets +1/+1 as long as it's a creature" is
+    // each one of the group.)
+    const each = member && !self ? c.match(/^it(?:'s|\s+is)?\s*/i) : null;
+    if (each) return memberStep(c.slice(each[0].length).trim());
     if (self || heldBy || /^attacking(?: alone)?$/i.test(c)) {
       const s = self ? c.slice(self[0].length).trim() : heldBy ? c.slice(heldBy[0].length).trim() : c;
-      const got = selfStep(s);
+      let got = selfStep(s);
       if (got && heldBy) { got[1] = got[1].replace(/\bthe card\b/g, 'the permanent it is attached to'); got[3] = true; }
+      if (!got && heldBy) got = qualityStep(s);
       return got;
     }
     return otherStep(c);
+  };
+  // A quality of the permanent the card is attached to ("as long as it's white / legendary / an
+  // enchantment"): the witness the card goes on is one that has it (pick), not a changed one.
+  const qualityStep = (s) => {
+    let m, pick = null, desc = s.toLowerCase();
+    if ((m = s.match(/^(white|blue|black|red|green)$/i))) pick = (w) => w[2].includes(C_COLOR[m[1].toLowerCase()]);
+    else if (/^colorless$/i.test(s)) pick = (w) => !w[2].length;
+    else if (/^multicolored$/i.test(s)) pick = (w) => w[2].length > 1;
+    else if (/^(?:legendary|snow)$/i.test(s)) pick = (w) => new RegExp('\\b' + s + '\\b', 'i').test(w[1].split('—')[0]);
+    else if ((m = s.match(/^an? (artifact|enchantment|land|creature|planeswalker)$/i))) pick = (w) => new RegExp('\\b' + m[1] + '\\b', 'i').test(w[1].split('—')[0]);
+    else if ((m = s.match(/^an? ([A-Z][\w'\-]*)$/)) && _subtypeOf(m[1])) pick = (w) => (w[1].split('—')[1] || '').trim().split(/\s+/).includes(m[1]);
+    if (!pick) return null;
+    const got = [2, 'attached to a witness that is ' + desc, () => true, true];
+    got.pick = pick;
+    return got;
+  };
+  // A condition on each one of the group (member: { S, ps }, the subject's words): a counter on
+  // every witness ("for as long as it has an odor counter on it"), or a witness of the subject
+  // that is also a creature on each side ("as long as it's a creature").
+  const memberStep = (s) => {
+    let m;
+    if ((m = s.match(/^has (a|an|one|\w+ or more|at least \w+) ([+-]\d+\/[+-]\d+|[a-z]+) counters? on it$/i))) {
+      const n = _cNum(m[1].replace(/^at least /i, '').replace(/ or more$/i, '')) || 1, kind = m[2].toLowerCase();
+      return [2, n + ' ' + kind + ' counter' + (n > 1 ? 's' : '') + ' on every witness', () => { for (const id of witnessIds) Battlefield.addCounter(id, kind, n); return true; }];
+    }
+    if (/^a creature$/i.test(s)) {
+      const S = /\bcreatures?\b/i.test(member.S) ? member.S : member.S + ' creature';
+      const w = subjectWitness(S, member.ps, subjectState(member.S));
+      const got = [2, w[1] + ' witness on each side', () => true];
+      got.witness = w;
+      return got;
+    }
+    return null;
   };
   const selfStep = (s) => {
     let m;
@@ -1809,6 +1865,11 @@ function conditionSetup(text, shortName, ownCard, att) {
   };
   setup.late = () => {};
   setup.what = what;
+  // Witnesses the condition asks for on each side (extraW while the sentence is judged), and
+  // which witness the card is attached to.
+  setup.witnesses = steps.filter(s => s.witness).map(s => s.witness);
+  const picks = steps.filter(s => s.pick).map(s => s.pick);
+  setup.pick = picks.length ? (w) => picks.every(f => f(w)) : null;
   setup.failed = false;
   setup.plain = !!(restHead && restHead.plain);
   setup.rest = sc.rest.trim();
@@ -1892,7 +1953,10 @@ function subjectFace(card, faceIndex) {
     // you control get +1/+1 as long as you have the city's blessing"): judged again with the
     // condition set up as its own words ask (conditionSetup), then with the amount as well. A plain
     // sentence (its words without the condition) that still reaches nobody is "nobody".
-    const gc = rows.some(r => !isSelf(r) && r.verdict === 'inert') ? conditionSetup(text, shortName, card) : null;
+    // ("Each land gets +2/+2 as long as it's a creature": "it" is each one of the group.)
+    const sc0 = subjectClauses(text), c00 = sc0.clauses[0], sp0 = c00 && subjectParts(text, sc0.m, c00.a, c00.v);
+    const member = sp0 && /^\s*(?:each|every)\b/i.test(sp0.S) ? { S: sp0.S.trim(), ps: sp0.parts.filter(p => p.k === 'subtype') } : null;
+    const gc = rows.some(r => !isSelf(r) && r.verdict === 'inert') ? conditionSetup(text, shortName, card, null, member) : null;
     if (gc) {
       const tries = [gc];
       if (amt) {
@@ -1905,7 +1969,9 @@ function subjectFace(card, faceIndex) {
       for (const su of tries) {
         gc.failed = false;
         let again = [];
-        try { again = notOwnName(judge(text, (t) => sigOf(t, su))); } catch (e) { continue; }
+        const was = extraW;
+        extraW = was.concat(gc.witnesses);
+        try { again = notOwnName(judge(text, (t) => sigOf(t, su))); } catch (e) { continue; } finally { extraW = was; }
         if (again.length !== rows.length) continue;
         const label = { condition: gc.what.join('; ') };
         if (su !== gc) label.amount = amt.what.join('; ');
@@ -2078,20 +2144,25 @@ function attachedFace(card, faceIndex) {
   const names = (aff) => aff.map((y, i) => y ? (i < n ? 'my ' : 'their ') + WC[i % n][0] : null).filter(Boolean).join(', ') || 'nothing';
   const diff = (a, b) => a.slice(0, 2 * n).map((s, i) => s !== b[i]);
   const shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
-  // The permanent the card is attached to while a condition is set up (conditionSetup's att).
-  let attachedId = null;
+  // The permanent the card is attached to while a condition is set up (conditionSetup's att): its
+  // place among the witnesses, as every board is built anew with new ids.
+  let attachedIdx = -1;
   witnessBoard = true;
   try {
     // The witness of each side the card goes on: the subject's own card type first.
     const noun = ((W.match(A_IN_CONDITION) || [''])[0].split(/\s+/)[1] || 'creature').toLowerCase();
     const order = (A_PREFER[noun] || []).map(nm => WC.findIndex(w => w[0] === nm))
       .concat(WC.map((w, i) => /Creature/.test(w[1]) ? i : -1), WC.map((_, i) => i)).filter((i, k, all) => i >= 0 && all.indexOf(i) === k);
-    const sideOf = [];
-    for (const off of [0, n]) {
-      let got = -1;
-      for (const i of order) { if (attach(put(W), i + off)) { got = i + off; break; } }
-      sideOf.push(got);
-    }
+    const pickSides = (ok) => {
+      const sides = [];
+      for (const off of [0, n]) {
+        let got = -1;
+        for (const i of order) { if (ok(WC[i]) && attach(put(W), i + off)) { got = i + off; break; } }
+        sides.push(got);
+      }
+      return sides;
+    };
+    const sideOf = pickSides(() => true);
 
     const plain = (t) => !/—/.test(t) && !/^(?:as long as|during|if)\b/i.test(t) &&
       S_PLAIN_EFFECT.test(t.replace(/^(?:(?:enchanted|equipped|fortified)\s+\w+|it)\s+/i, '').trim());
@@ -2100,11 +2171,14 @@ function attachedFace(card, faceIndex) {
     const judge = (ctx, t, sigOf) => {
       const under = (setup, isPlain) => {
         const rows = [];
-        for (const [k, idx] of [['attached: yours', sideOf[0]], ['attached: theirs', sideOf[1]], ['unattached', -1]]) {
+        // (A condition about a quality of the permanent the card is attached to puts it on a
+        // witness that has that quality: setup.pick.)
+        const sides = setup && setup.pick ? pickSides(setup.pick) : sideOf;
+        for (const [k, idx] of [['attached: yours', sides[0]], ['attached: theirs', sides[1]], ['unattached', -1]]) {
           const row = { k, what: t.match(A_IN_CONDITION) ? t.match(A_IN_CONDITION)[0] : 'it' };
           try {
-            if (k !== 'unattached' && idx < 0) { row.verdict = 'inert'; row.hit = 'could not attach'; rows.push(row); continue; }
-            if (setup) { attachedId = idx >= 0 ? witnessIds[idx] : null; setup.failed = false; }
+            if (k !== 'unattached' && idx < 0) { row.verdict = 'inert'; row.hit = 'could not attach'; if (setup && setup.pick) row.refused = true; rows.push(row); continue; }
+            if (setup) { attachedIdx = idx; setup.failed = false; }
             const aff = diff(sigOf(t, idx, setup), sigOf('Draw a card.', idx, setup));
             row.hit = names(aff);
             if (idx >= 0) row.on = (idx < n ? 'my ' : 'their ') + WC[idx % n][0];
@@ -2126,7 +2200,7 @@ function attachedFace(card, faceIndex) {
       // words ask (conditionSetup; "it" and "enchanted creature" there are the permanent the card
       // is attached to), then with the amount as well. Plain without its condition, a sentence
       // that still reaches nobody is "nobody".
-      const cnd = rows.some(r => r.verdict === 'inert' && r.hit !== 'could not attach') ? conditionSetup(t, shortName, card, () => attachedId) : null;
+      const cnd = rows.some(r => r.verdict === 'inert' && r.hit !== 'could not attach') ? conditionSetup(t, shortName, card, () => attachedIdx >= 0 ? witnessIds[attachedIdx] : null) : null;
       if (cnd) {
         const amt = amountSetup(t, shortName, null), tries = [cnd];
         if (amt) {
@@ -2134,11 +2208,12 @@ function attachedFace(card, faceIndex) {
           both.early = (c) => { cnd.early(c); amt.early(c); };
           both.late = (p) => { cnd.late(p); amt.late(p); };
           Object.defineProperty(both, 'failed', { get: () => cnd.failed, set: (v) => { cnd.failed = v; } });
+          both.pick = cnd.pick;
           tries.push(both);
         }
         for (const su of tries) {
           let again;
-          try { again = under(su, plain(_capFirst(cnd.rest))); } catch (e) { continue; } finally { attachedId = null; }
+          try { again = under(su, plain(_capFirst(cnd.rest))); } catch (e) { continue; } finally { attachedIdx = -1; }
           const label = { condition: cnd.what.join('; ') };
           if (su !== cnd) label.amount = amt.what.join('; ');
           rows = rows.map((r, i) => r.verdict !== 'inert' || r.hit === 'could not attach' ? r

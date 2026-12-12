@@ -48,7 +48,16 @@ tests/sweep/report.md and tests/sweep/singletons.md. No network. Two kinds of re
      as / during / while" condition is judged again with the condition set up (for an Aura or
      Equipment, "it" there is the permanent it is attached to), then with the amount as well;
      plain without its condition and still reaching nobody is "nobody", and so is an attached
-     sentence reached on one side and not the other with the condition met on both. A self
+     sentence reached on one side and not the other with the condition met on both. In a
+     group sentence whose subject is "each / every ...", "it" in the condition is each one of
+     the group: "as long as it's a creature" adds a witness of the subject that is a creature to
+     each side (Earth Surge, Depala), "as long as it has a vow counter on it" puts that counter
+     on every witness. A quality of the permanent an Aura or Equipment is attached to ("as long
+     as it's white / legendary / an enchantment / a Goblin") picks the witness it goes on, one
+     with that quality (Favorable Destiny, Toralf's Hammer, Armament of Nyx). A trailing "if
+     ..." is read as a condition too, unless the rest has another "if" ("Enchanted creature
+     doesn't untap during your untap step if this Aura has a pupa counter on it": the "during"
+     there is the rule's own; Cocoon, Merseine, Venarian Gold, Hobble, Regal Sliver). A self
      clause after another subject ("Target creature gets -0/-X ... and Drana gets +X/+0", "draw
      a card and this creature gets +2/+0") is "The card itself, after another subject"
      (selfAfterGroup): judged as a self sentence, against the sentence without that clause.
