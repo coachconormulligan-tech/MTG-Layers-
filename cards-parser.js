@@ -1709,13 +1709,27 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // --- Inline comma-separated choice normalization ---
-  // Detects patterns like "choose first strike, vigilance, or lifelink. [rest of effect]" Rewrites into modal format: "Choose one —\n•
-  // [rest] with first strike\n• [rest] with vigilance\n• [rest] with lifelink" This runs BEFORE the main modal detection so the
-  // bullet-based system picks it up.
+  // "choose first strike, vigilance, or lifelink. Creatures you control gain that ability until end of turn." (Angelic Skirmisher's
+  // ability, fired) becomes "Choose one —" with one bullet per choice, so the bullet-based modal system below picks it up. Only a choice of
+  // abilities or qualities: every item a keyword ("rampage 3") or a bare card type ("Choose artifact or enchantment.", Season of Gathering).
+  // A choice of objects or of anything else is no mode: "You choose a creature or planeswalker card from it" (The Cruelty of Gix), "choose
+  // one or both" (Mikey & Mona), "Choose left or right" (Aminatou), "choose odd or even" (Twins of Discord), "choose a creature with power 2
+  // or less" (Unstable Glyphbridge), "a player or planeswalker" (Tahngarth), "up to one target Mount or Vehicle" (Alacrian Armory).
+  // On a permanent the line maps (conditions, chapters, levels, modes) count printed lines, so the card's own text keeps its line count: a
+  // triggered or activated ability's choice is left for the ability, whose modes are chosen once it is fired (the card then carries none of
+  // them), and a static line's modes go on lines added after the printed ones, its own line left empty.
+  let _inlineChoiceAppendedFrom = null;
   {
     const inlineChoiceRegex = /^(.*?\bchoose\s+)([\w\s]+(?:,\s*[\w\s]+)*,?\s+or\s+[\w\s]+?)(\.\s*)(.+)$/i;
+    const isChoiceItem = (item) => {
+      const w = item.toLowerCase();
+      if (/^(?:non)?(?:artifact|creature|enchantment|land|planeswalker|instant|sorcery|battle)$/.test(w)) return true;
+      const pk = w.match(/^(.+?)\s+(\d+|x)$/);
+      return KEYWORD_SET.has(w) || !!(pk && PARAMETERIZED_KEYWORDS.has(pk[1]));
+    };
+    const onTheCard = !permanent.isSpell && !permanent.isManualEffect && !permanent.abilitySourceId;
     const oLines = oracle.split('\n');
-    const rebuilt = [];
+    const rebuilt = [], appended = [];
     let didRewrite = false;
     for (const line of oLines) {
       // A spell's "Target creature gains your choice of lifelink or indestructible until end of turn." (Orcish Medicine): one mode per
@@ -1727,34 +1741,29 @@ function parseCardEffects(permanent, card, opts = {}) {
         continue;
       }
       const m = line.trim().match(inlineChoiceRegex);
-      // "choose a player or planeswalker that opponent is attacking. …" (Tahngarth, First Mate) picks a player or an object, not one of
-      // several abilities. Nor is "choose up to one target Mount or Vehicle you control. …" (Alacrian Armory), which as a modal header
-      // switched off the card's own static line.
-      if (m && !/^an?\s+(?:player|opponent)\b/i.test(m[2].trim()) && !/\btarget\b/i.test(m[2])) {
-        // m[1] = prefix ending with "choose " m[2] = "first strike, vigilance, or lifelink" m[3] = ". " m[4] = rest of sentence (the actual
-        // effect)
-        const choiceStr = m[2].trim();
-        // Split on ", " and " or "
-        const choices = choiceStr.split(/,\s*(?:or\s+)?|\s+or\s+/).map(s => s.trim()).filter(Boolean);
-        if (choices.length >= 2) {
-          // Build modal header + bullet modes
-          rebuilt.push('Choose one —');
-          const rest = m[4].trim();
-          for (const choice of choices) {
-            // Substitute the choice into the rest of the sentence Look for patterns like "gain that ability" / "that ability" / "gain it" /
-            // "gains it"
-            let modeLine = rest.replace(/\bthat ability\b/gi, choice).replace(/\bgains?\s+it\b/gi, `gains ${choice}`)
-              .replace(/\bget\s+it\b/gi, `get ${choice}`);
-            // If none of the above matched, just append the choice
-            if (modeLine === rest) modeLine = rest + ' (' + choice + ')';
-            rebuilt.push('\u2022 ' + modeLine);
-          }
-          didRewrite = true;
-          continue;
+      // "choose flying or indestructible at random" (Blitzwing, Adaptive Assailant): the choice is still between the two.
+      const choiceStr = m ? m[2].trim().replace(/\s+at random$/i, '') : '';
+      const choices = choiceStr.split(/,\s*(?:or\s+)?|\s+or\s+/).map(s => s.trim()).filter(Boolean);
+      if (m && choices.length >= 2 && choices.every(isChoiceItem)) {
+        if (onTheCard && (_isTriggeredSentence(line.trim()) || /:/.test(m[1].replace(/"[^"]*"/g, '')))) { rebuilt.push(line); continue; }
+        // m[1] = prefix ending with "choose ", m[4] = rest of the sentence (the actual effect)
+        const modes = ['Choose one —'];
+        const rest = m[4].trim();
+        for (const choice of choices) {
+          // Substitute the choice into the rest of the sentence: "that ability" / "gain it" / "gains it"
+          let modeLine = rest.replace(/\bthat ability\b/gi, choice).replace(/\bgains?\s+it\b/gi, `gains ${choice}`)
+            .replace(/\bget\s+it\b/gi, `get ${choice}`);
+          // If none of the above matched, just append the choice
+          if (modeLine === rest) modeLine = rest + ' (' + choice + ')';
+          modes.push('• ' + modeLine);
         }
+        if (onTheCard) { rebuilt.push(''); appended.push(...modes); } else rebuilt.push(...modes);
+        didRewrite = true;
+        continue;
       }
       rebuilt.push(line);
     }
+    if (appended.length) { _inlineChoiceAppendedFrom = rebuilt.length; rebuilt.push(...appended); }
     if (didRewrite) oracle = rebuilt.join('\n');
   }
 
@@ -2239,7 +2248,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // the saga / class / leveler maps, _conditionalAbilityIndices), so the sweep compares the two. Never set on the site.
   if (typeof globalThis._parserLineHook === 'function') {
     globalThis._parserLineHook({ printed: card.oracle_text || '', name: card.name, isToken: isTokenCard, working: oracle,
-      appendedFrom: _branchInfo ? _branchInfo.baseLineCount : null, modalHeaderLines: _modalHeaderLines });
+      appendedFrom: _branchInfo ? _branchInfo.baseLineCount : _inlineChoiceAppendedFrom, modalHeaderLines: _modalHeaderLines });
   }
   function _conditionAtPos(pos) {
     const lineStart = oracle.lastIndexOf('\n', pos - 1) + 1;

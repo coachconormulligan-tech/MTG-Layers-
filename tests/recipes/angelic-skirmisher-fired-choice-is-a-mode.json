@@ -1,0 +1,13 @@
+{
+  "name": "Angelic Skirmisher — fired, each of first strike, vigilance and lifelink is a mode",
+  "notes": "2026-12-12. Kept from the inline-choice rewrite when it was narrowed to choices of abilities or qualities and taken off the card's own triggered and activated lines: the fired trigger still reads one mode per keyword. Vigilance picked, creatures you control gain vigilance and nothing else.",
+  "steps": [
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Angelic Skirmisher", "as": "angel" },
+    { "fire": "@angel", "trigger": 1, "as": "fired" },
+    { "call": ["setModalModeSelections", "@fired", [1]] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$includes": ["Vigilance"], "$excludes": ["First strike", "Lifelink"] } } }
+  ]
+}

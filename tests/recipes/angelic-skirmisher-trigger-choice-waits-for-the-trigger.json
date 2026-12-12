@@ -1,0 +1,12 @@
+{
+  "name": "Angelic Skirmisher — \"choose first strike, vigilance, or lifelink\" does nothing on the card",
+  "notes": "Found by the sweep's line check (2026-12-12). The inline-choice rewrite turned a triggered ability's \"choose first strike, vigilance, or lifelink. Creatures you control gain that ability until end of turn.\" into \"Choose one —\" and three bullets on the card itself, dropping the trigger: the first mode stood as a static effect of the card, and the inserted lines moved every later line out of step with the line maps. On the card a triggered or activated ability's choice is now left for the ability; the fired ability still gets one mode per choice.",
+  "steps": [
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Angelic Skirmisher", "as": "angel" }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["First strike", "Vigilance", "Lifelink"] } } },
+    { "perm": "Angelic Skirmisher", "final": { "abilities": { "$excludes": ["First strike", "Vigilance", "Lifelink"] } } }
+  ]
+}

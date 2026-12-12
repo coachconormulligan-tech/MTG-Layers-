@@ -1,0 +1,12 @@
+{
+  "name": "Twins of Discord — \"choose odd or even\" is not a list of modes",
+  "notes": "Found by the sweep's line check (2026-12-12). The inline-choice rewrite read \"Whenever you attack, choose odd or even. Creatures with mana value of that quality can't block this turn.\" as a choice of two modes and put them on the card, so creatures could not block with nothing fired, and the inserted lines moved \"Each other colorless creature you control has bloodthirst 2.\" off its printed line. The rewrite now takes only choices whose every item is a keyword or a bare card type: not odd or even, left or right, one or more / one or both, or an object (\"a creature or planeswalker card from it\").",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Grizzly Bears", "as": "theirs", "controller": "p2" },
+    { "add": "Twins of Discord", "as": "twins" }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["Can't block"] } } }
+  ]
+}
