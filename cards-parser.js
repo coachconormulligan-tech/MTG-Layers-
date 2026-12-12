@@ -1068,10 +1068,17 @@ function parseCardEffects(permanent, card, opts = {}) {
   oracleRaw = oracleRaw.replace(/\s+for as long as you control this saga\b/gi, '');
   // "… gets +1/+1 if it has flying, +1/+1 if it has first strike, and so on for double strike, deathtouch, …, and partner" (Akroma, Vision
   // of Ixidor): one boost per keyword, each on a line of its own so each keeps its own condition. The keywords are counted once, as the
-  // ability resolves ("on resolution", read from the fire-time snapshot).
+  // ability resolves ("on resolution", read from the fire-time snapshot). On the card of a permanent the line maps count printed lines, so a
+  // triggered or activated line is left as printed: it does nothing until fired, and the fired ability is written out (Akroma's Partner
+  // line was read as line 15).
   oracleRaw = oracleRaw.replace(
     /([^.\n]*?\bgets?\s+)([+-]\d+\/[+-]\d+)\s+if\s+((?:\w+\s+)?\w+)\s+has\s+([a-z ]+?),\s+\2\s+if\s+\3\s+has\s+([a-z ]+?),\s+and so on for\s+([a-z, ]+?)\.?(?=\n|$)/gi,
-    (_, lead, boost, subj, kw1, kw2, rest) => {
+    (whole, lead, boost, subj, kw1, kw2, rest, at, text) => {
+      if (!permanent.isSpell && !permanent.isManualEffect && !permanent.abilitySourceId) {
+        const lineStart = text.lastIndexOf('\n', at) + 1;
+        const beforeBoost = text.slice(lineStart, at + lead.length);
+        if (_isTriggeredSentence(beforeBoost.trim()) || /:/.test(beforeBoost.replace(/"[^"]*"/g, ''))) return whole;
+      }
       const first = lead.replace(/^\s+/, '');
       const again = first.charAt(0).toUpperCase() + first.slice(1);
       return [kw1, kw2, ...rest.split(/,\s*(?:and\s+)?|\s+and\s+/)].map(k => k.trim()).filter(Boolean)
