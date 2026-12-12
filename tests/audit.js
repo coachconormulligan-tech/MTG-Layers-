@@ -611,6 +611,38 @@ function selfPickUnjudged(mixed, tid, changed, ctx) {
   return !!(mixed && mixed.source && tid === ctx.sourceId && changed.some(c => c.id === tid));
 }
 
+/* The entries of the source's application log that change it, one key per effect: layer, effect
+   source, timestamp, reason, changes. null when the source is no permanent (a spell). */
+function sourceChangeKeys(ctx) {
+  const p = Battlefield.getPermById(ctx.sourceId);
+  if (!p || !_isPermanent(p)) return null;
+  const ev = evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, p.id);
+  const keys = new Set();
+  for (const L of (ev && ev.layers) || []) {
+    for (const a of L.applicationLog || []) {
+      if (a.changes && a.changes.length) keys.add([L.id, a.sourceId, a.timestamp, a.reason, JSON.stringify(a.changes)].join('|'));
+    }
+  }
+  return { keys, ts: p.timestamp };
+}
+
+/* The pick changed the source only through the card's own text, read off the board the pick made:
+   Tide Shaper's trigger makes an opponent's land an Island, and its own "This creature gets +1/+1
+   as long as an opponent controls an Island" then applies (CR 613: the static is the card's, not the
+   fired ability's). True when every effect that newly changes the source, or no longer does, is
+   one the card is the source of at the card's own timestamp, so none is the fired unit's (a fired
+   ability has a timestamp of its own). `base`: sourceChangeKeys before the pick. */
+function sourceChangedByOwnText(ctx, base) {
+  if (!base) return false;
+  const now = sourceChangeKeys(ctx);
+  if (!now) return false;
+  const diff = [...now.keys].filter(k => !base.keys.has(k)).concat([...base.keys].filter(k => !now.keys.has(k)));
+  return diff.length > 0 && diff.every(k => {
+    const f = k.split('|');
+    return f[1] === String(ctx.sourceId) && Number(f[2]) === Number(base.ts);
+  });
+}
+
 /* The ability changed its own card with no target picked ("Target creature gets -X/-X and this
    creature gets +X/+0", Drana, Kalastria Bloodchief; Fleshformer), but with another permanent
    picked the card is back as it was: the source's half followed the pick. Picking the card itself
@@ -1813,13 +1845,15 @@ function auditFired(ctx, u, id) {
   // attempt on an adjusted board, which only answers "did a target change itself and nothing else?".
   const tryTargets = (ids, from, record) => {
     let ok = false, clean = true;
+    const srcBase = sourceChangeKeys(ctx);
     for (const tid of ids.slice(0, 14)) {
-      let changed = [], gained = [];
+      let changed = [], gained = [], ownText = false;
       try {
         applyTarget(id, picker, tid);
         const now = summarizeBoard();
         changed = diffSummaries(from, now);
         gained = newTraits(from, now, tid);
+        ownText = tid !== ctx.sourceId && changed.some(c => c.id === ctx.sourceId) && sourceChangedByOwnText(ctx, srcBase);
       } catch (e) {
         if (record) finding('check1', 'crash', { error: errInfo('set target', e) });
         clean = false;
@@ -1829,7 +1863,7 @@ function auditFired(ctx, u, id) {
       }
       const role = roleName(tid);
       let counted = changed;
-      if (mixed.source) counted = counted.filter(c => c.id !== ctx.sourceId);
+      if (mixed.source || ownText) counted = counted.filter(c => c.id !== ctx.sourceId);
       const targetChanged = changed.some(c => c.id === tid) && !(mixed.source && tid === ctx.sourceId);
       const others = mixed.group ? [] : counted.filter(c => c.id !== tid);
       if (targetChanged) ok = true;
@@ -2014,13 +2048,17 @@ function auditFiredTargets(ctx, u, id) {
     let anyTargetChanged = false;
     const tryTargets = (ids, from, record) => {
       let ok = false, clean = true;
+      const srcBase = sourceChangeKeys(ctx);
       for (const tid of ids.slice(0, 14)) {
-        let changed = [], gained = [];
-        try { applyPick(id, pick, tid); const now = summarizeBoard(); changed = diffSummaries(from, now); gained = newTraits(from, now, tid); }
+        let changed = [], gained = [], ownText = false;
+        try {
+          applyPick(id, pick, tid); const now = summarizeBoard(); changed = diffSummaries(from, now); gained = newTraits(from, now, tid);
+          ownText = tid !== ctx.sourceId && changed.some(c => c.id === ctx.sourceId) && sourceChangedByOwnText(ctx, srcBase);
+        }
         catch (e) { if (record) finding('check1', 'crash', { slot: label, error: errInfo('set target', e) }); clean = false; break; }
         finally { try { applyPick(id, pick, null); } catch (e) { /* restored by the caller */ } }
         const role = roleName(tid);
-        const counted = mixed.source ? changed.filter(c => c.id !== ctx.sourceId) : changed;
+        const counted = mixed.source || ownText ? changed.filter(c => c.id !== ctx.sourceId) : changed;
         const targetChanged = changed.some(c => c.id === tid) && !(mixed.source && tid === ctx.sourceId);
         const others = mixed.group ? [] : counted.filter(c => c.id !== tid);
         if (targetChanged) ok = true;
@@ -2895,13 +2933,17 @@ function auditFiredModePair(ctx, u, id) {
     const tryIds = siteIds && siteIds.length ? siteIds : (expectedIds || []);
     rec.via = siteIds && siteIds.length ? 'picker' : 'text';
     const othersSeen = [], noOp = [], ok = [];
+    const srcBase = sourceChangeKeys(ctx);
     for (const tid of tryIds.slice(0, 14)) {
-      let changed = [];
-      try { Battlefield.setModalModeTarget(id, m.mi, tid, slotOf(m)); Battlefield._invalidate(); changed = diffSummaries(before, summarizeBoard()); }
+      let changed = [], ownText = false;
+      try {
+        Battlefield.setModalModeTarget(id, m.mi, tid, slotOf(m)); Battlefield._invalidate(); changed = diffSummaries(before, summarizeBoard());
+        ownText = tid !== ctx.sourceId && changed.some(c => c.id === ctx.sourceId) && sourceChangedByOwnText(ctx, srcBase);
+      }
       catch (e) { finding('check1', 'crash', { slot: label, error: errInfo('set target', e) }); break; }
       finally { try { Battlefield.setModalModeTarget(id, m.mi, null, slotOf(m)); Battlefield._invalidate(); } catch (e) { /* restored by the caller */ } }
       const role = roleName(tid);
-      const counted = mixed[k].source ? changed.filter(c => c.id !== ctx.sourceId) : changed;
+      const counted = mixed[k].source || ownText ? changed.filter(c => c.id !== ctx.sourceId) : changed;
       const targetChanged = changed.some(c => c.id === tid) && !(mixed[k].source && tid === ctx.sourceId);
       const others = mixed[k].group ? [] : counted.filter(c => c.id !== tid);
       rec.perTarget.push({ target: role, changed: changed.map(c => ({ role: c.role, what: c.what })) });

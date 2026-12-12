@@ -1,0 +1,17 @@
+{
+  "name": "Tide Shaper — the Island its trigger made turns on its own +1/+1",
+  "notes": "2026-12-12, behavioural audit (target-changes-others). Kicked, Tide Shaper's trigger makes target land an Island. With an opponent's land picked, Tide Shaper's own static line \"This creature gets +1/+1 as long as an opponent controls an Island\" applies, so the source changes as well as the target. That is correct, and the audit no longer counts it against the target: a source change is excused when every effect that newly changes the source is the card's own (its id and timestamp), not the fired ability's (sourceChangedByOwnText in tests/audit.js). This recipe locks in the board the audit relies on. With your own Forest picked, no opponent controls an Island and Tide Shaper stays 1/1.",
+  "steps": [
+    { "call": ["addPlayer", "Player 2"] },
+    { "add": "Ancient Tomb", "controller": "p2", "as": "tomb" },
+    { "add": "Forest", "as": "forest" },
+    { "add": "Tide Shaper", "as": "ts" },
+    { "fire": "@ts", "trigger": 1, "as": "tst" },
+    { "call": ["setTarget", "@tst", "@tomb"] }
+  ],
+  "asserts": [
+    { "perm": "Ancient Tomb", "final": { "subtypes": ["Island"] } },
+    { "perm": "Tide Shaper", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Forest", "final": { "subtypes": ["Forest"] } }
+  ]
+}
