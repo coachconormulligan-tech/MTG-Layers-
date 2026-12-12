@@ -19,13 +19,13 @@ Nothing reads these lines against printed ones (the condition and mode maps are 
 | EDHREC rank | Card | Where | Finding | Printed line | Working line | Lines shifted |
 |---:|---|---|---|---|---|---:|
 | 1810 | Season of Gathering | card | moved to another line (3 into 3) | {P}{P}{P} — Draw cards equal to the greatest power among creatures you control. | Draw cards equal to the greatest power among creatures you control. | 0 |
-| 4627 | Orcish Medicine | card | moved to another line (1 into 2) | Amass Orcs 1. | Amass Orcs 1. | 0 |
-| 8539 | Practiced Offense | card | moved to another line (1 into 2) | Flashback {1}{W} | Flashback {1}{W} | 0 |
-| 15811 | Wild Shape | card | fewer lines than printed | 4 lines | 3 lines | 0 |
+| 4629 | Orcish Medicine | card | moved to another line (1 into 2) | Amass Orcs 1. | Amass Orcs 1. | 0 |
+| 8521 | Practiced Offense | card | moved to another line (1 into 2) | Flashback {1}{W} | Flashback {1}{W} | 0 |
+| 15818 | Wild Shape | card | fewer lines than printed | 4 lines | 3 lines | 0 |
 
 ### cards-parser.js:1038 /^(Tiered)\n([^\n\u2022]*\bthe chosen base power and toughness\b[^\n]*)\n((?:\u2022 [^\n]+\n?)+)/i (1)
 
 | EDHREC rank | Card | Where | Finding | Printed line | Working line | Lines shifted |
 |---:|---|---|---|---|---|---:|
-| 7344 | Vincent's Limit Break | card | fewer lines than printed | 4 lines | 3 lines | 0 |
+| 7341 | Vincent's Limit Break | card | fewer lines than printed | 4 lines | 3 lines | 0 |
 
