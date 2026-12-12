@@ -62,9 +62,13 @@ function splitSentences(text) {
     if (c === '\n') { push(i); start = i + 1; line++; inQuote = false; continue; }
     if (c === '"' || c === '“' || c === '”') { inQuote = !inQuote; }
     if (inQuote) continue;
-    // ("Ms. Marvel gains …" is one sentence.)
+    // ("Ms. Marvel gains …" is one sentence, and so is "Whenever U.S.S. Prometheus deals …":
+    // a dot closing two or more dotted capitals is an abbreviation's, before a capitalized word.
+    // The text here still has the card's name, which the site replaces before it splits anything.
+    // Blind spot: such an abbreviation ending a sentence, "named S.N.O.T. If you do", an Un-card.)
     const endsHere = (c === '.' || (c === '"' && text[i - 1] === '.')) && text[i + 1] === ' ' &&
-      !(c === '.' && /\b(?:Ms|Mrs|Mr|Dr)$/.test(text.slice(Math.max(0, i - 4), i)));
+      !(c === '.' && /\b(?:Ms|Mrs|Mr|Dr)$/.test(text.slice(Math.max(0, i - 4), i))) &&
+      !(c === '.' && /(?:^|[^\p{L}\p{N}.])(?:\p{Lu}\.){1,}\p{Lu}$/u.test(text.slice(Math.max(0, i - 12), i)) && /^ \p{Lu}/u.test(text.slice(i + 1, i + 3)));
     if (endsHere) push(i + 1);
   }
   push(text.length);
