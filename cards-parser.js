@@ -183,6 +183,14 @@ function _counterHolder(ct, at, selfId) {
 function _gsTest(srcId, test, dflt) {
   return (state, allStates) => { const gs = _gsOfController(srcId, state, allStates); return gs ? test(gs) : dflt; };
 }
+/* The source's state: "you" in a condition is the source's controller (CR 109.5), not the controller of the permanent the effect reaches
+   ("Enchanted creature can't be blocked as long as you control a Gate" on an opponent's creature, Way of the Thief). In a quoted
+   ability's own condition (`bearer`: 'Slivers have "This creature gets +1/+1 as long as you control a Swamp."', Sedge Sliver) the source
+   is the permanent with the ability (CR 113.7), the one the effect reaches. */
+function _srcState(srcId, state, allStates, bearer) {
+  if (bearer) return state || {};
+  return (allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state || {};
+}
 /* The states in `allStates` under the control of `state`'s controller (all of them while it has none). */
 function _controlledBy(state, allStates) {
   return [...allStates.values()].filter(s => !state.controller || s.controller === state.controller);
@@ -661,12 +669,12 @@ const CONDITION_PARSERS = [
   },
   // --- "you control X" variants (order: counter, count, color+type, planeswalker, catch-all) ---
   // "you control a permanent/creature with a [type] counter on it".
-  (ct) => {
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/you control (?:a |an )?(\w+)\s+with\s+a\s+([\w+/]+)\s+counter/);
     if (!m) return null;
     const typeInfo = CARD_TYPE_WORDS[m[1].toLowerCase()];
     const counterType = m[2];
-    return (state, allStates) => !allStates || [...allStates.values()].some(s =>
+    return (state, allStates) => !allStates || _controlledBy(_srcState(srcId, state, allStates, bearer), allStates).some(s =>
       (!typeInfo || typeInfo.check === 'any' || (typeInfo.check === 'type' && s.types.includes(typeInfo.value))) &&
       s.counters && s.counters[counterType] && s.counters[counterType] > 0);
   },
@@ -675,7 +683,7 @@ const CONDITION_PARSERS = [
   // "no other creatures" (Jeskai Infiltrator): how many of the group _countGroupReader reads (any card type's subtypes, states,
   // supertypes, colours) the source's controller controls; "other" leaves the card out. The count's word was read as a subtype by the
   // catch-all below ("two", "no", "at"), so these were never true. A group the reader does not read is left to the entries below.
-  (ct, srcId, selfId) => {
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/^you control (no|(\w+) or (more|fewer|less)|at least (\w+)) (other )?(.+)$/);
     if (!m) return null;
     const g = _countGroupReader(m[6] + ' you control');
@@ -684,17 +692,17 @@ const CONDITION_PARSERS = [
     const atMost = m[1] === 'no' || /^(?:fewer|less)$/.test(m[3] || '');
     return (state, allStates) => {
       if (!allStates) return true;
-      const src = allStates.get(srcId) || Battlefield.getPermById(srcId) || state || {};
+      const src = _srcState(srcId, state, allStates, bearer);
       let n = 0;
       for (const [id, s] of allStates) {
-        if (s.isEmblem || s.isZoneCard || s.isSpell || (m[5] && id === selfId)) continue;
+        if (s.isEmblem || s.isZoneCard || s.isSpell || (m[5] && (bearer ? s === state : id === selfId))) continue;
         try { if (g.fn(s, allStates, src.controller)) n++; } catch (e) { /* not of the group */ }
       }
       return atMost ? n <= k : n >= k;
     };
   },
   // "you control N or more [type]" (Starfield of Nyx).
-  (ct) => {
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/you control (\w+)\s+or\s+more\s+(\w+)/);
     if (!m) return null;
     const threshold = _wordThresh(m[1]);
@@ -705,12 +713,12 @@ const CONDITION_PARSERS = [
       if (!TypeCatalog.creatureTypes.has(subtype)) return null;
       typeInfo = { check: 'subtype', value: subtype };
     }
-    return (state, allStates) => !allStates || _controlledBy(state, allStates).filter(s => typeInfo.check === 'any' ||
+    return (state, allStates) => !allStates || _controlledBy(_srcState(srcId, state, allStates, bearer), allStates).filter(s => typeInfo.check === 'any' ||
       (typeInfo.check === 'type' && s.types.includes(typeInfo.value)) ||
       (typeInfo.check === 'subtype' && (s.subtypes || []).includes(typeInfo.value))).length >= threshold;
   },
   // "you control a [color] (or [color]) [type]" — color (+ optional type) on a permanent.
-  (ct) => {
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/you control (?:a |an )?(\w+)(?:\s+or\s+(\w+))?(?:\s+(?:permanent|creature|artifact|enchantment|land|planeswalker))/);
     if (!m) return null;
     const colorNames = [m[1].toLowerCase()];
@@ -719,21 +727,21 @@ const CONDITION_PARSERS = [
     if (colorCodes.length === 0) return null;
     const typeMatch = ct.match(/(?:white|blue|black|red|green)(?:\s+or\s+(?:white|blue|black|red|green))?\s+(\w+)$/);
     const typeRestriction = typeMatch ? CARD_TYPE_WORDS[typeMatch[1]] : null;
-    return (state, allStates) => !allStates || _controlledBy(state, allStates).some(s =>
+    return (state, allStates) => !allStates || _controlledBy(_srcState(srcId, state, allStates, bearer), allStates).some(s =>
       colorCodes.some(c => (s.colors || []).includes(c)) &&
       (!typeRestriction || typeRestriction.check === 'any' || (typeRestriction.check === 'type' && s.types.includes(typeRestriction.value))));
   },
   // "you control a [Name] planeswalker" — check for planeswalker with specific subtype.
-  (ct) => {
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/you control (?:a |an )?(\w+)\s+planeswalker/);
     if (!m) return null;
     const pwSubtype = _knownTypeWord(m[1]) || m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
-    return (state, allStates) => !allStates || _controlledBy(state, allStates).some(s => s.types.includes('Planeswalker') && s.subtypes.includes(pwSubtype));
+    return (state, allStates) => !allStates || _controlledBy(_srcState(srcId, state, allStates, bearer), allStates).some(s => s.types.includes('Planeswalker') && s.subtypes.includes(pwSubtype));
   },
   // "you control a [legendary] [color] [type/subtype]" — final catch-all for the "you control" pattern; handles single color, type, land
   // subtype, creature subtype, and a leading color adjective ("another black creature"). "another"/ "other" excludes the source itself by
-  // requiring a second qualifying permanent.
-  (ct) => {
+  // requiring a qualifying permanent besides the source (the card a fired ability came from: selfId).
+  (ct, srcId, selfId, bearer) => {
     const m = ct.match(/you control (?:a |an |another |other )?(?:legendary\s+)?(\w+)(?:\s+(\w+))?/);
     if (!m) return null;
     const word = m[1].toLowerCase();
@@ -751,10 +759,13 @@ const CONDITION_PARSERS = [
       if (g) {
         return (state, allStates) => {
           if (!allStates) return true;
-          const inGroup = (s) => { try { return !!g.fn(s, allStates, state.controller); } catch (e) { return false; } };
-          let count = 0;
-          for (const [, s] of allStates) if (!s.isEmblem && !s.isZoneCard && !s.isSpell && inGroup(s)) count++;
-          return count >= (isAnother && inGroup(state) ? 2 : 1);
+          const you = _srcState(srcId, state, allStates, bearer).controller;
+          const inGroup = (s) => { try { return !!g.fn(s, allStates, you); } catch (e) { return false; } };
+          for (const [id, s] of allStates) {
+            if (s.isEmblem || s.isZoneCard || s.isSpell || (isAnother && (bearer ? s === state : (id === srcId || id === selfId)))) continue;
+            if (inGroup(s)) return true;
+          }
+          return false;
         };
       }
     }
@@ -778,9 +789,16 @@ const CONDITION_PARSERS = [
       }
     }
 
-    // "another" requires a qualifying permanent besides the source: if the source itself matches, we need at least two; otherwise one is
-    // enough.
-    return (state, allStates) => !allStates || _controlledBy(state, allStates).filter(pred).length >= ((isAnother && pred(state)) ? 2 : 1);
+    // "another" requires a qualifying permanent besides the source (Winter's Rest counted itself).
+    return (state, allStates) => {
+      if (!allStates) return true;
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      for (const [id, s] of allStates) {
+        if ((you && s.controller !== you) || (isAnother && (bearer ? s === state : (id === srcId || id === selfId)))) continue;
+        if (pred(s)) return true;
+      }
+      return false;
+    };
   },
 ];
 
@@ -1188,6 +1206,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   const _stashCond = (cond) => _asLongAsConditions.push(cond) - 1; // its index (the \x04idx\x04 marker)
   const _midAbilityConditions = new Set(); // indices of conditions that gate only part of an ability's effect
 
+  let _condBearer = false;
   function _parseCondition(condText) {
     const ct = condText.toLowerCase().trim();
     // "it is not true that [condition]" — the negation _splitConditionalBranches writes for an "Otherwise, …" branch. Unreadable inner
@@ -1393,7 +1412,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "This enchantment" in a fired ability is the card it was fired from.
     const selfId = permanent.abilitySourceId || permanent.id;
     for (const parse of CONDITION_PARSERS) {
-      const pred = parse(plainCt, srcId, selfId);
+      const pred = parse(plainCt, srcId, selfId, _condBearer);
       if (pred) return pred;
     }
     return null;
@@ -4001,6 +4020,14 @@ function parseCardEffects(permanent, card, opts = {}) {
           _boostCrossed = true;
           filterText = _thenNamed[0];   // the chosen target's own words, for the picker
         } else if (/^(?:up to \w+ (?:other )?|another )?target\b|^this (?:creature|permanent|card)$/i.test(_thenLast)) filterText = _thenLast;
+      }
+    }
+    // "If you do, draw a card and this creature gets +2/+0 until end of turn" (Reckless Detective): the same after " and ". A singular
+    // "gets" says the card alone is the subject; "This creature and another target creature each get …" keeps both.
+    {
+      const _andLast = filterText.split(/,?\s+and\s+/i).pop().trim();
+      if (_andLast !== filterText && /\bgets\s+[+-]\d+\/[+-]\d+$/i.test(boostMatch[0]) && /^this (?:creature|permanent|card)$/i.test(_andLast)) {
+        filterText = _andLast;
       }
     }
     // Fix: Strip a leading ability-word prefix ("Animal May-Ham — Other Spiders … get +1/+1").
@@ -6899,7 +6926,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Quoted ability text that itself grants global effects (Dancer's Chakram: equipped creature has "Other commanders you control get
   // +2/+2 and have lifelink"). When such an ADD_ABILITY effect is targeted (scope:'targeted'), the quoted text may contain boost or
   // keyword-grant patterns that should generate real global effects, conditioned on the source being equipped/attached (targetId set).
-  _parseGrantedGlobalAbilities(permanent, effects, _parseCondition);
+  // A quoted ability's own condition is read for the permanent with the ability (_srcState's `bearer`).
+  _parseGrantedGlobalAbilities(permanent, effects, (t) => { _condBearer = true; try { return _parseCondition(t); } finally { _condBearer = false; } });
 
   // --- "target player gains control of target [types] you control" → Layer 2 CONTROL effect with a user-chosen new controller
   // (dropdown; Bazaar Trader). Only for a fired/manual-effect pseudo-permanent, not an activated ability on the static permanent

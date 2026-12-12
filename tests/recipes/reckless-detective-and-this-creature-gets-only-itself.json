@@ -1,0 +1,17 @@
+{
+  "name": "Reckless Detective — \"draw a card and this creature gets +2/+0\" boosts only the card",
+  "notes": "Found by the sweep's self-clause check (2026-12-11). The boost parser took \"draw a card and this creature\" as its subject, so every creature on the board got +2/+0. A singular \"gets\" after \"… and this creature\" now makes the card alone the subject (cards-parser.js, after the \", then\" split).",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Gray Ogre", "as": "ogre", "controller": "p2" },
+    { "add": "Reckless Detective", "as": "rd" },
+    { "fire": "@rd", "trigger": 0, "as": "trig" },
+    { "call": ["setAdditionalCostPaid", "@trig", true] }
+  ],
+  "asserts": [
+    { "perm": "Reckless Detective", "final": { "power": 2, "toughness": 3 } },
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Gray Ogre", "final": { "power": 2, "toughness": 2 } }
+  ]
+}

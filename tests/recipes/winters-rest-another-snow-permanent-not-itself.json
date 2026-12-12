@@ -1,0 +1,46 @@
+{
+  "name": "Winter's Rest — \"another snow permanent\" is one besides the Aura, controlled by the Aura's controller",
+  "notes": "Found by the sweep's attached-condition check (2026-12-11). The condition counted the Aura itself as \"another snow permanent\" on your own creature, and looked at the opponent's permanents when on theirs. \"Another\" is now other than the source, and \"you\" the source's controller. Here no other snow permanent: no trait on either side.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Gray Ogre",
+      "as": "ogre",
+      "controller": "p2"
+    },
+    {
+      "add": "Snow-Covered Island",
+      "controller": "p2"
+    },
+    {
+      "add": "Winter's Rest",
+      "as": "wr"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@wr",
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": [
+          "Enchanted"
+        ]
+      }
+    }
+  ]
+}

@@ -1490,19 +1490,22 @@ function selfHead(text, itOk) {
   const rest = t.slice(m[1].length).trim();
   return { subj: m[1], cond, plain: !cond && SELF_PLAIN.test(rest) && /^(?:gets?|has|gains?|becomes?)\b|(?:,| and) (?:gets?|has|gains?|becomes?)\b/i.test(rest) };
 }
-// The self check of one sentence: [{ k: 'self', what, verdict, hit, plain? }].
+// The self check of one sentence: [{ k: 'self', what, verdict, hit, plain? }]. A self clause after
+// a group subject (selfAfterGroup) is judged against the sentence without that clause (head.ref)
+// and read from its own words (head.own): { k: 'self clause', … }.
 function judgeSelf(text, sigOf, head) {
-  const row = { k: 'self', what: head.subj };
+  const row = { k: head.k || 'self', what: head.subj };
+  const refText = head.ref || 'Draw a card.', own = head.own || text;
   try {
-    const ref = sigOf('Draw a card.'), got = sigOf(text);
+    const ref = sigOf(refText), got = sigOf(text);
     const src = got.length - 1, WC = W_CARDS.concat(extraW), n = WC.length;
     const aff = got.map((s, i) => s !== ref[i]);
     row.hit = aff.map((y, i) => !y ? null : i === src ? 'the card' : (i < n ? 'my ' : 'their ') + WC[i % n][0]).filter(Boolean).join(', ') || 'nothing';
-    let others = subjectClauses(text).clauses.length < 2 && aff.slice(0, src).some(Boolean);
+    let others = (head.ref ? true : subjectClauses(text).clauses.length < 2) && aff.slice(0, src).some(Boolean);
     // Confirmed on the card with this sentence alone: another of its sentences may read what this
     // one changes ("Creatures with power less than this creature's power can't block it").
     if (others && head.alone) {
-      const r1 = head.alone('Draw a card.'), g1 = head.alone(text);
+      const r1 = head.alone(refText), g1 = head.alone(text);
       if (!g1.slice(0, g1.length - 1).some((s1, i) => s1 !== r1[i])) { others = false; row.alone = true; }
     }
     if (others) row.verdict = 'elsewhere';
@@ -1515,13 +1518,53 @@ function judgeSelf(text, sigOf, head) {
       try { st = JSON.parse(ref[src]); } catch (e) { /* no state */ }
       const has = st ? [].concat(st[0] || [], st[1] || [], st[2] || []).map(w => String(w).toLowerCase()) : [];
       row.creature = has.includes("creature");
-      const pt = /\bgets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(text), grants = /\b(?:gains?|has)\b/i.test(text);
-      const bec = (text.match(/\bbecomes? an? ([\w'\- ]+?)(?: until\b|\.|$)/i) || [])[1];
+      const pt = /\bgets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(own), grants = /\b(?:gains?|has)\b/i.test(own);
+      const bec = (own.match(/\bbecomes? an? ([\w'\- ]+?)(?: until\b|\.|$)/i) || [])[1];
       const becShows = bec && bec.toLowerCase().split(/\s+/).some(w => !has.includes(w) && !has.includes(w.replace(/s$/, '')));
       if (head.plain && (grants || becShows || (pt && row.creature))) row.plain = true;
     }
   } catch (e) { row.verdict = 'error'; row.msg = String(e && e.message); }
   return [row];
+}
+
+/* A self clause after another subject: "Other Elves you control get +1/+1 and this creature gains
+   flying" (a group: no printed card words it so, 2026-12-11), "Target creature gets -0/-X until end
+   of turn and Drana gets +X/+0 until end of turn", "If you do, draw a card and this creature gets
+   +2/+0 until end of turn". selfHead reads only a sentence that opens with the card, so these went
+   unjudged. A group half is the group probe's; the clause is judged with judgeSelf against the
+   sentence without it (a trailing duration or "as long as …" stays, as it reads on both halves).
+   The clause is found in the subject mask (not inside quotes), introduced by "and" or "then", its
+   subject "this <word>" or the card's name; not one inside a condition ("If it's heads and this
+   creature has deathtouch", "if … and this enchantment has two or more quest counters on it").
+   Returns a head for judgeSelf ({ k, subj, cond, plain, plainRest, ref, own }) or null. */
+const SELF_TAIL = /\s+(?:until end of turn|until your next turn|this turn|(?:for )?as long as [^.]*|during [^.]*|while [^.]*)\s*\.?\s*$/i;
+function selfAfterGroup(text) {
+  const { m, clauses } = subjectClauses(text);
+  const names = subjectCardNames.filter(n => n && n.length > 2).map(_reEsc);
+  // (A fired ability's text has the card's name as "this card": Drana, Gollum.)
+  const subj = '(?:this\\s+card|this\\s+(?!' + SELF_SKIP + ")[A-Za-z][\\w\\-]*" + (names.length ? '|' + names.join('|') : '') + ')';
+  const re = new RegExp(',?\\s+(?:and|then)\\s+(' + subj + ")\\s+(?:gets?|gains?|has|loses?|becomes?|is|can't)\\b", 'gi');
+  const x = re.exec(m);
+  if (!x || !m.slice(0, x.index).trim()) return null;
+  // (The words since the last comma before the clause: a condition's, or an effect's.)
+  if (/^\s*(?:if|when|whenever|at|as long as|for as long as|while|unless|any time|during)\b/i.test(m.slice(0, x.index).split(/,\s*/).pop())) return null;
+  const at = x.index + x[0].length - x[0].replace(/^,?\s+(?:and|then)\s+/i, '').length;
+  // The clause runs to the next group clause, or to the end of the sentence less its tail.
+  const next = clauses.find(c => c.a > at);
+  const body = text.replace(/[\s.]+$/, '');
+  let end = next ? next.cut[0] : body.length;
+  const tail = next ? '' : ((body.slice(at).match(SELF_TAIL) || [''])[0]);
+  if (!next) end -= tail.length;
+  // (Kept once: "Target creature gets -0/-X until end of turn and Drana gets +X/+0 until end of turn".)
+  const keep = SELF_TAIL.test(text.slice(0, x.index)) ? '' : tail;
+  const ref = (text.slice(0, x.index) + keep + text.slice(end + tail.length)).replace(/\s{2,}/g, ' ').replace(/\s+\./g, '.');
+  const own = text.slice(at, end).trim();
+  const ownSubj = text.slice(at, at + x[1].length), rest = own.slice(ownSubj.length).trim();
+  // (A condition or ability word anywhere in the sentence, or a chapter.)
+  const cond = /^\s*[IVX]+(?:\s*,\s*[IVX]+)*\s*—/.test(text) || /^\s*[A-Z][^{\n.;:"“”—]{0,40}—/.test(text) ||
+    /^\s*(?:until (?:end of turn|your next turn)\s*,\s*)?(?:as long as|during|if|while|for as long as)\b/i.test(text) || /^\s*(?:as long as|during|while|for as long as)\b/i.test(tail.trim());
+  const plainRest = SELF_PLAIN.test(rest + (/^\s*until end of turn/i.test(tail) ? ' until end of turn' : '')) && /^(?:gets?|has|gains?|becomes?)\b|(?:,| and) (?:gets?|has|gains?|becomes?)\b/i.test(rest);
+  return { k: 'self clause', subj: ownSubj, cond, plain: !cond && plainRest, plainRest, ref, own };
 }
 
 /* ─── A condition on the card itself, set up on the board ───
@@ -1533,7 +1576,10 @@ function judgeSelf(text, sigOf, head) {
    read (parts joined by "and" each, the first of "or" alternatives), else null. The setup is
    { early(card), late(perm), what, plain, failed }: plain when the sentence without its condition
    is a plain self sentence (then the card still unchanged is "nobody"), failed when the board
-   refused a step (a noncreature cannot attack). */
+   refused a step (a noncreature cannot attack).
+   att, given for an Aura's or Equipment's "enchanted / equipped …" sentence, returns the id of the
+   permanent the card is attached to (null when unattached): there "it" and "enchanted creature" in
+   the condition are that permanent, and a step about it is skipped while the card is unattached. */
 const C_NUM = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20 };
 const _cNum = (w) => C_NUM[String(w).toLowerCase()] || parseInt(w, 10) || null;
 const C_CARD_TYPES = ['Creature', 'Instant', 'Sorcery', 'Land', 'Artifact', 'Enchantment', 'Planeswalker', 'Battle'];
@@ -1620,12 +1666,19 @@ function _condGraveyardCards(Q) {
   }
   return cards;
 }
-function conditionSetup(text, shortName, ownCard) {
+function conditionSetup(text, shortName, ownCard, att) {
   const sc = _selfCondition(text);
   if (!sc) return null;
   const opp = () => (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id;
   const gs = (id) => (Battlefield.players.find(pl => pl.id === id) || {}).gameState || {};
-  const me = new RegExp("^(?:it|this \\w+|" + _reEsc(shortName || 'this') + ")(?:'s|\\s+is)?\\s*", 'i');
+  const me = new RegExp("^(?:" + (att ? '' : 'it|') + "this \\w+|" + _reEsc(shortName || 'this') + ")(?:'s|\\s+is)?\\s*", 'i');
+  const held = /^(?:it|(?:enchanted|equipped|fortified) \w+)(?:'s|\s+is)?\s*/i;
+  // Only the player whose turn it is attacks (Battlefield.toggleAttacking): the turn is the attacker's controller's.
+  const attackWith = (id) => {
+    const ctl = (Battlefield.getPermById(id) || {}).controller || 'player_0';
+    if (!(Battlefield.players.find(pl => pl.id === ctl).gameState || {}).isYourTurn) Battlefield.setTurnPlayer(ctl);
+    return (Battlefield.getPermById(id).traits || []).includes('Attacking') || Battlefield.toggleAttacking(id);
+  };
   const steps = [], what = [];
   // [order, what, fn(card) -> false when the board refused it]: whose turn first, then the rest.
   const read = (c) => {
@@ -1659,36 +1712,44 @@ function conditionSetup(text, shortName, ownCard) {
         return true;
       }];
     }
-    // The card itself: attacking, enchanted, equipped, modified, tapped, counters on it.
-    const self = c.match(me);
-    if (self || /^attacking(?: alone)?$/i.test(c)) {
-      const s = self ? c.slice(self[0].length).trim() : c;
-      if (/^attacking(?: alone)?$/i.test(s)) return [2, 'the card attacking', (card) => {
-        if (!(Battlefield.players.find(pl => pl.id === 'player_0').gameState || {}).isYourTurn) Battlefield.setTurnPlayer('player_0');
-        return (Battlefield.getPermById(card.id).traits || []).includes('Attacking') || Battlefield.toggleAttacking(card.id);
-      }];
-      if (/^(?:enchanted|modified)$/i.test(s)) return [2, 'an Aura attached to the card', (card) => {
-        const a = Battlefield.addPermanent({ name: 'Condition Aura', layout: 'normal', type_line: 'Enchantment — Aura', oracle_text: 'Enchant creature',
-          mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] }, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
-        Battlefield.setTarget(a.id, card.id);
-        return true;
-      }];
-      if (/^equipped$/i.test(s)) return [2, 'the Gear attached to the card', (card) => {
-        const g = witnessIds.find(id => /Gear player_0/.test((Battlefield.getPermById(id) || {}).name || ''));
-        if (!g) return false;
-        Battlefield.applyEquipAttachment(g, 0, card.id);
-        return true;
-      }];
-      if (/^(?:tapped|untapped)$/i.test(s)) return [2, 'the card ' + s.toLowerCase(), (card) => {
-        if (!!Battlefield.getPermById(card.id).tapped !== /^tapped$/i.test(s)) Battlefield.toggleTapped(card.id);
-        return true;
-      }];
-      if ((m = s.match(/^has (a|an|one|\w+ or more|at least \w+) ([+-]\d+\/[+-]\d+|[a-z]+) counters? on it$/i))) {
-        const n = _cNum(m[1].replace(/^at least /i, '').replace(/ or more$/i, '')) || 1, kind = m[2].toLowerCase();
-        return [2, n + ' ' + kind + ' counter' + (n > 1 ? 's' : '') + ' on the card', (card) => { Battlefield.addCounter(card.id, kind, n); return true; }];
-      }
-      return null;
+    // The card itself (or, with att, the permanent it is attached to): attacking, enchanted,
+    // equipped, modified, tapped, counters on it.
+    const self = c.match(me), heldBy = att && !self ? c.match(held) : null;
+    if (self || heldBy || /^attacking(?: alone)?$/i.test(c)) {
+      const s = self ? c.slice(self[0].length).trim() : heldBy ? c.slice(heldBy[0].length).trim() : c;
+      const got = selfStep(s);
+      if (got && heldBy) { got[1] = got[1].replace(/\bthe card\b/g, 'the permanent it is attached to'); got[3] = true; }
+      return got;
     }
+    return otherStep(c);
+  };
+  const selfStep = (s) => {
+    let m;
+    if (/^attacking(?: alone)?$/i.test(s)) return [2, 'the card attacking', (card) => attackWith(card.id)];
+    if (/^(?:enchanted|modified)$/i.test(s)) return [2, 'an Aura attached to the card', (card) => {
+      const a = Battlefield.addPermanent({ name: 'Condition Aura', layout: 'normal', type_line: 'Enchantment — Aura', oracle_text: 'Enchant creature',
+        mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] }, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+      Battlefield.setTarget(a.id, card.id);
+      return true;
+    }];
+    if (/^equipped$/i.test(s)) return [2, 'the Gear attached to the card', (card) => {
+      const g = witnessIds.find(id => /Gear player_0/.test((Battlefield.getPermById(id) || {}).name || ''));
+      if (!g) return false;
+      Battlefield.applyEquipAttachment(g, 0, card.id);
+      return true;
+    }];
+    if (/^(?:tapped|untapped)$/i.test(s)) return [2, 'the card ' + s.toLowerCase(), (card) => {
+      if (!!Battlefield.getPermById(card.id).tapped !== /^tapped$/i.test(s)) Battlefield.toggleTapped(card.id);
+      return true;
+    }];
+    if ((m = s.match(/^has (a|an|one|\w+ or more|at least \w+) ([+-]\d+\/[+-]\d+|[a-z]+) counters? on it$/i))) {
+      const n = _cNum(m[1].replace(/^at least /i, '').replace(/ or more$/i, '')) || 1, kind = m[2].toLowerCase();
+      return [2, n + ' ' + kind + ' counter' + (n > 1 ? 's' : '') + ' on the card', (card) => { Battlefield.addCounter(card.id, kind, n); return true; }];
+    }
+    return null;
+  };
+  const otherStep = (c) => {
+    let m;
     // Permanents: "you control an Island", "you control another multicolored permanent", "you
     // control three or more Gates", "you control no untapped lands", "an opponent controls a
     // planeswalker", "defending player controls an artifact" (the card attacking).
@@ -1723,8 +1784,7 @@ function conditionSetup(text, shortName, ownCard) {
         }
         Battlefield.activePlayerId = was;
         if (!def) return true;
-        if (!(Battlefield.players.find(pl => pl.id === 'player_0').gameState || {}).isYourTurn) Battlefield.setTurnPlayer('player_0');
-        return (Battlefield.getPermById(card.id).traits || []).includes('Attacking') || Battlefield.toggleAttacking(card.id);
+        return attackWith(card.id);
       }];
     }
     return null;
@@ -1739,11 +1799,19 @@ function conditionSetup(text, shortName, ownCard) {
   steps.sort((a, b) => a[0] - b[0]);
   const restHead = selfHead(sc.rest.trim(), true);
   const setup = (p) => { setup.early(p); setup.late(p); };
-  setup.early = (card) => { for (const s of steps) if (s[2](card) === false) setup.failed = true; Battlefield._invalidate(); };
+  setup.early = (card) => {
+    for (const s of steps) {
+      // (A step about the permanent the card is attached to waits for one: skipped while unattached.)
+      const on = !s[3] ? card : att() ? Battlefield.getPermById(att()) : null;
+      if (on && s[2](on) === false) setup.failed = true;
+    }
+    Battlefield._invalidate();
+  };
   setup.late = () => {};
   setup.what = what;
   setup.failed = false;
   setup.plain = !!(restHead && restHead.plain);
+  setup.rest = sc.rest.trim();
   return setup;
 }
 
@@ -1761,7 +1829,7 @@ function subjectFace(card, faceIndex) {
   const shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
   subjectCardNames = [shortName, (_resolveCardFace(card, faceIndex).name || '').toLowerCase()];
   // Cheap look before any parsing: is there a group subject anywhere, or (on a permanent) the card itself?
-  const hasSubject = (t) => { const { m, clauses } = subjectClauses(t); return clauses.some(c => subjectParts(t, m, c.a, c.v)) || (!noSelf && !!selfHead(t, true)); };
+  const hasSubject = (t) => { const { m, clauses } = subjectClauses(t); return clauses.some(c => subjectParts(t, m, c.a, c.v)) || (!noSelf && (!!selfHead(t, true) || !!selfAfterGroup(t))); };
   if (!splitSentences(W).some(s => hasSubject(s.text) || hasSubject(s.text.replace(/^[^:"]*:\s*/, '')))) return out;
   // sigOf(t, setup): setup(perm) is run on the spell, permanent or fired ability before the board
   // is read. A sentence that reaches nobody is judged again with each thing the site asks about
@@ -1769,10 +1837,13 @@ function subjectFace(card, faceIndex) {
   // once; the first answer under which it reaches somebody is the one its checks are made under.
   const toggles = (p) => [1, 2, 3, 4, 5, 6].map(n => [n, p && p['additionalCostLabel' + (n > 1 ? n : '')]]).filter(l => l[1]);
   const notOwnName = (rows) => rows.filter(r => !(r.k === 'subtype' && String(r.what || '').toLowerCase() === shortName));
-  const probe = (ctx, text, sigOf, labelsOf, head) => {
+  const isSelf = (r) => /^self/.test(r.k);
+  const probe = (ctx, text, sigOf, labelsOf, head, after) => {
     const settled = (r) => r.verdict !== 'inert' && r.verdict !== 'error';
-    // The group probe, then (when the card is the subject) the self check.
-    const judge = (t, sg) => head ? probeSubject(t, sg).concat(judgeSelf(t, sg, head)) : probeSubject(t, sg);
+    // The group probe, then (when the card is the subject, or the subject of a clause after the
+    // group's) the self check.
+    const sh = head || after;
+    const judge = (t, sg) => sh ? probeSubject(t, sg).concat(judgeSelf(t, sg, sh)) : probeSubject(t, sg);
     let rows = notOwnName(judge(text, (t) => sigOf(t, null)));
     if (rows.length && !rows.every(settled)) {
       let labels = [];
@@ -1817,10 +1888,43 @@ function subjectFace(card, faceIndex) {
           rows.push({ k: 'amount', what: side.what, verdict: 'nobody', hit: 'nothing', amount: amt.what.join('; ') });
       }
     }
+    // A group subject still reaching nobody under a condition the board does not meet ("Creatures
+    // you control get +1/+1 as long as you have the city's blessing"): judged again with the
+    // condition set up as its own words ask (conditionSetup), then with the amount as well. A plain
+    // sentence (its words without the condition) that still reaches nobody is "nobody".
+    const gc = rows.some(r => !isSelf(r) && r.verdict === 'inert') ? conditionSetup(text, shortName, card) : null;
+    if (gc) {
+      const tries = [gc];
+      if (amt) {
+        const both = (p) => { both.early(p); both.late(p); };
+        both.early = (c) => { gc.early(c); amt.early(c); };
+        both.late = (p) => { gc.late(p); amt.late(p); };
+        tries.push(both);
+      }
+      let reached = rows.some(r => !isSelf(r) && r.hit && r.hit !== 'nothing');
+      for (const su of tries) {
+        gc.failed = false;
+        let again = [];
+        try { again = notOwnName(judge(text, (t) => sigOf(t, su))); } catch (e) { continue; }
+        if (again.length !== rows.length) continue;
+        const label = { condition: gc.what.join('; ') };
+        if (su !== gc) label.amount = amt.what.join('; ');
+        rows = rows.map((r, i) => isSelf(r) || r.verdict !== 'inert' ? r
+          : again[i].k === r.k && settled(again[i]) ? Object.assign({}, again[i], label)
+          : Object.assign({}, r, { condTried: gc.what.join('; ') + (gc.failed ? ' (refused)' : '') }));
+        if (again.some(r => !isSelf(r) && r.hit && r.hit !== 'nothing')) reached = true;
+        if (rows.every(r => isSelf(r) || settled(r))) break;
+      }
+      // (The made-to-fit witness, for a subtype the board lacks, was added by probeSubject.)
+      const rest = _capFirst(gc.rest), rc = subjectClauses(rest);
+      const c0 = rc.clauses.length === 1 ? rc.clauses[0] : null, sp = c0 && subjectParts(rest, rc.m, c0.a, c0.v);
+      if (!reached && !gc.failed && sp && plainSentence(rest, { S: sp.S, v: c0.v, ps: sp.parts.filter(p => p.k === 'subtype') }))
+        rows.push({ k: 'reach', what: sp.S.trim(), verdict: 'nobody', hit: 'nothing', condition: gc.what.join('; ') });
+    }
     // The card itself, still unchanged under a condition the board does not meet: judged again with
     // the condition set up as its own words ask (conditionSetup), then with the amount as well. A
     // plain sentence that still leaves the card as it was is "nobody", unless the board refused a step.
-    const cnd = head && rows.some(r => r.k === 'self' && r.verdict === 'inert') ? conditionSetup(text, shortName, card) : null;
+    const cnd = sh && rows.some(r => isSelf(r) && r.verdict === 'inert') ? conditionSetup(text, shortName, card) : null;
     if (cnd) {
       const tries = [cnd];
       if (amt) {
@@ -1833,11 +1937,11 @@ function subjectFace(card, faceIndex) {
       for (const su of tries) {
         cnd.failed = false;
         let a = null;
-        try { a = judgeSelf(text, (t) => sigOf(t, su), Object.assign({}, head, { plain: cnd.plain }))[0]; } catch (e) { continue; }
+        try { a = judgeSelf(text, (t) => sigOf(t, su), Object.assign({}, sh, { plain: sh === after ? sh.plainRest : cnd.plain }))[0]; } catch (e) { continue; }
         const label = { condition: cnd.what.join('; ') };
         if (su !== cnd) label.amount = amt.what.join('; ');
         const done = settled(a) || (a.plain && !cnd.failed);
-        rows = rows.map(r => r.k !== 'self' || r.verdict !== 'inert' ? r
+        rows = rows.map(r => !isSelf(r) || r.verdict !== 'inert' ? r
           : settled(a) ? Object.assign({}, a, label)
           : a.plain && !cnd.failed ? Object.assign({}, a, label, { verdict: 'nobody' })
           : Object.assign({}, r, { condTried: cnd.what.join('; ') + (cnd.failed ? ' (refused)' : '') }));
@@ -1846,8 +1950,9 @@ function subjectFace(card, faceIndex) {
     }
     // The card itself, still unchanged: a plain sentence is a finding, and so is a +N/+N by an
     // amount the board now has (not under a condition or an ability word).
-    rows = rows.map(r => r.k !== 'self' || r.verdict !== 'inert' ? r
+    rows = rows.map(r => !isSelf(r) || r.verdict !== 'inert' ? r
       : r.plain ? Object.assign({}, r, { verdict: 'nobody' })
+      : r.k !== 'self' ? r
       : amt && amt.what.length && r.creature && !head.cond && /^\S+(?:\s+\S+)*?\s+gets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(text) ? Object.assign({}, r, { verdict: 'nobody', amount: amt.what.join('; ') }) : r);
     if (rows.length) out.push({ ctx, text, rows });
   };
@@ -1899,6 +2004,7 @@ function subjectFace(card, faceIndex) {
             const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
             const st = unit.slice(at, s.end), head = noSelf ? null : selfHead(st, itOk);
             itOk = !!head && !SELF_OTHER_OBJ.test(st.slice(st.indexOf(head.subj) + head.subj.length));
+            const after = noSelf || head ? null : selfAfterGroup(st);
             probe(kind, st, (t, setup) => {
               const u = unit.slice(0, at) + t + unit.slice(s.end);
               // An amount set up on the board is there before the ability is fired: X is counted then.
@@ -1906,7 +2012,7 @@ function subjectFace(card, faceIndex) {
               if (setup && setup.early) { base = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell); setup.early(base); at0 = Battlefield.getAllFinalStates(); boardOf = null; }
               else { onBoard(); at0 = states; }
               return fireAbility(base, withText(ab, unit, u), kind, u, at0, null, (pseudo) => { if (setup) (setup.late || setup)(pseudo); return boardSig(base.id); });
-            }, () => { onBoard(); return fireAbility(base, ab, kind, unit, states, null, toggles); }, head);
+            }, () => { onBoard(); return fireAbility(base, ab, kind, unit, states, null, toggles); }, head, after);
           }
         }
       }
@@ -1921,10 +2027,12 @@ function subjectFace(card, faceIndex) {
       const st = W.slice(at, s.end), head = noSelf ? null : selfHead(st, itLine === s.line);
       if (head) head.alone = (t) => boardSig(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell).id);
       itLine = head && !SELF_OTHER_OBJ.test(st.slice(st.indexOf(head.subj) + head.subj.length)) ? s.line : -1;
+      const after = noSelf || head ? null : selfAfterGroup(st);
+      if (after) after.alone = (t) => boardSig(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell).id);
       const put = (t) => { const p = addCard(withOracle(card, faceIndex, W.slice(0, at) + t + W.slice(s.end)), faceIndex, isSpell); pickMode(p, mode); return p; };
       probe(isSpell ? 'spell' : 'static', W.slice(at, s.end),
         (t, setup) => { const p = put(t); if (setup) setup(p); return boardSig(p.id); },
-        () => toggles(put(W.slice(at, s.end))), head);
+        () => toggles(put(W.slice(at, s.end))), head, after);
     }
   } finally { witnessBoard = false; }
   return out;
@@ -1969,6 +2077,9 @@ function attachedFace(card, faceIndex) {
   };
   const names = (aff) => aff.map((y, i) => y ? (i < n ? 'my ' : 'their ') + WC[i % n][0] : null).filter(Boolean).join(', ') || 'nothing';
   const diff = (a, b) => a.slice(0, 2 * n).map((s, i) => s !== b[i]);
+  const shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
+  // The permanent the card is attached to while a condition is set up (conditionSetup's att).
+  let attachedId = null;
   witnessBoard = true;
   try {
     // The witness of each side the card goes on: the subject's own card type first.
@@ -1984,25 +2095,65 @@ function attachedFace(card, faceIndex) {
 
     const plain = (t) => !/—/.test(t) && !/^(?:as long as|during|if)\b/i.test(t) &&
       S_PLAIN_EFFECT.test(t.replace(/^(?:(?:enchanted|equipped|fortified)\s+\w+|it)\s+/i, '').trim());
-    // sigOf(text, idx) -> the board with the card's sentence replaced by text, attached to witness idx (-1: unattached).
+    // sigOf(text, idx, setup) -> the board with the card's sentence replaced by text, attached to
+    // witness idx (-1: unattached), setup (when given) run on the card once it is attached.
     const judge = (ctx, t, sigOf) => {
-      const rows = [];
-      for (const [k, idx] of [['attached: yours', sideOf[0]], ['attached: theirs', sideOf[1]], ['unattached', -1]]) {
-        const row = { k, what: t.match(A_IN_CONDITION) ? t.match(A_IN_CONDITION)[0] : 'it' };
-        try {
-          if (k !== 'unattached' && idx < 0) { row.verdict = 'inert'; row.hit = 'could not attach'; rows.push(row); continue; }
-          const aff = diff(sigOf(t, idx), sigOf('Draw a card.', idx));
-          row.hit = names(aff);
-          if (idx >= 0) row.on = (idx < n ? 'my ' : 'their ') + WC[idx % n][0];
-          const others = aff.some((y, i) => y && i !== idx);
-          if (k === 'unattached') row.verdict = aff.some(Boolean) ? 'elsewhere' : 'ok';
-          else row.verdict = others ? 'elsewhere' : aff[idx] ? 'ok' : plain(t) ? 'nobody' : 'inert';
-        } catch (e) { row.verdict = 'error'; row.msg = String(e && e.message); }
-        rows.push(row);
+      const under = (setup, isPlain) => {
+        const rows = [];
+        for (const [k, idx] of [['attached: yours', sideOf[0]], ['attached: theirs', sideOf[1]], ['unattached', -1]]) {
+          const row = { k, what: t.match(A_IN_CONDITION) ? t.match(A_IN_CONDITION)[0] : 'it' };
+          try {
+            if (k !== 'unattached' && idx < 0) { row.verdict = 'inert'; row.hit = 'could not attach'; rows.push(row); continue; }
+            if (setup) { attachedId = idx >= 0 ? witnessIds[idx] : null; setup.failed = false; }
+            const aff = diff(sigOf(t, idx, setup), sigOf('Draw a card.', idx, setup));
+            row.hit = names(aff);
+            if (idx >= 0) row.on = (idx < n ? 'my ' : 'their ') + WC[idx % n][0];
+            const others = aff.some((y, i) => y && i !== idx);
+            if (k === 'unattached') row.verdict = aff.some(Boolean) ? 'elsewhere' : 'ok';
+            else row.verdict = others ? 'elsewhere' : aff[idx] ? 'ok' : isPlain && !(setup && setup.failed) ? 'nobody' : 'inert';
+            if (setup && setup.failed) row.refused = true;
+          } catch (e) { row.verdict = 'error'; row.msg = String(e && e.message); }
+          rows.push(row);
+        }
+        // Unattached says something only when attached it reached somebody.
+        const un = rows[2];
+        if (un.verdict === 'ok' && !rows.slice(0, 2).some(r => r.verdict === 'ok' || r.verdict === 'elsewhere')) un.verdict = 'inert';
+        return rows;
+      };
+      let rows = under(null, plain(t));
+      // Still nobody under a condition the board does not meet ("as long as you control a Gate",
+      // "as long as you have 30 or more life"): judged again with the condition set up as its own
+      // words ask (conditionSetup; "it" and "enchanted creature" there are the permanent the card
+      // is attached to), then with the amount as well. Plain without its condition, a sentence
+      // that still reaches nobody is "nobody".
+      const cnd = rows.some(r => r.verdict === 'inert' && r.hit !== 'could not attach') ? conditionSetup(t, shortName, card, () => attachedId) : null;
+      if (cnd) {
+        const amt = amountSetup(t, shortName, null), tries = [cnd];
+        if (amt) {
+          const both = (p) => { both.early(p); both.late(p); };
+          both.early = (c) => { cnd.early(c); amt.early(c); };
+          both.late = (p) => { cnd.late(p); amt.late(p); };
+          Object.defineProperty(both, 'failed', { get: () => cnd.failed, set: (v) => { cnd.failed = v; } });
+          tries.push(both);
+        }
+        for (const su of tries) {
+          let again;
+          try { again = under(su, plain(_capFirst(cnd.rest))); } catch (e) { continue; } finally { attachedId = null; }
+          const label = { condition: cnd.what.join('; ') };
+          if (su !== cnd) label.amount = amt.what.join('; ');
+          rows = rows.map((r, i) => r.verdict !== 'inert' || r.hit === 'could not attach' ? r
+            : again[i].verdict !== 'inert' && again[i].verdict !== 'error' ? Object.assign({}, again[i], label)
+            : Object.assign({}, r, { condTried: cnd.what.join('; ') + (again[i].refused ? ' (refused)' : '') }));
+          if (!rows.some(r => r.verdict === 'inert' && r.hit !== 'could not attach')) break;
+        }
+        // The condition set up and met on both sides, and the card reaches the permanent it is attached
+        // to on one side only: "you" in the condition read as that permanent's controller, not the
+        // card's (CR 109.5), or "another" as other than that permanent.
+        const [y, th] = rows;
+        for (const [r, o] of [[y, th], [th, y]])
+          if (r.verdict === 'inert' && r.condTried && !/\(refused\)$/.test(r.condTried) && o.verdict === 'ok')
+            Object.assign(r, { verdict: 'nobody', condition: cnd.what.join('; '), mirror: o.on });
       }
-      // Unattached says something only when attached it reached somebody.
-      const un = rows[2];
-      if (un.verdict === 'ok' && !rows.slice(0, 2).some(r => r.verdict === 'ok' || r.verdict === 'elsewhere')) un.verdict = 'inert';
       out.push({ ctx, text: t, rows });
     };
 
@@ -2031,12 +2182,13 @@ function attachedFace(card, faceIndex) {
           const t = unit.slice(at, s.end);
           // ("That creature" after such a condition is the other creature: Barrow-Blade.)
           if (!A_SUBJECT.test(t) && !(cond && /^it\s+(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|can't)\b/i.test(t))) continue;
-          judge(kind, t, (tt, idx) => {
+          judge(kind, t, (tt, idx, setup) => {
             const u = unit.slice(0, at) + tt + unit.slice(s.end);
             const base = put(W);
             attach(base, idx);
+            if (setup) setup.early(base);
             const states = Battlefield.getAllFinalStates();
-            return fireAbility(base, withText(ab, unit, u), kind, u, states, null, () => boardSig(base.id));
+            return fireAbility(base, withText(ab, unit, u), kind, u, states, null, (pseudo) => { if (setup) setup.late(pseudo); return boardSig(base.id); });
           });
         }
       }
@@ -2048,9 +2200,10 @@ function attachedFace(card, faceIndex) {
       const lead = W.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
       const t = W.slice(at, s.end);
       if (!A_SUBJECT.test(t)) continue;
-      judge('static', t, (tt, idx) => {
+      judge('static', t, (tt, idx, setup) => {
         const p = put(W.slice(0, at) + tt + W.slice(s.end));
         attach(p, idx);
+        if (setup) setup(p);
         return boardSig(p.id);
       });
     }

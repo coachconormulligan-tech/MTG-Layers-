@@ -1,0 +1,44 @@
+{
+  "name": "Way of the Thief — \"as long as you control a Gate\" reads the Aura's controller, on an opponent's creature too",
+  "notes": "Found by the sweep's attached-condition check (2026-12-11). The \"you control a …\" condition readers took \"you\" as the controller of the permanent the effect reaches, so the Aura on an opponent's creature looked for the opponent's Gate. \"You\" is the source's controller (CR 109.5).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Azorius Guildgate"
+    },
+    {
+      "add": "Gray Ogre",
+      "as": "ogre",
+      "controller": "p2"
+    },
+    {
+      "add": "Way of the Thief",
+      "as": "wot"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@wot",
+        "@ogre"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Gray Ogre",
+      "final": {
+        "power": 4,
+        "toughness": 4,
+        "traits": [
+          "Enchanted",
+          "Can't be blocked"
+        ]
+      }
+    }
+  ]
+}

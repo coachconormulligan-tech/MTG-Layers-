@@ -1,0 +1,42 @@
+{
+  "name": "Winter's Rest — on an opponent's creature, your other snow permanent keeps it from untapping",
+  "notes": "Companion of winters-rest-another-snow-permanent-not-itself (2026-12-11): \"you\" is the Aura's controller, so your Snow-Covered Island meets the condition while the Aura is on the opponent's creature.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Gray Ogre",
+      "as": "ogre",
+      "controller": "p2"
+    },
+    {
+      "add": "Snow-Covered Island"
+    },
+    {
+      "add": "Winter's Rest",
+      "as": "wr"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@wr",
+        "@ogre"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Gray Ogre",
+      "final": {
+        "traits": [
+          "Enchanted",
+          "Doesn't untap during Opponent's untap step"
+        ]
+      }
+    }
+  ]
+}

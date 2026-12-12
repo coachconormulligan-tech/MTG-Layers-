@@ -43,7 +43,15 @@ tests/sweep/report.md and tests/sweep/singletons.md. No network. Two kinds of re
      One left unchanged under a condition ("as long as you control an Island", "Threshold —
      ... seven or more cards in your graveyard", "as long as it's attacking") is judged again
      with the condition set up as its own words ask (conditionSetup); a plain one that still
-     changes nothing is "nobody".
+     changes nothing is "nobody". The group and attached checks get the same retry: a group
+     subject or an "enchanted / equipped ..." sentence still reaching nobody under an "as long
+     as / during / while" condition is judged again with the condition set up (for an Aura or
+     Equipment, "it" there is the permanent it is attached to), then with the amount as well;
+     plain without its condition and still reaching nobody is "nobody", and so is an attached
+     sentence reached on one side and not the other with the condition met on both. A self
+     clause after another subject ("Target creature gets -0/-X ... and Drana gets +X/+0", "draw
+     a card and this creature gets +2/+0") is "The card itself, after another subject"
+     (selfAfterGroup): judged as a self sentence, against the sentence without that clause.
 
   5. Effects in the wrong layer. The effects a sentence made (with it and not without it) are
      checked against the layers its own words call for, from a closed vocabulary that never
@@ -700,6 +708,7 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'size': 'Power / toughness N', 'attached: yours': 'Attached to yours', 'attached: theirs': 'Attached to theirs',
                  'unattached': 'Attached to nothing', 'reach': 'Reaches somebody', 'amount': 'Amount on the board',
                  'self': 'The card itself',
+                 'self clause': 'The card itself, after another subject',
                  'error': 'Error'}
 
 
@@ -726,7 +735,7 @@ def write_subject(records):
                 findings.append({'card': r['name'], 'rank': ranks.get(r['name']), 'where': s['ctx'], 'sentence': s['text'],
                                  'check': row['k'], 'word': row.get('what', ''), 'verdict': row['verdict'],
                                  'reaches': row.get('hit'), 'tried': row.get('tried'), 'reaches_after': row.get('hitAfter'),
-                                 'stand_in': row.get('standIn'), 'witness': row.get('witness'), 'on': row.get('on'), 'amount': row.get('amount'), 'condition': row.get('condition'),
+                                 'stand_in': row.get('standIn'), 'witness': row.get('witness'), 'on': row.get('on'), 'amount': row.get('amount'), 'condition': row.get('condition'), 'mirror': row.get('mirror'),
                                  'error': row.get('msg')})
     findings.sort(key=lambda f: (f['rank'] is None, f['rank'] or 0, f['card'], f['sentence']))
     kinds = sorted({k for k, _ in tally}, key=lambda k: (k != 'side', k))
@@ -758,7 +767,11 @@ def write_subject(records):
          'card as it was; power and toughness only on a creature, CR 208.3). One that changes nothing under a condition the board '
          'does not meet is judged again with the condition set up as its own words ask (graveyard cards, permanents you or an '
          'opponent control, life, poison, hand, whose turn, the card attacking, enchanted, equipped or with counters on it), and '
-         'is **nobody** if, plain, it still leaves the card as it was. A Vehicle is crewed. An inert check '
+         'is **nobody** if, plain, it still leaves the card as it was. A group subject or an attached sentence that reaches nobody '
+         'under such a condition gets the same retry ("it" in an Aura\'s or Equipment\'s condition being the permanent it is attached '
+         'to); plain without its condition and still reaching nobody, or reaching the permanent it is attached to on one side only with '
+         'the condition met on both, it is **nobody**. A self clause after another subject ("... and this creature gets +2/+0") is '
+         'judged as a self sentence, against the sentence without that clause. A Vehicle is crewed. An inert check '
          'says nothing either way. A finding means "check this card".\n',
          '%d checks on %d cards; %d findings on %d cards.%s\n' % (
              total, len(cards), len(findings), len({f['card'] for f in findings}),
@@ -781,7 +794,8 @@ def write_subject(records):
                 (' (witness added: %s)' % f['witness'] if f.get('witness') else '') + \
                 (' (amount set up: %s)' % f['amount'] if f.get('amount') else '') + \
                 (' (condition set up: %s)' % f['condition'] if f.get('condition') else '') + \
-                (' (attached to %s)' % f['on'] if f.get('on') else '')
+                (' (attached to %s)' % f['on'] if f.get('on') else '') + \
+                ('; attached to %s instead, it is reached' % f['mirror'] if f.get('mirror') else '')
             S.append('| %s | %s | %s | %s | %s | %s |' % (f['rank'] or '', md(f['card']), md(what), md(sentence),
                                                     md(f['reaches'] or ''), md(f['tried'] or '')))
     with open(os.path.join(OUT_DIR, 'subject.md'), 'w', encoding='utf-8') as f:
@@ -1052,6 +1066,8 @@ def main():
                         print('                      witness added to each side: %s' % row['witness'])
                     if row.get('on'):
                         print('                      attached to: %s, reaches %s' % (row['on'], row.get('hit')))
+                    if row.get('mirror'):
+                        print('                      attached to %s instead, it is reached' % row['mirror'])
                     if row.get('standIn'):
                         print('                      judged as: %s' % row['standIn'])
                     if row.get('asked'):
