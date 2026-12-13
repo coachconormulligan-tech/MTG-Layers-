@@ -88,25 +88,26 @@ function _lbRank(d, W, H, x0, y0, x1, y1, r, ry, q) {
    corner); sidesOnly: frame is looked for along the left and right edges only (true), or along
    the sides named ('rb'), or as on a type bar ('bar', see _lbErasePixels); light: the print is
    white on a dark ground (a Room's type bar), so the image is read as its negative, or 'both':
-   white print with a dark shadow. */
-function _lbErase(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light) {
+   white print with a dark shadow. rules: the rectangle is a text box, whose flavour-text bar (a faint
+   line across it) is print too. */
+function _lbErase(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, rules) {
   const w = x1 - x0, h = y1 - y0;
   if (w < 4 || h < 4) return null;
   let im;
   if (light === 'both') {
     // White print with a dark shadow (the 1997 frame's type line): the white goes first, then the shadow
-    im = _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, true);
+    im = _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, true, undefined, rules);
     const d2 = new Uint8ClampedArray(d);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const o = (y * w + x) * 4, i = ((y0 + y) * W + x0 + x) * 4;
       if (im.data[o + 3]) { d2[i] = im.data[o]; d2[i + 1] = im.data[o + 1]; d2[i + 2] = im.data[o + 2]; }
     }
-    const under = _lbErasePixels(d2, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, false, 26);
+    const under = _lbErasePixels(d2, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, false, 26, rules);
     for (let o = 0; o < im.data.length; o += 4) {
       if (under.data[o + 3]) { im.data[o] = under.data[o]; im.data[o + 1] = under.data[o + 1]; im.data[o + 2] = under.data[o + 2]; im.data[o + 3] = 255; }
     }
   } else {
-    im = _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light);
+    im = _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, undefined, rules);
   }
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
@@ -116,7 +117,7 @@ function _lbErase(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light) 
 
 /* The pixels of _lbErase: an ImageData of the rectangle, opaque where ink was.
    clear: how much darker than the ground a pixel must be to count as print. */
-function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, clear) {
+function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, clear, rules) {
   const w = x1 - x0, h = y1 - y0;
   const adapt = !light && !clear;
   const overArt = light === 'adapt';     // white print on a see-through box: the art shows under it
@@ -176,7 +177,11 @@ function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, l
   // dark is frame, a border line, and nothing is followed out of the two rows or columns at those
   // sides into the patch, so a line there keeps no letter that touches it.)
   // (A side named in capitals is such a side, 'bar' is 'rTBL'. A prepare card's page ends its lines
-  // at the book's spine: 'R'.)
+  // at the book's spine: 'R'. 'v': the right side, where only a dark shape touching the patch's last
+  // column that is 20 pixels tall or more (taller than a line of print) is frame, then followed as
+  // usual: a text box's right line was found and the patch starts inside it, so a letter's tail
+  // touching that column is print, while the P/T box of a Spacecraft's station line, which stands
+  // across that side, is frame.)
   const from = sidesOnly === true ? 'lr' : sidesOnly === 'bar' ? 'rTBL' : (sidesOnly || 'lrtb');
   const strict = /[TBLR]/.test(from);
   const inEdge = (k) => {
@@ -185,6 +190,24 @@ function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, l
   };
   for (let x = 0; x < w; x++) { if (from.includes('t')) seed(x, 0); if (from.includes('b')) seed(x, h - 1); }
   for (let y = 0; y < h; y++) { if (from.includes('l')) seed(0, y); if (from.includes('r')) seed(w - 1, y); }
+  if (from.includes('v')) {
+    // (Each dark shape touching the last column, as far as it is joined: taller than a line of print, it is frame.)
+    const seen = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const k0 = y * w + w - 1;
+      if (dark[k0] !== 2 || seen[k0]) continue;
+      const part = [k0], stack = [k0];
+      let top = y, low = y;
+      seen[k0] = 1;
+      while (stack.length) {
+        const k = stack.pop(), ky = (k - (k % w)) / w;
+        if (ky < top) top = ky;
+        if (ky > low) low = ky;
+        near(k, (j) => { if (dark[j] === 2 && !seen[j]) { seen[j] = 1; part.push(j); stack.push(j); } });
+      }
+      if (low - top + 1 >= 20) for (const k of part) if (k % w === w - 1) seed(w - 1, (k - (w - 1)) / w);
+    }
+  }
   if (keep) {
     const kx = keep[0] - x0, ky = keep[1] - y0;
     // (Only what goes on into the corner: the last word of a line ending right above the P/T box touches
@@ -239,6 +262,27 @@ function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, l
     const next = [];
     for (const k of front) near(k, (j) => { if (dark[j] && !frame[j] && !mask[j]) { mask[j] = 1; next.push(j); } });
     front = next;
+  }
+  // A text box's flavour-text bar is a faint line across it, no part of the frame and too faint to count as
+  // ink: a long run of slightly dark pixels in one row, clear of the box's top and foot, is print with its
+  // neighbour rows. (Watery Grave eoe kept it as two lines.)
+  if (rules && !overArt) {      // (not over art seen through the box: its streaks are no bar)
+    const least = Math.max(Math.round(w * 0.2), 24);
+    for (let y = 4; y < h - 4; y++) {
+      for (let x = 0, start = -1, gap = 0; x <= w; x++) {
+        const k = y * w + x, on = x < w && dark[k] && !frame[k] && !kept(x, y);
+        if (on) { if (start < 0) start = x; gap = 0; continue; }
+        if (start >= 0 && x < w && ++gap <= 2) continue;          // (a pixel or two of grain breaks no line)
+        const end = x - gap;
+        if (start >= 0 && end - start >= least) {
+          for (let xx = start; xx < end; xx++) for (let dy = -1; dy <= 1; dy++) {
+            const j = (y + dy) * w + xx;
+            if (!frame[j] && !kept(xx, y + dy)) mask[j] = 1;
+          }
+        }
+        start = -1; gap = 0;
+      }
+    }
   }
   // Widen the mask: a glyph's soft edge and the ringing around it are ink too
   for (let pass = 0; pass < grow; pass++) {
@@ -774,6 +818,9 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   // dark along that side is print, not frame.
   const found = (s, guess, a, b) => _lbEdge(d, W, H, s, guess, range, a, b, show) !== null;
   const topFound = found('t', px(t[1], H), midX0, midX1), leftFound = found('l', px(t[0], W), midY0, midY1);
+  // (A line's last letter can end a pixel or two from the right line, the tail of a "y" closer still: where
+  // that line was found, only a shape there taller than a line of print is frame, 'v'. Thespian's Stage 2xm.)
+  const rightFound = found('r', px(t[2], W), midY0, midY1);
   const x0 = fr.fixed ? px(t[0], W) : side('l', px(t[0], W), midY0, midY1, 2, 8), x1 = fr.fixed ? px(t[2], W) : side('r', px(t[2], W), midY0, midY1, 4, 8) + 1;
   const y0 = fr.fixed ? px(t[1], H) : side('t', px(t[1], H), midX0, midX1, 2, 8), y1 = fr.fixed ? px(t[3], H) : side('b', px(t[3], H), midX0, lowX1, page ? 2 : 4, 8) + 1;
   // (A page's reminder text often fills it: the tail of a "p" in its last line ends 3 px above the page's
@@ -782,8 +829,8 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   if (page === 'l') res.ptBelow = true;
   // (A see-through box lets the art's bright specks in along every side: on a showcase or borderless
   // printing only the stamp at the foot is frame. The future frame's bowed sides come into the patch anywhere.)
-  const seeds = fr.fixed ? 'lrtb' : show ? 'b' : (page === 'l' ? 'R' : 'r') + 'b' + (topFound ? '' : 't') + (leftFound ? '' : 'l');
-  res.text = _lbRect(x0, y0, x1, y1, W, H, _lbErase(d, W, H, x0, y0, x1, y1, px(0.02, W), px(0.02, W), 3, keep, seeds, lightText ? 'adapt' : false));
+  const seeds = fr.fixed ? 'lrtb' : show ? 'b' : (page === 'l' ? 'R' : rightFound ? 'v' : 'r') + 'b' + (topFound ? '' : 't') + (leftFound ? '' : 'l');
+  res.text = _lbRect(x0, y0, x1, y1, W, H, _lbErase(d, W, H, x0, y0, x1, y1, px(0.02, W), px(0.02, W), 3, keep, seeds, lightText ? 'adapt' : false, true));
 
   if (fr.type) {
     // (After a colour indicator the line starts 4.7% of the card further in and a long one ends nearer the
@@ -867,12 +914,23 @@ function _liveBgApply(box, res) {
     el.style.lineHeight = high.toFixed(2) + 'cqw';
     el.style.fontSize = '';
     const cs = getComputedStyle(el), cqw = parseFloat(cs.lineHeight) / high, base = parseFloat(cs.fontSize) / cqw;
+    // (The width the words need, unrounded and before any turn of a tapped card, not scrollWidth: on a small
+    // card they overflow by less than a pixel, which scrollWidth rounds away while the line is still cut short.)
+    const over = () => {
+      const w0 = el.style.width, m0 = el.style.maxWidth;
+      const room = parseFloat(getComputedStyle(el).width);
+      el.style.width = 'max-content'; el.style.maxWidth = 'none';
+      const need = parseFloat(getComputedStyle(el).width);
+      el.style.width = w0; el.style.maxWidth = m0;
+      return need > room + 0.1;
+    };
     if (cqw > 0 && base > 0) {
-      for (let k = 0.96; k >= least && el.scrollWidth > el.clientWidth + 1; k -= 0.04) el.style.fontSize = (base * k).toFixed(2) + 'cqw';
+      for (let k = 0.96; k >= least && over(); k -= 0.04) el.style.fontSize = (base * k).toFixed(2) + 'cqw';
     }
   };
   const type = box.querySelector('.bf-live-type');
-  if (type && res.type) fitLine(type, res.type, 0.74);
+  // ("Legendary Artifact Creature — Spacecraft" needs about two thirds of the usual size)
+  if (type && res.type) fitLine(type, res.type, 0.62);
   // The name, over the title bar where it was read, else on a drawn bar there.
   const name = box.querySelector('.bf-live-name');
   if (name && res.name) fitLine(name, res.name, 0.66);

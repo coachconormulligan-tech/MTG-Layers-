@@ -794,6 +794,37 @@ function _roomHalfAbilities(p, i) {
   return extractAbilities(t);
 }
 
+// What a card's own printed thresholds give it (CR 721 station, 711 level up): gives maps each ability (lower
+// case) of a station line the card has reached ("4+ | Flying" at 4 or more charge counters) or of its present
+// level band to the printed line that gives it; band holds the printed lines of a leveler's bands ("LEVEL
+// 2-6", "3/3", "First strike"), which the final state has only while the card is at that level.
+function _liveOwnLines(p, printed) {
+  const gives = new Map(), band = new Set();
+  const count = (t) => (p.counters && p.counters[t]) || 0;
+  for (const a of printed) {
+    const m = /^(\d+)\+\s*\|\s*(.+)$/.exec(a);
+    if (!m || count('charge') < +m[1]) continue;
+    const words = m[2].length <= 40 && !/[.:"—]/.test(m[2]) ? m[2].split(/\s*,\s*/) : [m[2]];
+    for (const w of words) gives.set(w.toLowerCase(), a);
+  }
+  const lev = p._levelerData;
+  if (lev) {
+    const first = printed.findIndex(a => /^LEVEL\b/.test(a));
+    if (first >= 0) printed.slice(first).forEach(a => band.add(a));
+    const lvl = count('level');
+    const at = (lev.brackets || []).find(b => b.min > 0 && lvl >= b.min && (b.max == null || lvl <= b.max));
+    for (const i of (at && at.abilityIndices) || []) if (printed[i]) gives.set(printed[i].toLowerCase(), printed[i]);
+  }
+  return { gives, band };
+}
+
+// A Spacecraft prints its P/T box beside the station line it becomes a creature at, and a leveler one on each
+// level band: both stand in the text box's right side, so rewritten text keeps clear of them.
+function _liveSidePlates(p) {
+  if (p.printedPower == null) return '';
+  return p._levelerData ? ' bf-live-sidept-lev' : p._spacecraftData ? ' bf-live-sidept' : '';
+}
+
 // The rules text box, when the abilities are not the printed ones: rewritten on a frame whose text box is in
 // the usual place (an ability the print lacks is marked), else a strip of the gained abilities on the art.
 function _liveTextBoxHtml(p, fs) {
@@ -804,29 +835,37 @@ function _liveTextBoxHtml(p, fs) {
   const column = kind === 'saga' || kind === 'class' || kind === 'token97' || kind.startsWith('flip') || (token && (p.printedAbilities || []).length > 0 && !(p.scryfallData || {}).textless);
   // An ability it has twice is written once ("Flying" from the print and again from Levitation); a keyword
   // line of the print ("Defender, flying") counts word by word. A face-down card shows none of its print.
+  // (A station line "4+ | Flying" or a leveler's band is no keyword line.)
+  const isKeyword = (a) => a.length <= 40 && !/[.:"—|]/.test(a);
   const printed = p.isFaceDown ? [] : (p.printedAbilities || []);
+  const own = _liveOwnLines(p, printed);
   const had = new Set();
   for (const a of printed) {
-    if (a.length <= 40 && !/[.:"—]/.test(a)) a.split(/\s*,\s*/).forEach(w => had.add(w.toLowerCase()));
+    // (only a line the card still has: a leveler's band ability is printed but comes and goes)
+    if (isKeyword(a) && (fs.abilities || []).includes(a)) a.split(/\s*,\s*/).forEach(w => had.add(w.toLowerCase()));
   }
   const abilities = (fs.abilities || []).filter(a => {
     if (printed.includes(a)) return true;
     const k = String(a).toLowerCase();
     if (had.has(k)) return false;
+    // (What a station line the card shows gives it is written in that line: "4+ | Flying" and no "Flying".)
+    if (own.gives.has(k) && (fs.abilities || []).includes(own.gives.get(k))) return false;
     had.add(k);
     return true;
   });
   // (A printed line that names the card is rewritten when the name changes.)
   const name = fs.name || p.name;
   const namesItself = _liveNameChanged(p, fs) && printed.some(a => _replaceThisCard(a, name) !== a);
-  if (kind !== 'room' && !namesItself && abilities.length === printed.length && abilities.every(a => printed.includes(a))) return '';
+  // Unchanged: nothing but the print (and what its own station line or level band gives), and every printed
+  // line there but a level band's, which the card has only at its level.
+  const asPrinted = (a) => printed.includes(a) || own.gives.has(String(a).toLowerCase());
+  if (kind !== 'room' && !namesItself && abilities.every(asPrinted) && printed.every(a => own.band.has(a) || abilities.includes(a))) return '';
   // Paragraphs as a card prints them: keywords share one, comma-separated; Equip and Reconfigure last.
-  const isKeyword = (a) => a.length <= 40 && !/[.:"—]/.test(a);
   const last = (a) => /^(?:equip|reconfigure)\b/i.test(a) ? 1 : 0;
   const parasOf = (list) => {
     const paras = [];
     for (const a of _groupAbilityLines([...list].sort((x, y) => last(x) - last(y)))) {
-      const part = { text: _replaceThisCard(a, name).replace(/\s+([.,;])/g, '$1'), isNew: !printed.includes(a) };
+      const part = { text: _replaceThisCard(a, name).replace(/\s+([.,;])/g, '$1'), isNew: !asPrinted(a) };
       const prev = paras[paras.length - 1];
       if (isKeyword(a) && prev && prev.keywords) {
         part.text = part.text.charAt(0).toLowerCase() + part.text.slice(1);
@@ -903,7 +942,8 @@ function _liveTextBoxHtml(p, fs) {
   }
   const body = paras.length ? bodyOf(paras, true) : '<p class="bf-live-none">No abilities</p>';
   // The printed P/T box sits in the text box's corner: leave it clear (a prepare card's is on the spell's page)
-  const tall = (p.printedPower == null || page === 'l') ? '' : ' bf-live-haspt';
+  const side = kind === 'line' ? _liveSidePlates(p) : '';
+  const tall = (p.printedPower == null || page === 'l' || side) ? side : ' bf-live-haspt';
   // Off the usual frame the box is only known once the image has been read
   return `<div class="bf-live-text${old ? ' bf-live-old' : ''}${tall}${(column || page) ? ' bf-live-wait' : ''}${page ? ' bf-live-page-' + page : ''}${kind === 'token03' ? ' bf-live-text-center' : ''}"${page ? ' data-min="1.8"' : ''} style="font-size:${size.toFixed(1)}cqw">${body}</div>`;
 }
