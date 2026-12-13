@@ -1624,13 +1624,19 @@ function probeSubject(text, sigOf) {
    judged on the card alone; its group half is the group probe's. */
 const SELF_SKIP = '(?:turn|way|ability|abilities|spell|emblem|card|combat|effect|game|phase|step)\\b';
 const SELF_OTHER_OBJ = /\b(?:another|other|target|enchanted|equipped|fortified|each|all)\b|\b(?:a|an|one or more|that|those|any|two or more)\s+(?:[\w\-]+\s+){0,2}?(?:creatures?|permanents?|artifacts?|lands?|enchantments?|tokens?|planeswalkers?|battles?)\b/i;
-// ("becomes a Human", "becomes a 2/2 creature with all creature types": no copy, no choice.)
+// ("becomes a Human", "becomes a 2/2 creature with all creature types": no copy, no choice, and
+// no colour: "becomes a random color" is no type.)
 const SELF_GRANT = "(?:gets? [+-]\\d+\\/[+-]\\d+|(?:ha(?:s|ve)|gains?|loses?) " + P_KW + "(?:(?:,| and|, and) " + P_KW + ")*"
-  + "|becomes? an? (?!cop(?:y|ies)\\b|target\\b|monarch\\b)(?:\\d+\\/\\d+ )?[\\w'\\-]+(?: (?!until\\b)[\\w'\\-]+)*?)";
+  + "|becomes? an? (?!cop(?:y|ies)\\b|target\\b|monarch\\b|(?:random )?colou?r\\b)(?:\\d+\\/\\d+ )?[\\w'\\-]+(?: (?!until\\b)[\\w'\\-]+)*?)";
 const SELF_PLAIN = new RegExp("^" + SELF_GRANT + "(?:(?:,| and|, and) " + SELF_GRANT + ")*(?: until end of turn)?\\.?$", 'i');
 const _reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Does the sentence open with the card as its subject? -> { subj, plain, cond } or null.
-function selfHead(text, itOk) {
+// In a fired ability's text the card's own name reads "this card" (_replaceProperNounSelfRef), so
+// there "this card" is the card too: cardOk. Not where the ability speaks of the card in another
+// zone (FIRED_ZONE_CARD: "Return this card from your graveyard …", "this card is in your hand"),
+// and never in printed static text, where "this card" is the card off the battlefield.
+const FIRED_ZONE_CARD = /\bthis card(?:\s+(?:is|was|would be|is still))?\s+(?:from|in|into|on (?:the )?(?:top|bottom) of)\s+(?:your|a|an|its owner's|their|that player's|the)?\s*(?:\w+'s\s+)?(?:graveyard|hand|library|exile|command zone)\b/i;
+function selfHead(text, itOk, cardOk) {
   let t = text.replace(/^\s*[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*/, '');
   let cond = t !== text;
   const aw = t.replace(/^\s*[A-Z][^{\n.;:"“”—]{0,40}—\s*/, '');
@@ -1642,7 +1648,7 @@ function selfHead(text, itOk) {
   if (pre) cond = true;
   t = t.slice(pre.length);
   const names = subjectCardNames.filter(n => n && n.length > 2).map(_reEsc);
-  const subj = '(?:this\\s+(?!' + SELF_SKIP + ")[A-Za-z][\\w\\-]*" + (names.length ? '|' + names.join('|') : '') + (itOk ? '|it' : '') + ')';
+  const subj = '(?:this\\s+(?!' + SELF_SKIP + ")[A-Za-z][\\w\\-]*" + (cardOk ? '|this\\s+card' : '') + (names.length ? '|' + names.join('|') : '') + (itOk ? '|it' : '') + ')';
   const m = t.match(new RegExp('^(' + subj + ")(?:'s\\s+(?:base\\s+)?(?:power|toughness)\\b[^.]*?\\b(?:is|are)\\b|\\s+(?:gets?|gains?|has|loses?|becomes?|is|can't)\\b)", 'i'));
   if (!m) return null;
   const rest = t.slice(m[1].length).trim();
@@ -2215,16 +2221,16 @@ function subjectFace(card, faceIndex) {
         const bullets = ab.options && /\n\s*•/.test(ab.fullText);
         // "It" is the card after a trigger condition about the card alone, or after a sentence of
         // the same unit about the card alone.
-        const full = String(ab.fullText || ''), condText = full.indexOf(ab.effectText) > 0 ? full.slice(0, full.indexOf(ab.effectText)) : '';
+        const full = String(ab.fullText || ''), cardOk = !FIRED_ZONE_CARD.test(full), condText = full.indexOf(ab.effectText) > 0 ? full.slice(0, full.indexOf(ab.effectText)) : '';
         const condIt = kind === 'trigger' && !bullets && /^\s*(?:when(?:ever)?|at)\b/i.test(condText) &&
-          new RegExp('\\b(?:this\\s+(?!' + SELF_SKIP + ')[a-z][\\w\\-]*' + subjectCardNames.filter(n => n && n.length > 2).map(n => '|' + _reEsc(n)).join('') + ')\\b', 'i').test(condText) &&
+          new RegExp('\\b(?:this\\s+(?!' + SELF_SKIP + ')[a-z][\\w\\-]*' + (cardOk ? '|this\\s+card' : '') + subjectCardNames.filter(n => n && n.length > 2).map(n => '|' + _reEsc(n)).join('') + ')\\b', 'i').test(condText) &&
           !SELF_OTHER_OBJ.test(condText.replace(/\bthis\s+[a-z][\w\-]*/gi, ''));
         for (const unit of bullets ? ab.options : [ab.effectText]) {
           if (!unit) continue;
           let itOk = condIt;
           for (const s of splitSentences(unit)) {
             const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
-            const st = unit.slice(at, s.end), head = noSelf ? null : selfHead(st, itOk);
+            const st = unit.slice(at, s.end), head = noSelf ? null : selfHead(st, itOk, cardOk);
             itOk = !!head && !SELF_OTHER_OBJ.test(st.slice(st.indexOf(head.subj) + head.subj.length));
             const after = noSelf || head ? null : selfAfterGroup(st);
             probe(kind, st, (t, setup) => {
