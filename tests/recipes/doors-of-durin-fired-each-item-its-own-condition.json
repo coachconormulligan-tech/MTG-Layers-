@@ -1,0 +1,16 @@
+{
+  "name": "Doors of Durin — fired: \"it gains trample if you control a Dwarf and hexproof if you control an Elf\", Elf only",
+  "notes": "Found by tests/sweep.py's target check (2026-12-12). The fired trigger kept only the first item: the creature got trample under the Dwarf condition and hexproof was dropped. _writeOutPronounConditionalItems (cards-helpers.js) writes each item out as its own rider, \"If you control an Elf, it gains hexproof until your next turn.\" With an Elf and no Dwarf, the creature put onto the battlefield (picked) gains hexproof and not trample.",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Doors of Durin", "as": "doors" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Llanowar Elves", "as": "elf" },
+    { "fire": "@doors", "trigger": 0, "as": "t" },
+    { "call": ["setTarget", "@t", "@bears"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "abilities": ["Hexproof"] } },
+    { "perm": "Llanowar Elves", "final": { "abilities": ["{T}: Add {G}."] } }
+  ]
+}

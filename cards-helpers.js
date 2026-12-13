@@ -692,6 +692,7 @@ function _writeOutEarthbend(text) {
    the form the rider parser reads (Wedding Invitation). Run on a card's text and on a fired
    ability's; the result holds no such list, so running it twice changes nothing. */
 function _writeOutConditionalItems(text) {
+  text = _writeOutPronounConditionalItems(text);
   if (!/\sif it's\s[^.,\n]+,\s+and\s/i.test(text)) return text;
   return text.replace(
     /((?:(until end of turn),\s+)?[^.,\n"]+?\s(?:gets?|gains?|has)\s[^.,\n"]+?)((?:,\s+(?:and\s+)?(?:gets?|gains?|has)\s[^.,\n"]+?\sif it's\s[^.,\n"]+){2,})\./gi,
@@ -700,6 +701,47 @@ function _writeOutConditionalItems(text) {
         .map(item => item.match(/^(gets?|gains?|has)\s+(.+?)\s+if it's\s+(.+)$/i));
       if (riders.some(r => !r)) return whole;
       return head + '.' + riders.map(r => ` If it's ${r[3]}, it ${r[1]} ${r[2]}${duration ? ' until end of turn' : ''}.`).join('');
+    });
+}
+/* "Until your next turn, it gains trample if you control a Dwarf and hexproof if you control an
+   Elf." (Doors of Durin, fired): a pronoun subject ("it", "they", "that creature") whose items each
+   carry their own "if …" lost every item after the first. Written out as one rider sentence an
+   item, "If you control a Dwarf, it gains trample until your next turn. If you control an Elf, it
+   gains hexproof until your next turn.", the form the rider parser reads; an item without a verb
+   takes the one before it. Only when every item has its own condition, and no condition holds a
+   comma. Running it twice changes nothing. */
+function _writeOutPronounConditionalItems(text) {
+  if (!/\sif\s[^.\n]*\sif\s/i.test(text)) return text;
+  return text.replace(/(^|[.\n]\s*)((?:until (?:end of turn|your next turn),\s+)?)(it|they|that creature)\s+(gains?|gets?|has|have)\s+([^.\n"]+)\./gi,
+    (whole, before, lead, subject, verb, body) => {
+      const keys = [...body.matchAll(/\sif\s/gi)];
+      if (keys.length < 2) return whole;
+      const items = [];
+      let from = 0;
+      for (let i = 0; i < keys.length; i++) {
+        const content = body.slice(from, keys[i].index).trim();
+        let end = body.length, next = body.length;
+        if (i + 1 < keys.length) {
+          const seps = [...body.slice(keys[i].index, keys[i + 1].index).matchAll(/,\s*(?:and\s+)?|\s+and\s+/g)];
+          if (!seps.length) return whole;
+          const last = seps[seps.length - 1];
+          end = keys[i].index + last.index;
+          next = end + last[0].length;
+        }
+        const cond = body.slice(keys[i].index + keys[i][0].length, end).trim();
+        // (Not an item of no condition before them: "gets +2/+0, gains trample if it's red, …" is Aurelia's.)
+        if (!content || !cond || /,/.test(cond) || /,|\b(?:if|until|unless)\b/i.test(content)) return whole;
+        items.push([content, cond]);
+        from = next;
+      }
+      let v = verb;
+      const until = lead ? ' ' + lead.replace(/,\s+$/, '').toLowerCase() : '';
+      const pron = subject.toLowerCase();
+      return before + items.map(([content, cond], i) => {
+        const own = content.match(/^(gains?|gets?|has|have)\s+(.+)$/i);
+        if (own) { v = own[1]; content = own[2]; }
+        return (i ? ' ' : '') + `If ${cond}, ${pron} ${v} ${content}${until}.`;
+      }).join('');
     });
 }
 /* "… put a +1/+1 counter on that creature, it gains haste until end of turn, and it becomes a

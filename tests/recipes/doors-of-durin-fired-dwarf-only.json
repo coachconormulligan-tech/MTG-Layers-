@@ -1,0 +1,16 @@
+{
+  "name": "Doors of Durin — fired: \"it gains trample if you control a Dwarf and hexproof if you control an Elf\", Dwarf only",
+  "notes": "The other half of doors-of-durin-fired-each-item-its-own-condition: with a Dwarf and no Elf, the picked creature gains trample and not hexproof (each item keeps its own condition, none waits for the other).",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Doors of Durin", "as": "doors" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Dwarven Trader", "as": "dwarf" },
+    { "fire": "@doors", "trigger": 0, "as": "t" },
+    { "call": ["setTarget", "@t", "@bears"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "abilities": ["Trample"] } },
+    { "effect": { "source": "Doors of Durin (trigger)", "layer": "6", "type": "add_ability", "target": "Grizzly Bears", "params": { "ability": "Hexproof" } } }
+  ]
+}

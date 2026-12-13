@@ -22,6 +22,9 @@
        (see layerJudge); sentences[].ly = { g: layers made, a: layers allowed, b?: findings }.
        Each word swapped and clause removed in (5) is checked against its own layers
        (see probeSentence); sentences[].lyw = [{ k: 'word' | 'clause', kind, what, layer, want, tried }].
+   (10) A sentence of a fired ability or spell whose subject is a target the site lets you pick
+       ("Target creature gets …", "that creature / it / each of them …" after the one target) is
+       judged on each pick (see targetFace); its checks go in rec.subject.
    (9) The card as printed, and each ability as fired in full, is checked for printed lines the
        parser joined or lost (see lineJoins); rec.lines = [{ ctx, k, line, into, printed, working, events }]. */
 
@@ -1417,7 +1420,10 @@ function amountSetup(text, shortName, ownCard) {
       const basic = kind === 'landTypes' && ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'].includes(sing);
       made.push([sing, { creatureTypes: 'Creature', landTypes: basic ? 'Basic Land' : 'Land', artifactTypes: 'Artifact', enchantmentTypes: 'Enchantment' }[kind] + ' — ' + sing, kind === 'creatureTypes' ? ['B'] : [], '']);
     }
-    if (/(?<!non)\bsnow\b/i.test(A)) made.push(['Snow Clue', 'Snow Artifact — Clue', [], '']);
+    // ("snow lands you control": a snow land; "snow permanents": any snow permanent.)
+    if (/(?<!non)\bsnow\s+lands?\b/i.test(A)) made.push(['Snow Tundra', 'Snow Land', [], '']);
+    else if (/(?<!non)\bsnow\s+creatures?\b/i.test(A)) made.push(['Snow Yeti', 'Snow Creature — Yeti', ['G'], '']);
+    else if (/(?<!non)\bsnow\b/i.test(A)) made.push(['Snow Clue', 'Snow Artifact — Clue', [], '']);
     if (made.length) {
       what.push(made.map(w => w[1]).join('; ') + ' on each side');
       early.push(() => {
@@ -1796,9 +1802,12 @@ const C_COLOR = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
    has a subject of its own ("…, and creatures you control get +1/+0 if {R} was spent": two
    clauses, which the group probe judges apart). -> { lead, subject, kind, parts: [{ text, cond }] }
    or null. Each part's text is a sentence of its own, with the lead ("Until end of turn, ") and
-   the subject in front. */
+   the subject in front; part.content is its words after the subject, without the condition.
+   With free, items of no condition before the first part are parts too, with cond null ("that
+   creature gets +2/+0, gains trample if it's red, and gains vigilance if it's white", Aurelia,
+   Exemplar of Justice; only targetFace asks for them). */
 const PART_VERB = /\b(?:gets?|has|have|gains?|loses?)\b/i;
-function conditionParts(text) {
+function conditionParts(text, free) {
   const raw = String(text || '').trim().replace(/\.\s*$/, '');
   const lead = (raw.match(/^(?:[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*)?(?:[A-Z][^{\n.;:"“”—]{0,40}—\s*)?(?:[Uu]ntil (?:end of turn|your next turn)\s*,\s*)?/) || [''])[0];
   const body = raw.slice(lead.length);
@@ -1810,10 +1819,22 @@ function conditionParts(text) {
   if (kinds.size > 1) return null;
   const v = mask.slice(0, keys[0].index).search(PART_VERB);
   if (v <= 0) return null;
-  const subject = body.slice(0, v).trim(), contents = [], conds = [];
+  const subject = body.slice(0, v).trim(), contents = [], conds = [], freeItems = [];
   let from = v;
   for (let i = 0; i < keys.length; i++) {
     const kEnd = keys[i].index + keys[i][0].length;
+    // (With free, the items before the first conditioned one, each with its own verb.)
+    if (i === 0 && free && /,/.test(mask.slice(from, keys[i].index))) {
+      const seps = [...mask.slice(from, keys[i].index).matchAll(/,\s*(?:and\s+)?/g)], last = seps[seps.length - 1];
+      let at = from;
+      for (const sp of seps) {
+        const item = body.slice(at, from + sp.index).trim();
+        if (!item || !PART_VERB.test(item.split(/\s+/)[0])) return null;
+        freeItems.push(item);
+        at = from + sp.index + sp[0].length;
+      }
+      from = from + last.index + last[0].length;
+    }
     const content = body.slice(from, keys[i].index).trim(), cMask = mask.slice(from, keys[i].index).trim();
     // (A later part with a verb past its first word has a subject of its own.)
     // (Nor a part with an item of no condition: "gets +2/+0, gains trample if it's red".)
@@ -1836,7 +1857,8 @@ function conditionParts(text) {
     const prev = full[i - 1], w = ' ' + c.split(/\s+/)[0] + ' ', at = prev.indexOf(w);
     full.push(at > 0 ? prev.slice(0, at + 1) + c : prev.match(/^\S+/)[0] + ' ' + c);
   });
-  return { lead, subject, kind: [...kinds][0], parts: full.map((c, i) => ({ text: lead + subject + ' ' + c + ' ' + keys[i][1] + ' ' + conds[i] + '.', cond: conds[i] })) };
+  return { lead, subject, kind: [...kinds][0], parts: freeItems.map(c => ({ text: lead + subject + ' ' + c + '.', cond: null, content: c }))
+    .concat(full.map((c, i) => ({ text: lead + subject + ' ' + c + ' ' + keys[i][1] + ' ' + conds[i] + '.', cond: conds[i], content: c }))) };
 }
 
 // The sentence cut into its condition and the rest, or null. (Not a sentence with a condition per
@@ -2127,6 +2149,13 @@ function conditionSetup(text, shortName, ownCard, att, member) {
   setup.failed = false;
   setup.plain = !!(restHead && restHead.plain);
   setup.rest = sc.rest.trim();
+  // The steps about the permanent att names, run on one given permanent (targetFace: each pick in turn).
+  setup.held = (id) => {
+    const on = Battlefield.getPermById(id);
+    for (const s of steps) if (s[3] && on && s[2](on) === false) setup.failed = true;
+    Battlefield._invalidate();
+  };
+  setup.boardSteps = steps.filter(s => !s.pick && !s.memberPick).length;
   return setup;
 }
 
@@ -2653,6 +2682,357 @@ function attachedFace(card, faceIndex) {
   return out;
 }
 
+/* ─── A target the site lets you pick, as a sentence's subject ───
+   "Choose up to one target creature you control. Until end of turn, that creature gets +2/+0, gains
+   trample if it's red, and gains vigilance if it's white." (Aurelia, Exemplar of Justice), "Put a
+   +1/+1 counter on target creature. It gains trample", "Untap up to two target creatures. Each of
+   them gets +1/+1", "Target creature gets +3/+3 until end of turn". A sentence of a fired ability
+   or a spell whose subject is "target …", or "it / they / that <noun> / those <nouns> / each of
+   them / each of those <nouns>" after the unit's one target, read from the text's shape: the unit
+   names exactly one target, a permanent (not a card, spell, player or opponent: the words after
+   "target" up to their first noun), and nothing between that target and the sentence brings in
+   another object (create, a token, reveal, search, exile, return, copy, cast, sacrifice, destroy,
+   "onto the battlefield"). Not a modal unit. Fired on the witness board as the site does it, its
+   picker read (getTargetPickerKind: single or multi; slotted and modal are not judged), and each
+   witness the picker lists (getTargetCandidates, the site's own check on a target) picked in turn:
+   the sentence must change that witness and nothing else, against the same unit with the sentence
+   replaced by "Draw a card." with the same pick ("elsewhere" otherwise; a plain +N/+N that leaves a
+   picked creature as it was is "nobody", and so is a plain keyword list that reaches no pick of a
+   side). With no pick it must change nothing. Rows "target: yours / theirs / none". A side whose
+   picks all stay unchanged under a condition the board does not meet ("for as long as it has an
+   awakening counter on it", "if you control a Dwarf") is judged again with it set up
+   (conditionSetup, "it" in the condition being the picked witness: setup.held runs on each pick).
+   A sentence with a condition per part (conditionParts with its free items, or one condition in all)
+   is also checked part by part (row "target parts"): on each pick, and with each part's board
+   condition set up in turn, it must leave the board as the sentence written out with only the parts
+   whose condition is met, and those without their condition, does ("differs" otherwise): a quality
+   of the target ("if it's red") is met by the witnesses that have it (setup.pick).
+   Still blind, as nothing on the board can be picked: a revealed card or one put onto the battlefield
+   from a library, hand or graveyard (Doors of Durin), a created token, a card returned or exiled
+   and returned, a chosen permanent that is no target ("choose a creature you control", "the chosen
+   creature"), "each of those creatures" after a group no one picks (counters put on each creature a
+   player controls), and a unit with two or more targets (which one "it" is the text does not say). */
+const T_LEAD = /^(?:(?:until (?:end of turn|your next turn|the end of your next turn)|this turn)\s*,\s*)?/i;
+const T_VERB = "(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|are|can't|doesn't|don't)\\b";
+const T_BACK = new RegExp("^(?:it|they|that (?:creature|permanent|land|artifact|enchantment|planeswalker|token|vehicle)|those (?:creatures|permanents|lands|artifacts|enchantments|tokens)|each of (?:those|them)(?: (?:creatures|permanents|lands|artifacts))?)\\s+(?=" + T_VERB + ")", 'i');
+const T_DIRECT = new RegExp("^(?:up to (?:one|two|three|four|five|x|\\d+) |one or two |(?:one|two|three|x|\\d+) )?(?:other )?target [^.,;\"]*?\\s+(?=" + T_VERB + ")", 'i');
+const T_OBJECT = /\b(?:create|creates|token|reveal|reveals|search|exile|exiles|return|returns|cop(?:y|ies)|cast|onto the battlefield|sacrifice|sacrifices|destroy|destroys)\b/i;
+const T_NOUN = /^(?:creatures?|permanents?|lands?|artifacts?|enchantments?|planeswalkers?|battles?|vehicles?|cards?|spells?|players?|opponents?|abilit(?:y|ies)|tokens?|emblems?)$/i;
+const T_NOT_PERMANENT = /^(?:cards?|spells?|players?|opponents?|abilit(?:y|ies)|emblems?)$/i;
+const T_PLAIN = new RegExp("^" + S_PLAIN_GRANT + "(?: and " + S_PLAIN_GRANT + ")?(?: until end of turn)?\\.?$", 'i');
+// The words after "target" up to their first noun name a permanent (a subtype word counts as one).
+function _targetIsPermanent(tail) {
+  const words = tail.replace(/[,]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 7);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i].replace(/[^\w'\-]/g, '');
+    if (T_NOUN.test(w) || (/^[A-Z]/.test(w) && _subtypeOf(w.replace(/s$/, '')))) {
+      if (T_NOT_PERMANENT.test(w)) return false;
+      const next = (words[i + 1] || '').replace(/[^\w]/g, '');
+      return !/^(?:cards?|spells?)$/i.test(next);
+    }
+  }
+  return false;
+}
+const _listJoin = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
+
+function targetFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex);
+  const typeLine = face.type_line || card.type_line || '';
+  const isSpell = /\b(?:Instant|Sorcery)\b/.test(typeLine);
+  if (/\bStickers\b/.test(typeLine)) return [];
+  const W = _stripReminderText(face.oracle_text || '');
+  const out = [];
+  if (!/\btarget\b|\bonto the battlefield\b/i.test(W)) return out;
+  const shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
+  // The sentences of one unit (a fired ability's effect text, or a spell's text) to judge: [{ at, end, t, rest }].
+  const sentencesOf = (unit) => {
+    const mask = unit.replace(/"[^"]*"|“[^”]*”/g, (q) => 'Q'.repeat(q.length));
+    const tg = [...mask.matchAll(/\btarget\b/gi)];
+    if (/\n\s*•|\bchoose (?:one|two|three|one or more|one or both|any number)(?: or more)?\s*[—-]/i.test(unit)) return [];
+    // (A card put onto the battlefield from elsewhere, which the site may offer as a pick of its own:
+    // "put it onto the battlefield … It gains haste". Judged only if the site gives it a picker.)
+    const put = !tg.length && mask.match(/\bput [^.;]{0,60}? onto the battlefield\b/i);
+    if (tg.length !== 1 && !put) return [];
+    const tAt = put ? put.index : tg[0].index;
+    if (!put && !_targetIsPermanent(unit.slice(tAt + 6).split(/[.;:]/)[0])) return [];
+    const got = [];
+    for (const s of splitSentences(unit)) {
+      const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
+      const t = unit.slice(at, s.end), lt = (t.match(T_LEAD) || [''])[0], body = t.slice(lt.length);
+      const direct = T_DIRECT.test(body) && at <= tAt && tAt < s.end;
+      const back = !direct && at > tAt && T_BACK.test(body) && (put ? !/\b(?:create|token|target)\b/i.test(mask.slice(tAt, at)) : !T_OBJECT.test(mask.slice(tAt, at)));
+      if (!direct && !back) continue;
+      const subj = (body.match(direct ? T_DIRECT : T_BACK) || [''])[0];
+      let rest = body.slice(subj.length), other = null;
+      // (The site keeps no regeneration: "It can't be regenerated" shows on no state.)
+      if (/^can't be regenerated\b/i.test(rest.trim())) continue;
+      // A second subject in the same sentence ("… and this card gets +X/+0", "… and other creatures
+      // you control get +1/+1"): only the target's clause is judged; the other stays in the baseline.
+      const rm = rest.replace(/"[^"]*"|“[^”]*”/g, (q) => 'Q'.repeat(q.length));
+      const om = rm.match(new RegExp("(,?\\s+and\\s+|,\\s+then\\s+)(?!(?:it|its|they|that \\w+|those \\w+)\\s)((?:[\\w'’\\-+\\/]+\\s+){1,6}?)(?=" + T_VERB + ")", 'i'));
+      if (om && !/\b(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|are|can't|and|or)\b/i.test(om[2])) {
+        other = rest.slice(om.index + om[1].length);
+        rest = rest.slice(0, om.index) + (/\.\s*$/.test(rest) ? '.' : '');
+      }
+      // The baseline: the sentence gone, but a target named by it still picked, so that what points
+      // back to it later ("Goad it", "that creature gets +4/+4 instead") still does: "<the target> gets
+      // +0/+0 until end of turn." (a target effect that changes nothing).
+      const keep = direct ? _capFirst(subj.trim()) + ' ' + (/\beach$/i.test(subj.trim()) || /^(?:up to (?:two|three|four|five|x|\d+)|one or two|two|three|x|\d+)\b/i.test(subj.trim()) ? 'get' : 'gets') + ' +0/+0 until end of turn. ' : '';
+      const base = (keep + (other ? _capFirst(lt + other) : '')).trim() || 'Draw a card.';
+      // (Something later in the unit may set the sentence aside: "… instead".)
+      const later = unit.slice(s.end), before = unit.slice(0, at);
+      got.push({ at, end: s.end, t, lt, subj: subj.trim(), rest, other, base, direct, put: !!put,
+        hedged: /\binstead\b/i.test(later) || /\b(?:if|unless|when you do|as long as|you may)\b/i.test(before) });
+    }
+    return got;
+  };
+  // Jobs: [ctx, unit, fire(u, setup) -> source id] where fire builds a fresh board with the unit's
+  // text changed to u, fires or casts it, and returns { src, id } (id: what holds the picker).
+  const jobs = [];
+  witnessBoard = true;
+  try {
+    if (isSpell) {
+      for (const sn of sentencesOf(W)) jobs.push(['spell', W, sn, (u, setup) => {
+        const sp = addCard(withOracle(card, faceIndex, u), faceIndex, true);
+        if (setup) { setup.early(sp); setup.late(sp); }
+        return { src: sp.id, id: sp.id };
+      }]);
+    } else {
+      const base0 = addCard(withOracle(card, faceIndex, W), faceIndex, false), st0 = Battlefield.getAllFinalStates().get(base0.id);
+      const abilities = ((st0 && st0.abilities) || []).slice();
+      const abs = [
+        ...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
+        ...Battlefield.extractActivatedAbilities(abilities)
+          .filter(a => !(a.isMonstrosity || a.isCrew || a.isSaddle || a.isEquip || a.isReconfigure || a.isFortify)).map(a => ['activated', a]),
+      ];
+      for (const [kind, ab] of abs) {
+        const unit = ab.effectText;
+        if (!unit || (ab.options && /\n\s*•/.test(ab.fullText))) continue;
+        for (const sn of sentencesOf(unit)) jobs.push([kind, unit, sn, (u, setup, read) => {
+          const base = addCard(withOracle(card, faceIndex, W), faceIndex, false);
+          if (setup) setup.early(base);
+          const states = Battlefield.getAllFinalStates();
+          return fireAbility(base, withText(ab, unit, u), kind, u, states, null, (pseudo) => {
+            if (setup) setup.late(pseudo);
+            return read({ src: base.id, id: pseudo ? pseudo.id : null });
+          });
+        }]);
+      }
+    }
+    for (const [ctx, unit, sn, fire] of jobs) {
+      try { out.push(judgeTarget(ctx, unit, sn, fire, shortName, card)); }
+      catch (e) { out.push({ ctx, text: sn.t, rows: [{ k: 'error', what: sn.subj, verdict: 'error', msg: String(e && e.message) }] }); }
+    }
+  } finally { witnessBoard = false; }
+  return out;
+}
+
+// Reads the board for no pick and for each pick: { kind, cands, none, at: Map(witness index -> sig) }.
+// picks null: every witness the picker lists. held, when given, is run on each pick before it is read.
+function _readPicks(h, picks, held, ask) {
+  // (A source whose power and toughness count the board, Gaea's Liege counting Forests, may change
+  // with what the sentence does to a witness: its power and toughness are left out.)
+  const countPT = Battlefield.effects.some(e => e.sourceId === h.src && (e.type === EFFECT_TYPE.CDA_PT || (e.params && (e.params.forEachDesc || e.params.useCountOf))));
+  const sig = () => { const g = boardSig(h.src); if (countPT) { const st = JSON.parse(g[g.length - 1] === 'none' ? 'null' : g[g.length - 1]); if (st) { st[5] = st[6] = null; g[g.length - 1] = JSON.stringify(st); } } return g; };
+  // Everything the site asks about the fired ability or spell answered Yes ("When you do", kicked).
+  if (ask && h.id) {
+    const p = Battlefield.getPermById(h.id);
+    for (const n of [1, 2, 3, 4, 5, 6]) if (p && p['additionalCostLabel' + (n > 1 ? n : '')]) Battlefield.setAdditionalCostPaid(h.id, true, n);
+    Battlefield._invalidate();
+  }
+  const res = { kind: 'none', cands: [], none: sig(), at: new Map() };
+  if (!h.id) return res;
+  const fs = Battlefield.getAllFinalStates();
+  const pk = getTargetPickerKind(h.id, fs.get(h.id));
+  res.kind = pk.kind;
+  if (pk.kind !== 'single' && pk.kind !== 'multi') return res;
+  const r = getTargetCandidates(h.id, pk.kind === 'multi' ? { kind: 'multi', slotIndex: 0 } : { kind: 'single' });
+  res.cands = ((r && r.candidates) || []).map(c => witnessIds.indexOf(c.id)).filter(i => i >= 0);
+  for (const i of picks || res.cands) {
+    const wid = witnessIds[i];
+    if (pk.kind === 'multi') Battlefield.setMultiTarget(h.id, 0, wid); else Battlefield.setTarget(h.id, wid);
+    Battlefield._invalidate();
+    if (held) held(wid);
+    res.at.set(i, sig());
+  }
+  return res;
+}
+
+// A target no witness fits ("target attacking Zombie", "target Kavu creature", "target creature with
+// a +1/+1 counter on it"): judged again with a witness made from the target's own words added to
+// each side (subjectWitness, as for a group subject).
+function judgeTarget(ctx, unit, sn, fire, shortName, card) {
+  const got = _judgeTargetOnce(ctx, unit, sn, fire, shortName, card);
+  const pr = got.rows.filter(r => /^target: (?:yours|theirs)$/.test(r.k));
+  if (pr.length !== 2 || !pr.every(r => r.hit === 'no witness of this side listed')) return got;
+  const S = sn.subj.replace(/^(?:up to \w+ |one or two |\w+ )?(?:other )?target\s+/i, '').replace(/\s+each$/i, '');
+  const ps = (S.match(/\b[A-Z][\w'\-]*\b/g) || []).map(w => { const sing = _subtypeOf(w) ? w : _ownSingular(w); const kind = _subtypeOf(sing); return kind ? { kind, sing } : null; }).filter(Boolean);
+  const w = subjectWitness(S, ps, subjectState(S));
+  const was = extraW;
+  extraW = was.concat([w]);
+  try {
+    const again = _judgeTargetOnce(ctx, unit, sn, fire, shortName, card);
+    again.rows.forEach(r => { r.witness = w[0] + ' (' + w[1] + ')'; });
+    return again;
+  } catch (e) { return got; } finally { extraW = was; }
+}
+
+function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
+  const WC = W_CARDS.concat(extraW), n = WC.length;
+  const nameOf = (i) => i >= 2 * n ? 'the card' : (i < n ? 'my ' : 'their ') + WC[i % n][0];
+  const names = (aff) => aff.map((y, i) => y ? nameOf(i) : null).filter(Boolean).join(', ') || 'nothing';
+  const diff = (a, b) => a.map((x, i) => x !== b[i]);
+  const isCreature = (i) => /Creature/.test(WC[i % n][1]);
+  // read(u, picks, setup) -> _readPicks on a board with the sentence replaced by u.
+  let curPick = null, ask = false;
+  const read = (u, picks, setup) => {
+    const text = unit.slice(0, sn.at) + u + unit.slice(sn.end);
+    const go = (h) => _readPicks(h, picks, setup && setup.held ? (wid) => { curPick = wid; setup.held(wid); } : null, ask);
+    curPick = null;
+    if (setup) setup.failed = false;
+    const h = fire(text, setup, go);
+    return h && h.at ? h : go(h);
+  };
+  const rows = [];
+  const said = (su) => su.what.join('; ').replace(/the permanent it is attached to/g, 'the picked target').replace(/attached to a witness that is/g, 'a picked target that is') + (su.failed ? ' (refused)' : '');
+  const boost = /^gets? [+-]?(\d+)\/[+-]?(\d+)\b/i.test(sn.rest) && !/^gets? [+-]?0\/[+-]?0\b/i.test(sn.rest);
+  const plain = !/—/.test(sn.t) && !sn.hedged && T_PLAIN.test(sn.rest.trim());
+  const cp = sn.other ? null : conditionParts(sn.t, true);
+  const sc = cp ? null : _selfCondition(sn.t);
+  const conditional = !!(cp || sc) || /\b(?:if|as long as|unless)\b/i.test(sn.rest.replace(/"[^"]*"/g, ''));
+  const reach = (setup) => {
+    const orig = read(sn.t, null, setup);
+    if (orig.kind !== 'single' && orig.kind !== 'multi')
+      return { orig, rows: [{ k: 'target: yours', what: sn.subj, verdict: 'inert', hit: orig.kind === 'none' ? 'no target picker' : orig.kind + ' picker, not judged' }] };
+    const rest = read(sn.base, orig.cands, setup);
+    const rs = [];
+    for (const [k, mine] of [['target: yours', true], ['target: theirs', false]]) {
+      const picks = orig.cands.filter(i => (i < n) === mine);
+      const row = { k, what: sn.subj };
+      if (!picks.length) { rs.push(Object.assign(row, { verdict: 'inert', hit: 'no witness of this side listed' })); continue; }
+      let worst = null;
+      const rank = { elsewhere: 3, nobody: 2, ok: 1, quiet: 0 };
+      for (const i of picks) {
+        const aff = diff(orig.at.get(i), rest.at.get(i) || rest.none);
+        const v = aff.some((y, j) => y && j !== i) ? 'elsewhere' : aff[i] ? 'ok' : boost && plain && isCreature(i) ? 'nobody' : 'quiet';
+        if (!worst || rank[v] > rank[worst.v]) worst = { v, i, aff };
+      }
+      row.on = nameOf(worst.i);
+      row.hit = names(worst.aff);
+      row.verdict = worst.v !== 'quiet' ? worst.v : plain && !conditional ? 'nobody' : 'inert';
+      if (setup && setup.failed) row.refused = true;
+      rs.push(row);
+    }
+    // With no pick the sentence changes nothing (said only when a pick reached somebody).
+    const aff0 = diff(orig.none, rest.none);
+    rs.push({ k: 'target: none', what: sn.subj, hit: names(aff0),
+      verdict: aff0.some(Boolean) ? 'elsewhere' : rs.some(r => r.verdict === 'ok' || r.verdict === 'elsewhere') ? 'ok' : 'inert' });
+    return { orig, rows: rs };
+  };
+  let { rows: rr } = reach(null);
+  // Every pick unchanged: judged again with what the site asks answered Yes ("When you do").
+  const quiet = (r) => r.verdict === 'inert' && /^target: (?:yours|theirs)$/.test(r.k) && r.on;
+  if (rr.some(quiet)) {
+    ask = true;
+    try {
+      const again = reach(null).rows;
+      rr = rr.map((r, i) => quiet(r) && again[i] && again[i].k === r.k && again[i].verdict !== 'inert' ? Object.assign({}, again[i], { asked: 'everything asked' }) : r);
+      if (!rr.some(r => r.asked)) ask = false;
+    } catch (e) { ask = false; }
+  }
+  // Every pick unchanged under a condition the board does not meet: judged again with it set up.
+  if (sc && rr.some(r => r.verdict === 'inert' && /^target: (?:yours|theirs)$/.test(r.k) && r.on)) {
+    const su = conditionSetup(sn.t, shortName, card, () => curPick);
+    if (su && su.boardSteps) {
+      try {
+        const again = reach(su).rows;
+        rr = rr.map((r, i) => r.verdict !== 'inert' || !r.on || !again[i] || again[i].k !== r.k ? r
+          : again[i].verdict !== 'inert' ? Object.assign({}, again[i], { condition: said(su) })
+          : Object.assign({}, r, { condTried: said(su) }));
+      } catch (e) { /* keep the first reading */ }
+    }
+  }
+  // Every pick unchanged and the sentence has an amount: judged again with some of it on the board
+  // (amountSetup: counters on the card, permanents of the counted kind, graveyard cards, a count
+  // typed in). A +N/+N by an amount that still changes no pick is "nobody".
+  const amt = rr.some(quiet) ? amountSetup(sn.t, shortName, null) : null;
+  if (amt && amt.what.length) {
+    try {
+      const again = reach(amt).rows;
+      rr = rr.map((r, i) => !quiet(r) || !again[i] || again[i].k !== r.k ? r
+        : again[i].verdict !== 'inert' ? Object.assign({}, again[i], { amount: amt.what.join('; ') })
+        : /^gets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(sn.rest) && !conditional && !sn.hedged && !/—/.test(sn.t)
+          ? Object.assign({}, r, { verdict: 'nobody', amount: amt.what.join('; ') }) : Object.assign({}, r, { amountTried: amt.what.join('; ') }));
+      // (With no pick, then, as the picks were read.)
+      const ni = rr.findIndex(r => r.k === 'target: none');
+      if (ni >= 0 && rr[ni].verdict === 'inert' && rr.some(r => r.amount && r.verdict !== 'nobody') && again[ni] && again[ni].k === 'target: none')
+        rr[ni] = Object.assign({}, again[ni], { amount: amt.what.join('; ') });
+    } catch (e) { /* keep the first reading */ }
+  }
+  rows.push(...rr);
+  // A condition per part, or one for the whole about a quality of the target: the sentence against
+  // itself written apart. A part whose condition is a quality of the target ("if it's red") is
+  // written with no condition on the picks that have the quality and left out on the others; a
+  // part with any other condition is a sentence of its own that keeps it ("If you control an Elf,
+  // it gains hexproof until your next turn.", the subject a pronoun once the target is named),
+  // and each such condition is set up in turn (conditionSetup, "it" being the pick).
+  const parts = cp ? cp.parts : sc ? [{ text: sn.t, cond: sc.cond, content: null }] : null;
+  const setups = parts ? parts.map(p => p.cond ? conditionSetup(p.text, shortName, card, () => curPick) : null) : [];
+  if (parts && parts.some(p => p.cond) && (cp || (setups[0] && setups[0].pick))) {
+    const lead = cp ? cp.lead : sn.lt, subject = cp ? cp.subject : null;
+    if (setups.some((su, j) => parts[j].cond && !su)) {
+      rows.push({ k: 'target parts', what: parts.filter(p => p.cond).map(p => p.cond).join('; '), verdict: 'inert', hit: 'condition not read' });
+    } else {
+      const until = lead ? ' ' + lead.replace(/,\s*$/, '').trim().toLowerCase() : '';
+      const writeOut = (met) => {
+        if (!cp) return met[0] ? _capFirst(sn.lt + _selfCondition(sn.t).rest.replace(/^until (?:end of turn|your next turn)\s*,\s*/i, '')) : sn.base;
+        const plainItems = parts.filter((p, j) => met[j] && (!p.cond || setups[j].pick)).map(p => p.content);
+        const own = parts.filter((p, j) => p.cond && !setups[j].pick);
+        const out = [];
+        let named = false;
+        if (plainItems.length) { out.push(_capFirst(lead + subject + ' ' + _listJoin(plainItems) + '.')); named = true; }
+        else if (sn.direct && own.length) { out.push(sn.base.replace(/\s*Draw a card\.\s*$/, '').trim()); named = true; }
+        const pron = named && sn.direct ? 'it' : subject.toLowerCase();
+        for (const p of own) out.push(cp.kind === 'if' ? 'If ' + p.cond + ', ' + pron + ' ' + p.content + until + '.'
+          : _capFirst(pron + ' ' + p.content + until + ' ' + (/^for /i.test(p.text.slice((lead + subject + ' ' + p.content).length).trim()) ? 'for ' : '') + 'as long as ' + p.cond + '.'));
+        return out.join(' ').trim() || sn.base;
+      };
+      const tries = [[-1, 'no condition set up']].concat(setups.map((su, j) => su && su.boardSteps ? [j, 'part ' + (j + 1) + ' of ' + parts.length + ': ' + parts[j].cond] : null).filter(Boolean));
+      for (const [tj, what] of tries) {
+        const su = tj >= 0 ? setups[tj] : null, row = { k: 'target parts', what };
+        try {
+          const orig = read(sn.t, null, su);
+          if (!orig.cands.length) { rows.push(Object.assign(row, { verdict: 'inert', hit: 'no pick' })); continue; }
+          // Which qualities each pick has (setup.pick); every other part keeps its condition.
+          const byText = new Map();
+          for (const i of orig.cands) {
+            const met = parts.map((p, j) => !p.cond || !setups[j].pick || setups[j].pick(WC[i % n]));
+            const t = writeOut(met);
+            if (!byText.has(t)) byText.set(t, []);
+            byText.get(t).push(i);
+          }
+          const none = read(sn.base, orig.cands, su);
+          let bad = null, reached = false;
+          for (const [t, picks] of byText) {
+            const want = read(t, picks, su);
+            for (const i of picks) {
+              const got = orig.at.get(i), w = want.at.get(i) || want.none;
+              if (diff(got, none.at.get(i) || none.none).some(Boolean)) reached = true;
+              const d = diff(got, w);
+              if (d.some(Boolean) && !bad) bad = { i, d, t, aff: diff(got, none.at.get(i) || none.none), wantAff: diff(w, none.at.get(i) || none.none) };
+            }
+          }
+          if (bad) Object.assign(row, { verdict: 'differs', on: nameOf(bad.i), hit: names(bad.aff), apartHit: names(bad.wantAff), differ: names(bad.d), tried: bad.t });
+          else Object.assign(row, { verdict: reached ? 'ok' : 'inert', hit: reached ? 'as written apart' : 'nothing' });
+          if (su) row.condition = said(su);
+        } catch (e) { Object.assign(row, { verdict: 'error', msg: String(e && e.message) }); }
+        rows.push(row);
+      }
+    }
+  }
+  return { ctx: ctx === 'spell' ? 'spell' : ctx, text: sn.t, rows };
+}
+
 /* ─── Count probe (python3 tests/sweep.py --counts) ───
    Every "for each …" / "the number of …" count the parser hands to _computeForEachCount
    (params.forEachDesc, params.useCountOf) and every "where X is the number of …" of a fired
@@ -2963,6 +3343,8 @@ function countsFace(card, faceIndex) {
       catch (e) { rec.subject = [{ ctx: 'face', text: '', rows: [{ k: 'error', what: '', verdict: 'error', msg: String(e && e.message) }] }]; }
       try { const att = attachedFace(card, fi); if (att.length) rec.subject = (rec.subject || []).concat(att); }
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: '', verdict: 'error', msg: String(e && e.message) }] }]); }
+      try { const tgt = targetFace(card, fi); if (tgt.length) rec.subject = (rec.subject || []).concat(tgt); }
+      catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       print('@@SWEEP ' + JSON.stringify(rec));
     }
   }

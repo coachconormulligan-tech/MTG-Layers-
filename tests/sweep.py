@@ -35,6 +35,11 @@ tests/sweep/report.md and tests/sweep/singletons.md. No network. Two kinds of re
      board: attached to one of my witnesses, then to one of theirs, it must reach that witness
      alone ("elsewhere" if it reaches another, "nobody" for a plain +N/+N or keyword list that
      reaches no one), and unattached it must reach nobody (attachedFace in tests/sweep.js).
+     A sentence of a fired ability or spell whose subject is a target the site lets you pick
+     ("Target creature gets ...", "that creature / it / each of them ..." after the unit's one
+     target) is fired and each witness its picker lists picked in turn: it must change that
+     witness alone, and nothing with no pick; parts with their own conditions ("gains trample
+     if it's red") must do what the parts written apart do (targetFace in tests/sweep.js).
      A sentence whose subject is the card itself ("This creature gets ...", the card's name,
      and in a fired ability "it" after a trigger condition about the card alone) must change
      the card and no witness ("elsewhere", confirmed with the sentence alone on the card);
@@ -740,6 +745,8 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'self': 'The card itself',
                  'self clause': 'The card itself, after another subject',
                  'parts': 'Each part with its own condition',
+                 'target: yours': 'A target of yours', 'target: theirs': 'A target of theirs',
+                 'target: none': 'A target not picked', 'target parts': 'Each part about a target',
                  'error': 'Error'}
 
 
@@ -805,7 +812,14 @@ def write_subject(records):
          'the condition met on both, it is **nobody**. A self clause after another subject ("... and this creature gets +2/+0") is '
          'judged as a self sentence, against the sentence without that clause. A sentence with a condition per part ("has trample '
          'as long as you control a Beast, haste as long as you control a Goblin, ...") has each part judged alone with its own condition set up, '
-         'and must leave the board as its parts written apart do, with no condition set up and with each part\'s alone (**differs** otherwise). A Vehicle is crewed. An inert check '
+         'and must leave the board as its parts written apart do, with no condition set up and with each part\'s alone (**differs** otherwise). '
+         'A sentence of a fired ability or a spell whose subject is a target ("Target creature gets ...", or "it / that creature / those '
+         'creatures / each of them" after the unit\'s one target, or after a card put onto the battlefield that the site offers as a pick) '
+         'is fired and each witness its picker lists is picked in turn: the sentence must change that witness alone (**elsewhere** '
+         'otherwise; **nobody** for a plain +N/+N or keyword list that changes no pick), and nothing with no pick. A target no witness '
+         'fits gets one made from its words; a condition or amount the board lacks is set up. Its parts with their own conditions '
+         '("gains trample if it\'s red", "hexproof if you control an Elf") must leave the board as the parts written apart do (**differs**). '
+         'A Vehicle is crewed. An inert check '
          'says nothing either way. A finding means "check this card".\n',
          '%d checks on %d cards; %d findings on %d cards.%s\n' % (
              total, len(cards), len(findings), len({f['card'] for f in findings}),
@@ -1179,7 +1193,7 @@ def main():
                     if row.get('witness'):
                         print('                      witness added to each side: %s' % row['witness'])
                     if row.get('on'):
-                        print('                      attached to: %s, reaches %s' % (row['on'], row.get('hit')))
+                        print('                      %s: %s, reaches %s' % ('picked' if row['k'].startswith('target') else 'attached to', row['on'], row.get('hit')))
                     if row.get('mirror'):
                         print('                      attached to %s instead, it is reached' % row['mirror'])
                     if row.get('standIn'):
@@ -1200,8 +1214,9 @@ def main():
                     if row.get('differ'):
                         print('                      they differ on: %s' % row['differ'])
                     if row.get('tried'):
-                        print('                      swapped: %s' % row['tried'])
-                        print('                      reaches: %s' % row.get('hitAfter', ''))
+                        print('                      %s: %s' % ('written apart' if row['k'] == 'target parts' else 'swapped', row['tried']))
+                        if row['k'] != 'target parts':
+                            print('                      reaches: %s' % row.get('hitAfter', ''))
         return 0
 
     if args.report:
