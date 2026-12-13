@@ -1784,9 +1784,66 @@ const _cNum = (w) => C_NUM[String(w).toLowerCase()] || parseInt(w, 10) || null;
 const C_CARD_TYPES = ['Creature', 'Instant', 'Sorcery', 'Land', 'Artifact', 'Enchantment', 'Planeswalker', 'Battle'];
 const C_PERMANENT_TYPES = ['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker'];
 const C_COLOR = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
-// The sentence cut into its condition and the rest, or null.
+/* A sentence with a condition per part: "This creature has trample as long as you control a Beast,
+   haste as long as you control a Goblin, …" (Tribal Golem, Tek), "Equipped creature has lifelink
+   if you control a Cleric, deathtouch if you control a Rogue, …" (Multiclass Baldric), "Each
+   creature you control has vigilance if it's white, hexproof if it's blue, …" (Scion of Draco),
+   "… gain protection from white if you control a Plains, from blue if you control an Island, …"
+   (Dominaria's Judgment). Read from the text's shape alone: one subject, then two or more parts,
+   each "<what> as long as / if <condition>", joined by "," / ", and" / "and"; a part without a verb
+   takes the one before it ("haste" -> "has haste"; "from blue" -> "gain protection from blue").
+   Not a sentence that opens with a condition, mixes "as long as" and "if", or whose later part
+   has a subject of its own ("…, and creatures you control get +1/+0 if {R} was spent": two
+   clauses, which the group probe judges apart). -> { lead, subject, kind, parts: [{ text, cond }] }
+   or null. Each part's text is a sentence of its own, with the lead ("Until end of turn, ") and
+   the subject in front. */
+const PART_VERB = /\b(?:gets?|has|have|gains?|loses?)\b/i;
+function conditionParts(text) {
+  const raw = String(text || '').trim().replace(/\.\s*$/, '');
+  const lead = (raw.match(/^(?:[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*)?(?:[A-Z][^{\n.;:"“”—]{0,40}—\s*)?(?:[Uu]ntil (?:end of turn|your next turn)\s*,\s*)?/) || [''])[0];
+  const body = raw.slice(lead.length);
+  if (/^(?:as long as|for as long as|if|when|whenever|at|during|while|unless|as)\b/i.test(body)) return null;
+  const mask = body.replace(/"[^"]*"|“[^”]*”/g, (q) => 'Q'.repeat(q.length));
+  const keys = [...mask.matchAll(/\s((?:for\s+)?as long as|if)\s/gi)];
+  if (keys.length < 2) return null;
+  const kinds = new Set(keys.map(k => /^if$/i.test(k[1]) ? 'if' : 'as long as'));
+  if (kinds.size > 1) return null;
+  const v = mask.slice(0, keys[0].index).search(PART_VERB);
+  if (v <= 0) return null;
+  const subject = body.slice(0, v).trim(), contents = [], conds = [];
+  let from = v;
+  for (let i = 0; i < keys.length; i++) {
+    const kEnd = keys[i].index + keys[i][0].length;
+    const content = body.slice(from, keys[i].index).trim(), cMask = mask.slice(from, keys[i].index).trim();
+    // (A later part with a verb past its first word has a subject of its own.)
+    // (Nor a part with an item of no condition: "gets +2/+0, gains trample if it's red".)
+    if ((i > 0 && cMask.search(PART_VERB) > 0) || /,/.test(cMask)) return null;
+    let condEnd = body.length;
+    if (i + 1 < keys.length) {
+      const seps = [...mask.slice(kEnd, keys[i + 1].index).matchAll(/,\s*(?:and\s+)?|\s+and\s+/g)];
+      if (!seps.length) return null;
+      const last = seps[seps.length - 1];
+      condEnd = kEnd + last.index;
+      from = condEnd + last[0].length;
+    }
+    const cond = body.slice(kEnd, condEnd).trim();
+    if (!content || !cond || /[,;:]/.test(mask.slice(kEnd, condEnd))) return null;
+    contents.push(content); conds.push(cond);
+  }
+  const full = [];
+  contents.forEach((c, i) => {
+    if (i === 0 || PART_VERB.test(c.split(/\s+/)[0])) { full.push(c); return; }
+    const prev = full[i - 1], w = ' ' + c.split(/\s+/)[0] + ' ', at = prev.indexOf(w);
+    full.push(at > 0 ? prev.slice(0, at + 1) + c : prev.match(/^\S+/)[0] + ' ' + c);
+  });
+  return { lead, subject, kind: [...kinds][0], parts: full.map((c, i) => ({ text: lead + subject + ' ' + c + ' ' + keys[i][1] + ' ' + conds[i] + '.', cond: conds[i] })) };
+}
+
+// The sentence cut into its condition and the rest, or null. (Not a sentence with a condition per
+// part: read by its last condition alone, every other part was judged under the wrong one.)
 function _selfCondition(text) {
-  let t = text.replace(/^\s*[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*/, '').replace(/^\s*[A-Z][^{\n.;:"“”—]{0,40}—\s*/, '').trim();
+  if (conditionParts(text)) return null;
+  let t =text.replace(/^\s*[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*/, '').replace(/^\s*[A-Z][^{\n.;:"“”—]{0,40}—\s*/, '').trim();
   t = t.replace(/^until (?:end of turn|your next turn)\s*,\s*/i, '');
   let m = t.match(/^(as long as|for as long as|during|while)\s+([^,]+),\s*(.+)$/i);
   if (m) return { kind: m[1].toLowerCase(), cond: m[2].trim(), rest: m[3] };
@@ -1965,6 +2022,13 @@ function conditionSetup(text, shortName, ownCard, att, member) {
       got.witness = w;
       return got;
     }
+    // A quality of each one ("Each creature you control has vigilance if it's white"): no step, but
+    // which witnesses meet it (memberPick); the board has one of every colour.
+    if ((m = s.match(/^(white|blue|black|red|green)$/i))) {
+      const got = [2, 'the ' + m[1].toLowerCase() + ' witnesses', () => true];
+      got.memberPick = (w) => w[2].includes(C_COLOR[m[1].toLowerCase()]);
+      return got;
+    }
     return null;
   };
   const selfStep = (s) => {
@@ -2058,10 +2122,62 @@ function conditionSetup(text, shortName, ownCard, att, member) {
   setup.witnesses = steps.filter(s => s.witness).map(s => s.witness);
   const picks = steps.filter(s => s.pick).map(s => s.pick);
   setup.pick = picks.length ? (w) => picks.every(f => f(w)) : null;
+  const mPicks = steps.filter(s => s.memberPick).map(s => s.memberPick);
+  setup.memberPick = mPicks.length ? (w) => mPicks.every(f => f(w)) : null;
   setup.failed = false;
   setup.plain = !!(restHead && restHead.plain);
   setup.rest = sc.rest.trim();
   return setup;
+}
+
+// A group subject of "each / every …" ({ S, ps }: its words and subtype parts), for which "it" in
+// a condition is each one of the group (conditionSetup's member); else null.
+function memberOf(text) {
+  const sc0 = subjectClauses(text), c00 = sc0.clauses[0], sp0 = c00 && subjectParts(text, sc0.m, c00.a, c00.v);
+  return sp0 && /^\s*(?:each|every)\b/i.test(sp0.S) ? { S: sp0.S.trim(), ps: sp0.parts.filter(p => p.k === 'subtype') } : null;
+}
+
+/* A sentence with a condition per part (conditionParts), against its parts written apart, one line
+   each (a line carries one condition, so the parts each keep theirs): with no condition set up, and
+   then with each part's condition alone set up, the board must be the same either way, so no part
+   shows under another part's condition and none is lost ("differs", where they differ). A part's
+   condition the setup cannot read is "inert". A condition on each one of the group ("if it's
+   white", memberPick) also asks that the part alone reach only the witnesses that meet it
+   ("elsewhere" if it reaches one that does not). Each part is also judged alone as a sentence, by
+   the caller. sig(text, setup) -> the board with the sentence replaced by text; setupOf(partText)
+   -> conditionSetup's setup or null. -> rows { k: 'parts', what, verdict, hit, apartHit, condition }. */
+function judgeParts(whole, cp, sig, setupOf, on) {
+  const apart = cp.parts.map(p => p.text).join('\n'), rows = [];
+  const label = (aff) => { const WC = W_CARDS.concat(extraW), n = WC.length;
+    return aff.map((y, i) => !y ? null : i >= 2 * n ? 'the card' : (i < n ? 'my ' : 'their ') + WC[i % n][0]).filter(Boolean).join(', ') || 'nothing'; };
+  const tries = [[null, 'no condition set up', null]].concat(cp.parts.map((p, i) => [setupOf(p.text) || false, 'part ' + (i + 1) + ' of ' + cp.parts.length + ': ' + p.cond, p.text]));
+  for (const [su, what, partText] of tries) {
+    const row = { k: 'parts', what };
+    if (on) row.on = on;
+    if (su === false) { rows.push(Object.assign(row, { verdict: 'inert', hit: 'condition not read' })); continue; }
+    const was = extraW;
+    extraW = was.concat((su && su.witnesses) || []);
+    try {
+      if (su) su.failed = false;
+      const got = sig(whole, su), want = sig(apart, su), none = sig('Draw a card.', su);
+      const diff = got.map((x, i) => x !== want[i]), shown = want.map((x, i) => x !== none[i]);
+      row.hit = label(got.map((x, i) => x !== none[i]));
+      row.apartHit = label(shown);
+      if (diff.some(Boolean)) { row.verdict = 'differs'; row.differ = label(diff); }
+      else row.verdict = su && !shown.some(Boolean) ? 'inert' : 'ok';
+      if (su) row.condition = su.what.join('; ') + (su.failed ? ' (refused)' : '');
+      if (su && su.memberPick && row.verdict !== 'differs') {
+        // The part alone: only witnesses with the quality, and some of them.
+        const one = sig(partText, su), WC = W_CARDS.concat(extraW), n = WC.length;
+        const reached = one.slice(0, 2 * n).map((x, i) => x !== none[i]);
+        row.partHit = label(reached);
+        if (reached.some((y, i) => y && !su.memberPick(WC[i % n]))) { row.verdict = 'elsewhere'; row.tried = partText; }
+        else if (!reached.some(Boolean)) row.verdict = 'inert';
+      }
+    } catch (e) { row.verdict = 'error'; row.msg = String(e && e.message); } finally { extraW = was; }
+    rows.push(row);
+  }
+  return rows;
 }
 
 // Every sentence of one face on the witness board: [{ ctx, text, rows }].
@@ -2142,9 +2258,7 @@ function subjectFace(card, faceIndex) {
     // condition set up as its own words ask (conditionSetup), then with the amount as well. A plain
     // sentence (its words without the condition) that still reaches nobody is "nobody".
     // ("Each land gets +2/+2 as long as it's a creature": "it" is each one of the group.)
-    const sc0 = subjectClauses(text), c00 = sc0.clauses[0], sp0 = c00 && subjectParts(text, sc0.m, c00.a, c00.v);
-    const member = sp0 && /^\s*(?:each|every)\b/i.test(sp0.S) ? { S: sp0.S.trim(), ps: sp0.parts.filter(p => p.k === 'subtype') } : null;
-    const gc = rows.some(r => !isSelf(r) && r.verdict === 'inert') ? conditionSetup(text, shortName, card, null, member) : null;
+    const gc = rows.some(r => !isSelf(r) && r.verdict === 'inert') ? conditionSetup(text, shortName, card, null, memberOf(text)) : null;
     if (gc) {
       const tries = [gc];
       if (amt) {
@@ -2209,6 +2323,22 @@ function subjectFace(card, faceIndex) {
       : r.k !== 'self' ? r
       : amt && amt.what.length && r.creature && !head.cond && /^\S+(?:\s+\S+)*?\s+gets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(text) ? Object.assign({}, r, { verdict: 'nobody', amount: amt.what.join('; ') }) : r);
     if (rows.length) out.push({ ctx, text, rows });
+  };
+  // A sentence with a condition per part: each part judged alone as a sentence (marked "part i of
+  // n"), then the sentence against its parts written apart (judgeParts). Only a sentence whose parts
+  // have a subject the probes judge.
+  const probeParts = (ctx, whole, cp, sigOf, labelsFor, alone) => {
+    const start = out.length, n = cp.parts.length;
+    cp.parts.forEach((part, i) => {
+      const head = noSelf ? null : selfHead(part.text, false);
+      if (head) head.alone = alone;
+      const after = noSelf || head ? null : selfAfterGroup(part.text);
+      const before = out.length;
+      probe(ctx, part.text, sigOf, labelsFor(part.text), head, after);
+      for (let j = before; j < out.length; j++) Object.assign(out[j], { part: (i + 1) + ' of ' + n, whole });
+    });
+    if (out.length === start) return;
+    out.push({ ctx, text: whole, rows: judgeParts(whole, cp, sigOf, (t) => conditionSetup(t, shortName, card, null, memberOf(t))) });
   };
   // A sentence on a mode's line ("• …", Spree's "+ {1} — …", "{P}{P} — …") is read with that
   // mode picked and no other. Which mode a line is comes from counting the lines, not from the parser.
@@ -2310,9 +2440,11 @@ function subjectFace(card, faceIndex) {
       const after = noSelf || head ? null : selfAfterGroup(st);
       if (after) after.alone = (t) => boardSig(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell).id);
       const put = (t) => { const p = addCard(withOracle(card, faceIndex, W.slice(0, at) + t + W.slice(s.end)), faceIndex, isSpell); pickMode(p, mode); return p; };
-      probe(isSpell ? 'spell' : 'static', W.slice(at, s.end),
-        (t, setup) => { const p = put(t); if (setup) setup(p); return boardSig(p.id); },
-        () => toggles(put(W.slice(at, s.end))), head, after);
+      const sigOf = (t, setup) => { const p = put(t); if (setup) setup(p); return boardSig(p.id); };
+      const cp = conditionParts(st);
+      if (cp) probeParts(isSpell ? 'spell' : 'static', st, cp, sigOf, (t) => () => toggles(put(t)),
+        (t) => boardSig(addCard(withOracle(card, faceIndex, t), faceIndex, isSpell).id));
+      else probe(isSpell ? 'spell' : 'static', W.slice(at, s.end), sigOf, () => toggles(put(W.slice(at, s.end))), head, after);
     }
   } finally { witnessBoard = false; }
   return out;
@@ -2489,12 +2621,33 @@ function attachedFace(card, faceIndex) {
       const lead = W.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
       const t = W.slice(at, s.end);
       if (!A_SUBJECT.test(t)) continue;
-      judge('static', t, (tt, idx, setup) => {
+      const sigOf = (tt, idx, setup) => {
         const p = put(W.slice(0, at) + tt + W.slice(s.end));
         attach(p, idx);
         if (setup) setup(p);
         return boardSig(p.id);
+      };
+      const cp = conditionParts(t);
+      if (!cp) { judge('static', t, sigOf); continue; }
+      // A condition per part (Multiclass Baldric): each part judged alone, then the sentence
+      // against its parts written apart (judgeParts), attached to my witness, then to theirs.
+      cp.parts.forEach((part, i) => {
+        const before = out.length;
+        judge('static', part.text, sigOf);
+        for (let j = before; j < out.length; j++) Object.assign(out[j], { part: (i + 1) + ' of ' + cp.parts.length, whole: t });
       });
+      const rows = [];
+      for (const side of [0, 1]) {
+        const idxOf = (su) => (su && su.pick ? pickSides(su.pick) : sideOf)[side];
+        if (sideOf[side] < 0) continue;
+        rows.push(...judgeParts(t, cp, (tt, su) => {
+          const idx = idxOf(su);
+          attachedIdx = idx;
+          try { return sigOf(tt, idx, su); } finally { attachedIdx = -1; }
+        }, (pt) => conditionSetup(pt, shortName, card, () => attachedIdx >= 0 ? witnessIds[attachedIdx] : null),
+          (side ? 'their ' : 'my ') + WC[sideOf[side] % n][0]));
+      }
+      out.push({ ctx: 'static', text: t, rows });
     }
   } finally { witnessBoard = false; }
   return out;

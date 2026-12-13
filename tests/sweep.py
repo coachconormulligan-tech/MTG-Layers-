@@ -61,6 +61,11 @@ tests/sweep/report.md and tests/sweep/singletons.md. No network. Two kinds of re
      clause after another subject ("Target creature gets -0/-X ... and Drana gets +X/+0", "draw
      a card and this creature gets +2/+0") is "The card itself, after another subject"
      (selfAfterGroup): judged as a self sentence, against the sentence without that clause.
+     A sentence with a condition per part ("has trample as long as you control a Beast, haste as
+     long as you control a Goblin, ...", "has lifelink if you control a Cleric, ..., and flying if
+     you control a Wizard"; conditionParts) has each part judged alone with its own condition set
+     up, and is checked against its parts written apart, one line each: with no condition set up
+     and with each part's condition alone set up, the board must be the same ("differs").
 
   5. Effects in the wrong layer. The effects a sentence made (with it and not without it) are
      checked against the layers its own words call for, from a closed vocabulary that never
@@ -726,14 +731,15 @@ def write_partial(partial):
                                 for n in p['names']}} for p in partial], f, indent=1, ensure_ascii=False)
 
 
-SUBJECT_VERDICTS = ('ok', 'unread', 'wrong side', 'elsewhere', 'nobody', 'inert', 'error')
-SUBJECT_FOUND = ('unread', 'wrong side', 'elsewhere', 'nobody', 'error')
+SUBJECT_VERDICTS = ('ok', 'unread', 'wrong side', 'elsewhere', 'nobody', 'differs', 'inert', 'error')
+SUBJECT_FOUND = ('unread', 'wrong side', 'elsewhere', 'nobody', 'differs', 'error')
 SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colour', 'card type': 'Card type',
                  'subtype': 'Subtype', 'token': 'Token', 'legendary': 'Legendary', 'has keyword': 'With keyword',
                  'size': 'Power / toughness N', 'attached: yours': 'Attached to yours', 'attached: theirs': 'Attached to theirs',
                  'unattached': 'Attached to nothing', 'reach': 'Reaches somebody', 'amount': 'Amount on the board',
                  'self': 'The card itself',
                  'self clause': 'The card itself, after another subject',
+                 'parts': 'Each part with its own condition',
                  'error': 'Error'}
 
 
@@ -761,6 +767,7 @@ def write_subject(records):
                                  'check': row['k'], 'word': row.get('what', ''), 'verdict': row['verdict'],
                                  'reaches': row.get('hit'), 'tried': row.get('tried'), 'reaches_after': row.get('hitAfter'),
                                  'stand_in': row.get('standIn'), 'witness': row.get('witness'), 'on': row.get('on'), 'amount': row.get('amount'), 'condition': row.get('condition'), 'mirror': row.get('mirror'),
+                                 'part': s.get('part'), 'apart': row.get('apartHit'), 'differ': row.get('differ'),
                                  'error': row.get('msg')})
     findings.sort(key=lambda f: (f['rank'] is None, f['rank'] or 0, f['card'], f['sentence']))
     kinds = sorted({k for k, _ in tally}, key=lambda k: (k != 'side', k))
@@ -796,7 +803,9 @@ def write_subject(records):
          'under such a condition gets the same retry ("it" in an Aura\'s or Equipment\'s condition being the permanent it is attached '
          'to); plain without its condition and still reaching nobody, or reaching the permanent it is attached to on one side only with '
          'the condition met on both, it is **nobody**. A self clause after another subject ("... and this creature gets +2/+0") is '
-         'judged as a self sentence, against the sentence without that clause. A Vehicle is crewed. An inert check '
+         'judged as a self sentence, against the sentence without that clause. A sentence with a condition per part ("has trample '
+         'as long as you control a Beast, haste as long as you control a Goblin, ...") has each part judged alone with its own condition set up, '
+         'and must leave the board as its parts written apart do, with no condition set up and with each part\'s alone (**differs** otherwise). A Vehicle is crewed. An inert check '
          'says nothing either way. A finding means "check this card".\n',
          '%d checks on %d cards; %d findings on %d cards.%s\n' % (
              total, len(cards), len(findings), len({f['card'] for f in findings}),
@@ -820,7 +829,9 @@ def write_subject(records):
                 (' (amount set up: %s)' % f['amount'] if f.get('amount') else '') + \
                 (' (condition set up: %s)' % f['condition'] if f.get('condition') else '') + \
                 (' (attached to %s)' % f['on'] if f.get('on') else '') + \
-                ('; attached to %s instead, it is reached' % f['mirror'] if f.get('mirror') else '')
+                ('; attached to %s instead, it is reached' % f['mirror'] if f.get('mirror') else '') + \
+                (' (part %s of the sentence)' % f['part'] if f.get('part') else '') + \
+                ('; its parts written apart reach %s, they differ on %s' % (f['apart'], f['differ']) if f.get('differ') else '')
             S.append('| %s | %s | %s | %s | %s | %s |' % (f['rank'] or '', md(f['card']), md(what), md(sentence),
                                                     md(f['reaches'] or ''), md(f['tried'] or '')))
     with open(os.path.join(OUT_DIR, 'subject.md'), 'w', encoding='utf-8') as f:
@@ -1160,7 +1171,7 @@ def main():
                     for d in x.get('diff', ()):
                         print('                     %s' % d)
             for s in r.get('subject', ()):
-                print('   WHO     %-9s %s' % (s['ctx'], s['text']))
+                print('   WHO     %-9s %s%s' % (s['ctx'], s['text'], ('  (part %s)' % s['part']) if s.get('part') else ''))
                 for row in s['rows']:
                     found = row['verdict'] in SUBJECT_FOUND
                     print('           %-10s %s: %s' % (row['verdict'].upper() if found else row['verdict'],
@@ -1182,6 +1193,12 @@ def main():
                     elif row.get('condTried'):
                         print('                      condition tried: %s' % row['condTried'])
                     print('                      reaches: %s' % row.get('hit', row.get('msg', '')))
+                    if row.get('partHit'):
+                        print('                      the part alone reaches: %s' % row['partHit'])
+                    if row.get('apartHit'):
+                        print('                      parts written apart reach: %s' % row['apartHit'])
+                    if row.get('differ'):
+                        print('                      they differ on: %s' % row['differ'])
                     if row.get('tried'):
                         print('                      swapped: %s' % row['tried'])
                         print('                      reaches: %s' % row.get('hitAfter', ''))
