@@ -2689,7 +2689,11 @@ function attachedFace(card, faceIndex) {
    +1/+1 counter on target creature. It gains trample", "Untap up to two target creatures. Each of
    them gets +1/+1", "Target creature gets +3/+3 until end of turn". A sentence of a fired ability
    or a spell whose subject is "target …", or "it / they / that <noun> / those <nouns> / each of
-   them / each of those <nouns>" after a target, read from the text's shape: a permanent target (not
+   them / each of those <nouns>" after a target, or "the [chosen] creature you control / you don't
+   control / an opponent controls" after a target named by those words (Blizzard Brawl, Tail Swipe:
+   judged as a pronoun), after an ability word and a leading "If …, " (read then as a trailing
+   condition, condText), the verbs including the requirements "attacks / blocks … if able" and
+   "must be blocked", read from the text's shape: a permanent target (not
    a card, spell, player or opponent: the words after "target" up to their first noun), and nothing
    between that target and the sentence brings in another object (create, a token, reveal, search,
    exile, return, copy, cast, sacrifice, destroy, "onto the battlefield"). One permanent target: the
@@ -2712,10 +2716,17 @@ function attachedFace(card, faceIndex) {
    witness the picker lists (getTargetCandidates, the site's own check on a target) picked in turn:
    the sentence must change that witness and nothing else, against the same unit with the sentence
    replaced by "Draw a card." (by "<subject> gets +0/+0 until end of turn." for a direct subject, a
-   slot's or a mode's, so the picker stays; a baseline whose picker differs is not judged) with the
+   slot's or a mode's, so the picker stays; when that loses the slot or mode picker, by the same
+   "+0/+0" kept in the sentence's own lead and trailing "if", then, for a predicate kept as a trait,
+   by a no-op trait of the same kind, "blocks Sweepnoops … if able" (Boros Battleshaper, whose
+   "+0/+0" clause is read as one target with the other; Chandra's Revolution's "That land"): it
+   must keep the original's picker kind and slots, and land on each pick alone, or the clause goes
+   elsewhere; a baseline whose picker still differs is not judged) with the
    same pick ("elsewhere" otherwise; a plain +N/+N that leaves a
    picked creature as it was is "nobody", and so is a plain keyword list that reaches no pick of a
-   side). With no pick it must change nothing. Rows "target: yours / theirs / none". A side whose
+   side). With no pick it must change nothing, and so must a sentence the site gives no picker at
+   all (Savage Punch's "The creature you control gets +2/+2" read as every creature you control).
+   Rows "target: yours / theirs / none". A side whose
    picks all stay unchanged under a condition the board does not meet ("for as long as it has an
    awakening counter on it", "if you control a Dwarf") is judged again with it set up
    (conditionSetup, "it" in the condition being the picked witness: setup.held runs on each pick).
@@ -2730,14 +2741,36 @@ function attachedFace(card, faceIndex) {
    creature"), "each of those creatures" after a group no one picks (counters put on each creature a
    player controls), a pronoun that could stand for either of two targets ("They gain haste" after
    two targets: Plague Spores, Rhino, Terrible Trampler, Arm the Cathars), a mode of two targets, several
-   targets one of which is "up to N", and a sentence whose own baseline loses its slot picker
-   (Boros Battleshaper: "… attacks or blocks this combat if able and up to one target creature
-   gets +0/+0" parses to no slots). */
+   targets one of which is "up to N", and a sentence of no trait whose baselines all lose its slot
+   picker. */
 const T_LEAD = /^(?:(?:until (?:end of turn|your next turn|the end of your next turn)|this turn)\s*,\s*)?/i;
-// ("doesn't untap", but not "target creature you don't control": that is still the subject.)
-const T_VERB = "(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|are|can't|doesn't(?! (?:control|own)\\b)|don't(?! (?:control|own)\\b))\\b";
+// Before the subject: an ability word ("Adamant — ") and a leading condition ("If you control three
+// or more snow permanents, "), which is then read as a trailing one (_judgeTargetOnce's condText).
+const T_WORD = /^(?:[A-Z][^{\n.;:"“”—]{0,40}—\s*)?/;
+const T_IF = /^if\s+([^,.;"]+),\s*/i;
+// ("doesn't untap", but not "target creature you don't control": that is still the subject. The
+// requirements "attacks / blocks … if able" and "must be blocked" are kept as traits, as "can't" is.)
+const T_VERB = "(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|are|can't|doesn't(?! (?:control|own)\\b)|don't(?! (?:control|own)\\b)|attacks?|blocks?|must)\\b";
 const T_BACK = new RegExp("^(?:it|they|that (?:creature|permanent|land|artifact|enchantment|planeswalker|token|vehicle)|those (?:creatures|permanents|lands|artifacts|enchantments|tokens)|each of (?:those|them)(?: (?:creatures|permanents|lands|artifacts))?)\\s+(?=" + T_VERB + ")", 'i');
 const T_DIRECT = new RegExp("^(?:up to (?:one|two|three|four|five|x|\\d+) |one or two |(?:one|two|three|x|\\d+) )?(?:other )?target [^.,;\"]*?\\s+(?=" + T_VERB + ")", 'i');
+// A target named again by its own words, not by "it": "Choose target creature you control and target
+// creature you don't control. … the creature you control gets +1/+0" (Blizzard Brawl, Tail Swipe).
+const T_CHOSEN = new RegExp("^the (?:chosen )?((?:creature|permanent|artifact|land|enchantment|planeswalker)s? (?:you (?:don't )?control|an opponent controls))\\s+(?=" + T_VERB + ")", 'i');
+// The words a target is named by ("creature you control"): after "target", up to the next comma or
+// "and / then / or"; "the <words>" names it when those words open the target's and end at a word break.
+const _targetPhrase = (tail) => tail.split(/,|\s+(?:and|then|or)\s+/)[0].trim().toLowerCase().replace(/\s+/g, ' ');
+const _namesTarget = (want, tail) => { const p = _targetPhrase(tail); return p === want || (p.startsWith(want + ' ') && !/^(?:you|an?|that|target)\b/.test(p.slice(want.length + 1))); };
+// A predicate kept as a trait ("can't block this turn", "attacks each combat if able", "doesn't
+// untap during …"), and the no-op of the same kind its baseline uses when "+0/+0" would lose the
+// slot picker (a trait no witness can show, as no permanent is named Sweepnoop; _readPicks leaves
+// it out of the board and checks it reached the pick alone).
+const T_TRAIT = /^(?:can't(?! be regenerated)|cannot|do(?:es)?n't untap|(?:attacks?|blocks?)\b[^.]*\bif able\b|must be blocked\b)/i;
+const T_NOOP_WORD = 'Sweepnoop';
+const _noopPred = (pred, plural) => {
+  const dur = (pred.match(/\b(?:this (?:turn|combat)|until (?:end of turn|your next turn))\b/i) || [''])[0];
+  return (plural ? 'block ' : 'blocks ') + T_NOOP_WORD + 's' + (dur ? ' ' + dur : '') + ' if able';
+};
+const _pluralSubject = (subj) => /\beach$/i.test(subj.trim()) || /^(?:up to (?:two|three|four|five|x|\d+)|one or two|two|three|x|\d+|they|those|each of)\b/i.test(subj.trim());
 const T_OBJECT = /\b(?:create|creates|token|reveal|reveals|search|exile|exiles|return|returns|cop(?:y|ies)|cast|onto the battlefield|sacrifice|sacrifices|destroy|destroys)\b/i;
 const T_NOUN = /^(?:creatures?|permanents?|lands?|artifacts?|enchantments?|planeswalkers?|battles?|vehicles?|cards?|spells?|players?|opponents?|abilit(?:y|ies)|tokens?|emblems?)$/i;
 const T_NOT_PERMANENT = /^(?:cards?|spells?|players?|opponents?|abilit(?:y|ies)|emblems?)$/i;
@@ -2802,16 +2835,21 @@ function targetFace(card, faceIndex) {
     const slotted = P.length >= 2;
     const pickOf = (k) => mode ? { kind: 'mode', mi: scope.mi } : slotted ? { kind: 'slot', slot: k, of: P.length } : { kind: 'plain' };
     const got = [];
-    const keepOf = (subj) => _capFirst(subj.trim()) + ' ' + (/\beach$/i.test(subj.trim()) || /^(?:up to (?:two|three|four|five|x|\d+)|one or two|two|three|x|\d+|they|those|each of)\b/i.test(subj.trim()) ? 'get' : 'gets') + ' +0/+0 until end of turn. ';
+    const keepOf = (subj) => _capFirst(subj.trim()) + ' ' + (_pluralSubject(subj) ? 'get' : 'gets') + ' +0/+0 until end of turn. ';
     for (const s of splitSentences(unit)) {
       // (A mode's first sentence starts at its bullet or cost: read from the mode's own words.)
       if (s.end <= from || s.start >= to) continue;
       const s0 = Math.max(s.start, from), lead = unit.slice(s0, s.end).search(/\S/), at = s0 + Math.max(0, lead);
-      const t = unit.slice(at, s.end), lt = (t.match(T_LEAD) || [''])[0], body = t.slice(lt.length);
+      const t = unit.slice(at, s.end);
+      // (An ability word, then a leading "If …, ", then a duration.)
+      const lw = (t.match(T_WORD) || [''])[0], li = t.slice(lw.length).match(T_IF);
+      const lif = li ? li[0] : '', ifCond = li ? li[1].trim() : null;
+      const lt = lw + lif + (t.slice(lw.length + lif.length).match(T_LEAD) || [''])[0], body = t.slice(lt.length);
       const bAt = at + lt.length;
       // Which target the sentence's subject is: a direct "target …" names the first one inside it; a
-      // pronoun one before it (put: the card put onto the battlefield).
-      let k = -1, direct = false, back = false, blind = null;
+      // pronoun one before it (put: the card put onto the battlefield); "the creature you control"
+      // the one before it named by those words.
+      let k = -1, direct = false, back = false, blind = null, chosen = false, cm;
       if (put) {
         const tAt = put.index;
         direct = false;
@@ -2829,6 +2867,10 @@ function targetFace(card, faceIndex) {
         if (cand.length === 1) { k = cand[0][1]; back = !T_OBJECT.test(mask.slice(cand[0][0].at, at)); }
         else if (cand.length > 1 && !T_OBJECT.test(mask.slice(cand[cand.length - 1][0].at, at)))
           blind = 'the pronoun could be target ' + _listJoin(cand.map(([, i]) => String(i + 1))).replace(' and ', ' or ');
+      } else if ((cm = body.match(T_CHOSEN))) {
+        const want = cm[1].toLowerCase().replace(/\s+/g, ' ');
+        const cand = P.map((h, i) => [h, i]).filter(([h]) => h.at < at && _namesTarget(want, h.tail));
+        if (cand.length === 1) { k = cand[0][1]; chosen = true; back = !T_OBJECT.test(mask.slice(cand[0][0].at, at)); }
       }
       if (blind) { got.push({ at, end: s.end, t, subj: (body.match(T_BACK) || [''])[0].trim(), blind, pick: { kind: slotted ? 'slot' : mode ? 'mode' : 'plain' } }); continue; }
       // A sentence with two target subjects ("Target creature gets +2/+0 and target creature an
@@ -2852,15 +2894,20 @@ function targetFace(card, faceIndex) {
             // duration or "where X is …" ending the clause stays.)
             const tail = (ct.match(/\s+(?:until end of turn|this turn|until your next turn)(?:,\s*where X is [^.]*)?\.?\s*$|,\s*where X is [^.]*\.?\s*$|\.\s*$/i) || [''])[0];
             const base = _capFirst(lt + body.slice(0, c[0]) + keepOf(cs).replace(/ until end of turn\. $/, '') + tail.replace(/\.?\s*$/, j === clauses.length - 1 ? '.' : '') + body.slice(c[1]));
-            got.push({ at, end: s.end, t, lt, subj: cs.trim(), rest: ct.slice(cs.length).replace(/\.?\s*$/, '.'), other: null, clause: true, base, direct: true, k: ck,
-              put: false, pick: pickOf(ck), hedged: /\binstead\b/i.test(unit.slice(s.end)) || /\b(?:if|unless|when you do|as long as|you may)\b/i.test(unit.slice(0, at)) });
+            // (A trait clause's no-op of the same kind, for when "+0/+0" loses the slots: Boros
+            // Battleshaper's "… attacks or blocks this combat if able and up to one target creature
+            // gets +0/+0" is read as one target.)
+            const pred = ct.slice(cs.length);
+            const noopBase = T_TRAIT.test(pred.trim()) ? _capFirst(lt + body.slice(0, c[0]) + cs.trim() + ' ' + _noopPred(pred, _pluralSubject(cs)) + (j === clauses.length - 1 ? '.' : '') + body.slice(c[1])) : null;
+            got.push({ at, end: s.end, t, lt, subj: cs.trim(), rest: pred.replace(/\.?\s*$/, '.'), other: null, clause: true, base, noopBase, direct: true, k: ck,
+              put: false, pick: pickOf(ck), hedged: !!lif || /\binstead\b/i.test(unit.slice(s.end)) || /\b(?:if|unless|when you do|as long as|you may)\b/i.test(unit.slice(0, at)) });
           });
           continue;
         }
       }
       if (!direct && !back) continue;
       const pick = pickOf(Math.max(0, k));
-      const subj = (body.match(direct ? T_DIRECT : T_BACK) || [''])[0];
+      const subj = (body.match(direct ? T_DIRECT : chosen ? T_CHOSEN : T_BACK) || [''])[0];
       let rest = body.slice(subj.length), other = null;
       // (The site keeps no regeneration: "It can't be regenerated" shows on no state.)
       if (/^can't be regenerated\b/i.test(rest.trim())) continue;
@@ -2879,10 +2926,20 @@ function targetFace(card, faceIndex) {
       // +0/+0 until end of turn.", so no slot or mode picker is lost with the sentence.)
       const keep = direct || pick.kind !== 'plain' ? keepOf(subj) : '';
       const base = (keep + (other ? _capFirst(lt + other) : '')).trim() || 'Draw a card.';
+      // (A trait's no-op of the same kind, kept for when "+0/+0" loses the picker: "That land gets
+      // +0/+0" after "Tap target land" is no target effect at all, Chandra's Revolution.)
+      const noopBase = T_TRAIT.test(rest.trim()) ? (_capFirst(subj.trim()) + ' ' + _noopPred(rest, _pluralSubject(subj)) + '. ' + (other ? _capFirst(lt + other) : '')).trim() : null;
+      // (And "+0/+0" kept in the sentence's own frame, its lead and a trailing "if …": "The creature
+      // you control gets +0/+0 until end of turn if it's a Knight." is the target, Joust; without
+      // the "if" the parser reads "the creature you control" as no target.)
+      const tc = _selfCondition(t), trail = tc && tc.kind === 'if' && !ifCond ? ' if ' + tc.cond : '';
+      const inPlaceBase = lt || trail ? (_capFirst(lt + subj.trim() + ' ' + (_pluralSubject(subj) ? 'get' : 'gets') + ' +0/+0 until end of turn' + trail + '.') + (other ? ' ' + _capFirst(lt + other) : '')).trim() : null;
+      // A leading "If …, " is read as a trailing condition, where the condition readers look for it.
+      const condText = ifCond ? _capFirst(lw + t.slice(lw.length + lif.length).replace(/\.?\s*$/, '')) + ' if ' + ifCond + '.' : null;
       // (Something later in the unit may set the sentence aside: "… instead".)
       const later = unit.slice(s.end), before = unit.slice(0, at);
-      got.push({ at, end: s.end, t, lt, subj: subj.trim(), rest, other, base, direct, put: !!put, pick, k,
-        hedged: /\binstead\b/i.test(later) || /\b(?:if|unless|when you do|as long as|you may)\b/i.test(before) });
+      got.push({ at, end: s.end, t, lt, lt0: lw + lt.slice(lw.length + lif.length), subj: subj.trim(), rest, other, base, inPlaceBase, noopBase, condText, direct, put: !!put, pick, k,
+        hedged: !!lif || /\binstead\b/i.test(later) || /\b(?:if|unless|when you do|as long as|you may)\b/i.test(before) });
     }
     if (slotted) {
       const ks = new Set(got.filter(g => !g.blind && g.k >= 0).map(g => g.k));
@@ -2990,28 +3047,51 @@ function _pickModes(p, modes) {
 // pick (sentencesOf): which picker holds the target. A slot's other slots are held on a witness each
 // (the last their own picker lists, so seldom the pick itself; chosen when picks is null and kept for the reads after it).
 function _readPicks(h, picks, held, ask, pick) {
-  // (A source whose power and toughness count the board, Gaea's Liege counting Forests, may change
-  // with what the sentence does to a witness: its power and toughness are left out.)
-  const countPT = Battlefield.effects.some(e => e.sourceId === h.src && (e.type === EFFECT_TYPE.CDA_PT || (e.params && (e.params.forEachDesc || e.params.useCountOf))));
-  const sig = () => { const g = boardSig(h.src); if (countPT) { const st = JSON.parse(g[g.length - 1] === 'none' ? 'null' : g[g.length - 1]); if (st) { st[5] = st[6] = null; g[g.length - 1] = JSON.stringify(st); } } return g; };
+  // (A source whose power and toughness count the board, Gaea's Liege counting Forests, or change under
+  // a condition the board meets, Tide Shaper's "+1/+1 as long as an opponent controls an Island", may
+  // change with what the sentence does to a witness: its power and toughness are left out.)
+  const PT_TYPES = [EFFECT_TYPE.CDA_PT, EFFECT_TYPE.SET_PT, EFFECT_TYPE.MODIFY_PT];
+  const countPT = Battlefield.effects.some(e => e.sourceId === h.src && (e.type === EFFECT_TYPE.CDA_PT || (e.params && (e.params.forEachDesc || e.params.useCountOf))
+    || (e.asLongAsCondition && PT_TYPES.includes(e.type))));
+  // (A no-op trait of a baseline, T_NOOP_WORD, is left out of the board; noop holds where it was.)
+  let noop = [];
+  const sig = () => {
+    const g = boardSig(h.src);
+    if (countPT) { const st = JSON.parse(g[g.length - 1] === 'none' ? 'null' : g[g.length - 1]); if (st) { st[5] = st[6] = null; g[g.length - 1] = JSON.stringify(st); } }
+    noop = [];
+    g.forEach((x, i) => {
+      if (!x.includes(T_NOOP_WORD)) return;
+      const st = JSON.parse(x), keep = (a) => (a || []).filter(y => !String(y).includes(T_NOOP_WORD));
+      st[4] = keep(st[4]); st[7] = keep(st[7]);
+      g[i] = JSON.stringify(st);
+      noop.push(i);
+    });
+    return g;
+  };
   // Everything the site asks about the fired ability or spell answered Yes ("When you do", kicked).
   if (ask && h.id) {
     const p = Battlefield.getPermById(h.id);
     for (const n of [1, 2, 3, 4, 5, 6]) if (p && p['additionalCostLabel' + (n > 1 ? n : '')]) Battlefield.setAdditionalCostPaid(h.id, true, n);
     Battlefield._invalidate();
   }
-  const res = { kind: 'none', cands: [], none: sig(), at: new Map() };
+  const res = { kind: 'none', cands: [], none: sig(), at: new Map(), noopAt: new Map() };
   if (!h.id) return res;
   const fs = Battlefield.getAllFinalStates();
   const pk = getTargetPickerKind(h.id, fs.get(h.id));
   res.kind = pk.kind;
+  res.slots = pk.slots;
   const listed = (opts) => { const r = getTargetCandidates(h.id, opts); return ((r && r.candidates) || []).map(c => witnessIds.indexOf(c.id)).filter(i => i >= 0); };
   let opts, set;
   const kind = pick ? pick.kind : 'plain';
   // (A mode picked alone has the single or multi picker, as the Modes pop-up leaves it; picked beside
   // another targeted mode, one picker per mode: 'modal'.)
   if (kind === 'plain' || (kind === 'mode' && pick.with === undefined) || (kind === 'slot' && pick.only && (pk.kind === 'single' || pk.kind === 'multi'))) {
-    if (pk.kind !== 'single' && pk.kind !== 'multi') return res;
+    // (A baseline with no picker, "Draw a card.", is still read pick by pick when each pick has a
+    // setup of its own: Sewers of Estark's "If it's attacking" makes each pick attack in turn.)
+    if (pk.kind !== 'single' && pk.kind !== 'multi') {
+      if (picks && held) for (const i of picks) { held(witnessIds[i]); res.at.set(i, sig()); }
+      return res;
+    }
     opts = pk.kind === 'multi' ? { kind: 'multi', slotIndex: 0 } : { kind: 'single' };
     set = (wid) => { if (pk.kind === 'multi') Battlefield.setMultiTarget(h.id, 0, wid); else Battlefield.setTarget(h.id, wid); };
   } else if (kind === 'slot') {
@@ -3052,6 +3132,7 @@ function _readPicks(h, picks, held, ask, pick) {
     Battlefield._invalidate();
     if (held) held(wid);
     res.at.set(i, sig());
+    res.noopAt.set(i, noop);
   }
   return res;
 }
@@ -3105,22 +3186,55 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   const what = sn.subj + (sn.pick && sn.pick.kind === 'slot' ? ' (target ' + (sn.pick.slot + 1) + ' of ' + sn.pick.of + ')'
     : sn.pick && sn.pick.kind === 'mode' ? ' (mode ' + (sn.pick.mi + 1) + (sn.pick.with !== undefined ? ' with mode ' + (sn.pick.with + 1) : ' alone') + ')' : '');
   const cp = sn.other || sn.clause ? null : conditionParts(sn.t, true);
-  const sc = cp ? null : _selfCondition(sn.t);
-  const conditional = !!(cp || sc) || /\b(?:if|as long as|unless)\b/i.test(sn.rest.replace(/"[^"]*"/g, ''));
+  // (A leading "If …, " read as a trailing one: sentencesOf's condText.)
+  const ct = sn.condText || sn.t;
+  const sc = cp ? null : _selfCondition(ct);
+  const conditional = !!(cp || sc || sn.condText) || /\b(?:if|as long as|unless)\b/i.test(sn.rest.replace(/"[^"]*"/g, ''));
+  // The baseline: sn.base, or the trait's no-op (sn.noopBase) when sn.base loses the slot or mode
+  // picker; chosen on the first reading and kept for the rest.
+  let baseText = sn.base, altTried = false, noopUsed = false;
   const reach = (setup) => {
     const orig = read(sn.t, null, setup);
-    if (!orig.judged)
+    if (!orig.judged) {
+      // (With no picker nothing can be picked, so the sentence must change nothing: Savage Punch's
+      // "The creature you control gets +2/+2" read as every creature, not the target.)
+      if (orig.kind === 'none') {
+        const aff0 = diff(orig.none, read(baseText, [], setup).none);
+        if (aff0.some(Boolean)) return { orig, rows: [{ k: K + ': none', what, verdict: 'elsewhere', hit: names(aff0), noPicker: true }] };
+      }
       return { orig, rows: [{ k: K + ': yours', what, verdict: 'inert', hit: orig.kind === 'none' ? 'no target picker' : orig.kind + ' picker, not judged' }] };
-    const rest = read(sn.base, orig.cands, setup);
-    // (A baseline that loses the slot or mode picker cannot be read pick by pick.)
-    if ((!rest.judged || rest.kind !== orig.kind) && sn.pick && sn.pick.kind !== 'plain')
+    }
+    let rest = read(baseText, orig.cands, setup);
+    // (A baseline that loses the slot or mode picker cannot be read pick by pick: a trait's is then
+    // its no-op of the same kind, which must keep the original's picker and reach each pick alone.)
+    const same = (r) => r.judged && r.kind === orig.kind && r.slots === orig.slots;
+    const picked = sn.pick && sn.pick.kind !== 'plain';
+    if (!same(rest) && picked && !altTried) {
+      altTried = true;
+      const kinds = [rest.kind];
+      for (const b of [sn.inPlaceBase, sn.noopBase]) {
+        if (!b || b === baseText) continue;
+        const r2 = read(b, orig.cands, setup);
+        if (same(r2)) { rest = r2; baseText = b; noopUsed = b === sn.noopBase; break; }
+        kinds.push(r2.kind);
+      }
+      if (!same(rest)) return { orig, rows: [{ k: K + ': yours', what, verdict: 'inert', hit: 'the baseline has no such picker (' + kinds.join('; ') + ')' }] };
+    }
+    if (!same(rest) && picked)
       return { orig, rows: [{ k: K + ': yours', what, verdict: 'inert', hit: 'the baseline has no such picker (' + rest.kind + ')' }] };
+    if (noopUsed) {
+      const off = orig.cands.find(i => { const at = rest.noopAt.get(i) || []; return at.length !== 1 || at[0] !== i; });
+      if (off !== undefined)
+        // (Where the no-op lands is where the site puts this clause's target: off the pick, the clause goes elsewhere too.)
+        return { orig, rows: [{ k: K + (off < n ? ': yours' : ': theirs'), what, on: nameOf(off), verdict: 'elsewhere', baseline: baseText, noopOff: true, hit: names(Array.from({ length: 2 * n + 1 }, (_, j) => (rest.noopAt.get(off) || []).includes(j))) }] };
+    }
     const rs = [];
     const heldOn = orig.held && Object.keys(orig.held).length ? Object.entries(orig.held).map(([s, i]) => (orig.heldWord || 'target') + ' ' + (+s + 1) + ' on ' + (i === null ? 'nothing' : nameOf(i))).join(', ') : null;
     for (const [k, mine] of [[K + ': yours', true], [K + ': theirs', false]]) {
       const picks = orig.cands.filter(i => (i < n) === mine);
       const row = { k, what };
       if (heldOn) row.held = heldOn;
+      if (baseText !== sn.base) row.baseline = baseText;
       if (!picks.length) { rs.push(Object.assign(row, { verdict: 'inert', hit: 'no witness of this side listed' })); continue; }
       let worst = null;
       const rank = { elsewhere: 3, nobody: 2, ok: 1, quiet: 0 };
@@ -3137,7 +3251,7 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
     }
     // With no pick the sentence changes nothing (said only when a pick reached somebody).
     const aff0 = diff(orig.none, rest.none);
-    rs.push(Object.assign({ k: K + ': none', what, hit: names(aff0) }, heldOn ? { held: heldOn } : {}, {
+    rs.push(Object.assign({ k: K + ': none', what, hit: names(aff0) }, heldOn ? { held: heldOn } : {}, baseText !== sn.base ? { baseline: baseText } : {}, {
       verdict: aff0.some(Boolean) ? 'elsewhere' : rs.some(r => r.verdict === 'ok' || r.verdict === 'elsewhere') ? 'ok' : 'inert' }));
     return { orig, rows: rs };
   };
@@ -3154,7 +3268,7 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   }
   // Every pick unchanged under a condition the board does not meet: judged again with it set up.
   if (sc && rr.some(r => r.verdict === 'inert' && T_PICKED.test(r.k) && r.on)) {
-    const su = conditionSetup(sn.t, shortName, card, () => curPick);
+    const su = conditionSetup(ct, shortName, card, () => curPick);
     if (su && su.boardSteps) {
       try {
         const again = reach(su).rows;
@@ -3188,7 +3302,7 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   // part with any other condition is a sentence of its own that keeps it ("If you control an Elf,
   // it gains hexproof until your next turn.", the subject a pronoun once the target is named),
   // and each such condition is set up in turn (conditionSetup, "it" being the pick).
-  const parts = cp ? cp.parts : sc ? [{ text: sn.t, cond: sc.cond, content: null }] : null;
+  const parts = cp ? cp.parts : sc ? [{ text: ct, cond: sc.cond, content: null }] : null;
   const setups = parts ? parts.map(p => p.cond ? conditionSetup(p.text, shortName, card, () => curPick) : null) : [];
   if (parts && parts.some(p => p.cond) && (cp || (setups[0] && setups[0].pick))) {
     const lead = cp ? cp.lead : sn.lt, subject = cp ? cp.subject : null;
@@ -3197,17 +3311,17 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
     } else {
       const until = lead ? ' ' + lead.replace(/,\s*$/, '').trim().toLowerCase() : '';
       const writeOut = (met) => {
-        if (!cp) return met[0] ? _capFirst(sn.lt + _selfCondition(sn.t).rest.replace(/^until (?:end of turn|your next turn)\s*,\s*/i, '')) : sn.base;
+        if (!cp) return met[0] ? _capFirst(sn.lt0 + _selfCondition(ct).rest.replace(/^until (?:end of turn|your next turn)\s*,\s*/i, '')) : baseText;
         const plainItems = parts.filter((p, j) => met[j] && (!p.cond || setups[j].pick)).map(p => p.content);
         const own = parts.filter((p, j) => p.cond && !setups[j].pick);
         const out = [];
         let named = false;
         if (plainItems.length) { out.push(_capFirst(lead + subject + ' ' + _listJoin(plainItems) + '.')); named = true; }
-        else if (sn.direct && own.length) { out.push(sn.base.replace(/\s*Draw a card\.\s*$/, '').trim()); named = true; }
+        else if (sn.direct && own.length) { out.push(baseText.replace(/\s*Draw a card\.\s*$/, '').trim()); named = true; }
         const pron = named && sn.direct ? 'it' : subject.toLowerCase();
         for (const p of own) out.push(cp.kind === 'if' ? 'If ' + p.cond + ', ' + pron + ' ' + p.content + until + '.'
           : _capFirst(pron + ' ' + p.content + until + ' ' + (/^for /i.test(p.text.slice((lead + subject + ' ' + p.content).length).trim()) ? 'for ' : '') + 'as long as ' + p.cond + '.'));
-        return out.join(' ').trim() || sn.base;
+        return out.join(' ').trim() || baseText;
       };
       const tries = [[-1, 'no condition set up']].concat(setups.map((su, j) => su && su.boardSteps ? [j, 'part ' + (j + 1) + ' of ' + parts.length + ': ' + parts[j].cond] : null).filter(Boolean));
       for (const [tj, what] of tries) {
@@ -3223,7 +3337,7 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
             if (!byText.has(t)) byText.set(t, []);
             byText.get(t).push(i);
           }
-          const none = read(sn.base, orig.cands, su);
+          const none = read(baseText, orig.cands, su);
           let bad = null, reached = false;
           for (const [t, picks] of byText) {
             const want = read(t, picks, su);

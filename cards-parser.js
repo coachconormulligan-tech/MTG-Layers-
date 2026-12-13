@@ -2034,6 +2034,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       oracle = oracle.replace(/(^|\.\s+|\n)(?:if|when) you do,\s*(?!if\b)(\w)/gi, (_, pre, ch) => pre + ch.toUpperCase());
     }
   }
+  // "Target creature you control fights target creature you don't control. / Ferocious — The creature you control gets +2/+2 until end of turn
+  // …" (Savage Punch): "the creature you control" is that target, as it is in a branch (_branchResolveSubject); here in a sentence no branch took.
+  if (permanent.isSpell) oracle = _resolveTheChosenTarget(oracle);
   // "This creature gets +0/+2 as long as you control a Plains, has flying as long as you control an Island, …, and has trample as long as
   // you control a Forest." (Tek): each item has its own condition, and a line carries one, so the later items move to lines of their own.
   if (_branchInfo && !permanent.isSpell && !permanent.isManualEffect) {

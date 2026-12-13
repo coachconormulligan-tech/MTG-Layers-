@@ -1,0 +1,18 @@
+{
+  "name": "Savage Punch — \"the creature you control\" is the target, not every creature",
+  "notes": "Memory: project_the_creature_you_control_and_put_card_picks_2026-12-13. 'Target creature you control fights target creature you don't control. / Ferocious — The creature you control gets +2/+2 until end of turn before it fights if you control a creature with power 4 or greater.' The second line was taken by no conditional branch, so 'the creature you control' stayed a group and the +2/+2 went to every creature you control with no picker (sweep target check: 'the site gives no picker, yet with nothing picked it changes witnesses'). _resolveTheChosenTarget (cards-text-utils.js) now reads it as the target its words name, as _branchResolveSubject does inside a branch: one picker of your creatures, and only the pick gets +2/+2 (Craw Wurm, power 6, meets Ferocious).",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Llanowar Elves", "as": "elves", "controller": "p2" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Craw Wurm", "as": "wurm" },
+    { "add": "Savage Punch", "as": "sp", "spell": true },
+    { "call": ["setTarget", "@sp", "@bears"] }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Savage Punch" }, "are": ["Grizzly Bears", "Craw Wurm"] },
+    { "perm": "Grizzly Bears", "final": { "power": 4, "toughness": 4 } },
+    { "perm": "Craw Wurm", "final": { "power": 6, "toughness": 4 } },
+    { "perm": "Llanowar Elves", "final": { "power": 1, "toughness": 1 } }
+  ]
+}

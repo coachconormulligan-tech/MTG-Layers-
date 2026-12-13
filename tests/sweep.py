@@ -1202,6 +1202,12 @@ def main():
                         print('                      %s: %s, reaches %s' % ('picked' if 'target' in row['k'] else 'attached to', row['on'], row.get('hit')))
                     if row.get('held'):
                         print('                      other targets held: %s' % row['held'])
+                    if row.get('baseline'):
+                        print('                      baseline: %s' % row['baseline'])
+                    if row.get('noopOff'):
+                        print("                      the baseline's no-op trait lands there, not on the pick: the site puts this target elsewhere")
+                    if row.get('noPicker'):
+                        print('                      the site gives no picker, yet with nothing picked it changes witnesses')
                     if row.get('mirror'):
                         print('                      attached to %s instead, it is reached' % row['mirror'])
                     if row.get('standIn'):

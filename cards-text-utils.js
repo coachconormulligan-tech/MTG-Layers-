@@ -811,6 +811,18 @@ function _branchResolveSubject(body, sentences, i, isSpell) {
   const ante = _branchAntecedent(sentences, i);
   return ante ? ante + body.slice(m[0].length) : null;
 }
+// A spell's sentence whose subject is "the creature you control" / "the creature you don't control" (after an ability word, a leading "If …,"
+// or "Until end of turn,"), when an earlier sentence named "target creature you control": that target ("Target creature you control fights
+// target creature you don't control. / Ferocious — The creature you control gets +2/+2 …" — Savage Punch). Read as a group, it was every
+// creature. Each "the" keeps its capital.
+function _resolveTheChosenTarget(text) {
+  if (!/\bthe (?:creature|permanent) you (?:control|don't control)\b/i.test(text)) return text;
+  return text.replace(/(^|[.!]\s+|\n)((?:[A-Z][\w']*(?: [\w']+)* \u2014 )?(?:if [^,.\n]+,\s*)?(?:until end of turn,\s*)?)(the) ((?:creature|permanent) you (?:control|don't control))\b(?=\s+(?:gets?|gains?|has|have|loses?|becomes?|is|can't)\b)/gi,
+    (all, pre, lead, the, phrase, off) => {
+      const named = new RegExp('\\btarget ' + phrase + '\\b', 'i').test(text.slice(0, off));
+      return named ? pre + lead + (the[0] === 'T' ? 'Target ' : 'target ') + phrase : all;
+    });
+}
 // How many toggles one spell or fired ability may carry (slot 1 is "additionalCostPaid", slot n
 // is "additionalCostPaid<n>"). A card with more askable conditions than this keeps the rest as text.
 const MAX_BRANCH_TOGGLES = 6;

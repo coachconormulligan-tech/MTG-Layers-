@@ -1,0 +1,22 @@
+{
+  "name": "Hellkite Courser, Arbiter of the Ideal — a card the trigger puts onto the battlefield is picked, not the source",
+  "notes": "Memory: project_the_creature_you_control_and_put_card_picks_2026-12-13. 'When this creature enters, you may put a commander you own from the command zone onto the battlefield. It gains haste.' (Hellkite Courser) and 'Whenever this creature becomes untapped, reveal the top card of your library. If it's an artifact, creature, or land card, you may put it onto the battlefield with a manifestation counter on it. That permanent is an enchantment in addition to its other types.' (Arbiter of the Ideal). The pronoun became the pick that stands for the card put there ('target creature you control', _enteredUnderYourControl), but the self-trigger pin in _addAbilityPseudo then pinned it to the source: Hellkite Courser gained haste and Arbiter became an enchantment, with no picker. The pin now leaves that pick alone (pickForPutCard): your permanents are listed, and only the pick changes (Hellkite Courser's trigger is left unpicked: neither it nor the Bears gain haste; Arbiter's picks the Bears). Strefan, Maurer Progenitor's 'It gains indestructible' is the same case.",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Llanowar Elves", "as": "elves", "controller": "p2" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Hellkite Courser", "as": "hk" },
+    { "fire": "@hk", "trigger": 1, "as": "hkt" },
+    { "add": "Arbiter of the Ideal", "as": "arb" },
+    { "fire": "@arb", "trigger": 1, "as": "arbt" },
+    { "call": ["setTarget", "@arbt", "@bears"] }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Hellkite Courser (trigger)" }, "are": ["Grizzly Bears", "Hellkite Courser"] },
+    { "targetCandidates": { "perm": "Arbiter of the Ideal (trigger)" }, "are": ["Grizzly Bears", "Hellkite Courser", "Arbiter of the Ideal"] },
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["Haste"] }, "types": { "$includes": ["Enchantment"] } } },
+    { "perm": "Hellkite Courser", "final": { "abilities": { "$excludes": ["Haste"] } } },
+    { "perm": "Arbiter of the Ideal", "final": { "types": { "$excludes": ["Enchantment"] } } },
+    { "perm": "Llanowar Elves", "final": { "abilities": { "$excludes": ["Haste"] } } }
+  ]
+}

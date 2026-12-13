@@ -669,6 +669,9 @@ const Battlefield = {
       return built && built.isSpellTarget && built.fn ? phrase : null;
     };
     let didItConversion = false;
+    // A pronoun made the pick that stands for a card put onto the battlefield under your control ("put a commander you own … onto the
+    // battlefield. It gains haste" — Hellkite Courser): that card, not the source, even when the trigger is the source's own.
+    let pickForPutCard = false;
     // "…the base power and toughness of each creature that dealt damage to it this turn become 0/2" (Brine Hag): not tracked, so the creatures are picked.
     {
       const picked = parsedEffectText.replace(/\beach (creature|permanent) that dealt (?:combat )?damage to (?:it|this (?:creature|card|permanent)) this turn\b/gi,
@@ -707,6 +710,7 @@ const Battlefield = {
           if (!real && triggerAttached && triggerAttached.endsWith(' ' + noun)) return `${triggerAttached} ${verb}`;
           if (!real) didItConversion = true;
           const yours = !real && _enteredUnderYourControl(whole.slice(0, offset)) ? ' you control' : '';
+          if (yours) pickForPutCard = true;
           return `${real || 'target ' + noun + yours} ${verb}`;
         });
     }
@@ -738,6 +742,7 @@ const Battlefield = {
       // (Its kind is the pronoun's own, not the trigger's: "Whenever a land you control enters, you may put a creature card … onto the
       // battlefield. That creature gains haste" — U.S.S. Farragut, Bold Explorer.)
       const yours = !real && _enteredUnderYourControl(whole.slice(0, offset)) ? ' you control' : '';
+      if (yours) pickForPutCard = true;
       return `${real || guessTarget(yours && noun ? noun : triggerSubject) + yours} ${verb}`;
     };
     // "Whenever this creature attacks, switch its power and toughness" (Valakut Fireboar): "its" is the source or the object the trigger is about.
@@ -976,8 +981,9 @@ const Battlefield = {
       }
     }
     // Self-referential triggers ("this creature attacks → it gains X"): pin any unset targeted effects to the source, no dropdown. Not when the
-    // effect excludes the source ("another/other target creature you control" — Ashroot Animist): leave those for the dropdown.
-    if (triggerIsSelf && !triggerHasAnother && !_effectTextHadExplicitTarget) {
+    // effect excludes the source ("another/other target creature you control" — Ashroot Animist): leave those for the dropdown. Nor when the
+    // pronoun is a card the ability put onto the battlefield (Hellkite Courser's commander, Arbiter of the Ideal's revealed card).
+    if (triggerIsSelf && !triggerHasAnother && !_effectTextHadExplicitTarget && !pickForPutCard) {
       for (const eff of newEffects) {
         // Never the effect that makes something else a copy of the source (Permeating Mass).
         if (eff.params && eff.params.copiesAbilitySource) continue;
