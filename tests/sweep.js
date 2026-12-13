@@ -23,8 +23,9 @@
        Each word swapped and clause removed in (5) is checked against its own layers
        (see probeSentence); sentences[].lyw = [{ k: 'word' | 'clause', kind, what, layer, want, tried }].
    (10) A sentence of a fired ability or spell whose subject is a target the site lets you pick
-       ("Target creature gets …", "that creature / it / each of them …" after the one target) is
-       judged on each pick (see targetFace); its checks go in rec.subject.
+       ("Target creature gets …", "that creature / it / each of them …" after it; one of several
+       targets on its slot's picker; a mode's on the picker the Modes pop-up leaves) is judged on
+       each pick (see targetFace); its checks go in rec.subject.
    (9) The card as printed, and each ability as fired in full, is checked for printed lines the
        parser joined or lost (see lineJoins); rec.lines = [{ ctx, k, line, into, printed, working, events }]. */
 
@@ -2688,15 +2689,31 @@ function attachedFace(card, faceIndex) {
    +1/+1 counter on target creature. It gains trample", "Untap up to two target creatures. Each of
    them gets +1/+1", "Target creature gets +3/+3 until end of turn". A sentence of a fired ability
    or a spell whose subject is "target …", or "it / they / that <noun> / those <nouns> / each of
-   them / each of those <nouns>" after the unit's one target, read from the text's shape: the unit
-   names exactly one target, a permanent (not a card, spell, player or opponent: the words after
-   "target" up to their first noun), and nothing between that target and the sentence brings in
-   another object (create, a token, reveal, search, exile, return, copy, cast, sacrifice, destroy,
-   "onto the battlefield"). Not a modal unit. Fired on the witness board as the site does it, its
-   picker read (getTargetPickerKind: single or multi; slotted and modal are not judged), and each
+   them / each of those <nouns>" after a target, read from the text's shape: a permanent target (not
+   a card, spell, player or opponent: the words after "target" up to their first noun), and nothing
+   between that target and the sentence brings in another object (create, a token, reveal, search,
+   exile, return, copy, cast, sacrifice, destroy, "onto the battlefield"). One permanent target: the
+   single or multi picker. Two or more, each of one: slot k is the k-th permanent target of the text
+   (as tests/audit.js classifyTargets reads it), a direct subject names its own, a pronoun the one
+   target before it (or the one whose words have "that <noun>"'s noun), judged on getTargetPickerKind
+   'slotted' with getTargetCandidates { slot: k } when the site has a slot per target, the other slots
+   held on a witness each (the last their picker lists; rows "slotted target: …"). A sentence with
+   two target subjects ("Target creature you control gets +1/+1 and target creature an opponent
+   controls gets -1/-1") is a unit per clause, its baseline the clause's target given +0/+0 in
+   place. When the text makes only one of them a subject ("… It deals damage equal to its power to
+   target creature you don't control"), that one is judged on whichever picker the site gives. A
+   modal spell: each mode's line alone, picked as the Modes pop-up does (one mode: the single or
+   multi picker), and, when two modes may be picked, beside another mode whose target is a subject
+   (getTargetPickerKind 'modal', getTargetCandidates { modeIndex }, the other mode's target held);
+   a fired modal ability: each option the site fires, judged on its own mode line (rows "mode
+   target: …"). A pronoun that could be either of two targets, a mode of two targets, or several
+   targets one of which is "up to N" are listed "target: not judged". Fired on the witness board as
+   the site does it, its picker read, and each
    witness the picker lists (getTargetCandidates, the site's own check on a target) picked in turn:
    the sentence must change that witness and nothing else, against the same unit with the sentence
-   replaced by "Draw a card." with the same pick ("elsewhere" otherwise; a plain +N/+N that leaves a
+   replaced by "Draw a card." (by "<subject> gets +0/+0 until end of turn." for a direct subject, a
+   slot's or a mode's, so the picker stays; a baseline whose picker differs is not judged) with the
+   same pick ("elsewhere" otherwise; a plain +N/+N that leaves a
    picked creature as it was is "nobody", and so is a plain keyword list that reaches no pick of a
    side). With no pick it must change nothing. Rows "target: yours / theirs / none". A side whose
    picks all stay unchanged under a condition the board does not meet ("for as long as it has an
@@ -2711,9 +2728,14 @@ function attachedFace(card, faceIndex) {
    from a library, hand or graveyard (Doors of Durin), a created token, a card returned or exiled
    and returned, a chosen permanent that is no target ("choose a creature you control", "the chosen
    creature"), "each of those creatures" after a group no one picks (counters put on each creature a
-   player controls), and a unit with two or more targets (which one "it" is the text does not say). */
+   player controls), a pronoun that could stand for either of two targets ("They gain haste" after
+   two targets: Plague Spores, Rhino, Terrible Trampler, Arm the Cathars), a mode of two targets, several
+   targets one of which is "up to N", and a sentence whose own baseline loses its slot picker
+   (Boros Battleshaper: "… attacks or blocks this combat if able and up to one target creature
+   gets +0/+0" parses to no slots). */
 const T_LEAD = /^(?:(?:until (?:end of turn|your next turn|the end of your next turn)|this turn)\s*,\s*)?/i;
-const T_VERB = "(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|are|can't|doesn't|don't)\\b";
+// ("doesn't untap", but not "target creature you don't control": that is still the subject.)
+const T_VERB = "(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|are|can't|doesn't(?! (?:control|own)\\b)|don't(?! (?:control|own)\\b))\\b";
 const T_BACK = new RegExp("^(?:it|they|that (?:creature|permanent|land|artifact|enchantment|planeswalker|token|vehicle)|those (?:creatures|permanents|lands|artifacts|enchantments|tokens)|each of (?:those|them)(?: (?:creatures|permanents|lands|artifacts))?)\\s+(?=" + T_VERB + ")", 'i');
 const T_DIRECT = new RegExp("^(?:up to (?:one|two|three|four|five|x|\\d+) |one or two |(?:one|two|three|x|\\d+) )?(?:other )?target [^.,;\"]*?\\s+(?=" + T_VERB + ")", 'i');
 const T_OBJECT = /\b(?:create|creates|token|reveal|reveals|search|exile|exiles|return|returns|cop(?:y|ies)|cast|onto the battlefield|sacrifice|sacrifices|destroy|destroys)\b/i;
@@ -2744,24 +2766,100 @@ function targetFace(card, faceIndex) {
   const out = [];
   if (!/\btarget\b|\bonto the battlefield\b/i.test(W)) return out;
   const shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
-  // The sentences of one unit (a fired ability's effect text, or a spell's text) to judge: [{ at, end, t, rest }].
-  const sentencesOf = (unit) => {
+  // The sentences of one unit (a fired ability's effect text, or a spell's text) to judge: [{ at, end, t, rest, pick }].
+  // scope, when given: { from, to, mi } - only the sentences inside [from, to) are judged, and with mi
+  // (a modal spell's mode, picked alone) only the targets there count. pick says which picker holds
+  // the sentence's target: { kind: 'plain' } (single or multi), { kind: 'slot', slot, of } (the k-th
+  // permanent target of a unit of several, each of one) or { kind: 'mode', mi }.
+  const sentencesOf = (unit, scope) => {
     const mask = unit.replace(/"[^"]*"|“[^”]*”/g, (q) => 'Q'.repeat(q.length));
-    const tg = [...mask.matchAll(/\btarget\b/gi)];
-    if (/\n\s*•|\bchoose (?:one|two|three|one or more|one or both|any number)(?: or more)?\s*[—-]/i.test(unit)) return [];
+    const from = scope ? scope.from : 0, to = scope ? scope.to : unit.length, mode = scope && scope.mi !== undefined;
+    if (/\n\s*•|\bchoose (?:one|two|three|one or more|one or both|any number)(?: or more)?\s*[—-]/i.test(unit.slice(from, to))) return [];
+    // The unit's targets, in order (a mode's: those on its own line). Not "the target of", "new targets".
+    const tFrom = mode ? from : 0, tTo = mode ? to : unit.length;
+    const tg = [...mask.slice(tFrom, tTo).matchAll(/\btarget\b/gi)].map(m => ({ at: tFrom + m.index }))
+      .filter(h => !/\b(?:the|a|new|its|that|single) $/i.test(mask.slice(Math.max(0, h.at - 8), h.at)) && !/^ of\b/i.test(mask.slice(h.at + 6, h.at + 10)));
+    for (const h of tg) {
+      const before = mask.slice(0, h.at).toLowerCase();
+      let x;
+      h.count = (x = before.match(/\bup to (\w+) (?:other )?$/)) ? (x[1] === 'one' ? 1 : x[1])
+        : /\bany number of (?:other )?$/.test(before) ? 'any' : /\beach (?:of )?$/.test(before) ? 'each'
+        : (x = before.match(/\b(two|three|four|five|x|\d+) (?:other )?$/)) ? x[1] : 1;
+      h.tail = unit.slice(h.at + 6, tTo).split(/[.;:]/)[0];
+      h.perm = _targetIsPermanent(h.tail);
+    }
+    const P = tg.filter(h => h.perm);
     // (A card put onto the battlefield from elsewhere, which the site may offer as a pick of its own:
     // "put it onto the battlefield … It gains haste". Judged only if the site gives it a picker.)
-    const put = !tg.length && mask.match(/\bput [^.;]{0,60}? onto the battlefield\b/i);
-    if (tg.length !== 1 && !put) return [];
-    const tAt = put ? put.index : tg[0].index;
-    if (!put && !_targetIsPermanent(unit.slice(tAt + 6).split(/[.;:]/)[0])) return [];
+    const put = !mode && !tg.length && mask.match(/\bput [^.;]{0,60}? onto the battlefield\b/i);
+    if (!P.length && !put) return [];
+    // One permanent target: the single or multi picker (a mode's picker when picked alone). Several,
+    // each of one: slot k is the k-th of them (one picker per target, as the audit's classifyTargets
+    // reads it). Several of which one is "up to N" or more, or a mode of several: not judged (listed).
+    // (When only one of several targets is ever a subject - "It deals damage … to target creature
+    // you don't control", "Destroy target artifact." - the site may give it the single picker: a
+    // slot marked only, judged on whichever of the two the site shows. Decided after the loop.)
+    const slotted = P.length >= 2;
+    const pickOf = (k) => mode ? { kind: 'mode', mi: scope.mi } : slotted ? { kind: 'slot', slot: k, of: P.length } : { kind: 'plain' };
     const got = [];
+    const keepOf = (subj) => _capFirst(subj.trim()) + ' ' + (/\beach$/i.test(subj.trim()) || /^(?:up to (?:two|three|four|five|x|\d+)|one or two|two|three|x|\d+|they|those|each of)\b/i.test(subj.trim()) ? 'get' : 'gets') + ' +0/+0 until end of turn. ';
     for (const s of splitSentences(unit)) {
-      const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
+      // (A mode's first sentence starts at its bullet or cost: read from the mode's own words.)
+      if (s.end <= from || s.start >= to) continue;
+      const s0 = Math.max(s.start, from), lead = unit.slice(s0, s.end).search(/\S/), at = s0 + Math.max(0, lead);
       const t = unit.slice(at, s.end), lt = (t.match(T_LEAD) || [''])[0], body = t.slice(lt.length);
-      const direct = T_DIRECT.test(body) && at <= tAt && tAt < s.end;
-      const back = !direct && at > tAt && T_BACK.test(body) && (put ? !/\b(?:create|token|target)\b/i.test(mask.slice(tAt, at)) : !T_OBJECT.test(mask.slice(tAt, at)));
+      const bAt = at + lt.length;
+      // Which target the sentence's subject is: a direct "target …" names the first one inside it; a
+      // pronoun one before it (put: the card put onto the battlefield).
+      let k = -1, direct = false, back = false, blind = null;
+      if (put) {
+        const tAt = put.index;
+        direct = false;
+        back = at > tAt && T_BACK.test(body) && !/\b(?:create|token|target)\b/i.test(mask.slice(tAt, at));
+      } else if (T_DIRECT.test(body) && !/\btarget\b[\s\S]*\btarget\b/i.test(body.match(T_DIRECT)[0])) {
+        // (Not a subject that runs on to a second target: "Target creature you control deals damage
+        // … to target creature you don't control" has no verb of T_VERB before "don't".)
+        k = P.findIndex(h => h.at >= bAt && h.at < bAt + body.match(T_DIRECT)[0].length + 6);
+        direct = k >= 0;
+      } else if (T_BACK.test(body)) {
+        const prior = P.map((h, i) => [h, i]).filter(([h]) => h.at < at);
+        let cand = prior;
+        const noun = (body.match(/^(?:that|those|each of those) (\w+)/i) || [])[1];
+        if (noun && prior.length > 1) cand = prior.filter(([h]) => new RegExp('\\b' + noun.replace(/s$/i, '') + 's?\\b', 'i').test(h.tail));
+        if (cand.length === 1) { k = cand[0][1]; back = !T_OBJECT.test(mask.slice(cand[0][0].at, at)); }
+        else if (cand.length > 1 && !T_OBJECT.test(mask.slice(cand[cand.length - 1][0].at, at)))
+          blind = 'the pronoun could be target ' + _listJoin(cand.map(([, i]) => String(i + 1))).replace(' and ', ' or ');
+      }
+      if (blind) { got.push({ at, end: s.end, t, subj: (body.match(T_BACK) || [''])[0].trim(), blind, pick: { kind: slotted ? 'slot' : mode ? 'mode' : 'plain' } }); continue; }
+      // A sentence with two target subjects ("Target creature gets +2/+0 and target creature an
+      // opponent controls gets -2/-0", "… attacks or blocks this combat if able and up to one target
+      // creature can't attack or block"): one unit per clause whose subject is a target, its baseline
+      // the sentence with that clause's target given +0/+0 in place, so every slot stays.
+      if (slotted && !put && !back) {
+        const bm = body.replace(/"[^"]*"|“[^”]*”/g, (q) => 'Q'.repeat(q.length));
+        const cuts = [];
+        for (const m of bm.matchAll(/,\s+(?:and\s+|then\s+)?|\s+and\s+/gi)) if (T_DIRECT.test(body.slice(m.index + m[0].length))) cuts.push([m.index, m.index + m[0].length]);
+        if (cuts.length) {
+          const clauses = [];
+          let st = 0;
+          for (const [a, b] of cuts) { clauses.push([st, a]); st = b; }
+          clauses.push([st, body.length]);
+          clauses.forEach((c, j) => {
+            const ct = body.slice(c[0], c[1]), cs = (ct.match(T_DIRECT) || [''])[0];
+            const ck = P.findIndex(h => h.at >= bAt + c[0] && h.at < bAt + c[0] + cs.length + 6);
+            if (!cs || ck < 0 || /\btarget\b[\s\S]*\btarget\b/i.test(cs)) return;
+            // (The clause changed in place, its target given +0/+0: the sentence keeps its shape, and a
+            // duration or "where X is …" ending the clause stays.)
+            const tail = (ct.match(/\s+(?:until end of turn|this turn|until your next turn)(?:,\s*where X is [^.]*)?\.?\s*$|,\s*where X is [^.]*\.?\s*$|\.\s*$/i) || [''])[0];
+            const base = _capFirst(lt + body.slice(0, c[0]) + keepOf(cs).replace(/ until end of turn\. $/, '') + tail.replace(/\.?\s*$/, j === clauses.length - 1 ? '.' : '') + body.slice(c[1]));
+            got.push({ at, end: s.end, t, lt, subj: cs.trim(), rest: ct.slice(cs.length).replace(/\.?\s*$/, '.'), other: null, clause: true, base, direct: true, k: ck,
+              put: false, pick: pickOf(ck), hedged: /\binstead\b/i.test(unit.slice(s.end)) || /\b(?:if|unless|when you do|as long as|you may)\b/i.test(unit.slice(0, at)) });
+          });
+          continue;
+        }
+      }
       if (!direct && !back) continue;
+      const pick = pickOf(Math.max(0, k));
       const subj = (body.match(direct ? T_DIRECT : T_BACK) || [''])[0];
       let rest = body.slice(subj.length), other = null;
       // (The site keeps no regeneration: "It can't be regenerated" shows on no state.)
@@ -2777,12 +2875,23 @@ function targetFace(card, faceIndex) {
       // The baseline: the sentence gone, but a target named by it still picked, so that what points
       // back to it later ("Goad it", "that creature gets +4/+4 instead") still does: "<the target> gets
       // +0/+0 until end of turn." (a target effect that changes nothing).
-      const keep = direct ? _capFirst(subj.trim()) + ' ' + (/\beach$/i.test(subj.trim()) || /^(?:up to (?:two|three|four|five|x|\d+)|one or two|two|three|x|\d+)\b/i.test(subj.trim()) ? 'get' : 'gets') + ' +0/+0 until end of turn. ' : '';
+      // (A pronoun's target in a unit of several, or a mode's, keeps its picker the same way: "It gets
+      // +0/+0 until end of turn.", so no slot or mode picker is lost with the sentence.)
+      const keep = direct || pick.kind !== 'plain' ? keepOf(subj) : '';
       const base = (keep + (other ? _capFirst(lt + other) : '')).trim() || 'Draw a card.';
       // (Something later in the unit may set the sentence aside: "… instead".)
       const later = unit.slice(s.end), before = unit.slice(0, at);
-      got.push({ at, end: s.end, t, lt, subj: subj.trim(), rest, other, base, direct, put: !!put,
+      got.push({ at, end: s.end, t, lt, subj: subj.trim(), rest, other, base, direct, put: !!put, pick, k,
         hedged: /\binstead\b/i.test(later) || /\b(?:if|unless|when you do|as long as|you may)\b/i.test(before) });
+    }
+    if (slotted) {
+      const ks = new Set(got.filter(g => !g.blind && g.k >= 0).map(g => g.k));
+      for (const g of got) {
+        if (g.blind) continue;
+        if (ks.size === 1) { if (!mode) g.pick.only = true; }
+        else if (mode) g.blind = 'a mode of ' + P.length + ' targets';
+        else if (P.some(h => h.count !== 1)) g.blind = 'several targets, one of several picks';
+      }
     }
     return got;
   };
@@ -2792,11 +2901,42 @@ function targetFace(card, faceIndex) {
   witnessBoard = true;
   try {
     if (isSpell) {
-      for (const sn of sentencesOf(W)) jobs.push(['spell', W, sn, (u, setup) => {
+      // A modal spell: each mode's line is a unit of its own, picked alone as the Modes pop-up does
+      // (which mode a line is comes from counting the mode lines, as the group probe does).
+      const lines = W.split('\n');
+      let off = 0;
+      const modeAt = [];
+      for (const l of lines) {
+        const b = l.match(/^\s*(?:•\s*|\+\s*\{[^}]*\}(?:\{[^}]*\})*\s*—\s*|(?:\{P\})+\s*—\s*)/);
+        if (b) modeAt.push({ from: off + b[0].length, to: off + l.length, mi: modeAt.length });
+        off += l.length + 1;
+      }
+      const fireSpell = (modes) => (u, setup) => {
         const sp = addCard(withOracle(card, faceIndex, u), faceIndex, true);
+        if (modes) _pickModes(sp, modes);
         if (setup) { setup.early(sp); setup.late(sp); }
         return { src: sp.id, id: sp.id };
-      }]);
+      };
+      if (!modeAt.length) for (const sn of sentencesOf(W)) jobs.push(['spell', W, sn, fireSpell()]);
+      else {
+        // (The mode lines must be the site's modes, one for one.)
+        const sp0 = addCard(withOracle(card, faceIndex, W), faceIndex, true);
+        const nModes = (sp0.modalModeTexts || []).length, two = sp0.isModalSpell && (sp0.modalMaxActive ?? 1) >= 2;
+        // A mode that names one permanent target: the partner a mode is picked beside.
+        // (A mode whose own words make its one target the subject of an effect, read as for any mode;
+        // not one whose target is only acted on once: "Put a +1/+1 counter on target creature".)
+        const targeted = modeAt.filter(sc => sentencesOf(W, sc).some(sn => !sn.blind));
+        for (const sc of modeAt) {
+          const sns = sentencesOf(W, sc);
+          if (sns.length && nModes !== modeAt.length) { for (const sn of sns) jobs.push(['spell mode ' + (sc.mi + 1), W, Object.assign({}, sn, { blind: 'the site has ' + nModes + ' modes for ' + modeAt.length + ' mode lines' }), null]); continue; }
+          for (const sn of sns) jobs.push(['spell mode ' + (sc.mi + 1), W, sn, fireSpell([sc.mi])]);
+          const partner = two && targeted.find(o => o.mi !== sc.mi);
+          if (partner) for (const sn of sentencesOf(W, sc)) if (!sn.blind) {
+            sn.pick = { kind: 'mode', mi: sc.mi, with: partner.mi };
+            jobs.push(['spell modes ' + (Math.min(sc.mi, partner.mi) + 1) + '+' + (Math.max(sc.mi, partner.mi) + 1), W, sn, fireSpell([sc.mi, partner.mi])]);
+          }
+        }
+      }
     } else {
       const base0 = addCard(withOracle(card, faceIndex, W), faceIndex, false), st0 = Battlefield.getAllFinalStates().get(base0.id);
       const abilities = ((st0 && st0.abilities) || []).slice();
@@ -2806,17 +2946,27 @@ function targetFace(card, faceIndex) {
           .filter(a => !(a.isMonstrosity || a.isCrew || a.isSaddle || a.isEquip || a.isReconfigure || a.isFortify)).map(a => ['activated', a]),
       ];
       for (const [kind, ab] of abs) {
-        const unit = ab.effectText;
-        if (!unit || (ab.options && /\n\s*•/.test(ab.fullText))) continue;
-        for (const sn of sentencesOf(unit)) jobs.push([kind, unit, sn, (u, setup, read) => {
-          const base = addCard(withOracle(card, faceIndex, W), faceIndex, false);
-          if (setup) setup.early(base);
-          const states = Battlefield.getAllFinalStates();
-          return fireAbility(base, withText(ab, unit, u), kind, u, states, null, (pseudo) => {
-            if (setup) setup.late(pseudo);
-            return read({ src: base.id, id: pseudo ? pseudo.id : null });
-          });
-        }]);
+        if (!ab.effectText) continue;
+        // A modal ability: the site fires one mode at a time (its option, the preamble's effect
+        // with it), so each option is a unit whose own mode line is judged.
+        const bullets = ab.options && /\n\s*•/.test(ab.fullText);
+        const modeTexts = bullets ? String(ab.fullText).split('\n').slice(1).map(l => l.replace(/^\s*•\s*/, '').trim()) : [];
+        const units = bullets ? ab.options.map((o, oi) => [o, oi]) : [[ab.effectText, -1]];
+        for (const [unit, oi] of units) {
+          if (!unit) continue;
+          const own = oi >= 0 && modeTexts[oi] ? unit.indexOf(modeTexts[oi]) : -1;
+          if (oi >= 0 && own < 0) continue;
+          const sc = oi >= 0 ? { from: own, to: own + modeTexts[oi].length } : null;
+          for (const sn of sentencesOf(unit, sc)) jobs.push([oi >= 0 ? kind + ' mode ' + (oi + 1) : kind, unit, sn, (u, setup, read) => {
+            const base = addCard(withOracle(card, faceIndex, W), faceIndex, false);
+            if (setup) setup.early(base);
+            const states = Battlefield.getAllFinalStates();
+            return fireAbility(base, withText(ab, unit, u), kind, u, states, null, (pseudo) => {
+              if (setup) setup.late(pseudo);
+              return read({ src: base.id, id: pseudo ? pseudo.id : null });
+            });
+          }]);
+        }
       }
     }
     for (const [ctx, unit, sn, fire] of jobs) {
@@ -2827,9 +2977,19 @@ function targetFace(card, faceIndex) {
   return out;
 }
 
-// Reads the board for no pick and for each pick: { kind, cands, none, at: Map(witness index -> sig) }.
+// These modes of a modal spell picked and no other, as the Modes pop-up does (auditModes' pickModes).
+function _pickModes(p, modes) {
+  if (!p || !p.isModalSpell) return;
+  if (p.modalRepeatable) { const c = {}; for (const m of modes) c[m] = (c[m] || 0) + 1; Battlefield.setModalModeCounts(p.id, c); p._unparseableCounts = {}; }
+  else { Battlefield.setModalModeSelections(p.id, new Set(modes)); p._unparseableActive = new Set(); }
+  Battlefield._invalidate();
+}
+
+// Reads the board for no pick and for each pick: { kind, judged, cands, none, at: Map(witness index -> sig) }.
 // picks null: every witness the picker lists. held, when given, is run on each pick before it is read.
-function _readPicks(h, picks, held, ask) {
+// pick (sentencesOf): which picker holds the target. A slot's other slots are held on a witness each
+// (the last their own picker lists, so seldom the pick itself; chosen when picks is null and kept for the reads after it).
+function _readPicks(h, picks, held, ask, pick) {
   // (A source whose power and toughness count the board, Gaea's Liege counting Forests, may change
   // with what the sentence does to a witness: its power and toughness are left out.)
   const countPT = Battlefield.effects.some(e => e.sourceId === h.src && (e.type === EFFECT_TYPE.CDA_PT || (e.params && (e.params.forEachDesc || e.params.useCountOf))));
@@ -2845,12 +3005,50 @@ function _readPicks(h, picks, held, ask) {
   const fs = Battlefield.getAllFinalStates();
   const pk = getTargetPickerKind(h.id, fs.get(h.id));
   res.kind = pk.kind;
-  if (pk.kind !== 'single' && pk.kind !== 'multi') return res;
-  const r = getTargetCandidates(h.id, pk.kind === 'multi' ? { kind: 'multi', slotIndex: 0 } : { kind: 'single' });
-  res.cands = ((r && r.candidates) || []).map(c => witnessIds.indexOf(c.id)).filter(i => i >= 0);
+  const listed = (opts) => { const r = getTargetCandidates(h.id, opts); return ((r && r.candidates) || []).map(c => witnessIds.indexOf(c.id)).filter(i => i >= 0); };
+  let opts, set;
+  const kind = pick ? pick.kind : 'plain';
+  // (A mode picked alone has the single or multi picker, as the Modes pop-up leaves it; picked beside
+  // another targeted mode, one picker per mode: 'modal'.)
+  if (kind === 'plain' || (kind === 'mode' && pick.with === undefined) || (kind === 'slot' && pick.only && (pk.kind === 'single' || pk.kind === 'multi'))) {
+    if (pk.kind !== 'single' && pk.kind !== 'multi') return res;
+    opts = pk.kind === 'multi' ? { kind: 'multi', slotIndex: 0 } : { kind: 'single' };
+    set = (wid) => { if (pk.kind === 'multi') Battlefield.setMultiTarget(h.id, 0, wid); else Battlefield.setTarget(h.id, wid); };
+  } else if (kind === 'slot') {
+    if (pk.kind !== 'slotted') return res;
+    // (Slot k stands for the k-th target only when the site has a slot for each.)
+    if (pk.slots !== pick.of) { res.kind = 'slotted (' + pk.slots + ' slots for ' + pick.of + ' targets)'; return res; }
+    opts = { kind: 'slotted', slot: pick.slot };
+    set = (wid) => Battlefield.setSlottedTarget(h.id, pick.slot, wid);
+    if (!picks) {
+      pick.hold = {};
+      for (let s = 0; s < pk.slots; s++) if (s !== pick.slot) { const l = listed({ kind: 'slotted', slot: s }); pick.hold[s] = l.length ? l[l.length - 1] : null; }
+    }
+    for (const [s, i] of Object.entries(pick.hold || {})) if (i !== null) Battlefield.setSlottedTarget(h.id, +s, witnessIds[i]);
+    Battlefield._invalidate();
+    res.none = sig();
+    res.held = pick.hold;
+  } else if (kind === 'mode') {
+    if (pk.kind !== 'modal' || !(pk.modes || []).includes(pick.mi)) { if (pk.kind === 'modal') res.kind = 'modal (mode ' + (pick.mi + 1) + ' has no picker)'; return res; }
+    const slotOf = (m) => ((pk.modeMaxTargets || {})[m] || 1) > 1 ? 0 : undefined;
+    opts = { kind: 'modal', modeIndex: pick.mi, slotIndex: slotOf(pick.mi) };
+    set = (wid) => Battlefield.setModalModeTarget(h.id, pick.mi, wid, slotOf(pick.mi));
+    // The other mode's target held on a witness, as a slot's is.
+    if (!picks) {
+      pick.hold = {};
+      for (const m of pk.modes) if (m !== pick.mi) { const l = listed({ kind: 'modal', modeIndex: m, slotIndex: slotOf(m) }); pick.hold[m] = l.length ? l[l.length - 1] : null; }
+    }
+    for (const [m, i] of Object.entries(pick.hold || {})) if (i !== null) Battlefield.setModalModeTarget(h.id, +m, witnessIds[i], slotOf(+m));
+    Battlefield._invalidate();
+    res.none = sig();
+    res.held = pick.hold;
+    res.heldWord = 'mode';
+  } else return res;
+  res.judged = true;
+  res.cands = listed(opts);
   for (const i of picks || res.cands) {
     const wid = witnessIds[i];
-    if (pk.kind === 'multi') Battlefield.setMultiTarget(h.id, 0, wid); else Battlefield.setTarget(h.id, wid);
+    set(wid);
     Battlefield._invalidate();
     if (held) held(wid);
     res.at.set(i, sig());
@@ -2861,9 +3059,15 @@ function _readPicks(h, picks, held, ask) {
 // A target no witness fits ("target attacking Zombie", "target Kavu creature", "target creature with
 // a +1/+1 counter on it"): judged again with a witness made from the target's own words added to
 // each side (subjectWitness, as for a group subject).
+// A slot's target is keyed "slotted target", a mode's "mode target" (a fired modal ability's option,
+// or a modal spell's mode picked alone); a sentence sentencesOf could not tie to one picker is listed
+// as "target: not judged".
+const T_PICKED = /^(?:slotted |mode )?target: (?:yours|theirs)$/;
+function _targetKey(ctx, sn) { return sn.pick && sn.pick.kind === 'slot' ? 'slotted target' : (sn.pick && sn.pick.kind === 'mode') || / mode \d/.test(ctx) ? 'mode target' : 'target'; }
 function judgeTarget(ctx, unit, sn, fire, shortName, card) {
+  if (sn.blind) return { ctx, text: sn.t, rows: [{ k: 'target: not judged', what: sn.subj, verdict: 'inert', hit: sn.blind }] };
   const got = _judgeTargetOnce(ctx, unit, sn, fire, shortName, card);
-  const pr = got.rows.filter(r => /^target: (?:yours|theirs)$/.test(r.k));
+  const pr = got.rows.filter(r => T_PICKED.test(r.k));
   if (pr.length !== 2 || !pr.every(r => r.hit === 'no witness of this side listed')) return got;
   const S = sn.subj.replace(/^(?:up to \w+ |one or two |\w+ )?(?:other )?target\s+/i, '').replace(/\s+each$/i, '');
   const ps = (S.match(/\b[A-Z][\w'\-]*\b/g) || []).map(w => { const sing = _subtypeOf(w) ? w : _ownSingular(w); const kind = _subtypeOf(sing); return kind ? { kind, sing } : null; }).filter(Boolean);
@@ -2887,7 +3091,7 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   let curPick = null, ask = false;
   const read = (u, picks, setup) => {
     const text = unit.slice(0, sn.at) + u + unit.slice(sn.end);
-    const go = (h) => _readPicks(h, picks, setup && setup.held ? (wid) => { curPick = wid; setup.held(wid); } : null, ask);
+    const go = (h) => _readPicks(h, picks, setup && setup.held ? (wid) => { curPick = wid; setup.held(wid); } : null, ask, sn.pick);
     curPick = null;
     if (setup) setup.failed = false;
     const h = fire(text, setup, go);
@@ -2897,18 +3101,26 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   const said = (su) => su.what.join('; ').replace(/the permanent it is attached to/g, 'the picked target').replace(/attached to a witness that is/g, 'a picked target that is') + (su.failed ? ' (refused)' : '');
   const boost = /^gets? [+-]?(\d+)\/[+-]?(\d+)\b/i.test(sn.rest) && !/^gets? [+-]?0\/[+-]?0\b/i.test(sn.rest);
   const plain = !/—/.test(sn.t) && !sn.hedged && T_PLAIN.test(sn.rest.trim());
-  const cp = sn.other ? null : conditionParts(sn.t, true);
+  const K = _targetKey(ctx, sn);
+  const what = sn.subj + (sn.pick && sn.pick.kind === 'slot' ? ' (target ' + (sn.pick.slot + 1) + ' of ' + sn.pick.of + ')'
+    : sn.pick && sn.pick.kind === 'mode' ? ' (mode ' + (sn.pick.mi + 1) + (sn.pick.with !== undefined ? ' with mode ' + (sn.pick.with + 1) : ' alone') + ')' : '');
+  const cp = sn.other || sn.clause ? null : conditionParts(sn.t, true);
   const sc = cp ? null : _selfCondition(sn.t);
   const conditional = !!(cp || sc) || /\b(?:if|as long as|unless)\b/i.test(sn.rest.replace(/"[^"]*"/g, ''));
   const reach = (setup) => {
     const orig = read(sn.t, null, setup);
-    if (orig.kind !== 'single' && orig.kind !== 'multi')
-      return { orig, rows: [{ k: 'target: yours', what: sn.subj, verdict: 'inert', hit: orig.kind === 'none' ? 'no target picker' : orig.kind + ' picker, not judged' }] };
+    if (!orig.judged)
+      return { orig, rows: [{ k: K + ': yours', what, verdict: 'inert', hit: orig.kind === 'none' ? 'no target picker' : orig.kind + ' picker, not judged' }] };
     const rest = read(sn.base, orig.cands, setup);
+    // (A baseline that loses the slot or mode picker cannot be read pick by pick.)
+    if ((!rest.judged || rest.kind !== orig.kind) && sn.pick && sn.pick.kind !== 'plain')
+      return { orig, rows: [{ k: K + ': yours', what, verdict: 'inert', hit: 'the baseline has no such picker (' + rest.kind + ')' }] };
     const rs = [];
-    for (const [k, mine] of [['target: yours', true], ['target: theirs', false]]) {
+    const heldOn = orig.held && Object.keys(orig.held).length ? Object.entries(orig.held).map(([s, i]) => (orig.heldWord || 'target') + ' ' + (+s + 1) + ' on ' + (i === null ? 'nothing' : nameOf(i))).join(', ') : null;
+    for (const [k, mine] of [[K + ': yours', true], [K + ': theirs', false]]) {
       const picks = orig.cands.filter(i => (i < n) === mine);
-      const row = { k, what: sn.subj };
+      const row = { k, what };
+      if (heldOn) row.held = heldOn;
       if (!picks.length) { rs.push(Object.assign(row, { verdict: 'inert', hit: 'no witness of this side listed' })); continue; }
       let worst = null;
       const rank = { elsewhere: 3, nobody: 2, ok: 1, quiet: 0 };
@@ -2925,13 +3137,13 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
     }
     // With no pick the sentence changes nothing (said only when a pick reached somebody).
     const aff0 = diff(orig.none, rest.none);
-    rs.push({ k: 'target: none', what: sn.subj, hit: names(aff0),
-      verdict: aff0.some(Boolean) ? 'elsewhere' : rs.some(r => r.verdict === 'ok' || r.verdict === 'elsewhere') ? 'ok' : 'inert' });
+    rs.push(Object.assign({ k: K + ': none', what, hit: names(aff0) }, heldOn ? { held: heldOn } : {}, {
+      verdict: aff0.some(Boolean) ? 'elsewhere' : rs.some(r => r.verdict === 'ok' || r.verdict === 'elsewhere') ? 'ok' : 'inert' }));
     return { orig, rows: rs };
   };
   let { rows: rr } = reach(null);
   // Every pick unchanged: judged again with what the site asks answered Yes ("When you do").
-  const quiet = (r) => r.verdict === 'inert' && /^target: (?:yours|theirs)$/.test(r.k) && r.on;
+  const quiet = (r) => r.verdict === 'inert' && T_PICKED.test(r.k) && r.on;
   if (rr.some(quiet)) {
     ask = true;
     try {
@@ -2941,7 +3153,7 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
     } catch (e) { ask = false; }
   }
   // Every pick unchanged under a condition the board does not meet: judged again with it set up.
-  if (sc && rr.some(r => r.verdict === 'inert' && /^target: (?:yours|theirs)$/.test(r.k) && r.on)) {
+  if (sc && rr.some(r => r.verdict === 'inert' && T_PICKED.test(r.k) && r.on)) {
     const su = conditionSetup(sn.t, shortName, card, () => curPick);
     if (su && su.boardSteps) {
       try {
@@ -2964,8 +3176,8 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
         : /^gets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(sn.rest) && !conditional && !sn.hedged && !/—/.test(sn.t)
           ? Object.assign({}, r, { verdict: 'nobody', amount: amt.what.join('; ') }) : Object.assign({}, r, { amountTried: amt.what.join('; ') }));
       // (With no pick, then, as the picks were read.)
-      const ni = rr.findIndex(r => r.k === 'target: none');
-      if (ni >= 0 && rr[ni].verdict === 'inert' && rr.some(r => r.amount && r.verdict !== 'nobody') && again[ni] && again[ni].k === 'target: none')
+      const ni = rr.findIndex(r => r.k === K + ': none');
+      if (ni >= 0 && rr[ni].verdict === 'inert' && rr.some(r => r.amount && r.verdict !== 'nobody') && again[ni] && again[ni].k === K + ': none')
         rr[ni] = Object.assign({}, again[ni], { amount: amt.what.join('; ') });
     } catch (e) { /* keep the first reading */ }
   }

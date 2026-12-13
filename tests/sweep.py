@@ -747,6 +747,10 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'parts': 'Each part with its own condition',
                  'target: yours': 'A target of yours', 'target: theirs': 'A target of theirs',
                  'target: none': 'A target not picked', 'target parts': 'Each part about a target',
+                 'slotted target: yours': 'One of several targets, of yours', 'slotted target: theirs': 'One of several targets, of theirs',
+                 'slotted target: none': 'One of several targets, not picked',
+                 'mode target: yours': "A mode's target, of yours", 'mode target: theirs': "A mode's target, of theirs",
+                 'mode target: none': "A mode's target, not picked", 'target: not judged': 'A target not tied to one picker',
                  'error': 'Error'}
 
 
@@ -814,8 +818,10 @@ def write_subject(records):
          'as long as you control a Beast, haste as long as you control a Goblin, ...") has each part judged alone with its own condition set up, '
          'and must leave the board as its parts written apart do, with no condition set up and with each part\'s alone (**differs** otherwise). '
          'A sentence of a fired ability or a spell whose subject is a target ("Target creature gets ...", or "it / that creature / those '
-         'creatures / each of them" after the unit\'s one target, or after a card put onto the battlefield that the site offers as a pick) '
-         'is fired and each witness its picker lists is picked in turn: the sentence must change that witness alone (**elsewhere** '
+         'creatures / each of them" after it, or after a card put onto the battlefield that the site offers as a pick) '
+         'is fired and each witness its picker lists is picked in turn (one of several targets on its own slot\'s picker, the other '
+         'slots held on a witness; a modal spell\'s mode picked alone, and beside another targeted mode on the per-mode picker; '
+         'a fired modal ability\'s mode as the site fires it): the sentence must change that witness alone (**elsewhere** '
          'otherwise; **nobody** for a plain +N/+N or keyword list that changes no pick), and nothing with no pick. A target no witness '
          'fits gets one made from its words; a condition or amount the board lacks is set up. Its parts with their own conditions '
          '("gains trample if it\'s red", "hexproof if you control an Elf") must leave the board as the parts written apart do (**differs**). '
@@ -1193,7 +1199,9 @@ def main():
                     if row.get('witness'):
                         print('                      witness added to each side: %s' % row['witness'])
                     if row.get('on'):
-                        print('                      %s: %s, reaches %s' % ('picked' if row['k'].startswith('target') else 'attached to', row['on'], row.get('hit')))
+                        print('                      %s: %s, reaches %s' % ('picked' if 'target' in row['k'] else 'attached to', row['on'], row.get('hit')))
+                    if row.get('held'):
+                        print('                      other targets held: %s' % row['held'])
                     if row.get('mirror'):
                         print('                      attached to %s instead, it is reached' % row['mirror'])
                     if row.get('standIn'):
