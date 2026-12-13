@@ -706,7 +706,8 @@ const Battlefield = {
           const real = targetFor(whole, offset, noun);
           if (!real && triggerAttached && triggerAttached.endsWith(' ' + noun)) return `${triggerAttached} ${verb}`;
           if (!real) didItConversion = true;
-          return `${real || 'target ' + noun} ${verb}`;
+          const yours = !real && _enteredUnderYourControl(whole.slice(0, offset)) ? ' you control' : '';
+          return `${real || 'target ' + noun + yours} ${verb}`;
         });
     }
     // "Whenever a Mutant you control attacks, double its power": "its" is the creature the trigger names (or the equipped/enchanted one).
@@ -733,7 +734,11 @@ const Battlefield = {
       // (The attached permanent: "Whenever enchanted creature becomes blocked, it gets +4/+0" — Bestial Fury; "… the creature gets +2/+2" — Slab Hammer.)
       if (!real && triggerAttached && (!noun || triggerAttached.endsWith(' ' + noun))) return `${triggerAttached} ${verb}`;
       if (!real) didItConversion = true;
-      return `${real || guessTarget(triggerSubject)} ${verb}`;
+      // ("You may put a creature card from your hand onto the battlefield. That creature gains haste" — Sneak Attack: one you control.)
+      // (Its kind is the pronoun's own, not the trigger's: "Whenever a land you control enters, you may put a creature card … onto the
+      // battlefield. That creature gains haste" — U.S.S. Farragut, Bold Explorer.)
+      const yours = !real && _enteredUnderYourControl(whole.slice(0, offset)) ? ' you control' : '';
+      return `${real || guessTarget(yours && noun ? noun : triggerSubject) + yours} ${verb}`;
     };
     // "Whenever this creature attacks, switch its power and toughness" (Valakut Fireboar): "its" is the source or the object the trigger is about.
     if (kind === 'trigger' && !_effectTextHadExplicitTarget && /\bswitch\s+its\s+(?:power|toughness)\b/i.test(parsedEffectText)) {

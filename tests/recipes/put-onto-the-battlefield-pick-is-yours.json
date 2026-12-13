@@ -1,0 +1,102 @@
+{
+  "name": "Put onto the battlefield — the pick that stands for the card lists only permanents you control",
+  "notes": "A card you put onto the battlefield enters under your control (CR 110.2), so the pick the site makes for \"it\" / \"that creature\" lists your permanents only: Doors of Durin's trigger, Sneak Attack's activated ability, Cauldron Dance and Corpse Dance (returned from your own graveyard) all offered the opponent's Hill Giant before. U.S.S. Farragut's \"That creature gains haste\" after \"Whenever a land you control enters\" listed lands: the pick's kind is the pronoun's own.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Doors of Durin",
+      "as": "doors"
+    },
+    {
+      "add": "Sneak Attack",
+      "as": "sneak"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "giant",
+      "controller": "p2"
+    },
+    {
+      "add": "Forest",
+      "as": "forest"
+    },
+    {
+      "add": "U.S.S. Farragut, Bold Explorer",
+      "as": "farragut"
+    },
+    {
+      "fire": "@doors",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "fire": "@sneak",
+      "activated": 0,
+      "as": "a"
+    },
+    {
+      "fire": "@farragut",
+      "trigger": 0,
+      "as": "f"
+    },
+    {
+      "add": "Cauldron Dance",
+      "spell": true
+    },
+    {
+      "add": "Corpse Dance",
+      "spell": true
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Doors of Durin (trigger)"
+      },
+      "are": [
+        "Grizzly Bears"
+      ]
+    },
+    {
+      "targetCandidates": {
+        "perm": "Sneak Attack (activated)"
+      },
+      "are": [
+        "Grizzly Bears"
+      ]
+    },
+    {
+      "targetCandidates": {
+        "perm": "U.S.S. Farragut, Bold Explorer (trigger)"
+      },
+      "are": [
+        "Grizzly Bears"
+      ]
+    },
+    {
+      "targetCandidates": {
+        "perm": "Cauldron Dance"
+      },
+      "are": [
+        "Grizzly Bears"
+      ]
+    },
+    {
+      "targetCandidates": {
+        "perm": "Corpse Dance"
+      },
+      "are": [
+        "Grizzly Bears"
+      ]
+    }
+  ]
+}

@@ -108,6 +108,32 @@ function _returnedCardTargetPhrase(phrase) {
   return 'target ' + kinds + (mv ? ` with mana value ${mv[1]} or ${mv[2].toLowerCase()}` : '') +
     (named ? ' named ' + named[1].trim() : '') + ' you control';
 }
+/* Whether the card the nearest earlier sentence put or returned onto the battlefield enters under
+   your control (CR 110.2), so the pick that stands for it is a permanent you control:
+     "You may put a creature card from your hand onto the battlefield. That creature gains haste."
+       (Sneak Attack), "put it onto the battlefield tapped and attacking" (Doors of Durin),
+     "Put a creature card from a graveyard onto the battlefield under your control."
+   A returned card goes back under its owner's control, so only one from your own graveyard, hand or
+   library ("Return the top creature card of your graveyard to the battlefield" — Corpse Dance). Not
+   when another player puts it ("Each player may put …", "Target opponent puts …"), when it enters
+   under someone else's control, or when that sentence makes a token. */
+function _enteredUnderYourControl(before) {
+  const sentences = String(before || '').split(/(?<=\.)\s+/);
+  for (let j = sentences.length - 1; j >= 0; j--) {
+    const s = sentences[j];
+    const m = s.match(/\b(puts?|returns?)\b([^.]*?)\b(?:on)?to the battlefield\b([^.]*)/i);
+    if (!m) continue;
+    if (/\bcreates?\b|\btokens?\b/i.test(s)) return false;
+    const under = (m[2] + ' ' + m[3]).match(/\bunder ([^.]*?)\bcontrol\b/i);
+    const yourZone = /\b(?:from|of) your (?:graveyard|hand|library)\b/i.test(m[2]);
+    if (under) return /^your\s*$/i.test(under[1]) || (/^its owner's\s*$/i.test(under[1]) && yourZone);
+    const head = s.slice(0, m.index);
+    if (/\b(?:player|opponent|controller|owner)s?\s+(?:may\s+)?$/i.test(head)
+        || /\b(?:each|that|target|an?)\s+(?:player|opponent)\b[^,]*$/i.test(head)) return false;
+    return /^put/i.test(m[1]) || yourZone;
+  }
+  return false;
+}
 function _abilityTargetBefore(text, offset) {
   const before = text.slice(0, offset);
   const starts = [];

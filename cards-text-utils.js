@@ -568,7 +568,9 @@ function _resolveItPronoun(text) {
       if (moved && !/\bcreates?\b|\btokens?\b/i.test(sentences[i - 1])
           && new RegExp('\\b' + (moved[1].toLowerCase() === 'permanent' ? '\\w+' : moved[1]) + '\\s+card\\b[^.]*\\b(?:on)?to the battlefield\\b', 'i').test(sentences[i - 1])) {
         const returned = returnedIn(i - 1);
-        sentences[i] = (returned ? 'T' + returned.slice(1) : 'Target ' + moved[1].toLowerCase()) + ' ' + sentences[i].slice(moved[0].length);
+        sentences[i] = (returned ? 'T' + returned.slice(1)
+          : 'Target ' + moved[1].toLowerCase() + (_enteredUnderYourControl(sentences[i - 1]) ? ' you control' : ''))
+          + ' ' + sentences[i].slice(moved[0].length);
         continue;
       }
       const m = sentences[i].match(/^((?:until end of turn|if you do|when you do|then),?\s+)?(it's|it|(?:that|the)\s+(\w+))\s+([\s\S]*)$/i);
