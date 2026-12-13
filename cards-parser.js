@@ -7942,7 +7942,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (line === undefined || line < 0) return false;
         while (line > 0 && isBullet(nowLines[line])) line--;
         const head = (nowLines[line] || '').trim();
-        return !isBullet(head) && _isTriggeredSentence(head) && /\bchoose\b[^.]*$/i.test(head);
+        // ("Whenever you scry, choose one and Glorfindel gets +1/+1 until end of turn." is such a head too.)
+        return !isBullet(head) && _isTriggeredSentence(head) && (/\bchoose\b[^.]*$/i.test(head) || !!_modalTriggerPreamble(head));
       };
       for (let i = effects.length - 1; i >= 0; i--) {
         if (effects[i].modalModeIndex !== undefined && ofTrigger(effects[i].modalModeIndex)) effects.splice(i, 1);

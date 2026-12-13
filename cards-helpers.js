@@ -209,8 +209,18 @@ function _permLabelString(n) {
 // Bree Swindler). The modes follow as separate "• …" lines. Returns the line without its
 // closing dash, or null. The dash is not an ability word's, so the ability-word strip must
 // not see it.
+// A first line can also end in an effect of its own, done whichever mode is picked: "Whenever you
+// scry, choose one and Glorfindel gets +1/+1 until end of turn." (Glorfindel, Dauntless Rescuer);
+// that line is returned without its period. It is a modal header only when "• …" lines follow
+// (extractTriggeredAbilities checks), and _modalTriggerPreamble gives its effect.
+const _MODAL_AND_RE = /^((?:[^\n]*?\u2014\s*)?(?:when(?:ever)?|at)\b[^\n]*?,\s*(?:you may\s+)?choose\s+(?:one|two|three|four|one or (?:both|more)|any number|up to \w+)\b)\s+and\s+([^\n]+?)\s*\.?$/i;
+function _modalTriggerPreamble(text) {
+  const m = String(text || '').trim().match(_MODAL_AND_RE);
+  return m ? m[2] : null;
+}
 function _modalTriggerHeader(text) {
   const t = String(text || '').trim();
+  if (_MODAL_AND_RE.test(t)) return t.replace(/\s*\.$/, '');
   if (!/[\u2014—]$/.test(t)) return null;
   const head = t.replace(/\s*[\u2014—]$/, '');
   return /(?:^|[\u2014—]\s*)(?:when(?:ever)?|at)\b[^\n]*,\s*(?:you may\s+)?choose\s[^\n]*$/i.test(head) ? head : null;

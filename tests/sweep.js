@@ -1731,6 +1731,32 @@ function selfAfterGroup(text) {
   return { k: 'self clause', subj: ownSubj, cond, plain: !cond && plainRest, plainRest, ref, own };
 }
 
+/* The preamble of a modal ability, from its own words: the first line of its full text after the
+   trigger condition (an ability word first) or the cost, less a closing dash. "Whenever you scry,
+   choose one and Glorfindel gets +1/+1 until end of turn." (with "• …" modes below) gives "choose
+   one and this card gets +1/+1 until end of turn."; "When …, choose one —" gives "choose one".
+   Only the modes were units, so a self clause there went unjudged (2026-12-12). preambleRest
+   takes "choose …" (and the "and" after it) off the start of each sentence: what is fired besides
+   the picked mode. */
+function modalPreamble(full, kind) {
+  let head = String(full || '').split('\n')[0].trim();
+  if (kind === 'trigger') {
+    head = head.replace(/^[^{\n.;"—]+—\s*(?=(?:when(?:ever)?|at)\b)/i, '');
+    const comma = _triggerConditionCommaIndex(head);
+    if (comma < 0) return null;
+    head = head.slice(comma + 1);
+  } else {
+    let q = false, colon = -1;
+    for (let i = 0; i < head.length && colon < 0; i++) { if (head[i] === '"') q = !q; else if (head[i] === ':' && !q) colon = i; }
+    if (colon < 0) return null;
+    head = head.slice(colon + 1);
+  }
+  head = head.replace(/\s*—\s*$/, '').trim();
+  return head || null;
+}
+const preambleRest = (t) => String(t || '').split(/(?<=\.)\s+/)
+  .map(x => x.replace(/^\s*(?:you may\s+)?choose\s+[^.—]*?(?:\s+and\s+|\s*[.—]\s*$|\s*$)/i, '')).filter(x => x.trim()).join(' ');
+
 /* ─── A condition on the card itself, set up on the board ───
    "As long as you control an Island, this creature gets +1/+1", "Threshold — As long as seven or
    more cards are in your graveyard, …", "This creature has first strike as long as it's attacking".
@@ -2225,10 +2251,36 @@ function subjectFace(card, faceIndex) {
         const condIt = kind === 'trigger' && !bullets && /^\s*(?:when(?:ever)?|at)\b/i.test(condText) &&
           new RegExp('\\b(?:this\\s+(?!' + SELF_SKIP + ')[a-z][\\w\\-]*' + (cardOk ? '|this\\s+card' : '') + subjectCardNames.filter(n => n && n.length > 2).map(n => '|' + _reEsc(n)).join('') + ')\\b', 'i').test(condText) &&
           !SELF_OTHER_OBJ.test(condText.replace(/\bthis\s+[a-z][\w\-]*/gi, ''));
-        for (const unit of bullets ? ab.options : [ab.effectText]) {
+        // The preamble of a modal ability: its words before the modes, after the trigger condition or
+        // the cost ("Whenever you scry, choose one and this card gets +1/+1 until end of turn."). Its
+        // own sentences are units, judged with the first mode picked (modalPreamble, below).
+        const modeTexts = bullets ? full.split('\n').slice(1).map(l => l.replace(/^\s*•\s*/, '').trim()) : [];
+        if (bullets) {
+          const pre = modalPreamble(full, kind);
+          for (const s of pre ? splitSentences(pre) : []) {
+            const lead = pre.slice(s.start, s.end).search(/\S/), st = pre.slice(s.start + Math.max(0, lead), s.end);
+            if (!st.trim() || !hasSubject(st)) continue;
+            const head = noSelf ? null : selfHead(st, false, cardOk);
+            const after = noSelf || head ? null : selfAfterGroup(st);
+            // What the site fires for mode 1 is the original; any other wording of the sentence
+            // is fired as its words without the "choose …" before them, then mode 1's own line.
+            const fireText = (t) => t === st ? ab.options[0] : [preambleRest(pre.slice(0, s.start) + t), modeTexts[0]].filter(x => x && x.trim()).join(' ');
+            probe(kind, st, (t, setup) => {
+              const u = fireText(t);
+              let at0;
+              if (setup && setup.early) { base = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell); setup.early(base); at0 = Battlefield.getAllFinalStates(); boardOf = null; }
+              else { onBoard(); at0 = states; }
+              return fireAbility(base, ab, kind, u, at0, null, (pseudo) => { if (setup) (setup.late || setup)(pseudo); return boardSig(base.id); });
+            }, () => { onBoard(); return fireAbility(base, ab, kind, ab.options[0], states, null, toggles); }, head, after);
+          }
+        }
+        for (const [oi, unit] of (bullets ? ab.options : [ab.effectText]).entries()) {
           if (!unit) continue;
+          // (A mode the site fires with the preamble's effect in it: those sentences were judged above.)
+          const own = bullets && modeTexts[oi] && unit !== modeTexts[oi] ? unit.indexOf(modeTexts[oi]) : -1;
           let itOk = condIt;
           for (const s of splitSentences(unit)) {
+            if (own >= 0 && (s.end <= own || s.start >= own + modeTexts[oi].length)) continue;
             const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
             const st = unit.slice(at, s.end), head = noSelf ? null : selfHead(st, itOk, cardOk);
             itOk = !!head && !SELF_OTHER_OBJ.test(st.slice(st.indexOf(head.subj) + head.subj.length));

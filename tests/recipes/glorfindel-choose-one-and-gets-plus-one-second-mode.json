@@ -1,0 +1,11 @@
+{
+  "name": "Glorfindel, Dauntless Rescuer — \"choose one and Glorfindel gets +1/+1\" fires with the second mode",
+  "notes": "2026-12-12. As the first-mode recipe: the second mode picked gives +1/+1 and \"can't be blocked by more than one creature\", and not the first mode's requirement.",
+  "steps": [
+    { "add": "Glorfindel, Dauntless Rescuer", "as": "glor" },
+    { "fire": "@glor", "trigger": 0, "mode": 1, "as": "fired" }
+  ],
+  "asserts": [
+    { "perm": "Glorfindel, Dauntless Rescuer", "final": { "power": 4, "toughness": 3, "traits": ["Can't be blocked by more than one creature each combat"] } }
+  ]
+}

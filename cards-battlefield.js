@@ -153,7 +153,8 @@ const Battlefield = {
     for (let i = 0; i < abilities.length; i++) {
       const ab = abilities[i];
       // Strip any ability-word prefix ("Eminence — ") before parsing.
-      const modalHead = _modalTriggerHeader(ab);
+      // ("…, choose one and <effect>." is a modal header only with "• …" lines below it.)
+      const modalHead = _modalTriggerPreamble(ab) && !/^\s*•/.test(abilities[i + 1] || '') ? null : _modalTriggerHeader(ab);
       const stripped = (modalHead || ab.trim()).replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '')
         // A Spacecraft station line ("2+ | At the beginning of combat …", Synthesizer Labship) is the ability after its label.
         .replace(/^\d+\+\s*\|\s*/, '');
@@ -165,8 +166,13 @@ const Battlefield = {
         }
         if (options.length && /^(?:when(?:ever)?|at)\b/i.test(stripped)) {
           const limitM = options.join(' ').match(/this ability triggers only (\w+)(?: times)? each turn/i);
+          // "\u2026, choose one and Glorfindel gets +1/+1 until end of turn.": that effect is fired with the picked mode. The pop-up
+          // shows the modes as printed (optionLabels).
+          const pre = _modalTriggerPreamble(ab);
+          const fired = pre ? options.map(o => pre.charAt(0).toUpperCase() + pre.slice(1) + '. ' + o) : options;
           result.push({ index: i, fullText: [ab.trim(), ...options.map(o => '\u2022 ' + o)].join('\n'),
-                        effectText: options[0], triggerLimit: limitM ? _parseWordNumber(limitM[1]) : null, options });
+                        effectText: fired[0], triggerLimit: limitM ? _parseWordNumber(limitM[1]) : null, options: fired,
+                        ...(pre ? { optionLabels: options } : {}) });
         }
         continue;
       }

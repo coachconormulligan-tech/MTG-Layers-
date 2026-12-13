@@ -1,0 +1,11 @@
+{
+  "name": "Glorfindel, Dauntless Rescuer — \"choose one and Glorfindel gets +1/+1\" fires with the first mode",
+  "notes": "2026-12-12. \"Whenever you scry, choose one and Glorfindel gets +1/+1 until end of turn.\" with two \"• …\" modes: the line ends in a period, not a dash, so it was no modal header (_modalTriggerHeader) and the modes were static lines doing nothing; firing gave the +1/+1 alone. Now _MODAL_AND_RE (cards-helpers.js) reads it as a modal header, and each option fires the preamble's effect with its mode (_modalTriggerPreamble). Mode 1 picked: +1/+1 and must be blocked.",
+  "steps": [
+    { "add": "Glorfindel, Dauntless Rescuer", "as": "glor" },
+    { "fire": "@glor", "trigger": 0, "mode": 0, "as": "fired" }
+  ],
+  "asserts": [
+    { "perm": "Glorfindel, Dauntless Rescuer", "final": { "power": 4, "toughness": 3, "traits": ["Must be blocked if able"] } }
+  ]
+}

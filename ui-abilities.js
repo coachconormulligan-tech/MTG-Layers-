@@ -240,9 +240,9 @@ function openColorChoicePopup(promptText, onChoice) {
 function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
   chooseFn = chooseFn || '_chooseActivateOption';
   const overlay = _showPopupOverlay('activate-options-overlay');
-  const optsHtml = a.options.map((opt, i) => `
+  const optsHtml = (a.optionLabels || a.options).map((opt, i) => `
     <button class="ability-popup-fire-btn ability-popup-activated-fire" style="display:block;width:100%;margin:6px 0;text-align:left;"
-      onclick="${chooseFn}('${escapeAttr(permId)}', ${abilityIdx}, ${i})">${escapeHtml(_replaceYouControl(opt, permId))}</button>
+      onclick="${chooseFn}('${escapeAttr(permId)}', ${abilityIdx}, ${i})">${escapeHtml(capitalizeFirst(_replaceYouControl(opt, permId)))}</button>
   `).join('');
   overlay.innerHTML = `
     <div class="modal ability-popup">
