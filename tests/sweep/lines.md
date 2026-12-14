@@ -23,7 +23,7 @@ Nothing reads these lines against printed ones (the condition and mode maps are 
 | 8521 | Practiced Offense | card | moved to another line (1 into 2) | Flashback {1}{W} | Flashback {1}{W} | 0 |
 | 15818 | Wild Shape | card | fewer lines than printed | 4 lines | 3 lines | 0 |
 
-### cards-parser.js:1038 /^(Tiered)\n([^\n\u2022]*\bthe chosen base power and toughness\b[^\n]*)\n((?:\u2022 [^\n]+\n?)+)/i (1)
+### cards-parser.js:1050 /^(Tiered)\n([^\n\u2022]*\bthe chosen base power and toughness\b[^\n]*)\n((?:\u2022 [^\n]+\n?)+)/i (1)
 
 | EDHREC rank | Card | Where | Finding | Printed line | Working line | Lines shifted |
 |---:|---|---|---|---|---|---:|

@@ -163,6 +163,13 @@ function targetCandidateLists() {
     }
     if (!pk || (pk.kind !== 'single' && pk.kind !== 'multi')) continue;
     out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), kind: pk.kind, candidates: listNames(getTargetCandidates(p.id, pk)) });
+    // Each of the "up to N" pickers too ("pick", 0-based), whose lists may differ: Promise of
+    // Loyalty offers a player's creatures in one picker only.
+    if (pk.kind === 'multi') {
+      for (let pick = 0; pick < pk.maxTargets; pick++) {
+        out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), kind: 'multi', pick, candidates: listNames(getTargetCandidates(p.id, { kind: 'multi', slotIndex: pick })) });
+      }
+    }
   }
   // A copy card's copy picker ("copy…", getCopyCandidates): "kind": "copy", the battlefield
   // permanents it offers to be copied. And the player picker of "target player / target opponent /

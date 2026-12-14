@@ -1,0 +1,26 @@
+{
+  "name": "Promise of Loyalty — one creature a player, can't attack the caster while it has a vow counter",
+  "notes": "(2026-12-13) \"Each player puts a vow counter on a creature they control and sacrifices the rest. Each of those creatures can't attack you or planeswalkers you control for as long as it has a vow counter on it.\" Each player chooses one of their own creatures: a non-targeting pick of up to one creature a player (Gladecover Scout's hexproof does not keep it out), and a player whose creature is picked in one picker has none offered in the other. Counters and the sacrifice stay the player's: the vow counter is put on Craw Wurm by hand, so Wurm can't attack Player 1 (the caster); Grizzly Bears, picked but given no counter, has no trait; Hill Giant, given a vow counter but not picked, has none either. Before the fix \"Each of those creatures\" had no antecedent and the rule reached nobody.",
+  "steps": [
+    { "call": ["addPlayer", "Opp"] },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Hill Giant", "as": "giant" },
+    { "add": "Craw Wurm", "as": "wurm", "controller": "p2" },
+    { "add": "Llanowar Elves", "as": "elves", "controller": "p2" },
+    { "add": "Gladecover Scout", "as": "scout", "controller": "p2" },
+    { "add": "Promise of Loyalty", "as": "promise", "spell": true },
+    { "call": ["setMultiTarget", "@promise", 0, "@bears"] },
+    { "call": ["setMultiTarget", "@promise", 1, "@wurm"] },
+    { "call": ["addCounter", "@wurm", "vow", 1] },
+    { "call": ["addCounter", "@giant", "vow", 1] }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Promise of Loyalty", "kind": "multi", "pick": 0 }, "are": ["Grizzly Bears", "Hill Giant"] },
+    { "targetCandidates": { "perm": "Promise of Loyalty", "kind": "multi", "pick": 1 }, "are": ["Craw Wurm", "Gladecover Scout", "Llanowar Elves"] },
+    { "perm": "Craw Wurm", "final": { "traits": ["Can't attack Player 1 or planeswalkers Player 1 controls"] } },
+    { "perm": "Grizzly Bears", "final": { "traits": { "$excludes": ["Can't attack Player 1 or planeswalkers Player 1 controls"] } } },
+    { "perm": "Hill Giant", "final": { "traits": { "$excludes": ["Can't attack Player 1 or planeswalkers Player 1 controls"] } } },
+    { "perm": "Llanowar Elves", "final": { "traits": { "$excludes": ["Can't attack Player 1 or planeswalkers Player 1 controls"] } } },
+    { "perm": "Gladecover Scout", "final": { "traits": { "$excludes": ["Can't attack Player 1 or planeswalkers Player 1 controls"] } } }
+  ]
+}

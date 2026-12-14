@@ -612,8 +612,19 @@ function _multiTargetCandidates(sourceId, slotIndex) {
   const sourceCtrl = sourcePerm?.controller || sourcePerm?.owner || Battlefield.activePlayerId;
 
   const currentVal = currentTargetIds[slotIndex] || '';
+  // "Each player puts a vow counter on a creature they control" (Promise of Loyalty, _onePickPerPlayer): a player whose creature is
+  // picked in another of the pickers has no creature left to offer in this one.
+  const ctrlOf = (p) => p.controller || p.owner || 'player_0';
+  const takenBy = new Set();
+  if (sourcePerm && sourcePerm._onePickPerPlayer) {
+    currentTargetIds.forEach((id, i) => {
+      const p = i !== slotIndex && id ? Battlefield.getPermById(id) : null;
+      if (p) takenBy.add(ctrlOf(p));
+    });
+  }
   const candidates = [];
   for (const t of targets) {
+    if (t.id !== currentVal && takenBy.has(ctrlOf(t))) continue;
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t, liveBoard ? { traits: (fs && fs.traits) || t.traits || [] } : null);
     const valid = t.id === currentVal || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);

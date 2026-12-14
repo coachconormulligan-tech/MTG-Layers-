@@ -1022,6 +1022,18 @@ function parseCardEffects(permanent, card, opts = {}) {
       permanent._pickFromLiveBoard = permanent._nonTargetingSelection = true;
       return `${pre}Any number of target ${how.toLowerCase() === 'attacks' ? 'attacking' : 'blocking'} creatures each ${verb.replace(/s$/, '')}`;
     });
+    // "Each player puts a vow counter on a creature they control and sacrifices the rest. Each of those creatures can't attack you …"
+    // (Promise of Loyalty): each player chooses one of their own creatures, written as a pick of up to one a player. The choice does not
+    // target (_nonTargetingSelection) and each player's creatures are offered for one pick only (_onePickPerPlayer). The counters and the
+    // sacrifice stay the player's.
+    oracleRaw = oracleRaw.replace(
+      /(^|\n|\.\s+)Each player puts an? [\w-]+ counter on an? ([\w -]+?) they control(?: and sacrifices the rest)?\.\s+Each of those ([\w-]+) (?=can't\b)/i,
+      (_, pre, noun, nouns) => {
+        permanent._nonTargetingSelection = permanent._onePickPerPlayer = true;
+        const n = Math.max(1, (Battlefield.players || []).length);
+        const quality = noun.trim().split(/\s+/).slice(0, -1).join(' ');
+        return `${pre}Up to ${n} target ${quality ? quality + ' ' : ''}${nouns} each `;
+      });
     // "Choose one. Until end of turn, target creature you control has that base power and toughness, becomes that creature type, and gains
     // that ability. • 1/3 Turtle with hexproof.
     // • …" (Wild Shape): each mode written out as the whole effect.
