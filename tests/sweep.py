@@ -827,7 +827,9 @@ def write_subject(records):
          'a fired modal ability\'s mode as the site fires it): the sentence must change that witness alone (**elsewhere** '
          'otherwise; **nobody** for a plain +N/+N or keyword list that changes no pick), and nothing with no pick. A plural pronoun '
          '("They", "Those creatures") after two or more targets of one each stands for all of them: a witness is picked in each slot '
-         'in turn, the others held, and it must change exactly the witnesses picked (**some** when it leaves one of them as it was). A target no witness '
+         'in turn, the others held, and it must change exactly the witnesses picked (**some** when it leaves one of them as it was); after '
+         'one target of several ("up to three other target creatures") among targets that are only destroyed or dealt damage, it '
+         'stands for that one, and the site must give it a picker of that many (**elsewhere** otherwise). A target no witness '
          'fits gets one made from its words; a condition or amount the board lacks is set up. Its parts with their own conditions '
          '("gains trample if it\'s red", "hexproof if you control an Elf") must leave the board as the parts written apart do (**differs**). '
          'A Vehicle is crewed. An inert check '
@@ -1206,6 +1208,10 @@ def main():
                         print('                      witness added to each side: %s' % row['witness'])
                     if row.get('on'):
                         print('                      %s: %s, reaches %s' % ('picked' if 'target' in row['k'] else 'attached to', row['on'], row.get('hit')))
+                    if row.get('picker'):
+                        print("                      the site's picker: %s" % row['picker'])
+                    if row.get('wrongPicker'):
+                        print('                      the target takes %s picks: the pronoun is tied to another target' % row['wrongPicker'])
                     if row.get('held'):
                         print('                      other targets held: %s' % row['held'])
                     if row.get('missed'):

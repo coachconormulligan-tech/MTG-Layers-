@@ -2713,9 +2713,14 @@ function attachedFace(card, faceIndex) {
    target: …"). A plural pronoun ("They", "Those creatures") after two or more targets, every earlier
    one of one, stands for all of them: a witness picked in each of its slots in turn, the others held
    on a witness each, and each pick must change exactly the witnesses its slots hold ("some" when one
-   is left as it was; rows "targets together: …"). A pronoun that could be either of two targets,
-   a plural one after a target of several, a mode of two targets, or several
-   targets one of which is "up to N" are listed "target: not judged". Fired on the witness board as
+   is left as it was; rows "targets together: …"). A plural pronoun after one target of several
+   ("up to three other target creatures") among targets of one each acted on once (the verb right
+   before them destroys, exiles, taps, untaps, sacrifices, deals damage to or fights: T_ONCE) stands
+   for that one, whose noun it fits (Rhino, Terrible Trampler's "They gain trample"): judged on
+   whatever picker the site gives it, which must be a multi picker of that many picks or its slot
+   ("elsewhere" otherwise: the pronoun went to another target; rows "slotted target: …", the
+   site's picker printed). A pronoun that could be either of two targets, a mode of two targets,
+   or several targets one of which is "up to N" with two of them subjects are listed "target: not judged". Fired on the witness board as
    the site does it, its picker read, and each
    witness the picker lists (getTargetCandidates, the site's own check on a target) picked in turn:
    the sentence must change that witness and nothing else, against the same unit with the sentence
@@ -2743,8 +2748,7 @@ function attachedFace(card, faceIndex) {
    from a library, hand or graveyard (Doors of Durin), a created token, a card returned or exiled
    and returned, a chosen permanent that is no target ("choose a creature you control", "the chosen
    creature"), "each of those creatures" after a group no one picks (counters put on each creature a
-   player controls), a pronoun that could stand for either of two targets, a plural one after a target of several
-   ("They gain trample" after "up to three other target creatures": Rhino, Terrible Trampler), a mode of two targets, several
+   player controls), a pronoun that could stand for either of two targets, a mode of two targets, several
    targets one of which is "up to N", and a sentence of no trait whose baselines all lose its slot
    picker. */
 const T_LEAD = /^(?:(?:until (?:end of turn|your next turn|the end of your next turn)|this turn)\s*,\s*)?/i;
@@ -2776,6 +2780,9 @@ const _noopPred = (pred, plural) => {
 };
 const _pluralSubject = (subj) => /\beach$/i.test(subj.trim()) || /^(?:up to (?:two|three|four|five|x|\d+)|one or two|two|three|x|\d+|they|those|each of)\b/i.test(subj.trim());
 const T_OBJECT = /\b(?:create|creates|token|reveal|reveals|search|exile|exiles|return|returns|cop(?:y|ies)|cast|onto the battlefield|sacrifice|sacrifices|destroy|destroys)\b/i;
+const T_COUNT_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+// A target acted on once, never the subject of what follows: the verb right before "target".
+const T_ONCE = /\b(?:destroy|exile|tap|untap|sacrifice|deals? [^.;"]{0,40}?damage(?: [^.;"]{0,40}?)? to|fights?)\s+(?:up to one\s+)?(?:another\s+|other\s+)?$/i;
 const T_NOUN = /^(?:creatures?|permanents?|lands?|artifacts?|enchantments?|planeswalkers?|battles?|vehicles?|cards?|spells?|players?|opponents?|abilit(?:y|ies)|tokens?|emblems?)$/i;
 const T_NOT_PERMANENT = /^(?:cards?|spells?|players?|opponents?|abilit(?:y|ies)|emblems?)$/i;
 const T_PLAIN = new RegExp("^" + S_PLAIN_GRANT + "(?: and " + S_PLAIN_GRANT + ")?(?: until end of turn)?\\.?$", 'i');
@@ -2853,7 +2860,7 @@ function targetFace(card, faceIndex) {
       // Which target the sentence's subject is: a direct "target …" names the first one inside it; a
       // pronoun one before it (put: the card put onto the battlefield); "the creature you control"
       // the one before it named by those words.
-      let k = -1, direct = false, back = false, blind = null, chosen = false, cm, slots = null;
+      let k = -1, direct = false, back = false, blind = null, chosen = false, cm, slots = null, plural = false;
       if (put) {
         const tAt = put.index;
         direct = false;
@@ -2875,6 +2882,15 @@ function targetFace(card, faceIndex) {
         // (Not in a mode of several targets: listed, as the mode's other sentences are.)
         else if (!mode && cand.length > 1 && cand.length === prior.length && /^(?:they|those|each of)\b/i.test(body)
           && prior.every(([h]) => h.count === 1) && !T_OBJECT.test(mask.slice(cand[0][0].at, at))) { back = true; slots = cand.map(([, i]) => i); }
+        // A plural pronoun after one target of several ("up to three other target creatures") and
+        // targets of one that are only acted on once ("destroy target artifact or land", "deals 2
+        // damage to target creature"): it stands for the plural one, whose noun it fits (Rhino,
+        // Terrible Trampler's "They gain trample"). Nothing after that target brings in another object.
+        else if (!mode && cand.length > 1 && /^(?:they|those|each of)\b/i.test(body)
+          && cand.filter(([h]) => h.count !== 1).length === 1
+          && prior.every(([h]) => h.count !== 1 || cand.some(([c]) => c === h))
+          && prior.filter(([h]) => h.count === 1).every(([h]) => T_ONCE.test(mask.slice(Math.max(0, h.at - 60), h.at)))
+          && !T_OBJECT.test(mask.slice(cand.find(([h]) => h.count !== 1)[0].at, at))) { const pl = cand.find(([h]) => h.count !== 1); k = pl[1]; back = true; plural = true; }
         else if (cand.length > 1 && !T_OBJECT.test(mask.slice(cand[cand.length - 1][0].at, at)))
           blind = 'the pronoun could be target ' + _listJoin(cand.map(([, i]) => String(i + 1))).replace(' and ', ' or ');
       } else if ((cm = body.match(T_CHOSEN))) {
@@ -2917,6 +2933,7 @@ function targetFace(card, faceIndex) {
       }
       if (!direct && !back) continue;
       const pick = slots ? { kind: 'slots', slots, of: P.length } : pickOf(Math.max(0, k));
+      if (plural) { pick.ofSeveral = true; pick.count = P[k].count; }
       const subj = (body.match(direct ? T_DIRECT : chosen ? T_CHOSEN : T_BACK) || [''])[0];
       let rest = body.slice(subj.length), other = null;
       // (The site keeps no regeneration: "It can't be regenerated" shows on no state.)
@@ -3091,6 +3108,7 @@ function _readPicks(h, picks, held, ask, pick) {
   const pk = getTargetPickerKind(h.id, fs.get(h.id));
   res.kind = pk.kind;
   res.slots = pk.slots;
+  res.maxTargets = pk.maxTargets;
   const listed = (opts) => { const r = getTargetCandidates(h.id, opts); return ((r && r.candidates) || []).map(c => witnessIds.indexOf(c.id)).filter(i => i >= 0); };
   let opts, set;
   const kind = pick ? pick.kind : 'plain';
@@ -3262,6 +3280,14 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
       }
       return { orig, rows: [{ k: K + ': yours', what, verdict: 'inert', hit: orig.kind === 'none' ? 'no target picker' : orig.kind + ' picker, not judged' }] };
     }
+    // (A plural pronoun's target of several picks must have a picker of that many: multi, or its own
+    // slot. A single picker, or a multi one of another count, is another target's: "They" went there.)
+    if (sn.pick && sn.pick.ofSeveral) {
+      const want = /^\d+$/.test(String(sn.pick.count)) ? +sn.pick.count : T_COUNT_WORDS[String(sn.pick.count).toLowerCase()] || null;
+      const fits = orig.kind === 'slotted' || (orig.kind === 'multi' && (want ? orig.maxTargets === want : orig.maxTargets > 1));
+      if (!fits) return { orig, rows: [{ k: K + ': yours', what, verdict: 'elsewhere', picker: orig.kind === 'multi' ? 'multi, up to ' + orig.maxTargets : orig.kind,
+        wrongPicker: 'up to ' + (want || 'several'), hit: 'the site\'s picker is not the one of target ' + (sn.pick.slot + 1) }] };
+    }
     let rest = read(baseText, orig.cands, setup);
     // (A baseline that loses the slot or mode picker cannot be read pick by pick: a trait's is then
     // its no-op of the same kind, which must keep the original's picker and reach each pick alone.)
@@ -3293,6 +3319,8 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
       const row = { k, what };
       if (heldOn) row.held = heldOn;
       if (baseText !== sn.base) row.baseline = baseText;
+      // (One target of several that a plural pronoun stands for: the picker the site gives it.)
+      if (sn.pick && sn.pick.ofSeveral) row.picker = orig.kind === 'multi' ? 'multi, up to ' + orig.maxTargets : orig.kind === 'slotted' ? 'slot ' + (sn.pick.slot + 1) + ' of ' + orig.slots : orig.kind;
       if (!picks.length) { rs.push(Object.assign(row, { verdict: 'inert', hit: 'no witness of this side listed' })); continue; }
       let worst = null;
       const rank = { elsewhere: 4, some: 3, nobody: 2, ok: 1, quiet: 0 };
