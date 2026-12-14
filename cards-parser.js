@@ -1224,6 +1224,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       const inner = _parseCondition(notMatch[1]);
       return inner ? (state, allStates) => !inner(state, allStates) : null;
     }
+    // "… for as long as target creature an opponent controls has an odor counter on it" (Olinda the Oblivious, fired: its "it" written out
+    // as the target): the controller words belong to the target, not a condition that an opponent controls something. Read as "target
+    // creature has …", as Liege of the Tangle's is.
+    const targetCtrl = ct.match(/^(target [\w-]+) (?:an opponent|you|that player) controls? ((?:has|is|isn't)\b.*)$/);
+    if (targetCtrl) return _parseCondition(targetCtrl[1] + ' ' + targetCtrl[2]);
     // "As long as this creature is equipped, each creature you control that's a Soldier or a Knight gets +1/+1" (Auriok Steelshaper), "this
     // creature is untapped" (K-9, Mark I), "this creature is enchanted" (Gate Hound): the card itself, whatever permanent the effect
     // reaches; for a fired ability, the card it was fired from. Read as "it …" against that card's state, never the permanent being
@@ -5577,13 +5582,19 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (head && /^ha/i.test(head[2]) && /\bcreates?\b[^.]*\btokens?\b/i.test(prevSentence)) continue;
     // Skip triggered/activated ability text that matched the regex
     const _ftFLower = filterText.toLowerCase();
-    if (_ftFLower.includes('whenever ') || _ftFLower.includes('when ') || _ftFLower.length > 80) continue;
+    // (A long subject is no subject, unless it is one target phrase: 'Up to one target creature an opponent controls without an odor
+    // counter on it each have "…"' - Olinda the Oblivious, fired, its "Each of those creatures" written out as the target.)
+    if (_ftFLower.includes('whenever ') || _ftFLower.includes('when ') ||
+      (_ftFLower.length > 80 && !/^(?:up to \w+ |any number of )?(?:an?other )?target [^,.;:"]+$/.test(_ftFLower))) continue;
     // Compound "A gets +X/+Y and B has '[ability]'": B is the real filter ("this card gets +2/+2 and" → "this card", Demon of Wailing Agonies)
     const _ftPtAndFilter = filterText.match(/^.+?\s+get[s]?\s+[+-]?\d+\/[+-]?\d+\s+and\s+(.+)$/i);
     if (_ftPtAndFilter) filterText = _ftPtAndFilter[1].trim();
     filterText = filterText.replace(/\s+and\s*$/i, '').replace(/\s+get[s]?\s+[+-]?\d+\/[+-]?\d+.*$/i, '').trim();
     // Strip a leading "Until end of turn, " that bleeds in from activated-ability grant text (Pride of Hull Clade).
     filterText = stripDurationPrefix(filterText);
+    // ('… target creature an opponent controls without an odor counter on it each have "…"' - Olinda, "Each of those creatures" written
+    // out: "each" is no word of the target's.)
+    filterText = filterText.replace(/^((?:up to \w+ |any number of )?(?:an?other )?target [^,.;:"]+?)\s+each$/i, '$1');
     if (!filterText) continue;
     // Multiplayer: restore the "you control" the regex's optional group took from the subject ('target creature you control
     // gains "…"' - Not Dead After All), as haveAbilityRegex does.

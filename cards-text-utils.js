@@ -2085,6 +2085,13 @@ function _buildAppliesToFromTextInner(filterText) {
     return counterType ? narrowed(counterFilter[1], p => !!p.counters && p.counters[counterType] > 0, `with ${counterType} counters`)
       : narrowed(counterFilter[1], p => Object.values(p.counters || {}).some(v => v > 0), 'with counters');
   }
+  // "target creature that player controls without an odor counter on it" (Olinda the Oblivious), "without a counter on it".
+  const noCounterFilter = f.match(/^(.+?)\s+without\s+(?:(?:a|an|any)\s+)?(?:([\w+/-]+)\s+)?counters?\s+on\s+(?:it|them|(?:target|that|those)\s+\w+)$/);
+  if (noCounterFilter) {
+    const counterType = noCounterFilter[2];
+    return counterType ? narrowed(noCounterFilter[1], p => !(p.counters && p.counters[counterType] > 0), `without ${counterType} counters`)
+      : narrowed(noCounterFilter[1], p => !Object.values(p.counters || {}).some(v => v > 0), 'without counters');
+  }
 
   // --- Keyword ability filters: "creatures with flying", "creatures with haste" ---
   // Matches "with [keyword]" where keyword is a recognized MTG keyword ability.
