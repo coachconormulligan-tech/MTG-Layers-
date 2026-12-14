@@ -138,6 +138,16 @@ function targetCandidateLists() {
         const r = getTargetCandidates(p.id, { kind: 'single' });
         out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), kind: 'single', candidates: r.blocked ? [] : (r.candidates || []).map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort() });
       }
+      // A permanent's "up to N" picker, one list per pick: a Saga's chapter ("For each opponent, up
+      // to one target noncreature artifact they control becomes …", Welcome to . . .).
+      if (pk && pk.kind === 'multi' && _isPermanent(p)) {
+        const label = p.name + (p.label ? ' ' + p.label : '');
+        const names = (r) => r.blocked ? [] : (r.candidates || []).map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort();
+        out.push({ perm: label, kind: 'multi', candidates: names(getTargetCandidates(p.id, pk)) });
+        for (let pick = 0; pick < pk.maxTargets; pick++) {
+          out.push({ perm: label, kind: 'multi', pick, candidates: names(getTargetCandidates(p.id, { kind: 'multi', slotIndex: pick })) });
+        }
+      }
       continue;
     }
     const listNames = (r) => r.blocked ? [] : (r.candidates || []).map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort();

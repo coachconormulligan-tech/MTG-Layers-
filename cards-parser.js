@@ -1063,8 +1063,9 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // "For each opponent, up to one target noncreature artifact they control becomes …" (Welcome to . . .): one pick an opponent, written as
-  // that many targets among their permanents.
+  // that many targets among their permanents. Each opponent's permanents are offered for one pick only (_onePickPerPlayer).
   oracleRaw = oracleRaw.replace(/\bfor each opponent, up to one target ([^.,]+?) they control\b/gi, (_, kind) => {
+    permanent._onePickPerPlayer = true;
     const opponents = Math.max(1, (Battlefield.players || []).length - 1);
     return opponents === 1 ? `up to one target ${kind} an opponent controls` : `up to ${opponents} target ${kind}s your opponents control`;
   });
@@ -1072,6 +1073,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // target. ("That opponent controls" was no word the filter knew, so the picker offered every permanent: lands, planeswalkers, the card
   // itself.)
   oracleRaw = oracleRaw.replace(/\bfor each opponent, (\w+) up to one target ([^.,]+?) (?:they|that (?:player|opponent)) controls?\b/gi, (_, verb, kind) => {
+    permanent._onePickPerPlayer = true;
     const opponents = Math.max(1, (Battlefield.players || []).length - 1);
     return opponents === 1 ? `${verb} up to one target ${kind} an opponent controls` : `${verb} up to ${opponents} target ${kind}s your opponents control`;
   });
@@ -7288,8 +7290,10 @@ function parseCardEffects(permanent, card, opts = {}) {
         // creature's power" - Vodalian Mindsinger.)
         controlRestriction = restrictText ? (_sourceComparedSubject(restrictText, permanent) || buildAppliesToFromText(restrictText)).fn : null;
         controlMaxTargets = objectTargetInfo.maxTargets || 1;
-        // "For each opponent, gain control of up to one target creature that player controls" (Mass Mutiny): one slot per opponent.
+        // "For each opponent, gain control of up to one target creature that player controls" (Mass Mutiny): one slot per opponent, each
+        // opponent's creatures offered for one of them only (_onePickPerPlayer).
         if (/\bfor each opponent\b/i.test(fullSentence) && controlMaxTargets === 1) {
+          permanent._onePickPerPlayer = true;
           const nPlayers = Battlefield.players ? Battlefield.players.length : 2;
           controlMaxTargets = Math.max(1, nPlayers - 1);
         }

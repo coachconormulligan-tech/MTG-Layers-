@@ -612,9 +612,18 @@ function _multiTargetCandidates(sourceId, slotIndex) {
   const sourceCtrl = sourcePerm?.controller || sourcePerm?.owner || Battlefield.activePlayerId;
 
   const currentVal = currentTargetIds[slotIndex] || '';
-  // "Each player puts a vow counter on a creature they control" (Promise of Loyalty, _onePickPerPlayer): a player whose creature is
-  // picked in another of the pickers has no creature left to offer in this one.
-  const ctrlOf = (p) => p.controller || p.owner || 'player_0';
+  // Who controls a permanent is judged as the spell was cast or the ability fired, as in the single picker: "For each opponent, gain
+  // control of up to one target creature that player controls" (Mass Mutiny) makes the creature picked in one picker yours.
+  const ctrlOf = (p) => {
+    const st = !liveBoard && snapStates && snapStates.get(p.id);
+    return (st && st.controller) || p.controller || p.owner || 'player_0';
+  };
+  // "… target creature an opponent controls" / "that player controls" after "for each opponent" (Havoc Eater, Mass Mutiny): none of
+  // the source's controller's permanents, as in the single picker (unless it is this picker's own pick).
+  const opponentControlRequired = effs.some(e => e.opponentControlRequired) || !!(sourcePerm && sourcePerm._opponentControlRequired);
+  // "Each player puts a vow counter on a creature they control" (Promise of Loyalty), "For each opponent, goad up to one target
+  // creature that opponent controls" (Havoc Eater; _onePickPerPlayer): a player whose permanent is picked in another of the pickers has
+  // none left to offer in this one.
   const takenBy = new Set();
   if (sourcePerm && sourcePerm._onePickPerPlayer) {
     currentTargetIds.forEach((id, i) => {
@@ -625,6 +634,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
   const candidates = [];
   for (const t of targets) {
     if (t.id !== currentVal && takenBy.has(ctrlOf(t))) continue;
+    if (opponentControlRequired && t.id !== currentVal && ctrlOf(t) === sourceCtrl) continue;
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t, liveBoard ? { traits: (fs && fs.traits) || t.traits || [] } : null);
     const valid = t.id === currentVal || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
