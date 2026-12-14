@@ -736,8 +736,8 @@ def write_partial(partial):
                                 for n in p['names']}} for p in partial], f, indent=1, ensure_ascii=False)
 
 
-SUBJECT_VERDICTS = ('ok', 'unread', 'wrong side', 'elsewhere', 'nobody', 'differs', 'inert', 'error')
-SUBJECT_FOUND = ('unread', 'wrong side', 'elsewhere', 'nobody', 'differs', 'error')
+SUBJECT_VERDICTS = ('ok', 'unread', 'wrong side', 'elsewhere', 'some', 'nobody', 'differs', 'inert', 'error')
+SUBJECT_FOUND = ('unread', 'wrong side', 'elsewhere', 'some', 'nobody', 'differs', 'error')
 SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colour', 'card type': 'Card type',
                  'subtype': 'Subtype', 'token': 'Token', 'legendary': 'Legendary', 'has keyword': 'With keyword',
                  'size': 'Power / toughness N', 'attached: yours': 'Attached to yours', 'attached: theirs': 'Attached to theirs',
@@ -749,6 +749,8 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'target: none': 'A target not picked', 'target parts': 'Each part about a target',
                  'slotted target: yours': 'One of several targets, of yours', 'slotted target: theirs': 'One of several targets, of theirs',
                  'slotted target: none': 'One of several targets, not picked',
+                 'targets together: yours': 'Every target at once, of yours', 'targets together: theirs': 'Every target at once, of theirs',
+                 'targets together: none': 'Every target at once, not picked',
                  'mode target: yours': "A mode's target, of yours", 'mode target: theirs': "A mode's target, of theirs",
                  'mode target: none': "A mode's target, not picked", 'target: not judged': 'A target not tied to one picker',
                  'error': 'Error'}
@@ -779,6 +781,7 @@ def write_subject(records):
                                  'reaches': row.get('hit'), 'tried': row.get('tried'), 'reaches_after': row.get('hitAfter'),
                                  'stand_in': row.get('standIn'), 'witness': row.get('witness'), 'on': row.get('on'), 'amount': row.get('amount'), 'condition': row.get('condition'), 'mirror': row.get('mirror'),
                                  'part': s.get('part'), 'apart': row.get('apartHit'), 'differ': row.get('differ'),
+                                 'missed': row.get('missed'),
                                  'error': row.get('msg')})
     findings.sort(key=lambda f: (f['rank'] is None, f['rank'] or 0, f['card'], f['sentence']))
     kinds = sorted({k for k, _ in tally}, key=lambda k: (k != 'side', k))
@@ -822,7 +825,9 @@ def write_subject(records):
          'is fired and each witness its picker lists is picked in turn (one of several targets on its own slot\'s picker, the other '
          'slots held on a witness; a modal spell\'s mode picked alone, and beside another targeted mode on the per-mode picker; '
          'a fired modal ability\'s mode as the site fires it): the sentence must change that witness alone (**elsewhere** '
-         'otherwise; **nobody** for a plain +N/+N or keyword list that changes no pick), and nothing with no pick. A target no witness '
+         'otherwise; **nobody** for a plain +N/+N or keyword list that changes no pick), and nothing with no pick. A plural pronoun '
+         '("They", "Those creatures") after two or more targets of one each stands for all of them: a witness is picked in each slot '
+         'in turn, the others held, and it must change exactly the witnesses picked (**some** when it leaves one of them as it was). A target no witness '
          'fits gets one made from its words; a condition or amount the board lacks is set up. Its parts with their own conditions '
          '("gains trample if it\'s red", "hexproof if you control an Elf") must leave the board as the parts written apart do (**differs**). '
          'A Vehicle is crewed. An inert check '
@@ -848,7 +853,8 @@ def write_subject(records):
                 (' (witness added: %s)' % f['witness'] if f.get('witness') else '') + \
                 (' (amount set up: %s)' % f['amount'] if f.get('amount') else '') + \
                 (' (condition set up: %s)' % f['condition'] if f.get('condition') else '') + \
-                (' (attached to %s)' % f['on'] if f.get('on') else '') + \
+                (' (%s %s)' % ('picked' if 'target' in f['check'] else 'attached to', f['on']) if f.get('on') else '') + \
+                ('; left as it was, though picked: %s' % f['missed'] if f.get('missed') else '') + \
                 ('; attached to %s instead, it is reached' % f['mirror'] if f.get('mirror') else '') + \
                 (' (part %s of the sentence)' % f['part'] if f.get('part') else '') + \
                 ('; its parts written apart reach %s, they differ on %s' % (f['apart'], f['differ']) if f.get('differ') else '')
@@ -1202,6 +1208,8 @@ def main():
                         print('                      %s: %s, reaches %s' % ('picked' if 'target' in row['k'] else 'attached to', row['on'], row.get('hit')))
                     if row.get('held'):
                         print('                      other targets held: %s' % row['held'])
+                    if row.get('missed'):
+                        print('                      left as it was, though one of the targets picked: %s' % row['missed'])
                     if row.get('baseline'):
                         print('                      baseline: %s' % row['baseline'])
                     if row.get('noopOff'):

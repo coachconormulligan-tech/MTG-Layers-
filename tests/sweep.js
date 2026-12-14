@@ -2710,7 +2710,11 @@ function attachedFace(card, faceIndex) {
    multi picker), and, when two modes may be picked, beside another mode whose target is a subject
    (getTargetPickerKind 'modal', getTargetCandidates { modeIndex }, the other mode's target held);
    a fired modal ability: each option the site fires, judged on its own mode line (rows "mode
-   target: …"). A pronoun that could be either of two targets, a mode of two targets, or several
+   target: …"). A plural pronoun ("They", "Those creatures") after two or more targets, every earlier
+   one of one, stands for all of them: a witness picked in each of its slots in turn, the others held
+   on a witness each, and each pick must change exactly the witnesses its slots hold ("some" when one
+   is left as it was; rows "targets together: …"). A pronoun that could be either of two targets,
+   a plural one after a target of several, a mode of two targets, or several
    targets one of which is "up to N" are listed "target: not judged". Fired on the witness board as
    the site does it, its picker read, and each
    witness the picker lists (getTargetCandidates, the site's own check on a target) picked in turn:
@@ -2739,8 +2743,8 @@ function attachedFace(card, faceIndex) {
    from a library, hand or graveyard (Doors of Durin), a created token, a card returned or exiled
    and returned, a chosen permanent that is no target ("choose a creature you control", "the chosen
    creature"), "each of those creatures" after a group no one picks (counters put on each creature a
-   player controls), a pronoun that could stand for either of two targets ("They gain haste" after
-   two targets: Plague Spores, Rhino, Terrible Trampler, Arm the Cathars), a mode of two targets, several
+   player controls), a pronoun that could stand for either of two targets, a plural one after a target of several
+   ("They gain trample" after "up to three other target creatures": Rhino, Terrible Trampler), a mode of two targets, several
    targets one of which is "up to N", and a sentence of no trait whose baselines all lose its slot
    picker. */
 const T_LEAD = /^(?:(?:until (?:end of turn|your next turn|the end of your next turn)|this turn)\s*,\s*)?/i;
@@ -2849,7 +2853,7 @@ function targetFace(card, faceIndex) {
       // Which target the sentence's subject is: a direct "target …" names the first one inside it; a
       // pronoun one before it (put: the card put onto the battlefield); "the creature you control"
       // the one before it named by those words.
-      let k = -1, direct = false, back = false, blind = null, chosen = false, cm;
+      let k = -1, direct = false, back = false, blind = null, chosen = false, cm, slots = null;
       if (put) {
         const tAt = put.index;
         direct = false;
@@ -2865,6 +2869,12 @@ function targetFace(card, faceIndex) {
         const noun = (body.match(/^(?:that|those|each of those) (\w+)/i) || [])[1];
         if (noun && prior.length > 1) cand = prior.filter(([h]) => new RegExp('\\b' + noun.replace(/s$/i, '') + 's?\\b', 'i').test(h.tail));
         if (cand.length === 1) { k = cand[0][1]; back = !T_OBJECT.test(mask.slice(cand[0][0].at, at)); }
+        // A plural pronoun ("They", "Those creatures", "Each of them") after two or more targets,
+        // every earlier one of one, stands for all of them (Arm the Cathars' "Those creatures gain
+        // vigilance", Plague Spores' "They"): judged on every slot together.
+        // (Not in a mode of several targets: listed, as the mode's other sentences are.)
+        else if (!mode && cand.length > 1 && cand.length === prior.length && /^(?:they|those|each of)\b/i.test(body)
+          && prior.every(([h]) => h.count === 1) && !T_OBJECT.test(mask.slice(cand[0][0].at, at))) { back = true; slots = cand.map(([, i]) => i); }
         else if (cand.length > 1 && !T_OBJECT.test(mask.slice(cand[cand.length - 1][0].at, at)))
           blind = 'the pronoun could be target ' + _listJoin(cand.map(([, i]) => String(i + 1))).replace(' and ', ' or ');
       } else if ((cm = body.match(T_CHOSEN))) {
@@ -2906,7 +2916,7 @@ function targetFace(card, faceIndex) {
         }
       }
       if (!direct && !back) continue;
-      const pick = pickOf(Math.max(0, k));
+      const pick = slots ? { kind: 'slots', slots, of: P.length } : pickOf(Math.max(0, k));
       const subj = (body.match(direct ? T_DIRECT : chosen ? T_CHOSEN : T_BACK) || [''])[0];
       let rest = body.slice(subj.length), other = null;
       // (The site keeps no regeneration: "It can't be regenerated" shows on no state.)
@@ -2943,6 +2953,7 @@ function targetFace(card, faceIndex) {
     }
     if (slotted) {
       const ks = new Set(got.filter(g => !g.blind && g.k >= 0).map(g => g.k));
+      for (const g of got) if (!g.blind && g.pick.kind === 'slots') g.pick.slots.forEach(s => ks.add(s));
       for (const g of got) {
         if (g.blind) continue;
         if (ks.size === 1) { if (!mode) g.pick.only = true; }
@@ -3108,6 +3119,45 @@ function _readPicks(h, picks, held, ask, pick) {
     Battlefield._invalidate();
     res.none = sig();
     res.held = pick.hold;
+  } else if (kind === 'slots') {
+    // A plural pronoun standing for several targets: a witness picked in each of its slots in turn,
+    // the others held (its other slots too), each pick keyed slot * T_KEY + witness; pickedOf says
+    // which witnesses its slots then hold. With no pick its slots are empty, the rest held.
+    if (pk.kind !== 'slotted') return res;
+    if (pk.slots !== pick.of) { res.kind = 'slotted (' + pk.slots + ' slots for ' + pick.of + ' targets)'; return res; }
+    if (!picks) {
+      pick.hold = {};
+      // (Each slot on a witness of its own, so a slot the sentence misses shows by its witness.)
+      const used = new Set();
+      for (let s = 0; s < pk.slots; s++) {
+        const l = listed({ kind: 'slotted', slot: s }), free = l.filter(i => !used.has(i));
+        pick.hold[s] = free.length ? free[free.length - 1] : l.length ? l[l.length - 1] : null;
+        if (pick.hold[s] !== null) used.add(pick.hold[s]);
+      }
+    }
+    const holdAll = (except) => {
+      for (const [s, i] of Object.entries(pick.hold || {})) if (+s !== except) Battlefield.setSlottedTarget(h.id, +s, i === null ? null : witnessIds[i]);
+    };
+    for (const s of pick.slots) Battlefield.setSlottedTarget(h.id, s, null);
+    for (const [s, i] of Object.entries(pick.hold || {})) if (!pick.slots.includes(+s) && i !== null) Battlefield.setSlottedTarget(h.id, +s, witnessIds[i]);
+    Battlefield._invalidate();
+    res.none = sig();
+    res.held = pick.hold;
+    res.judged = true;
+    res.pickedOf = new Map();
+    res.cands = [];
+    for (const s of pick.slots) for (const i of listed({ kind: 'slotted', slot: s })) res.cands.push(s * T_KEY + i);
+    for (const c of picks || res.cands) {
+      const s = Math.floor(c / T_KEY), i = c % T_KEY;
+      holdAll(s);
+      Battlefield.setSlottedTarget(h.id, s, witnessIds[i]);
+      Battlefield._invalidate();
+      if (held) held(witnessIds[i]);
+      res.pickedOf.set(c, [...new Set(pick.slots.map(t => t === s ? i : (pick.hold || {})[t]).filter(x => x !== null && x !== undefined))]);
+      res.at.set(c, sig());
+      res.noopAt.set(c, noop);
+    }
+    return res;
   } else if (kind === 'mode') {
     if (pk.kind !== 'modal' || !(pk.modes || []).includes(pick.mi)) { if (pk.kind === 'modal') res.kind = 'modal (mode ' + (pick.mi + 1) + ' has no picker)'; return res; }
     const slotOf = (m) => ((pk.modeMaxTargets || {})[m] || 1) > 1 ? 0 : undefined;
@@ -3143,13 +3193,16 @@ function _readPicks(h, picks, held, ask, pick) {
 // A slot's target is keyed "slotted target", a mode's "mode target" (a fired modal ability's option,
 // or a modal spell's mode picked alone); a sentence sentencesOf could not tie to one picker is listed
 // as "target: not judged".
-const T_PICKED = /^(?:slotted |mode )?target: (?:yours|theirs)$/;
-function _targetKey(ctx, sn) { return sn.pick && sn.pick.kind === 'slot' ? 'slotted target' : (sn.pick && sn.pick.kind === 'mode') || / mode \d/.test(ctx) ? 'mode target' : 'target'; }
+// A plural pronoun standing for every target is keyed "targets together"; its picks are keyed
+// slot * T_KEY + witness index (_readPicks), so a witness picked in two slots is two picks.
+const T_PICKED = /^(?:(?:slotted |mode )?target|targets together): (?:yours|theirs)$/;
+const T_KEY = 1000;
+function _targetKey(ctx, sn) { return sn.pick && sn.pick.kind === 'slots' ? 'targets together' : sn.pick && sn.pick.kind === 'slot' ? 'slotted target' : (sn.pick && sn.pick.kind === 'mode') || / mode \d/.test(ctx) ? 'mode target' : 'target'; }
 function judgeTarget(ctx, unit, sn, fire, shortName, card) {
   if (sn.blind) return { ctx, text: sn.t, rows: [{ k: 'target: not judged', what: sn.subj, verdict: 'inert', hit: sn.blind }] };
   const got = _judgeTargetOnce(ctx, unit, sn, fire, shortName, card);
   const pr = got.rows.filter(r => T_PICKED.test(r.k));
-  if (pr.length !== 2 || !pr.every(r => r.hit === 'no witness of this side listed')) return got;
+  if (pr.length !== 2 || !pr.every(r => r.hit === 'no witness of this side listed') || sn.pick.kind === 'slots') return got;
   const S = sn.subj.replace(/^(?:up to \w+ |one or two |\w+ )?(?:other )?target\s+/i, '').replace(/\s+each$/i, '');
   const ps = (S.match(/\b[A-Z][\w'\-]*\b/g) || []).map(w => { const sing = _subtypeOf(w) ? w : _ownSingular(w); const kind = _subtypeOf(sing); return kind ? { kind, sing } : null; }).filter(Boolean);
   const w = subjectWitness(S, ps, subjectState(S));
@@ -3164,10 +3217,12 @@ function judgeTarget(ctx, unit, sn, fire, shortName, card) {
 
 function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   const WC = W_CARDS.concat(extraW), n = WC.length;
-  const nameOf = (i) => i >= 2 * n ? 'the card' : (i < n ? 'my ' : 'their ') + WC[i % n][0];
+  // (A pick of a plural pronoun is keyed slot * T_KEY + witness: wOf gives the witness.)
+  const wOf = (c) => c % T_KEY;
+  const nameOf = (c) => { const i = wOf(c); return i >= 2 * n ? 'the card' : (i < n ? 'my ' : 'their ') + WC[i % n][0]; };
   const names = (aff) => aff.map((y, i) => y ? nameOf(i) : null).filter(Boolean).join(', ') || 'nothing';
   const diff = (a, b) => a.map((x, i) => x !== b[i]);
-  const isCreature = (i) => /Creature/.test(WC[i % n][1]);
+  const isCreature = (i) => /Creature/.test(WC[wOf(i) % n][1]);
   // read(u, picks, setup) -> _readPicks on a board with the sentence replaced by u.
   let curPick = null, ask = false;
   const read = (u, picks, setup) => {
@@ -3183,7 +3238,8 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   const boost = /^gets? [+-]?(\d+)\/[+-]?(\d+)\b/i.test(sn.rest) && !/^gets? [+-]?0\/[+-]?0\b/i.test(sn.rest);
   const plain = !/—/.test(sn.t) && !sn.hedged && T_PLAIN.test(sn.rest.trim());
   const K = _targetKey(ctx, sn);
-  const what = sn.subj + (sn.pick && sn.pick.kind === 'slot' ? ' (target ' + (sn.pick.slot + 1) + ' of ' + sn.pick.of + ')'
+  const what = sn.subj + (sn.pick && sn.pick.kind === 'slots' ? ' (targets ' + _listJoin(sn.pick.slots.map(s => String(s + 1))) + ' of ' + sn.pick.of + ')'
+    : sn.pick && sn.pick.kind === 'slot' ? ' (target ' + (sn.pick.slot + 1) + ' of ' + sn.pick.of + ')'
     : sn.pick && sn.pick.kind === 'mode' ? ' (mode ' + (sn.pick.mi + 1) + (sn.pick.with !== undefined ? ' with mode ' + (sn.pick.with + 1) : ' alone') + ')' : '');
   const cp = sn.other || sn.clause ? null : conditionParts(sn.t, true);
   // (A leading "If …, " read as a trailing one: sentencesOf's condText.)
@@ -3193,6 +3249,8 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
   // The baseline: sn.base, or the trait's no-op (sn.noopBase) when sn.base loses the slot or mode
   // picker; chosen on the first reading and kept for the rest.
   let baseText = sn.base, altTried = false, noopUsed = false;
+  // The witnesses a pick holds: itself, or for a plural pronoun every slot it stands for.
+  const pickedOf = (r, c) => (r.pickedOf && r.pickedOf.get(c)) || [wOf(c)];
   const reach = (setup) => {
     const orig = read(sn.t, null, setup);
     if (!orig.judged) {
@@ -3223,28 +3281,39 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
     if (!same(rest) && picked)
       return { orig, rows: [{ k: K + ': yours', what, verdict: 'inert', hit: 'the baseline has no such picker (' + rest.kind + ')' }] };
     if (noopUsed) {
-      const off = orig.cands.find(i => { const at = rest.noopAt.get(i) || []; return at.length !== 1 || at[0] !== i; });
+      const off = orig.cands.find(i => { const at = (rest.noopAt.get(i) || []).slice().sort(), want = pickedOf(orig, i).slice().sort(); return at.join() !== want.join(); });
       if (off !== undefined)
         // (Where the no-op lands is where the site puts this clause's target: off the pick, the clause goes elsewhere too.)
-        return { orig, rows: [{ k: K + (off < n ? ': yours' : ': theirs'), what, on: nameOf(off), verdict: 'elsewhere', baseline: baseText, noopOff: true, hit: names(Array.from({ length: 2 * n + 1 }, (_, j) => (rest.noopAt.get(off) || []).includes(j))) }] };
+        return { orig, rows: [{ k: K + (wOf(off) < n ? ': yours' : ': theirs'), what, on: nameOf(off), verdict: 'elsewhere', baseline: baseText, noopOff: true, hit: names(Array.from({ length: 2 * n + 1 }, (_, j) => (rest.noopAt.get(off) || []).includes(j))) }] };
     }
     const rs = [];
     const heldOn = orig.held && Object.keys(orig.held).length ? Object.entries(orig.held).map(([s, i]) => (orig.heldWord || 'target') + ' ' + (+s + 1) + ' on ' + (i === null ? 'nothing' : nameOf(i))).join(', ') : null;
     for (const [k, mine] of [[K + ': yours', true], [K + ': theirs', false]]) {
-      const picks = orig.cands.filter(i => (i < n) === mine);
+      const picks = orig.cands.filter(i => (wOf(i) < n) === mine);
       const row = { k, what };
       if (heldOn) row.held = heldOn;
       if (baseText !== sn.base) row.baseline = baseText;
       if (!picks.length) { rs.push(Object.assign(row, { verdict: 'inert', hit: 'no witness of this side listed' })); continue; }
       let worst = null;
-      const rank = { elsewhere: 3, nobody: 2, ok: 1, quiet: 0 };
+      const rank = { elsewhere: 4, some: 3, nobody: 2, ok: 1, quiet: 0 };
+      // (A plural pronoun's pick must change every witness its slots hold: one left as it was, though
+      // the sentence changes it when it is the pick, is "some". A witness that already has what is
+      // given, changed by no pick, says nothing.)
+      const changes = new Set();
+      if (orig.pickedOf) for (const i of orig.cands) if (diff(orig.at.get(i), rest.at.get(i) || rest.none)[wOf(i)]) changes.add(wOf(i));
       for (const i of picks) {
-        const aff = diff(orig.at.get(i), rest.at.get(i) || rest.none);
-        const v = aff.some((y, j) => y && j !== i) ? 'elsewhere' : aff[i] ? 'ok' : boost && plain && isCreature(i) ? 'nobody' : 'quiet';
-        if (!worst || rank[v] > rank[worst.v]) worst = { v, i, aff };
+        const aff = diff(orig.at.get(i), rest.at.get(i) || rest.none), ps = pickedOf(orig, i);
+        const missed = ps.filter(j => !aff[j]);
+        const v = aff.some((y, j) => y && !ps.includes(j)) ? 'elsewhere'
+          : !missed.length ? 'ok'
+          : missed.length < ps.length && missed.some(j => changes.has(j)) ? 'some'
+          : !aff.some(Boolean) && boost && plain && ps.every(j => isCreature(j)) ? 'nobody'
+          : aff.some(Boolean) ? 'ok' : 'quiet';
+        if (!worst || rank[v] > rank[worst.v]) worst = { v, i, aff, missed };
       }
-      row.on = nameOf(worst.i);
+      row.on = orig.pickedOf ? 'target ' + (Math.floor(worst.i / T_KEY) + 1) + ' on ' + nameOf(worst.i) : nameOf(worst.i);
       row.hit = names(worst.aff);
+      if (worst.v === 'some') row.missed = worst.missed.map(nameOf).join(', ');
       row.verdict = worst.v !== 'quiet' ? worst.v : plain && !conditional ? 'nobody' : 'inert';
       if (setup && setup.failed) row.refused = true;
       rs.push(row);
@@ -3332,7 +3401,7 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
           // Which qualities each pick has (setup.pick); every other part keeps its condition.
           const byText = new Map();
           for (const i of orig.cands) {
-            const met = parts.map((p, j) => !p.cond || !setups[j].pick || setups[j].pick(WC[i % n]));
+            const met = parts.map((p, j) => !p.cond || !setups[j].pick || setups[j].pick(WC[wOf(i) % n]));
             const t = writeOut(met);
             if (!byText.has(t)) byText.set(t, []);
             byText.get(t).push(i);
