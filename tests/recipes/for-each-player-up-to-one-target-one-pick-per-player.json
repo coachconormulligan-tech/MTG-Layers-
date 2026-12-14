@@ -1,0 +1,30 @@
+{
+  "name": "Kitesail Larcenist — for each player, up to one target that player controls: one pick a player, yours included",
+  "notes": "(2026-12-14) \"When this creature enters, for each player, choose up to one other target artifact or creature that player controls. For as long as this creature remains on the battlefield, the chosen permanents become Treasure artifacts …\" is fired as \"Up to N other target artifacts or creatures become …\", N the number of players (three here). Each pick must be of a different player, you included: once a player's permanent is picked, that player's others leave the other pickers (_onePickPerPlayer, set in _addAbilityPseudo from the printed text, since a saved board replays the rewritten text). Before the fix all three pickers listed every artifact and creature, so Hill Giant and Mind Stone (both Opp A's) could both be taken. Who controls a pick is read as it was fired: Hill Giant, a Treasure once picked, still counts as Opp A's. Kitesail itself is never offered (\"other\"). The rest of the \"for each player, … that player controls\" cards (Nils, Discipline Enforcer; Demonic Junker; Unexplained Absence; Vaevictis Asmadi, the Dire; Guff Rewrites History; Turf War; The Curse of Fenric I; Battle at the Helvault; Vault 13) destroy, exile, sacrifice, shuffle or put counters, one-shots the site gives no picker.",
+  "steps": [
+    { "call": ["addPlayer", "Opp A"] },
+    { "call": ["addPlayer", "Opp B"] },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Sol Ring", "as": "ring" },
+    { "add": "Forest", "as": "forest" },
+    { "add": "Hill Giant", "as": "giant", "controller": "p2" },
+    { "add": "Mind Stone", "as": "stone", "controller": "p2" },
+    { "add": "Island", "as": "island", "controller": "p2" },
+    { "add": "Craw Wurm", "as": "wurm", "controller": "p3" },
+    { "add": "Fellwar Stone", "as": "fell", "controller": "p3" },
+    { "add": "Pacifism", "as": "pac", "controller": "p3" },
+    { "add": "Kitesail Larcenist", "as": "kl" },
+    { "fire": "@kl", "trigger": 1, "as": "klt" },
+    { "call": ["setMultiTarget", "@klt", 0, "@giant"] },
+    { "call": ["setMultiTarget", "@klt", 1, "@bears"] }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Kitesail Larcenist (trigger)", "kind": "multi", "pick": 0 }, "are": ["Craw Wurm", "Fellwar Stone", "Hill Giant", "Mind Stone"] },
+    { "targetCandidates": { "perm": "Kitesail Larcenist (trigger)", "kind": "multi", "pick": 1 }, "are": ["Craw Wurm", "Fellwar Stone", "Grizzly Bears", "Sol Ring"] },
+    { "targetCandidates": { "perm": "Kitesail Larcenist (trigger)", "kind": "multi", "pick": 2 }, "are": ["Craw Wurm", "Fellwar Stone"] },
+    { "perm": "Hill Giant", "final": { "types": ["Artifact"], "subtypes": ["Treasure"], "controller": "player_1" } },
+    { "perm": "Grizzly Bears", "final": { "types": ["Artifact"], "subtypes": ["Treasure"] } },
+    { "perm": "Mind Stone", "final": { "subtypes": { "$excludes": ["Treasure"] } } },
+    { "perm": "Craw Wurm", "final": { "types": ["Creature"], "subtypes": { "$excludes": ["Treasure"] } } }
+  ]
+}

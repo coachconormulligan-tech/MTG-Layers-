@@ -567,7 +567,12 @@ const Battlefield = {
     }
     // Strip a leading "if [condition], ": a resolution condition, not a filter or target (Eminence).
     parsedEffectText = parsedEffectText.replace(/^if\s+[^,]+,\s*/i, '');
+    // "For each player, choose up to one other target artifact or creature that player controls" (Kitesail Larcenist) becomes "Up to N
+    // other target …": each player's permanents, yours included, are offered for one of those picks only (_onePickPerPlayer). Read off the
+    // printed text: a saved board replays the text already rewritten.
     parsedEffectText = _fireTimeBecomesRewrites(parsedEffectText, this.players.length);
+    if (/\bfor each player, choose up to one (?:other )?target [^.]+? that player controls\./i.test(fullText || '') &&
+        /^up to \d+ (?:other )?target\b/i.test(parsedEffectText)) pseudoPerm._onePickPerPlayer = true;
     parsedEffectText = _writeOutEarthbend(parsedEffectText);
     parsedEffectText = _writeOutConditionalItems(parsedEffectText);
     parsedEffectText = _writeOutPronounClauseList(parsedEffectText);
