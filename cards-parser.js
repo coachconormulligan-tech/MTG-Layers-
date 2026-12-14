@@ -6531,6 +6531,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       .replace(/,\s+(?:where|then)\b.*$/i, '')
       // "… on target creature you control if its power is 4 or greater. Then that creature gets +1/+1 …" (Ent's Fury): when, not which.
       .replace(/,?\s+if\b.*$/i, '')
+      // "Tap up to one target creature … and goad it" (Reverend Mother Jessica): read up to the pronoun's own verb, the "and" before it.
+      .replace(/,?\s+(?:and|then)\s*$/i, '')
       // "Gain control of target creature until end of turn": how long, not which creature.
       .replace(/\s+(?:until|for as long as|this turn|during)\b.*$/i, '')
       .replace(/\s+face (?:down|up)$/i, '')
@@ -6555,7 +6557,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       return info && info.isTargeted && typeof info.fn === 'function' ? info : null;
     }
     // ("Tap target creature that player controls" — Somnophore: a creature, of the player dealt damage.)
-    if (/\b(?:player|opponent|spell|card|cards|ability)\b/i.test(phrase.replace(/\b(?:an? )?opponents? controls?$|\byou (?:don't )?control$|\bthat player controls?$/i, ''))) return null;
+    // ("… an opponent controls with power 1 or less": the controller words, then the target's own.)
+    if (/\b(?:player|opponent|spell|card|cards|ability)\b/i.test(phrase.replace(/(?:\b(?:an? )?opponents? controls?|\byou (?:don't )?control|\bthat player controls?)(?=\s+with\b[^]*$|$)/i, ''))) return null;
     const info = buildAppliesToFromText(phrase);
     return info && info.isTargeted && typeof info.fn === 'function' ? info : null;
   }
@@ -6662,7 +6665,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       eff.appliesTo = null;
       // ("Up to three target creatures can't block this turn. Goad them." - Coronation of Chaos: "them" names no kind of permanent,
       // its filter held for none and emptied the picker. The target's own words restrict it.)
-      eff.targetRestriction = /^(?:it|them)$/i.test(targetText) ? null : (fn || null);
+      // "Tap up to one target creature that player controls with lesser power and goad it" (Reverend Mother Jessica): the pronoun's
+      // antecedent restricts it (the picker offered that opponent's every creature, whatever its power).
+      const _ante = /^(?:it|them)$/i.test(targetText) ? _pronounAntecedentInfo(traitVerbMatch.index, true) : null;
+      eff.targetRestriction = /^(?:it|them)$/i.test(targetText) ? (_ante ? _ante.fn : null) : (fn || null);
       eff._pronounTarget = true; // never a target slot of its own (Kitt Kanto, Mayhem Diva)
     }
     // A condition on its line gates it like any other effect ("When you do, … Goad that creature." behind the toggle - Kitt Kanto).

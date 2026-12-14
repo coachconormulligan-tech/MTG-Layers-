@@ -1,0 +1,27 @@
+{
+  "name": "Reverend Mother Jessica — each opponent's ability picks one of their creatures with lesser power and goads it",
+  "notes": "(2026-12-14) \"Whenever Reverend Mother Jessica attacks, for each opponent, tap up to one target creature that player controls with lesser power and goad it.\" Fired, it is one ability for each opponent (the Nihiloor split, _forEachOpponentReflexiveText), each picking up to one of that opponent's creatures with power less than Jessica's 2 (power 1 or less, read from the fire-time snapshot: Grizzly Bears and Hill Giant are not offered, nor your own Llanowar Elves). The pick is goaded by Player 1; the tap stays the player's.",
+  "steps": [
+    { "call": ["addPlayer", "Opp A"] },
+    { "call": ["addPlayer", "Opp B"] },
+    { "add": "Llanowar Elves", "as": "mine" },
+    { "add": "Birds of Paradise", "as": "birds", "controller": "p2" },
+    { "add": "Grizzly Bears", "as": "bears", "controller": "p2" },
+    { "add": "Fyndhorn Elves", "as": "fynd", "controller": "p3" },
+    { "add": "Hill Giant", "as": "giant", "controller": "p3" },
+    { "add": "Reverend Mother Jessica", "as": "rmj" },
+    { "fire": "@rmj", "trigger": 1, "asEach": ["ta", "tb"] },
+    { "call": ["setTarget", "@ta", "@birds"] },
+    { "call": ["setTarget", "@tb", "@fynd"] }
+  ],
+  "asserts": [
+    { "targetCandidates": { "perm": "Reverend Mother Jessica (trigger) for Opp A" }, "are": ["Birds of Paradise"] },
+    { "targetCandidates": { "perm": "Reverend Mother Jessica (trigger) for Opp B" }, "are": ["Fyndhorn Elves"] },
+    { "perm": "Birds of Paradise", "final": { "traits": { "$includes": ["Goaded by Player 1"] } } },
+    { "perm": "Fyndhorn Elves", "final": { "traits": { "$includes": ["Goaded by Player 1"] } } },
+    { "perm": "Grizzly Bears", "final": { "traits": { "$excludes": ["Goaded by Player 1"] } } },
+    { "perm": "Hill Giant", "final": { "traits": { "$excludes": ["Goaded by Player 1"] } } },
+    { "perm": "Llanowar Elves", "final": { "traits": { "$excludes": ["Goaded by Player 1"] } } },
+    { "perm": "Reverend Mother Jessica", "final": { "traits": { "$excludes": ["Goaded by Player 1"] } } }
+  ]
+}
