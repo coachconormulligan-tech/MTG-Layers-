@@ -371,6 +371,9 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
           const isSubtypeLoss = /associated with lost type/i.test(c);
           const ruleBtn = isSubtypeLoss
             ? ` <button class="dep-reason-btn" onclick="showDepReasonPopup(this)" data-reason="${escapeAttr(isRulesMode ? 'CR 205.1a: When a permanent loses a card type, it also loses all subtypes associated with that type.' : 'When a permanent loses a card type, it also loses all the subtypes of that type.')}" data-title="Why did this subtype disappear?" title="Why did this subtype disappear?">?</button>`
+            : /^"[^]*" not added: (?:can't|couldn't) have that ability/.test(c)
+            ? ` <button class="dep-reason-btn" onclick="showDepReasonPopup(this)" data-reason="${escapeAttr((isRulesMode ? 'CR 113.11: ' : '') + "No effect or keyword counter can add an ability to something that can't have it, whichever came first. The other parts of the effect still apply." +
+                (/couldn't have/.test(c) ? " A spell or ability that resolved while it couldn't have the ability never adds it, even later." : ''))}" data-title="Why was this ability not added?" title="Why was this ability not added?">?</button>`
             : '';
           return `<div class="layer-app-change">\u2192 ${escapeHtml(capitalizeFirst(_replaceYouControl(_replaceThisCard(c, cardName), entry.sourceId)))}${ruleBtn}</div>`;
         }).join('') :

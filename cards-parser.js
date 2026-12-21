@@ -4080,6 +4080,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       if (!filterText) continue;
     }
+    // "Other creatures you control lose all abilities, can't gain abilities, and get +2/+2" (Margle, Cousin of Yargle).
+    filterText = filterText.replace(/^(.+?)\s+loses?\s+all\s+abilities,\s+can't\s+(?:have\s+or\s+gain|have|gain)\s+abilities,?(?:\s+and)?$/i, '$1');
     // "Target player creates X 2/2 black Zombie creature tokens, then up to one target creature gets -1/-1 …" (Dark Salvation): the subject
     // is the target after ", then". Likewise the card itself ("mill two cards, then this creature gets …", Stubborn Burrowfiend) and, in a
     // spell, the target chosen before ("Mill four cards, then that creature gets …", Drown in Filth).
@@ -5169,7 +5171,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const firstAbility = haveMatch[2].charAt(0).toUpperCase() + haveMatch[2].slice(1);
     // "... as though it didn't have defender" / "... doesn't have flying": a negated "have" is a rules permission, not a grant
     // (the filter ends with the negation word). (Pride of Hull Clade.)
-    if (/(?:n['’]t|\bnot)$/i.test(filterText)) continue;
+    // Nor is "can't have or gain flying" (the Archetypes), which the loss parser reads.
+    if (/(?:n['’]t(?:\s+have\s+or)?|\bnot)$/i.test(filterText)) continue;
     // (Rune cycle) 'it has "Equipped creature has flying."': the subject runs from outside the quote into the granted ability.
     if (/\b(?:has|have|gains?)\s+"[^"]*$/i.test(filterText)) continue;
     // The regex matched across sentence boundaries (filter contains "."): only the last sentence is the filter ("Put a +1/+1
@@ -5778,22 +5781,23 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Parse the abilities list: "flying, deathtouch, and vigilance" -> ["Flying", "Deathtouch", "Vigilance"]. The list ends where a
     // clause with a verb of its own starts: "loses defender and becomes a Human" (Wishful Merfolk) loses defender only.
     const parts = lostText.replace(/(?:,\s*and\s+|\s+and\s+|,\s+)(?:it\s+|they\s+)?(?:becomes?|gets?|gains?|ha(?:s|ve)|is|are|can't|cannot|must|deals?|attacks?|blocks?)\b.*$/i, '').split(/\s*,\s*|\s+and\s+/).map(s => s.trim()).filter(Boolean);
-    const abilities = [];
-    for (const part of parts) {
-      if (kwSet.has(part) || KEYWORD_LIST.some(k => part === k)) {
-        abilities.push(part.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
-      } else if (part.length > 1) {
-        abilities.push(part.charAt(0).toUpperCase() + part.slice(1));
-      }
-    }
+    const _abilityNames = (names) => names.filter(part => part.length > 1).map(part => kwSet.has(part) || KEYWORD_LIST.some(k => part === k)
+      ? part.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+      : part.charAt(0).toUpperCase() + part.slice(1));
+    const abilities = _abilityNames(parts);
+    // "… and can't have or gain flying" (the Archetypes), "… and can't have hexproof or shroud" (Arcane Lighthouse), CR 113.11:
+    // it loses that ability, and nothing can add it.
+    const _cantHaveMatch = lostText.match(/\bcan't\s+(?:have\s+or\s+gain|gain\s+or\s+have|have|gain)\s+(.+)$/);
+    const cantHave = _cantHaveMatch ? _abilityNames(_cantHaveMatch[1].split(/\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+/).map(s => s.trim())) : [];
+    for (const a of cantHave) if (!abilities.includes(a)) abilities.push(a);
     if (abilities.length > 0) {
       const _lsBResult = buildAppliesToFromText(filterText);
       const { fn, desc, isSelf, isTargeted } = _lsBResult;
       const selfAffect = isSelf ? true : detectSelfAffect(filterText);
       const matchCond = _getConditionForPos(losesSpecificMatch.index);
-      const eff = pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, { specificAbilities: abilities },
+      const eff = pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, cantHave.length ? { specificAbilities: abilities, cantHave } : { specificAbilities: abilities },
         { isSelf, isTargeted, fn, selfAffect },
-        `${filterText} loses ${abilities.join(', ')}. ${desc}`);
+        `${filterText} loses ${abilities.join(', ')}${cantHave.length ? ` and can't have or gain ${cantHave.join(' or ')}` : ''}. ${desc}`);
       if (matchCond) eff.asLongAsCondition = matchCond;
       _applyTargetInfo(eff, _lsBResult, fn);
     }
@@ -5904,10 +5908,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     const laCond = _getConditionForPos(loseAllMatch.index);
     const laParams = exceptMana ? { exceptManaAbilities: true } : {};
+    // "… lose all abilities, can't gain abilities, and get +2/+2" (Margle, Cousin of Yargle): nothing can add one (CR 113.11).
+    if (/^,?\s*(?:and\s+)?can't\s+(?:have\s+or\s+gain|have|gain)\s+(?:any\s+)?abilities\b/i.test(oracle.slice(loseAllMatch.index + loseAllMatch[0].length))) laParams.cantHave = [null];
     const _laCtx = { isSelf, isTargeted, fn, selfAffect };
     const _loseAllEffsStart = effects.length;
     const laEff = pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, laParams, _laCtx,
-      `${filterSubject} lose all${exceptMana ? ' non-mana' : ''} abilities. ${desc}`,
+      `${filterSubject} lose all${exceptMana ? ' non-mana' : ''} abilities${laParams.cantHave ? " and can't gain abilities" : ''}. ${desc}`,
       { _oraclePos: loseAllMatch.index });
     if (laCond) laEff.asLongAsCondition = laCond;
     // A target restriction keeps _pinAbilityEffectsToSource from auto-pinning "target creature loses all abilities" to the source.

@@ -1,0 +1,100 @@
+{
+  "name": "Archetype of Imagination: \"can't have or gain flying\" stops every grant (CR 113.11)",
+  "notes": "Only \"lose flying\" was read, so an opponent's creature still got Flying from a later Levitation, Aura or flying counter. Whatever the timestamps, neither a static ability nor a keyword counter adds it; the rest of Serra's Embrace (+2/+2, vigilance) still applies, and my own creatures fly.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Levitation",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Archetype of Imagination"
+    },
+    {
+      "add": "Elvish Mystic"
+    },
+    {
+      "add": "Serra's Embrace",
+      "controller": "p2",
+      "as": "embrace"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@embrace",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "flying",
+        1
+      ]
+    },
+    {
+      "add": "Levitation",
+      "controller": "p2"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Vigilance"
+          ],
+          "$excludes": [
+            "Flying"
+          ]
+        },
+        "power": 4,
+        "toughness": 4,
+        "cantHave": [
+          "Flying"
+        ]
+      }
+    },
+    {
+      "perm": "Elvish Mystic",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "changes": {
+        "perm": "Grizzly Bears",
+        "layer": "6",
+        "source": "Serra's Embrace"
+      },
+      "include": [
+        "\"Flying\" not added: can't have that ability because of Archetype of Imagination"
+      ]
+    },
+    {
+      "changes": {
+        "perm": "Grizzly Bears",
+        "layer": "6",
+        "source": "Levitation"
+      },
+      "include": [
+        "\"Flying\" not added: can't have that ability because of Archetype of Imagination"
+      ]
+    }
+  ]
+}

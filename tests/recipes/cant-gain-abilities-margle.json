@@ -1,0 +1,37 @@
+{
+  "name": "Margle, Cousin of Yargle: \"can't gain abilities\" stops every grant",
+  "notes": "Other creatures you control lose all abilities, can't gain abilities, and get +2/+2. A later Levitation adds nothing.",
+  "steps": [
+    {
+      "add": "Margle, Cousin of Yargle"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Levitation"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": [],
+        "power": 4,
+        "cantHave": [
+          "abilities"
+        ]
+      }
+    },
+    {
+      "changes": {
+        "perm": "Grizzly Bears",
+        "layer": "6",
+        "source": "Levitation"
+      },
+      "include": [
+        "\"Flying\" not added: can't have that ability because of Margle, Cousin of Yargle"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Order: Levitation waits for Archetype of Imagination in layer 6 (CR 613.8a, 113.11)",
+  "notes": "Dependency-order set, written from the rules. Levitation is older, but the Archetype says my opponent's creatures can't have flying, which changes what Levitation does to them: Levitation depends on it and applies after it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Levitation",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Archetype of Imagination"
+    }
+  ],
+  "asserts": [
+    {
+      "order": {
+        "6": [
+          "Archetype of Imagination",
+          "Archetype of Imagination",
+          "Levitation"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        }
+      }
+    }
+  ]
+}

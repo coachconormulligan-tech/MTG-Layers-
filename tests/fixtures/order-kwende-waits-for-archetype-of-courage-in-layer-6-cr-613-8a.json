@@ -746,7 +746,6 @@
    "6": [
     "Archetype of Courage",
     "Kwende, Pride of Femeref",
-    "Archetype of Courage",
     "Archetype of Courage"
    ]
   },
@@ -772,18 +771,12 @@
    {
     "source": "Archetype of Courage",
     "layer": "6",
-    "type": "add_ability",
-    "scope": "global",
-    "params": {
-     "ability": "First strike"
-    }
-   },
-   {
-    "source": "Archetype of Courage",
-    "layer": "6",
     "type": "remove_abilities",
     "scope": "global",
     "params": {
+     "cantHave": [
+      "First Strike"
+     ],
      "specificAbilities": [
       "First Strike"
      ]

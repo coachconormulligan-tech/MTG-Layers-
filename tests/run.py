@@ -45,6 +45,8 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         (the triggers a permanent's Trigger buttons offer, by the text each fires; "are" for the
         whole list in any order. A fired ability's saved text is replayed as it is, so only this
         assert catches a trigger the site stops offering)
+    { "changes": { "perm": "Grizzly Bears", "layer": "6", "source": "Levitation" }, "include": ["…"] }
+        (the lines the inspector shows under that effect on that permanent; "are" for all of them)
 A recipe may carry "knownFailure": "reason" to mark an open bug whose asserts do not hold
 yet; it is reported but does not fail the run, and is flagged once it starts passing.
 Matching is partial: only the keys given are compared. Use { "$includes": [...] } or
@@ -322,7 +324,7 @@ def record_changed_types(changed):
         if diff(without(fx.get('expected')), without(r['actual'])):
             continue
         if check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'),
-                         r.get('zoneCards'), r.get('cdaAbilities')):
+                         r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs')):
             continue
         fx['expected'] = r['actual']
         write_fixture(p, fx)
@@ -391,7 +393,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=()):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=()):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -434,6 +436,12 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             elif sorted(found[0]['candidates']) != sorted(a.get('are') or []):
                 out.append('assert on %s picker: expected %s, got %s' % (
                     short(a['targetCandidates']), short(sorted(a.get('are') or [])), short(found[0]['candidates'])))
+            continue
+        if 'changes' in a:
+            found = [c for c in change_logs or [] if matches(a['changes'], c)]
+            got = [t for c in found for t in c['changes']]
+            if any(t not in got for t in a.get('include') or []) or ('are' in a and got != a['are']):
+                out.append('assert on changes %s: expected %s, got %s' % (short(a['changes']), short(a.get('are', a.get('include'))), short(got)))
             continue
         if 'triggerCondition' in a:
             found = [c for c in trigger_conditions or [] if matches(a['triggerCondition'], c)]
@@ -493,7 +501,7 @@ def cmd_build(recipe_paths):
             failed += 1
             print('ERROR  %s\n       %s' % (name, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(recipe.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'))
+        problems = check_asserts(recipe.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'))
         fx = {'name': name, 'notes': recipe.get('notes', ''), 'recipe': {'steps': recipe.get('steps', [])},
               'asserts': recipe.get('asserts', []), 'board': r['board'], 'expected': r['actual']}
         if recipe.get('knownFailure'):
@@ -571,7 +579,7 @@ def main():
             failed += 1
             print('ERROR  %s\n       %s' % (label, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'))
+        problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'))
         if fx.get('knownFailure'):
             # An open bug with its fixture already written. Reported, but does not fail the
             # run, so the suite stays usable as a gate while the bug is waiting to be fixed.

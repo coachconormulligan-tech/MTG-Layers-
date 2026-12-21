@@ -48,6 +48,7 @@ function createBaseState(permanent) {
     opponentsControlEffects: [], // track effects that say "your opponents control"
     abilitiesRemovedBy305_7: false,
     allAbilitiesRemoved: false, // set when REMOVE_ABILITIES strips all abilities from this permanent
+    cantHave: null, // what it can't have or gain, [{ ability, by }] (CR 113.11, _cantHaveEntry in engine-apply.js)
     oracleTextModified: false,
     copySource: null,
     cdaUserValue: null,

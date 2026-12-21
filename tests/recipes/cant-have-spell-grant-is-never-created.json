@@ -1,0 +1,82 @@
+{
+  "name": "Jump on a creature that can't have flying does nothing, even after the Archetype leaves (CR 113.11)",
+  "notes": "A resolving spell's grant is not created at all; a static ability's (Levitation) and a counter's resume once the Archetype is gone.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Elvish Mystic",
+      "controller": "p2"
+    },
+    {
+      "add": "Archetype of Imagination"
+    },
+    {
+      "add": "Jump",
+      "spell": true,
+      "as": "jump",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@jump",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Elvish Mystic",
+        "flying",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@Archetype of Imagination"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Elvish Mystic",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "changes": {
+        "perm": "Grizzly Bears",
+        "layer": "6",
+        "source": "Jump"
+      },
+      "include": [
+        "\"Flying\" not added: couldn't have that ability as this resolved because of Archetype of Imagination"
+      ]
+    }
+  ]
+}

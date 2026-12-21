@@ -1,0 +1,34 @@
+{
+  "name": "Archetype of Endurance takes \"hexproof from\" too (CR 702.11)",
+  "notes": "Losing hexproof, or being unable to have it, covers each \"hexproof from [quality]\".",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Knight of Grace",
+      "controller": "p2"
+    },
+    {
+      "add": "Archetype of Endurance"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Knight of Grace",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "First strike"
+          ],
+          "$excludes": [
+            "Hexproof from black"
+          ]
+        }
+      }
+    }
+  ]
+}

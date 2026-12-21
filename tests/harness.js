@@ -65,6 +65,7 @@ function _summarizeState(st) {
     if (st[k]) s[k] = true;
   }
   if (st.counters && Object.keys(st.counters).length) s.counters = _plain(st.counters);
+  if (st.cantHave && st.cantHave.length) s.cantHave = st.cantHave.map(e => e.ability === null ? 'abilities' : e.ability);
   if (st.traits && st.traits.length) s.traits = st.traits.slice();
   return s;
 }
@@ -115,6 +116,22 @@ function cdaAbilityLists() {
       try { triggers = Battlefield.extractTriggeredAbilities(fs.abilities || []).map(t => String(t.effectText || '').replace(/^./, c => c.toUpperCase())); } catch (e) { /* none */ }
       return { perm: p.name + (p.label ? ' ' + p.label : ''), abilities: (fs.cdaAbilities || []).slice(), triggers };
     });
+}
+
+// The inspector's change lines ("Added ability …") of each effect on each permanent, by layer. Kept
+// out of the summary (they are wording); "changes" asserts read them.
+function changeLogs() {
+  const out = [];
+  for (const p of Battlefield.permanents) {
+    if (p.isManualEffect) continue;
+    const ev = evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, p.id);
+    for (const L of (ev && ev.layers) || []) {
+      for (const a of L.applicationLog || []) {
+        if (a.changes && a.changes.length) out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), layer: L.id, source: a.source, changes: a.changes });
+      }
+    }
+  }
+  return out;
 }
 
 // What the site's target picker lists now for each spell or fired ability with a single,
@@ -445,6 +462,7 @@ function buildFromRecipe(recipe, cards) {
       out.zoneCards = zoneCardStates();
       out.cdaAbilities = cdaAbilityLists();
       out.targetCandidates = targetCandidateLists();
+      out.changeLogs = changeLogs();
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }

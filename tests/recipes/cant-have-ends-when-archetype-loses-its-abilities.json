@@ -1,0 +1,58 @@
+{
+  "name": "Archetype of Imagination losing its abilities stops nothing (CR 113.11, 613.8)",
+  "notes": "Turn to Frog takes the Archetype's abilities, so its \"can't have or gain flying\" is gone and the opponent's creature flies from Levitation, older or newer than the Archetype.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Levitation",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Archetype of Imagination"
+    },
+    {
+      "add": "Turn to Frog",
+      "spell": true,
+      "as": "frog",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@frog",
+        "@Archetype of Imagination"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Archetype of Imagination",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        }
+      }
+    }
+  ]
+}

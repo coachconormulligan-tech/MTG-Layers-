@@ -19,6 +19,61 @@ function _pushNew(arr, item, changes, msg) {
   if (msg) changes.push(msg);
   return true;
 }
+/* Does an ability line go by this keyword ("Ward {2}" by ward, "Hexproof from white" by hexproof)? Only a
+   standalone keyword ability, never a keyword inside a sentence ("Equipped creature has lifelink."). */
+function _isAbilityNamed(abilityText, keyword) {
+  const a = abilityText.toLowerCase().trim();
+  const k = keyword.toLowerCase().trim();
+  // Exact match (a full quoted ability may or may not carry its final period)
+  if (a === k || a.replace(/\.$/, '') === k.replace(/\.$/, '')) return true;
+  // A family of keywords: "loses all landwalk abilities" takes islandwalk, snow swampwalk,
+  // nonbasic landwalk…; "all "bands with other" abilities" takes each "bands with other X".
+  if (k === 'landwalk' && /^(?:[\w-]+ )?\w+walk$/.test(a.replace(/\s*\(.*$/, ''))) return true;
+  if (k === 'bands with other' && a.startsWith(k)) return true;
+  // Every "hexproof from [quality]" is a hexproof ability (CR 702.11), however long the quality.
+  if (k === 'hexproof' && a.startsWith('hexproof from ')) return true;
+  // Keyword and parameter ("Ward {2}", "Toxic 1"): a cost, number or reminder after it, or
+  // a short tail with no verb, is no sentence.
+  if (a.startsWith(k + ' ') && /^[\s{(\d]/.test(a.slice(k.length))) {
+    const afterKw = a.slice(k.length).trim();
+    if (/^(?:\{[^}]+\}|\d+|—|\()/.test(afterKw)) return true;
+    if (afterKw.length < 30 && !/\b(?:has|gets|is|are|gains|loses|can|may|does|when|whenever|at|if|you)\b/.test(afterKw)) return true;
+  }
+  // Keyword with reminder text: "Flying (This creature can't...)"
+  if (a.startsWith(k) && /^\s*\(/.test(a.slice(k.length))) return true;
+  return k.startsWith('protection from') && a.startsWith(k);
+}
+
+/* "Can't have or gain flying" (CR 113.11; the Archetypes, Arcane Lighthouse): state.cantHave lists what the
+   object can't have, { ability, by }; ability null is "can't gain abilities" (Margle). The entry that
+   stops this ability, or null. */
+function _cantHaveEntry(state, ability) {
+  return ((state && state.cantHave) || []).find(e => e.ability === null || _isAbilityNamed(ability, e.ability)) || null;
+}
+/* The entry that stopped a resolved spell's or fired ability's grant as it resolved: that part of its effect was
+   never created (CR 113.11), so it adds nothing even once the "can't have" is gone. A grant from a static
+   ability or a keyword counter has no such moment. Not when the same spell takes control of the permanent
+   first ("Gain control of target creature. It gains …"): whose creature it was as it was cast says nothing. */
+function _cantHaveAtResolution(state, ability, effect) {
+  if (!effect.isSpellEffect) return null;
+  const snaps = _resolutionStates(effect);
+  const entry = snaps && _cantHaveEntry(snaps.get(state.permId), ability);
+  if (!entry) return null;
+  return Battlefield.effects.some(e => e.type === EFFECT_TYPE.CONTROL && e.sourceId === effect.sourceId &&
+    (e.targetId === state.permId || (e.targetIds || []).includes(state.permId))) ? null : entry;
+}
+/* Every grant of layer 6 goes through here: the ability is added, or the log says why it can't be. */
+function _grantAbility(state, ability, changes, msg, effect) {
+  const now = _cantHaveEntry(state, ability);
+  const stopped = now || _cantHaveAtResolution(state, ability, effect);
+  if (stopped) {
+    changes.push(`"${ability}" not added: ${now ? "can't have that ability" : "couldn't have that ability as this resolved"} because of ${stopped.by}`);
+    return false;
+  }
+  state.abilities.push(ability);
+  if (msg) changes.push(msg);
+  return true;
+}
 // The card most recently exiled with the source (imprint), or null.
 function _lastImprinted(sourceId) {
   const entries = _getImprintedExileEntries(sourceId);
@@ -268,8 +323,7 @@ function applyEffect(state, effect, context) {
             for (const p of pm[0].toLowerCase().replace(/^protection from\s+/, '').split(/,?\s+and\s+from\s+|,\s+from\s+/)) {
               const clause = ('Protection from ' + p.trim()).replace(/\s+$/, '');
               if (seenLower.has(clause.toLowerCase())) continue;
-              state.abilities.push(clause);
-              changes.push(`Added ability "${clause}"`);
+              _grantAbility(state, clause, changes, `Added ability "${clause}"`, effect);
               seenLower.add(clause.toLowerCase());
             }
           }
@@ -293,8 +347,7 @@ function applyEffect(state, effect, context) {
         for (const p of holders) {
           for (const s of (p.stickers || [])) {
             if (s.kind !== 'ability' || !s.text || state.abilities.includes(s.text)) continue;
-            state.abilities.push(s.text);
-            changes.push(`Added ability "${s.text}" (ability sticker on ${p.name}${p.inGraveyard ? ' in the graveyard' : ''})`);
+            _grantAbility(state, s.text, changes, `Added ability "${s.text}" (ability sticker on ${p.name}${p.inGraveyard ? ' in the graveyard' : ''})`, effect);
           }
         }
         break;
@@ -316,7 +369,9 @@ function applyEffect(state, effect, context) {
         const trait = _resolveTraitText(ab, effect, state);
         if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).
-        if (ab === 'Suspected' && state.types.includes('Creature')) _pushNew(state.abilities, 'Menace', changes, 'Added ability "Menace" (suspected)');
+        if (ab === 'Suspected' && state.types.includes('Creature') && !state.abilities.includes('Menace')) {
+          _grantAbility(state, 'Menace', changes, 'Added ability "Menace" (suspected)', effect);
+        }
         break;
       }
       if (ab) {
@@ -324,9 +379,7 @@ function applyEffect(state, effect, context) {
         // that does nothing more the second time is not added again.
         const preventDuplicate = /^(?:flying|lifelink|double strike|first strike|trample|vigilance|deathtouch|hexproof|shroud|indestructible|defender|menace|reach|haste|flash|changeling|fear|intimidate|skulk|shadow|horsemanship|plainswalk|islandwalk|swampwalk|mountainwalk|forestwalk|flanking|phasing|undying|persist|infect|wither|battle cry|exalted|affinity|convoke|cascade|rebuke|partner)(?:\s*$|\s*\()/i.test(ab.toLowerCase().trimStart());
         if (!preventDuplicate || !state.abilities.includes(ab)) {
-          state.abilities.push(ab);
-          changes.push(`Added ability "${ab}"`);
-          if (/\bchangeling\b/i.test(ab)) state.hasChangeling = true;
+          if (_grantAbility(state, ab, changes, `Added ability "${ab}"`, effect) && /\bchangeling\b/i.test(ab)) state.hasChangeling = true;
         }
       }
       // A trait ability ("Has all card names") is also kept in traits.
@@ -334,36 +387,24 @@ function applyEffect(state, effect, context) {
       break;
     }
 
-    case EFFECT_TYPE.REMOVE_ABILITIES:
+    case EFFECT_TYPE.REMOVE_ABILITIES: {
+      // "… and can't have or gain flying" (CR 113.11): noted on the state, where every later grant reads it.
+      const noteCantHave = () => {
+        if (!P.cantHave) return;
+        const by = _effectDisplayName(effect, effect._allStates);
+        state.cantHave = [...(state.cantHave || []), ...P.cantHave.map(ability => ({ ability, by }))];
+        changes.push(`Can't have or gain ${P.cantHave.map(a => a === null ? 'abilities' : `"${a}"`).join(' or ')}`);
+      };
       // Type-only removal: "loses all creature types" without touching abilities.
       if (P.losesAllCreatureTypesOnly) { _loseCreatureTypes(state, changes); break; }
       // "Loses flying", "loses deathtouch": only a standalone keyword ability ("Flying", "Ward {2}",
       // "Protection from red"), never a keyword inside a sentence ("Equipped creature has lifelink.").
       if (P.specificAbilities && P.specificAbilities.length > 0) {
         const toRemove = P.specificAbilities.map(a => a.toLowerCase());
-        const isStandaloneKeyword = (abilityText, keyword) => {
-          const a = abilityText.toLowerCase().trim();
-          const k = keyword.toLowerCase().trim();
-          // Exact match (a full quoted ability may or may not carry its final period)
-          if (a === k || a.replace(/\.$/, '') === k.replace(/\.$/, '')) return true;
-          // A family of keywords: "loses all landwalk abilities" takes islandwalk, snow swampwalk,
-          // nonbasic landwalk…; "all "bands with other" abilities" takes each "bands with other X".
-          if (k === 'landwalk' && /^(?:[\w-]+ )?\w+walk$/.test(a.replace(/\s*\(.*$/, ''))) return true;
-          if (k === 'bands with other' && a.startsWith(k)) return true;
-          // Keyword and parameter ("Ward {2}", "Toxic 1"): a cost, number or reminder after it, or
-          // a short tail with no verb, is no sentence.
-          if (a.startsWith(k + ' ') && /^[\s{(\d]/.test(a.slice(k.length))) {
-            const afterKw = a.slice(k.length).trim();
-            if (/^(?:\{[^}]+\}|\d+|—|\()/.test(afterKw)) return true;
-            if (afterKw.length < 30 && !/\b(?:has|gets|is|are|gains|loses|can|may|does|when|whenever|at|if|you)\b/.test(afterKw)) return true;
-          }
-          // Keyword with reminder text: "Flying (This creature can't...)"
-          if (a.startsWith(k) && /^\s*\(/.test(a.slice(k.length))) return true;
-          return k.startsWith('protection from') && a.startsWith(k);
-        };
-        const removed = state.abilities.filter(a => toRemove.some(r => isStandaloneKeyword(a, r)));
-        state.abilities = state.abilities.filter(a => !toRemove.some(r => isStandaloneKeyword(a, r)));
+        const removed = state.abilities.filter(a => toRemove.some(r => _isAbilityNamed(a, r)));
+        state.abilities = state.abilities.filter(a => !toRemove.some(r => _isAbilityNamed(a, r)));
         if (removed.length > 0) changes.push(`Removed specific abilities: [${removed.join(', ')}]`);
+        noteCantHave();
         break;
       }
       // exceptManaAbilities: keep abilities that add mana (contain "add " but don't target)
@@ -386,11 +427,13 @@ function applyEffect(state, effect, context) {
       // only "loses all creature types" takes them.
       if (P.losesAllCreatureTypes) _loseCreatureTypes(state, changes);
       if (P.replaceWith) {
-        state.abilities = [...P.replaceWith];
+        for (const ab of P.replaceWith) _grantAbility(state, ab, changes, '', effect);
         state.hasChangeling = _hasChangeling(state.abilities);
-        changes.push(`Granted: [${P.replaceWith.join(', ')}]`);
+        if (state.abilities.length) changes.push(`Granted: [${state.abilities.join(', ')}]`);
       }
+      noteCantHave();
       break;
+    }
 
     case EFFECT_TYPE.SET_PT:
       if (state.types.includes('Creature')) {
@@ -921,7 +964,8 @@ function applyEffect(state, effect, context) {
 
     case EFFECT_TYPE.KEYWORD_COUNTER:
       // Layer 6: keyword counters grant abilities
-      if (P.keyword && _pushNew(state.abilities, P.keyword, changes, `Keyword counter grants "${P.keyword}"`) &&
+      if (P.keyword && !state.abilities.includes(P.keyword) &&
+          _grantAbility(state, P.keyword, changes, `Keyword counter grants "${P.keyword}"`, effect) &&
           /\bchangeling\b/i.test(P.keyword)) state.hasChangeling = true;
       break;
 
@@ -1004,8 +1048,7 @@ function applyEffect(state, effect, context) {
           if (P.excludeLoyalty && isActivated && _isLoyaltyLine(ab)) continue;
           if (P.excludeMana && isActivated && _isManaLine(ab)) continue;
           // (Duplicates are fine for activated abilities.)
-          state.abilities.push(ab);
-          changes.push(`Gained ${isActivated ? 'activated' : 'triggered'} ability from "${otherState.name}": "${ab}"`);
+          _grantAbility(state, ab, changes, `Gained ${isActivated ? 'activated' : 'triggered'} ability from "${otherState.name}": "${ab}"`, effect);
         }
       }
       break;
@@ -1047,8 +1090,7 @@ function applyEffect(state, effect, context) {
           if (_gyCardType === 'Land') {
             for (const sub of (_gyTypeLine.split('—')[1] || '').trim().split(/\s+/)) {
               if (!BASIC_LAND_MANA[sub]) continue;
-              state.abilities.push(BASIC_LAND_MANA[sub]);
-              changes.push(`Gained activated ability from "${card.name}" (${_zoneLabel}): "${BASIC_LAND_MANA[sub]}"`);
+              _grantAbility(state, BASIC_LAND_MANA[sub], changes, `Gained activated ability from "${card.name}" (${_zoneLabel}): "${BASIC_LAND_MANA[sub]}"`, effect);
             }
           }
           for (const ab of _zoneAbilityLines(card)) {
@@ -1058,8 +1100,7 @@ function applyEffect(state, effect, context) {
             if (!ab.substring(colonIdx + 1).trim()) continue;
             // (Any full-name reference the proper-noun pass missed.)
             const normalizedAb = _renameSelf(ab, card.name);
-            state.abilities.push(normalizedAb);
-            changes.push(`Gained activated ability from "${card.name}" (${_zoneLabel}): "${normalizedAb}"`);
+            _grantAbility(state, normalizedAb, changes, `Gained activated ability from "${card.name}" (${_zoneLabel}): "${normalizedAb}"`, effect);
           }
         }
       }
@@ -1096,9 +1137,8 @@ function applyEffect(state, effect, context) {
           if (!isActivated && !(P.includeTriggered && isTriggered)) continue;
           if (isActivated && !ab.substring(colonIdx + 1).trim()) continue;
           const normalizedAb = _renameSelf(ab, card.name);
-          state.abilities.push(normalizedAb);
           const why = _exFilterCounter ? `with ${_exFilterCounter} counter` : 'tagged with this card';
-          changes.push(`Gained ${isActivated ? 'activated' : 'triggered'} ability from "${card.name}" (exile, ${why}): "${normalizedAb}"`);
+          _grantAbility(state, normalizedAb, changes, `Gained ${isActivated ? 'activated' : 'triggered'} ability from "${card.name}" (exile, ${why}): "${normalizedAb}"`, effect);
         }
       }
       break;

@@ -1,0 +1,45 @@
+{
+  "name": "Traitorous Blood with my Archetype of Aggression: the creature is mine before it gains trample",
+  "notes": "\"Gain control of target creature. … It gains trample and haste\": by the time trample is given the creature is no longer an opponent's, so the Archetype's \"can't have or gain trample\" does not reach it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Archetype of Aggression"
+    },
+    {
+      "add": "Traitorous Blood",
+      "spell": true,
+      "as": "tb"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@tb",
+        "@Grizzly Bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Trample",
+            "Haste"
+          ]
+        },
+        "controller": "player_0"
+      }
+    }
+  ]
+}

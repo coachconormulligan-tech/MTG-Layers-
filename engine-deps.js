@@ -537,6 +537,21 @@ function _statesWithGlobalB(B, allStates, realPerms) {
 const _isGlobalTextEffect = (B) => B.type === EFFECT_TYPE.TEXT_CHANGE &&
   (B.params.changeType === 'exchange_text' || B.params.changeType === 'volrath_text');
 
+/* "Can't have or gain flying" (B, CR 113.11) changes what an effect that adds flying (A: a grant or a
+   keyword counter) does to a permanent both reach, so A depends on B (CR 613.8a). The first such
+   permanent, or null. Not one that already can't have it: B changes nothing there. */
+function _permWhereBStopsGrant(A, B, allStates, realPerms) {
+  if (!B.params || !B.params.cantHave || !isSourceViable(B, allStates)) return null;
+  const granted = A.type === EFFECT_TYPE.ADD_ABILITY && !A.params.traitOnly ? A.params.ability
+    : A.type === EFFECT_TYPE.KEYWORD_COUNTER ? A.params.keyword : null;
+  if (!granted || !B.params.cantHave.some(k => k === null || _isAbilityNamed(granted, k))) return null;
+  return realPerms.find(p => {
+    const st = allStates.get(p.id);
+    return st && !_cantHaveEntry(st, granted) && effectAppliesToPerm(B, st, p, p.id, allStates) &&
+      effectAppliesToPerm(A, st, p, p.id, allStates);
+  }) || null;
+}
+
 /* bReach and aReach, when given, are the sets of permanent ids B and A apply to on allStates
    (see detectDependenciesGlobal): a permanent B does not reach is the same with B and without it. */
 function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bReach, aReach) {
@@ -554,6 +569,8 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       _gatheredPermChangedByB(A, B, allStates, realPerms)) {
     return true;
   }
+
+  if (_permWhereBStopsGrant(A, B, allStates, realPerms)) return true;
 
   // "You control enchanted/equipped" CONTROL effects resolve their newController dynamically from the
   // source's current controller: a CONTROL effect B that changes A's source's controller influences A.
@@ -846,6 +863,13 @@ function getDependencyReason(A, B, allStates, realPerms) {
         return `${bPhrase} causes the ${aName} Aura to become a creature, which will cause it to unattach as a state-based action.${since(`what ${aPhrase} applies to`)}`;
       }
     }
+  }
+
+  const stopped = _permWhereBStopsGrant(A, B, allStates, realPerms);
+  if (stopped) {
+    const what = A.params.ability || A.params.keyword, who = stopped.name || 'a permanent';
+    const grant = A.type === EFFECT_TYPE.KEYWORD_COUNTER ? `the ${what.toLowerCase()} counter on ${who}` : aPhrase;
+    return `${bPhrase} says that ${who} can't have or gain "${what}", so ${grant} can't add it (CR 113.11).\n\nSince ${bPhrase} changes what ${grant} does, ${grant} is dependent on ${bPhrase} and needs to wait for ${bPhrase} to happen first.`;
   }
 
   // Result changed (fallback)

@@ -1,0 +1,70 @@
+{
+  "name": "Two opposing Archetypes of Imagination: nobody's creatures fly (CR 113.11)",
+  "notes": "Each gives its controller's creatures flying and says the other's can't have it: \"can't\" wins on both sides, with no dependency loop.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Archetype of Imagination"
+    },
+    {
+      "add": "Archetype of Imagination",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Elvish Mystic",
+      "controller": "p2"
+    },
+    {
+      "add": "Levitation"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Archetype of Imagination",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        },
+        "cantHave": [
+          "Flying"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        },
+        "cantHave": [
+          "Flying"
+        ]
+      }
+    },
+    {
+      "perm": "Elvish Mystic",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        },
+        "cantHave": [
+          "Flying"
+        ]
+      }
+    }
+  ]
+}

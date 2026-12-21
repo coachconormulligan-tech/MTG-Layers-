@@ -381,7 +381,8 @@ function _aaDescribeEffect(eff) {
     case EFFECT_TYPE.KEYWORD_COUNTER:
       return `Gets a ${p.keyword || p.ability || 'keyword'} counter — grants ${_aaAbilityLabel(p.ability || p.keyword)}`;
     case EFFECT_TYPE.REMOVE_ABILITIES:
-      return 'Loses all abilities';
+      return (p.specificAbilities ? `Loses ${p.specificAbilities.map(_aaAbilityLabel).join(' and ')}` : 'Loses all abilities') +
+        (p.cantHave ? ` and can't have or gain ${p.cantHave.map(a => a === null ? 'abilities' : _aaAbilityLabel(a)).join(' or ')}` : '');
     case EFFECT_TYPE.SET_COLOR:
       return `Color set to ${(p.colors || []).map(_aaColorName).join(' and ') || 'a chosen color'}`;
     case EFFECT_TYPE.ADD_COLOR:

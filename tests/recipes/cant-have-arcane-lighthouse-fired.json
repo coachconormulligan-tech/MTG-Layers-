@@ -1,0 +1,100 @@
+{
+  "name": "Arcane Lighthouse fired: opponents' creatures can't have hexproof or shroud (CR 113.11, 611.2c)",
+  "notes": "After it resolves, Asceticism, Lightning Greaves (haste still applies) and a hexproof counter add neither. The set is fixed as it resolves: a creature that enters later has hexproof.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Arcane Lighthouse"
+    },
+    {
+      "add": "Asceticism",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Slippery Bogle",
+      "controller": "p2"
+    },
+    {
+      "fire": "@Arcane Lighthouse",
+      "activated": 1,
+      "as": "a"
+    },
+    {
+      "add": "Lightning Greaves",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@Lightning Greaves",
+        0,
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "hexproof",
+        1
+      ]
+    },
+    {
+      "add": "Privileged Position",
+      "controller": "p2"
+    },
+    {
+      "add": "Elvish Mystic",
+      "controller": "p2"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Haste"
+          ],
+          "$excludes": [
+            "Hexproof",
+            "Shroud"
+          ]
+        },
+        "cantHave": [
+          "Hexproof",
+          "Shroud"
+        ]
+      }
+    },
+    {
+      "perm": "Slippery Bogle",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Hexproof"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Elvish Mystic",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Hexproof"
+          ]
+        }
+      }
+    }
+  ]
+}

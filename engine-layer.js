@@ -184,7 +184,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
 
     // Effects whose handler reads other permanents (text exchange, control swaps, "you control enchanted",
     // GAIN_ACTIVATED_FROM_OTHERS, CDA / for-each / dynamic counts, copy of a copy (CR 707.2), traits naming
-    // players, equipment tracking of runtime-gained Equipment) get allStates attached.
+    // players, "can't have" naming its source, equipment tracking of runtime-gained Equipment) get allStates attached.
     const p = effect.params;
     if ((effect.type === EFFECT_TYPE.TEXT_CHANGE && (p.changeType === 'exchange_text' || p.changeType === 'volrath_text')) ||
         (effect.type === EFFECT_TYPE.CONTROL && (p.exchangeControl || p.useSourceController || p.mutualSwap ||
@@ -196,6 +196,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
         (effect.type === EFFECT_TYPE.COPY && p._copyTargetPermId) ||
         (effect.type === EFFECT_TYPE.MODIFY_PT && p.forEachDesc !== undefined) ||
         (effect.type === EFFECT_TYPE.ADD_ABILITY && (p.xSource || p.traitOnly)) ||
+        (effect.type === EFFECT_TYPE.REMOVE_ABILITIES && p.cantHave) ||
         effect._isEquipTargetEff) {
       effect._allStates = allStates;
     }
