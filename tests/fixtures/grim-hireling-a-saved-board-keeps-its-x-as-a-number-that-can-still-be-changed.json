@@ -1,0 +1,305 @@
+{
+ "name": "Grim Hireling — a saved board keeps its X as a number that can still be changed",
+ "notes": "(2026-12-21) \"{B}, Sacrifice X Treasures: Target creature gets -X/-X until end of turn.\" asks for X as the card is added (addPermanent). The permanent's scryfallData is the card with the value written in, and serialize saved that: a restore read a card with no X, so the X box was gone and the value fixed at what it was when the card was added (here 2, though it was changed to 3). The save now keeps the card as printed (perm.originalCard) and the value beside it. Found by tests/roundtrip.py (own unit: fields.hasXValue lost); every permanent with X went the same way (Secluded Starforge, Chatterfang, Liliana of the Dark Realms, Blitzball Stadium).",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Grim Hireling",
+    "as": "g",
+    "x": 2
+   },
+   {
+    "call": [
+     "setXValue",
+     "@g",
+     3
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Grim Hireling",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{B}, Sacrifice 3 Treasures: Target creature gets -3/-3 until end of turn. Activate only as a sorcery."
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "38326f48-548c-4b18-9ad2-0b7c23385deb",
+     "oracle_id": "89738595-dafb-400a-bfba-91a53a37e717",
+     "multiverse_ids": [
+      567572
+     ],
+     "resource_id": "DEB6E11FDE6957BFFD3C43646F0D3FBAC3ED6AE4ECB014D601C41523B7D0D590",
+     "mtgo_id": 101052,
+     "tcgplayer_id": 273711,
+     "cardmarket_id": 661898,
+     "name": "Grim Hireling",
+     "lang": "en",
+     "released_at": "2022-06-10",
+     "uri": "https://api.scryfall.com/cards/38326f48-548c-4b18-9ad2-0b7c23385deb",
+     "scryfall_uri": "https://scryfall.com/card/clb/755/grim-hireling?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:00:51Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.jpg?1783922451",
+      "normal": "https://cards.scryfall.io/normal/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.jpg?1783922451",
+      "large": "https://cards.scryfall.io/large/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.jpg?1783922451",
+      "png": "https://cards.scryfall.io/png/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.png?1783922451",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.jpg?1783922451",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.jpg?1783922451",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.webp?1783922451",
+      "grid": "https://cards.scryfall.io/grid/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.webp?1783922451",
+      "display": "https://cards.scryfall.io/display/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.webp?1783922451",
+      "art": "https://cards.scryfall.io/art/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.webp?1783922451",
+      "crop": "https://cards.scryfall.io/crop/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.webp?1783922451",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.jpg?1783922451"
+     },
+     "mana_cost": "{3}{B}",
+     "cmc": 4,
+     "type_line": "Creature — Tiefling Rogue",
+     "oracle_text": "Whenever one or more creatures you control deal combat damage to a player, create two Treasure tokens.\n{B}, Sacrifice X Treasures: Target creature gets -X/-X until end of turn. Activate only as a sorcery.",
+     "power": "3",
+     "toughness": "2",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Treasure"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "770b988d-4f31-4746-8c23-4ed8d9a6b393",
+       "component": "token",
+       "name": "Treasure",
+       "type_line": "Token Artifact — Treasure",
+       "uri": "https://api.scryfall.com/cards/770b988d-4f31-4746-8c23-4ed8d9a6b393"
+      },
+      {
+       "object": "related_card",
+       "id": "38326f48-548c-4b18-9ad2-0b7c23385deb",
+       "component": "combo_piece",
+       "name": "Grim Hireling",
+       "type_line": "Creature — Tiefling Rogue",
+       "uri": "https://api.scryfall.com/cards/38326f48-548c-4b18-9ad2-0b7c23385deb"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set": "clb",
+     "set_name": "Commander Legends: Battle for Baldur's Gate",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclb&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/clb?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/38326f48-548c-4b18-9ad2-0b7c23385deb/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A89738595-dafb-400a-bfba-91a53a37e717&unique=prints",
+     "collector_number": "755",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Tomas Duchek",
+     "artist_ids": [
+      "ceb3ce65-efa6-4bcc-b2a3-33e83a047528"
+     ],
+     "illustration_id": "66c964f5-f007-420a-a256-27bb0aef3c65",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 921,
+     "prices": {
+      "usd": "11.36",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "13.76",
+      "eur_foil": null,
+      "tix": "7.58"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=567572&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrim%2BHireling",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrim%2BHireling",
+      "edhrec": "https://edhrec.com/route/?cc=Grim+Hireling"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F273711%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=661898&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/101052?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": true,
+    "xValue": 3,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Grim Hireling",
+    "final": {
+     "name": "Grim Hireling",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Tiefling",
+      "Rogue"
+     ],
+     "power": 3,
+     "toughness": 2,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Whenever one or more creatures you control deal combat damage to a player, create two Treasure tokens.",
+      "{B}, Sacrifice 3 Treasures: Target creature gets -3/-3 until end of turn. Activate only as a sorcery."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {},
+  "effects": []
+ }
+}

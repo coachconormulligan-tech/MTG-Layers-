@@ -187,18 +187,22 @@ function _resolveCardFace(card, faceIndex) {
   };
 }
 
+/* A face's rules text as the permanent reads it: reminder text stripped, its own name (and a multi-face card's full name) read as "this card" /
+   "this token". createPermanent, a card turned to its other face (_setFaceData) and a new X (setXValue) build it the same way. */
+function _faceOracleText(card, resolvedCard, isToken) {
+  let oracleText = _stripReminderText(resolvedCard.oracle_text || '');
+  oracleText = _replaceProperNounSelfRef(resolvedCard.name, oracleText, isToken);
+  if (card.card_faces && card.name !== resolvedCard.name) oracleText = _replaceProperNounSelfRef(card.name, oracleText, isToken);
+  return oracleText;
+}
+
 function createPermanent(card, timestamp, opts = {}) {
   // Resolve multi-face card data
   const faceIndex = opts.faceIndex || 0;
   const resolvedCard = card._isFaceResolved ? card : _resolveCardFace(card, faceIndex);
   const types = parseTypeLine(resolvedCard.type_line || '');
   const isToken = opts.isToken || _isTokenCard(card) || false;
-  // Replace proper nouns in oracle text that match the card name with "this card"/"this token"
-  let oracleText = resolvedCard.oracle_text || '';
-  oracleText = _stripReminderText(oracleText);
-  oracleText = _replaceProperNounSelfRef(resolvedCard.name, oracleText, isToken);
-  // For multi-face cards, also try replacing the full card name (both faces)
-  if (card.card_faces && card.name !== resolvedCard.name) oracleText = _replaceProperNounSelfRef(card.name, oracleText, isToken);
+  const oracleText = _faceOracleText(card, resolvedCard, isToken);
 
   const imageUri = resolvedCard.image_uris?.small || resolvedCard.image_uris?.normal || null;
 
@@ -268,6 +272,19 @@ function createPermanent(card, timestamp, opts = {}) {
   const _layout = card.layout || '';
   if (_layout === 'battle' || _layout === 'split' || _layout === 'planar') perm.isSideways = true;
 
+  _setFaceMechanics(perm, resolvedCard, types);
+
+  return perm;
+}
+
+/* What a face's own text makes of the permanent beyond its printed characteristics: the mutate /
+   bestow / imprint flags and the Saga, Class, leveler and Spacecraft data. createPermanent sets
+   them, and flipCard (cards-battlefield.js) sets them again for the other face, so a card turned
+   over reads as the same face added that way (a saved board restores it at that face). */
+const FACE_MECHANIC_FIELDS = ['hasMutate', 'hasBestow', 'hasImprint', '_sagaChapterThresholds', '_sagaMaxChapter',
+  '_classLevelThresholds', 'classLevel', '_levelerData', '_spacecraftData'];
+function _setFaceMechanics(perm, resolvedCard, types) {
+  for (const k of FACE_MECHANIC_FIELDS) delete perm[k];
   const rawOracle = resolvedCard.oracle_text || '';
   if (/\bmutate\b/i.test(rawOracle)) perm.hasMutate = true;
   if (/\bbestow\b/i.test(rawOracle)) perm.hasBestow = true;   // CR 702.102
@@ -304,7 +321,6 @@ function createPermanent(card, timestamp, opts = {}) {
     if (perm._spacecraftData && !perm.oracleCounterTypes.includes('charge')) perm.oracleCounterTypes.push('charge');
   }
 
-  return perm;
 }
 
 /* Parse saga chapter roman numerals from ability lines.

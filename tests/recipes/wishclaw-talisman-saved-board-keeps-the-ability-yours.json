@@ -1,0 +1,50 @@
+{
+  "name": "Wishclaw Talisman — a saved board keeps its fired ability yours after the artifact goes to the opponent",
+  "notes": "(2026-12-21) \"{1}, {T}, Remove a wish counter from this artifact: Search your library for a card, put it into your hand, then shuffle. An opponent gains control of this artifact.\" Fired, the ability is controlled by Wishclaw's controller as it was fired (you), and its \"an opponent\" picker lists the opponent. Once the opponent is picked the artifact is theirs (evaluating writes layer 2's controller onto the permanent, engine-layer.js), and a restore replayed the ability from a source the opponent now controls: the ability became the opponent's and its picker listed you. The restore now gives a fired ability the controller it was saved with. Found by tests/roundtrip.py (Humble Defector, Yes Man, Akroan Horse went the same way).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Wishclaw Talisman",
+      "as": "w"
+    },
+    {
+      "fire": "@w",
+      "activated": 1,
+      "as": "wish"
+    },
+    {
+      "call": [
+        "setTargetPlayer",
+        "@wish",
+        "p2"
+      ]
+    },
+    {
+      "call": [
+        "getAllFinalStates"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Wishclaw Talisman",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "targetCandidates": {
+        "perm": "Wishclaw Talisman (activated)",
+        "kind": "players"
+      },
+      "are": [
+        "Opponent"
+      ]
+    }
+  ]
+}

@@ -31,6 +31,18 @@ function _yourChoiceOfOptions(effectText) {
   return items.map(item => effectText.slice(0, m.index) + item + effectText.slice(m.index + m[0].length));
 }
 
+/* What parseCardEffects writes on the permanent it reads (cards-parser.js, cards-parser-post.js, cards-text-utils.js): dropped before the other
+   face of a turned card is parsed (_setFaceData), so nothing of the face it was is left. */
+const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', '_chosenPlayerNotYou', '_youControlRequired',
+  '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
+  '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
+  'modalRepeatable', 'modalModeTexts', 'modalMinActive', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
+  '_needsChosenExileCard', '_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
+/* The choices a face asks for as it enters (_setFaceChoices): each flag with the value chosen. */
+const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['needsChosenCardName', 'chosenCardName'],
+  ['needsChosenColor', 'chosenColor'], ['needsChosenLandType', 'chosenLandType'], ['needsChosenAbilities', 'chosenAbilities'],
+  ['needsChosenCardType', 'chosenCardType']];
+
 const Battlefield = {
   permanents: [],
   effects: [],
@@ -1557,20 +1569,55 @@ const Battlefield = {
     if (typeof renderAll === 'function') renderAll();
   },
 
+  /* Whether a face asks for X as it is added (addPermanent prompts for it): {X} in its mana cost, or X in its text unless every X is covered by
+     an auto-computable "where X is …". The X of an activation cost is chosen each time the ability is activated and asked when it is fired
+     ("{X}: Until end of turn, creatures you control have base power and toughness X/X …" on Mirror Entity), so a line with {X} in its cost
+     does not count here. */
+  _faceHasX(resolved) {
+    const cardXText = (resolved.oracle_text || '').replace(/^[^:\n]*\{X\}[^:\n]*:.*$/gm, '');
+    return (resolved.mana_cost || '').includes('{X}') || (/\bX\b/.test(cardXText) && !_allXAreAutoComputable(cardXText));
+  },
+
+  /* The choices a face asks for as it enters: "choose a creature type" / "choose a color" / … (the needsChosen… flags and their values). */
+  // (originalText: the face's text as printed, with X unwritten, which a choice re-parses from.)
+  _setFaceChoices(perm, card, text, originalText) {
+    const choiceText = (text || '').toLowerCase();
+    const needsChoice = (needs, chosen) => {
+      perm[needs] = true;
+      perm[chosen] = null;
+      perm.originalOracleText = perm.originalOracleText || originalText || '';
+      perm.originalCard = perm.originalCard || card;
+    };
+    if (/\bchoose a creature type\b/i.test(choiceText) || /\bchoose a creature card name and a creature type\b/i.test(choiceText)) {
+      needsChoice('needsChosenCreatureType', 'chosenCreatureType');
+    }
+    // (Alpine Moon: "choose a nonbasic land card name".)
+    if (/\bchoose a (?:creature|nonbasic land) card name\b/i.test(choiceText)) needsChoice('needsChosenCardName', 'chosenCardName');
+    // "choose a color" only outside an activated ability: those choose the color at fire time (openColorChoicePopup).
+    const hasStaticChooseColor = choiceText.split('\n').some(line => {
+      if (!/\bchoose a color(?!\s+word)\b/i.test(line)) return false;
+      return !/^(?:\{[^}]+\})+\s*:/.test(line.trim().replace(/^[^{;\n"—]+—\s*/, ''));
+    });
+    if (hasStaticChooseColor) needsChoice('needsChosenColor', 'chosenColor');
+    if (/\bchoose a basic land type\b(?! at random)/i.test(choiceText)) needsChoice('needsChosenLandType', 'chosenLandType');
+    // "As this card enters, choose two abilities from among first strike, vigilance, and lifelink. Humans you control have each of the
+    // chosen abilities." (Greymond, Avacyn's Stalwart)
+    const fromAmong = choiceText.match(/\bchoose (two|three) abilities from among ([^.]+)\./i);
+    if (fromAmong) {
+      needsChoice('needsChosenAbilities', 'chosenAbilities');
+      perm.abilityChoiceCount = fromAmong[1] === 'three' ? 3 : 2;
+      perm.abilityChoices = fromAmong[2].split(/,\s*(?:and\s+)?|\s+and\s+/).map(a => a.trim()).filter(Boolean);
+    }
+    if (/\bchoose a card type\b/i.test(choiceText)) needsChoice('needsChosenCardType', 'chosenCardType');
+  },
+
   addPermanent(card, opts = {}) {
     learnTypesFromCard(card);
     // Prompt for X (in the mana cost, or in the text unless every X is covered by an auto-computable "where X is …").
     let processedCard = card;
     const resolvedForCheck = _resolveCardFace(card, opts.faceIndex || 0);
-    const manaCost = resolvedForCheck.mana_cost || '';
-    const oracleText = resolvedForCheck.oracle_text || '';
     let xValue = null;
-    const hasManaX = manaCost.includes('{X}');
-    // The X of an activation cost is chosen each time the ability is activated and asked when it is fired ("{X}: Until end of turn, creatures
-    // you control have base power and toughness X/X …" on Mirror Entity), so a line with {X} in its cost does not count here.
-    const cardXText = oracleText.replace(/^[^:\n]*\{X\}[^:\n]*:.*$/gm, '');
-    const hasAutoX = _allXAreAutoComputable(cardXText);
-    const hasX = hasManaX || (/\bX\b/.test(cardXText) && !hasAutoX);
+    const hasX = this._faceHasX(resolvedForCheck);
     if (hasX) {
       // During restore (suppressPrompt) use the saved value instead of prompting.
       const xVal = opts.suppressPrompt
@@ -1608,38 +1655,11 @@ const Battlefield = {
     if (hasX) {
       perm.hasXValue = true;
       perm.xValue = xValue;  // null means "X letter" (display as X, treat as 0 in math)
-      perm.originalOracleText = card.oracle_text || '';
+      // (The face's text: a double-faced card has none at the top.)
+      perm.originalOracleText = resolvedForCheck.oracle_text || '';
       perm.originalCard = card;
     }
-    // "choose a creature type" / "choose a color" / … patterns
-    const choiceText = (processedCard.oracle_text || resolvedForCheck.oracle_text || '').toLowerCase();
-    const needsChoice = (needs, chosen) => {
-      perm[needs] = true;
-      perm[chosen] = null;
-      perm.originalOracleText = perm.originalOracleText || card.oracle_text || '';
-      perm.originalCard = perm.originalCard || card;
-    };
-    if (/\bchoose a creature type\b/i.test(choiceText) || /\bchoose a creature card name and a creature type\b/i.test(choiceText)) {
-      needsChoice('needsChosenCreatureType', 'chosenCreatureType');
-    }
-    // (Alpine Moon: "choose a nonbasic land card name".)
-    if (/\bchoose a (?:creature|nonbasic land) card name\b/i.test(choiceText)) needsChoice('needsChosenCardName', 'chosenCardName');
-    // "choose a color" only outside an activated ability: those choose the color at fire time (openColorChoicePopup).
-    const hasStaticChooseColor = choiceText.split('\n').some(line => {
-      if (!/\bchoose a color(?!\s+word)\b/i.test(line)) return false;
-      return !/^(?:\{[^}]+\})+\s*:/.test(line.trim().replace(/^[^{;\n"—]+—\s*/, ''));
-    });
-    if (hasStaticChooseColor) needsChoice('needsChosenColor', 'chosenColor');
-    if (/\bchoose a basic land type\b(?! at random)/i.test(choiceText)) needsChoice('needsChosenLandType', 'chosenLandType');
-    // "As this card enters, choose two abilities from among first strike, vigilance, and lifelink. Humans you control have each of the
-    // chosen abilities." (Greymond, Avacyn's Stalwart)
-    const fromAmong = choiceText.match(/\bchoose (two|three) abilities from among ([^.]+)\./i);
-    if (fromAmong) {
-      needsChoice('needsChosenAbilities', 'chosenAbilities');
-      perm.abilityChoiceCount = fromAmong[1] === 'three' ? 3 : 2;
-      perm.abilityChoices = fromAmong[2].split(/,\s*(?:and\s+)?|\s+and\s+/).map(a => a.trim()).filter(Boolean);
-    }
-    if (/\bchoose a card type\b/i.test(choiceText)) needsChoice('needsChosenCardType', 'chosenCardType');
+    this._setFaceChoices(perm, card, processedCard.oracle_text || resolvedForCheck.oracle_text || '', resolvedForCheck.oracle_text || '');
     if (isCloneToken) perm.isCloneToken = true;
     this.permanents.push(perm);
     const resolvedForParse = _resolveCardFace(processedCard, opts.faceIndex || 0);
@@ -1688,17 +1708,49 @@ const Battlefield = {
       this._reparseWithChoices(perm);
       return;
     }
-    // null means "X letter": keep X as-is in the oracle text; otherwise substitute the number
-    const oracleBase = perm.originalOracleText || '';
-    const newOracleText = _stripReminderText(newX !== null ? oracleBase.replace(/\bX\b/g, String(newX)) : oracleBase);
-    const processedCard = { ...perm.originalCard, oracle_text: newOracleText };
+    // A Room's doors are read from roomFaces as they are unlocked, which X is not written into (not even as the card is added): the value is
+    // kept, the doors read as printed. (Re-reading the text here left the Room with no text and no effects.)
+    if (perm.isRoom) return;
+    // null means "X letter": keep X as-is in the oracle text; otherwise substitute the number. The card's face is rebuilt as addPermanent
+    // builds it (the value written into the active face's text, the printed abilities and the text read with "this card" for its name), so the
+    // ability text shown changes with X as it does when the board is reloaded. (Not perm.originalOracleText: a double-faced card's top-level
+    // text is empty.)
+    let newOracleText, processedCard;
+    if (perm.originalCard && !perm.isSpell) {
+      const face = perm.activeFaceIndex || 0;
+      const subX = (t) => newX !== null ? (t || '').replace(/\bX\b/g, String(newX)) : (t || '');
+      const orig = perm.originalCard;
+      const resolved = _resolveCardFace(orig, face);
+      processedCard = { ...orig, oracle_text: subX(resolved.oracle_text) };
+      if (orig.card_faces) processedCard.card_faces = orig.card_faces.map((f, i) => i === face ? { ...f, oracle_text: subX(f.oracle_text) } : f);
+      const resolvedNew = _resolveCardFace(processedCard, face);
+      newOracleText = _faceOracleText(processedCard, resolvedNew, perm.isToken);
+      perm.scryfallData = processedCard;
+      perm.printedAbilities = extractAbilities(newOracleText);
+      _addIntrinsicLandMana(perm.printedAbilities, perm.printedSubtypes);
+      // (A Spacecraft's station lines and a leveler's levels are read off the printed abilities; a Class keeps its level.)
+      const level = perm.classLevel;
+      _setFaceMechanics(perm, resolvedNew, { subtypes: perm.printedSubtypes || [] });
+      if (level != null && perm._classLevelThresholds) perm.classLevel = level;
+    } else {
+      const oracleBase = perm.originalOracleText || '';
+      newOracleText = _stripReminderText(newX !== null ? oracleBase.replace(/\bX\b/g, String(newX)) : oracleBase);
+      processedCard = { ...perm.originalCard, oracle_text: newOracleText };
+    }
     perm.oracleText = newOracleText;
     // Re-parse effects from the modified text
     const oldEffects = this.effects.filter(e => e.sourceId === permId);
     this.effects = this.effects.filter(e => e.sourceId !== permId);
     const fakeCard = { ...processedCard, name: perm.name };
     const newPerm = { ...perm, oracleText: newOracleText };
+    // (What the parse writes on the permanent is the new X's: the mode texts of "choose one —", Ghalta and Mavren.)
+    const rebuilt = perm.originalCard && !perm.isSpell;
+    if (rebuilt) for (const k of Object.keys(newPerm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) delete newPerm[k];
     const newEffects = parseCardEffects(newPerm, fakeCard);
+    if (rebuilt) {
+      for (const k of Object.keys(perm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) delete perm[k];
+      for (const k of Object.keys(newPerm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) perm[k] = newPerm[k];
+    }
     if (perm.isSpell) for (const eff of newEffects) eff.isSpellEffect = true;
     // Changing X must not drop chosen targets: carry them over when the re-parse produced the same effects in the same order.
     if (oldEffects.length === newEffects.length && oldEffects.every((o, i) => o.type === newEffects[i].type && o.scope === newEffects[i].scope)) {
@@ -1709,6 +1761,8 @@ const Battlefield = {
     }
     this._carryModalModes(oldEffects, newEffects);
     this.effects.push(...newEffects);
+    // A choice already made is written into the new text again ("of the chosen color": Psychic Allergy, Riptide Replicator), as a restore does.
+    if (rebuilt && FACE_CHOICE_KEYS.some(([needs, value]) => perm[needs] && perm[value])) this._reparseWithChoices(perm);
   },
 
   /* A modal spell re-parsed for a new X or a choice keeps the modes the player picked (the parse switches on the first modes again: picking
@@ -2001,7 +2055,9 @@ const Battlefield = {
 
   /* Drop combat marks the rules no longer allow (Conor, 2026-12-05): an attacker that is not a creature of the player whose turn it is, then
      a blocker that is not a creature, is its controller's own turn's, or whose controller nothing attacks. Run after anything that changes
-     who attacks or whose turn it is. Returns true when something was dropped. */
+     who attacks or whose turn it is, and as the board is drawn (_doRenderAll, ui-core.js): a creature whose controller changed leaves combat
+     (Conor, 2026-12-21; CR 506.4). Never inside an evaluation, which may be of a board with an effect lifted out for a moment.
+     Returns true when something was dropped. */
   syncCombat(opts) {
     let changed = false;
     let states = this.getAllFinalStates();
@@ -3188,9 +3244,7 @@ const Battlefield = {
   /* Write a card face's printed characteristics onto a permanent (flipCard, switchSplitFace). */
   _setFaceData(perm, card, resolvedCard) {
     const types = parseTypeLine(resolvedCard.type_line || '');
-    let oracleText = _stripReminderText(resolvedCard.oracle_text || '');
-    oracleText = _replaceProperNounSelfRef(resolvedCard.name, oracleText, perm.isToken);
-    if (card.name !== resolvedCard.name) oracleText = _replaceProperNounSelfRef(card.name, oracleText, perm.isToken);
+    const oracleText = _faceOracleText(card, resolvedCard, perm.isToken);
     perm.name = resolvedCard.name;
     perm.printedTypes = types.types;
     perm.printedSupertypes = types.supertypes;
@@ -3201,9 +3255,29 @@ const Battlefield = {
     _addIntrinsicLandMana(perm.printedAbilities, types.subtypes);
     perm.printedColors = resolvedCard.colors || [];
     perm.manaCost = resolvedCard.mana_cost || '';
+    // (As createPermanent reads it: a modal double-faced card's face has a mana cost of its own, a transforming card's back face none, so the
+    // front face's mana value, CR 712.8e.)
+    perm.manaValue = _cmcFromManaCost(resolvedCard.mana_cost) || resolvedCard.cmc || card.cmc || 0;
     perm.oracleText = oracleText;
     perm.oracleCounterTypes = _extractOracleCounterTypes(resolvedCard.oracle_text || '', types.subtypes, types.types);
     perm.isManualEffect = types.types.includes('Instant') || types.types.includes('Sorcery');
+    // What the other face's own text makes of the permanent, as when that face is added (a saved board restores it at that face): its
+    // Saga / Class / leveler / Spacecraft data, the flags the parser sets (dropped first, re-set by the parse that follows), the choices it
+    // asks for (a value kept only where this face asks for it too) and its X (unset, as a restore without a value leaves it).
+    _setFaceMechanics(perm, resolvedCard, types);
+    for (const k of Object.keys(perm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) delete perm[k];
+    const hadChoice = {};
+    for (const [needs, value] of FACE_CHOICE_KEYS) { if (perm[needs]) hadChoice[needs] = perm[value]; delete perm[needs]; delete perm[value]; }
+    delete perm.abilityChoiceCount; delete perm.abilityChoices;
+    delete perm.originalOracleText;
+    this._setFaceChoices(perm, card, resolvedCard.oracle_text || '', resolvedCard.oracle_text || '');
+    for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && hadChoice[needs] != null) perm[value] = hadChoice[needs];
+    if (this._faceHasX(resolvedCard)) {
+      perm.hasXValue = true;
+      perm.xValue = null;
+      perm.originalOracleText = perm.originalOracleText || resolvedCard.oracle_text || '';
+    } else { delete perm.hasXValue; delete perm.xValue; }
+    if (perm.originalOracleText !== undefined || perm.hasXValue) perm.originalCard = perm.originalCard || card;
   },
 
   /* Flip a transformable card to its other face. Re-creates permanent properties from the new face. */
@@ -3759,7 +3833,8 @@ const Battlefield = {
       const { primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, targetTs, slotTs, copyTargetPermId, refPermId } = captureTargets(p.id);
       return {
         id: p.id,
-        scryfallData: p.scryfallData,
+        // The card as printed: with an X, scryfallData has the value written in (addPermanent), which a restore would read as no X at all.
+        scryfallData: (!p.isSpell && p.originalCard) || p.scryfallData,
         isSpell: !!p.isSpell,
         faceIndex: p.activeFaceIndex ?? 0,
         isToken: !!p.isToken,
@@ -4123,6 +4198,9 @@ const Battlefield = {
       if (!pseudo) continue;
       idMap[f.id] = pseudo.id;
       pseudo.timestamp = f.timestamp;
+      // Controlled by whoever controlled its source as it was fired, not by who controls the source now ("Target opponent gains control of
+      // this artifact": Wishclaw Talisman's ability stays yours, and its "target opponent" is still the opponent).
+      if (f.controller) pseudo.controller = f.controller;
       if (f.chosenColor) this.setChosenColor(pseudo.id, f.chosenColor);
       if (f.chosenCreatureType && pseudo.needsChosenCreatureType) this.setChosenCreatureType(pseudo.id, f.chosenCreatureType);
       if (f.chosenLandType && pseudo.needsChosenLandType) this.setChosenLandType(pseudo.id, f.chosenLandType);
@@ -4196,7 +4274,9 @@ const Battlefield = {
         const isAbilityCopy = this.effects.some(e => e.sourceId === nsId && e.type === EFFECT_TYPE.COPY && (e.params.copiesAbilitySource || e.params.massCopy));
         if (!isAbilityCopy && typeof _injectKnownCardEffectsForCopy === 'function') _injectKnownCardEffectsForCopy(nsId, r.copySource);
       }
-      if (r.primaryTarget && idMap[r.primaryTarget]) this.setTarget(nsId, idMap[r.primaryTarget]);
+      // (An Equipment with no targeted effect of its own is attached through its tracker, which only an Equip ability replayed above makes: a
+      // fired "Attach The Aetherspark to target creature" left it attached by the tracker alone, which a restore lost.)
+      if (r.primaryTarget && idMap[r.primaryTarget]) this._attachPermTo(nsId, idMap[r.primaryTarget]);
       if (r.returnedPermId && idMap[r.returnedPermId]) { const rp = this.getPermById(nsId); if (rp) rp._returnedPermId = idMap[r.returnedPermId]; }
       if (r.refPermId && idMap[r.refPermId]) this.setRefPerm(nsId, idMap[r.refPermId]);
       if (r.multiTarget) r.multiTarget.forEach((tid, i) => { if (idMap[tid]) this.setMultiTarget(nsId, i, idMap[tid]); });

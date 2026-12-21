@@ -120,6 +120,8 @@ function openShortcutsHelp() {
 }
 
 function _doRenderAll() {
+  // Whatever just changed, a creature that changed controller or stopped being a creature has left combat (CR 506.4), as in a reloaded board.
+  Battlefield.syncCombat();
   renderPlayerTabs();
   renderBattlefield();
   renderTimestampPanel();

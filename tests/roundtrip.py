@@ -2,7 +2,7 @@
 """Save-and-restore check of every audit unit's pickers.
 
     python3 tests/roundtrip.py --pilot          # the audit's 300 pilot cards
-    python3 tests/roundtrip.py                  # the whole audit pool (about a minute)
+    python3 tests/roundtrip.py                  # every card (about three minutes)
     python3 tests/roundtrip.py --only "Name"    # these cards, every unit printed
 
 A saved board replays a fired ability's text as the fire-time rewrites left it (Battlefield.restore
@@ -13,14 +13,38 @@ the audit does (spells, triggered and activated abilities, their options, quoted
 the permanent that gets them), gives its first picker its first candidate, records the
 pseudo-permanent's fields, its effects and every list the site's pickers offer (target pickers of
 each kind, player, copy, reference, text-change and exchange lists), then serializes the board,
-restores it and records the same of the restored pseudo-permanent. Any difference is a finding:
+restores it and records the same of the restored pseudo-permanent. Each record also holds the
+source the ability was fired from (its permanent's whole record, or the command-zone commander)
+and the board around it (every permanent's final state, the players' zones, exile, mutate stacks,
+bestow links).
+
+It does the same for each card's own permanent (unit "own"), on a board of its own with what its
+row in the timeline asks for set as a player would: the fixed choices, X = 2 then typed as 3, every
+additional-cost toggle on, a CDA value, a Class at its last level, a leveler or Spacecraft past its
+last threshold, a Saga at its last chapter, its first target (the permanent an Aura is attached
+to), its player pickers, its reference pick and its copy picker's first permanent. The record then
+also holds its final state and the lists of its Equip / Reconfigure / Fortify pop-ups. A
+double-faced card is also turned over (flipCard, "own (flipped)") and a card with morph, megamorph
+or disguise turned face down ("own (face down)"). Each Equip / Reconfigure / Fortify ability
+attaches it to the last permanent its pop-up lists ("equip"), each Crew / Saddle line is used
+("crew", "saddle"), and a commander's eminence abilities ("in the command zone or on the
+battlefield") are fired from the command zone ("command zone"), each pseudo-permanent saved and
+restored. A difference is a finding:
 
   rt-picker   a picker list or picker kind differs after restore
-  rt-flag     a flag on the pseudo-permanent (a field starting with "_") or the picker info differs
+  rt-flag     a flag on the object (a field starting with "_") or the picker info differs
   rt-effects  the effects differ (and no list or flag does)
+  rt-final    the object's final state differs
+  rt-source   the source's record differs
+  rt-board    another permanent's final state or a zone differs
   rt-field    some other field differs
-  rt-lost     the fired ability is not on the restored board
+  rt-lost     the object is not on the restored board
+  rt-not-applied  Crew, Saddle or an eminence ability made no pseudo-permanent
   rt-crash    serialize or restore threw
+
+What a live action leaves differently from a fresh add is found here too (the restore adds the card
+as it is now): a card turned over keeping its old face's Saga data, a new X not shown in its
+ability text. A recipe cannot see those, as a fixture is a restored board.
 
 Writes tests/roundtrip/report.md and findings.json. No network.
 """

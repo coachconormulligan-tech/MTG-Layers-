@@ -1199,7 +1199,9 @@ function withRestore(fn) {
   const savedPerms = Battlefield.permanents.slice(), savedEffects = Battlefield.effects.slice();
   const effState = savedEffects.map(e => [e, e.targetId, e.targetIds ? e.targetIds.slice() : undefined, e.timestamp, e.disabled,
     PLAYER_PICK_KEYS.map(k => e[k]), e.params ? e.params.newController : undefined]);
-  const permPicks = savedPerms.map(p => [p, PLAYER_PICK_KEYS.map(k => p[k])]);
+  // (Phasing too: a fired "he phases out" phases its source out, and removing the ability on the site phases it back in.)
+  const PERM_KEYS = [...PLAYER_PICK_KEYS, 'phasedOut', 'phasedOutBy', 'phasedOutWith'];
+  const permPicks = savedPerms.map(p => [p, PERM_KEYS.map(k => p[k])]);
   try { return fn(); }
   finally {
     Battlefield.permanents = savedPerms;
@@ -1212,7 +1214,7 @@ function withRestore(fn) {
       PLAYER_PICK_KEYS.forEach((k, i) => { if (picks[i] === undefined) delete e[k]; else e[k] = picks[i]; });
       if (e.params) e.params.newController = nc;
     }
-    for (const [p, picks] of permPicks) PLAYER_PICK_KEYS.forEach((k, i) => { if (picks[i] === undefined) delete p[k]; else p[k] = picks[i]; });
+    for (const [p, picks] of permPicks) PERM_KEYS.forEach((k, i) => { if (picks[i] === undefined) delete p[k]; else p[k] = picks[i]; });
     Battlefield.triggerCounts = new Map();
     Battlefield.activateCounts = new Map();
     Battlefield.updateLabels();
@@ -2286,27 +2288,132 @@ function rtDiff(a, b, path, out) {
   out.push({ path, before: ja === undefined ? null : ja.slice(0, 400), after: jb === undefined ? null : jb.slice(0, 400) });
   return out;
 }
-function roundTripUnit(u, id) {
-  let pick = null;
-  try { pick = rtPickFirst(id); } catch (e) { u.infos.push({ code: 'rt-pick-failed', error: errInfo('pick', e) }); }
-  if (pick) u.infos.push({ code: 'rt-picked', pick });
-  const before = rtRecord(id);
-  const ts = Battlefield.getPermById(id).timestamp;
+// A permanent's whole record: its own fields, effects and picker lists, its final state and the
+// lists of its Equip / Reconfigure / Fortify pop-ups (getEquipCandidates).
+function rtPermRecord(id) {
+  const r = rtRecord(id);
+  const fs = Battlefield.getAllFinalStates().get(id);
+  r.final = fs ? rtValue(fs) : null;
+  const eq = {};
+  try {
+    for (const a of Battlefield.extractActivatedAbilities((fs && fs.abilities) || []))
+      if (a.isEquip || a.isFortify || a.isReconfigure) eq[a.index] = rtTry(() => rtCands(getEquipCandidates(id, a.index)));
+  } catch (e) { eq.error = String(e && e.message || e).slice(0, 80); }
+  r.lists.equip = eq;
+  return r;
+}
+// Every permanent's final state (summarizeState) and the zones, by name.
+function rtBoard() {
+  const board = {};
+  for (const [pid, st] of summarizeBoard()) board[rtName(pid) || pid] = st;
+  const zones = Battlefield.players.map(pl => ({
+    id: pl.id, name: pl.name, gameState: pl.gameState,
+    commanders: (pl.commanders || []).map(c => ({ name: c.name, castCount: c.castCount || 0, linked: c.linkedPermId ? rtName(c.linkedPermId) || 'GONE' : null })),
+    graveyard: (pl.graveyard || []).map(c => c && c.name),
+    emblems: (pl.emblems || []).map(em => (em.card && em.card.name) || em.name),
+  }));
+  const exile = (Battlefield.exile || []).map(e => ({ name: e.card && e.card.name, owner: e.owner, with: e.exiledWithId ? rtName(e.exiledWithId) || 'GONE' : null, counters: e.counters, faceDown: !!e.isFaceDown }));
+  const stacks = (Battlefield.mutateStacks || []).map(st => st.map(rtName));
+  const bestow = [...(Battlefield.bestowTargets || new Map())].map(([a, b]) => [rtName(a), rtName(b)]);
+  return rtValue({ board, zones, exile, stacks, bestow });
+}
+// The record of a source: the permanent (its timestamp finds it again after a restore) or the
+// command-zone commander an eminence ability was fired from.
+function rtSourceRecord(id) {
+  const p = Battlefield.getPermById(id);
+  if (!p || !p.abilitySourceId) return null;
+  const sid = p.abilitySourceId;
+  if (/^cmdzone_/.test(sid)) {
+    const c = Battlefield.commanders[Number(sid.slice('cmdzone_'.length))];
+    return { commander: c ? { name: c.name, castCount: c.castCount || 0, linked: c.linkedPermId ? rtName(c.linkedPermId) : null } : null };
+  }
+  const src = Battlefield.getPermById(sid);
+  return src ? { ts: src.timestamp, rec: rtPermRecord(sid) } : { gone: sid };
+}
+// The player pickers a source shows (ui-timestamp.js), each given its first player.
+function rtPickPlayers(id) {
+  const p = Battlefield.getPermById(id);
+  const out = [];
+  if (!p) return out;
+  const first = (w) => { const c = getPlayerCandidates(id, w); return c && c[0] && c[0].id; };
+  if (p._targetsOpponentPlayer) { const pl = first('opponent'); if (pl) { Battlefield.setTargetOpponent(id, pl); out.push('opponent = ' + pl); } }
+  if (p._targetsChosenPlayer) { const pl = first('player'); if (pl) { Battlefield.setTargetPlayer(id, pl); out.push('player = ' + pl); } }
+  if (p._isEnchantPlayer) { const pl = first('enchanted'); if (pl) { Battlefield.setEnchantedPlayer(id, pl); out.push('enchanted = ' + pl); } }
+  if (p._refPick) {
+    const r = rtTry(() => getRefCandidates(id));
+    const c = r && !r.blocked && Array.isArray(r.candidates) ? r.candidates[0] : (Array.isArray(r) ? r[0] : null);
+    if (c) { Battlefield.setRefPerm(id, c.id); out.push('ref = ' + rtName(c.id)); }
+  }
+  Battlefield._invalidate();
+  return out;
+}
+// The permanent's copy picker ("copy…"), given its first permanent as setCopyTargetFromBattlefield does.
+function rtPickCopy(id) {
+  const info = getEffectInfo(id, Battlefield.getAllFinalStates().get(id));
+  if (!info.hasCopyCard) return null;
+  const eff = Battlefield.effects.find(e => e.sourceId === id && e.type === EFFECT_TYPE.COPY);
+  if (!eff || eff.params.copyTargetZone) return null;
+  const r = getCopyCandidates(id);
+  const c = (Array.isArray(r) ? r : (r && r.candidates) || [])[0];
+  if (!c) return null;
+  const copyCard = Battlefield.copiableCardOf(c.id);
+  if (!copyCard) return null;
+  Battlefield.setCopySource(id, JSON.parse(JSON.stringify(copyCard)));
+  eff.params._copyTargetPermId = c.id;
+  if (typeof _injectKnownCardEffectsForCopy === 'function') _injectKnownCardEffectsForCopy(id, copyCard);
+  Battlefield._invalidate();
+  return 'copy = ' + rtName(c.id);
+}
+// The whole record of a unit: the object itself (a pseudo-permanent or the card's own permanent),
+// the source it was fired from, and the board around it.
+function rtFull(id) {
+  const p = Battlefield.getPermById(id);
+  const out = (p.isTriggeredAbility || p.isActivatedAbility || p.isSpell) ? rtRecord(id) : rtPermRecord(id);
+  out.source = rtSourceRecord(id);
+  out.board = rtBoard();
+  return out;
+}
+// (opts.pick false: the object's picks were made already. The restored object is found by its
+// timestamp and by being a pseudo-permanent or spell, or not; its source by the source's timestamp.)
+function roundTripUnit(u, id, opts) {
+  opts = opts || {};
+  const picks = [];
+  if (opts.pick !== false) {
+    try { const pk = rtPickFirst(id); if (pk) picks.push(pk); } catch (e) { u.infos.push({ code: 'rt-pick-failed', error: errInfo('pick', e) }); }
+    try { picks.push(...rtPickPlayers(id)); } catch (e) { u.infos.push({ code: 'rt-pick-failed', error: errInfo('players', e) }); }
+  }
+  if (opts.picks) picks.push(...opts.picks);
+  if (picks.length) u.infos.push({ code: 'rt-picked', pick: picks.join('; ') });
+  const isPseudo = (p) => !!(p.isTriggeredAbility || p.isActivatedAbility || p.isSpell);
+  const me = Battlefield.getPermById(id);
+  const wantPseudo = isPseudo(me);
   const saved = {};
+  // The site drops combat that no longer holds as it draws the board (_doRenderAll), before a player can save it; put back below.
+  const combat = Battlefield.permanents.map(p => [p, p.traits, p.attackingPlayerId, p.blockingId]);
   for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function') saved[k] = Battlefield[k];
   try {
+    Battlefield.syncCombat();
+    const before = rtFull(id);
+    const ts = me.timestamp;
     const data = JSON.parse(JSON.stringify(Battlefield.serialize()));
     Battlefield.restore(data);
     Battlefield._noTapCosts = true;
     Battlefield._invalidate();
-    const np = Battlefield.permanents.find(p => p.timestamp === ts && (p.isTriggeredAbility || p.isActivatedAbility || p.isSpell));
+    const np = Battlefield.permanents.find(p => p.timestamp === ts && isPseudo(p) === wantPseudo && !p.isEmblem);
     if (!np) u.findings.push({ check: 'roundtrip', code: 'rt-lost', diffs: [] });
     else {
-      const diffs = rtDiff(before, rtRecord(np.id), '', []);
+      const after = rtFull(np.id);
+      // (The source is compared as a record: its id changes, its timestamp does not.)
+      if (before.source && before.source.ts !== undefined && after.source && after.source.ts !== before.source.ts)
+        after.source = { moved: after.source.ts };
+      const diffs = rtDiff(before, after, '', []);
       if (diffs.length) {
         const area = diffs.some(d => /^lists\./.test(d.path) && !/^lists\.info/.test(d.path)) ? 'rt-picker'
           : diffs.some(d => /^fields\._/.test(d.path) || /^lists\.info/.test(d.path)) ? 'rt-flag'
-          : diffs.some(d => d.path === 'effects') ? 'rt-effects' : 'rt-field';
+          : diffs.some(d => d.path === 'effects') ? 'rt-effects'
+          : diffs.some(d => /^final\b/.test(d.path)) ? 'rt-final'
+          : diffs.some(d => /^source\b/.test(d.path)) ? 'rt-source'
+          : diffs.some(d => /^board\b/.test(d.path)) ? 'rt-board' : 'rt-field';
         u.findings.push({ check: 'roundtrip', code: area, diffs });
       }
     }
@@ -2314,7 +2421,117 @@ function roundTripUnit(u, id) {
   finally {
     for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function' && !(k in saved)) delete Battlefield[k];
     Object.assign(Battlefield, saved);
+    for (const [p, traits, attacked, blocked] of combat) {
+      p.traits = traits;
+      if (attacked === undefined) delete p.attackingPlayerId; else p.attackingPlayerId = attacked;
+      if (blocked === undefined) delete p.blockingId; else p.blockingId = blocked;
+    }
     Battlefield._invalidate();
+  }
+}
+
+/* The card's own permanent (--roundtrip): on a board of its own, with everything its row in the
+   timeline asks for set as a player would (addAuditedCard's choices, X = 2 then typed as 3, every additional-cost
+   toggle on, a typed CDA value), a Class at its last level, a leveler or Spacecraft past its last
+   threshold, a Saga at its last chapter, its first target or the permanent an Aura is attached to,
+   its players, its reference pick and its copy picker's first permanent; then turned to its other
+   face (flipCard) and turned face down, each a unit of its own. Then each Equip / Reconfigure /
+   Fortify ability attaches it to the first permanent its pop-up lists, and each Crew / Saddle line
+   is used, the pseudo-permanent saved and restored. A commander with eminence abilities ("in the
+   command zone or on the battlefield") fires each from the command zone (fireCommandZoneAbility). */
+function rtOwnSetup(perm) {
+  const picks = [];
+  if (perm._classLevelThresholds) Battlefield.setClassLevel(perm.id, 99);
+  if (perm._levelerData) Battlefield.addCounter(perm.id, 'level', 20);
+  if (perm._spacecraftData) Battlefield.addCounter(perm.id, 'charge', 20);
+  const lore = (perm._sagaMaxChapter || 0) - ((perm.counters && perm.counters.lore) || 0);
+  if (lore > 0) Battlefield.addCounter(perm.id, 'lore', lore);
+  for (const n of [1, 2, 3, 4, 5, 6]) if (perm['additionalCostLabel' + (n > 1 ? n : '')]) Battlefield.setAdditionalCostPaid(perm.id, true, n);
+  // (X typed again on the row: the value it was added with is written into its scryfallData, the new one is not.)
+  if (perm.hasXValue) Battlefield.setXValue(perm.id, X_VALUE + 1);
+  const info = getEffectInfo(perm.id, Battlefield.getAllFinalStates().get(perm.id));
+  if (info.hasCDA) Battlefield.setCDAValue(perm.id, 3);
+  Battlefield._invalidate();
+  const cp = rtPickCopy(perm.id);
+  if (cp) picks.push(cp);
+  return picks;
+}
+function roundTripOwn(card, faceIndex, rec, face) {
+  const name = rec.name;
+  const variants = [['', null]];
+  const oracle = String(face.oracle_text || '');
+  if (card.card_faces && TRANSFORMABLE_LAYOUTS.has(card.layout)) variants.push(['flipped', (p) => Battlefield.flipCard(p.id)]);
+  if (/\b(?:morph|megamorph|disguise)\b/i.test(oracle)) variants.push(['face down', (p) => Battlefield.setFaceDown(p.id, /\bdisguise\b/i.test(oracle) ? 'cloak' : 'morph')]);
+  for (const [label, turn] of variants) {
+    const u = { kind: 'own', index: undefined, label, text: oracle.slice(0, 400), findings: [], infos: [] };
+    try {
+      buildBoard();
+      const perm = addAuditedCard(card, faceIndex, false);
+      const picks = rtOwnSetup(perm);
+      if (turn) { turn(perm); Battlefield._invalidate(); }
+      roundTripUnit(u, perm.id, { picks });
+    } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('own ' + label, e) }); }
+    rec.units.push(u);
+  }
+  // Equip / Reconfigure / Fortify, Crew and Saddle.
+  let abilities = [];
+  try {
+    buildBoard();
+    const perm = addAuditedCard(card, faceIndex, false);
+    const fs = Battlefield.getAllFinalStates().get(perm.id);
+    abilities = Battlefield.extractActivatedAbilities((fs && fs.abilities) || []).filter(a => a.isEquip || a.isFortify || a.isReconfigure || a.isCrew || a.isSaddle);
+  } catch (e) { rec.errors.push(errInfo('rt equip extract', e)); }
+  for (const a of abilities) {
+    const kind = a.isCrew ? 'crew' : a.isSaddle ? 'saddle' : 'equip';
+    const u = { kind, index: a.index, label: String(a.fullText || '').slice(0, 60), text: oracle.slice(0, 400), findings: [], infos: [] };
+    try {
+      buildBoard();
+      const perm = addAuditedCard(card, faceIndex, false);
+      rtOwnSetup(perm);
+      let pseudo = null, picks = [];
+      if (kind === 'crew') pseudo = Battlefield.applyCrew(perm.id, a.index, a.fullText);
+      else if (kind === 'saddle') pseudo = Battlefield.applySaddle(perm.id, a.index, a.fullText);
+      else {
+        const r = getEquipCandidates(perm.id, a.index);
+        // (The last one listed: the first is often the board's first permanent, which a restore that lost the pick would also give.)
+        const cs = Array.isArray(r) ? r : (r && r.candidates) || [];
+        const c = cs[cs.length - 1];
+        if (c) { pseudo = Battlefield.applyEquipAttachment(perm.id, a.index, c.id); picks.push('equip = ' + rtName(c.id)); }
+        else { u.infos.push({ code: 'rt-no-equip-candidate' }); }
+      }
+      Battlefield.evaluate();
+      Battlefield._invalidate();
+      if (pseudo) roundTripUnit(u, pseudo.id, { pick: false, picks });
+      else if (kind !== 'equip') u.findings.push({ check: 'roundtrip', code: 'rt-not-applied', diffs: [] });
+    } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo(kind, e) }); }
+    rec.units.push(u);
+  }
+  // Eminence: fired from the command zone, as fireCommandZoneAbility (ui-zones.js) does.
+  if (faceIndex === 0) {
+    const cf = card.card_faces ? card.card_faces[0] : card;
+    const lines = extractAbilities(cf.oracle_text || card.oracle_text || '');
+    lines.forEach((abilityText, ai) => {
+      if (!/in the command zone or on the battlefield/i.test(abilityText)) return;
+      const stripped = abilityText.replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '');
+      const [t] = Battlefield.extractTriggeredAbilities([stripped]);
+      const [ac] = Battlefield.extractActivatedAbilities([stripped]);
+      if (!t && !ac) return;
+      const kind = t ? 'trigger' : 'activated';
+      const u = { kind: 'command zone', index: ai, label: kind, text: abilityText.slice(0, 400), findings: [], infos: [] };
+      try {
+        buildBoard();
+        Battlefield.addCommander(JSON.parse(JSON.stringify(card)));
+        const ci = Battlefield.commanders.length - 1;
+        Battlefield.modifyCommanderCast(ci, 2);
+        const pseudo = Battlefield.addCommandZoneAbility(ci, ai, (t || ac).effectText, abilityText, kind, Battlefield.getAllFinalStates());
+        finishPseudo(pseudo);
+        Battlefield.evaluate();
+        Battlefield._invalidate();
+        if (pseudo) roundTripUnit(u, pseudo.id);
+        else u.findings.push({ check: 'roundtrip', code: 'rt-not-applied', diffs: [] });
+      } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('command zone', e) }); }
+      rec.units.push(u);
+    });
   }
 }
 
@@ -4331,6 +4548,12 @@ function auditFace(card, faceIndex) {
   for (const a of activated) {
     try { unitsFor('activated', a, activatedPlans(perm.id, a)); }
     catch (e) { rec.errors.push(errInfo('activated ' + a.index, e)); }
+  }
+  /* --roundtrip: the card's own permanent, its equip / crew / saddle pseudo-permanents and its eminence abilities. */
+  if (ROUNDTRIP) {
+    try { roundTripOwn(card, faceIndex, rec, face); } catch (e) { rec.errors.push(errInfo('roundtrip own', e)); }
+    quotedLater();
+    return rec;
   }
   /* An Aura's attach picker, on a board of its own (the last thing done with this face). */
   try { auditAttach(card, faceIndex, rec, face); }
