@@ -36,6 +36,10 @@ if (typeof load === 'function' && typeof readFile === 'function') {
   _args = process.argv.slice(2).filter(a => a !== '--');
 }
 
+// --roundtrip (tests/roundtrip.py): each unit is fired, then saved and restored instead of audited.
+const ROUNDTRIP = _args.includes('--roundtrip');   // (also: a commander gets its real card, as a restore needs)
+if (ROUNDTRIP) _args = _args.filter(a => a !== '--roundtrip');
+
 const X_VALUE = 2;
 const BOARD_PATH = 'tests/audit-board.json';
 
@@ -2151,9 +2155,167 @@ function auditUnit(ctx, u, fire) {
       u.findings.push({ check: 'check2', code: 'crash', error: errInfo('fire ' + u.kind, e) });
       return { audited: true };
     }
+    if (ROUNDTRIP) { roundTripUnit(u, id); return { audited: true }; }
     try { return u.textChange ? auditFiredTextChange(ctx, u, id) : u.selfCopy ? auditFiredSelfCopy(ctx, u, id) : u.exchange ? auditFiredExchange(ctx, u, id) : u.attachPair ? auditFiredAttachPair(ctx, u, id) : u.modePair ? auditFiredModePair(ctx, u, id) : u.playerGroup ? auditFiredPlayerGroup(ctx, u, id) : u.targets ? auditFiredTargets(ctx, u, id) : auditFired(ctx, u, id); }
     catch (e) { u.findings.push({ check: 'check2', code: 'crash', error: errInfo('audit', e) }); return { audited: true }; }
   });
+}
+
+/* ═════════════════════════ Save and restore (--roundtrip) ═════════════════════════
+   A saved board replays a fired ability's text as it was left after the fire-time rewrites
+   (cards-battlefield.js restore -> _addAbilityPseudo), so a flag read off the text before them is
+   lost on restore unless it is read off the printed fullText (Kitesail Larcenist's
+   _onePickPerPlayer, daf8fa7). Each unit is fired, its first picker given its first candidate, and
+   then the pseudo-permanent's own fields, its effects and every list the site's pickers offer are
+   recorded, the board is serialized and restored, and the same is recorded of the restored
+   pseudo-permanent (found by its timestamp). Permanents are named, never by id. */
+const RT_SKIP = new Set(['id', 'timestamp', 'scryfallData', 'imageUri', 'originalCard', '_firedAtStates', '_firedAtSnapshot',
+  '_firedAtGraveyards', '_castStates', '_castAtStates', '_castAtSnapshot', 'appliesTo', 'appliesToFn', 'fn']);
+function rtName(id) {
+  const p = Battlefield.getPermById(id);
+  if (!p) return null;
+  return p.name + (p.label ? ' ' + p.label : '') + ' @' + (p.controller || p.owner || '?');
+}
+function rtValue(v, depth) {
+  depth = depth || 0;
+  if (v === null || v === undefined) return v === null ? null : undefined;
+  if (typeof v === 'function') return undefined;
+  if (typeof v === 'string') {
+    const n = /^[a-z]+_/.test(v) ? rtName(v) : null;
+    // (Ids inside a longer string, "trig_perm_44_1_13_setType_0", are renumbered by a restore.)
+    return n ? '<' + n + '>' : v.replace(/\b(?:(?:trig|act)_emblem_player_\d+_\d+_\d+_\d+|(?:(?:trig|act|cmdzone)_)?perm_\d+(?:_\d+_\d+)?|(?:spell|eff|emblem)_\d+)/g, '<id>');
+  }
+  if (typeof v !== 'object') return v;
+  if (depth > 4) return '…';
+  if (v instanceof Map) v = Object.fromEntries([...v.entries()].map(([k, x]) => [String(rtValue(k, depth + 1)), x]));
+  if (v instanceof Set) v = [...v];
+  if (Array.isArray(v)) return v.map(x => rtValue(x, depth + 1));
+  const out = {};
+  for (const k0 of Object.keys(v).sort()) {
+    if (RT_SKIP.has(k0)) continue;
+    // (A key may be a permanent's id: Scrambleverse's _rolledControllers.)
+    const kn = /^[a-z]+_/.test(k0) ? rtName(k0) : null;
+    const k = kn ? '<' + kn + '>' : k0;
+    const x = rtValue(v[k0], depth + 1);
+    // (Unset and false, empty or zero are the same to the site.)
+    if (x === undefined || x === null || x === false || x === '' || x === 0 || (Array.isArray(x) && !x.length) ||
+        (typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length)) continue;
+    out[k] = x;
+  }
+  return out;
+}
+function rtCands(r) {
+  if (!r) return null;
+  if (Array.isArray(r)) return r.map(c => rtName(c.id) || (c.name || c.id)).sort();
+  if (r.blocked) return ['BLOCKED'];
+  return (r.candidates || []).map(c => rtName(c.id) || c.displayName || c.id).sort();
+}
+function rtTry(fn) { try { return fn(); } catch (e) { return 'ERROR ' + String(e && e.message || e).slice(0, 80); } }
+function rtPickerOpts(pk) {
+  const out = [];
+  if (pk.kind === 'single') out.push(['single', { kind: 'single' }]);
+  else if (pk.kind === 'multi') for (let i = 0; i < Math.min(pk.maxTargets || 1, 6); i++) out.push(['multi ' + i, { kind: 'multi', slotIndex: i }]);
+  else if (pk.kind === 'slotted') for (let s = 0; s < pk.slots; s++) out.push(['slot ' + s, { kind: 'slotted', slot: s }]);
+  else if (pk.kind === 'modal') for (const m of pk.modes || []) {
+    const n = (pk.modeMaxTargets && pk.modeMaxTargets[m]) || 1;
+    for (let j = 0; j < Math.min(n, 6); j++) out.push(['mode ' + m + '.' + j, { kind: 'modal', modeIndex: m, slotIndex: j }]);
+  }
+  return out;
+}
+function rtRecord(id) {
+  const p = Battlefield.getPermById(id);
+  const fs = Battlefield.getAllFinalStates().get(id);
+  const fields = {};
+  for (const k of Object.keys(p)) {
+    if (RT_SKIP.has(k)) continue;
+    const x = rtValue(p[k]);
+    if (x === undefined || x === null || x === false || x === '' || x === 0 || (Array.isArray(x) && !x.length) ||
+        (typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length)) continue;
+    fields[k] = x;
+  }
+  // (A restore leaves a phase group's signature to the next _applyFiredPhase on purpose: it names effects by id.)
+  if (fields._phaseGroup) { delete fields._phaseGroup.sig; if (!Object.keys(fields._phaseGroup).length) delete fields._phaseGroup; }
+  const effects = Battlefield.effects.filter(e => e.sourceId === id)
+    .map(e => { const o = rtValue(e); delete o.sourceId; return JSON.stringify(o); }).sort();
+  const pk = rtTry(() => getTargetPickerKind(id, fs));
+  const lists = {};
+  if (typeof pk === 'object') {
+    lists.kind = pk.kind; lists.info = rtValue(pk.info);
+    for (const [label, opts] of rtPickerOpts(pk)) lists[label] = rtTry(() => rtCands(getTargetCandidates(id, opts)));
+  } else lists.kind = pk;
+  for (const w of ['opponent', 'player', 'enchanted']) lists['players ' + w] = rtTry(() => getPlayerCandidates(id, w).map(pl => pl.id));
+  lists.copy = rtTry(() => rtCands(getCopyCandidates(id)));
+  lists.ref = rtTry(() => rtCands(getRefCandidates(id)));
+  lists.text = rtTry(() => rtCands(getTextChangeCandidates(id)));
+  lists['exchange a'] = rtTry(() => rtCands(getExchangeControlCandidates(id, 'a')));
+  lists['exchange b'] = rtTry(() => rtCands(getExchangeControlCandidates(id, 'b')));
+  return { fields, effects, lists };
+}
+// The first picker's first candidate, picked as its renderer does.
+function rtPickFirst(id) {
+  const fs = Battlefield.getAllFinalStates().get(id);
+  const pk = getTargetPickerKind(id, fs);
+  const first = rtPickerOpts(pk)[0];
+  if (!first) return null;
+  const r = getTargetCandidates(id, first[1]);
+  const c = r && !r.blocked && (r.candidates || [])[0];
+  if (!c) return null;
+  const o = first[1];
+  if (o.kind === 'multi') Battlefield.setMultiTarget(id, 0, c.id);
+  else if (o.kind === 'slotted') Battlefield.setSlottedTarget(id, 0, c.id);
+  else if (o.kind === 'modal') Battlefield.setModalModeTarget(id, o.modeIndex, c.id, o.slotIndex);
+  else Battlefield.setTarget(id, c.id);
+  Battlefield._invalidate();
+  return first[0] + ' = ' + rtName(c.id);
+}
+function rtDiff(a, b, path, out) {
+  if (out.length >= 12) return out;
+  const ja = JSON.stringify(a), jb = JSON.stringify(b);
+  if (ja === jb) return out;
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  if (isObj(a) && isObj(b)) {
+    for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) rtDiff(a[k], b[k], path ? path + '.' + k : k, out);
+    return out;
+  }
+  if (Array.isArray(a) && Array.isArray(b) && path === 'effects') {
+    const sa = new Set(a), sb = new Set(b);
+    for (const x of a) if (!sb.has(x)) out.push({ path: 'effects', before: x.slice(0, 400), after: null });
+    for (const x of b) if (!sa.has(x)) out.push({ path: 'effects', before: null, after: x.slice(0, 400) });
+    return out;
+  }
+  out.push({ path, before: ja === undefined ? null : ja.slice(0, 400), after: jb === undefined ? null : jb.slice(0, 400) });
+  return out;
+}
+function roundTripUnit(u, id) {
+  let pick = null;
+  try { pick = rtPickFirst(id); } catch (e) { u.infos.push({ code: 'rt-pick-failed', error: errInfo('pick', e) }); }
+  if (pick) u.infos.push({ code: 'rt-picked', pick });
+  const before = rtRecord(id);
+  const ts = Battlefield.getPermById(id).timestamp;
+  const saved = {};
+  for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function') saved[k] = Battlefield[k];
+  try {
+    const data = JSON.parse(JSON.stringify(Battlefield.serialize()));
+    Battlefield.restore(data);
+    Battlefield._noTapCosts = true;
+    Battlefield._invalidate();
+    const np = Battlefield.permanents.find(p => p.timestamp === ts && (p.isTriggeredAbility || p.isActivatedAbility || p.isSpell));
+    if (!np) u.findings.push({ check: 'roundtrip', code: 'rt-lost', diffs: [] });
+    else {
+      const diffs = rtDiff(before, rtRecord(np.id), '', []);
+      if (diffs.length) {
+        const area = diffs.some(d => /^lists\./.test(d.path) && !/^lists\.info/.test(d.path)) ? 'rt-picker'
+          : diffs.some(d => /^fields\._/.test(d.path) || /^lists\.info/.test(d.path)) ? 'rt-flag'
+          : diffs.some(d => d.path === 'effects') ? 'rt-effects' : 'rt-field';
+        u.findings.push({ check: 'roundtrip', code: area, diffs });
+      }
+    }
+  } catch (e) { u.findings.push({ check: 'roundtrip', code: 'rt-crash', error: errInfo('roundtrip', e) }); }
+  finally {
+    for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function' && !(k in saved)) delete Battlefield[k];
+    Object.assign(Battlefield, saved);
+    Battlefield._invalidate();
+  }
 }
 
 /* ═════════════════════════ One card face ═════════════════════════ */
@@ -2835,10 +2997,13 @@ function auditModes(rec, perm, ctx, run, skip, spellText) {
   modes.forEach((modeText, mi) => {
     const label = 'mode ' + (mi + 1);
     const text = stripReminder(modeText);
-    const cls = classifyUnitText(text);
-    if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.exchange && !cls.selfCopy && !cls.textChange) { skip('spell', undefined, label, text, 'mode: ' + cls.skip); return; }
-    if (!resolveItRules(cls, 'spell', '', perm.name)) { skip('spell', undefined, label, text, 'mode: requirement-of-another'); return; }
-    if (cls.singular) oneTarget.push({ mi, text, phrase: cls.phrase, targetIndex: cls.targetIndex, excludeSource: cls.excludeSource, max: 1 });
+    const cls = ROUNDTRIP ? {} : classifyUnitText(text);
+    // (--roundtrip: every mode is fired, whether or not the audit can judge it.)
+    if (ROUNDTRIP) oneTarget.push({ mi, text, phrase: '', max: 1 });
+    else if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.exchange && !cls.selfCopy && !cls.textChange) { skip('spell', undefined, label, text, 'mode: ' + cls.skip); return; }
+    else if (!resolveItRules(cls, 'spell', '', perm.name)) { skip('spell', undefined, label, text, 'mode: requirement-of-another'); return; }
+    if (ROUNDTRIP) {}
+    else if (cls.singular) oneTarget.push({ mi, text, phrase: cls.phrase, targetIndex: cls.targetIndex, excludeSource: cls.excludeSource, max: 1 });
     else if (cls.expectKind === 'multi' && cls.targets.length === 1) {
       const t = cls.targets[0];
       oneTarget.push({ mi, text, phrase: t.phrase, targetIndex: t.targetIndex, excludeSource: t.excludeSource, sourceNotJudged: t.sourceNotJudged, plural: t.plural, max: cls.maxTargets });
@@ -2854,7 +3019,7 @@ function auditModes(rec, perm, ctx, run, skip, spellText) {
   // targets ("Up to X target creatures gain fear") has N pickers of its own (modeMaxTargets).
   if ((perm.modalMaxActive ?? 1) < 2) return;
   for (let i = 0; i < oneTarget.length; i++) {
-    for (let j = i + 1; j < oneTarget.length; j++) {
+    for (let j = i + 1; j < (ROUNDTRIP ? Math.min(i + 2, oneTarget.length) : oneTarget.length); j++) {
       const pair = [oneTarget[i], oneTarget[j]];
       const label = 'modes ' + (pair[0].mi + 1) + '+' + (pair[1].mi + 1);
       const u = { kind: 'spell', index: undefined, label, text: pair.map(m => m.text).join(' + '), findings: [], infos: [],
@@ -3338,7 +3503,7 @@ function auditEquip(card, faceIndex, rec, face) {
       const p = Battlefield.addPermanent(JSON.parse(JSON.stringify(e.card)), { suppressPrompt: true, controller: c, owner: c, isToken: !!e.token });
       roleOf.set(p.id, e.role);
       // A commander on the battlefield is one its owner's command zone links to (isCommander).
-      if (e.commander) Battlefield.players[0].commanders.push({ card: null, name: p.name, imageUri: null, castCount: 0, linkedPermId: p.id });
+      if (e.commander) Battlefield.players[0].commanders.push({ card: ROUNDTRIP ? p.scryfallData : null, name: p.name, imageUri: null, castCount: 0, linkedPermId: p.id });
     }
     Battlefield.activePlayerId = 'player_0';
     Battlefield._invalidate();
@@ -3843,7 +4008,7 @@ function runQuotedUnit(o) {
       if (e.bearer) bearerWitnessId = p.id;
       // "Commander creatures you own have …", "As long as you control your commander": the bearer is your commander.
       if (e.bearer && /\bcommanders?\b/i.test(o.fullSentence)) {
-        Battlefield.players[0].commanders.push({ card: null, name: p.name, imageUri: null, castCount: 0, linkedPermId: p.id });
+        Battlefield.players[0].commanders.push({ card: ROUNDTRIP ? p.scryfallData : null, name: p.name, imageUri: null, castCount: 0, linkedPermId: p.id });
         roleOf.set(p.id, 'your bearer, your commander');
       }
     }
@@ -4111,6 +4276,7 @@ function auditFace(card, faceIndex) {
   if (isSpell) {
     const text = stripReminder(face.oracle_text || '');
     if (perm.isModalSpell) { auditModes(rec, perm, ctx, run, skip, text); quotedLater(); return rec; }
+    if (ROUNDTRIP) { run(newUnit('spell', undefined, '', text, {}), () => perm); quotedLater(); return rec; }
     const cls = classifyUnitText(text);
     if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip('spell', undefined, '', text, cls.skip); quotedLater(); return rec; }
     if (!resolveItRules(cls, 'spell', '', rec.name)) { skip('spell', undefined, '', text, 'requirement-of-another'); quotedLater(); return rec; }
@@ -4137,6 +4303,7 @@ function auditFace(card, faceIndex) {
     for (const plan of plans) {
       if (plan.skip) { skip(kind, ab.index, '', stripReminder(ab.effectText), plan.skip); continue; }
       const text = stripReminder(plan.text);
+      if (ROUNDTRIP) { run(newUnit(kind, ab.index, plan.label, text, {}), plan.fire); continue; }
       const cls = classifyUnitText(text);
       if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip(kind, ab.index, plan.label, text, cls.skip); continue; }
       if (cls.attach && !attachIsSource(cls.attach, kind, stripReminder(ab.fullText || ''), typeLine, rec.name, text)) { skip(kind, ab.index, plan.label, text, 'attach-not-the-source'); continue; }

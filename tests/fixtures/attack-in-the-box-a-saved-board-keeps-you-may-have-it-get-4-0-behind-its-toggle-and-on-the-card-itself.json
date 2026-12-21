@@ -1,0 +1,967 @@
+{
+ "name": "Attack-in-the-Box — a saved board keeps \"you may have it get +4/+0\" behind its toggle and on the card itself",
+ "notes": "(2026-12-21) \"Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.\" fires as \"You may have target creature get +4/+0 …\": the \"it\" is the card (pinned, _autoTargetSource) and the action waits for its \"you may\" toggle. A restore replayed that text through the \"you may have target … get\" rewrite, which is for a target printed as one (Fourth Bridge Prowler): the toggle was lost and the +4/+0 applied, and the pin was lost too, so a picker appeared. The rewrite no longer runs on a restore, and the save says the pin was made (selfTriggerPinned). Box A's toggle is left at No, Box B's set to Yes. Found by tests/roundtrip.py; Nissa of Shadowed Boughs' \"You may have it become a 3/3 Elemental creature\" went the same way.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Attack-in-the-Box",
+    "as": "a"
+   },
+   {
+    "add": "Attack-in-the-Box",
+    "as": "b"
+   },
+   {
+    "fire": "@a",
+    "trigger": 0,
+    "as": "ta"
+   },
+   {
+    "fire": "@b",
+    "trigger": 0,
+    "as": "tb"
+   },
+   {
+    "call": [
+     "setAdditionalCostPaid",
+     "@tb",
+     true
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Attack-in-the-Box A",
+   "final": {
+    "power": 2
+   }
+  },
+  {
+   "perm": "Attack-in-the-Box B",
+   "final": {
+    "power": 6
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763",
+     "oracle_id": "f0fd78bb-cb83-4dfa-a910-0334d225f87c",
+     "multiverse_ids": [
+      673647
+     ],
+     "mtgo_id": 130615,
+     "arena_id": 92342,
+     "tcgplayer_id": 576889,
+     "cardmarket_id": 786833,
+     "name": "Attack-in-the-Box",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763",
+     "scryfall_uri": "https://scryfall.com/card/dsk/242/attack-in-the-box?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:23:54Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "normal": "https://cards.scryfall.io/normal/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "large": "https://cards.scryfall.io/large/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "png": "https://cards.scryfall.io/png/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.png?1783909434",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "grid": "https://cards.scryfall.io/grid/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "display": "https://cards.scryfall.io/display/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "art": "https://cards.scryfall.io/art/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "crop": "https://cards.scryfall.io/crop/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Toy",
+     "oracle_text": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+     "power": "2",
+     "toughness": "4",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af0fd78bb-cb83-4dfa-a910-0334d225f87c&unique=prints",
+     "collector_number": "242",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Pop goes the evil.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Domenico Cava",
+     "artist_ids": [
+      "15eda809-1e56-4583-89e6-c9ccda740e16"
+     ],
+     "illustration_id": "39104b08-71de-4be0-927c-5a38b8f07e01",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19309,
+     "preview": {
+      "source": "Husky TCG",
+      "source_uri": "https://twitter.com/huskytcg/status/1831378587066192336",
+      "previewed_at": "2024-09-05"
+     },
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.26",
+      "usd_etched": null,
+      "eur": "0.05",
+      "eur_foil": "0.09",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673647&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAttack-in-the-Box",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAttack-in-the-Box",
+      "edhrec": "https://edhrec.com/route/?cc=Attack-in-the-Box"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F576889%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786833&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130615?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763",
+     "oracle_id": "f0fd78bb-cb83-4dfa-a910-0334d225f87c",
+     "multiverse_ids": [
+      673647
+     ],
+     "mtgo_id": 130615,
+     "arena_id": 92342,
+     "tcgplayer_id": 576889,
+     "cardmarket_id": 786833,
+     "name": "Attack-in-the-Box",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763",
+     "scryfall_uri": "https://scryfall.com/card/dsk/242/attack-in-the-box?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:23:54Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "normal": "https://cards.scryfall.io/normal/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "large": "https://cards.scryfall.io/large/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "png": "https://cards.scryfall.io/png/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.png?1783909434",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "grid": "https://cards.scryfall.io/grid/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "display": "https://cards.scryfall.io/display/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "art": "https://cards.scryfall.io/art/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "crop": "https://cards.scryfall.io/crop/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.webp?1783909434",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Toy",
+     "oracle_text": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+     "power": "2",
+     "toughness": "4",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af0fd78bb-cb83-4dfa-a910-0334d225f87c&unique=prints",
+     "collector_number": "242",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Pop goes the evil.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Domenico Cava",
+     "artist_ids": [
+      "15eda809-1e56-4583-89e6-c9ccda740e16"
+     ],
+     "illustration_id": "39104b08-71de-4be0-927c-5a38b8f07e01",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19309,
+     "preview": {
+      "source": "Husky TCG",
+      "source_uri": "https://twitter.com/huskytcg/status/1831378587066192336",
+      "previewed_at": "2024-09-05"
+     },
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.26",
+      "usd_etched": null,
+      "eur": "0.05",
+      "eur_foil": "0.09",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673647&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAttack-in-the-Box",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAttack-in-the-Box",
+      "edhrec": "https://edhrec.com/route/?cc=Attack-in-the-Box"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F576889%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786833&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130615?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_0_3",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 3,
+    "effectText": "You may have target creature get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+    "nonTargetingSelection": true,
+    "selfTriggerPinned": true,
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [
+     "creature"
+    ],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Attack-in-the-Box",
+       "types": [
+        "Artifact",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Toy"
+       ],
+       "power": 2,
+       "toughness": 4,
+       "colors": [],
+       "abilities": [
+        "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+       ],
+       "oracleText": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Attack-in-the-Box",
+       "types": [
+        "Artifact",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Toy"
+       ],
+       "power": 2,
+       "toughness": 4,
+       "colors": [],
+       "abilities": [
+        "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+       ],
+       "oracleText": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Attack-in-the-Box",
+       "imageUri": "https://cards.scryfall.io/small/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": "A",
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Toy"
+       ],
+       "printedPower": 2,
+       "printedToughness": 4,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Attack-in-the-Box",
+       "imageUri": "https://cards.scryfall.io/small/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": "B",
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Toy"
+       ],
+       "printedPower": 2,
+       "printedToughness": 4,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 3,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "trig_perm_2_0_4",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 4,
+    "effectText": "You may have target creature get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+    "nonTargetingSelection": true,
+    "selfTriggerPinned": true,
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+    "chosenColor": null,
+    "additionalCostPaid": true,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [
+     "creature"
+    ],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Attack-in-the-Box",
+       "types": [
+        "Artifact",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Toy"
+       ],
+       "power": 2,
+       "toughness": 4,
+       "basePower": 2,
+       "baseToughness": 4,
+       "abilities": [
+        "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Attack-in-the-Box",
+       "types": [
+        "Artifact",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Toy"
+       ],
+       "power": 2,
+       "toughness": 4,
+       "basePower": 2,
+       "baseToughness": 4,
+       "abilities": [
+        "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Attack-in-the-Box",
+       "imageUri": "https://cards.scryfall.io/small/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": "A",
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Toy"
+       ],
+       "printedPower": 2,
+       "printedToughness": 4,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Attack-in-the-Box",
+       "imageUri": "https://cards.scryfall.io/small/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": "B",
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Toy"
+       ],
+       "printedPower": 2,
+       "printedToughness": 4,
+       "timestamp": 2
+      },
+      {
+       "id": "trig_perm_1_0_3",
+       "name": "Attack-in-the-Box A (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/a/4/a477dc3e-0fa1-4ce4-b3de-8cae0d1a0763.jpg?1783909434",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 4,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Attack-in-the-Box A",
+    "final": {
+     "name": "Attack-in-the-Box",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Toy"
+     ],
+     "power": 2,
+     "toughness": 4,
+     "colors": [],
+     "abilities": [
+      "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Attack-in-the-Box B",
+    "final": {
+     "name": "Attack-in-the-Box",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Toy"
+     ],
+     "power": 6,
+     "toughness": 4,
+     "colors": [],
+     "abilities": [
+      "Whenever this creature attacks, you may have it get +4/+0 until end of turn. If you do, sacrifice it at the beginning of the next end step."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Attack-in-the-Box B (trigger)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "7c": [
+    "Attack-in-the-Box A (trigger)",
+    "Attack-in-the-Box B (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Attack-in-the-Box A (trigger)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Attack-in-the-Box A",
+    "params": {
+     "power": 4,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Attack-in-the-Box B (trigger)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Attack-in-the-Box B",
+    "params": {
+     "power": 4,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

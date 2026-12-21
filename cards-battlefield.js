@@ -475,7 +475,9 @@ const Battlefield = {
 
     // "You may have target creature get -1/-1" (Fourth Bridge Prowler), "…get +2/+2 and gain haste" (Painsmith): the target is the subject.
     // ("That creature's controller may have target creature of their choice get -3/-3" — Death Match — likewise.)
-    parsedEffectText = parsedEffectText.replace(
+    // (Not on a restore: the saved text was rewritten as it was fired, and a "you may have target creature get" left in it was "you may have
+    // it get" made a pick afterwards, which keeps its "you may" toggle: Attack-in-the-Box, Nissa of Shadowed Boughs.)
+    if (!this._restoringBoard) parsedEffectText = parsedEffectText.replace(
       /\b(?:you|that (?:creature|permanent|player)(?:'s controller)?|its controller|they) may have ((?:another |up to \w+ )?target [^.,]*?)(?: of (?:their|your|his or her) choice)? (get|gain|become|lose|have)\b([^.]*)/gi,
       (_, subject, verb, rest) => {
         const s3 = (v) => v.toLowerCase() === 'have' ? 'has' : v.toLowerCase() + 's';
@@ -587,6 +589,7 @@ const Battlefield = {
     // The trigger condition (before the first comma) gives the subject type: "it" becomes "target Cat", not "target creature" ("another Cat attacks").
     let triggerSubject = 'creature'; // safe default
     let triggerHasAnother = false;
+    let triggerSelfOrAnother = false;
     let triggerIsSelf = false; // true when condition starts with "this creature/this permanent/this card"
     // "Whenever equipped creature attacks, it gains deathtouch …" (Reaper's Talisman): a pronoun with no target before it is the attached permanent.
     let triggerAttached = null;
@@ -612,6 +615,12 @@ const Battlefield = {
       }
       // "another [subtype/type]" — also marks that the source itself is excluded
       const anotherMatch = condText.match(/\banother\s+((?:nontoken\s+)?[A-Za-z]\w*)/i);
+      // "Whenever this creature or another creature you control enters, that creature gets +2/+2" (Ambuscade Shaman, Ardoz, Alex Wilder):
+      // the creature that entered may be the source, so it is not kept out of the pick.
+      const _selfNames = [sourcePerm.name, String(sourcePerm.name || '').split(',')[0]].filter(n => n && n.length > 2)
+        .map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      triggerSelfOrAnother = !!anotherMatch &&
+        new RegExp('^(?:this\\s+[\\w-]+' + _selfNames.map(n => '|' + n).join('') + ')\\s+or\\s+another\\b', 'i').test(condCore);
       if (anotherMatch) {
         triggerHasAnother = true;
         triggerSubject = anotherMatch[1];
@@ -638,7 +647,10 @@ const Battlefield = {
     const effectHasAnother = /\banother\s+(?:target\s+)?[A-Za-z]/i.test(_effectTextForOther) || /\bother\s+[A-Za-z]/i.test(_effectTextForOther);
     // "Another" in the trigger condition says who caused the trigger, not who may be targeted ("Whenever this creature or another Human you
     // control enters, target creature gains double strike" — Théoden, King of Rohan). It keeps the source out only when the effect has no target.
-    if (effectHasAnother || (triggerHasAnother && !/\btarget\b/i.test(parsedEffectText))) pseudoPerm._excludeAbilitySource = true;
+    if (effectHasAnother || (triggerHasAnother && !triggerSelfOrAnother && !/\btarget\b/i.test(parsedEffectText))) pseudoPerm._excludeAbilitySource = true;
+    // A restore replays the text as rewritten ("it" made "target creature"), which these readings cannot see again: the save carries them.
+    const savedFlags = opts.saved || {};
+    if (savedFlags.excludeAbilitySource) pseudoPerm._excludeAbilitySource = true;
     // "target creature you control other than enchanted creature" (Due Diligence): nor the attached permanent (cards-targeting.js).
     if (/\bother than (?:enchanted|equipped) (?:creature|permanent)\b/i.test(parsedEffectText)) pseudoPerm._excludeAttachedOfSource = true;
     if (effectHasAnother) triggerHasAnother = true;
@@ -818,12 +830,15 @@ const Battlefield = {
     // Creatures "chosen this way" (Elrond of the White Council) are chosen, not targeted; a save has the choice written out as targets.
     if (/\bchosen this way,?\s+and they\b/i.test(effectText) ||
         /\bthe voter chooses an? \w+ they control\.\s+Gain control of any number of target\b/i.test(effectText)) didItConversion = true;
+    if (savedFlags.nonTargetingSelection) didItConversion = true;
     if (didItConversion) pseudoPerm._nonTargetingSelection = true;
     pseudoPerm._guessedTargetSubjects = savedGuesses === null ? null : [...guessedSubjects];
     // Sync oracleText with the fully processed text (X substituted, "if" stripped, …). A "…becomes equal to that creature's power" sentence and
     // "It gains this card's other abilities" keep their own words on display and in a save; only the parser sees the placeholder. A pronoun
     // written out as its target starts its sentence capitalised (Grishnákh), also after a mode's name (The Spear of Leonidas).
     parsedEffectText = parsedEffectText.replace(/(^|\.\s+|\n|\u2014\s+)(target|equipped|enchanted|fortified)\b/g, (_, lead, w) => lead + w[0].toUpperCase() + w.slice(1));
+    // Its first sentence starts with a capital, as a restore would write it ("you may pay 2 life. If you do, draw a card." fires "Draw a card.").
+    parsedEffectText = parsedEffectText.replace(/^[a-z]/, c => c.toUpperCase());
     // A creature type the source chose as it entered is written into the fired text, as _reparseWithChoices writes it into the card's
     // ("… becomes a copy of target creature you control of the chosen type" — Mirror of the Forebears).
     if (sourcePerm.chosenCreatureType && /\bof the chosen (?:creature )?type\b/i.test(parsedEffectText)) {
@@ -988,13 +1003,15 @@ const Battlefield = {
     // Self-referential triggers ("this creature attacks → it gains X"): pin any unset targeted effects to the source, no dropdown. Not when the
     // effect excludes the source ("another/other target creature you control" — Ashroot Animist): leave those for the dropdown. Nor when the
     // pronoun is a card the ability put onto the battlefield (Hellkite Courser's commander, Arbiter of the Ideal's revealed card).
-    if (triggerIsSelf && !triggerHasAnother && !_effectTextHadExplicitTarget && !pickForPutCard) {
+    // (On a restore the text names "target creature" where "it" was: the save says it was pinned, _selfTriggerPinned.)
+    if ((triggerIsSelf && !triggerHasAnother && !_effectTextHadExplicitTarget && !pickForPutCard) || savedFlags.selfTriggerPinned) {
       for (const eff of newEffects) {
         // Never the effect that makes something else a copy of the source (Permeating Mass).
         if (eff.params && eff.params.copiesAbilitySource) continue;
         if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) {
           eff.targetId = sourcePermId;
           eff._autoTargetSource = true;
+          pseudoPerm._selfTriggerPinned = true;
         }
       }
     }
@@ -3836,7 +3853,14 @@ const Battlefield = {
         abilityIndex: p.abilityIndex,
         timestamp: p.timestamp,
         // (With an X of its own, the text is saved with the letter and the value beside it.)
-        effectText: (p.hasXValue && p.originalOracleText) || p.oracleText || '',
+        // (Likewise a creature or land type chosen as it resolves, so the choice can still be changed.)
+        effectText: ((p.hasXValue || p.needsChosenCreatureType || p.needsChosenLandType) && p.originalOracleText) || p.oracleText || '',
+        chosenCreatureType: (p.needsChosenCreatureType && p.chosenCreatureType) || undefined,
+        chosenLandType: (p.needsChosenLandType && p.chosenLandType) || undefined,
+        // Readings of the text as fired that the rewritten text no longer shows (_addAbilityPseudo, opts.saved).
+        nonTargetingSelection: p._nonTargetingSelection || undefined,
+        excludeAbilitySource: p._excludeAbilitySource || undefined,
+        selfTriggerPinned: p._selfTriggerPinned || undefined,
         xValue: p.hasXValue ? (p.xValue ?? null) : null,
         hasXValue: !!p.hasXValue,
         cdaUserValue: p.cdaUserValue ?? null,
@@ -4090,7 +4114,7 @@ const Battlefield = {
       } else {
         if (!srcId) continue;
         pseudo = this._addAbilityPseudo(srcId, f.abilityIndex, f.effectText, f.fullText, f.kind, states, f.guessedTargetSubjects || null,
-          { forPlayerId: f.forPlayerId || null });
+          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned } });
         // Re-inject exchange-text / exchange-control effects (no-op for other text).
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).
@@ -4100,6 +4124,8 @@ const Battlefield = {
       idMap[f.id] = pseudo.id;
       pseudo.timestamp = f.timestamp;
       if (f.chosenColor) this.setChosenColor(pseudo.id, f.chosenColor);
+      if (f.chosenCreatureType && pseudo.needsChosenCreatureType) this.setChosenCreatureType(pseudo.id, f.chosenCreatureType);
+      if (f.chosenLandType && pseudo.needsChosenLandType) this.setChosenLandType(pseudo.id, f.chosenLandType);
       // (The saved text already has its "where X is …" clause cut, so the flag is saved too.)
       if (f.hasXValue && !pseudo.hasXValue) {
         pseudo.hasXValue = true;

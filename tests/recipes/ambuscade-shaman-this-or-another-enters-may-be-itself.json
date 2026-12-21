@@ -1,0 +1,51 @@
+{
+  "name": "Ambuscade Shaman — \"this creature or another creature you control enters, that creature gets +2/+2\": the Shaman itself may be picked",
+  "notes": "(2026-12-21) \"Whenever this creature or another creature you control enters, that creature gets +2/+2 until end of turn.\" The creature that entered may be the Shaman, but the \"another\" in the trigger kept the source out of the pick (_excludeAbilitySource) as for \"Whenever another creature you control enters\". A trigger of \"<this card> or another …\" (triggerSelfOrAnother in _addAbilityPseudo) no longer does; the same for Ardoz, Cobbler of War and Alex Wilder, Runaway. A saved board showed the Shaman in the list already (the replayed text has \"target\"), which tests/roundtrip.py found as a difference.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Ambuscade Shaman",
+      "as": "as"
+    },
+    {
+      "fire": "@as",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@as"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Ambuscade Shaman",
+      "final": {
+        "power": 4,
+        "toughness": 4
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    },
+    {
+      "targetCandidates": {
+        "perm": "Ambuscade Shaman (trigger)"
+      },
+      "are": [
+        "Ambuscade Shaman",
+        "Grizzly Bears"
+      ]
+    }
+  ]
+}
