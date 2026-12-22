@@ -60,6 +60,9 @@ function resetBattlefield() {
   // Abilities are fired without tapping their source for a {T} / {Q} cost (_payTapCost):
   // the audit judges target lists, not costs, and a tapped source would change what its other abilities do.
   Battlefield._noTapCosts = true;
+  // For the same reason a "for as long as …" duration is read as it is now, not recorded as begun or over (cards-durations.js): the
+  // source is tapped, or a counter placed, after the unit is fired. A save must keep the record, so --roundtrip keeps it.
+  Battlefield._noDurationEnds = !ROUNDTRIP;
   Battlefield.exile = [];
   Battlefield.nextExileId = 1;
   Battlefield.bestowTargets = new Map();
@@ -2392,6 +2395,7 @@ function roundTripUnit(u, id, opts) {
   const combat = Battlefield.permanents.map(p => [p, p.traits, p.attackingPlayerId, p.blockingId]);
   for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function') saved[k] = Battlefield[k];
   try {
+    Battlefield.syncDurations();
     Battlefield.syncCombat();
     const before = rtFull(id);
     const ts = me.timestamp;

@@ -1,0 +1,81 @@
+{
+  "name": "Exchange of Words phased out and in: the text boxes stay as printed",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. ",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Serra Angel",
+      "as": "Serra Angel"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Exchange of Words",
+      "as": "Exchange of Words"
+    },
+    {
+      "fire": "@Exchange of Words",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setExchangeTargets",
+        "@t",
+        "@Serra Angel",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Exchange of Words",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Exchange of Words",
+        false
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "ended": "Exchange of Words (trigger)",
+      "says": [
+        "Ended: Exchange of Words phased out."
+      ],
+      "over": true
+    }
+  ]
+}

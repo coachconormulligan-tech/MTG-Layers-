@@ -1,0 +1,93 @@
+{
+  "name": "A duration false as the ability resolves never begins",
+  "notes": "CR 611.2b. Thalakos Dreamsower is tapped only after its trigger was fired, and the creature Rootwater Matriarch took aim at is enchanted only later.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "Hill Giant",
+      "controller": "p2"
+    },
+    {
+      "add": "Thalakos Dreamsower",
+      "as": "Thalakos Dreamsower"
+    },
+    {
+      "fire": "@Thalakos Dreamsower",
+      "trigger": 2,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Thalakos Dreamsower"
+      ]
+    },
+    {
+      "add": "Rootwater Matriarch",
+      "as": "Rootwater Matriarch"
+    },
+    {
+      "fire": "@Rootwater Matriarch",
+      "activated": 0,
+      "as": "t2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t2",
+        "@Hill Giant"
+      ]
+    },
+    {
+      "add": "Pacifism",
+      "as": "Pacifism"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Pacifism",
+        "@Hill Giant"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "ended": "Thalakos Dreamsower (trigger)",
+      "says": [
+        "Never began: Thalakos Dreamsower is not tapped."
+      ],
+      "over": true
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Rootwater Matriarch (activated)",
+      "says": [
+        "Never began: Hill Giant is not enchanted."
+      ],
+      "over": true
+    }
+  ]
+}

@@ -1,0 +1,866 @@
+{
+ "name": "Olivia Voldaren stolen and returned: the Vampire stays with its owner",
+ "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. ",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Vampire Nighthawk",
+    "as": "Vampire Nighthawk",
+    "controller": "p2"
+   },
+   {
+    "add": "Olivia Voldaren",
+    "as": "Olivia Voldaren"
+   },
+   {
+    "fire": "@Olivia Voldaren",
+    "activated": 2,
+    "as": "t"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@t",
+     "@Vampire Nighthawk"
+    ]
+   },
+   {
+    "add": "Act of Treason",
+    "as": "aot",
+    "controller": "p2",
+    "spell": true
+   },
+   {
+    "call": [
+     "setTarget",
+     "@aot",
+     "@Olivia Voldaren"
+    ]
+   },
+   {
+    "call": [
+     "removePermanent",
+     "@aot"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Vampire Nighthawk",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "ended": "Olivia Voldaren (activated)",
+   "says": [
+    "Ended: Opponent gained control of Olivia Voldaren."
+   ],
+   "over": true
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "7aff07f9-9528-4149-9af0-f4e3c66c9dc5",
+     "oracle_id": "feb244f8-bcb1-44cf-9940-2719221a7309",
+     "multiverse_ids": [],
+     "resource_id": "CB7A8DED42B6BA9FAE911B41293A2CE5F12AA72806F38412E9786A336BD97B11",
+     "tcgplayer_id": 695541,
+     "cardmarket_id": 904209,
+     "name": "Vampire Nighthawk",
+     "lang": "en",
+     "released_at": "2026-04-24",
+     "uri": "https://api.scryfall.com/cards/7aff07f9-9528-4149-9af0-f4e3c66c9dc5",
+     "scryfall_uri": "https://scryfall.com/card/fdn/757/vampire-nighthawk?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-08-24T09:13:45Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.jpg?1787562825",
+      "normal": "https://cards.scryfall.io/normal/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.jpg?1787562825",
+      "large": "https://cards.scryfall.io/large/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.jpg?1787562825",
+      "png": "https://cards.scryfall.io/png/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.png?1787562825",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.jpg?1787562825",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.jpg?1787562825",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.webp?1787562825",
+      "grid": "https://cards.scryfall.io/grid/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.webp?1787562825",
+      "display": "https://cards.scryfall.io/display/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.webp?1787562825",
+      "art": "https://cards.scryfall.io/art/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.webp?1787562825",
+      "crop": "https://cards.scryfall.io/crop/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.webp?1787562825",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.jpg?1787562825"
+     },
+     "mana_cost": "{1}{B}{B}",
+     "cmc": 3,
+     "type_line": "Creature — Vampire Shaman",
+     "oracle_text": "Flying\nDeathtouch (Any amount of damage this deals to a creature is enough to destroy it.)\nLifelink (Damage dealt by this creature also causes you to gain that much life.)",
+     "power": "2",
+     "toughness": "3",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Deathtouch",
+      "Flying",
+      "Lifelink"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7aff07f9-9528-4149-9af0-f4e3c66c9dc5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Afeb244f8-bcb1-44cf-9940-2719221a7309&unique=prints",
+     "collector_number": "757",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jason Chan",
+     "artist_ids": [
+      "8062d5a9-51b6-4822-933f-fa9e9dba8416"
+     ],
+     "illustration_id": "d131a3b3-9639-4095-89cc-e0c87d04e9b9",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "setextension"
+     ],
+     "edhrec_rank": 1772,
+     "penny_rank": 659,
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.50",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DVampire%2BNighthawk",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DVampire%2BNighthawk",
+      "edhrec": "https://edhrec.com/route/?cc=Vampire+Nighthawk"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F695541%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=904209&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Vampire+Nighthawk&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "561d616c-df11-4144-acec-f9fe47efa5c7",
+     "oracle_id": "dd27d0f2-fe1e-4b63-9ba0-6264ca3c70f8",
+     "multiverse_ids": [
+      686096
+     ],
+     "mtgo_id": 135922,
+     "tcgplayer_id": 609817,
+     "cardmarket_id": 805853,
+     "name": "Olivia Voldaren",
+     "lang": "en",
+     "released_at": "2025-01-24",
+     "uri": "https://api.scryfall.com/cards/561d616c-df11-4144-acec-f9fe47efa5c7",
+     "scryfall_uri": "https://scryfall.com/card/inr/246/olivia-voldaren?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:01:16Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.jpg?1783908076",
+      "normal": "https://cards.scryfall.io/normal/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.jpg?1783908076",
+      "large": "https://cards.scryfall.io/large/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.jpg?1783908076",
+      "png": "https://cards.scryfall.io/png/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.png?1783908076",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.jpg?1783908076",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.jpg?1783908076",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.webp?1783908076",
+      "grid": "https://cards.scryfall.io/grid/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.webp?1783908076",
+      "display": "https://cards.scryfall.io/display/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.webp?1783908076",
+      "art": "https://cards.scryfall.io/art/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.webp?1783908076",
+      "crop": "https://cards.scryfall.io/crop/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.webp?1783908076",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.jpg?1783908076"
+     },
+     "mana_cost": "{2}{B}{R}",
+     "cmc": 4,
+     "type_line": "Legendary Creature — Vampire",
+     "oracle_text": "Flying\n{1}{R}: Olivia Voldaren deals 1 damage to another target creature. That creature becomes a Vampire in addition to its other types. Put a +1/+1 counter on Olivia Voldaren.\n{3}{B}{B}: Gain control of target Vampire for as long as you control Olivia Voldaren.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "B",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "R"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set": "inr",
+     "set_name": "Innistrad Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ainr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/inr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/561d616c-df11-4144-acec-f9fe47efa5c7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Add27d0f2-fe1e-4b63-9ba0-6264ca3c70f8&unique=prints",
+     "collector_number": "246",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Eric Deschamps",
+     "artist_ids": [
+      "37970e22-9cee-44c1-af44-5ee27cf26b76"
+     ],
+     "illustration_id": "78da4c05-b45c-4870-b80f-313ab5e72752",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6575,
+     "penny_rank": 2982,
+     "prices": {
+      "usd": "4.01",
+      "usd_foil": "5.03",
+      "usd_etched": null,
+      "eur": "2.57",
+      "eur_foil": "3.90",
+      "tix": "0.15"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=686096&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DOlivia%2BVoldaren",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DOlivia%2BVoldaren",
+      "edhrec": "https://edhrec.com/route/?cc=Olivia+Voldaren"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F609817%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=805853&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/135922?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_2_2_3",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 3,
+    "effectText": "Gain control of target Vampire for as long as you control this card.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{3}{B}{B}: Gain control of target Vampire for as long as you control this card.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "durations": [
+     {
+      "key": "you control this card",
+      "target": null,
+      "on": false,
+      "why": "Opponent gained control of Olivia Voldaren"
+     }
+    ],
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Vampire Nighthawk",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vampire",
+        "Shaman"
+       ],
+       "power": 2,
+       "toughness": 3,
+       "basePower": 2,
+       "baseToughness": 3,
+       "abilities": [
+        "Flying",
+        "Deathtouch",
+        "Lifelink"
+       ],
+       "colors": [
+        "B"
+       ],
+       "manaValue": 3,
+       "manaCost": "{1}{B}{B}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying\nDeathtouch\nLifelink",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying",
+        "Deathtouch",
+        "Lifelink"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Olivia Voldaren",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Vampire"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Flying",
+        "{1}{R}: this card deals 1 damage to another target creature. That creature becomes a Vampire in addition to its other types. Put a +1/+1 counter on this card.",
+        "{3}{B}{B}: Gain control of target Vampire for as long as you control this card."
+       ],
+       "colors": [
+        "B",
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{2}{B}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying\n{1}{R}: this card deals 1 damage to another target creature. That creature becomes a Vampire in addition to its other types. Put a +1/+1 counter on this card.\n{3}{B}{B}: Gain control of target Vampire for as long as you control this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying",
+        "{1}{R}: this card deals 1 damage to another target creature. That creature becomes a Vampire in addition to its other types. Put a +1/+1 counter on this card.",
+        "{3}{B}{B}: Gain control of target Vampire for as long as you control this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Vampire Nighthawk",
+       "imageUri": "https://cards.scryfall.io/small/front/7/a/7aff07f9-9528-4149-9af0-f4e3c66c9dc5.jpg?1787562825",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vampire",
+        "Shaman"
+       ],
+       "printedPower": 2,
+       "printedToughness": 3,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Olivia Voldaren",
+       "imageUri": "https://cards.scryfall.io/small/front/5/6/561d616c-df11-4144-acec-f9fe47efa5c7.jpg?1783908076",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Vampire"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Opponent"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 4,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Vampire Nighthawk",
+    "final": {
+     "name": "Vampire Nighthawk",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Vampire",
+      "Shaman"
+     ],
+     "power": 2,
+     "toughness": 3,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Flying",
+      "Deathtouch",
+      "Lifelink"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Olivia Voldaren",
+    "final": {
+     "name": "Olivia Voldaren",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Vampire"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "B",
+      "R"
+     ],
+     "abilities": [
+      "Flying",
+      "{1}{R}: this card deals 1 damage to another target creature. That creature becomes a Vampire in addition to its other types. Put a +1/+1 counter on this card.",
+      "{3}{B}{B}: Gain control of target Vampire for as long as you control this card."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "2": [
+    "Olivia Voldaren (activated)"
+   ],
+   "4": [
+    "Olivia Voldaren"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Olivia Voldaren",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [
+      "Vampire"
+     ],
+     "supertypes": [],
+     "types": []
+    }
+   },
+   {
+    "source": "Olivia Voldaren (activated)",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "target": "Vampire Nighthawk",
+    "params": {
+     "newController": "player_0",
+     "untilEndOfTurn": false
+    }
+   }
+  ]
+ }
+}

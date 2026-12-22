@@ -115,7 +115,8 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
           sourceId: sid, sourceName: cardName, timestamp: ts,
           desc: `${filterText} gets ${boostInAbility[2]}/${boostInAbility[3]}${forEachM ? ' for each ' + forEachM[1].trim() : ''} (from granted ability). Applies to: the permanent with the ability`,
           asLongAsCondition: (quoteCond || grantCond)
-            ? (st, allStates) => (!grantCond || grantCond(st, allStates)) && (!quoteCond || quoteCond(st, allStates))
+            ? Object.assign((st, allStates) => (!grantCond || grantCond(st, allStates)) && (!quoteCond || quoteCond(st, allStates)),
+              grantCond && grantCond._lasts ? { _lasts: true } : null)
             : undefined,
         });
         continue;
@@ -200,7 +201,8 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
         const bearerFn = (p, allStates) => !!(allStates && eff.targetId && allStates.get(eff.targetId) === p);
         const grantCond = eff.asLongAsCondition;
         const cond = !quoteCond ? grantCond
-          : grantCond ? (st, allStates) => grantCond(st, allStates) && quoteCond(st, allStates) : quoteCond;
+          : grantCond ? Object.assign((st, allStates) => grantCond(st, allStates) && quoteCond(st, allStates),
+            grantCond._lasts ? { _lasts: true } : null) : quoteCond;
         for (const kw of grantedKws) {
           toAdd.push({
             id: `${sid}_eff_granted_${toAdd.length}c`,

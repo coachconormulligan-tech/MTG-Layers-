@@ -1,0 +1,76 @@
+{
+  "name": "Taking Dragonlord Silumgar ends his own effect too, for good",
+  "notes": "Mind Flayer takes the opponent's Silumgar, so the Bears he took go back; Flayer leaves, Silumgar goes back, and the Bears stay.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears"
+    },
+    {
+      "add": "Dragonlord Silumgar",
+      "as": "Dragonlord Silumgar",
+      "controller": "p2"
+    },
+    {
+      "fire": "@Dragonlord Silumgar",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Mind Flayer",
+      "as": "Mind Flayer"
+    },
+    {
+      "fire": "@Mind Flayer",
+      "trigger": 0,
+      "as": "t2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t2",
+        "@Dragonlord Silumgar"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@Mind Flayer"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "perm": "Dragonlord Silumgar",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Dragonlord Silumgar (trigger)",
+      "says": [
+        "Ended: Player 1 gained control of Dragonlord Silumgar."
+      ],
+      "over": true
+    }
+  ]
+}

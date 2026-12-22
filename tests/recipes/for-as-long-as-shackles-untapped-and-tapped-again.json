@@ -1,0 +1,89 @@
+{
+  "name": "Vedalken Shackles untapped and tapped again: the creature stays with its owner",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. The Hill Giant is taken by a second activation after that, which has its own duration.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Island",
+      "as": "i1"
+    },
+    {
+      "add": "Island",
+      "as": "i2"
+    },
+    {
+      "add": "Island",
+      "as": "i3"
+    },
+    {
+      "add": "Vedalken Shackles",
+      "as": "Vedalken Shackles"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "Hill Giant",
+      "controller": "p2"
+    },
+    {
+      "fire": "@Vedalken Shackles",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Vedalken Shackles"
+      ]
+    },
+    {
+      "fire": "@Vedalken Shackles",
+      "activated": 1,
+      "as": "t2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t2",
+        "@Hill Giant"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "ended": "Vedalken Shackles (activated)",
+      "says": [
+        "Ended: Vedalken Shackles became untapped."
+      ],
+      "over": true
+    }
+  ]
+}

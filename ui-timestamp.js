@@ -66,9 +66,11 @@ function renderTimestampPanel() {
     }
 
     const showAbilityRemove = p.isTriggeredAbility || p.isActivatedAbility;
+    // A "for as long as …" effect that has ended (cards-durations.js): what ended it, and the row dimmed when nothing of it is left.
+    const lasted = Battlefield.durationNotes(p.id);
 
     return `
-    <div class="ts-item ${p.isManualEffect ? 'ts-item-manual' : ''}${p.isTriggeredAbility ? ' ts-item-trigger' : ''}${p.isActivatedAbility ? ' ts-item-activated' : ''}${p.isEmblem ? ' ts-item-emblem' : ''}" draggable="true" data-id="${p.id}">
+    <div class="ts-item ${p.isManualEffect ? 'ts-item-manual' : ''}${p.isTriggeredAbility ? ' ts-item-trigger' : ''}${p.isActivatedAbility ? ' ts-item-activated' : ''}${p.isEmblem ? ' ts-item-emblem' : ''}${lasted && lasted.over ? ' ts-item-ended' : ''}" draggable="true" data-id="${p.id}">
       <span class="ts-handle">⠿</span>
       <span class="ts-number">${i + 1}.</span>
       <span class="ts-name">${escapeHtml(p.name)}${finalStates.get(p.id)?.copySource ? '<span class="ts-copy-label"> (Copy)</span>' : ''}${p.label ? ` <span class="ts-name-label">${escapeHtml(p.label)}</span>` : ''}${Battlefield.players.length > 1 && p.owner ? ` <span class="ts-player-badge">${escapeHtml(Battlefield.getPlayerName(p.owner))}</span>` : ''}</span>
@@ -113,6 +115,7 @@ function renderTimestampPanel() {
       ${p.needsChosenAbilities ? renderChosenAbilitiesInput(p) : ''}
       ${p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length > 0 ? renderModalModeToggles(p.id) : ''}
       ${_manualTapNoteHtml(p)}
+      ${lasted ? lasted.lines.map(t => `<div class="ts-ended-note">${escapeHtml(t)}</div>`).join('') : ''}
       ${abilityButtonsHtml}
       ${!hasAnyParsableAbility ? '<div class="ts-no-parse-label">no parsable abilities</div>' : ''}
     </div>`;

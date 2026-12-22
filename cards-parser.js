@@ -1077,9 +1077,6 @@ function parseCardEffects(permanent, card, opts = {}) {
     const opponents = Math.max(1, (Battlefield.players || []).length - 1);
     return opponents === 1 ? `${verb} up to one target ${kind} an opponent controls` : `${verb} up to ${opponents} target ${kind}s your opponents control`;
   });
-  // "… for as long as you control this Saga": read as a condition it would replace the chapter's own lore-counter condition, and the effect
-  // already ends when the Saga is removed.
-  oracleRaw = oracleRaw.replace(/\s+for as long as you control this saga\b/gi, '');
   // "… gets +1/+1 if it has flying, +1/+1 if it has first strike, and so on for double strike, deathtouch, …, and partner" (Akroma, Vision
   // of Ixidor): one boost per keyword, each on a line of its own so each keeps its own condition. The keywords are counted once, as the
   // ability resolves ("on resolution", read from the fire-time snapshot). On the card of a permanent the line maps count printed lines, so a
@@ -1252,8 +1249,19 @@ function parseCardEffects(permanent, card, opts = {}) {
       const selfId = permanent.abilitySourceId || permanent.id;
       return (state, allStates) => !allStates || allStates.has(selfId);
     }
+    // "… for as long as this creature remains tapped and that creature's power remains less than or equal to this creature's power" (Old Man
+    // of the Sea): the creature taken against the source.
+    const heldBy = ct.match(/^(this [\w-]+ remains tapped) and that creature's power remains less than or equal to this [\w-]+'s power$/);
+    if (heldBy) {
+      const tapped = _parseCondition(heldBy[1]);
+      const selfId = permanent.abilitySourceId || permanent.id;
+      return (state, allStates) => {
+        const self = allStates && allStates.get(selfId);
+        return !!self && tapped(state, allStates) && (Number(state.power) || 0) <= (Number(self.power) || 0);
+      };
+    }
     // "… for as long as you control this creature and this creature remains tapped" (Seasinger, Willow Satyr): read as the card being
-    // tapped now. That it ends for good once the card untaps is not modelled, as a regained control is not (CR 611.2b).
+    // tapped now. As a duration it ends for good once the card untaps (_lastingCondition).
     const selfSubject = ct.replace(/^(this [\w-]+) remains ((?:un)?tapped)$/, '$1 is $2').match(/^this [\w-]+ ((?:is|isn't|has|was)\b.*)$/);
     if (selfSubject) {
       const inner = _parseCondition('it ' + selfSubject[1]);
@@ -1454,6 +1462,28 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (pred) return pred;
     }
     return null;
+  }
+
+  // "For as long as …" of a spell, a fired ability or a Saga's chapter is how long its effect lasts: once it has stopped being true the
+  // effect is over for good, and one false as it resolves never begins (CR 611.2b). The condition then reads what is recorded
+  // (Battlefield.syncDurations, cards-durations.js), and `cond` itself only until that is. On the card of a permanent that has yet to fire
+  // the ability it stays as it is.
+  function _lastingCondition(cond, words, lineIdx) {
+    const chapter = permanent.isSpell || permanent.isManualEffect ? 0 : _sagaLineThresholds.get(lineIdx);
+    if (chapter === undefined || cond._onResolution || cond._toggle) return cond;
+    const said = words.toLowerCase().replace(/\s+/g, ' ').trim();
+    const key = chapter ? `${chapter}: ${said}` : said;
+    // About the source ("this creature remains tapped"), or about the permanent the effect is on ("it has a flood counter on it").
+    const perTarget = !/^(?:you control )?this [\w-]+/.test(said) || /\b(?:that|target|it)\b/.test(said);
+    // The player places counters and taps targets by hand, so such a duration waits for it.
+    const waits = perTarget && /\bcounters? on it$|\b(?:remains|is) tapped$/.test(said);
+    Battlefield.noteDuration(permanent.id, key, { cond, words: said, perTarget, waits, chapter });
+    const lasting = (state, allStates) => {
+      const rec = Battlefield.durationState(permanent.id, key, perTarget ? state && state.permId : null);
+      return rec ? rec.on : !!cond(state, allStates);
+    };
+    lasting._lasts = true;
+    return lasting;
   }
 
   // Normalize "as long as [condition]" patterns.
@@ -1939,6 +1969,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (!prev) { eff.asLongAsCondition = cond; return; }
     const both = (state, allStates) => cond(state, allStates) && prev(state, allStates);
     if (asked || prev._toggle) both._toggle = true;
+    if (cond._lasts || prev._lasts) both._lasts = true;
     eff.asLongAsCondition = both;
   };
   // "Max speed — This creature gets +1/+1 and has menace." (Gastal Raider): unlike the ability words stripped below, "Max speed" is a
@@ -2181,7 +2212,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "… doesn't untap during its controller's untap step for as long as it has a paralyzation counter on it." (Dread Wight): how long that
     // sentence's own rule lasts, not a condition on the other sentences of the line.
     if (/\b(?:doesn't|don't) untap during [^.\n]*\bfor$/i.test(full.slice(0, offset))) return match;
-    const cond = _parseCondition(condText);
+    let cond = _parseCondition(condText);
+    if (cond && /\bfor$/i.test(full.slice(0, offset))) cond = _lastingCondition(cond, condText, full.slice(0, offset).split('\n').length - 1);
     if (cond) {
       const idx = _stashCond(cond);
       // On a triggered or activated line ("When this creature enters, … can't attack or block for as long as you control this creature" —
@@ -3186,8 +3218,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       llCond = llCond || _getConditionForPos(llMatch.index);
       // A counter the same spell or ability puts there ("put a blight counter on target land. For as long as that land has a blight counter
-      // on it, …") says how long the effect lasts; the site does not place that counter, so it is not asked for.
-      if ((permanent.isSpell || permanent.abilitySourceId) && /\bput an? [\w+/]+ counter on\b/i.test(oracle)) llCond = null;
+      // on it, …") says how long the effect lasts; it begins once the player has placed that counter (_lastingCondition).
+      if (!(llCond && llCond._lasts) && (permanent.isSpell || permanent.abilitySourceId) && /\bput an? [\w+/]+ counter on\b/i.test(oracle)) llCond = null;
       for (let ei = llStart; ei < effects.length; ei++) {
         effects[ei].abilityGroupId = `${permanent.id}_loseLandTypes_${llStart}`;
         effects[ei]._oraclePos = llMatch.index;
@@ -6623,7 +6655,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       `${traitStateDesc} ${filterDesc}`,
       { _oraclePos: traitStateMatch.index });
     if (vsSource) eff._judgedAfterPT = true;
-    if (traitStateCond && traitStateCond._toggle) eff.asLongAsCondition = traitStateCond;
+    // (Or how long it is goaded: "… are goaded for as long as you control this creature" — Kang, Suspicious Captain.)
+    if (traitStateCond && (traitStateCond._toggle || traitStateCond._lasts)) eff.asLongAsCondition = traitStateCond;
   }
   // "Target Mount you control becomes saddled until end of turn" (Guidelight Matrix): the same Saddled trait the Saddle ability sets.
   // Only for a target of a spell or fired ability ("as long as this creature is saddled" is a condition, not a grant).
@@ -6962,7 +6995,19 @@ function parseCardEffects(permanent, card, opts = {}) {
         : `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`;
       // (The condition of its own sentence: "Up to one target creature can't block this turn. If you're the monarch, creatures can't block this
       // turn." - the first rule has none.)
-      const cantCond = _getConditionOfOwnSentence(contentStart);
+      let cantCond = _getConditionOfOwnSentence(contentStart);
+      // "… doesn't untap during its controller's untap step for as long as you control this creature" (Icefall Regent): this rule's own
+      // duration, left in its words above.
+      const _untapLasts = hit.kind === 'untap' && cantMatch[1].match(/\bfor as long as\s+([^,]+)$/i);
+      if (_untapLasts) {
+        const read = _parseCondition(_untapLasts[1]);
+        const lasts = read && _lastingCondition(read, _untapLasts[1], oracle.slice(0, cantMatch.index).split('\n').length - 1);
+        if (lasts) {
+          const line = cantCond;
+          cantCond = line ? (state, allStates) => line(state, allStates) && lasts(state, allStates) : lasts;
+          if (line) { Object.assign(cantCond, line); if (lasts._lasts) cantCond._lasts = true; }
+        }
+      }
       // The target slot of the sentence's other effects ("Target creature gets +2/+0 and can't be blocked this turn") is theirs by position.
       const _sameSentence = effects.find(e => e._oraclePos !== undefined && _getMatchContentPos(e._oraclePos) === contentStart);
       const cantPos = _secondTargetAt >= 0 ? _secondTargetAt : _sameSentence ? _sameSentence._oraclePos : contentStart;
@@ -7110,6 +7155,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         else if (dur._controlDuration && dur !== toggle) {
           const both = (state, allStates) => toggle(state, allStates) && dur(state, allStates);
           both._toggle = true;
+          if (dur._lasts) both._lasts = true;
           effects[k].asLongAsCondition = both;
         }
       }
@@ -7182,6 +7228,11 @@ function parseCardEffects(permanent, card, opts = {}) {
           };
         }
         controlDuration = (state, allStates) => onBattlefield(state, allStates) && !(ended && ended());
+      }
+      // "For as long as this creature remains tapped, gain control of target creature …" (Preacher): said first.
+      if (!controlDuration) {
+        const said = _getConditionOfOwnSentence(gcMatch.index);
+        if (said && said._lasts && !_onSagaChapterLine(gcMatch.index)) controlDuration = said;
       }
       const subjectText = oracle.slice(_clauseStart(gcMatch.index), gcMatch.index);
       // "other players can't gain control of them" (Guardian Beast) grants no control.
@@ -7304,6 +7355,9 @@ function parseCardEffects(permanent, card, opts = {}) {
           `${otherSubject[1].charAt(0).toUpperCase() + otherSubject[1].slice(1)} gains control of ${objectText}.`,
           { _targetPlayerControl: true, targetRestriction: objRestriction, youControlRequired: objYouControl || undefined });
         if (objMax > 1) { eff.maxTargets = objMax; eff.targetIds = []; }
+        // "… an opponent may gain control of a creature you control … for as long as this creature remains on the battlefield" (Infernal Denizen).
+        const objLasts = _getConditionOfOwnSentence(gcMatch.index);
+        if (objLasts && objLasts._lasts) eff.asLongAsCondition = objLasts;
         emittedControl = true;
         continue;
       }
@@ -7439,6 +7493,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (controlDuration) {
         const dur = (state, allStates) => controlDuration(state, allStates);
         dur._controlDuration = true;
+        if (controlDuration._lasts) dur._lasts = true;
         controlEff.asLongAsCondition = dur;
       }
       if (controlMaxTargets > 1) { controlEff.maxTargets = controlMaxTargets; controlEff.targetIds = []; }

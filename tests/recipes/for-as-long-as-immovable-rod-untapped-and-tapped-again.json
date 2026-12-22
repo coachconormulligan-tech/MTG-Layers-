@@ -1,0 +1,65 @@
+{
+  "name": "Immovable Rod untapped and tapped again: the target keeps its abilities",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. The duration is said first here.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Serra Angel",
+      "as": "Serra Angel",
+      "controller": "p2"
+    },
+    {
+      "add": "Immovable Rod",
+      "as": "Immovable Rod"
+    },
+    {
+      "fire": "@Immovable Rod",
+      "activated": 2,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Serra Angel"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Immovable Rod"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Immovable Rod"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying",
+            "Vigilance"
+          ]
+        }
+      }
+    },
+    {
+      "ended": "Immovable Rod (activated)",
+      "says": [
+        "Ended: Immovable Rod became untapped."
+      ],
+      "over": true
+    }
+  ]
+}

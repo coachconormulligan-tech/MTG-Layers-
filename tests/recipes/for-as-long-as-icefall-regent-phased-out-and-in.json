@@ -1,0 +1,91 @@
+{
+  "name": "Icefall Regent phased out and in: its target untaps as usual",
+  "notes": "\"Doesn't untap … for as long as you control this creature\" had no duration at all. Tidebinder Mage's, still there, goes on.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Icefall Regent",
+      "as": "Icefall Regent"
+    },
+    {
+      "add": "Tidebinder Mage",
+      "as": "Tidebinder Mage"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "Hill Giant",
+      "controller": "p2"
+    },
+    {
+      "fire": "@Icefall Regent",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "fire": "@Tidebinder Mage",
+      "trigger": 0,
+      "as": "t2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t2",
+        "@Hill Giant"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Icefall Regent",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Icefall Regent",
+        false
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": []
+      }
+    },
+    {
+      "ended": "Icefall Regent (trigger)",
+      "says": [
+        "Ended: Icefall Regent phased out."
+      ],
+      "over": true
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "traits": [
+          "Doesn't untap during Opponent's untap step"
+        ]
+      }
+    }
+  ]
+}

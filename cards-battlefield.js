@@ -1281,6 +1281,8 @@ const Battlefield = {
           scope: 'targeted',
           timestamp: pseudo.timestamp,
           _exchangeSourcePermId: sourcePermId,
+          // "For as long as this enchantment remains on the battlefield" (cards-durations.js).
+          asLongAsCondition: Object.assign(() => !(pseudo._durations || []).some(d => !d.on), { _lasts: true }),
         });
       }
     }
@@ -2008,6 +2010,7 @@ const Battlefield = {
     }
     this.permanents = this.permanents.filter(p => p.id !== id);
     this.effects = this.effects.filter(e => e.sourceId !== id);
+    this._durationRegistry.delete(id);
     // Clear targetId on effects that targeted the removed one (e.g. a reconfigure card attached to a creature that leaves the battlefield)
     for (const e of this.effects) if (e.targetId === id) e.targetId = null;
     this._removeFromStack(id);
@@ -3943,6 +3946,8 @@ const Battlefield = {
         choices: captureChoices(p.id),
         // A spell's graveyards as it was cast (_firedAtGraveyards): what its counts read.
         firedAtGraveyards: p.isSpell && p._firedAtGraveyards ? p._firedAtGraveyards : undefined,
+        // Which of its "for as long as …" durations have begun or ended (cards-durations.js).
+        durations: p._durations && p._durations.length ? p._durations.map(d => ({ ...d })) : undefined,
         // Camera/board-snapshot popup for a SPELL on the stack: the cast-time board picture. addSpell rebuilds it from the CURRENT board on
         // restore, so persist it. Spells have no separate _firedAtStates, so .states is captured here too. Restored verbatim (cast-time ids).
         firedAtSnapshot: p._firedAtSnapshot ? {
@@ -4011,6 +4016,8 @@ const Battlefield = {
         costTap: p._costTap ? { id: p._costTap.id, dir: p._costTap.dir } : undefined,
         // Or could not be untapped for it (_payTapCost).
         costUnpaid: p._costUnpaid ? { ...p._costUnpaid } : undefined,
+        // Which of its "for as long as …" durations have begun or ended (cards-durations.js).
+        durations: p._durations && p._durations.length ? p._durations.map(d => ({ ...d })) : undefined,
         // Player-level targets (chosen opponent / player / enchanted player) live on the pseudo-perm as on real perms: a triggered ability that
         // targets an opponent would otherwise lose its choice on restore.
         targetOpponentPlayerId: p._targetOpponentPlayerId || null,
@@ -4081,6 +4088,8 @@ const Battlefield = {
     let out;
     try { out = this._restoreBoard(data); } finally { this._restoringBoard = false; }
     // (A board saved before the combat rules, Conor 2026-12-05, may have an attacker on another player's turn or a blocker nothing attacks: dropped as it is opened.)
+    // (A duration saved as begun may be over on the board as it reads now; an ended one stays ended.)
+    this.syncDurations();
     this.syncCombat();
     return out;
   },
@@ -4402,6 +4411,10 @@ const Battlefield = {
       // (Its signature names the markers by effect id, which a restore renumbers: the next _applyFiredPhase adopts the one it reads then.)
       pseudo._phaseGroup = { sig: null, ids: f.phaseGroup.ids.map(id => idMap[id]).filter(Boolean) };
     }
+    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
+      const src = f.durations && idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (src) src._durations = f.durations.filter(d => !d.target || idMap[d.target]).map(d => ({ ...d, target: d.target ? idMap[d.target] : null }));
+    }
     // Phasing last, once every target is wired up (setPhasedOut's flags, ids translated).
     for (const r of data.perms || []) {
       const np = r.phasedOut && idMap[r.id] && this.getPermById(idMap[r.id]);
@@ -4502,6 +4515,7 @@ const Battlefield = {
   clear() {
     this.permanents = [];
     this.effects = [];
+    this._durationRegistry = new Map();
     this.nextTimestamp = 1;
     this.inspectedId = null;
     this.mutateStacks = [];

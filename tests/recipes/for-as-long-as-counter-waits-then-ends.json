@@ -1,0 +1,119 @@
+{
+  "name": "Aquitect's Will waits for the flood counter, and ends for good when it is removed",
+  "notes": "Conor, 2026-12-22: the player places the counter, so the duration waits for it. The Mountain's counter is still there; the Forest's was removed and put back; the Plains never had one.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Forest",
+      "as": "Forest"
+    },
+    {
+      "add": "Mountain",
+      "as": "Mountain"
+    },
+    {
+      "add": "Plains",
+      "as": "Plains"
+    },
+    {
+      "add": "Aquitect's Will",
+      "as": "w0",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@w0",
+        "@Forest"
+      ]
+    },
+    {
+      "add": "Aquitect's Will",
+      "as": "w1",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@w1",
+        "@Mountain"
+      ]
+    },
+    {
+      "add": "Aquitect's Will",
+      "as": "w2",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@w2",
+        "@Plains"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Forest",
+        "flood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Mountain",
+        "flood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removeCounter",
+        "@Forest",
+        "flood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Forest",
+        "flood",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Forest",
+      "final": {
+        "subtypes": [
+          "Forest"
+        ]
+      }
+    },
+    {
+      "perm": "Mountain",
+      "final": {
+        "subtypes": [
+          "Mountain",
+          "Island"
+        ]
+      }
+    },
+    {
+      "perm": "Plains",
+      "final": {
+        "subtypes": [
+          "Plains"
+        ]
+      }
+    }
+  ]
+}

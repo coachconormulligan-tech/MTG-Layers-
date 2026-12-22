@@ -1,0 +1,73 @@
+{
+  "name": "Dragonlord Silumgar stolen and returned: what it took stays with its owner",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. ",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Dragonlord Silumgar",
+      "as": "Dragonlord Silumgar"
+    },
+    {
+      "fire": "@Dragonlord Silumgar",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Act of Treason",
+      "as": "aot",
+      "controller": "p2",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@aot",
+        "@Dragonlord Silumgar"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@aot"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "perm": "Dragonlord Silumgar",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "ended": "Dragonlord Silumgar (trigger)",
+      "says": [
+        "Ended: Opponent gained control of Dragonlord Silumgar."
+      ],
+      "over": true
+    }
+  ]
+}

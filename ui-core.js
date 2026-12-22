@@ -121,6 +121,8 @@ function openShortcutsHelp() {
 
 function _doRenderAll() {
   // Whatever just changed, a creature that changed controller or stopped being a creature has left combat (CR 506.4), as in a reloaded board.
+  // And a "for as long as …" effect whose duration stopped being true is over (CR 611.2b).
+  Battlefield.syncDurations();
   Battlefield.syncCombat();
   renderPlayerTabs();
   renderBattlefield();

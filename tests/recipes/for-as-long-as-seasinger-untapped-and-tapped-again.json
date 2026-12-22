@@ -1,0 +1,69 @@
+{
+  "name": "Seasinger untapped and tapped again: the creature stays with its owner",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. Two parts, \"you control this creature and this creature remains tapped\": either ends it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Island",
+      "as": "Island"
+    },
+    {
+      "add": "Island",
+      "as": "i2",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Seasinger",
+      "as": "Seasinger"
+    },
+    {
+      "fire": "@Seasinger",
+      "activated": 2,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Seasinger"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Seasinger"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Seasinger (activated)",
+      "says": [
+        "Ended: Seasinger became untapped."
+      ],
+      "over": true
+    }
+  ]
+}

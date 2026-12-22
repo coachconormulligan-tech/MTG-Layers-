@@ -1,0 +1,55 @@
+{
+  "name": "A static \"as long as\" comes and goes: Gate Hound enchanted, not, and enchanted again",
+  "notes": "No duration: only an effect made by a spell or ability has one (CR 611.2b).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Gate Hound",
+      "as": "Gate Hound"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears"
+    },
+    {
+      "add": "Pacifism",
+      "as": "Pacifism"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Pacifism",
+        "@Gate Hound"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Pacifism",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Pacifism",
+        "@Gate Hound"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": [
+          "Vigilance"
+        ]
+      }
+    }
+  ]
+}

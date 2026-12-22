@@ -133,6 +133,13 @@ function unpaidCosts() {
   return Battlefield.permanents.filter(p => p._costUnpaid).map(p => ({ perm: p.name, by: p._costUnpaid.by }));
 }
 
+// What each spell's or ability's row says of a "for as long as …" effect that is over (cards-durations.js), and whether the row is
+// dimmed. Kept out of the summary; "ended" asserts read them.
+function endedDurations() {
+  return Battlefield.permanents.map(p => ({ p, n: Battlefield.durationNotes(p.id) })).filter(x => x.n)
+    .map(({ p, n }) => ({ perm: p.name, lines: n.lines, over: n.over }));
+}
+
 // The inspector's change lines ("Added ability …") of each effect on each permanent, by layer. Kept
 // out of the summary (they are wording); "changes" asserts read them.
 function changeLogs() {
@@ -428,6 +435,8 @@ function buildFromRecipe(recipe, cards) {
         : ab.isCrew ? Battlefield.applyCrew(id, ab.index, ab.fullText)
         : ab.isSaddle ? Battlefield.applySaddle(id, ab.index, ab.fullText)
         : Battlefield.addActivatedAbility(id, ab.index, effectText, ab.fullText, states);
+      // (fireTriggeredAbility: Exchange of Words, Gilded Drake.)
+      if (isTrigger && ret) Battlefield.injectTriggeredExchange(ret, id, effectText);
       if (step.as && ret && ret.id) alias[step.as] = ret.id;
       if (step.asEach) {
         const made = Battlefield.permanents.filter(p => !before.has(p.id) && p.isManualEffect).map(p => p.id);
@@ -480,6 +489,7 @@ function buildFromRecipe(recipe, cards) {
       out.changeLogs = changeLogs();
       out.playerCounterStops = playerCounterStops();
       out.unpaidCosts = unpaidCosts();
+      out.endedDurations = endedDurations();
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }

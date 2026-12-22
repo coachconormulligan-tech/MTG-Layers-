@@ -1,0 +1,60 @@
+{
+  "name": "Exchange of Words exchanges the text boxes while it is there",
+  "notes": "The other half of the phased-out recipe.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Serra Angel",
+      "as": "Serra Angel"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Exchange of Words",
+      "as": "Exchange of Words"
+    },
+    {
+      "fire": "@Exchange of Words",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setExchangeTargets",
+        "@t",
+        "@Serra Angel",
+        "@Grizzly Bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    }
+  ]
+}

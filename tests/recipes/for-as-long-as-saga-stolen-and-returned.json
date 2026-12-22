@@ -1,0 +1,121 @@
+{
+  "name": "Vault 87 stolen and returned, The Akroan War phased out and in: both creatures go back",
+  "notes": "A Saga's chapter: \"for as long as you control this Saga\" was dropped, so a stolen Saga kept its creature.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "Hill Giant",
+      "controller": "p2"
+    },
+    {
+      "add": "Vault 87: Forced Evolution",
+      "as": "v"
+    },
+    {
+      "add": "The Akroan War",
+      "as": "w"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@v",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@w",
+        "@Hill Giant"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@v",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@w",
+        "lore",
+        1
+      ]
+    },
+    {
+      "add": "Act of Treason",
+      "as": "aot",
+      "controller": "p2",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@aot",
+        "@v"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@aot"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@w",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@w",
+        false
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Vault 87: Forced Evolution",
+      "says": [
+        "Ended: Opponent gained control of Vault 87: Forced Evolution."
+      ],
+      "over": false
+    },
+    {
+      "ended": "The Akroan War",
+      "says": [
+        "Ended: The Akroan War phased out."
+      ],
+      "over": false
+    }
+  ]
+}

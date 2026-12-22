@@ -168,6 +168,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
 
     // Exchange text effects apply to both exchange targets (not through normal targeting)
     if (effect.type === EFFECT_TYPE.TEXT_CHANGE && effect.params.changeType === 'exchange_text') {
+      if (effect.asLongAsCondition && !effect.asLongAsCondition(permState, allStates)) return false;
       const { exchangeTargetA, exchangeTargetB, exchangeTargetId } = effect.params;
       if (exchangeTargetA && exchangeTargetB) {
         return permId === exchangeTargetA || permId === exchangeTargetB;

@@ -1370,6 +1370,14 @@ body.utility-page-open .utility-page-shell { display: block; }
   margin-top: 3px;
   padding-left: 2px;
 }
+.ts-ended-note {
+  font-size: 11px;
+  color: var(--text);
+  margin-top: 3px;
+  padding-left: 2px;
+}
+/* An effect that is over (CR 611.2b): everything but the reason and the remove button is dimmed. */
+.ts-item-ended > *:not(.ts-ended-note):not(.ts-actions) { opacity: .45; }
 .ts-no-parse-label {
   font-size: 9px;
   color: var(--text-dim);

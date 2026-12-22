@@ -1,0 +1,54 @@
+{
+  "name": "Preacher untapped: the creature goes back",
+  "notes": "\"For as long as this creature remains tapped, gain control of …\": the control had no duration at all.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Preacher",
+      "as": "Preacher"
+    },
+    {
+      "fire": "@Preacher",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Preacher"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Preacher (activated)",
+      "says": [
+        "Ended: Preacher became untapped."
+      ],
+      "over": true
+    }
+  ]
+}

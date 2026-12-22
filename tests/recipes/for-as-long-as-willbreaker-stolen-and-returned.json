@@ -1,0 +1,73 @@
+{
+  "name": "Willbreaker stolen and returned: what it took stays with its owner",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. ",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Willbreaker",
+      "as": "Willbreaker"
+    },
+    {
+      "fire": "@Willbreaker",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Act of Treason",
+      "as": "aot",
+      "controller": "p2",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@aot",
+        "@Willbreaker"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@aot"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "perm": "Willbreaker",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "ended": "Willbreaker (trigger)",
+      "says": [
+        "Ended: Opponent gained control of Willbreaker."
+      ],
+      "over": true
+    }
+  ]
+}

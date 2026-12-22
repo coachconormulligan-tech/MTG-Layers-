@@ -1,0 +1,60 @@
+{
+  "name": "The creature Sower of Temptation took phases out and in: still taken",
+  "notes": "The duration tracks Sower, not the creature, so it goes on (CR 702.26f).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Sower of Temptation",
+      "as": "Sower of Temptation"
+    },
+    {
+      "fire": "@Sower of Temptation",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Grizzly Bears",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Grizzly Bears",
+        false
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "ended": "Sower of Temptation (trigger)",
+      "says": [],
+      "over": false
+    }
+  ]
+}

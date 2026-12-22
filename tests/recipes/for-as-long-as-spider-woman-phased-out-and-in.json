@@ -1,0 +1,79 @@
+{
+  "name": "Spider-Woman phased out and in: her target can untap",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. ",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Spider-Woman, Secret Agent",
+      "as": "Spider-Woman, Secret Agent"
+    },
+    {
+      "fire": "@Spider-Woman, Secret Agent",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Spider-Woman, Secret Agent",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Spider-Woman, Secret Agent",
+        false
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped",
+            "Can't become untapped"
+          ]
+        }
+      }
+    },
+    {
+      "ended": "Spider-Woman, Secret Agent (trigger)",
+      "says": [
+        "Ended: Spider-Woman, Secret Agent phased out."
+      ],
+      "over": true
+    }
+  ]
+}

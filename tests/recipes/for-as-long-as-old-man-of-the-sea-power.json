@@ -1,0 +1,65 @@
+{
+  "name": "Old Man of the Sea: the creature grows past him and shrinks again, and stays with its owner",
+  "notes": "\"… remains tapped and that creature's power remains less than or equal to this creature's power\" had no duration at all.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Old Man of the Sea",
+      "as": "Old Man of the Sea"
+    },
+    {
+      "fire": "@Old Man of the Sea",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        2
+      ]
+    },
+    {
+      "call": [
+        "removeCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        2
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_1",
+        "power": 2
+      }
+    },
+    {
+      "ended": "Old Man of the Sea (activated)",
+      "says": [
+        "Ended: Grizzly Bears has more power than Old Man of the Sea."
+      ],
+      "over": true
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "name": "Vault 87 and The Akroan War keep what they took while their durations last",
+  "notes": "The Akroan War, stolen, remains on the battlefield, so its duration goes on.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "Hill Giant",
+      "controller": "p2"
+    },
+    {
+      "add": "Vault 87: Forced Evolution",
+      "as": "v"
+    },
+    {
+      "add": "The Akroan War",
+      "as": "w"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@v",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@w",
+        "@Hill Giant"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@v",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@w",
+        "lore",
+        1
+      ]
+    },
+    {
+      "add": "Act of Treason",
+      "as": "aot",
+      "controller": "p2",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@aot",
+        "@w"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@aot"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "controller": "player_0"
+      }
+    }
+  ]
+}

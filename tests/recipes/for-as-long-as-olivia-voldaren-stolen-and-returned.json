@@ -1,0 +1,67 @@
+{
+  "name": "Olivia Voldaren stolen and returned: the Vampire stays with its owner",
+  "notes": "CR 611.2b: a \"for as long as\" duration ends the first time it stops being true. ",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Vampire Nighthawk",
+      "as": "Vampire Nighthawk",
+      "controller": "p2"
+    },
+    {
+      "add": "Olivia Voldaren",
+      "as": "Olivia Voldaren"
+    },
+    {
+      "fire": "@Olivia Voldaren",
+      "activated": 2,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Vampire Nighthawk"
+      ]
+    },
+    {
+      "add": "Act of Treason",
+      "as": "aot",
+      "controller": "p2",
+      "spell": true
+    },
+    {
+      "call": [
+        "setTarget",
+        "@aot",
+        "@Olivia Voldaren"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@aot"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Vampire Nighthawk",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Olivia Voldaren (activated)",
+      "says": [
+        "Ended: Opponent gained control of Olivia Voldaren."
+      ],
+      "over": true
+    }
+  ]
+}
