@@ -1,0 +1,107 @@
+{
+  "name": "Suncleanser: the target can't have counters while Suncleanser is on the battlefield",
+  "notes": "The trigger has resolved, so Suncleanser losing its abilities (Humility) or changing hands does not end it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Suncleanser"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "controller": "p2"
+    },
+    {
+      "fire": "@Suncleanser",
+      "trigger": 0,
+      "mode": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Humility"
+    },
+    {
+      "add": "Control Magic",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Control Magic",
+        "@Suncleanser"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Runeclaw Bear",
+        "+1/+1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "counters": {
+          "$excludes": []
+        },
+        "cantHaveCounters": [
+          "all"
+        ],
+        "traits": [
+          "Can't have counters put on it"
+        ]
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "counters": {
+          "+1/+1": 1
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all",
+            "+1/+1",
+            "-1/-1"
+          ]
+        }
+      }
+    },
+    {
+      "targetCandidates": {
+        "perm": "Suncleanser (trigger)"
+      },
+      "are": [
+        "Grizzly Bears",
+        "Runeclaw Bear",
+        "Suncleanser"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "A Clone of Melira stops its own controller's poison and -1/-1 counters",
+  "notes": "The copy's text is re-parsed inside the evaluation; Melira has left.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Melira, Sylvok Outcast"
+    },
+    {
+      "add": "Clone",
+      "controller": "p2"
+    },
+    {
+      "copy": [
+        "@Clone",
+        "@Melira, Sylvok Outcast"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@Melira, Sylvok Outcast"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "-1/-1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "counters": {
+          "$excludes": []
+        },
+        "cantHaveCounters": [
+          "-1/-1"
+        ]
+      }
+    },
+    {
+      "playerCantGet": "Player 1",
+      "are": []
+    },
+    {
+      "playerCantGet": "Opponent",
+      "are": [
+        "poison"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Suncleanser's second mode: the chosen opponent can't get counters",
+  "notes": "Nobody until the opponent is picked; not its controller.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "call": [
+        "addPlayer",
+        "Third"
+      ]
+    },
+    {
+      "add": "Suncleanser"
+    },
+    {
+      "fire": "@Suncleanser",
+      "trigger": 0,
+      "mode": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTargetOpponent",
+        "@t",
+        "p2"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "playerCantGet": "Player 1",
+      "are": []
+    },
+    {
+      "playerCantGet": "Opponent",
+      "are": [
+        "poison",
+        "experience"
+      ]
+    },
+    {
+      "playerCantGet": "Third",
+      "are": []
+    }
+  ]
+}

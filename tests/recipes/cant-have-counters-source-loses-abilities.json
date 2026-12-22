@@ -1,0 +1,71 @@
+{
+  "name": "Melira under Humility stops no counters, though she entered first (CR 613.11)",
+  "notes": "Her infect ability applied in layer 6 before Humility took her abilities; the rule about counters is applied after every other effect, when she has none.",
+  "steps": [
+    {
+      "add": "Melira, Sylvok Outcast"
+    },
+    {
+      "add": "Tatterkite"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Humility"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "-1/-1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Tatterkite",
+        "+1/+1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "counters": {
+          "-1/-1": 1
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all",
+            "+1/+1",
+            "-1/-1"
+          ]
+        },
+        "power": 0
+      }
+    },
+    {
+      "perm": "Tatterkite",
+      "final": {
+        "counters": {
+          "+1/+1": 1
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all",
+            "+1/+1",
+            "-1/-1"
+          ]
+        }
+      }
+    },
+    {
+      "playerCantGet": "Player 1",
+      "are": []
+    }
+  ]
+}

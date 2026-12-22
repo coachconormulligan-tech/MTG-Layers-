@@ -101,7 +101,7 @@ function _sigVal(v) {
 }
 // What the layer probe compares: the effects without the inert ones that only carry a picker or
 // track an attachment (never applied, engine-deps.js).
-const _isInertEffect = (e) => !!(e._isAttachTracker || e._isAttachHolder || e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker);
+const _isInertEffect = (e) => !!(e._isAttachTracker || e._isAttachHolder || e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._playerRule);
 function layerSigs(effs) { return effectSigs(effs.filter(e => !_isInertEffect(e))); }
 function effectSigs(effs) {
   return effs.map(e => [e.layer, e.type, e.scope, e.selfTarget ? 'self' : '', e.asLongAsCondition ? 'cond' : '',

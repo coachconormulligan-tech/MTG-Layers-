@@ -137,6 +137,7 @@ function snapshotState(state) {
     abilitiesRemovedBy305_7: state.abilitiesRemovedBy305_7 || false,
     allAbilitiesRemoved: state.allAbilitiesRemoved || false,
     cantHave: state.cantHave ? state.cantHave.slice() : null,
+    cantHaveCounters: state.cantHaveCounters ? state.cantHaveCounters.slice() : null,
     oracleTextModified: state.oracleTextModified || false,
     copySource: state.copySource || null,
     cdaUserValue: state.cdaUserValue ?? null,
@@ -186,6 +187,17 @@ function _attachedPermIdOf(sourceId, allStates) {
    controller each combat if able" — Public Enemy) says nothing while its Aura or Equipment is
    attached to nothing. */
 const _ATTACHED_WORDS_RE = /\b(?:enchanted|equipped|fortified) (?:creature|permanent|land|artifact|planeswalker)\b/i;
+/* The name of the card an effect comes from. A fired ability's "this creature" is the card with the
+   ability (CR 113.7: "Target creature can't block this creature this turn" — Burning-Tree
+   Bloodscale), not "… (activated)". */
+function _effectCardName(effect, allStates) {
+  const srcName = _effectDisplayName(effect, allStates);
+  const srcPerm = Battlefield.getPermById(effect.sourceId);
+  if (!srcPerm || !srcPerm.abilitySourceId) return srcName;
+  const card = Battlefield.getPermById(srcPerm.abilitySourceId);
+  return card ? _effectDisplayName({ sourceId: card.id, sourceName: card.name }, allStates)
+    : String(srcPerm.name || srcName).replace(/\s+\((?:activated|trigger|triggered)\)$/i, '');
+}
 /* The words of a trait-only effect as they read on one permanent: "Goaded" names the player
    who goaded it ("Detained" the player who detained it), and in a rule about attacking, blocking or targeting "you" is the controller
    of the effect's source, "their controller" the controller of the permanent, and "this
@@ -215,15 +227,7 @@ function _resolveTraitText(ab, effect, state) {
     ab = ab.replace(attCtrlRe, name(onCtrl));
   }
   const you = name(srcCtrl), them = name(state.controller);
-  let srcName = _effectDisplayName(effect, effect._allStates);
-  // A fired ability's "this creature" is the card with the ability (CR 113.7: "Target creature
-  // can't block this creature this turn" — Burning-Tree Bloodscale), not "… (activated)".
-  const srcPerm = Battlefield.getPermById(effect.sourceId);
-  if (srcPerm && srcPerm.abilitySourceId) {
-    const card = Battlefield.getPermById(srcPerm.abilitySourceId);
-    srcName = card ? _effectDisplayName({ sourceId: card.id, sourceName: card.name }, effect._allStates)
-      : String(srcPerm.name || srcName).replace(/\s+\((?:activated|trigger|triggered)\)$/i, '');
-  }
+  const srcName = _effectCardName(effect, effect._allStates);
   // "They" is the permanent's controller only once that player has been named ("unless their
   // controller pays {2} for each creature they control …").
   const named = /\b(?:their|its|that (?:creature|permanent)'s) controller\b/i.test(ab);

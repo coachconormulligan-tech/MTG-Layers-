@@ -1,0 +1,171 @@
+{
+  "name": "Solemnity: no counter on artifacts, creatures, enchantments or lands, nor on players",
+  "notes": "Counters put on before Solemnity stay and can be removed (CR 614.17a). A planeswalker still gets loyalty; The Aetherspark, an artifact, enters with none (CR 122.6).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        3
+      ]
+    },
+    {
+      "add": "Jace Beleren"
+    },
+    {
+      "add": "Solemnity",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removeCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "add": "Forest"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Forest",
+        "charge",
+        1
+      ]
+    },
+    {
+      "add": "Sol Ring"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Sol Ring",
+        "charge",
+        1
+      ]
+    },
+    {
+      "add": "History of Benalia"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@History of Benalia",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Jace Beleren",
+        "loyalty",
+        2
+      ]
+    },
+    {
+      "add": "The Aetherspark"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "counters": {
+          "+1/+1": 2
+        },
+        "power": 4,
+        "cantHaveCounters": [
+          "all"
+        ],
+        "traits": [
+          "Can't have counters put on it"
+        ]
+      }
+    },
+    {
+      "perm": "Forest",
+      "final": {
+        "counters": {
+          "$excludes": []
+        },
+        "cantHaveCounters": [
+          "all"
+        ]
+      }
+    },
+    {
+      "perm": "Sol Ring",
+      "final": {
+        "counters": {
+          "$excludes": []
+        }
+      }
+    },
+    {
+      "perm": "History of Benalia",
+      "final": {
+        "counters": {
+          "$excludes": []
+        }
+      }
+    },
+    {
+      "perm": "Jace Beleren",
+      "final": {
+        "counters": {
+          "loyalty": 5
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all",
+            "+1/+1",
+            "-1/-1"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "The Aetherspark",
+      "final": {
+        "counters": {
+          "$excludes": []
+        }
+      }
+    },
+    {
+      "playerCantGet": "Player 1",
+      "are": [
+        "poison",
+        "experience"
+      ]
+    },
+    {
+      "playerCantGet": "Opponent",
+      "are": [
+        "poison",
+        "experience"
+      ]
+    }
+  ]
+}

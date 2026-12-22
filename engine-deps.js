@@ -33,7 +33,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // Markers apply to nothing: a fired "attach … to target …" (Battlefield._applyFiredAttach), "turn target …
   // face down / up" (_applyFiredFace), "target … phases out" (_applyFiredPhase) or a "tap target …" (tapping
   // is the player's) only mark what is acted on.
-  if (effect._attachMarker || effect._faceMarker || effect._phaseMarker || effect._tapMarker) return false;
+  // A rule about players ("Players can't get counters", _playerRule) reaches no permanent either.
+  if (effect._attachMarker || effect._faceMarker || effect._phaseMarker || effect._tapMarker || effect._playerRule) return false;
   // Zone-card / spell / permanent scope gate. A zone card (exile / graveyard / command zone) is neither
   // a permanent nor a spell: it only receives effects flagged to reach cards outside the battlefield
   // (Mycosynth Lattice's colorless clause), never "All permanents are artifacts".

@@ -62,6 +62,12 @@ function _cantHaveAtResolution(state, ability, effect) {
   return Battlefield.effects.some(e => e.type === EFFECT_TYPE.CONTROL && e.sourceId === effect.sourceId &&
     (e.targetId === state.permId || (e.targetIds || []).includes(state.permId))) ? null : entry;
 }
+/* What stops a counter of this kind being put on a permanent (its final state's cantHaveCounters) or a player
+   (the rules of _playerCounterRules that hold for them): the entry { kind, by }, or null. An entry of
+   kind 'all' is every kind of counter (Tatterkite), else that kind alone ("-1/-1": Melira). */
+function _cantHaveCounterEntry(entries, kind) {
+  return (entries || []).find(e => e.kind === 'all' || e.kind === String(kind).toLowerCase()) || null;
+}
 /* Every grant of layer 6 goes through here: the ability is added, or the log says why it can't be. */
 function _grantAbility(state, ability, changes, msg, effect) {
   const now = _cantHaveEntry(state, ability);
@@ -366,6 +372,13 @@ function applyEffect(state, effect, context) {
       // A status or a rule about attacking, blocking or targeting ("Goaded by Player 1", "Can't
       // attack Player 1 unless Player 2 pays {2}") is a trait only, never a line of rules text.
       if (ab && P.traitOnly) {
+        // "Can't have counters put on it": noted for the counter controls. Counters already on it stay (CR 614.17a).
+        if (P.cantHaveCounters) {
+          const by = _effectCardName(effect, effect._allStates);
+          state.cantHaveCounters = [...(state.cantHaveCounters || []), ...P.cantHaveCounters.map(kind => ({ kind, by }))];
+          // (The card's own rule is in its text: no trait, as for its own "can't block".)
+          if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
+        }
         const trait = _resolveTraitText(ab, effect, state);
         if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).

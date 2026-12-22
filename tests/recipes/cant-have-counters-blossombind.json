@@ -1,0 +1,94 @@
+{
+  "name": "Blossombind: the enchanted creature alone can't have counters put on it",
+  "notes": "A flying counter from before stays. Once Blossombind moves, the creature it left takes counters again.",
+  "steps": [
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Runeclaw Bear"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Runeclaw Bear",
+        "flying",
+        1
+      ]
+    },
+    {
+      "add": "Blossombind"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        4
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Runeclaw Bear",
+        "+1/+1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "counters": {
+          "+1/+1": 1
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all",
+            "+1/+1",
+            "-1/-1"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "counters": {
+          "flying": 1
+        },
+        "cantHaveCounters": [
+          "all"
+        ],
+        "traits": {
+          "$includes": [
+            "Can't have counters put on it"
+          ]
+        }
+      }
+    }
+  ]
+}

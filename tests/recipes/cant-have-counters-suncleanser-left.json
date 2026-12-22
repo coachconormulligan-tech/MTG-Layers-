@@ -1,0 +1,75 @@
+{
+  "name": "Suncleanser left the battlefield: its target takes counters again",
+  "notes": "\"For as long as this creature remains on the battlefield\" (CR 611.2b).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Suncleanser"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "controller": "p2"
+    },
+    {
+      "fire": "@Suncleanser",
+      "trigger": 0,
+      "mode": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        7
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@Suncleanser"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "counters": {
+          "+1/+1": 1
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all",
+            "+1/+1",
+            "-1/-1"
+          ]
+        }
+      }
+    }
+  ]
+}

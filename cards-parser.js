@@ -6778,6 +6778,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     // And "doesn't untap during its controller's (next) untap step" (Claustrophobia, Frost Breath's "Those creatures don't untap …",
     // Choke's "Islands don't untap during their controllers' untap steps"): a rule about the permanent, not a tap (that stays the player's).
     for (const m of oracle.matchAll(/\b(?:doesn't|don't|does not|do not) untap during\s+([^.;\n"]+)/gi)) _ruleHits.push({ m, kind: 'untap' });
+    // "This creature can't have counters put on it" (Tatterkite), "Creatures you control can't have -1/-1 counters put on them" (Melira,
+    // Sylvok Outcast), and the other way round, "Counters can't be put on artifacts, creatures, enchantments, or lands" (Solemnity).
+    for (const m of oracle.matchAll(/\bcan't have (?:any )?(?:([+-]\d+\/[+-]\d+|[a-z]+) )?counters (?:put|placed) on (?:it|them|him|her)\b/gi)) _ruleHits.push({ m, kind: 'counters', counterKind: m[1] });
+    for (const m of oracle.matchAll(/(?:\b([a-z]+) |([+-]\d+\/[+-]\d+) )?\bcounters can't be (?:put|placed) on ([^.;\n"]+)/gi)) _ruleHits.push({ m, kind: 'counters', counterKind: m[1] || m[2], on: m[3] });
     _ruleHits.sort((a, b) => a.m.index - b.m.index);
     // A fired trigger about the card itself ("When this creature attacks, target creature defending player controls blocks it this
     // combat if able" - Avalanche Tusker), or a fired activated ability: "it" is the card. Not "Whenever a creature you control
@@ -6846,10 +6850,12 @@ function parseCardEffects(permanent, card, opts = {}) {
         // Only whose step the board knows: not "target player's" (Blinding Beam), "the Hydra's".
         if (!/^(?:its controller's|your)\s+(?:next\s+(?:two\s+)?)?untap steps?\b/i.test(tail)) continue;
         rule = `Doesn't untap during ${tail}`;
+      } else if (hit.kind === 'counters') {
+        rule = `Can't have ${hit.counterKind ? hit.counterKind.toLowerCase() + ' ' : ''}counters put on it`;
       } else {
         rule = hit.ctrl ? `All creatures ${hit.ctrl} able to block it do so` : 'All creatures able to block it do so';
       }
-      let subj = (hit.kind === 'lure' ? cantMatch[1] : oracle.slice(contentStart, cantMatch.index)).trim().replace(/^(?:•\s*|[^—\n]*—\s*)/, '');
+      let subj = (hit.kind === 'lure' ? cantMatch[1] : hit.on ? hit.on.replace(/\s+(?:this turn|until end of turn)$/i, '') : oracle.slice(contentStart, cantMatch.index)).trim().replace(/^(?:•\s*|[^—\n]*—\s*)/, '');
       // (A condition already taken out of the text leaves its comma: "Target creature … can't block this turn. , that creature attacks
       // during its controller's next combat phase if able" - Sizzling Soloist's "If this is the second time …".)
       subj = subj.replace(/^[,\s]+/, '');
@@ -6944,7 +6950,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (_cantSeen.has(key)) continue;
       _cantSeen.add(key);
       const params = { ability: rule, isTrait: true, traitOnly: true, traitPlayers: true };
+      if (hit.kind === 'counters') params.cantHaveCounters = [hit.counterKind ? hit.counterKind.toLowerCase() : 'all'];
       const ruleDesc = hit.kind === 'lure' ? `All creatures able to block ${subj} do so.`
+        : hit.kind === 'counters' ? `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1).replace(/\bit$/, hit.on || /\bthem$/i.test(cantMatch[0]) ? 'them' : 'it')}.`
         : `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`;
       // (The condition of its own sentence: "Up to one target creature can't block this turn. If you're the monarch, creatures can't block this
       // turn." - the first rule has none.)
@@ -6994,7 +7002,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           // Straits): measured against the source.
           const vsSource = _sourceComparedSubject(part, permanent);
           if (vsSource) b = vsSource;
-          if (b.isSelf && !_cantFired) continue;
+          // (The counter controls read this one off the permanent's state, so the card's own is kept.)
+          if (b.isSelf && !_cantFired && hit.kind !== 'counters') continue;
           if (!b.isSelf && !b.isTargeted && !b.needsTargetSelection && !b.fn) continue;
           eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, params,
             { isSelf: b.isSelf, isTargeted: b.isTargeted, fn: b.fn, selfAffect: b.isSelf ? true : detectSelfAffect(part) },
@@ -7014,6 +7023,29 @@ function parseCardEffects(permanent, card, opts = {}) {
         continue;
       }
       if (cantCond) eff.asLongAsCondition = cantCond;
+    }
+    // Players' counters: "Players can't get counters" (Solemnity), "You can't get poison counters" (Melira, Sylvok Outcast), and fired
+    // "Target opponent loses all counters. That player can't get counters for as long as …" (Suncleanser). A rule about a player, so a
+    // marker (_playerRule) that reaches no permanent: _evaluateBoard says which players it holds for (_playerCounterRules). Not "you can't
+    // get additional poison counters this turn" (Melira, the Living Cure), which begins once a poison counter has been put.
+    for (const m of oracle.matchAll(/\b(players|you|your opponents|each opponent|target opponent|target player|that player) can't get (?:(?!additional\b)([a-z]+) )?counters\b/gi)) {
+      if ((oracle.slice(0, m.index).match(/"/g) || []).length % 2) continue;
+      if (!_cantFired && (_isInTriggeredSentence(m.index) || _isInActivatedEffect(m.index))) continue;
+      let who = m[1].toLowerCase();
+      if (who === 'that player') {
+        const named = oracle.slice(0, m.index).match(/.*\b(target (?:opponent|player))\b/is);
+        if (!named) continue;
+        who = named[1].toLowerCase();
+      }
+      const kind = m[2] ? m[2].toLowerCase() : null;
+      const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY,
+        { ability: `Can't get ${kind ? kind + ' ' : ''}counters`, isTrait: true, traitOnly: true, cantHaveCounters: [kind || 'all'] },
+        { appliesTo: () => false, scope: 'global', selfTarget: false, affectsSelf: false },
+        `${m[0].charAt(0).toUpperCase() + m[0].slice(1)}.`, { _oraclePos: m.index, _playerRule: who });
+      const cond = _getConditionOfOwnSentence(m.index);
+      if (cond) eff.asLongAsCondition = cond;
+      if (who === 'target opponent') permanent._targetsOpponentPlayer = true;
+      if (who === 'target player') permanent._targetsChosenPlayer = true;
     }
   }
 

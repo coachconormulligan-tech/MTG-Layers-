@@ -514,7 +514,8 @@ function _extractOracleCounterTypes(oracleText, subtypes, types) {
     const SKIP = new Set(['a', 'an', 'the', 'that', 'each', 'all', 'every', 'another',
       'its', 'more', 'no', 'those', 'these', 'this', 'any', 'such',
       'many', 'fewer', 'other', 'one', 'two', 'three', 'four', 'five',
-      'six', 'seven', 'eight', 'nine', 'ten', 'with', 'or', 'and', 'of']);
+      'six', 'seven', 'eight', 'nine', 'ten', 'with', 'or', 'and', 'of',
+      'get']);   // "Players can't get counters" (Solemnity)
     if (SKIP.has(word)) continue;
     // Skip +1/+1 and -1/-1 style (already in presets)
     if (/^[+-]?\d+$/.test(word)) continue;

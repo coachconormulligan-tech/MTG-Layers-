@@ -1,0 +1,148 @@
+{
+  "name": "Tatterkite and Melira's Keepers can't have counters put on them",
+  "notes": "Refused on each, and on a Clone of Tatterkite; the Bears beside them take a counter. A Tatterkite that lost its abilities (Darksteel Mutation) takes one (CR 613.11).",
+  "steps": [
+    {
+      "add": "Tatterkite"
+    },
+    {
+      "add": "Melira's Keepers"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Clone"
+    },
+    {
+      "copy": [
+        "@Clone",
+        "@Tatterkite"
+      ]
+    },
+    {
+      "add": "Tatterkite",
+      "as": "T2"
+    },
+    {
+      "add": "Darksteel Mutation"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Darksteel Mutation",
+        "@T2"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Tatterkite",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Melira's Keepers",
+        "flying",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Clone",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@T2",
+        "+1/+1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Melira's Keepers",
+      "final": {
+        "cantHaveCounters": [
+          "all"
+        ],
+        "counters": {
+          "$excludes": []
+        },
+        "power": 4
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "cantHaveCounters": {
+          "$excludes": [
+            "all",
+            "+1/+1",
+            "-1/-1"
+          ]
+        },
+        "counters": {
+          "+1/+1": 1
+        },
+        "power": 3
+      }
+    },
+    {
+      "perm": "Tatterkite A",
+      "final": {
+        "counters": {
+          "$excludes": []
+        },
+        "cantHaveCounters": [
+          "all"
+        ],
+        "traits": {
+          "$excludes": [
+            "Can't have counters put on it"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Clone",
+      "final": {
+        "counters": {
+          "$excludes": []
+        },
+        "cantHaveCounters": [
+          "all"
+        ]
+      }
+    },
+    {
+      "perm": "Tatterkite B",
+      "final": {
+        "counters": {
+          "+1/+1": 1
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all"
+          ]
+        }
+      }
+    }
+  ]
+}

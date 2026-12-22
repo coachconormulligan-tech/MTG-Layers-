@@ -29,15 +29,19 @@ function renderCounterPanel() {
   const counters = perm.counters || {};
   const counterEntries = Object.entries(counters).filter(([,v]) => v > 0);
 
+  // A counter that can't be put on it (Tatterkite, Solemnity, Melira): its controls are off, and say what stops it.
+  const stopOf = (type) => Battlefield.counterStop(perm.id, type);
+  const stops = [];
   let html = `<div class="counter-perm-name">${escapeHtml(perm.name)}</div>`;
   if (counterEntries.length > 0) {
     html += `<div class="counter-list">`;
     for (const [type, count] of counterEntries) {
+      const stop = stopOf(type);
       html += `<div class="counter-row">
         <span class="counter-type">${escapeHtml(type)}</span>
         <span class="counter-count">x${count}</span>
         <button class="counter-btn counter-minus" onclick="modifyCounter('${perm.id}', '${type}', -1)">−</button>
-        <button class="counter-btn counter-plus" onclick="modifyCounter('${perm.id}', '${type}', 1)">+</button>
+        <button class="counter-btn counter-plus" onclick="modifyCounter('${perm.id}', '${type}', 1)" ${stop ? `disabled title="${escapeAttr(_counterStopText(stop))}"` : ''}>+</button>
       </div>`;
     }
     html += `</div>`;
@@ -51,13 +55,17 @@ function renderCounterPanel() {
   }
   const oracleCounterTypes = [...allOracleCounterTypes];
 
+  const choices = [...oracleCounterTypes.map(t => ({ type: t, label: t.charAt(0).toUpperCase() + t.slice(1) })), ...COUNTER_PRESETS]
+    .map(c => ({ ...c, stop: stopOf(c.type) }));
+  for (const { stop } of choices) if (stop && !stops.includes(_counterStopText(stop))) stops.push(_counterStopText(stop));
+  const none = choices.every(c => c.stop);
   html += `<div class="counter-add">
-    <select id="counter-type-select" class="counter-select">
-      ${oracleCounterTypes.map(t => `<option value="${t}">${t.charAt(0).toUpperCase() + t.slice(1)}</option>`).join('')}
-      ${COUNTER_PRESETS.map(p => `<option value="${p.type}">${p.label}</option>`).join('')}
+    <select id="counter-type-select" class="counter-select" ${none ? 'disabled' : ''}>
+      ${choices.map(c => `<option value="${c.type}" ${c.stop && !none ? 'disabled' : ''}>${c.label}</option>`).join('')}
     </select>
-    <button class="btn btn-sm" onclick="addCounterFromUI('${perm.id}')">Add Counter</button>
+    <button class="btn btn-sm" onclick="addCounterFromUI('${perm.id}')" ${none ? 'disabled' : ''}>Add Counter</button>
   </div>`;
+  html += stops.map(text => `<div class="counter-stop">${escapeHtml(text)}</div>`).join('');
 
   // Class enchantment level controls
   if (perm._classLevelThresholds) {
@@ -74,6 +82,11 @@ function renderCounterPanel() {
   }
 
   panel.innerHTML = html;
+}
+
+/* Why a counter can't be put on a permanent, from Battlefield.counterStop's entry. */
+function _counterStopText(stop) {
+  return `Can't have ${stop.kind === 'all' ? '' : stop.kind + ' '}counters put on it: ${stop.by}.`;
 }
 
 function modifyCounter(permId, counterType, delta) {
@@ -115,7 +128,11 @@ function _gsCommit() {
   renderAll();
 }
 
+/* The game-state rows that count a player's own counters, by kind. */
+const PLAYER_COUNTER_STATS = { poisonCounters: 'poison', experienceCounters: 'experience' };
+
 function _adjustGameStat(key, delta) {
+  if (delta > 0 && PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key])) return;
   const gs = Battlefield.gameState;
   gs[key] = Math.max(0, (gs[key] || 0) + delta);
   _gsCommit();
@@ -170,12 +187,17 @@ function renderGameStatePanel() {
   const h = escapeHtml;
   let html = '';
   if (Battlefield.players.length > 1) html += `<div class="gs-player-name">${h(Battlefield.getActivePlayer().name)}'s Game State</div>`;
+  // A counter this player can't get (Solemnity, Melira's poison): no "+", and the reason under the rows.
+  const stopText = (key) => {
+    const stop = PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key]);
+    return stop ? `Can't get ${stop.kind === 'all' ? '' : stop.kind + ' '}counters: ${stop.by}.` : '';
+  };
   const statRow = (label, key) => `<div class="gs-row">
     <span class="gs-label">${label}</span>
     <div class="gs-controls">
       <button class="gs-btn" onclick="_adjustGameStat('${key}', -1)">−</button>
       <span class="gs-value">${gs[key] || 0}</span>
-      <button class="gs-btn" onclick="_adjustGameStat('${key}', 1)">+</button>
+      <button class="gs-btn" onclick="_adjustGameStat('${key}', 1)" ${stopText(key) ? `disabled title="${escapeAttr(stopText(key))}"` : ''}>+</button>
     </div>
   </div>`;
   const toggleRow = (label, active, onclick) => `<div class="gs-row gs-turn-row">
@@ -214,6 +236,10 @@ function renderGameStatePanel() {
   html += statRow('Experience Counters', 'experienceCounters');
   html += statRow('Draws This Turn', 'drawsThisTurn');
   html += '</div>';
+  if (_gsShowAdvanced) {
+    const texts = new Set(Object.keys(PLAYER_COUNTER_STATS).map(stopText).filter(Boolean));
+    html += [...texts].map(t => `<div class="counter-stop">${h(t)}</div>`).join('');
+  }
 
   // Reset trigger counts (for once-per-turn triggered abilities) — shown when present.
   if (Battlefield.triggerCounts.size > 0) {

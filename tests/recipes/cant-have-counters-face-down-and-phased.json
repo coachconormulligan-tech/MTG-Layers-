@@ -1,0 +1,64 @@
+{
+  "name": "Face-down Tatterkite and phased-out Solemnity stop no counters",
+  "notes": "A face-down permanent has no abilities (CR 708.2a); a phased-out one is treated as though it doesn't exist (CR 702.26b).",
+  "steps": [
+    {
+      "add": "Tatterkite"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Solemnity"
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Solemnity",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setFaceDown",
+        "@Tatterkite",
+        "manifest"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Tatterkite",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@Grizzly Bears",
+        "+1/+1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "counters": {
+          "+1/+1": 1
+        },
+        "cantHaveCounters": {
+          "$excludes": [
+            "all"
+          ]
+        }
+      }
+    },
+    {
+      "playerCantGet": "Player 1",
+      "are": []
+    }
+  ]
+}

@@ -49,6 +49,7 @@ function createBaseState(permanent) {
     abilitiesRemovedBy305_7: false,
     allAbilitiesRemoved: false, // set when REMOVE_ABILITIES strips all abilities from this permanent
     cantHave: null, // what it can't have or gain, [{ ability, by }] (CR 113.11, _cantHaveEntry in engine-apply.js)
+    cantHaveCounters: null, // the counters that can't be put on it, [{ kind, by }]; kind 'all' is every kind (_cantHaveCounterEntry in engine-apply.js)
     oracleTextModified: false,
     copySource: null,
     cdaUserValue: null,

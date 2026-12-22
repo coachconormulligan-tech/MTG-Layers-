@@ -66,6 +66,7 @@ function _summarizeState(st) {
   }
   if (st.counters && Object.keys(st.counters).length) s.counters = _plain(st.counters);
   if (st.cantHave && st.cantHave.length) s.cantHave = st.cantHave.map(e => e.ability === null ? 'abilities' : e.ability);
+  if (st.cantHaveCounters && st.cantHaveCounters.length) s.cantHaveCounters = st.cantHaveCounters.map(e => e.kind);
   if (st.traits && st.traits.length) s.traits = st.traits.slice();
   return s;
 }
@@ -116,6 +117,13 @@ function cdaAbilityLists() {
       try { triggers = Battlefield.extractTriggeredAbilities(fs.abilities || []).map(t => String(t.effectText || '').replace(/^./, c => c.toUpperCase())); } catch (e) { /* none */ }
       return { perm: p.name + (p.label ? ' ' + p.label : ''), abilities: (fs.cdaAbilities || []).slice(), triggers };
     });
+}
+
+// Which counters each player can't get (Battlefield.playerCounterStop, read by the game-state panel).
+// Kept out of the summary; "playerCantGet" asserts read it.
+function playerCounterStops() {
+  return Battlefield.players.map(pl => ({ player: pl.name,
+    kinds: ['poison', 'experience'].filter(k => Battlefield.playerCounterStop(pl.id, k)) }));
 }
 
 // The inspector's change lines ("Added ability …") of each effect on each permanent, by layer. Kept
@@ -463,6 +471,7 @@ function buildFromRecipe(recipe, cards) {
       out.cdaAbilities = cdaAbilityLists();
       out.targetCandidates = targetCandidateLists();
       out.changeLogs = changeLogs();
+      out.playerCounterStops = playerCounterStops();
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }

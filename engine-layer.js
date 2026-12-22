@@ -340,6 +340,32 @@ function evaluateAllPermanents(allPermanents, allEffects) {
   return _evaluateBoard(allPermanents, allEffects, ids, null);
 }
 
+/* Which players can't get which counters ("Players can't get counters": Solemnity), from the _playerRule
+   markers of the parser, on the finished board (CR 613.11): [{ playerId, kind, by }], kind 'all' for
+   every kind. "Target opponent" is nobody until one is picked. */
+function _playerCounterRules(effects, allStates) {
+  const out = [];
+  for (const e of effects) {
+    if (!e._playerRule || !isSourceViable(e, allStates)) continue;
+    if (e.asLongAsCondition && !e.asLongAsCondition(allStates.get(e.sourceId) || {}, _permanentStates(allStates))) continue;
+    const you = getEffectControllerId(e, allStates);
+    const src = Battlefield.getPermById(e.sourceId) || {};
+    const holds = {
+      'players': () => true,
+      'you': (id) => id === you,
+      'your opponents': (id) => id !== you,
+      'each opponent': (id) => id !== you,
+      'target opponent': (id) => id === src._targetOpponentPlayerId,
+      'target player': (id) => id === src._targetPlayerId,
+    }[e._playerRule];
+    const by = _effectCardName(e, allStates);
+    for (const pl of Battlefield.players.filter(p => holds(p.id))) {
+      for (const kind of e.params.cantHaveCounters) out.push({ playerId: pl.id, kind, by });
+    }
+  }
+  return out;
+}
+
 function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   // PHASING (CR 702.26b): a phased-out permanent is treated as though it doesn't exist. It gets no
   // state (so no effect reaches it, nothing counts it and no condition sees it) and its own
@@ -529,6 +555,10 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   // Barrityl's goad) are not characteristics: they are judged on P/T as layer 7 leaves it, and
   // shown with layer 6 (_judgedAfterPT, set by _sourceComparedSubject's callers in the parser).
   let afterPTEffects = [], layer6Results = null;
+  // "Can't have counters put on it" changes the rules, not a characteristic, so it applies after every other
+  // continuous effect (CR 613.11): shown with layer 6, but a source that lost its abilities there gives
+  // nothing, whatever the timestamps and whatever else that source did (Melira's infect ability).
+  let counterRuleEffects = [];
   const closeLayer = (layerResults) => {
     for (const [id, layerResult] of layerResults) {
       layerResult.stateAfter = snapshotState(allStates.get(id));
@@ -561,11 +591,13 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
     // ALL effects in this layer, not pre-filtered by applicability. Aura attachment trackers only record
     // what an Aura is attached to (read above), so they never appear in a layer.
-    let layerEffects = workingEffects.filter(e => e.layer === layerDef.id && !e._isAttachTracker);
+    let layerEffects = workingEffects.filter(e => e.layer === layerDef.id && !e._isAttachTracker && !e._playerRule);
     if (layerDef.id === '6') {
       layer6Results = layerResults;
-      afterPTEffects = layerEffects.filter(e => e._judgedAfterPT);
-      layerEffects = layerEffects.filter(e => !e._judgedAfterPT);
+      const isCounterRule = (e) => !!(e.params && e.params.cantHaveCounters);
+      counterRuleEffects = layerEffects.filter(isCounterRule);
+      afterPTEffects = layerEffects.filter(e => e._judgedAfterPT && !isCounterRule(e));
+      layerEffects = layerEffects.filter(e => !e._judgedAfterPT && !isCounterRule(e));
     }
 
     // At the start of Layer 4, sync hasChangeling from the current abilities (isAllCreatureTypes comes
@@ -658,9 +690,10 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     }
   }
 
-  if (afterPTEffects.length && layer6Results) {
+  for (const [lateEffects, applied] of [[afterPTEffects, appliedSourceIds], [counterRuleEffects, new Set()]]) {
+    if (!lateEffects.length || !layer6Results) continue;
     const { logs, logReasons, applicationLogs } = applyLayerGlobal(
-      afterPTEffects, allStates, allPermanents, tracedIds, appliedSourceIds, abilityGroupAffectedPerms, abilityGroupRejectedPerms
+      lateEffects, allStates, allPermanents, tracedIds, applied, abilityGroupAffectedPerms, abilityGroupRejectedPerms
     );
     for (const [id, layer6Result] of layer6Results) {
       if (!layer6Result.applicationLog.length) layer6Result.orderLog = [];
@@ -668,12 +701,12 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       Object.assign(layer6Result.orderLogReasons, logReasons);
       layer6Result.applicationLog.push(...applicationLogs.get(id));
       // The traits now stand from layer 6 on in the inspector's before/after states.
-      const traits = (allStates.get(id) || {}).traits || [];
+      const { traits = [], cantHaveCounters = null } = allStates.get(id) || {};
       let from6 = false;
       for (const L of results.get(id).layers) {
-        if (from6 && L.stateBefore) L.stateBefore.traits = traits.slice();
+        if (from6 && L.stateBefore) Object.assign(L.stateBefore, { traits: traits.slice(), cantHaveCounters });
         if (L === layer6Result) from6 = true;
-        if (from6 && L.stateAfter) L.stateAfter.traits = traits.slice();
+        if (from6 && L.stateAfter) Object.assign(L.stateAfter, { traits: traits.slice(), cantHaveCounters });
       }
     }
   }
@@ -712,7 +745,8 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     finalStates.set(p.id, snap);
     results.set(p.id, { base: snap, layers: [], final: snap, phasedOut: true });
   }
-  for (const result of results.values()) result.finalStates = finalStates;
+  const playerCounterRules = _playerCounterRules(workingEffects, allStates);
+  for (const result of results.values()) Object.assign(result, { finalStates, playerCounterRules });
 
   return results;
 }

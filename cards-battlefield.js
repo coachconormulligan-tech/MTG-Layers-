@@ -1681,6 +1681,13 @@ const Battlefield = {
     // A Room enters with both doors locked: nothing applies until one is unlocked.
     if (perm.isRoom && perm.roomFaces) this._applyRoomLocks(perm);
     this.updateLabels();
+    // Loyalty counters are put on it as it enters (CR 122.6, 614.17d): none for The Aetherspark, an artifact, under Solemnity.
+    // (A restored board writes its saved counters over these.)
+    if (perm.counters.loyalty && this.counterStop(perm.id, 'loyalty')) {
+      delete perm.counters.loyalty;
+      delete perm.counterTimestamps.loyalty;
+      this._invalidate();
+    }
     return perm;
   },
 
@@ -3172,16 +3179,38 @@ const Battlefield = {
   },
 
   /* Counter management */
+  /* Whether some text on the board may say counters can't be put somewhere: parsed as an effect, or copied or
+     exchanged onto another permanent. Without it no board has to be evaluated to place a counter. */
+  _mayStopCounters() {
+    return this.effects.some(e => (e.params && e.params.cantHaveCounters) || e.type === EFFECT_TYPE.COPY || e.type === EFFECT_TYPE.TEXT_CHANGE);
+  },
+  /* What stops a counter of this kind being put on a permanent now ("can't have counters put on it": Tatterkite,
+     Solemnity, Melira's -1/-1), { kind, by }, or null. Counters already on it stay and can be removed
+     (CR 614.17a). A mutate stack is one permanent: its top card's state. */
+  counterStop(permId, counterType) {
+    if (!this._mayStopCounters()) return null;
+    const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
+    return _cantHaveCounterEntry(st && st.cantHaveCounters, counterType);
+  },
+  /* The same for a player's own counters ("Players can't get counters", "You can't get poison counters"). */
+  playerCounterStop(playerId, counterType) {
+    if (!this._mayStopCounters()) return null;
+    this.getAllFinalStates();
+    return _cantHaveCounterEntry((this._playerCounterRules || []).filter(r => r.playerId === playerId), counterType);
+  },
+
+  /* Refused (false) when the counter can't be put there: the counter controls say why (Conor, 2026-12-21). */
   addCounter(permId, counterType, count = 1) {
-    this._invalidate();
     const perm = this.getPermById(permId);
-    if (!perm) return;
+    if (!perm || this.counterStop(permId, counterType)) return false;
+    this._invalidate();
     if (!perm.counters) perm.counters = {};
     if (!perm.counterTimestamps) perm.counterTimestamps = {};
     perm.counters[counterType] = (perm.counters[counterType] || 0) + count;
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
+    return true;
   },
 
   removeCounter(permId, counterType, count = 1) {
@@ -3387,6 +3416,7 @@ const Battlefield = {
       for (const p of realPerms) map.set(p.id, result.finalStates.get(p.id) || _fallback(p));
       this._cachedFinalStates = map;
       this._cachedFinalStatesVersion = this._cacheVersion;
+      this._playerCounterRules = result.playerCounterRules;
     }
     return result;
   },
@@ -3467,6 +3497,7 @@ const Battlefield = {
       phasedOut: !!p.phasedOut || undefined });
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
     const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0));
+    this._playerCounterRules = [];
     const cache = (map) => { this._cachedFinalStates = map; this._cachedFinalStatesVersion = this._cacheVersion; return map; };
     const fallbackMap = () => cache(new Map(realPerms.map(p => [p.id, _fallback(p)])));
     if (realPerms.length === 0) return cache(new Map());
@@ -3476,6 +3507,7 @@ const Battlefield = {
     const r = traces.get(realPerms[0].id);
     if (!r || !r.finalStates) return fallbackMap();
     cache(new Map(realPerms.map(p => [p.id, r.finalStates.get(p.id) || _fallback(p)])));
+    this._playerCounterRules = r.playerCounterRules;
     // Keep every permanent's inspector trace so card clicks require no dependency work.
     this._inspectorCache = traces;
     this._inspectorCacheVersion = this._cacheVersion;

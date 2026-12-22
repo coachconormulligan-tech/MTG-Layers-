@@ -70,9 +70,11 @@ function buildCardMenuItems(permId) {
   }
 
   sep();
-  items.push({ label: 'Add a counter', children: _cardMenuCounterTypes(p).map(c => (
-    { label: c.label, run: () => modifyCounter(permId, c.type, 1) }
-  )) });
+  // (One that can't be put on it is off, beside what stops it: Solemnity, Tatterkite.)
+  items.push({ label: 'Add a counter', children: _cardMenuCounterTypes(p).map(c => {
+    const stop = Battlefield.counterStop(permId, c.type);
+    return { label: c.label, hint: stop ? stop.by : '', off: stop ? _counterStopText(stop) : '', run: () => modifyCounter(permId, c.type, 1) };
+  }) });
   const present = Object.entries(p.counters || {}).filter(([, n]) => n > 0);
   if (present.length) {
     items.push({ label: 'Remove a counter', children: present.map(([type, n]) => (
@@ -141,7 +143,7 @@ function openCardMenu(event, permId) {
       </div>`;
     }
     const i = _cardMenuActions.push(it.run) - 1;
-    return `<button class="card-menu-item${it.danger ? ' card-menu-danger' : ''}" onclick="_cardMenuRun(${i})">
+    return `<button class="card-menu-item${it.danger ? ' card-menu-danger' : ''}" onclick="_cardMenuRun(${i})"${it.off ? ` disabled title="${escapeAttr(it.off)}"` : ''}>
       <span class="card-menu-label">${escapeHtml(it.label)}${it.hint ? `<span class="card-menu-hint">${escapeHtml(it.hint)}</span>` : ''}</span>${it.key ? `<kbd class="card-menu-key">${escapeHtml(it.key)}</kbd>` : ''}
     </button>`;
   };

@@ -2114,8 +2114,10 @@ body.utility-page-open .utility-page-shell { display: block; }
 .class-level-label { font-size: 12px; font-weight: 600; flex: 1; }
 .class-level-buttons { display: flex; align-items: center; gap: 4px; }
 .class-level-value { font-size: 14px; font-weight: 700; min-width: 20px; text-align: center; color: var(--gold); }
-.counter-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-.counter-btn:disabled:hover { border-color: var(--border); }
+.counter-btn:disabled, .gs-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.counter-btn:disabled:hover, .gs-btn:disabled:hover { border-color: var(--border); }
+.counter-add .btn:disabled, .counter-select:disabled { opacity: 0.4; cursor: not-allowed; }
+.counter-stop { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--text-dim); }
 /* [END: MODAL] */
 
 
@@ -3096,6 +3098,8 @@ body.utility-page-open .landing-page { display: none; }
   cursor: pointer;
 }
 .card-menu-item:hover, .card-menu-item:focus-visible { background: var(--surface-hover); outline: none; }
+.card-menu-item:disabled { color: var(--text-dim); cursor: not-allowed; }
+.card-menu-item:disabled:hover { background: transparent; }
 .card-menu-danger { color: var(--red); }
 .card-menu-hint { margin-left: var(--sp-4); font-size: var(--fs-xs); color: var(--text-dim); }
 .card-menu-key {

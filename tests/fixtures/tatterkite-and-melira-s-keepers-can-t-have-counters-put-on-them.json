@@ -1,0 +1,1931 @@
+{
+ "name": "Tatterkite and Melira's Keepers can't have counters put on them",
+ "notes": "Refused on each, and on a Clone of Tatterkite; the Bears beside them take a counter. A Tatterkite that lost its abilities (Darksteel Mutation) takes one (CR 613.11).",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Tatterkite"
+   },
+   {
+    "add": "Melira's Keepers"
+   },
+   {
+    "add": "Grizzly Bears"
+   },
+   {
+    "add": "Clone"
+   },
+   {
+    "copy": [
+     "@Clone",
+     "@Tatterkite"
+    ]
+   },
+   {
+    "add": "Tatterkite",
+    "as": "T2"
+   },
+   {
+    "add": "Darksteel Mutation"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@Darksteel Mutation",
+     "@T2"
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@Tatterkite",
+     "+1/+1",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@Melira's Keepers",
+     "flying",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@Grizzly Bears",
+     "+1/+1",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@Clone",
+     "+1/+1",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@T2",
+     "+1/+1",
+     1
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Melira's Keepers",
+   "final": {
+    "cantHaveCounters": [
+     "all"
+    ],
+    "counters": {
+     "$excludes": []
+    },
+    "power": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "cantHaveCounters": {
+     "$excludes": [
+      "all",
+      "+1/+1",
+      "-1/-1"
+     ]
+    },
+    "counters": {
+     "+1/+1": 1
+    },
+    "power": 3
+   }
+  },
+  {
+   "perm": "Tatterkite A",
+   "final": {
+    "counters": {
+     "$excludes": []
+    },
+    "cantHaveCounters": [
+     "all"
+    ],
+    "traits": {
+     "$excludes": [
+      "Can't have counters put on it"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "counters": {
+     "$excludes": []
+    },
+    "cantHaveCounters": [
+     "all"
+    ]
+   }
+  },
+  {
+   "perm": "Tatterkite B",
+   "final": {
+    "counters": {
+     "+1/+1": 1
+    },
+    "cantHaveCounters": {
+     "$excludes": [
+      "all"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+     "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e",
+     "multiverse_ids": [
+      142030
+     ],
+     "mtgo_id": 29373,
+     "mtgo_foil_id": 29374,
+     "tcgplayer_id": 18812,
+     "cardmarket_id": 19278,
+     "name": "Tatterkite",
+     "lang": "en",
+     "released_at": "2008-05-02",
+     "uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+     "scryfall_uri": "https://scryfall.com/card/shm/264/tatterkite?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:38:28Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "normal": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "large": "https://cards.scryfall.io/large/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "png": "https://cards.scryfall.io/png/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.png?1783942708",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "grid": "https://cards.scryfall.io/grid/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "display": "https://cards.scryfall.io/display/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "art": "https://cards.scryfall.io/art/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "crop": "https://cards.scryfall.io/crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Scarecrow",
+     "oracle_text": "Flying\nThis creature can't have counters put on it.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set": "shm",
+     "set_name": "Shadowmoor",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ashm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/shm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9505f124-f152-48ce-b0d3-097abdda8e3e&unique=prints",
+     "collector_number": "264",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"I rigged it together from wicker and scrap, yet somehow I find it unalterably perfect.\"\n—Braenna, cobblesmith",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Ron Brown",
+     "artist_ids": [
+      "9abb9627-bfb2-4d4a-8908-164dd5433dcb"
+     ],
+     "illustration_id": "a6a03efb-7b6b-49ed-9d20-715a318dd316",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19797,
+     "penny_rank": 14116,
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "3.63",
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": "2.53",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=142030&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTatterkite",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTatterkite",
+      "edhrec": "https://edhrec.com/route/?cc=Tatterkite"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F18812%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=19278&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/29373?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "d9a935b4-347c-46d9-a7c5-8c5079948959",
+     "oracle_id": "6f2f4c31-74dc-4a52-96ad-94c3d51398d1",
+     "multiverse_ids": [
+      213796
+     ],
+     "mtgo_id": 39441,
+     "mtgo_foil_id": 39442,
+     "tcgplayer_id": 39081,
+     "cardmarket_id": 245293,
+     "name": "Melira's Keepers",
+     "lang": "en",
+     "released_at": "2011-02-04",
+     "uri": "https://api.scryfall.com/cards/d9a935b4-347c-46d9-a7c5-8c5079948959",
+     "scryfall_uri": "https://scryfall.com/card/mbs/83/meliras-keepers?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:16:14Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.jpg?1783941374",
+      "normal": "https://cards.scryfall.io/normal/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.jpg?1783941374",
+      "large": "https://cards.scryfall.io/large/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.jpg?1783941374",
+      "png": "https://cards.scryfall.io/png/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.png?1783941374",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.jpg?1783941374",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.jpg?1783941374",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.webp?1783941374",
+      "grid": "https://cards.scryfall.io/grid/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.webp?1783941374",
+      "display": "https://cards.scryfall.io/display/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.webp?1783941374",
+      "art": "https://cards.scryfall.io/art/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.webp?1783941374",
+      "crop": "https://cards.scryfall.io/crop/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.webp?1783941374",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/9/d9a935b4-347c-46d9-a7c5-8c5079948959.jpg?1783941374"
+     },
+     "mana_cost": "{4}{G}",
+     "cmc": 5,
+     "type_line": "Creature — Human Warrior",
+     "oracle_text": "This creature can't have counters put on it.",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "f46c57e3-9301-4006-a6ca-06f3f65961fb",
+     "set": "mbs",
+     "set_name": "Mirrodin Besieged",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/f46c57e3-9301-4006-a6ca-06f3f65961fb",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ambs&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mbs?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d9a935b4-347c-46d9-a7c5-8c5079948959/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6f2f4c31-74dc-4a52-96ad-94c3d51398d1&unique=prints",
+     "collector_number": "83",
+     "digital": false,
+     "rarity": "uncommon",
+     "watermark": "mirran",
+     "flavor_text": "Her warriors are the last defense against the coming storm.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Eric Deschamps",
+     "artist_ids": [
+      "37970e22-9cee-44c1-af44-5ee27cf26b76"
+     ],
+     "illustration_id": "01a534f7-8c79-4b06-9e1a-badc9fa39680",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 32499,
+     "penny_rank": 16249,
+     "prices": {
+      "usd": "0.03",
+      "usd_foil": "0.28",
+      "usd_etched": null,
+      "eur": "0.06",
+      "eur_foil": "0.22",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=213796&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMelira%2527s%2BKeepers",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMelira%2527s%2BKeepers",
+      "edhrec": "https://edhrec.com/route/?cc=Melira%27s+Keepers"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F39081%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=245293&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/39441?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "+1/+1": 1
+    },
+    "counterTimestamps": {
+     "+1/+1": 8
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+     "multiverse_ids": [
+      370622
+     ],
+     "mtgo_id": 49591,
+     "mtgo_foil_id": 49592,
+     "tcgplayer_id": 69958,
+     "cardmarket_id": 262938,
+     "name": "Clone",
+     "lang": "en",
+     "released_at": "2013-07-19",
+     "uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "scryfall_uri": "https://scryfall.com/card/m14/47/clone?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:52:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "large": "https://cards.scryfall.io/large/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "png": "https://cards.scryfall.io/png/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.png?1783939937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "display": "https://cards.scryfall.io/display/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "art": "https://cards.scryfall.io/art/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set": "m14",
+     "set_name": "Magic 2014",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am14&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m14?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42226b87-0746-4ebf-9fd0-108d508462af&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "He knows your strengths, your weaknesses, and the shape of that unfortunate birthmark on your backside.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "2d71423d-b095-47bd-bf25-0723bd5b9d82",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3646,
+     "penny_rank": 7245,
+     "prices": {
+      "usd": "0.63",
+      "usd_foil": "1.52",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "1.03",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=370622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DClone",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DClone",
+      "edhrec": "https://edhrec.com/route/?cc=Clone"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F69958%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=262938&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/49591?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+     "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e",
+     "multiverse_ids": [
+      142030
+     ],
+     "mtgo_id": 29373,
+     "mtgo_foil_id": 29374,
+     "tcgplayer_id": 18812,
+     "cardmarket_id": 19278,
+     "name": "Tatterkite",
+     "lang": "en",
+     "released_at": "2008-05-02",
+     "uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+     "scryfall_uri": "https://scryfall.com/card/shm/264/tatterkite?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:38:28Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "normal": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "large": "https://cards.scryfall.io/large/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "png": "https://cards.scryfall.io/png/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.png?1783942708",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "grid": "https://cards.scryfall.io/grid/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "display": "https://cards.scryfall.io/display/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "art": "https://cards.scryfall.io/art/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "crop": "https://cards.scryfall.io/crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Scarecrow",
+     "oracle_text": "Flying\nThis creature can't have counters put on it.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set": "shm",
+     "set_name": "Shadowmoor",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ashm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/shm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9505f124-f152-48ce-b0d3-097abdda8e3e&unique=prints",
+     "collector_number": "264",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"I rigged it together from wicker and scrap, yet somehow I find it unalterably perfect.\"\n—Braenna, cobblesmith",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Ron Brown",
+     "artist_ids": [
+      "9abb9627-bfb2-4d4a-8908-164dd5433dcb"
+     ],
+     "illustration_id": "a6a03efb-7b6b-49ed-9d20-715a318dd316",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19797,
+     "penny_rank": 14116,
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "3.63",
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": "2.53",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=142030&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTatterkite",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTatterkite",
+      "edhrec": "https://edhrec.com/route/?cc=Tatterkite"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F18812%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=19278&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/29373?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+     "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e",
+     "multiverse_ids": [
+      142030
+     ],
+     "mtgo_id": 29373,
+     "mtgo_foil_id": 29374,
+     "tcgplayer_id": 18812,
+     "cardmarket_id": 19278,
+     "name": "Tatterkite",
+     "lang": "en",
+     "released_at": "2008-05-02",
+     "uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+     "scryfall_uri": "https://scryfall.com/card/shm/264/tatterkite?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:38:28Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "normal": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "large": "https://cards.scryfall.io/large/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "png": "https://cards.scryfall.io/png/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.png?1783942708",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "grid": "https://cards.scryfall.io/grid/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "display": "https://cards.scryfall.io/display/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "art": "https://cards.scryfall.io/art/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "crop": "https://cards.scryfall.io/crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Scarecrow",
+     "oracle_text": "Flying\nThis creature can't have counters put on it.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set": "shm",
+     "set_name": "Shadowmoor",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ashm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/shm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9505f124-f152-48ce-b0d3-097abdda8e3e&unique=prints",
+     "collector_number": "264",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"I rigged it together from wicker and scrap, yet somehow I find it unalterably perfect.\"\n—Braenna, cobblesmith",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Ron Brown",
+     "artist_ids": [
+      "9abb9627-bfb2-4d4a-8908-164dd5433dcb"
+     ],
+     "illustration_id": "a6a03efb-7b6b-49ed-9d20-715a318dd316",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19797,
+     "penny_rank": 14116,
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "3.63",
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": "2.53",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=142030&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTatterkite",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTatterkite",
+      "edhrec": "https://edhrec.com/route/?cc=Tatterkite"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F18812%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=19278&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/29373?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "+1/+1": 1
+    },
+    "counterTimestamps": {
+     "+1/+1": 9
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "6e776a1e-266d-4b30-83da-be4721a55ed2",
+     "oracle_id": "05a4f8ff-49da-42af-add5-6248c4b0644b",
+     "multiverse_ids": [],
+     "resource_id": "474FBBEC5C44217FE6F4D5303E1F2E19BC0979C85C476270E3B652501649244A",
+     "mtgo_id": 148755,
+     "tcgplayer_id": 687396,
+     "cardmarket_id": 881464,
+     "name": "Darksteel Mutation",
+     "lang": "en",
+     "released_at": "2026-04-24",
+     "uri": "https://api.scryfall.com/cards/6e776a1e-266d-4b30-83da-be4721a55ed2",
+     "scryfall_uri": "https://scryfall.com/card/soc/142/darksteel-mutation?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:50:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810",
+      "normal": "https://cards.scryfall.io/normal/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810",
+      "large": "https://cards.scryfall.io/large/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810",
+      "png": "https://cards.scryfall.io/png/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.png?1783903810",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.webp?1783903810",
+      "grid": "https://cards.scryfall.io/grid/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.webp?1783903810",
+      "display": "https://cards.scryfall.io/display/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.webp?1783903810",
+      "art": "https://cards.scryfall.io/art/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.webp?1783903810",
+      "crop": "https://cards.scryfall.io/crop/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.webp?1783903810",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nEnchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "97fab8d1-480a-419d-ab14-663968e29b9c",
+     "set": "soc",
+     "set_name": "Secrets of Strixhaven Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/97fab8d1-480a-419d-ab14-663968e29b9c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asoc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/soc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6e776a1e-266d-4b30-83da-be4721a55ed2/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A05a4f8ff-49da-42af-add5-6248c4b0644b&unique=prints",
+     "collector_number": "142",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Infinitely powerless.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Daniel Ljunggren",
+     "artist_ids": [
+      "0fbd4798-76eb-46d5-a5d4-1e3a25870e34"
+     ],
+     "illustration_id": "9b440305-2cb6-4695-b7c1-cca54c6882bc",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 591,
+     "prices": {
+      "usd": "1.49",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.20",
+      "eur_foil": null,
+      "tix": "0.58"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDarksteel%2BMutation",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDarksteel%2BMutation",
+      "edhrec": "https://edhrec.com/route/?cc=Darksteel+Mutation"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F687396%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=881464&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/148755?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_5",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 7,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Tatterkite A",
+    "final": {
+     "name": "Tatterkite",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Scarecrow"
+     ],
+     "power": 2,
+     "toughness": 1,
+     "colors": [],
+     "abilities": [
+      "Flying",
+      "This creature can't have counters put on it."
+     ],
+     "cantHaveCounters": [
+      "all"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Tatterkite"
+     ]
+    }
+   },
+   {
+    "perm": "Melira's Keepers",
+    "final": {
+     "name": "Melira's Keepers",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Warrior"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "This creature can't have counters put on it."
+     ],
+     "cantHaveCounters": [
+      "all"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Melira's Keepers"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "counters": {
+      "+1/+1": 1
+     }
+    },
+    "changedBy": {
+     "7c": [
+      "Grizzly Bears"
+     ]
+    }
+   },
+   {
+    "perm": "Clone",
+    "final": {
+     "name": "Tatterkite",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Scarecrow"
+     ],
+     "power": 2,
+     "toughness": 1,
+     "colors": [],
+     "abilities": [
+      "Flying",
+      "This creature can't have counters put on it."
+     ],
+     "oracleTextModified": true,
+     "cantHaveCounters": [
+      "all"
+     ]
+    },
+    "changedBy": {
+     "1": [
+      "Tatterkite"
+     ],
+     "6": [
+      "Tatterkite"
+     ]
+    }
+   },
+   {
+    "perm": "Tatterkite B",
+    "final": {
+     "name": "Tatterkite",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Insect"
+     ],
+     "power": 1,
+     "toughness": 2,
+     "colors": [],
+     "abilities": [
+      "Indestructible"
+     ],
+     "allAbilitiesRemoved": true,
+     "counters": {
+      "+1/+1": 1
+     },
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Darksteel Mutation"
+     ],
+     "6": [
+      "Darksteel Mutation",
+      "Darksteel Mutation"
+     ],
+     "7b": [
+      "Darksteel Mutation"
+     ],
+     "7c": [
+      "Tatterkite"
+     ]
+    }
+   },
+   {
+    "perm": "Darksteel Mutation",
+    "final": {
+     "name": "Darksteel Mutation",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "Enchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "1": [
+    "Tatterkite"
+   ],
+   "4": [
+    "Darksteel Mutation"
+   ],
+   "6": [
+    "Darksteel Mutation",
+    "Darksteel Mutation",
+    "Tatterkite",
+    "Melira's Keepers",
+    "Tatterkite",
+    "Tatterkite"
+   ],
+   "7b": [
+    "Darksteel Mutation"
+   ],
+   "7c": [
+    "Grizzly Bears",
+    "Tatterkite"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Tatterkite",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Can't have counters put on it",
+     "cantHaveCounters": [
+      "all"
+     ],
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Melira's Keepers",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Can't have counters put on it",
+     "cantHaveCounters": [
+      "all"
+     ],
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Grizzly Bears",
+    "layer": "7c",
+    "type": "add_counters",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "count": 1,
+     "counterType": "+1/+1",
+     "powerMod": 1,
+     "toughnessMod": 1
+    }
+   },
+   {
+    "source": "Clone",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Tatterkite A",
+     "copySource": {
+      "artist": "Ron Brown",
+      "artist_ids": [
+       "9abb9627-bfb2-4d4a-8908-164dd5433dcb"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 19278,
+      "cmc": 3,
+      "collector_number": "264",
+      "color_identity": [],
+      "colors": [],
+      "digital": false,
+      "edhrec_rank": 19797,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "flavor_text": "\"I rigged it together from wicker and scrap, yet somehow I find it unalterably perfect.\"\n—Braenna, cobblesmith",
+      "foil": true,
+      "frame": "2003",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+      "illustration_id": "a6a03efb-7b6b-49ed-9d20-715a318dd316",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T11:38:28Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+       "crop": "https://cards.scryfall.io/crop/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+       "display": "https://cards.scryfall.io/display/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+       "grid": "https://cards.scryfall.io/grid/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708",
+       "jpeg": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+       "large": "https://cards.scryfall.io/large/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+       "normal": "https://cards.scryfall.io/normal/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+       "png": "https://cards.scryfall.io/png/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.png?1783942708",
+       "small": "https://cards.scryfall.io/small/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.jpg?1783942708",
+       "thumb": "https://cards.scryfall.io/thumb/front/d/f/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9.webp?1783942708"
+      },
+      "keywords": [
+       "Flying"
+      ],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "not_legal",
+       "commander": "legal",
+       "competitivebrawl": "not_legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "not_legal",
+       "historic": "not_legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "not_legal",
+       "pioneer": "not_legal",
+       "predh": "legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "not_legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{3}",
+      "mtgo_foil_id": 29374,
+      "mtgo_id": 29373,
+      "multiverse_ids": [
+       142030
+      ],
+      "name": "Tatterkite",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "9505f124-f152-48ce-b0d3-097abdda8e3e",
+      "oracle_text": "Flying\nThis creature can't have counters put on it.",
+      "oversized": false,
+      "penny_rank": 14116,
+      "power": "2",
+      "prices": {
+       "eur": "0.27",
+       "eur_foil": "2.53",
+       "tix": "0.03",
+       "usd": "0.29",
+       "usd_etched": null,
+       "usd_foil": "3.63"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9505f124-f152-48ce-b0d3-097abdda8e3e&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/29373?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=19278&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F18812%3Fpage%3D1"
+      },
+      "rarity": "uncommon",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Tatterkite",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=142030&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTatterkite",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTatterkite"
+      },
+      "released_at": "2008-05-02",
+      "reprint": false,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/shm?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/shm/264/tatterkite?utm_source=api",
+      "set": "shm",
+      "set_id": "c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+      "set_name": "Shadowmoor",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ashm&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+      "story_spotlight": false,
+      "tcgplayer_id": 18812,
+      "textless": false,
+      "toughness": "1",
+      "type_line": "Artifact Creature — Scarecrow",
+      "uri": "https://api.scryfall.com/cards/dfaf852c-b8a9-44d4-b2cd-3f1e071a8be9",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Tatterkite",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Can't have counters put on it",
+     "cantHaveCounters": [
+      "all"
+     ],
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Tatterkite",
+    "layer": "7c",
+    "type": "add_counters",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "count": 1,
+     "counterType": "+1/+1",
+     "powerMod": 1,
+     "toughnessMod": 1
+    }
+   },
+   {
+    "source": "Darksteel Mutation",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Indestructible"
+    }
+   },
+   {
+    "source": "Darksteel Mutation",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Tatterkite B",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Insect"
+     ],
+     "types": [
+      "Artifact",
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Darksteel Mutation",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "target": "Tatterkite B",
+    "params": {
+     "replaceWith": [
+      "Indestructible"
+     ]
+    }
+   },
+   {
+    "source": "Darksteel Mutation",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Tatterkite B",
+    "params": {
+     "power": 0,
+     "toughness": 1
+    }
+   }
+  ]
+ }
+}
