@@ -1,0 +1,128 @@
+{
+  "name": "Spider-Woman: her target alone can't become untapped while you control her",
+  "notes": "It holds though she loses all abilities (the effect is the fired ability's, CR 611.2) and whoever controls the target.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Spider-Woman, Secret Agent"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "fire": "@Spider-Woman, Secret Agent",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Frozen in Ice"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Frozen in Ice",
+        "@Spider-Woman, Secret Agent"
+      ]
+    },
+    {
+      "add": "Act of Treason",
+      "spell": true,
+      "as": "s"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@s",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Runeclaw Bear"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Spider-Woman, Secret Agent"
+        ]
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "targetCandidates": {
+        "perm": "Spider-Woman, Secret Agent (trigger)"
+      },
+      "are": [
+        "Runeclaw Bear",
+        "Grizzly Bears"
+      ]
+    }
+  ]
+}

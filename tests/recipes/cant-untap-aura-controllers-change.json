@@ -1,0 +1,71 @@
+{
+  "name": "Blossombind keeps its creature tapped whoever controls either of them",
+  "notes": "Its rule names the enchanted creature, not a player.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Blossombind"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Act of Treason",
+      "spell": true,
+      "as": "s"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@s",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Blossombind"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "controller": "player_0"
+      }
+    }
+  ]
+}

@@ -1140,7 +1140,12 @@ const Battlefield = {
     if (this._restoringBoard || this._noTapCosts || !src || !_isPermanent(src)) return;
     const dir = this._tapCostOf(fullText);
     if (!dir || (dir === 'tap') === !!src.tapped) return;
-    this.toggleTapped(src.id);
+    // A {Q} cost can't be paid by a permanent that can't become untapped (CR 614.17b): the ability is still fired, to show what it does,
+    // but the source stays tapped and the ability's row says so (Conor, 2026-12-22).
+    const stop = dir === 'untap' ? this.untapStop(src.id) : null;
+    this._invalidate();   // (the board was read with the ability half built)
+    if (stop) { pseudo._costUnpaid = { name: src.name, by: stop.by }; return; }
+    this._flipTapped(src);
     pseudo._costTap = { id: src.id, dir };
   },
   _undoTapCost(pseudo) {
@@ -1148,7 +1153,8 @@ const Battlefield = {
     if (!made) return;
     pseudo._costTap = null;
     const src = this.getPermById(made.id);
-    if (src && (made.dir === 'tap') === !!src.tapped) this.toggleTapped(made.id);
+    // (Taking a payment back is no untapping: "can't become untapped" does not stop it.)
+    if (src && (made.dir === 'tap') === !!src.tapped) this._flipTapped(src);
   },
 
   addActivatedAbility(sourcePermId, abilityIdx, effectText, fullText, firedAtStates, savedGuesses) {
@@ -2020,15 +2026,28 @@ const Battlefield = {
     if (removingPerm && (removingPerm.traits || []).includes('Attacking')) this.syncCombat();
   },
 
+  /* What stops a permanent becoming untapped now ("can't become untapped": Blossombind, Frozen in Ice, Spider-Woman's target), { by },
+     or null. "Doesn't untap during its controller's untap step" stops no other untapping, so it is not one. A mutate stack is one
+     permanent: its top card's state. Read only where some text may say so, as counterStop. */
+  untapStop(permId) {
+    if (!this._mayStop('cantUntap')) return null;
+    const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
+    return (st && st.cantUntap && st.cantUntap[0]) || null;
+  },
+  /* Returns false when a tapped permanent can't become untapped: the tap controls say why (Conor, 2026-12-22). It can still be tapped. */
   toggleTapped(id) {
-    this._invalidate();
     const perm = this.getPermById(id);
-    if (perm) {
-      perm.tapped = !perm.tapped;
-      if (!perm.traits) perm.traits = [];
-      if (!perm.tapped) perm.traits = perm.traits.filter(t => t !== 'Tapped');
-      else if (!perm.traits.includes('Tapped')) perm.traits.push('Tapped');
-    }
+    if (!perm || (perm.tapped && this.untapStop(id))) return false;
+    this._flipTapped(perm);
+    return true;
+  },
+  /* Turn it, whatever the rules say: for toggleTapped, and paying or taking back a cost. */
+  _flipTapped(perm) {
+    this._invalidate();
+    perm.tapped = !perm.tapped;
+    if (!perm.traits) perm.traits = [];
+    if (!perm.tapped) perm.traits = perm.traits.filter(t => t !== 'Tapped');
+    else if (!perm.traits.includes('Tapped')) perm.traits.push('Tapped');
   },
 
   /* Toggle the 'Attacking' trait on a creature (mutually exclusive with 'Blocking'). Only a creature of the player whose turn it is may
@@ -3179,22 +3198,22 @@ const Battlefield = {
   },
 
   /* Counter management */
-  /* Whether some text on the board may say counters can't be put somewhere: parsed as an effect, or copied or
-     exchanged onto another permanent. Without it no board has to be evaluated to place a counter. */
-  _mayStopCounters() {
-    return this.effects.some(e => (e.params && e.params.cantHaveCounters) || e.type === EFFECT_TYPE.COPY || e.type === EFFECT_TYPE.TEXT_CHANGE);
+  /* Whether some text on the board may give a rule the controls ask about ('cantHaveCounters', 'cantUntap'): parsed as an effect, or
+     copied or exchanged onto another permanent. Without it no board has to be evaluated to place a counter or untap a card. */
+  _mayStop(rule) {
+    return this.effects.some(e => (e.params && e.params[rule]) || e.type === EFFECT_TYPE.COPY || e.type === EFFECT_TYPE.TEXT_CHANGE);
   },
   /* What stops a counter of this kind being put on a permanent now ("can't have counters put on it": Tatterkite,
      Solemnity, Melira's -1/-1), { kind, by }, or null. Counters already on it stay and can be removed
      (CR 614.17a). A mutate stack is one permanent: its top card's state. */
   counterStop(permId, counterType) {
-    if (!this._mayStopCounters()) return null;
+    if (!this._mayStop('cantHaveCounters')) return null;
     const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
     return _cantHaveCounterEntry(st && st.cantHaveCounters, counterType);
   },
   /* The same for a player's own counters ("Players can't get counters", "You can't get poison counters"). */
   playerCounterStop(playerId, counterType) {
-    if (!this._mayStopCounters()) return null;
+    if (!this._mayStop('cantHaveCounters')) return null;
     this.getAllFinalStates();
     return _cantHaveCounterEntry((this._playerCounterRules || []).filter(r => r.playerId === playerId), counterType);
   },
@@ -3990,6 +4009,8 @@ const Battlefield = {
         phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
         // The source a {T} / {Q} cost tapped or untapped (_payTapCost).
         costTap: p._costTap ? { id: p._costTap.id, dir: p._costTap.dir } : undefined,
+        // Or could not be untapped for it (_payTapCost).
+        costUnpaid: p._costUnpaid ? { ...p._costUnpaid } : undefined,
         // Player-level targets (chosen opponent / player / enchanted player) live on the pseudo-perm as on real perms: a triggered ability that
         // targets an opponent would otherwise lose its choice on restore.
         targetOpponentPlayerId: p._targetOpponentPlayerId || null,
@@ -4366,6 +4387,8 @@ const Battlefield = {
     for (const f of data.firedAbilities || []) {
       const pseudo = f.costTap && idMap[f.id] && this.getPermById(idMap[f.id]);
       if (pseudo && idMap[f.costTap.id]) pseudo._costTap = { id: idMap[f.costTap.id], dir: f.costTap.dir };
+      const unpaid = f.costUnpaid && idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (unpaid) unpaid._costUnpaid = { ...f.costUnpaid };
     }
     for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
       const pseudo = f.face && idMap[f.id] && this.getPermById(idMap[f.id]);

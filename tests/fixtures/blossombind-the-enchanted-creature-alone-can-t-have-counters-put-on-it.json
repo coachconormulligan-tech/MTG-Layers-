@@ -757,14 +757,19 @@
      "cantHaveCounters": [
       "all"
      ],
+     "cantUntap": [
+      "Blossombind"
+     ],
      "traits": [
       "Enchanted",
+      "Can't become untapped",
       "Can't have counters put on it"
      ]
     },
     "changedBy": {
      "6": [
       "Runeclaw Bear",
+      "Blossombind",
       "Blossombind"
      ]
     }
@@ -798,6 +803,7 @@
   "order": {
    "6": [
     "Runeclaw Bear",
+    "Blossombind",
     "Blossombind"
    ],
    "7c": [
@@ -826,6 +832,20 @@
     "selfTarget": true,
     "params": {
      "keyword": "Flying"
+    }
+   },
+   {
+    "source": "Blossombind",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Runeclaw Bear",
+    "params": {
+     "ability": "Can't become untapped",
+     "cantUntap": true,
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
     }
    },
    {

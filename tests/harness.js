@@ -67,6 +67,7 @@ function _summarizeState(st) {
   if (st.counters && Object.keys(st.counters).length) s.counters = _plain(st.counters);
   if (st.cantHave && st.cantHave.length) s.cantHave = st.cantHave.map(e => e.ability === null ? 'abilities' : e.ability);
   if (st.cantHaveCounters && st.cantHaveCounters.length) s.cantHaveCounters = st.cantHaveCounters.map(e => e.kind);
+  if (st.cantUntap && st.cantUntap.length) s.cantUntap = st.cantUntap.map(e => e.by);
   if (st.traits && st.traits.length) s.traits = st.traits.slice();
   return s;
 }
@@ -124,6 +125,12 @@ function cdaAbilityLists() {
 function playerCounterStops() {
   return Battlefield.players.map(pl => ({ player: pl.name,
     kinds: ['poison', 'experience'].filter(k => Battlefield.playerCounterStop(pl.id, k)) }));
+}
+
+// The fired abilities whose {Q} cost could not be paid, by name, with what stopped it (_costUnpaid,
+// said on the ability's row). Kept out of the summary; "costUnpaid" asserts read it.
+function unpaidCosts() {
+  return Battlefield.permanents.filter(p => p._costUnpaid).map(p => ({ perm: p.name, by: p._costUnpaid.by }));
 }
 
 // The inspector's change lines ("Added ability …") of each effect on each permanent, by layer. Kept
@@ -472,6 +479,7 @@ function buildFromRecipe(recipe, cards) {
       out.targetCandidates = targetCandidateLists();
       out.changeLogs = changeLogs();
       out.playerCounterStops = playerCounterStops();
+      out.unpaidCosts = unpaidCosts();
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }

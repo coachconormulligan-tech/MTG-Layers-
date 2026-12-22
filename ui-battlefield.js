@@ -437,6 +437,7 @@ function renderBattlefield() {
     const hasSBA = sbaIds.has(p.id);
     const sbaReasons = [[legendViolationIds, 'legend'], [zeroToughnessIds, 'toughness'], [noLoyaltyIds, 'loyalty'], [sagaFinishedIds, 'saga'],
       [creatureAttachedIds, 'creature-attached'], [unattachedAuraIds, 'aura-unattached']].filter(([ids]) => ids.has(p.id)).map(([, reason]) => reason);
+    const _untapStop = p.tapped ? Battlefield.untapStop(p.id) : null;
     // Live text is cut from Scryfall's "normal" image, so a card that has any is
     // drawn with that same image: the patch and the card are then the same pixels.
     const _live = renderLivePatches(p, _cardFs);
@@ -448,7 +449,7 @@ function renderBattlefield() {
       <div class="bf-card-overlay">${_live}</div>
       ${p._isEnchantPlayer && p._enchantedPlayerId ? `<div class="bf-card-spell-badge bf-card-enchant-player-badge">Enchanting: ${escapeHtml(Battlefield.getPlayerName(p._enchantedPlayerId))}</div>` : ''}
       <button class="bf-card-remove" onclick="event.stopPropagation(); removePermanent('${p.id}')" title="Remove"> \u2014 </button>
-      ${!p.isManualEffect && !p.isSpell ? `<button class="bf-card-tap" onclick="event.stopPropagation(); toggleTapped('${p.id}')" title="${p.tapped ? 'Untap' : 'Tap'}">\u21BB</button>` : ''}
+      ${!p.isManualEffect && !p.isSpell ? `<button class="bf-card-tap" onclick="event.stopPropagation(); toggleTapped('${p.id}')" ${_untapStop ? `disabled title="${escapeAttr(_untapStopText(_untapStop))}"` : `title="${p.tapped ? 'Untap' : 'Tap'}"`}>\u21BB</button>` : ''}
       <button class="bf-card-more" onclick="event.stopPropagation(); openCardMenu(event, '${p.id}')" title="More actions (or right-click the card)">More</button>
       ${p.isRoom && p.roomFaces ? (() => {
         const unlockedCount = p.roomFaces.filter((_, i) => !p.roomLocked[i]).length;
@@ -1043,8 +1044,12 @@ function removePermanent(id) {
 }
 
 function toggleTapped(id) {
-  Battlefield.toggleTapped(id);
-  _bfCommit();
+  if (Battlefield.toggleTapped(id)) _bfCommit();
+}
+
+/* Why a permanent can't be untapped, from Battlefield.untapStop's entry. */
+function _untapStopText(stop) {
+  return `Can't become untapped: ${stop.by}.`;
 }
 
 function toggleAttacking(id) {

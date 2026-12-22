@@ -379,6 +379,11 @@ function applyEffect(state, effect, context) {
           // (The card's own rule is in its text: no trait, as for its own "can't block".)
           if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
         }
+        // "Can't become untapped": noted for the tap controls and a {Q} cost.
+        if (P.cantUntap) {
+          state.cantUntap = [...(state.cantUntap || []), { by: _effectCardName(effect, effect._allStates) }];
+          if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
+        }
         const trait = _resolveTraitText(ab, effect, state);
         if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).

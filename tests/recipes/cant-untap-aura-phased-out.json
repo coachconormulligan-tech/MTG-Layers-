@@ -1,0 +1,57 @@
+{
+  "name": "Phased-out Blossombind stops no untapping",
+  "notes": "A phased-out permanent is treated as though it doesn't exist (CR 702.26b).",
+  "steps": [
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Blossombind"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@Blossombind",
+        true
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    }
+  ]
+}

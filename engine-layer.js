@@ -555,10 +555,10 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   // Barrityl's goad) are not characteristics: they are judged on P/T as layer 7 leaves it, and
   // shown with layer 6 (_judgedAfterPT, set by _sourceComparedSubject's callers in the parser).
   let afterPTEffects = [], layer6Results = null;
-  // "Can't have counters put on it" changes the rules, not a characteristic, so it applies after every other
+  // "Can't have counters put on it" and "can't become untapped" change the rules, not a characteristic, so they apply after every other
   // continuous effect (CR 613.11): shown with layer 6, but a source that lost its abilities there gives
   // nothing, whatever the timestamps and whatever else that source did (Melira's infect ability).
-  let counterRuleEffects = [];
+  let gameRuleEffects = [];
   const closeLayer = (layerResults) => {
     for (const [id, layerResult] of layerResults) {
       layerResult.stateAfter = snapshotState(allStates.get(id));
@@ -594,10 +594,10 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     let layerEffects = workingEffects.filter(e => e.layer === layerDef.id && !e._isAttachTracker && !e._playerRule);
     if (layerDef.id === '6') {
       layer6Results = layerResults;
-      const isCounterRule = (e) => !!(e.params && e.params.cantHaveCounters);
-      counterRuleEffects = layerEffects.filter(isCounterRule);
-      afterPTEffects = layerEffects.filter(e => e._judgedAfterPT && !isCounterRule(e));
-      layerEffects = layerEffects.filter(e => !e._judgedAfterPT && !isCounterRule(e));
+      const isGameRule = (e) => !!(e.params && (e.params.cantHaveCounters || e.params.cantUntap));
+      gameRuleEffects = layerEffects.filter(isGameRule);
+      afterPTEffects = layerEffects.filter(e => e._judgedAfterPT && !isGameRule(e));
+      layerEffects = layerEffects.filter(e => !e._judgedAfterPT && !isGameRule(e));
     }
 
     // At the start of Layer 4, sync hasChangeling from the current abilities (isAllCreatureTypes comes
@@ -690,7 +690,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     }
   }
 
-  for (const [lateEffects, applied] of [[afterPTEffects, appliedSourceIds], [counterRuleEffects, new Set()]]) {
+  for (const [lateEffects, applied] of [[afterPTEffects, appliedSourceIds], [gameRuleEffects, new Set()]]) {
     if (!lateEffects.length || !layer6Results) continue;
     const { logs, logReasons, applicationLogs } = applyLayerGlobal(
       lateEffects, allStates, allPermanents, tracedIds, applied, abilityGroupAffectedPerms, abilityGroupRejectedPerms
@@ -701,12 +701,12 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       Object.assign(layer6Result.orderLogReasons, logReasons);
       layer6Result.applicationLog.push(...applicationLogs.get(id));
       // The traits now stand from layer 6 on in the inspector's before/after states.
-      const { traits = [], cantHaveCounters = null } = allStates.get(id) || {};
+      const { traits = [], cantHaveCounters = null, cantUntap = null } = allStates.get(id) || {};
       let from6 = false;
       for (const L of results.get(id).layers) {
-        if (from6 && L.stateBefore) Object.assign(L.stateBefore, { traits: traits.slice(), cantHaveCounters });
+        if (from6 && L.stateBefore) Object.assign(L.stateBefore, { traits: traits.slice(), cantHaveCounters, cantUntap });
         if (L === layer6Result) from6 = true;
-        if (from6 && L.stateAfter) Object.assign(L.stateAfter, { traits: traits.slice(), cantHaveCounters });
+        if (from6 && L.stateAfter) Object.assign(L.stateAfter, { traits: traits.slice(), cantHaveCounters, cantUntap });
       }
     }
   }

@@ -1,0 +1,126 @@
+{
+  "name": "Blossombind: the enchanted creature can't become untapped, but can be tapped",
+  "notes": "The tap toggle is refused only from tapped to untapped, and only for the enchanted creature (CR 701.26, 614.17).",
+  "steps": [
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Runeclaw Bear"
+    },
+    {
+      "add": "Elvish Visionary"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "add": "Blossombind"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "add": "Frozen in Ice"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Frozen in Ice",
+        "@Elvish Visionary"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Elvish Visionary"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Elvish Visionary"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Blossombind"
+        ]
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Elvish Visionary",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Frozen in Ice"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Can't become untapped"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -820,8 +820,9 @@ body.utility-page-open .utility-page-shell { display: block; }
 .bf-card-remove:active     { background: var(--red); color: #fff; }
 .bf-card-flip:hover        { background: rgba(124,109,240,.5); }
 .bf-card-flip:active       { background: var(--accent); color: #fff; }
-.bf-card-tap:hover         { background: rgba(68,175,128,.5); }
-.bf-card-tap:active        { background: var(--green); color: #fff; }
+.bf-card-tap:disabled, .bf-card-tap:disabled:hover { background: var(--overlay-btn-bg); color: var(--text-dim); cursor: not-allowed; }
+.bf-card-tap:hover:enabled { background: rgba(68,175,128,.5); }
+.bf-card-tap:active:enabled { background: var(--green); color: #fff; }
 .bf-card-facedown-btn:hover  { background: rgba(80,50,120,.7); }
 .bf-card-facedown-btn:active { background: rgba(100,60,150,.9); color: #fff; }
 

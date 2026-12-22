@@ -138,6 +138,7 @@ function snapshotState(state) {
     allAbilitiesRemoved: state.allAbilitiesRemoved || false,
     cantHave: state.cantHave ? state.cantHave.slice() : null,
     cantHaveCounters: state.cantHaveCounters ? state.cantHaveCounters.slice() : null,
+    cantUntap: state.cantUntap ? state.cantUntap.slice() : null,
     oracleTextModified: state.oracleTextModified || false,
     copySource: state.copySource || null,
     cdaUserValue: state.cdaUserValue ?? null,

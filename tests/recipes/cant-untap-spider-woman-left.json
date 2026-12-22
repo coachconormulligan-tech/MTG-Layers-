@@ -1,0 +1,78 @@
+{
+  "name": "Spider-Woman left the battlefield: her target can untap",
+  "notes": "\"For as long as you control Spider-Woman\" (CR 611.2b).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Spider-Woman, Secret Agent"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "fire": "@Spider-Woman, Secret Agent",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@Spider-Woman, Secret Agent"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    }
+  ]
+}

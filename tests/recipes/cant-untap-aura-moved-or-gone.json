@@ -1,0 +1,133 @@
+{
+  "name": "Blossombind moved and Frozen in Ice removed: the creatures they left can untap",
+  "notes": "The rule lasts only while the Aura is on the creature.",
+  "steps": [
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Runeclaw Bear"
+    },
+    {
+      "add": "Elvish Visionary"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Elvish Visionary"
+      ]
+    },
+    {
+      "add": "Blossombind"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Frozen in Ice"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Frozen in Ice",
+        "@Elvish Visionary"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@Frozen in Ice"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Runeclaw Bear"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Elvish Visionary"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Blossombind"
+        ]
+      }
+    },
+    {
+      "perm": "Elvish Visionary",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    }
+  ]
+}

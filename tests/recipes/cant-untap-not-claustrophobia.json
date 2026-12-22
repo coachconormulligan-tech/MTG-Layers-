@@ -1,0 +1,60 @@
+{
+  "name": "Claustrophobia: \"doesn't untap during its controller's untap step\" stops no other untapping",
+  "notes": "CR 502.3: only the untap step. The tap toggle and a {Q} cost still untap the creature.",
+  "steps": [
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "add": "Claustrophobia"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Claustrophobia",
+        "@Grizzly Bears"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Grizzly Bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Doesn't untap during Player 1's untap step"
+          ]
+        }
+      }
+    }
+  ]
+}

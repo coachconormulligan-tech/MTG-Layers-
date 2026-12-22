@@ -266,7 +266,7 @@ const SAME_PERMANENT_VERBS = /^(?:put|puts|untap|tap|taps|attach|choose|goad|dea
 // becomes a 0/0 Robot creature" — Donatello; "If you do, that land becomes …" — Cyclone Sire; "You may
 // have it gain reach until end of turn" — Academic Dispute.)
 const LATER_PRONOUN_LEAD = "(?:until (?:end of turn|your next turn),\\s*|then\\s+|if (?:you do|it's a creature|it isn't a creature|it's not a creature|(?:it|that (?:creature|permanent|land|artifact)) is(?:n't| not)? an? (?:creature|artifact|land)),\\s*)?";
-const LATER_PRONOUN_EFFECT = new RegExp("\\.\\s+" + LATER_PRONOUN_LEAD + "(?:(?:it|that (?:creature|permanent|land|artifact))\\s+(?:also\\s+)?(?:gets?|gains?|has|becomes?|loses?|is|can't (?:attack|block|be blocked)|doesn't untap during|(?:attacks?|blocks?|must be blocked)\\b[^.;,]*?\\bif able)|(?:you may )?have (?:it|that (?:creature|permanent|land|artifact)) (?:get|gain|become(?! no longer)|lose))\\b");
+const LATER_PRONOUN_EFFECT = new RegExp("\\.\\s+" + LATER_PRONOUN_LEAD + "(?:(?:it|that (?:creature|permanent|land|artifact))\\s+(?:also\\s+)?(?:gets?|gains?|has|becomes?|loses?|is|can't (?:attack|block|be blocked|become untapped)|doesn't untap during|(?:attacks?|blocks?|must be blocked)\\b[^.;,]*?\\bif able)|(?:you may )?have (?:it|that (?:creature|permanent|land|artifact)) (?:get|gain|become(?! no longer)|lose))\\b");
 // "Goad target creature", "you gain 3 life and suspect up to one target creature an opponent controls":
 // the target gets the Goaded / Suspected designation, which the site keeps as a trait (CR 701.15,
 // 701.60), so it is audited like a "can't …" rule: the chosen target alone must get that trait.
@@ -445,7 +445,7 @@ function classifyAt(lower, idx, end, opts) {
    "Can't …" rules of cards-parser.js), said of the target: in its own sentence ("Target creature
    gets +2/+0 and can't be blocked this turn"), or in the next one through a pronoun ("… It can't
    block this turn"). Each is returned as its words, lower-case: "can't block", "can't attack or block". */
-const CANT_RULE_RE = /^can't (?:attack|block|be blocked|be the targets?)\b/;
+const CANT_RULE_RE = /^can't (?:attack|block|be blocked|be the targets?|become untapped)\b/;
 function cantRulesOf(verbAfter, plural) {
   const sentences = verbAfter.split(/\.\s*/);
   const words = [sentences[0]];
@@ -454,7 +454,7 @@ function cantRulesOf(verbAfter, plural) {
   const out = [];
   for (const w of words) {
     // ("… gets +2/+0 and can't be blocked", "can't block, and …": the rule's own verb after "and".)
-    for (const m of w.matchAll(/(?:^|\band\s+|,\s+)(can't (?:attack or block|attack|block|be blocked|be the targets?))\b/g)) {
+    for (const m of w.matchAll(/(?:^|\band\s+|,\s+)(can't (?:attack or block|attack|block|be blocked|be the targets?|become untapped))\b/g)) {
       const r = m[1].replace(/targets$/, 'target');
       if (!out.includes(r)) out.push(r);
     }
@@ -511,7 +511,7 @@ const ANY_NUMBER = 'any';
 // creatures each get +1/+1", in the very next sentence ("Tap up to two target creatures. … Create a
 // 1/1 Eldrazi Scion token. It has …": the token is "it").
 // ("Choose any number of target creatures. Each of those creatures gains persist" - Cauldron Haze.)
-const LATER_PLURAL_PRONOUN_EFFECT = /^[^.]*\.\s+(?:until end of turn,\s*)?(?:(?:they|those (?:creatures|permanents|lands|artifacts))\s+(?:each\s+)?(?:also\s+)?(?:gain|have|become|lose|get|are(?! now attacking)|can't (?:attack|block|be blocked)|don't untap during)|each of (?:those (?:creatures|permanents|lands|artifacts)|them)\s+(?:also\s+)?(?:gains|has|becomes|loses|gets|is))\b/;
+const LATER_PLURAL_PRONOUN_EFFECT = /^[^.]*\.\s+(?:until end of turn,\s*)?(?:(?:they|those (?:creatures|permanents|lands|artifacts))\s+(?:each\s+)?(?:also\s+)?(?:gain|have|become|lose|get|are(?! now attacking)|can't (?:attack|block|be blocked|become untapped)|don't untap during)|each of (?:those (?:creatures|permanents|lands|artifacts)|them)\s+(?:also\s+)?(?:gains|has|becomes|loses|gets|is))\b/;
 
 /* A unit whose text names more than one target, or "up to N target …" (`origin`, which is also the
    first part of every skip reason it returns). Each target is read on its own (classifyAt) and how

@@ -49,6 +49,8 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         (the lines the inspector shows under that effect on that permanent; "are" for all of them)
     { "playerCantGet": "Player 1", "are": ["poison"] }
         (which of poison and experience the game-state panel refuses that player: Solemnity, Melira)
+    { "costUnpaid": "Pili-Pala (activated)", "by": "Blossombind" }
+        (a fired ability whose {Q} cost could not be paid, and what stopped it; "by": null when it was)
 A recipe may carry "knownFailure": "reason" to mark an open bug whose asserts do not hold
 yet; it is reported but does not fail the run, and is flagged once it starts passing.
 Matching is partial: only the keys given are compared. Use { "$includes": [...] } or
@@ -326,7 +328,7 @@ def record_changed_types(changed):
         if diff(without(fx.get('expected')), without(r['actual'])):
             continue
         if check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'),
-                         r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops')):
+                         r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts')):
             continue
         fx['expected'] = r['actual']
         write_fixture(p, fx)
@@ -395,7 +397,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=()):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -444,6 +446,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = found[0]['kinds'] if found else None
             if got is None or sorted(got) != sorted(a.get('are') or []):
                 out.append("assert on counters %s can't get: expected %s, got %s" % (a['playerCantGet'], short(a.get('are')), short(got)))
+            continue
+        if 'costUnpaid' in a:
+            got = next((c['by'] for c in unpaid_costs or [] if c['perm'] == a['costUnpaid']), None)
+            if got != a.get('by'):
+                out.append('assert on unpaid cost of %s: expected %s, got %s' % (a['costUnpaid'], short(a.get('by')), short(got)))
             continue
         if 'changes' in a:
             found = [c for c in change_logs or [] if matches(a['changes'], c)]
@@ -509,7 +516,7 @@ def cmd_build(recipe_paths):
             failed += 1
             print('ERROR  %s\n       %s' % (name, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(recipe.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'))
+        problems = check_asserts(recipe.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'))
         fx = {'name': name, 'notes': recipe.get('notes', ''), 'recipe': {'steps': recipe.get('steps', [])},
               'asserts': recipe.get('asserts', []), 'board': r['board'], 'expected': r['actual']}
         if recipe.get('knownFailure'):
@@ -587,7 +594,7 @@ def main():
             failed += 1
             print('ERROR  %s\n       %s' % (label, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'))
+        problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'))
         if fx.get('knownFailure'):
             # An open bug with its fixture already written. Reported, but does not fail the
             # run, so the suite stays usable as a gate while the bug is waiting to be fixed.

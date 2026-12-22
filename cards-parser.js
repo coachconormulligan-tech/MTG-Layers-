@@ -2235,7 +2235,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         .replace(/^(?:then|instead)\s+/i, '').replace(/\balso\s+/i, '');
       // (A rule kept as a trait is something on the board: "If you're the monarch, creatures can't block this turn." — Aragorn, King of
       // Gondor.)
-      gatesNothing = !/\b(?:gets?|gains?|ha(?:s|ve)|becomes?|loses?)\b|\bcan't (?:attack|block|be blocked|be the targets?)\b/i.test(
+      gatesNothing = !/\b(?:gets?|gains?|ha(?:s|ve)|becomes?|loses?)\b|\bcan't (?:attack|block|be blocked|be the targets?|become untapped)\b/i.test(
         body.replace(/\b(?:gains?|loses?) (?:\w+ )?life\b|\bgains? control\b/gi, ''));
     }
     const cond = _parseCondition(condText);
@@ -6782,6 +6782,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Sylvok Outcast), and the other way round, "Counters can't be put on artifacts, creatures, enchantments, or lands" (Solemnity).
     for (const m of oracle.matchAll(/\bcan't have (?:any )?(?:([+-]\d+\/[+-]\d+|[a-z]+) )?counters (?:put|placed) on (?:it|them|him|her)\b/gi)) _ruleHits.push({ m, kind: 'counters', counterKind: m[1] });
     for (const m of oracle.matchAll(/(?:\b([a-z]+) |([+-]\d+\/[+-]\d+) )?\bcounters can't be (?:put|placed) on ([^.;\n"]+)/gi)) _ruleHits.push({ m, kind: 'counters', counterKind: m[1] || m[2], on: m[3] });
+    // "Enchanted creature can't become untapped" (Blossombind, Frozen in Ice; Spider-Woman, Secret Agent's target): whatever would untap it,
+    // not only its controller's untap step.
+    for (const m of oracle.matchAll(/\b(?:can't|cannot) (?:become|be) untapped\b/gi)) _ruleHits.push({ m, kind: 'cantUntap' });
     _ruleHits.sort((a, b) => a.m.index - b.m.index);
     // A fired trigger about the card itself ("When this creature attacks, target creature defending player controls blocks it this
     // combat if able" - Avalanche Tusker), or a fired activated ability: "it" is the card. Not "Whenever a creature you control
@@ -6852,6 +6855,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         rule = `Doesn't untap during ${tail}`;
       } else if (hit.kind === 'counters') {
         rule = `Can't have ${hit.counterKind ? hit.counterKind.toLowerCase() + ' ' : ''}counters put on it`;
+      } else if (hit.kind === 'cantUntap') {
+        rule = `Can't become untapped`;
       } else {
         rule = hit.ctrl ? `All creatures ${hit.ctrl} able to block it do so` : 'All creatures able to block it do so';
       }
@@ -6951,6 +6956,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       _cantSeen.add(key);
       const params = { ability: rule, isTrait: true, traitOnly: true, traitPlayers: true };
       if (hit.kind === 'counters') params.cantHaveCounters = [hit.counterKind ? hit.counterKind.toLowerCase() : 'all'];
+      if (hit.kind === 'cantUntap') params.cantUntap = true;
       const ruleDesc = hit.kind === 'lure' ? `All creatures able to block ${subj} do so.`
         : hit.kind === 'counters' ? `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1).replace(/\bit$/, hit.on || /\bthem$/i.test(cantMatch[0]) ? 'them' : 'it')}.`
         : `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`;
@@ -7002,8 +7008,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           // Straits): measured against the source.
           const vsSource = _sourceComparedSubject(part, permanent);
           if (vsSource) b = vsSource;
-          // (The counter controls read this one off the permanent's state, so the card's own is kept.)
-          if (b.isSelf && !_cantFired && hit.kind !== 'counters') continue;
+          // (The counter and untap controls read theirs off the permanent's state, so the card's own is kept.)
+          if (b.isSelf && !_cantFired && hit.kind !== 'counters' && hit.kind !== 'cantUntap') continue;
           if (!b.isSelf && !b.isTargeted && !b.needsTargetSelection && !b.fn) continue;
           eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, params,
             { isSelf: b.isSelf, isTargeted: b.isTargeted, fn: b.fn, selfAffect: b.isSelf ? true : detectSelfAffect(part) },

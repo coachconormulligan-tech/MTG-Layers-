@@ -1,0 +1,79 @@
+{
+  "name": "Frozen in Ice without abilities stops no untapping (Immovable Rod)",
+  "notes": "The Rod takes the Aura's abilities, so neither half of its sentence applies (CR 613.11, 613.8).",
+  "steps": [
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Serra Angel"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Serra Angel"
+      ]
+    },
+    {
+      "add": "Frozen in Ice"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Frozen in Ice",
+        "@Serra Angel"
+      ]
+    },
+    {
+      "add": "Immovable Rod"
+    },
+    {
+      "fire": "@Immovable Rod",
+      "activated": 2,
+      "as": "r"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@r",
+        "@Frozen in Ice"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Serra Angel"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying",
+            "Vigilance"
+          ]
+        }
+      }
+    }
+  ]
+}

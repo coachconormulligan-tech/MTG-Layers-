@@ -1,0 +1,129 @@
+{
+  "name": "Removing a fired ability takes back its {T} or {Q} cost, Blossombind or not",
+  "notes": "Taking back a payment is no untapping. Pili-Pala's {Q} was never paid, so removing that ability changes nothing.",
+  "steps": [
+    {
+      "add": "Prodigal Sorcerer"
+    },
+    {
+      "add": "Safehold Sentry"
+    },
+    {
+      "add": "Pili-Pala"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Safehold Sentry"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Pili-Pala"
+      ]
+    },
+    {
+      "fire": "@Prodigal Sorcerer",
+      "activated": 0,
+      "as": "a"
+    },
+    {
+      "fire": "@Safehold Sentry",
+      "activated": 0,
+      "as": "b"
+    },
+    {
+      "add": "Blossombind"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Prodigal Sorcerer"
+      ]
+    },
+    {
+      "add": "Frozen in Ice"
+    },
+    {
+      "add": "Blossombind",
+      "as": "b2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@b2",
+        "@Pili-Pala"
+      ]
+    },
+    {
+      "fire": "@Pili-Pala",
+      "activated": 1,
+      "as": "c"
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@a"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@b"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@c"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Prodigal Sorcerer",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Blossombind A"
+        ]
+      }
+    },
+    {
+      "perm": "Safehold Sentry",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Pili-Pala",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Blossombind B"
+        ]
+      }
+    }
+  ]
+}

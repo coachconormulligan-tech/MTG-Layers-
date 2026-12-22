@@ -375,7 +375,7 @@ function _aaDescribeEffect(eff) {
       return parts ? `Becomes ${_aaArticle(parts)}${parts} (loses its other types)` : 'Type is set';
     }
     case EFFECT_TYPE.ADD_ABILITY:
-      if (p.cantHaveCounters) return p.ability;   // a rule about counters, no ability it gains
+      if (p.cantHaveCounters || p.cantUntap) return p.ability;   // a rule about counters or untapping, no ability it gains
       return `Gains ${_aaAbilityLabel(p.ability)}`;
     case EFFECT_TYPE.ADD_COUNTERS:
       return `Gets a ${p.counterType || '+1/+1'} counter (counters apply in Layer 7c)`;

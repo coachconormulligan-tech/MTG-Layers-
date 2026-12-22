@@ -42,7 +42,9 @@ function buildCardMenuItems(permId) {
   items.push({ label: 'Analyze', run: () => openAnalyzeAbilities(permId) });
 
   sep();
-  items.push({ label: p.tapped ? 'Untap' : 'Tap', key: 'T', run: () => toggleTapped(permId) });
+  // (Off, beside what stops it, for one that can't become untapped: Blossombind.)
+  const untapStop = p.tapped ? Battlefield.untapStop(permId) : null;
+  items.push({ label: p.tapped ? 'Untap' : 'Tap', key: 'T', hint: untapStop ? untapStop.by : '', off: untapStop ? _untapStopText(untapStop) : '', run: () => toggleTapped(permId) });
   if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
   if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
   if (p.isRoom && p.roomFaces) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
@@ -191,7 +193,9 @@ function cardMenuShortcut(key) {
   const hit = buildCardMenuItems(id).flatMap(it => it.children || [it]).find(it => it.key === wanted);
   if (!hit) return false;
   closeCardMenu();
-  hit.run();
+  // An item that is off says why instead.
+  if (hit.off) _showSBAToast(hit.off);
+  else hit.run();
   return true;
 }
 /* [END: CARD-MENU] */

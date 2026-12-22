@@ -1,0 +1,84 @@
+{
+  "name": "A {Q} cost can't be paid under Blossombind: the ability is fired, its source stays tapped",
+  "notes": "CR 614.17b. Safehold Sentry, not enchanted, pays its own {Q} and is untapped.",
+  "steps": [
+    {
+      "add": "Pili-Pala"
+    },
+    {
+      "add": "Safehold Sentry"
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Pili-Pala"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@Safehold Sentry"
+      ]
+    },
+    {
+      "add": "Blossombind"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@Blossombind",
+        "@Pili-Pala"
+      ]
+    },
+    {
+      "fire": "@Pili-Pala",
+      "activated": 1,
+      "as": "q"
+    },
+    {
+      "fire": "@Safehold Sentry",
+      "activated": 0,
+      "as": "q2"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Pili-Pala",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": [
+          "Blossombind"
+        ]
+      }
+    },
+    {
+      "perm": "Safehold Sentry",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Tapped"
+          ]
+        },
+        "cantUntap": {
+          "$excludes": [
+            "Blossombind",
+            "Frozen in Ice",
+            "Spider-Woman, Secret Agent"
+          ]
+        }
+      }
+    },
+    {
+      "costUnpaid": "Pili-Pala (activated)",
+      "by": "Blossombind"
+    },
+    {
+      "costUnpaid": "Safehold Sentry (activated)",
+      "by": null
+    }
+  ]
+}
