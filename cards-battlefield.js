@@ -255,7 +255,8 @@ const Battlefield = {
     const result = [];
     for (let i = 0; i < abilities.length; i++) {
       const ab = abilities[i];
-      const stripped = ab.trim().replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '');
+      const modalHead = _modalActivatedHeader(ab);
+      const stripped = (modalHead || ab.trim()).replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '');
       // A keyword line (no colon) as an entry; Crew / Saddle / Equip / Reconfigure / Fortify share its key order.
       const keyword = (costText, activateLimit, extra) => ({ index: i, fullText: ab, effectText: stripped, costText, activateLimit,
         isMonstrosity: false, monstrosityN: 0, ...extra, options: null });
@@ -303,6 +304,16 @@ const Battlefield = {
       let activateLimit = null;
       const actLimitMatch = stripped.match(/activate(?:\s+this\s+ability)?\s+only\s+(\w+)(?: times)?\s+each\s+turn/i);
       if (actLimitMatch) activateLimit = _parseWordNumber(actLimitMatch[1]);
+      // "Choose one —" with "• …" lines below it: each mode is fired on its own, as a modal trigger's is.
+      if (modalHead) {
+        const modes = [];
+        for (let j = i + 1; j < abilities.length && /^\s*\u2022/.test(abilities[j]); j++) modes.push(abilities[j].trim().replace(/^\u2022\s*/, ''));
+        if (modes.length) {
+          result.push({ index: i, fullText: [ab.trim(), ...modes.map(o => '\u2022 ' + o)].join('\n'),
+                        effectText: modes[0], costText, activateLimit, isMonstrosity: false, monstrosityN: 0, options: modes });
+          continue;
+        }
+      }
       // Monstrosity N (CR 701.28): N +1/+1 counters and the Monstrous trait when fired, only if not already monstrous.
       let isMonstrosity = false;
       let monstrosityN = 0;

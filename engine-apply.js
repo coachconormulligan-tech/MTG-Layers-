@@ -80,6 +80,28 @@ function _grantAbility(state, ability, changes, msg, effect) {
   if (msg) changes.push(msg);
   return true;
 }
+// The "• …" modes of a "choose one —" ability, or the result rows of a d20 one, on the lines below its line i: they are part of that
+// ability, so a permanent that gains it (Marvin, Necrotic Ooze, Agatha's Soul Cauldron) gains them with it. [] for any other line.
+function _linesOfAbility(lines, i) {
+  const own = _modalActivatedHeader(lines[i]) || _modalTriggerHeader(lines[i]) ? /^\s*\u2022/ : /\broll a d20\b/i.test(lines[i]) ? _D20_ROW_RE : null;
+  const below = [];
+  for (let j = i + 1; own && j < lines.length && own.test(lines[j]); j++) below.push(lines[j]);
+  return below;
+}
+/* Every line with the lines of its own below it: [line, below]. A mode or row is no entry itself. */
+function _abilityEntries(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const below = _linesOfAbility(lines, i);
+    out.push([lines[i], below]);
+    i += below.length;
+  }
+  return out;
+}
+// Grant a gained ability and the lines below it.
+function _grantGained(state, ability, below, changes, from, effect) {
+  if (_grantAbility(state, ability, changes, `Gained ${from}: "${[ability, ...below].join(' ')}"`, effect)) state.abilities.push(...below);
+}
 // The card most recently exiled with the source (imprint), or null.
 function _lastImprinted(sourceId) {
   const entries = _getImprintedExileEntries(sourceId);
@@ -104,6 +126,7 @@ function _zoneAbilityLines(card) {
   if (!oracle) return [];
   return _textLines(_replaceProperNounSelfRef(card.name, oracle).replace(/\s*\([^)]*\)/g, '').replace(/  +/g, ' ').trim());
 }
+// (Any full-name reference the proper-noun pass missed.)
 const _renameSelf = (ab, name) => ab.replace(new RegExp('(?<!\\bnamed )\\b' + _escapeRegex(name) + '\\b', 'gi'), 'this card');
 // Graveyard / exile grants do nothing while their cards lose all abilities (Yixlid Jailer, CR 613.8).
 const _zoneLosesAbilities = (zone) => Battlefield.effects.some(e => e.type === EFFECT_TYPE.REMOVE_ABILITIES &&
@@ -578,6 +601,8 @@ function applyEffect(state, effect, context) {
             for (const ab of srcState.abilities) {
               // A triggered ability's boost is no continuous effect.
               if (/^(?:Landfall\s*[—\-]|When(?:ever)?\s|At\s)/i.test(ab.trim())) continue;
+              // Nor is an activated ability's, or a mode's of one ("• Equipped creature gets +2/+2 until end of turn.", Umezawa's Jitte).
+              if (/^(?:\u2022|[^"]*:)/.test(ab.trim())) continue;
               boostRe.lastIndex = 0;
               let m;
               while ((m = boostRe.exec(ab)) !== null) {
@@ -1054,7 +1079,7 @@ function applyEffect(state, effect, context) {
         // A card under a mutated one: its abilities are already the top card's.
         const _stack = Battlefield.getStack(pid);
         if (_stack && _stack[0] !== pid) continue;
-        for (const ab of otherState.abilities) {
+        for (const [ab, below] of _abilityEntries(otherState.abilities)) {
           if (/^enchant\s/i.test(ab.trim())) continue;
           const isTriggered = /^(?:when(?:ever)?|at)\b/i.test(ab.trim());
           const colonIdx = ab.indexOf(':');
@@ -1066,7 +1091,7 @@ function applyEffect(state, effect, context) {
           if (P.excludeLoyalty && isActivated && _isLoyaltyLine(ab)) continue;
           if (P.excludeMana && isActivated && _isManaLine(ab)) continue;
           // (Duplicates are fine for activated abilities.)
-          _grantAbility(state, ab, changes, `Gained ${isActivated ? 'activated' : 'triggered'} ability from "${otherState.name}": "${ab}"`, effect);
+          _grantGained(state, ab, below, changes, `${isActivated ? 'activated' : 'triggered'} ability from "${otherState.name}"`, effect);
         }
       }
       break;
@@ -1111,14 +1136,12 @@ function applyEffect(state, effect, context) {
               _grantAbility(state, BASIC_LAND_MANA[sub], changes, `Gained activated ability from "${card.name}" (${_zoneLabel}): "${BASIC_LAND_MANA[sub]}"`, effect);
             }
           }
-          for (const ab of _zoneAbilityLines(card)) {
+          for (const [ab, below] of _abilityEntries(_zoneAbilityLines(card).map(l => _renameSelf(l, card.name)))) {
             // An activated ability: a colon, no trigger word, no enchant line, an effect after it.
             const colonIdx = ab.indexOf(':');
             if (colonIdx < 0 || /^(?:when(?:ever)?|at)\b/i.test(ab) || /^enchant\s/i.test(ab)) continue;
             if (!ab.substring(colonIdx + 1).trim()) continue;
-            // (Any full-name reference the proper-noun pass missed.)
-            const normalizedAb = _renameSelf(ab, card.name);
-            _grantAbility(state, normalizedAb, changes, `Gained activated ability from "${card.name}" (${_zoneLabel}): "${normalizedAb}"`, effect);
+            _grantGained(state, ab, below, changes, `activated ability from "${card.name}" (${_zoneLabel})`, effect);
           }
         }
       }
@@ -1147,16 +1170,15 @@ function applyEffect(state, effect, context) {
         // reads the printed type line.
         if (P.requireCreature && !_isCreatureCardInZone(card, 'exile')) continue;
         if (P.requireCardType && !(card.type_line || card.typeLine || '').toLowerCase().includes(P.requireCardType.toLowerCase())) continue;
-        for (const ab of _zoneAbilityLines(card)) {
+        for (const [ab, below] of _abilityEntries(_zoneAbilityLines(card).map(l => _renameSelf(l, card.name)))) {
           if (/^enchant\s/i.test(ab)) continue;
           const isTriggered = /^(?:when(?:ever)?|at)\b/i.test(ab);
           const colonIdx = ab.indexOf(':');
           const isActivated = colonIdx >= 0 && !isTriggered;
           if (!isActivated && !(P.includeTriggered && isTriggered)) continue;
           if (isActivated && !ab.substring(colonIdx + 1).trim()) continue;
-          const normalizedAb = _renameSelf(ab, card.name);
           const why = _exFilterCounter ? `with ${_exFilterCounter} counter` : 'tagged with this card';
-          _grantAbility(state, normalizedAb, changes, `Gained ${isActivated ? 'activated' : 'triggered'} ability from "${card.name}" (exile, ${why}): "${normalizedAb}"`, effect);
+          _grantGained(state, ab, below, changes, `${isActivated ? 'activated' : 'triggered'} ability from "${card.name}" (exile, ${why})`, effect);
         }
       }
       break;

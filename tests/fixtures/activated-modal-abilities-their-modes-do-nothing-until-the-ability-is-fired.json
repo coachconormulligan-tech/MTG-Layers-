@@ -1,0 +1,1646 @@
+{
+ "name": "Activated modal abilities — their modes do nothing until the ability is fired",
+ "notes": "The bullets of a modal activated ability were parsed with the card, the first mode switched on: Skinshifter was a 4/4 Rhino, Subversive Acolyte a 3/4 Cleric with lifelink, Kargan Intimidator 4/2, Farid had menace and Umezawa's Jitte gave +2/+2.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Skinshifter"
+   },
+   {
+    "add": "Subversive Acolyte"
+   },
+   {
+    "add": "Kargan Intimidator"
+   },
+   {
+    "add": "Farid, Enterprising Salvager"
+   },
+   {
+    "add": "Umezawa's Jitte",
+    "as": "jitte"
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "bears"
+   },
+   {
+    "call": [
+     "applyEquipAttachment",
+     "@jitte",
+     5,
+     "@bears"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Skinshifter",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "subtypes": [
+     "Human",
+     "Shaman"
+    ],
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Subversive Acolyte",
+   "final": {
+    "power": 2,
+    "toughness": 3,
+    "subtypes": [
+     "Human"
+    ],
+    "abilities": {
+     "$excludes": [
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Kargan Intimidator",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Farid, Enterprising Salvager",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "d56c82ad-5eb1-4653-8f02-e9bb1f6f3154",
+     "oracle_id": "cfa3f2a4-2724-4bc1-bdaf-244051db95ed",
+     "multiverse_ids": [
+      220151
+     ],
+     "resource_id": "93C7FC4A367D691363AA100B77A73608927189CECD1F2916F80B6D017C7EB573",
+     "mtgo_id": 41391,
+     "mtgo_foil_id": 41392,
+     "tcgplayer_id": 47635,
+     "cardmarket_id": 247944,
+     "name": "Skinshifter",
+     "lang": "en",
+     "released_at": "2011-07-15",
+     "uri": "https://api.scryfall.com/cards/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154",
+     "scryfall_uri": "https://scryfall.com/card/m12/195/skinshifter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:10:54Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+      "normal": "https://cards.scryfall.io/normal/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+      "large": "https://cards.scryfall.io/large/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+      "png": "https://cards.scryfall.io/png/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.png?1783941054",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+      "grid": "https://cards.scryfall.io/grid/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+      "display": "https://cards.scryfall.io/display/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+      "art": "https://cards.scryfall.io/art/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+      "crop": "https://cards.scryfall.io/crop/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Human Shaman",
+     "oracle_text": "{G}: Choose one. Activate only once each turn.\n• Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.\n• Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.\n• Until end of turn, this creature becomes a Plant with base power and toughness 0/8.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "5cdd2643-229c-4441-a62a-c34e4b531e1c",
+     "set": "m12",
+     "set_name": "Magic 2012",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/5cdd2643-229c-4441-a62a-c34e4b531e1c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am12&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m12?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Acfa3f2a4-2724-4bc1-bdaf-244051db95ed&unique=prints",
+     "collector_number": "195",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Matt Stewart",
+     "artist_ids": [
+      "20871267-2d8a-41d5-b03a-be3d557c5734"
+     ],
+     "illustration_id": "5038741c-fca0-4349-a509-a8139841f343",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 21131,
+     "penny_rank": 6888,
+     "prices": {
+      "usd": "0.34",
+      "usd_foil": "1.46",
+      "usd_etched": null,
+      "eur": "0.53",
+      "eur_foil": "1.39",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=220151&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSkinshifter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSkinshifter",
+      "edhrec": "https://edhrec.com/route/?cc=Skinshifter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F47635%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=247944&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/41391?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "245dfe23-1d21-4bf8-9f45-4a845d731515",
+     "oracle_id": "df05d9e3-f045-4818-8eae-625e86453741",
+     "multiverse_ids": [
+      534598
+     ],
+     "arena_id": 79377,
+     "name": "Subversive Acolyte",
+     "lang": "en",
+     "released_at": "2021-08-26",
+     "uri": "https://api.scryfall.com/cards/245dfe23-1d21-4bf8-9f45-4a845d731515",
+     "scryfall_uri": "https://scryfall.com/card/j21/19/subversive-acolyte?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:58:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.jpg?1783925890",
+      "normal": "https://cards.scryfall.io/normal/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.jpg?1783925890",
+      "large": "https://cards.scryfall.io/large/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.jpg?1783925890",
+      "png": "https://cards.scryfall.io/png/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.png?1783925890",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.jpg?1783925890",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.jpg?1783925890",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.webp?1783925890",
+      "grid": "https://cards.scryfall.io/grid/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.webp?1783925890",
+      "display": "https://cards.scryfall.io/display/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.webp?1783925890",
+      "art": "https://cards.scryfall.io/art/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.webp?1783925890",
+      "crop": "https://cards.scryfall.io/crop/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.webp?1783925890",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.jpg?1783925890"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Creature — Human",
+     "oracle_text": "{2}, Pay 2 life: Choose one. Activate only once.\n• This creature becomes a Human Cleric. It gets +1/+1 and gains lifelink.\n• This creature becomes a Phyrexian. It gets +3/+2 and gains trample and \"Whenever this creature is dealt damage, sacrifice that many permanents.\"",
+     "power": "2",
+     "toughness": "3",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1cc23bd-379b-4f2c-a4e0-83fc1e7be023",
+     "set": "j21",
+     "set_name": "Jumpstart: Historic Horizons",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/e1cc23bd-379b-4f2c-a4e0-83fc1e7be023",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj21&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j21?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/245dfe23-1d21-4bf8-9f45-4a845d731515/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Adf05d9e3-f045-4818-8eae-625e86453741&unique=prints",
+     "collector_number": "19",
+     "digital": true,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Darren Tan",
+     "artist_ids": [
+      "14c7f83c-d0fb-43f0-90f3-703f910f8bb9"
+     ],
+     "illustration_id": "9f2d3d8f-9597-47cc-9336-66c30cca1dd5",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "preview": {
+      "source": "IGN",
+      "source_uri": "https://www.ign.com/articles/jumpstart-historic-horizons-spoilers-mtg-arena-digital-only-card-reveal-details",
+      "previewed_at": "2021-07-26"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=534598&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSubversive%2BAcolyte",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSubversive%2BAcolyte",
+      "edhrec": "https://edhrec.com/route/?cc=Subversive+Acolyte"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "abfedc47-6010-4c27-b9df-2df1689c3ccf",
+     "oracle_id": "045bf1fd-f375-47a0-9983-7e2ebfed7854",
+     "multiverse_ids": [
+      684274
+     ],
+     "arena_id": 93630,
+     "tcgplayer_id": 590633,
+     "cardmarket_id": 796723,
+     "name": "Kargan Intimidator",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/abfedc47-6010-4c27-b9df-2df1689c3ccf",
+     "scryfall_uri": "https://scryfall.com/card/j25/569/kargan-intimidator?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:11:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.jpg?1783908680",
+      "normal": "https://cards.scryfall.io/normal/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.jpg?1783908680",
+      "large": "https://cards.scryfall.io/large/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.jpg?1783908680",
+      "png": "https://cards.scryfall.io/png/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.png?1783908680",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.jpg?1783908680",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.jpg?1783908680",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.webp?1783908680",
+      "grid": "https://cards.scryfall.io/grid/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.webp?1783908680",
+      "display": "https://cards.scryfall.io/display/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.webp?1783908680",
+      "art": "https://cards.scryfall.io/art/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.webp?1783908680",
+      "crop": "https://cards.scryfall.io/crop/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.webp?1783908680",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.jpg?1783908680"
+     },
+     "mana_cost": "{1}{R}",
+     "cmc": 2,
+     "type_line": "Creature — Human Warrior",
+     "oracle_text": "Cowards can't block Warriors.\n{1}: Choose one that hasn't been chosen this turn —\n• This creature gets +1/+1 until end of turn.\n• Target creature becomes a Coward until end of turn.\n• Target Warrior gains trample until end of turn.",
+     "power": "3",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+     "set": "j25",
+     "set_name": "Foundations Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/abfedc47-6010-4c27-b9df-2df1689c3ccf/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A045bf1fd-f375-47a0-9983-7e2ebfed7854&unique=prints",
+     "collector_number": "569",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kieran Yanner",
+     "artist_ids": [
+      "aa7e89ed-d294-4633-9057-ce04dacfcfa4"
+     ],
+     "illustration_id": "e6066141-4131-4e2f-a7f5-2adbb6c1f766",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 11621,
+     "penny_rank": 7218,
+     "prices": {
+      "usd": "0.35",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.18",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=684274&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKargan%2BIntimidator",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKargan%2BIntimidator",
+      "edhrec": "https://edhrec.com/route/?cc=Kargan+Intimidator"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590633%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796723&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Kargan+Intimidator&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "003367c7-6cb8-4451-8349-76ce5d21e367",
+     "oracle_id": "83cb9ab7-6a8f-40b5-b076-6fa669ff15f2",
+     "multiverse_ids": [
+      588408
+     ],
+     "mtgo_id": 105234,
+     "tcgplayer_id": 452142,
+     "cardmarket_id": 682744,
+     "name": "Farid, Enterprising Salvager",
+     "lang": "en",
+     "released_at": "2022-11-18",
+     "uri": "https://api.scryfall.com/cards/003367c7-6cb8-4451-8349-76ce5d21e367",
+     "scryfall_uri": "https://scryfall.com/card/brc/13/farid-enterprising-salvager?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:15:18Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.jpg?1783919718",
+      "normal": "https://cards.scryfall.io/normal/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.jpg?1783919718",
+      "large": "https://cards.scryfall.io/large/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.jpg?1783919718",
+      "png": "https://cards.scryfall.io/png/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.png?1783919718",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.jpg?1783919718",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.jpg?1783919718",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.webp?1783919718",
+      "grid": "https://cards.scryfall.io/grid/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.webp?1783919718",
+      "display": "https://cards.scryfall.io/display/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.webp?1783919718",
+      "art": "https://cards.scryfall.io/art/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.webp?1783919718",
+      "crop": "https://cards.scryfall.io/crop/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.webp?1783919718",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.jpg?1783919718"
+     },
+     "mana_cost": "{2}{R}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Human Soldier",
+     "oracle_text": "Whenever a nontoken artifact you control is put into a graveyard from the battlefield, create a colorless artifact token named Scrap.\n{1}{R}, Sacrifice an artifact: Choose one —\n• Put a +1/+1 counter on Farid. It gains menace until end of turn.\n• Goad target creature.\n• Discard a card, then draw a card.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Goad"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "f36fdf0d-035d-4313-87f5-4a2502a20518",
+       "component": "token",
+       "name": "Scrap",
+       "type_line": "Token Artifact",
+       "uri": "https://api.scryfall.com/cards/f36fdf0d-035d-4313-87f5-4a2502a20518"
+      },
+      {
+       "object": "related_card",
+       "id": "59732d7d-2afc-4460-a9e3-e94080c7d42f",
+       "component": "combo_piece",
+       "name": "Farid, Enterprising Salvager",
+       "type_line": "Legendary Creature — Human Soldier",
+       "uri": "https://api.scryfall.com/cards/59732d7d-2afc-4460-a9e3-e94080c7d42f"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "81d56780-1efc-4487-9803-43d634ca13d0",
+     "set": "brc",
+     "set_name": "The Brothers' War Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/81d56780-1efc-4487-9803-43d634ca13d0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Abrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/brc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/003367c7-6cb8-4451-8349-76ce5d21e367/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A83cb9ab7-6a8f-40b5-b076-6fa669ff15f2&unique=prints",
+     "collector_number": "13",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Bruno Biazotto",
+     "artist_ids": [
+      "18947a30-a1b4-4b0d-979e-ef1f2a080f35"
+     ],
+     "illustration_id": "87b71013-05fb-4750-8b6e-b38407a285e7",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 11211,
+     "prices": {
+      "usd": "0.32",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.20",
+      "eur_foil": null,
+      "tix": "0.07"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=588408&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFarid%252C%2BEnterprising%2BSalvager",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFarid%252C%2BEnterprising%2BSalvager",
+      "edhrec": "https://edhrec.com/route/?cc=Farid%2C+Enterprising+Salvager"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F452142%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=682744&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/105234?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "3b6e5956-f795-451b-bb24-56462d1ced27",
+     "oracle_id": "1da10d5c-36a8-473f-a5d4-782ad61d8057",
+     "multiverse_ids": [
+      81979
+     ],
+     "mtgo_id": 21603,
+     "mtgo_foil_id": 21604,
+     "tcgplayer_id": 12383,
+     "cardmarket_id": 12941,
+     "name": "Umezawa's Jitte",
+     "lang": "en",
+     "released_at": "2005-02-04",
+     "uri": "https://api.scryfall.com/cards/3b6e5956-f795-451b-bb24-56462d1ced27",
+     "scryfall_uri": "https://scryfall.com/card/bok/163/umezawas-jitte?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:02:56Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.jpg?1783944176",
+      "normal": "https://cards.scryfall.io/normal/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.jpg?1783944176",
+      "large": "https://cards.scryfall.io/large/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.jpg?1783944176",
+      "png": "https://cards.scryfall.io/png/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.png?1783944176",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.jpg?1783944176",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.jpg?1783944176",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.webp?1783944176",
+      "grid": "https://cards.scryfall.io/grid/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.webp?1783944176",
+      "display": "https://cards.scryfall.io/display/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.webp?1783944176",
+      "art": "https://cards.scryfall.io/art/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.webp?1783944176",
+      "crop": "https://cards.scryfall.io/crop/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.webp?1783944176",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.jpg?1783944176"
+     },
+     "mana_cost": "{2}",
+     "cmc": 2,
+     "type_line": "Legendary Artifact — Equipment",
+     "oracle_text": "Whenever equipped creature deals combat damage, put two charge counters on Umezawa's Jitte.\nRemove a charge counter from Umezawa's Jitte: Choose one —\n• Equipped creature gets +2/+2 until end of turn.\n• Target creature gets -1/-1 until end of turn.\n• You gain 2 life.\nEquip {2}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d4b88587-a1f5-4b47-9e24-78ec9e57bd0e",
+     "set": "bok",
+     "set_name": "Betrayers of Kamigawa",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/d4b88587-a1f5-4b47-9e24-78ec9e57bd0e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Abok&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/bok?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3b6e5956-f795-451b-bb24-56462d1ced27/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1da10d5c-36a8-473f-a5d4-782ad61d8057&unique=prints",
+     "collector_number": "163",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Christopher Moeller",
+     "artist_ids": [
+      "21e10012-06ae-44f2-b38d-3824dd2e73d4"
+     ],
+     "illustration_id": "01a99fdf-ba6e-4c43-875f-12c1b9c569c8",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2984,
+     "prices": {
+      "usd": "17.83",
+      "usd_foil": "499.99",
+      "usd_etched": null,
+      "eur": "6.62",
+      "eur_foil": "116.90",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=81979&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DUmezawa%2527s%2BJitte",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DUmezawa%2527s%2BJitte",
+      "edhrec": "https://edhrec.com/route/?cc=Umezawa%27s+Jitte"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F12383%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=12941&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/21603?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_6",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 5,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_5_5_8",
+    "kind": "activated",
+    "pseudoKind": "equip",
+    "sourceId": "perm_5",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 5,
+    "timestamp": 8,
+    "effectText": "",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Equip {2}",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": "perm_6",
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": null,
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Skinshifter",
+       "imageUri": "https://cards.scryfall.io/small/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Shaman"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Subversive Acolyte",
+       "imageUri": "https://cards.scryfall.io/small/front/2/4/245dfe23-1d21-4bf8-9f45-4a845d731515.jpg?1783925890",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human"
+       ],
+       "printedPower": 2,
+       "printedToughness": 3,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Kargan Intimidator",
+       "imageUri": "https://cards.scryfall.io/small/front/a/b/abfedc47-6010-4c27-b9df-2df1689c3ccf.jpg?1783908680",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Warrior"
+       ],
+       "printedPower": 3,
+       "printedToughness": 1,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Farid, Enterprising Salvager",
+       "imageUri": "https://cards.scryfall.io/small/front/0/0/003367c7-6cb8-4451-8349-76ce5d21e367.jpg?1783919718",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Human",
+        "Soldier"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Umezawa's Jitte",
+       "imageUri": "https://cards.scryfall.io/small/front/3/b/3b6e5956-f795-451b-bb24-56462d1ced27.jpg?1783944176",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 6
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Skinshifter",
+    "final": {
+     "name": "Skinshifter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Shaman"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "{G}: Choose one. Activate only once each turn.",
+      "• Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.",
+      "• Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.",
+      "• Until end of turn, this creature becomes a Plant with base power and toughness 0/8."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Subversive Acolyte",
+    "final": {
+     "name": "Subversive Acolyte",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human"
+     ],
+     "power": 2,
+     "toughness": 3,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "{2}, Pay 2 life: Choose one. Activate only once.",
+      "• This creature becomes a Human Cleric. It gets +1/+1 and gains lifelink.",
+      "• This creature becomes a Phyrexian. It gets +3/+2 and gains trample and \"Whenever this creature is dealt damage, sacrifice that many permanents.\""
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Kargan Intimidator",
+    "final": {
+     "name": "Kargan Intimidator",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Warrior"
+     ],
+     "power": 3,
+     "toughness": 1,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Cowards can't block Warriors.",
+      "{1}: Choose one that hasn't been chosen this turn —",
+      "• This creature gets +1/+1 until end of turn.",
+      "• Target creature becomes a Coward until end of turn.",
+      "• Target Warrior gains trample until end of turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Farid, Enterprising Salvager",
+    "final": {
+     "name": "Farid, Enterprising Salvager",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Soldier"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Whenever a nontoken artifact you control is put into a graveyard from the battlefield, create a colorless artifact token named Scrap.",
+      "{1}{R}, Sacrifice an artifact: Choose one —",
+      "• Put a +1/+1 counter on this card. It gains menace until end of turn.",
+      "• Goad target creature.",
+      "• Discard a card, then draw a card."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Umezawa's Jitte",
+    "final": {
+     "name": "Umezawa's Jitte",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Whenever equipped creature deals combat damage, put two charge counters on this card.",
+      "Remove a charge counter from this card: Choose one —",
+      "• Equipped creature gets +2/+2 until end of turn.",
+      "• Target creature gets -1/-1 until end of turn.",
+      "• You gain 2 life.",
+      "Equip {2}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "traits": [
+      "Equipped"
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Kargan Intimidator"
+   ],
+   "7c": [
+    "Umezawa's Jitte"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Kargan Intimidator",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can't block Warriors",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Umezawa's Jitte",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

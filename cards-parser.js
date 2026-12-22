@@ -8158,8 +8158,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       if (bestMode >= 0) eff.modalModeIndex = bestMode;
     }
-    // On a permanent, the modes of a triggered ability ("When this creature enters or the creature it haunts dies, choose one — •
-    // Creatures you control get +1/+1 until end of turn. • …", Orzhov Pontiff) are the trigger's: they do nothing until it is fired, and
+    // On a permanent, the modes of a triggered or activated ability ("When this creature enters or the creature it haunts dies, choose one — •
+    // Creatures you control get +1/+1 until end of turn. • …", Orzhov Pontiff) are the ability's: they do nothing until it is fired, and
     // firing parses the picked mode on its own. Read with the card, the first mode stood as a static effect.
     if (!permanent.isSpell && !permanent.abilitySourceId && !permanent.isManualEffect) {
       // (By the lines' words, not their numbers: lines have come and gone since the modes were counted.)
@@ -8179,17 +8179,18 @@ function parseCardEffects(permanent, card, opts = {}) {
       // A mode the parser rewrote ("• Earthbend 3." read as "Target land you control becomes a 0/0 creature …", Bumi, King of Three Trials)
       // has no words of the printed line: when every bullet is a mode, the mode's bullet is the one in its place.
       const bulletLines = nowLines.map((l, i) => isBullet(l) ? i : -1).filter(i => i >= 0);
-      const ofTrigger = (mode) => {
+      const ofAbility = (mode) => {
         let line = nowLines.findIndex(l => isBullet(l) && modeOfLine(l) === mode);
         if (line < 0 && bulletLines.length === modeNorms.length) line = bulletLines[mode];
         if (line === undefined || line < 0) return false;
         while (line > 0 && isBullet(nowLines[line])) line--;
         const head = (nowLines[line] || '').trim();
         // ("Whenever you scry, choose one and Glorfindel gets +1/+1 until end of turn." is such a head too.)
-        return !isBullet(head) && _isTriggeredSentence(head) && (/\bchoose\b[^.]*$/i.test(head) || !!_modalTriggerPreamble(head));
+        // (Nor an activated ability's: "{G}: Choose one. Activate only once each turn.", Skinshifter, stood as a 4/4 Rhino unfired.)
+        return !isBullet(head) && (_isTriggeredSentence(head) ? /\bchoose\b[^.]*$/i.test(head) || !!_modalTriggerPreamble(head) : !!_modalActivatedHeader(head));
       };
       for (let i = effects.length - 1; i >= 0; i--) {
-        if (effects[i].modalModeIndex !== undefined && ofTrigger(effects[i].modalModeIndex)) effects.splice(i, 1);
+        if (effects[i].modalModeIndex !== undefined && ofAbility(effects[i].modalModeIndex)) effects.splice(i, 1);
       }
     }
     // A permanent none of whose effects is a mode's has no mode to pick: its bullets are an ability's, chosen when that is fired, so the Modes

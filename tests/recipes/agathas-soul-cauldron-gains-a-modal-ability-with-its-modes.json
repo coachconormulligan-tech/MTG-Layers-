@@ -1,0 +1,66 @@
+{
+  "name": "Agatha's Soul Cauldron — a 'Choose one' ability gained from exile brings its modes",
+  "notes": "GAIN_ACTIVATED_FROM_EXILE dropped the '•' lines as the other two did.",
+  "steps": [
+    {
+      "add": "Agatha's Soul Cauldron",
+      "as": "cauldron"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Runeclaw Bear"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@bears",
+        "+1/+1"
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Skinshifter"
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@cauldron"
+      ]
+    },
+    {
+      "fire": "@bears",
+      "activated": 0,
+      "mode": 2
+    }
+  ],
+  "asserts": [
+    {
+      "activated": "Grizzly Bears",
+      "are": [
+        "Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.",
+        "Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.",
+        "Until end of turn, this creature becomes a Plant with base power and toughness 0/8."
+      ]
+    },
+    {
+      "activated": "Runeclaw Bear",
+      "are": []
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 1,
+        "toughness": 9,
+        "subtypes": [
+          "Plant"
+        ]
+      }
+    }
+  ]
+}

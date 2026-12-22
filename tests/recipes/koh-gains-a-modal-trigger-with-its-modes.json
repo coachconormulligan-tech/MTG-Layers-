@@ -1,0 +1,60 @@
+{
+  "name": "Koh, the Face Stealer — a gained modal trigger brings its modes",
+  "notes": "The modes of a triggered 'choose one —' ability were dropped by the same copying loops as an activated one's. Fired from Koh, Orzhov Pontiff's first mode reaches your creatures only.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Koh, the Face Stealer",
+      "as": "koh"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Orzhov Pontiff"
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@koh"
+      ]
+    },
+    {
+      "call": [
+        "setChosenExileCard",
+        "@koh",
+        "exile_1"
+      ]
+    },
+    {
+      "fire": "@koh",
+      "trigger": 4,
+      "mode": 0
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Koh, the Face Stealer",
+      "final": {
+        "power": 7,
+        "toughness": 7
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 3,
+        "toughness": 3
+      }
+    }
+  ]
+}

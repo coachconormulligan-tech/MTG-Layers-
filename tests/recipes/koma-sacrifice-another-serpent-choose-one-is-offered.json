@@ -1,0 +1,73 @@
+{
+  "name": "Koma, Cosmos Serpent — a modal ability with no mana in its cost is offered, mode by mode",
+  "notes": "extractActivatedAbilities stripped 'Sacrifice another Serpent: Choose one —' whole as an ability word (no '{' before the dash), so it could not be fired. The same held for Umezawa's Jitte and Lost Jitte. Every mode is now an option of its own.",
+  "steps": [
+    {
+      "add": "Koma, Cosmos Serpent",
+      "as": "koma"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Runeclaw Bear"
+    },
+    {
+      "fire": "@koma",
+      "activated": 2,
+      "mode": 0,
+      "as": "tap"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@tap",
+        "@bears"
+      ]
+    },
+    {
+      "fire": "@koma",
+      "activated": 2,
+      "mode": 1
+    }
+  ],
+  "asserts": [
+    {
+      "activated": "Koma, Cosmos Serpent",
+      "are": [
+        "Tap target permanent. Its activated abilities can't be activated this turn.",
+        "This card gains indestructible until end of turn."
+      ]
+    },
+    {
+      "perm": "Koma, Cosmos Serpent",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Indestructible"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": [
+          "Activated abilities can't be activated"
+        ],
+        "abilities": {
+          "$excludes": [
+            "Indestructible"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "abilities": []
+      }
+    }
+  ]
+}

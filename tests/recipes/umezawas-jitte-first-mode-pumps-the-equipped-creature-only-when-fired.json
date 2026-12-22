@@ -1,0 +1,68 @@
+{
+  "name": "Umezawa's Jitte — its modes are offered, and +2/+2 comes only from firing",
+  "notes": "The first mode stood as a static +2/+2 on the equipped creature, and the ability was not offered.",
+  "steps": [
+    {
+      "add": "Umezawa's Jitte",
+      "as": "jitte"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "as": "other"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@jitte",
+        5,
+        "@bears"
+      ]
+    },
+    {
+      "fire": "@jitte",
+      "activated": 1,
+      "mode": 0
+    },
+    {
+      "fire": "@jitte",
+      "activated": 1,
+      "mode": 1,
+      "as": "minus"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@minus",
+        "@other"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 4,
+        "toughness": 4
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "activated": "Umezawa's Jitte",
+      "include": [
+        "Equipped creature gets +2/+2 until end of turn.",
+        "Target creature gets -1/-1 until end of turn.",
+        "You gain 2 life."
+      ]
+    }
+  ]
+}

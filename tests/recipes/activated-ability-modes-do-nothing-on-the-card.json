@@ -1,0 +1,91 @@
+{
+  "name": "Activated modal abilities — their modes do nothing until the ability is fired",
+  "notes": "The bullets of a modal activated ability were parsed with the card, the first mode switched on: Skinshifter was a 4/4 Rhino, Subversive Acolyte a 3/4 Cleric with lifelink, Kargan Intimidator 4/2, Farid had menace and Umezawa's Jitte gave +2/+2.",
+  "steps": [
+    {
+      "add": "Skinshifter"
+    },
+    {
+      "add": "Subversive Acolyte"
+    },
+    {
+      "add": "Kargan Intimidator"
+    },
+    {
+      "add": "Farid, Enterprising Salvager"
+    },
+    {
+      "add": "Umezawa's Jitte",
+      "as": "jitte"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@jitte",
+        5,
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Skinshifter",
+      "final": {
+        "power": 1,
+        "toughness": 1,
+        "subtypes": [
+          "Human",
+          "Shaman"
+        ],
+        "abilities": {
+          "$excludes": [
+            "Trample"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Subversive Acolyte",
+      "final": {
+        "power": 2,
+        "toughness": 3,
+        "subtypes": [
+          "Human"
+        ],
+        "abilities": {
+          "$excludes": [
+            "Lifelink"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Kargan Intimidator",
+      "final": {
+        "power": 3,
+        "toughness": 1
+      }
+    },
+    {
+      "perm": "Farid, Enterprising Salvager",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Menace"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    }
+  ]
+}

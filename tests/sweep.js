@@ -962,7 +962,7 @@ function sweepFace(card, faceIndex) {
         // A "choose one —" trigger's modes are whole effects of their own: judge each mode's
         // sentences by firing that mode.
         // The result rows of a d20 table are judged the same way, by firing that result.
-        const bulletModes = ab.options && (kind === 'trigger' ? /\n\s*(?:\u2022|\d+(?:\u2014\d+)? \|)/ : /\n\s*\d+(?:\u2014\d+)? \|/).test(ab.fullText);
+        const bulletModes = ab.options && /\n\s*(?:\u2022|\d+(?:\u2014\d+)? \|)/.test(ab.fullText);
         if (bulletModes) {
           ab.options.forEach((opt, oi) => {
             const optEffs = fireAbility(base, ab, kind, opt, states, check);
@@ -1019,7 +1019,7 @@ function sweepFace(card, faceIndex) {
     }
     for (const a of Battlefield.extractActivatedAbilities(selfLines)) {
       abilityLine.add(a.index);
-      if (a.options && /\n\s*\d+(?:\u2014\d+)? \|/.test(a.fullText)) a.options.forEach((_, oi) => abilityLine.add(a.index + 1 + oi));
+      if (a.options && /\n\s*(?:\u2022|\d+(?:\u2014\d+)? \|)/.test(a.fullText)) a.options.forEach((_, oi) => abilityLine.add(a.index + 1 + oi));
     }
   } catch (e) { /* classification only */ }
 

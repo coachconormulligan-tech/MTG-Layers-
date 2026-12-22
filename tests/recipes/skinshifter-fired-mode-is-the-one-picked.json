@@ -1,0 +1,43 @@
+{
+  "name": "Skinshifter — firing the third mode makes it a 0/8 Plant",
+  "notes": "A 'Choose one. Activate only once each turn.' header has no dash; firing it used to do nothing.",
+  "steps": [
+    {
+      "add": "Skinshifter",
+      "as": "s"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "fire": "@s",
+      "activated": 0,
+      "mode": 2
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Skinshifter",
+      "final": {
+        "power": 0,
+        "toughness": 8,
+        "subtypes": [
+          "Plant"
+        ],
+        "abilities": {
+          "$excludes": [
+            "Trample",
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    }
+  ]
+}

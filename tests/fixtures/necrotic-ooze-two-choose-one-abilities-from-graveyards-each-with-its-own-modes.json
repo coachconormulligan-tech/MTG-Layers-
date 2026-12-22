@@ -1,0 +1,829 @@
+{
+ "name": "Necrotic Ooze — two 'Choose one' abilities from graveyards, each with its own modes",
+ "notes": "Each gained header is followed by its own modes, so Koma's do not run into Skinshifter's.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Necrotic Ooze",
+    "as": "ooze"
+   },
+   {
+    "call": [
+     "addToGraveyard",
+     "p1",
+     "card:Koma, Cosmos Serpent"
+    ]
+   },
+   {
+    "call": [
+     "addToGraveyard",
+     "p2",
+     "card:Skinshifter"
+    ]
+   },
+   {
+    "fire": "@ooze",
+    "activated": 1,
+    "mode": 1
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "activated": "Necrotic Ooze",
+   "are": [
+    "Tap target permanent. Its activated abilities can't be activated this turn.",
+    "This card gains indestructible until end of turn.",
+    "Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.",
+    "Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.",
+    "Until end of turn, this creature becomes a Plant with base power and toughness 0/8."
+   ]
+  },
+  {
+   "perm": "Necrotic Ooze",
+   "final": {
+    "power": 4,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "acc3557d-49c6-49cd-a540-1b24897f4e86",
+     "oracle_id": "2fdeb920-2e48-4308-9517-743eec219c04",
+     "multiverse_ids": [
+      571416
+     ],
+     "mtgo_id": 101650,
+     "tcgplayer_id": 276572,
+     "cardmarket_id": 664604,
+     "name": "Necrotic Ooze",
+     "lang": "en",
+     "released_at": "2022-07-08",
+     "uri": "https://api.scryfall.com/cards/acc3557d-49c6-49cd-a540-1b24897f4e86",
+     "scryfall_uri": "https://scryfall.com/card/2x2/83/necrotic-ooze?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:51:41Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.jpg?1783921901",
+      "normal": "https://cards.scryfall.io/normal/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.jpg?1783921901",
+      "large": "https://cards.scryfall.io/large/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.jpg?1783921901",
+      "png": "https://cards.scryfall.io/png/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.png?1783921901",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.jpg?1783921901",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.jpg?1783921901",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.webp?1783921901",
+      "grid": "https://cards.scryfall.io/grid/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.webp?1783921901",
+      "display": "https://cards.scryfall.io/display/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.webp?1783921901",
+      "art": "https://cards.scryfall.io/art/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.webp?1783921901",
+      "crop": "https://cards.scryfall.io/crop/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.webp?1783921901",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.jpg?1783921901"
+     },
+     "mana_cost": "{2}{B}{B}",
+     "cmc": 4,
+     "type_line": "Creature — Ooze",
+     "oracle_text": "As long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards.",
+     "power": "4",
+     "toughness": "3",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5a645837-b050-449f-ac90-1e7ccbf45031",
+     "set": "2x2",
+     "set_name": "Double Masters 2022",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/5a645837-b050-449f-ac90-1e7ccbf45031",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2x2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2x2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/acc3557d-49c6-49cd-a540-1b24897f4e86/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A2fdeb920-2e48-4308-9517-743eec219c04&unique=prints",
+     "collector_number": "83",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"To death all must go, and so in death lies ultimate power.\"\n—Geth, Lord of the Vault",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "James Ryman",
+     "artist_ids": [
+      "3852bbc9-11c0-4fe3-8722-a06ad7e2bcc5"
+     ],
+     "illustration_id": "3c429f23-3aa1-45a5-bcce-88a0ee0ee873",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 4567,
+     "penny_rank": 1947,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.instagram.com/p/CfCU75SOj_N",
+      "previewed_at": "2022-06-20"
+     },
+     "prices": {
+      "usd": "3.69",
+      "usd_foil": "3.01",
+      "usd_etched": null,
+      "eur": "1.29",
+      "eur_foil": "3.74",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=571416&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNecrotic%2BOoze",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNecrotic%2BOoze",
+      "edhrec": "https://edhrec.com/route/?cc=Necrotic+Ooze"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F276572%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=664604&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/101650?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_1_1_2",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 2,
+    "effectText": "This card gains indestructible until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Sacrifice another Serpent: Choose one —\n• Tap target permanent. Its activated abilities can't be activated this turn.\n• this card gains indestructible until end of turn.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Necrotic Ooze",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Ooze"
+       ],
+       "power": 4,
+       "toughness": 3,
+       "basePower": 4,
+       "baseToughness": 3,
+       "abilities": [
+        "As long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards.",
+        "Sacrifice another Serpent: Choose one —",
+        "• Tap target permanent. Its activated abilities can't be activated this turn.",
+        "• this card gains indestructible until end of turn.",
+        "{G}: Choose one. Activate only once each turn.",
+        "• Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.",
+        "• Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.",
+        "• Until end of turn, this creature becomes a Plant with base power and toughness 0/8."
+       ],
+       "colors": [
+        "B"
+       ],
+       "manaValue": 4,
+       "manaCost": "{2}{B}{B}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "As long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "As long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Necrotic Ooze",
+       "imageUri": "https://cards.scryfall.io/small/front/a/c/acc3557d-49c6-49cd-a540-1b24897f4e86.jpg?1783921901",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Ooze"
+       ],
+       "printedPower": 4,
+       "printedToughness": 3,
+       "timestamp": 1
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Opponent"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 1,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [
+     {
+      "object": "card",
+      "id": "b2f23d6f-f2c8-4022-9f46-ba7fda00ef99",
+      "oracle_id": "6ba0656f-e0d2-4735-9c66-3a00afa9fc23",
+      "multiverse_ids": [
+       650307
+      ],
+      "mtgo_id": 122574,
+      "tcgplayer_id": 535693,
+      "cardmarket_id": 753534,
+      "name": "Koma, Cosmos Serpent",
+      "lang": "en",
+      "released_at": "2024-02-09",
+      "uri": "https://api.scryfall.com/cards/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99",
+      "scryfall_uri": "https://scryfall.com/card/mkc/213/koma-cosmos-serpent?utm_source=api",
+      "layout": "normal",
+      "highres_image": true,
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T03:22:58Z",
+      "image_uris": {
+       "small": "https://cards.scryfall.io/small/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.jpg?1783912978",
+       "normal": "https://cards.scryfall.io/normal/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.jpg?1783912978",
+       "large": "https://cards.scryfall.io/large/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.jpg?1783912978",
+       "png": "https://cards.scryfall.io/png/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.png?1783912978",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.jpg?1783912978",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.jpg?1783912978",
+       "thumb": "https://cards.scryfall.io/thumb/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.webp?1783912978",
+       "grid": "https://cards.scryfall.io/grid/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.webp?1783912978",
+       "display": "https://cards.scryfall.io/display/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.webp?1783912978",
+       "art": "https://cards.scryfall.io/art/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.webp?1783912978",
+       "crop": "https://cards.scryfall.io/crop/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.webp?1783912978",
+       "jpeg": "https://cards.scryfall.io/normal/front/b/2/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99.jpg?1783912978"
+      },
+      "mana_cost": "{3}{G}{G}{U}{U}",
+      "cmc": 7,
+      "type_line": "Legendary Creature — Serpent",
+      "oracle_text": "This spell can't be countered.\nAt the beginning of each upkeep, create a 3/3 blue Serpent creature token named Koma's Coil.\nSacrifice another Serpent: Choose one —\n• Tap target permanent. Its activated abilities can't be activated this turn.\n• Koma gains indestructible until end of turn.",
+      "power": "6",
+      "toughness": "6",
+      "colors": [
+       "G",
+       "U"
+      ],
+      "color_identity": [
+       "G",
+       "U"
+      ],
+      "keywords": [],
+      "all_parts": [
+       {
+        "object": "related_card",
+        "id": "370a7b71-3e7f-4354-ab19-09c710369851",
+        "component": "token",
+        "name": "Koma's Coil",
+        "type_line": "Token Creature — Serpent",
+        "uri": "https://api.scryfall.com/cards/370a7b71-3e7f-4354-ab19-09c710369851"
+       },
+       {
+        "object": "related_card",
+        "id": "b2f23d6f-f2c8-4022-9f46-ba7fda00ef99",
+        "component": "combo_piece",
+        "name": "Koma, Cosmos Serpent",
+        "type_line": "Legendary Creature — Serpent",
+        "uri": "https://api.scryfall.com/cards/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99"
+       }
+      ],
+      "legalities": {
+       "standard": "not_legal",
+       "future": "not_legal",
+       "historic": "legal",
+       "timeless": "legal",
+       "gladiator": "legal",
+       "pioneer": "legal",
+       "modern": "legal",
+       "legacy": "legal",
+       "pauper": "not_legal",
+       "vintage": "legal",
+       "penny": "legal",
+       "commander": "legal",
+       "oathbreaker": "legal",
+       "standardbrawl": "not_legal",
+       "brawl": "legal",
+       "competitivebrawl": "legal",
+       "alchemy": "not_legal",
+       "paupercommander": "not_legal",
+       "duel": "legal",
+       "oldschool": "not_legal",
+       "premodern": "not_legal",
+       "predh": "not_legal",
+       "tlr": "not_legal"
+      },
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "reserved": false,
+      "game_changer": false,
+      "foil": false,
+      "nonfoil": true,
+      "finishes": [
+       "nonfoil"
+      ],
+      "oversized": false,
+      "promo": false,
+      "reprint": true,
+      "variation": false,
+      "set_id": "286c37ca-ba65-4d3e-8c5d-d1878d88fd95",
+      "set": "mkc",
+      "set_name": "Murders at Karlov Manor Commander",
+      "set_type": "commander",
+      "set_uri": "https://api.scryfall.com/sets/286c37ca-ba65-4d3e-8c5d-d1878d88fd95",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amkc&unique=prints",
+      "scryfall_set_uri": "https://scryfall.com/sets/mkc?utm_source=api",
+      "rulings_uri": "https://api.scryfall.com/cards/b2f23d6f-f2c8-4022-9f46-ba7fda00ef99/rulings",
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6ba0656f-e0d2-4735-9c66-3a00afa9fc23&unique=prints",
+      "collector_number": "213",
+      "digital": false,
+      "rarity": "mythic",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "artist": "Jesper Ejsing",
+      "artist_ids": [
+       "a5f8354a-8b51-4e59-96b2-0e3aeae4fa1d"
+      ],
+      "illustration_id": "19208120-2934-49af-940c-1dc5722d6f2a",
+      "border_color": "black",
+      "frame": "2015",
+      "frame_effects": [
+       "legendary"
+      ],
+      "security_stamp": "oval",
+      "full_art": false,
+      "textless": false,
+      "booster": false,
+      "story_spotlight": false,
+      "edhrec_rank": 1500,
+      "penny_rank": 5208,
+      "prices": {
+       "usd": "6.49",
+       "usd_foil": null,
+       "usd_etched": null,
+       "eur": "4.59",
+       "eur_foil": null,
+       "tix": "0.43"
+      },
+      "related_uris": {
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=650307&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKoma%252C%2BCosmos%2BSerpent",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKoma%252C%2BCosmos%2BSerpent",
+       "edhrec": "https://edhrec.com/route/?cc=Koma%2C+Cosmos+Serpent"
+      },
+      "purchase_uris": {
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F535693%3Fpage%3D1",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=753534&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "cardhoarder": "https://www.cardhoarder.com/cards/122574?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      }
+     }
+    ],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 1,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [
+     {
+      "object": "card",
+      "id": "d56c82ad-5eb1-4653-8f02-e9bb1f6f3154",
+      "oracle_id": "cfa3f2a4-2724-4bc1-bdaf-244051db95ed",
+      "multiverse_ids": [
+       220151
+      ],
+      "resource_id": "93C7FC4A367D691363AA100B77A73608927189CECD1F2916F80B6D017C7EB573",
+      "mtgo_id": 41391,
+      "mtgo_foil_id": 41392,
+      "tcgplayer_id": 47635,
+      "cardmarket_id": 247944,
+      "name": "Skinshifter",
+      "lang": "en",
+      "released_at": "2011-07-15",
+      "uri": "https://api.scryfall.com/cards/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154",
+      "scryfall_uri": "https://scryfall.com/card/m12/195/skinshifter?utm_source=api",
+      "layout": "normal",
+      "highres_image": true,
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T11:10:54Z",
+      "image_uris": {
+       "small": "https://cards.scryfall.io/small/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+       "normal": "https://cards.scryfall.io/normal/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+       "large": "https://cards.scryfall.io/large/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+       "png": "https://cards.scryfall.io/png/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.png?1783941054",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054",
+       "thumb": "https://cards.scryfall.io/thumb/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+       "grid": "https://cards.scryfall.io/grid/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+       "display": "https://cards.scryfall.io/display/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+       "art": "https://cards.scryfall.io/art/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+       "crop": "https://cards.scryfall.io/crop/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.webp?1783941054",
+       "jpeg": "https://cards.scryfall.io/normal/front/d/5/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154.jpg?1783941054"
+      },
+      "mana_cost": "{1}{G}",
+      "cmc": 2,
+      "type_line": "Creature — Human Shaman",
+      "oracle_text": "{G}: Choose one. Activate only once each turn.\n• Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.\n• Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.\n• Until end of turn, this creature becomes a Plant with base power and toughness 0/8.",
+      "power": "1",
+      "toughness": "1",
+      "colors": [
+       "G"
+      ],
+      "color_identity": [
+       "G"
+      ],
+      "keywords": [],
+      "legalities": {
+       "standard": "not_legal",
+       "future": "not_legal",
+       "historic": "not_legal",
+       "timeless": "not_legal",
+       "gladiator": "not_legal",
+       "pioneer": "not_legal",
+       "modern": "legal",
+       "legacy": "legal",
+       "pauper": "not_legal",
+       "vintage": "legal",
+       "penny": "legal",
+       "commander": "legal",
+       "oathbreaker": "legal",
+       "standardbrawl": "not_legal",
+       "brawl": "not_legal",
+       "competitivebrawl": "not_legal",
+       "alchemy": "not_legal",
+       "paupercommander": "not_legal",
+       "duel": "legal",
+       "oldschool": "not_legal",
+       "premodern": "not_legal",
+       "predh": "not_legal",
+       "tlr": "legal"
+      },
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "reserved": false,
+      "game_changer": false,
+      "foil": true,
+      "nonfoil": true,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "oversized": false,
+      "promo": false,
+      "reprint": false,
+      "variation": false,
+      "set_id": "5cdd2643-229c-4441-a62a-c34e4b531e1c",
+      "set": "m12",
+      "set_name": "Magic 2012",
+      "set_type": "core",
+      "set_uri": "https://api.scryfall.com/sets/5cdd2643-229c-4441-a62a-c34e4b531e1c",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am12&unique=prints",
+      "scryfall_set_uri": "https://scryfall.com/sets/m12?utm_source=api",
+      "rulings_uri": "https://api.scryfall.com/cards/d56c82ad-5eb1-4653-8f02-e9bb1f6f3154/rulings",
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Acfa3f2a4-2724-4bc1-bdaf-244051db95ed&unique=prints",
+      "collector_number": "195",
+      "digital": false,
+      "rarity": "rare",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "artist": "Matt Stewart",
+      "artist_ids": [
+       "20871267-2d8a-41d5-b03a-be3d557c5734"
+      ],
+      "illustration_id": "5038741c-fca0-4349-a509-a8139841f343",
+      "border_color": "black",
+      "frame": "2003",
+      "full_art": false,
+      "textless": false,
+      "booster": true,
+      "story_spotlight": false,
+      "edhrec_rank": 21131,
+      "penny_rank": 6888,
+      "prices": {
+       "usd": "0.34",
+       "usd_foil": "1.46",
+       "usd_etched": null,
+       "eur": "0.53",
+       "eur_foil": "1.39",
+       "tix": "0.02"
+      },
+      "related_uris": {
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=220151&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSkinshifter",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSkinshifter",
+       "edhrec": "https://edhrec.com/route/?cc=Skinshifter"
+      },
+      "purchase_uris": {
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F47635%3Fpage%3D1",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=247944&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "cardhoarder": "https://www.cardhoarder.com/cards/41391?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      }
+     }
+    ],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Necrotic Ooze",
+    "final": {
+     "name": "Necrotic Ooze",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Ooze"
+     ],
+     "power": 4,
+     "toughness": 3,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "As long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards.",
+      "Indestructible",
+      "Sacrifice another Serpent: Choose one —",
+      "• Tap target permanent. Its activated abilities can't be activated this turn.",
+      "• this card gains indestructible until end of turn.",
+      "{G}: Choose one. Activate only once each turn.",
+      "• Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.",
+      "• Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.",
+      "• Until end of turn, this creature becomes a Plant with base power and toughness 0/8."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Necrotic Ooze (activated)",
+      "Necrotic Ooze"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Necrotic Ooze (activated)",
+    "Necrotic Ooze"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Necrotic Ooze",
+    "layer": "6",
+    "type": "gain_activated_from_graveyards",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {}
+   },
+   {
+    "source": "Necrotic Ooze (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Necrotic Ooze",
+    "params": {
+     "ability": "Indestructible"
+    }
+   }
+  ]
+ }
+}

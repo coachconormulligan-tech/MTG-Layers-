@@ -45,6 +45,8 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         (the triggers a permanent's Trigger buttons offer, by the text each fires; "are" for the
         whole list in any order. A fired ability's saved text is replayed as it is, so only this
         assert catches a trigger the site stops offering)
+    { "activated": "Koma, Cosmos Serpent", "are": ["…"] }
+        (likewise the activated abilities its Activate buttons offer; a modal one by each mode's text)
     { "changes": { "perm": "Grizzly Bears", "layer": "6", "source": "Levitation" }, "include": ["…"] }
         (the lines the inspector shows under that effect on that permanent; "are" for all of them)
     { "playerCantGet": "Player 1", "are": ["poison"] }
@@ -424,16 +426,17 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
                 out.append('assert on %s CDA lines: expected %s, got %s' % (
                     a['cdaAbilities'], short(sorted(a.get('are') or [])), short(found[0]['abilities'])))
             continue
-        if 'triggers' in a:
-            found = [c for c in cda_abilities or [] if c['perm'] == a['triggers']]
+        for kind in [k for k in ('triggers', 'activated') if k in a]:
+            found = [c for c in cda_abilities or [] if c['perm'] == a[kind]]
             if not found:
-                out.append('assert: no permanent named %s' % a['triggers'])
+                out.append('assert: no permanent named %s' % a[kind])
             else:
-                got = found[0].get('triggers') or []
+                got = found[0].get(kind) or []
                 if ('are' in a and sorted(got) != sorted(a['are'])) or \
                         any(t not in got for t in a.get('include') or []):
-                    out.append('assert on %s triggers: expected %s, got %s' % (
-                        a['triggers'], short(a.get('are', a.get('include'))), short(got)))
+                    out.append('assert on %s %s: expected %s, got %s' % (
+                        a[kind], kind, short(a.get('are', a.get('include'))), short(got)))
+        if 'triggers' in a or 'activated' in a:
             continue
         if 'targetCandidates' in a:
             found = [c for c in target_candidates or [] if matches(a['targetCandidates'], c)]

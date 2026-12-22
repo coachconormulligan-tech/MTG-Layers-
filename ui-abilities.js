@@ -251,7 +251,7 @@ function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
         <button class="modal-close" onclick="document.getElementById('activate-options-overlay').style.display='none'">&times;</button>
       </div>
       <div class="modal-body">
-        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(_replaceYouControl(a.fullText, permId))}</div>
+        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(_abilityFullTextShown(a.fullText, permId))}</div>
         ${optsHtml}
       </div>
     </div>`;
@@ -316,6 +316,11 @@ function openAbilityPopup(permId) {
   _updateAbilityPopupContent();
 }
 
+/* An ability's whole text for a pop-up, each mode starting with a capital ("• This card gains indestructible …"). */
+function _abilityFullTextShown(fullText, permId) {
+  return _replaceYouControl(fullText, permId).replace(/(\u2022\s*)([a-z])/g, (_, dot, c) => dot + c.toUpperCase());
+}
+
 /* One row of the ability popup: its text, a count badge when limited, and the fire button. */
 function _abilityPopupRow(permId, ab, isTrigger, count, limit, atLimit) {
   const [kind, badge, fn, label] = isTrigger
@@ -328,7 +333,7 @@ function _abilityPopupRow(permId, ab, isTrigger, count, limit, atLimit) {
         <div class="ability-popup-text">
           <span class="ability-popup-type-badge ability-popup-${kind}-badge">${badge}</span>
           ${limitBadge}
-          <span class="ability-popup-ability-text">${escapeHtml(_replaceYouControl(ab.fullText, permId))}</span>
+          <span class="ability-popup-ability-text">${escapeHtml(_abilityFullTextShown(ab.fullText, permId))}</span>
         </div>
         <button class="ability-popup-fire-btn ability-popup-${kind}-fire${atLimit ? ' disabled' : ''}"
           onclick="${fn}('${escapeAttr(permId)}', ${ab.index})"

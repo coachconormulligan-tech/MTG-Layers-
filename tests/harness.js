@@ -93,7 +93,7 @@ function triggerConditions() {
 // Every card in a graveyard, in exile or in a command zone as the inspector's Details pop-up
 // evaluates it (computeZoneCardState, with its owner as "you"), and every permanent's
 // characteristic-defining lines (state.cdaAbilities, the inspector's label). Kept out of the
-// summary like triggerConditions; "zoneCard", "cdaAbilities" and "triggers" asserts read them.
+// summary like triggerConditions; "zoneCard", "cdaAbilities", "triggers" and "activated" asserts read them.
 function zoneCardStates() {
   const out = [];
   const add = (card, zone, owner) => {
@@ -116,7 +116,10 @@ function cdaAbilityLists() {
       // abilities the same way), by the text each one fires; a "triggers" assert reads them.
       let triggers = [];
       try { triggers = Battlefield.extractTriggeredAbilities(fs.abilities || []).map(t => String(t.effectText || '').replace(/^./, c => c.toUpperCase())); } catch (e) { /* none */ }
-      return { perm: p.name + (p.label ? ' ' + p.label : ''), abilities: (fs.cdaAbilities || []).slice(), triggers };
+      // And its Activate buttons, a modal ability by the text of each mode ("activated" asserts).
+      let activated = [];
+      try { activated = Battlefield.extractActivatedAbilities(fs.abilities || []).flatMap(a => a.options || [a.effectText]).map(t => String(t || '').replace(/^./, c => c.toUpperCase())); } catch (e) { /* none */ }
+      return { perm: p.name + (p.label ? ' ' + p.label : ''), abilities: (fs.cdaAbilities || []).slice(), triggers, activated };
     });
 }
 

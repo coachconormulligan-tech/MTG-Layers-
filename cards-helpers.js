@@ -252,6 +252,15 @@ function _modalTriggerHeader(text) {
   return /(?:^|[\u2014—]\s*)(?:when(?:ever)?|at)\b[^\n]*,\s*(?:you may\s+)?choose\s[^\n]*$/i.test(head) ? head : null;
 }
 
+// A modal activated ability's first line: "Sacrifice another Serpent: Choose one —" (Koma, Cosmos Serpent),
+// "{G}: Choose one. Activate only once each turn." (Skinshifter). Returned without a closing dash, which is not
+// an ability word's: stripped as one, a cost with no "{" went with it and the ability was not listed. Else null.
+function _modalActivatedHeader(text) {
+  const t = String(text || '').trim();
+  return /^(?!(?:when(?:ever)?|at)\b)[^"\n:]+:\s*choose\s+(?:one|two|three|four|any number|up to \w+)\b(?!\s+(?:other\s+)?target\b)[^\n]*$/i.test(t)
+    ? t.replace(/\s*\u2014$/, '') : null;
+}
+
 /* A d20 table: an ability that says "roll a d20" followed by its result rows, each a line of its
    own — "1—9 | This creature gains deathtouch until end of turn.", "10—19 | It gets +1/+0 …",
    "20 | …" (Lightfoot Rogue). The rows are the ability's outcomes: they are offered as its
@@ -483,7 +492,7 @@ function _exilesThisCardFromGraveyardAsCost(fullText) {
 function _abilityUsedOffTheBattlefield(fullText, kind) {
   const line = String(fullText || '').split('\n')[0].trim();
   if (kind === 'activated') {
-    const ab = line.replace(/^[^{\n.;"——]+[——]\s*/, '');
+    const ab = (_modalActivatedHeader(line) || line).replace(/^[^{\n.;"——]+[——]\s*/, '');
     const colon = ab.indexOf(':');
     return colon >= 0 && /\b(?:discard this (?:card|creature|permanent)|reveal this (?:card|creature|permanent) from your hand)\b/i.test(ab.slice(0, colon));
   }

@@ -1,0 +1,59 @@
+{
+  "name": "Necrotic Ooze — two 'Choose one' abilities from graveyards, each with its own modes",
+  "notes": "Each gained header is followed by its own modes, so Koma's do not run into Skinshifter's.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Necrotic Ooze",
+      "as": "ooze"
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Koma, Cosmos Serpent"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p2",
+        "card:Skinshifter"
+      ]
+    },
+    {
+      "fire": "@ooze",
+      "activated": 1,
+      "mode": 1
+    }
+  ],
+  "asserts": [
+    {
+      "activated": "Necrotic Ooze",
+      "are": [
+        "Tap target permanent. Its activated abilities can't be activated this turn.",
+        "This card gains indestructible until end of turn.",
+        "Until end of turn, this creature becomes a Rhino with base power and toughness 4/4 and gains trample.",
+        "Until end of turn, this creature becomes a Bird with base power and toughness 2/2 and gains flying.",
+        "Until end of turn, this creature becomes a Plant with base power and toughness 0/8."
+      ]
+    },
+    {
+      "perm": "Necrotic Ooze",
+      "final": {
+        "power": 4,
+        "toughness": 3,
+        "abilities": {
+          "$includes": [
+            "Indestructible"
+          ]
+        }
+      }
+    }
+  ]
+}
