@@ -1,0 +1,121 @@
+{
+  "name": "Garland, Royal Kidnapper — the monarchy is lost, then regained",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Garland, Royal Kidnapper",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "player_1"
+      ]
+    },
+    {
+      "call": [
+        "updateGameState",
+        "isMonarch",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "player_0"
+      ]
+    },
+    {
+      "call": [
+        "syncDurations"
+      ]
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "player_1"
+      ]
+    },
+    {
+      "call": [
+        "updateGameState",
+        "isMonarch",
+        false
+      ]
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "player_0"
+      ]
+    },
+    {
+      "call": [
+        "syncDurations"
+      ]
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "player_1"
+      ]
+    },
+    {
+      "call": [
+        "updateGameState",
+        "isMonarch",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setActivePlayer",
+        "player_0"
+      ]
+    },
+    {
+      "call": [
+        "syncDurations"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "controller": "player_1",
+        "power": 1
+      }
+    },
+    {
+      "ended": "Garland, Royal Kidnapper (trigger)",
+      "says": [
+        "Ended: Opponent is no longer the monarch."
+      ],
+      "over": true
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Minas Morgul, Dark Fortress — nothing until the shadow counter is there",
+  "notes": "Counters stay manual, so the duration waits for it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Minas Morgul, Dark Fortress",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 2,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "subtypes": [
+          "Giant"
+        ]
+      }
+    }
+  ]
+}

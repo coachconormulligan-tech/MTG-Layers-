@@ -1,0 +1,90 @@
+{
+  "name": "Blade of Shared Souls — the equipped creature becomes the copy",
+  "notes": "It was the Equipment itself that became the copy. The picker leaves out the equipped creature and creatures you do not control.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Serra Angel",
+      "as": "s"
+    },
+    {
+      "add": "Llanowar Elves",
+      "controller": "p2",
+      "as": "o"
+    },
+    {
+      "add": "Blade of Shared Souls",
+      "as": "e"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@e",
+        2,
+        "@b"
+      ]
+    },
+    {
+      "fire": "@e",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "copy": [
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Blade of Shared Souls (trigger)",
+        "kind": "copy"
+      },
+      "are": [
+        "Hill Giant",
+        "Serra Angel"
+      ]
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "name": "Hill Giant",
+        "power": 3,
+        "toughness": 3,
+        "subtypes": [
+          "Giant"
+        ]
+      }
+    },
+    {
+      "perm": "Blade of Shared Souls",
+      "final": {
+        "name": "Blade of Shared Souls",
+        "types": [
+          "Artifact"
+        ]
+      }
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "name": "Serra Angel"
+      }
+    }
+  ]
+}

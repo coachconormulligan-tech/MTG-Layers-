@@ -1,0 +1,84 @@
+{
+  "name": "The Phasing of Zhalfir — the Saga is gone",
+  "notes": "What it phased out stays out until the player phases it in.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "The Phasing of Zhalfir",
+      "as": "c"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@c",
+        0,
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@c",
+        1,
+        "@h"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@c"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": {"$excludes": [true]}
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    }
+  ]
+}

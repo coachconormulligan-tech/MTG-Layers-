@@ -1,0 +1,78 @@
+{
+  "name": "Eriette, the Beguiler — the Aura moves away and back",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "a"
+    },
+    {
+      "add": "Eriette, the Beguiler",
+      "as": "c"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@a",
+        "@g"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@a",
+        "@h"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@a",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Eriette, the Beguiler (trigger)",
+      "says": [
+        "Ended: Pacifism is no longer attached to Llanowar Elves."
+      ],
+      "over": true
+    }
+  ]
+}

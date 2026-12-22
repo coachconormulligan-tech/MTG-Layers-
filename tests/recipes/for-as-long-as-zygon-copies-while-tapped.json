@@ -1,0 +1,61 @@
+{
+  "name": "Zygon Infiltrator — a copy while the target stays tapped",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Zygon Infiltrator",
+      "as": "z"
+    },
+    {
+      "fire": "@z",
+      "activated": 0,
+      "as": "t"
+    },
+    {
+      "copy": [
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Zygon Infiltrator (activated)",
+        "kind": "copy"
+      },
+      "are": [
+        "Hill Giant"
+      ]
+    },
+    {
+      "perm": "Zygon Infiltrator",
+      "final": {
+        "name": "Hill Giant",
+        "power": 3,
+        "toughness": 3,
+        "subtypes": [
+          "Giant"
+        ],
+        "controller": "player_0"
+      }
+    }
+  ]
+}

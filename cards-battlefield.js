@@ -555,6 +555,7 @@ const Battlefield = {
     // "…becomes a random color permanently." (Prismatic Dragon): rolled now; a save has the colour written in.
     parsedEffectText = parsedEffectText.replace(/\bbecomes a random color(?:\s+permanently)?/gi,
       () => `becomes ${this._randomPick(['white', 'blue', 'black', 'red', 'green'])}`);
+    parsedEffectText = _writeOutDurations(parsedEffectText);
     // "If this land isn't a creature, it becomes a 2/4 Wizard creature …" (Great Hall of the Biblioplex, Veiled Serpent): "it" is the permanent named.
     parsedEffectText = _ownTypeAsSelf(parsedEffectText, sourcePerm);
     parsedEffectText = parsedEffectText.replace(/^if\s+this\s+(land|permanent|creature|artifact|enchantment|card|token|vehicle|equipment)\s+[^,]+,\s*it\s+(?=becomes?\b)/i, 'This $1 ');
@@ -587,6 +588,8 @@ const Battlefield = {
     parsedEffectText = _fireTimeBecomesRewrites(parsedEffectText, this.players.length);
     if (/\bfor each player, choose up to one (?:other )?target [^.]+? that player controls\./i.test(fullText || '') &&
         /^up to \d+ (?:other )?target\b/i.test(parsedEffectText)) pseudoPerm._onePickPerPlayer = true;
+    if (/\bfor each opponent, choose up to one target [^.]+? that opponent controls\./i.test(fullText || '') &&
+        /^up to \d+ target [^.]+ phase out\b/i.test(parsedEffectText)) pseudoPerm._onePickPerPlayer = true;
     parsedEffectText = _writeOutEarthbend(parsedEffectText);
     parsedEffectText = _writeOutConditionalItems(parsedEffectText);
     parsedEffectText = _writeOutPronounClauseList(parsedEffectText);
@@ -701,6 +704,29 @@ const Battlefield = {
     // A pronoun made the pick that stands for a card put onto the battlefield under your control ("put a commander you own … onto the
     // battlefield. It gains haste" — Hellkite Courser): that card, not the source, even when the trigger is the source's own.
     let pickForPutCard = false;
+    // "… gain control of the other creature" (Charisma), "that creature doesn't untap …" (Neko-Te): not the creature the source is attached
+    // to but the one it fought, which the site does not know: picked, and never the attached one.
+    if (kind === 'trigger' && _triggerNamesOtherCreature(fullText)) {
+      pseudoPerm._excludeAttachedOfSource = true;
+      const picked = parsedEffectText.replace(
+        /\b(?:the other|that) creature(?=\s+(?:gets?|gains?|has|loses?|becomes?|is|can't|doesn't)\b)|(?<=\bgain control of )(?:the other|that) creature\b/gi,
+        () => guessTarget('creature'));
+      if (picked !== parsedEffectText) { parsedEffectText = picked; didItConversion = true; }
+    }
+    // "Whenever an Aura you control becomes attached to a nonland permanent an opponent controls with mana value less than or equal to that
+    // Aura's mana value, gain control of that permanent …" (Eriette, the Beguiler): picked from the permanents such an Aura is on.
+    const becameEnchanted = kind === 'trigger' && String(fullText || '').match(/^whenever an aura you control becomes attached to an? ((?:[\w-]+ )?permanent) an opponent controls with mana value less than or equal to that aura's mana value,/i);
+    if (becameEnchanted) {
+      const picked = parsedEffectText.replace(/\bgain control of that permanent\b/i, (m) => `${m.slice(0, 15)} target ${becameEnchanted[1].toLowerCase()} an opponent controls`);
+      if (picked !== parsedEffectText) { parsedEffectText = picked; didItConversion = true; }
+    }
+    // "If an ability of an artifact, creature, or planeswalker is countered this way, that permanent loses all abilities …" (Tishana's
+    // Tidebinder): asked with a toggle, and the permanent whose ability it was is picked from those kinds.
+    {
+      const picked = parsedEffectText.replace(/\bif an ability of an? ([\w-]+(?:,? (?:or )?[\w-]+)*?) is countered this way, that permanent\b/gi,
+        (_, kinds) => `If an ability is countered this way, target ${kinds}`);
+      if (picked !== parsedEffectText) { parsedEffectText = picked; didItConversion = true; }
+    }
     // "…the base power and toughness of each creature that dealt damage to it this turn become 0/2" (Brine Hag): not tracked, so the creatures are picked.
     {
       const picked = parsedEffectText.replace(/\beach (creature|permanent) that dealt (?:combat )?damage to (?:it|this (?:creature|card|permanent)) this turn\b/gi,
@@ -810,6 +836,9 @@ const Battlefield = {
       parsedEffectText = parsedEffectText.replace(/\bthat\s+creature\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, pronounSubject('creature'));
       parsedEffectText = parsedEffectText.replace(/\bthat\s+permanent\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, pronounSubject('permanent'));
     }
+    // "… for as long as it has a divinity counter on it" (Bant): a target of several colours or types written out for "it" has commas, at
+    // which the duration's words would stop.
+    parsedEffectText = parsedEffectText.replace(/\b(for as long as )target [^."\n]*?,[^."\n]*? (has an? [\w+/-]+ counter on it)\b/gi, '$1it $2');
     // "… Then if you control five or more Rats, each Rat you control gets +2/+0" (Ogre Chitterlord): a condition on that sentence alone, checked
     // after the rest has happened, so it reads the board as it is and not the fire-time snapshot. It gets a line of its own so the sentence
     // before it (a token with a quoted ability) does not hide it. A pronoun in it ("Then if that creature has power 4 or greater, it gains first
@@ -961,15 +990,18 @@ const Battlefield = {
         pseudoPerm._refPick = refPT.pick;
       }
     }
-    if (refBound || pseudoPerm._forPlayerId) {
+    if (refBound || pseudoPerm._forPlayerId || becameEnchanted) {
       // Each target is bounded by the picked object's power at fire time, and a "for each opponent" ability's reflexive abilities target only
       // that opponent's permanents; both are read off the fire-time snapshot.
       const pseudoId = pseudoPerm.id, forPlayerId = pseudoPerm._forPlayerId || null;
-      const within = (st) => {
+      const within = (st, states) => {
         if (forPlayerId && st.controller !== forPlayerId) return false;
+        // (One already picked stays the ability's, whatever became of the Aura.)
+        if (becameEnchanted && !(pseudoPerm._durations || []).some(d => d.target === st.permId)
+            && !this._yourAuraOn(st, pseudoPerm.controller, firedAtStates || states)) return false;
         return !refBound || _withinChosenObjectBound(st, pseudoId, refBound.bound);
       };
-      const bounded = (fn) => (st, states, ctrl) => (!fn || fn(st, states, ctrl)) && within(st);
+      const bounded = (fn) => (st, states, ctrl) => (!fn || fn(st, states, ctrl)) && within(st, states);
       for (const e of newEffects) {
         if (e.scope !== 'targeted' || e.selfTarget) continue;
         e.targetRestriction = bounded(e.targetRestriction);
@@ -1992,7 +2024,8 @@ const Battlefield = {
     // And a fired "target … phases out" phases its targets back in (_applyFiredPhase); Auras and
     // Equipment that phased out with a removed permanent phase in (CR 702.26h).
     for (const p of [...this.permanents]) {
-      if (p.phasedOut && p.id !== id && (p.phasedOutBy === id || p.phasedOutWith === id)) this.setPhasedOut(p.id, false);
+      // (A Saga's chapter is not taken back as the Saga leaves: what it phased out waits for the player - The Phasing of Zhalfir.)
+      if (p.phasedOut && p.id !== id && ((p.phasedOutBy === id && removingPerm && (removingPerm.isManualEffect || removingPerm.isSpell)) || p.phasedOutWith === id)) this.setPhasedOut(p.id, false);
     }
     if (removingPerm?._isCrewEffect && removingPerm.abilitySourceId) {
       const src = this.getPermById(removingPerm.abilitySourceId);
@@ -2482,6 +2515,26 @@ const Battlefield = {
     this._invalidate();
   },
 
+  /* What stops a phased-out permanent phasing in now ("It can't phase in for as long as …": The Pandorica, The Phasing of Zhalfir), { by },
+     or null. It has no state while phased out, so the rule is kept on the marker that phased it out. */
+  phaseInStop(permId) {
+    const perm = this.getPermById(permId);
+    if (!perm || !perm.phasedOut || !perm.phasedOutBy) return null;
+    const m = this.effects.find(e => e._cantPhaseIn && !e.disabled && e.sourceId === perm.phasedOutBy && (e.targetId === permId || (e.targetIds || []).includes(permId)));
+    if (!m) return null;
+    const src = this.getPermById(m.sourceId), states = this.getAllFinalStates();
+    if (!m._cantPhaseIn(states.get(src.abilitySourceId || src.id) || {}, states)) return null;
+    const card = this.getPermById(src.abilitySourceId) || src;
+    return { by: card.name + (card.label ? ' ' + card.label : '') };
+  },
+  /* The player's own Phase out / Phase in. Returns false when it can't phase in: the controls say why (Conor, 2026-12-22). */
+  togglePhased(id) {
+    const perm = this.getPermById(id);
+    if (!perm || (perm.phasedOut && this.phaseInStop(id))) return false;
+    this.setPhasedOut(id, !perm.phasedOut);
+    return true;
+  },
+
   /* A fired "target … phases out" (the _phaseMarker effects of cards-parser.js): each picked target phases out, marked as this ability's
      (phasedOutBy). A target no longer picked, or a mode switched off, phases back in, as does every target when the ability is removed
      (removePermanent). Restoring a board phases nothing: the flags are saved on the permanents. */
@@ -2502,14 +2555,17 @@ const Battlefield = {
     };
     for (const m of markers) {
       if (m._phaseWho) continue;
-      for (const t of [m.targetId, ...(m.targetIds || [])]) if (t && this.getPermById(t) && holds(m, t)) wanted.add(t);
+      let picks = [...new Set([m.targetId, ...(m.targetIds || [])])].filter(t => t && this.getPermById(t));
+      // (A Saga's: one for each of the line's chapters its lore counters have reached.)
+      if (m._phaseChapters) picks = picks.slice(0, m._phaseChapters.filter(n => ((pseudo.counters || {}).lore || 0) >= n).length);
+      for (const t of picks) if (holds(m, t)) wanted.add(t);
     }
     // The card itself, what it is attached to, or a group: who that is was worked out as the ability resolved (pseudo._phaseGroup), and
     // again only when what decides it changes (a toggle, the player picked for "target player controls").
     const others = markers.filter(m => m._phaseWho && holds(m, null));
     const sig = JSON.stringify(others.map(m => [m.id, m._targetPlayerId || m._targetOpponentPlayerId || null]));
     if (pseudo._phaseGroup && pseudo._phaseGroup.sig === null) pseudo._phaseGroup.sig = sig;
-    if (!pseudo._phaseGroup || pseudo._phaseGroup.sig !== sig) {
+    if (others.length || pseudo.isManualEffect || pseudo.isSpell ? !pseudo._phaseGroup || pseudo._phaseGroup.sig !== sig : false) {
       for (const id of (pseudo._phaseGroup && pseudo._phaseGroup.ids) || []) {
         const p = this.getPermById(id);
         if (p && p.phasedOut && p.phasedOutBy === pseudoId) this.setPhasedOut(id, false);
@@ -2539,7 +2595,7 @@ const Battlefield = {
       }
       pseudo._phaseGroup = { sig, ids: [...new Set(ids)] };
     }
-    for (const id of pseudo._phaseGroup.ids) if (this.getPermById(id)) wanted.add(id);
+    for (const id of (pseudo._phaseGroup || { ids: [] }).ids) if (this.getPermById(id)) wanted.add(id);
     for (const p of [...this.permanents]) if (p.phasedOut && p.phasedOutBy === pseudoId && !wanted.has(p.id)) this.setPhasedOut(p.id, false);
     for (const t of wanted) this.setPhasedOut(t, true, pseudoId);
   },
@@ -3232,6 +3288,7 @@ const Battlefield = {
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
+    if (counterType === 'lore') this._applyFiredMarkers(permId);
     return true;
   },
 
@@ -3245,6 +3302,7 @@ const Battlefield = {
       if (perm.counterTimestamps) delete perm.counterTimestamps[counterType];
     }
     this._syncCounterEffects(permId);
+    if (counterType === 'lore') this._applyFiredMarkers(permId);
   },
 
   _syncCounterEffects(permId) {
@@ -4413,7 +4471,8 @@ const Battlefield = {
     }
     for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
       const src = f.durations && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (src) src._durations = f.durations.filter(d => !d.target || idMap[d.target]).map(d => ({ ...d, target: d.target ? idMap[d.target] : null }));
+      if (src) src._durations = f.durations.filter(d => !d.target || idMap[d.target]).map(d => ({ ...d, target: d.target ? idMap[d.target] : null,
+        ...(d.by ? { by: { id: idMap[d.by.id] || d.by.id, name: d.by.name } } : {}) }));
     }
     // Phasing last, once every target is wired up (setPhasedOut's flags, ids translated).
     for (const r of data.perms || []) {

@@ -1,0 +1,51 @@
+{
+  "name": "Mathas, Fiend Seeker — while it has a bounty counter",
+  "notes": "",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Mathas, Fiend Seeker",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "bounty",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "abilities": [
+          "When this creature dies, each opponent draws a card and gains 2 life."
+        ]
+      }
+    }
+  ]
+}

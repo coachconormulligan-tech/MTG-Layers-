@@ -6666,13 +6666,15 @@
      "traits": [
       "Enchanted",
       "Doesn't untap during Player 2's next untap step",
-      "Doesn't untap during Player 2's untap step"
+      "Doesn't untap during Player 2's untap step",
+      "Activated abilities can't be activated"
      ]
     },
     "changedBy": {
      "6": [
       "Sleep",
-      "Amber Prison (activated)"
+      "Amber Prison (activated)",
+      "Hold for Questioning"
      ]
     }
    },
@@ -6853,6 +6855,7 @@
     "Sleep",
     "Abominable Treefolk (trigger)",
     "Amber Prison (activated)",
+    "Hold for Questioning",
     "Hold for Questioning"
    ],
    "7a": [
@@ -6935,6 +6938,19 @@
     "target": "Ornithopter",
     "params": {
      "ability": "Doesn't untap during its controller's untap step",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Hold for Questioning",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Ornithopter",
+    "params": {
+     "ability": "Activated abilities can't be activated",
      "isTrait": true,
      "traitOnly": true,
      "traitPlayers": true

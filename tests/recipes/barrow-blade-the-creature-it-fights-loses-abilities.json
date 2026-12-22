@@ -1,0 +1,69 @@
+{
+  "name": "Barrow-Blade — that creature loses all abilities",
+  "notes": "\"That creature\" is the one the equipped creature blocks or is blocked by, not the equipped creature.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Serra Angel",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "b"
+    },
+    {
+      "add": "Barrow-Blade",
+      "as": "c"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@c",
+        2,
+        "@b"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Barrow-Blade (trigger)"
+      },
+      "are": [
+        "Serra Angel"
+      ]
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": []
+      }
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "abilities": [
+          "{T}: Add {G}."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "The Pandorica — untapped, the permanent can phase in",
+  "notes": "By hand.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "The Pandorica",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@c"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": {"$excludes": [true]}
+      }
+    },
+    {
+      "ended": "The Pandorica (activated)",
+      "says": [
+        "Ended: The Pandorica became untapped."
+      ],
+      "over": true
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "Vislor Turlough — the opponent picked controls it, goaded",
+  "notes": "Picking the opponent answers the offer.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "call": [
+        "addPlayer",
+        "Third"
+      ]
+    },
+    {
+      "add": "Vislor Turlough",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTargetPlayer",
+        "@t",
+        "p2"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Vislor Turlough",
+      "final": {
+        "controller": "player_1",
+        "traits": [
+          "Goaded by Player 1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Obsidian Fireheart — while it has a blaze counter",
+  "notes": "",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Forest",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Obsidian Fireheart",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "blaze",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Forest",
+      "final": {
+        "abilities": [
+          "{T}: Add {G}.",
+          "At the beginning of your upkeep, this card deals 1 damage to you."
+        ]
+      }
+    }
+  ]
+}

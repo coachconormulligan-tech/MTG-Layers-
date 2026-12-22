@@ -1,0 +1,76 @@
+{
+  "name": "Bant — the divinity counter goes and comes back",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Bant",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "divinity",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removeCounter",
+        "@g",
+        "divinity",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "divinity",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Indestructible"
+          ]
+        }
+      }
+    },
+    {
+      "ended": "Bant (trigger)",
+      "says": [
+        "Ended: Llanowar Elves has no divinity counter."
+      ],
+      "over": true
+    }
+  ]
+}

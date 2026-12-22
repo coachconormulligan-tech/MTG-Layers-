@@ -1,0 +1,50 @@
+{
+  "name": "Garland, Royal Kidnapper — nothing until the opponent is the monarch",
+  "notes": "The player marks the opponent as the monarch by hand, so the duration waits for it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Garland, Royal Kidnapper",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Garland, Royal Kidnapper (trigger)"
+      },
+      "are": [
+        "Llanowar Elves"
+      ]
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "controller": "player_1",
+        "power": 1
+      }
+    }
+  ]
+}

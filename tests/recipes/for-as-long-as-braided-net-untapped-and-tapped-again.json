@@ -1,0 +1,75 @@
+{
+  "name": "Braided Net — the target untaps, then is tapped again",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Braided Net",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Activated abilities can't be activated"
+          ]
+        }
+      }
+    },
+    {
+      "ended": "Braided Net (activated)",
+      "says": [
+        "Ended: Llanowar Elves became untapped."
+      ],
+      "over": true
+    }
+  ]
+}

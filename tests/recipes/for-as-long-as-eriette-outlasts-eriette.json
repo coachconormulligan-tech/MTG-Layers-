@@ -1,0 +1,70 @@
+{
+  "name": "Eriette, the Beguiler — control stays while the Aura does, without Eriette",
+  "notes": "The duration is about the Aura, not Eriette.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "a"
+    },
+    {
+      "add": "Eriette, the Beguiler",
+      "as": "c"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@a",
+        "@g"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@c",
+        true
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "controller": "player_1"
+      }
+    }
+  ]
+}

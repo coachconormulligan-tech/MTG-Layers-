@@ -1,0 +1,74 @@
+{
+  "name": "Minas Morgul, Dark Fortress — the shadow counter goes and comes back",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Minas Morgul, Dark Fortress",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 2,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "shadow",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removeCounter",
+        "@g",
+        "shadow",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "shadow",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "subtypes": [
+          "Giant"
+        ]
+      }
+    },
+    {
+      "ended": "Minas Morgul, Dark Fortress (activated)",
+      "says": [
+        "Ended: Hill Giant has no shadow counter."
+      ],
+      "over": true
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "The Pandorica — can't phase in while The Pandorica is tapped",
+  "notes": "The Phase in control refuses.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "The Pandorica",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": true
+      }
+    }
+  ]
+}

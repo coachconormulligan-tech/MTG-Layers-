@@ -795,6 +795,10 @@ function _fireTimeBecomesRewrites(text, playerCount) {
   text = text.replace(/^for each player, choose up to one (other )?target ([^.]+?) that player controls\.\s+For as long as ([^,]+), the chosen permanents (become\b[^]*?)\.?\s*$/i,
     (_, other, kinds, lasts, rest) => `Up to ${playerCount} ${other || ''}target ` +
       kinds.replace(/\b(artifact|creature|land|enchantment|planeswalker|permanent)\b/gi, '$1s') + ` ${rest} for as long as ${lasts}.`);
+  // "for each opponent, choose up to one target nonland permanent that opponent controls. Untap those permanents. They phase out."
+  // (The Doctor's Childhood Barn): as many targets as there are opponents.
+  text = text.replace(/^for each opponent, choose up to one target ([^.]+?) that opponent controls\.\s+(?:Untap those \w+\.\s+)?They phase out\b/i,
+    (_, kind) => playerCount > 2 ? `Up to ${playerCount - 1} target ${kind}s your opponents control phase out` : `Up to one target ${kind} an opponent controls phases out`);
   // "you may pay {1}{G} any number of times. When you pay this cost one or more times, put that
   // many +1/+1 counters on this creature, then up to that many target lands you control become …"
   // (Primal Adversary).
@@ -816,4 +820,37 @@ function _fireTimeBecomesRewrites(text, playerCount) {
       (whole.slice(0, offset).match(/"/g) || []).length % 2 ? m : `. This ${self[1].toLowerCase()} ${verb}`);
   }
   return text;
+}
+
+/* "For as long as …" said first, or about an object the sentence names by a pronoun, written the way the parser reads a duration:
+   behind what it holds for. For a fired ability's text and a spell's. A text already written so comes back unchanged. */
+function _writeOutDurations(text) {
+  if (!/\bas long as\b/i.test(text)) return text;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  return text
+    // "For as long as that creature has a bounty counter on it, it has "…"" (Mathas, Fiend Seeker; Obsidian Fireheart; Makeshift
+    // Mannequin), "…, it's a Wraith in addition to its other types" (Minas Morgul).
+    .replace(/(^|\.\s+|\n)For as long as that (creature|land|permanent) has (an? [\w+/-]+ counter) on it, it( has|'s(?= an?\b)) ((?:"[^"]*"|[^."\n])+?)(?:\.|(?<=")(?=\s|$))/gi,
+      (_, pre, noun, counter, verb, rest) => `${pre}That ${noun.toLowerCase()} ${verb === "'s" ? 'is' : 'has'} ${rest} for as long as it has ${counter} on it.`)
+    // "you may have an opponent gain control of it. If you do, it's goaded for as long as they control it" (Vislor Turlough): picking the
+    // opponent takes up the offer.
+    .replace(/^you may have an opponent gain control of (?:it|this (\w+))\. If you do, (?:it's|it is|this \w+(?: is|'s)) goaded for as long as they control (?:it|this \w+)\./i,
+      (_, noun) => `An opponent gains control of this ${noun || 'creature'}. It's goaded for as long as that player controls it.`)
+    // "Whenever this Equipment becomes attached to a creature, for as long as this Equipment remains attached to it, you may have that
+    // creature become a copy of …" (Blade of Shared Souls, Assimilation Aegis): the creature it is attached to now.
+    .replace(/^for as long as (this \w+) remains attached to it, (?:you may have )?that creature becomes? (a copy of [^.\n]+)\./i,
+      (_, self, copy) => `Equipped creature becomes ${copy} for as long as ${self} remains attached to it.`)
+    // "… suspect target creature an opponent controls. As long as this enchantment remains on the battlefield, that creature is also
+    // goaded." (Hot Pursuit): what a resolving ability makes lasts so long, and does not come back (CR 611.2b).
+    .replace(/(\.\s+)As long as (this [\w-]+ remains on the battlefield), (that creature [^."\n]+)\./g,
+      (_, pre, dur, what) => `${pre}${cap(what)} for as long as ${dur}.`);
+}
+
+/* The object a trigger is about beside the permanent its source is attached to: "Whenever enchanted creature deals damage to a creature,
+   gain control of the other creature …" (Charisma), "Whenever enchanted creature blocks or becomes blocked by a creature, the other
+   creature gains first strike" (Mammoth Harness), "Whenever equipped creature blocks or becomes blocked by a creature, that creature loses
+   all abilities" (Barrow-Blade). fullText: the trigger as printed. */
+function _triggerNamesOtherCreature(fullText) {
+  const m = /^[^\n]*?\bwhenever (?:equipped|enchanted) creature (?:deals (?:combat )?damage to|blocks|becomes blocked by|blocks or becomes blocked by) an? (?:[\w-]+ )?creature\b[^,\n]*,([^\n]*)/i.exec(fullText || '');
+  return !!m && /\b(?:the other|that) creature\b/i.test(m[1]) && !/\btarget\b/i.test(m[1]);
 }

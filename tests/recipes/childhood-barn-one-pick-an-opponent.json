@@ -1,0 +1,99 @@
+{
+  "name": "The Doctor's Childhood Barn — one permanent for each opponent, and they can't phase in",
+  "notes": "With two opponents, a pick each; the first opponent's other permanent is no longer offered.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "call": [
+        "addPlayer",
+        "Third"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Serra Angel",
+      "as": "s",
+      "controller": "p3"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "The Doctor's Childhood Barn",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@t",
+        0,
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@t",
+        1,
+        "@s"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@s"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": {"$excludes": [true]}
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "phasedOut": {"$excludes": [true]}
+      }
+    }
+  ]
+}

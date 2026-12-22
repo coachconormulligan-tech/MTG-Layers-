@@ -1326,6 +1326,16 @@ function boardAdjustments(ctx, u, unitId, pseudo, tryIds) {
       } });
     }
   }
+  // "Gain control of target creature that player controls for as long as they're the monarch" (Garland,
+  // Royal Kidnapper): the player marks the monarch by hand, here the opponent.
+  if (/\bfor as long as they're the monarch\b/i.test(u.text) && Battlefield.players[1]) {
+    const gs = Battlefield.players[1].gameState;
+    out.push({ what: 'the opponent made the monarch', apply: () => {
+      const was = gs.isMonarch;
+      gs.isMonarch = true; Battlefield._invalidate();
+      return () => { gs.isMonarch = was; Battlefield._invalidate(); };
+    } });
+  }
   // "Gain control of target creature for as long as that creature is enchanted" (Rootwater
   // Matriarch): the board has no Aura, so every listed permanent is made enchanted (or equipped) as
   // the target's words ask. Each target must still change only itself.
@@ -4344,6 +4354,13 @@ function runQuotedUnit(o) {
   u0.label = grant;
 
   try {
+    // "For as long as that creature has a mannequin counter on it, it has "…"" (Makeshift Mannequin): the
+    // player places the counter.
+    const asked = o.fullSentence.match(/\bfor as long as (?:it|that [a-z]+) has an? ([\w+/]+) counter on it\b/i);
+    if (asked && expectBearerId) {
+      Battlefield.addCounter(expectBearerId, asked[1].toLowerCase(), 1);
+      u0.infos.push({ code: 'grant-set-up', roles: [], what: asked[1].toLowerCase() + ' counter on the bearer' });
+    }
     // The bearer: the permanent that now has the quote among its abilities.
     const fs = Battlefield.getAllFinalStates();
     const real = Battlefield.permanents.filter(p => !p.isManualEffect && !p.isSpell && !p.isEmblem);

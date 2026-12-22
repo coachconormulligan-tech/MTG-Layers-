@@ -1052,6 +1052,11 @@ function _untapStopText(stop) {
   return `Can't become untapped: ${stop.by}.`;
 }
 
+/* Why a phased-out permanent can't phase in, from Battlefield.phaseInStop's entry. */
+function _phaseInStopText(stop) {
+  return `Can't phase in: ${stop.by}.`;
+}
+
 function toggleAttacking(id) {
   Battlefield.toggleAttacking(id);
   _bfCommit();
@@ -1109,10 +1114,7 @@ function setFaceDown(permId, mode) {
 /* Phasing (CR 702.26): a phased-out permanent is treated as though it doesn't exist; what is
    attached to it phases out and in with it (Battlefield.setPhasedOut). */
 function togglePhased(permId) {
-  const p = Battlefield.getPermById(permId);
-  if (!p) return;
-  Battlefield.setPhasedOut(permId, !p.phasedOut);
-  renderAll();
+  if (Battlefield.togglePhased(permId)) renderAll();
 }
 
 function turnFaceUp(permId) {

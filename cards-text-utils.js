@@ -397,6 +397,11 @@ function _resolveTheyPronoun(text) {
     if (quoteAt >= 0 && (quoteAt < line.search(/\b(?:they|those)\b/i) || /\.\s/.test(line.slice(quoteAt)))) return line;
     const sentences = line.split(/(?<=\.)\s+/);
     for (let i = 1; i < sentences.length; i++) {
+      // "… on each creature blocking or blocked by this creature … Each of those creatures doesn't untap …" (Dread Wight): picked, as below.
+      if (/\beach creature blocking or blocked by\b/i.test(sentences[i - 1])) {
+        sentences[i] = sentences[i].replace(/^each of those creatures doesn't untap during its controller's untap step for as long as (?:it|target creature) has\b/i,
+          "Any number of target creatures don't untap during their controller's untap step for as long as it has");
+      }
       // "Those creatures gain …" / "Each of those creatures gains …" (Cauldron Haze) read as "they".
       // "Each of them gets …" (Hope and Glory), "Those permanents are 4/4 creatures in addition …".
       const demo = sentences[i].match(/^(?:(?:until [^,.]+|if [^,.]+),\s*)?(?:each of )?those\s+(\w+)\s/i);
@@ -1556,6 +1561,15 @@ function _buildAppliesToFromTextInner(filterText) {
     .replace(/\s+that\s+(?:isn't|is not)\s+of the chosen (?:creature )?type$/, '')
     // "attacking Vampire that isn't a Demon" (Clavileño) reads as "non-demon attacking vampire".
     .replace(/^(.+?)\s+that\s+(?:isn't|is not)\s+(?:an?\s+)?([a-z-]+)$/, 'non-$2 $1');
+
+  // "green, white, or blue creature" (Bant), "red, green, or white creature you control" (Naya): the noun belongs to every colour.
+  const _threeColors = f.match(/^(white|blue|black|red|green), (white|blue|black|red|green),? or ((?:white|blue|black|red|green)) (\S.*)$/);
+  if (_threeColors) {
+    const alts = [1, 2, 3].map(i => buildAppliesToFromText(`${_threeColors[i]} ${_threeColors[4]}`));
+    if (alts.every(a => !a.isFallback && !a.isSelf && !a.isTargeted)) {
+      return { ...alts[0], fn: (...args) => alts.some(a => a.fn(...args)), desc: `Applies to: ${f}` };
+    }
+  }
 
   // "Each creature that's attacking one of your opponents" (Oviya, Automech Artisan), "creatures
   // attacking your opponents" (Blast-Furnace Hellkite): any player's attacker, as long as the

@@ -1,0 +1,66 @@
+{
+  "name": "Braided Net — its activated abilities can't be activated while it's tapped",
+  "notes": "",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Braided Net",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "traits": {
+          "$includes": [
+            "Activated abilities can't be activated"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Activated abilities can't be activated"
+          ]
+        }
+      }
+    }
+  ]
+}

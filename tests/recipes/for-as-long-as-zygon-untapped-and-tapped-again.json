@@ -1,0 +1,67 @@
+{
+  "name": "Zygon Infiltrator — the target untaps, then is tapped again",
+  "notes": "The copy ended for good as the creature untapped (CR 611.2b).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Zygon Infiltrator",
+      "as": "z"
+    },
+    {
+      "fire": "@z",
+      "activated": 0,
+      "as": "t"
+    },
+    {
+      "copy": [
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "toggleTapped",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Zygon Infiltrator",
+      "final": {
+        "name": "Zygon Infiltrator",
+        "power": 3,
+        "toughness": 2
+      }
+    },
+    {
+      "ended": "Zygon Infiltrator (activated)",
+      "says": [
+        "Ended: Hill Giant became untapped."
+      ],
+      "over": true
+    }
+  ]
+}

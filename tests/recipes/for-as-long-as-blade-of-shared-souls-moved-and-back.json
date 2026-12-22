@@ -1,0 +1,93 @@
+{
+  "name": "Blade of Shared Souls — moved to another creature and back",
+  "notes": "The copy ended as the Blade came off (CR 611.2b); attaching it again needs a new trigger.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Serra Angel",
+      "as": "s"
+    },
+    {
+      "add": "Llanowar Elves",
+      "controller": "p2",
+      "as": "o"
+    },
+    {
+      "add": "Blade of Shared Souls",
+      "as": "e"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@e",
+        2,
+        "@b"
+      ]
+    },
+    {
+      "fire": "@e",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "copy": [
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@e",
+        2,
+        "@s"
+      ]
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@e",
+        2,
+        "@b"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "name": "Grizzly Bears",
+        "power": 2,
+        "subtypes": [
+          "Bear"
+        ]
+      }
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "name": "Serra Angel"
+      }
+    },
+    {
+      "ended": "Blade of Shared Souls (trigger)",
+      "says": [
+        "Ended: Blade of Shared Souls is no longer attached to Grizzly Bears."
+      ],
+      "over": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "name": "Charisma — phased out and in",
+  "notes": "CR 702.26d, 611.2b: the control ended and does not come back.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "o",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Charisma",
+      "as": "c"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@c",
+        "@b"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@c",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@c",
+        false
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "controller": "player_1"
+      }
+    },
+    {
+      "ended": "Charisma (trigger)",
+      "says": [
+        "Ended: Charisma phased out."
+      ],
+      "over": true
+    }
+  ]
+}

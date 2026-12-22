@@ -1,0 +1,64 @@
+{
+  "name": "Vislor Turlough — a third player takes it",
+  "notes": "Goaded only for as long as that opponent controls it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "call": [
+        "addPlayer",
+        "Third"
+      ]
+    },
+    {
+      "add": "Vislor Turlough",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTargetPlayer",
+        "@t",
+        "p2"
+      ]
+    },
+    {
+      "add": "Control Magic",
+      "as": "m",
+      "controller": "p3"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@m",
+        "@c"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Vislor Turlough",
+      "final": {
+        "controller": "player_2",
+        "traits": [
+          "Enchanted"
+        ]
+      }
+    },
+    {
+      "ended": "Vislor Turlough (trigger)",
+      "says": [
+        "Ended: Opponent no longer controls Vislor Turlough."
+      ],
+      "over": false
+    }
+  ]
+}

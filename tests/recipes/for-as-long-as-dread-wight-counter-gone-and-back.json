@@ -1,0 +1,76 @@
+{
+  "name": "Dread Wight — the paralyzation counter goes and comes back",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Dread Wight",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@t",
+        0,
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "paralyzation",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removeCounter",
+        "@g",
+        "paralyzation",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "paralyzation",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "abilities": [
+          "{4}: Remove a paralyzation counter from this creature."
+        ],
+        "traits": {"$excludes": ["Doesn't untap during Opponent's untap step"]}
+      }
+    },
+    {
+      "ended": "Dread Wight (trigger)",
+      "says": [
+        "Ended: Hill Giant has no paralyzation counter."
+      ],
+      "over": false
+    }
+  ]
+}

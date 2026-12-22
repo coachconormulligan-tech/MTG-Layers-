@@ -1,6 +1,6 @@
 {
  "name": "Vislor Turlough — \"it's goaded\" is Vislor itself, behind the toggle, and never static",
- "notes": "Memory: project_may_action_behind_toggle_2026-10-11 (follow-up). \"When Vislor Turlough enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.\" The \"is goaded\" parser took everything before the verb as its subject and goaded every permanent the opponents control, both statically and when fired. The subject is now the last clause; a pronoun waits for the ability to be fired, where it is the source (or the target already named), and takes the line's condition. Here the toggle is at Yes: Vislor is goaded, the opponent's creature is not.",
+ "notes": "Memory: project_may_action_behind_toggle_2026-10-11 (follow-up). \"When Vislor Turlough enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.\" The \"is goaded\" parser took everything before the verb as its subject and goaded every permanent the opponents control, both statically and when fired. The subject is now the last clause; a pronoun waits for the ability to be fired, where it is the source (or the target already named), and takes the line's condition. Since 2026-12-22 picking the opponent takes up the offer in place of the toggle: the goad lasts for as long as that opponent controls it. Vislor is goaded, the opponent's creature is not.",
  "recipe": {
   "steps": [
    {
@@ -25,9 +25,9 @@
    },
    {
     "call": [
-     "setAdditionalCostPaid",
+     "setTargetPlayer",
      "@fired",
-     true
+     "p2"
     ]
    }
   ]
@@ -88,7 +88,8 @@
       "grid": "https://cards.scryfall.io/grid/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
       "display": "https://cards.scryfall.io/display/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
       "art": "https://cards.scryfall.io/art/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
-      "crop": "https://cards.scryfall.io/crop/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828"
+      "crop": "https://cards.scryfall.io/crop/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.webp?1783947828",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/1/11bf2cc0-799f-4eb8-b338-ed7543f469e7.jpg?1783947828"
      },
      "mana_cost": "{2}{R}",
      "cmc": 3,
@@ -167,12 +168,12 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 30971,
+     "edhrec_rank": 31352,
      "prices": {
-      "usd": "0.06",
+      "usd": "0.05",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "0.05",
+      "eur": "0.08",
       "eur_foil": null,
       "tix": null
      },
@@ -200,6 +201,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -216,6 +219,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -224,6 +230,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -263,7 +270,8 @@
       "grid": "https://cards.scryfall.io/grid/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
       "display": "https://cards.scryfall.io/display/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
       "art": "https://cards.scryfall.io/art/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
-      "crop": "https://cards.scryfall.io/crop/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658"
+      "crop": "https://cards.scryfall.io/crop/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658"
      },
      "mana_cost": "{3}{B}",
      "cmc": 4,
@@ -353,18 +361,18 @@
      "promo_types": [
       "universesbeyond"
      ],
-     "edhrec_rank": 12468,
+     "edhrec_rank": 12671,
      "preview": {
       "source": "Kotaku",
       "source_uri": "https://www.kotaku.com.au/2023/10/magic-the-gathering-doctor-who-card-preview/",
       "previewed_at": "2023-10-05"
      },
      "prices": {
-      "usd": "0.33",
-      "usd_foil": "1.52",
+      "usd": "0.40",
+      "usd_foil": "2.26",
       "usd_etched": null,
-      "eur": "0.24",
-      "eur_foil": "0.57",
+      "eur": "0.25",
+      "eur_foil": "0.50",
       "tix": null
      },
      "related_uris": {
@@ -383,7 +391,7 @@
     "faceIndex": 0,
     "isToken": false,
     "owner": "player_0",
-    "controller": "player_0",
+    "controller": "player_1",
     "timestamp": 2,
     "tapped": false,
     "traits": [],
@@ -391,6 +399,8 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
@@ -407,6 +417,9 @@
     "chosenCardType": null,
     "chosenAbilities": null,
     "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -415,6 +428,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
@@ -434,23 +448,33 @@
     "commanderIdx": null,
     "abilityIndex": 0,
     "timestamp": 3,
-    "effectText": "You may have an opponent gain control of it. If you do, it's goaded for as long as they control it.",
+    "effectText": "An opponent gains control of this creature. It's goaded for as long as that player controls it.",
     "xValue": null,
     "hasXValue": false,
     "cdaUserValue": null,
     "linkedCards": null,
     "fullText": "Deal with the Black Guardian — When this card enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.",
     "chosenColor": null,
-    "additionalCostPaid": true,
+    "additionalCostPaid": false,
     "additionalCostPaid2": false,
     "additionalCostPaidMore": [],
     "guessedTargetSubjects": [],
     "owner": "player_0",
     "controller": "player_0",
     "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "durations": [
+     {
+      "key": "that player controls it",
+      "target": "perm_2",
+      "on": true
+     }
+    ],
     "targetOpponentPlayerId": null,
-    "targetPlayerId": null,
+    "targetPlayerId": "player_1",
     "enchantedPlayerId": null,
+    "forPlayerId": null,
     "firedAtStates": [
      [
       "perm_1",
@@ -470,9 +494,16 @@
        ],
        "abilities": [],
        "oracleText": "",
+       "manaValue": 3,
+       "manaCost": "{2}{R}",
+       "timesAttackedThisTurn": 0,
        "owner": "player_1",
        "controller": "player_1",
-       "isToken": false
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
       }
      ],
      [
@@ -499,9 +530,16 @@
         "Doctor's companion"
        ],
        "oracleText": "Deal with the Black Guardian — When this card enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.\nAt the beginning of your end step, draw a card, then you lose life equal to the number of cards in your hand.\nDoctor's companion",
+       "manaValue": 4,
+       "manaCost": "{3}{B}",
+       "timesAttackedThisTurn": 0,
        "owner": "player_0",
        "controller": "player_0",
-       "isToken": false
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
       }
      ]
     ],
@@ -572,6 +610,7 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": 3,
     "slotTs": {},
@@ -661,7 +700,7 @@
     "perm": "Vislor Turlough",
     "final": {
      "name": "Vislor Turlough",
-     "controller": "player_0",
+     "controller": "player_1",
      "supertypes": [
       "Legendary"
      ],
@@ -686,6 +725,9 @@
      ]
     },
     "changedBy": {
+     "2": [
+      "Vislor Turlough (trigger)"
+     ],
      "6": [
       "Vislor Turlough (trigger)"
      ]
@@ -720,7 +762,7 @@
     "scope": "targeted",
     "target": "Vislor Turlough",
     "params": {
-     "newController": null,
+     "newController": "player_1",
      "untilEndOfTurn": false
     }
    }

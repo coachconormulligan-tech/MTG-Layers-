@@ -1,0 +1,63 @@
+{
+  "name": "Naya — target red, green, or white creature you control",
+  "notes": "\"A, B, or C creature\" gave the noun to the last colour only, so the picker was empty (Bant too). Unlisted: a blue creature and an opponent's.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g"
+    },
+    {
+      "add": "Hill Giant"
+    },
+    {
+      "add": "Grizzly Bears",
+      "controller": "p2"
+    },
+    {
+      "add": "Merfolk of the Pearl Trident"
+    },
+    {
+      "add": "Forest"
+    },
+    {
+      "add": "Naya",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Naya (trigger)"
+      },
+      "are": [
+        "Hill Giant",
+        "Llanowar Elves"
+      ]
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    }
+  ]
+}

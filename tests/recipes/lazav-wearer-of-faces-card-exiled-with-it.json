@@ -1,0 +1,74 @@
+{
+  "name": "Lazav, Wearer of Faces — a copy of a creature card exiled with it",
+  "notes": "The picker offered creatures on the battlefield.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Serra Angel",
+      "as": "s"
+    },
+    {
+      "add": "Lazav, Wearer of Faces",
+      "as": "e"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Hill Giant",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Llanowar Elves",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@e"
+      ]
+    },
+    {
+      "fire": "@e",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "copyFromZone": [
+        "@t",
+        "Hill Giant"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Lazav, Wearer of Faces (trigger)",
+        "kind": "copy"
+      },
+      "are": [
+        "Hill Giant"
+      ]
+    },
+    {
+      "perm": "Lazav, Wearer of Faces",
+      "final": {
+        "name": "Hill Giant",
+        "power": 3
+      }
+    }
+  ]
+}

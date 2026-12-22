@@ -6,10 +6,10 @@
 
    The parser hands each duration to noteDuration() (_lastingCondition, cards-parser.js) and gives the effect a condition that asks
    durationState(). What happened to it is kept on the spell, ability or Saga, perm._durations:
-     [{ key, target, on, never?, why?, you? }]
+     [{ key, target, on, never?, why?, you?, by? }]
    key: the duration's words (with a Saga's chapter before them); target: the permanent it is about when that is not the source
    ("for as long as it has a flood counter on it"), else null; on: false once it has ended; why: what ended it, for the row;
-   you: who controlled a Saga as its chapter resolved.
+   you: who controlled a Saga as its chapter resolved; by: { id, name } of the Aura a duration is about (Eriette, the Beguiler).
    syncDurations() records it, after every change to the board and as the board is drawn, never inside an evaluation: some evaluate
    a board with an effect lifted out for a moment. Conor, 2026-12-22: the ended row stays, dimmed, with the reason; only Undo takes
    it back; a duration about a counter on the target, or the target being tapped, which the player does by hand, waits for it. */
@@ -28,6 +28,30 @@ Object.assign(Battlefield, {
   durationState(permId, key, targetId) {
     const perm = this.getPermById(permId);
     return (perm && perm._durations && perm._durations.find(d => d.key === key && d.target === (targetId || null))) || null;
+  },
+
+  /* The permanent a spell's or ability's copy effect copies, or null. */
+  _copiedBy(permId) {
+    const copy = this.effects.find(e => e.sourceId === permId && e.type === EFFECT_TYPE.COPY && e.params._copyTargetPermId);
+    return copy && this.getPermById(copy.params._copyTargetPermId) ? copy.params._copyTargetPermId : null;
+  },
+
+  /* Who controlled a permanent as a spell or ability was cast or fired. */
+  _firedController(perm, permId) {
+    const st = perm && perm._firedAtStates && perm._firedAtStates.get(permId);
+    const p = this.getPermById(permId);
+    return (st && st.controller) || (p && (p.controller || p.owner)) || null;
+  },
+
+  /* The newest Aura `you` controls attached to a permanent (its state) whose mana value is no less than the permanent's:
+     { id, name }, or null (Eriette, the Beguiler). */
+  _yourAuraOn(state, you, states) {
+    const auras = this.permanents.filter(p => {
+      const st = states && states.get(p.id);
+      return st && !p.phasedOut && _isPermanent(p) && (st.subtypes || []).includes('Aura') && st.controller === you
+        && this._attachedOfSource(p.id) === state.permId && (Number(st.manaValue) || 0) >= (Number(state.manaValue) || 0);
+    }).sort((a, b) => b.timestamp - a.timestamp);
+    return auras.length ? { id: auras[0].id, name: auras[0].name } : null;
   },
 
   /* The permanents the effects of a spell or ability are on now. */
@@ -73,19 +97,22 @@ Object.assign(Battlefield, {
     for (const [key, dur] of this._durationRegistry.get(perm.id)) {
       // A chapter that has not happened (or whose lore counter was taken off again) has made no effect yet.
       if (dur.chapter && ((perm.counters || {}).lore || 0) < dur.chapter) continue;
-      for (const target of dur.perTarget ? this._durationTargets(perm.id) : [null]) {
+      const about = dur.ofCopied ? [this._copiedBy(perm.id)].filter(Boolean) : dur.perTarget ? this._durationTargets(perm.id) : [null];
+      for (const target of about) {
         const was = this.durationState(perm.id, key, target);
         if (was && !was.on) { out.push(was); continue; }
         const subject = states.get(target || srcId);
         const you = dur.chapter ? (was ? was.you : (subject || {}).controller) : undefined;
-        const holds = !!subject && !!dur.cond(subject, states)
+        const by = was ? was.by : subject && dur.cond._names ? dur.cond._names(subject, states) : null;
+        const holds = !!subject && !!dur.cond(subject, states, by)
           && !(dur.chapter && /^you control this\b/.test(dur.words) && subject.controller !== you);
         const rec = { key, target, on: holds };
         if (you) rec.you = you;
+        if (by) rec.by = by;
         if (!holds) {
           if (!was && dur.waits) continue;
           if (!was) rec.never = true;
-          rec.why = this._durationWhy(perm, dur, target, states, !was, you);
+          rec.why = this._durationWhy(perm, dur, target, states, !was, you, by);
         }
         out.push(rec);
       }
@@ -94,7 +121,7 @@ Object.assign(Battlefield, {
   },
 
   /* What ended it, or (never) why it did not begin: "Vedalken Shackles became untapped". The source first, then the permanent it is on. */
-  _durationWhy(perm, dur, target, states, never, you) {
+  _durationWhy(perm, dur, target, states, never, you, by) {
     const nameOf = (p) => p.name + (p.label ? ' ' + p.label : '');
     const gone = (p) => p && p.phasedOut ? `${nameOf(p)} ${never ? 'is phased out' : 'phased out'}` : null;
     const untapped = (p) => p && !p.tapped ? `${nameOf(p)} ${never ? 'is not tapped' : 'became untapped'}` : null;
@@ -109,6 +136,7 @@ Object.assign(Battlefield, {
           : `${this.getPlayerName(st.controller)} gained control of ${nameOf(src)}`;
       }
       if (/\bthis [\w-]+ remains tapped\b/.test(dur.words) && !src.tapped) return untapped(src);
+      if (on && !on.phasedOut && /\bremains attached to\b/.test(dur.words)) return `${nameOf(src)} is ${never ? 'not' : 'no longer'} attached to ${nameOf(on)}`;
       if (on && !on.phasedOut && /\bpower remains less than or equal to\b/.test(dur.words)) return `${nameOf(on)} has more power than ${nameOf(src)}`;
     }
     if (on) {
@@ -116,6 +144,14 @@ Object.assign(Battlefield, {
       const counter = dur.words.match(/\bhas an? ([\w+/-]+) counter on it$/);
       if (counter) return `${nameOf(on)} has no ${counter[1]} counter`;
       if (/\b(?:remains|is) tapped$/.test(dur.words) && !on.tapped) return untapped(on);
+      if (by) {
+        const aura = this.getPermById(by.id);
+        return !aura ? `${by.name} left the battlefield` : aura.phasedOut ? gone(aura)
+          : `${nameOf(aura)} is no longer attached to ${nameOf(on)}`;
+      }
+      if (/\bthe monarch$/.test(dur.words)) return `${this.getPlayerName(this._firedController(perm, target))} is no longer the monarch`;
+      const picked = perm._targetOpponentPlayerId || perm._targetPlayerId;
+      if (/\bcontrols? it$/.test(dur.words) && picked) return `${this.getPlayerName(picked)} no longer controls ${nameOf(on)}`;
       if (/\bis enchanted$/.test(dur.words)) return `${nameOf(on)} is ${never ? 'not' : 'no longer'} enchanted`;
     }
     return `"${dur.words.charAt(0).toUpperCase() + dur.words.slice(1)}" is ${never ? 'not' : 'no longer'} true`;
@@ -139,7 +175,7 @@ Object.assign(Battlefield, {
 for (const name of ['addPermanent', 'removePermanent', 'addSpell', 'addTriggeredAbility', 'addActivatedAbility', 'addCommandZoneAbility',
   'toggleTapped', 'setPhasedOut', 'flipCard', 'setFaceDown', 'addCounter', 'removeCounter', 'setTarget', 'setSlottedTarget', 'setMultiTarget',
   'setModalModeTarget', 'setModalModeSelections', 'setTargetOpponent', 'setTargetPlayer', 'setEnchantedPlayer', 'setExchangeControlTargets',
-  'setAdditionalCostPaid', 'applyEquipAttachment']) {
+  'setAdditionalCostPaid', 'applyEquipAttachment', 'setCopySource']) {
   const act = Battlefield[name];
   if (typeof act !== 'function') throw new Error('No Battlefield method: ' + name);
   Battlefield[name] = function (...args) {

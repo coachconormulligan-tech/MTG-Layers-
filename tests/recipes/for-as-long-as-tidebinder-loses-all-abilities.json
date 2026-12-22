@@ -1,0 +1,76 @@
+{
+  "name": "Tishana's Tidebinder — the permanent loses all abilities",
+  "notes": "",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Serra Angel",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Forest",
+      "as": "f",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "p",
+      "controller": "p2"
+    },
+    {
+      "add": "Tishana's Tidebinder",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setAdditionalCostPaid",
+        "@t",
+        true,
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Tishana's Tidebinder (trigger)"
+      },
+      "are": [
+        "Serra Angel",
+        "Tishana's Tidebinder"
+      ]
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": []
+      }
+    },
+    {
+      "perm": "Forest",
+      "final": {
+        "abilities": [
+          "{T}: Add {G}."
+        ]
+      }
+    }
+  ]
+}

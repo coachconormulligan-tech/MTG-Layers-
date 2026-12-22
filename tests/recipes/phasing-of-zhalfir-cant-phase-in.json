@@ -1,0 +1,84 @@
+{
+  "name": "The Phasing of Zhalfir — chapter II, and neither can phase in",
+  "notes": "The player's Phase in is refused while you control the Saga.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "The Phasing of Zhalfir",
+      "as": "c"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@c",
+        0,
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@c",
+        1,
+        "@h"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@h"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    }
+  ]
+}

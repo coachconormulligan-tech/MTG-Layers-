@@ -1245,7 +1245,41 @@ function parseCardEffects(permanent, card, opts = {}) {
     // reaches; for a fired ability, the card it was fired from. Read as "it …" against that card's state, never the permanent being
     // changed. "… gain control of target creature for as long as this creature remains on the battlefield" (Sower of Temptation, Scarwood
     // Bandits, Giant's Grasp): true while the card the ability comes from is on the battlefield, whoever controls it.
-    if (/^this [\w-]+ remains on the battlefield$/.test(ct)) {
+    // "… for as long as this Equipment remains attached to it" (Blade of Shared Souls, Assimilation Aegis): the creature it was attached to.
+    if (/^this [\w-]+ remains attached to (?:it|that creature)$/.test(ct)) {
+      const selfId = permanent.abilitySourceId || permanent.id;
+      return (state, allStates) => (!allStates || allStates.has(selfId)) && !!state && Battlefield._attachedOfSource(selfId) === state.permId;
+    }
+    // "Gain control of target creature that player controls for as long as they're the monarch" (Garland, Royal Kidnapper): the player who
+    // controlled it as the ability was fired.
+    if (/^(?:they(?:'re| are)|that player is) the monarch$/.test(ct)) {
+      return (state) => {
+        const pl = state && Battlefield.getPlayer(Battlefield._firedController(permanent, state.permId));
+        return !!(pl && pl.gameState && pl.gameState.isMonarch);
+      };
+    }
+    // "… an opponent gain control of it. If you do, it's goaded for as long as they control it" (Vislor Turlough): the player picked.
+    if (/^(?:they|that player) controls? it$/.test(ct)) {
+      return (state) => {
+        const src = Battlefield.getPermById(permanent.id);
+        const picked = src && (src._targetOpponentPlayerId || src._targetPlayerId);
+        return !!(state && picked && state.controller === picked);
+      };
+    }
+    // "… gain control of that permanent for as long as that Aura is attached to it" (Eriette, the Beguiler): the Aura that became attached,
+    // the newest one of yours that qualifies; `by` is the one noted as the duration began (_durationsNow).
+    if (/^that aura is attached to it$/.test(ct)) {
+      const you = permanent.controller || permanent.owner || 'player_0';
+      const auraOn = (state, allStates) => state ? Battlefield._yourAuraOn(state, you, allStates) : null;
+      const attached = (state, allStates, by) => by ? (!allStates || allStates.has(by.id)) && Battlefield._attachedOfSource(by.id) === state.permId
+        : !!auraOn(state, allStates);
+      attached._names = auraOn;
+      return attached;
+    }
+    // "… for as long as that creature remains tapped" (Zygon Infiltrator), "for as long as it remains tapped" (Braided Net): the one named.
+    if (/^(?:it|that (?:creature|permanent|artifact|land)) remains tapped$/.test(ct)) return (state) => !!(state && state.tapped);
+    // ("remains face up": a plane until a player planeswalks away - The Doctor's Childhood Barn.)
+    if (/^this [\w-]+ remains (?:on the battlefield|face up)$/.test(ct)) {
       const selfId = permanent.abilitySourceId || permanent.id;
       return (state, allStates) => !allStates || allStates.has(selfId);
     }
@@ -1468,7 +1502,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // effect is over for good, and one false as it resolves never begins (CR 611.2b). The condition then reads what is recorded
   // (Battlefield.syncDurations, cards-durations.js), and `cond` itself only until that is. On the card of a permanent that has yet to fire
   // the ability it stays as it is.
-  function _lastingCondition(cond, words, lineIdx) {
+  function _lastingCondition(cond, words, lineIdx, before = '') {
     const chapter = permanent.isSpell || permanent.isManualEffect ? 0 : _sagaLineThresholds.get(lineIdx);
     if (chapter === undefined || cond._onResolution || cond._toggle) return cond;
     const said = words.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -1476,11 +1510,16 @@ function parseCardEffects(permanent, card, opts = {}) {
     // About the source ("this creature remains tapped"), or about the permanent the effect is on ("it has a flood counter on it").
     const perTarget = !/^(?:you control )?this [\w-]+/.test(said) || /\b(?:that|target|it)\b/.test(said);
     // The player places counters and taps targets by hand, so such a duration waits for it.
-    const waits = perTarget && /\bcounters? on it$|\b(?:remains|is) tapped$/.test(said);
-    Battlefield.noteDuration(permanent.id, key, { cond, words: said, perTarget, waits, chapter });
+    // (So does who is the monarch, and the player who takes control being picked.)
+    const waits = perTarget && /\bcounters? on it$|\b(?:remains|is) tapped$|\bthe monarch$|\bcontrols? it$/.test(said);
+    // "This creature becomes a copy of that creature for as long as that creature remains tapped" (Zygon Infiltrator): about the creature
+    // copied, not the one that becomes the copy.
+    const ofCopied = perTarget && /^that\b/.test(said) && /\bbecomes? a copy of (?:that|(?:another )?target) [\w-]+ for$/i.test(before.trim());
+    Battlefield.noteDuration(permanent.id, key, { cond, words: said, perTarget, waits, chapter, ofCopied });
     const lasting = (state, allStates) => {
-      const rec = Battlefield.durationState(permanent.id, key, perTarget ? state && state.permId : null);
-      return rec ? rec.on : !!cond(state, allStates);
+      const about = ofCopied ? Battlefield._copiedBy(permanent.id) : perTarget ? state && state.permId : null;
+      const rec = Battlefield.durationState(permanent.id, key, about);
+      return rec ? rec.on : !!cond(ofCopied && allStates ? allStates.get(about) : state, allStates);
     };
     lasting._lasts = true;
     return lasting;
@@ -1527,6 +1566,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     (_, lead, items) => items.split(/, (?:and )?(?=from )/).map(item => `${lead}${item}.`).join(' '));
   // Normalize smart/curly double quotes (U+201C, U+201D) to straight ASCII double quotes
   oracle = oracle.replace(/[\u201c\u201d]/g, '"');
+  if (permanent.isSpell || permanent.isManualEffect) oracle = _writeOutDurations(oracle);
 
   // Strip leading duration clauses (e.g. "Until end of turn, ") from the start of lines. Without this, the setTypeRegex captures "Until end
   // of turn, target X" as the filter, and extractTargetInfo() fails to detect "target" (it only checks at the string start).
@@ -1641,6 +1681,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Saga chapter lore counter conditions: before stripping em-dash prefixes, detect saga chapter lines and store their thresholds by line
   // index. After all condition parsing, these will be injected into _lineConditionMap.
   const _sagaLineThresholds = new Map(); // lineIndex → minLoreThreshold
+  const _sagaLineChapters = new Map(); // lineIndex → its chapter numbers
   if (_readsAsSaga) {
     const chapterRegex = /^([IVXLC]+(?:\s*,\s*[IVXLC]+)*)\s*\u2014/;
     const oLines = oracle.split('\n');
@@ -1649,7 +1690,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (cm) {
         const numerals = cm[1].split(',').map(s => s.trim());
         const values = numerals.map(n => ROMAN_MAP[n]).filter(v => v !== undefined);
-        if (values.length > 0) _sagaLineThresholds.set(li, Math.min(...values));
+        if (values.length > 0) { _sagaLineThresholds.set(li, Math.min(...values)); _sagaLineChapters.set(li, values); }
       } else if (/^\s*\u2022/.test(oLines[li]) && _sagaLineThresholds.has(li - 1)) {
         // "I, II — Choose one — / • … / • …" (Life of Toshiro Umezawa): the modes are the chapter's and wait for its lore counter too.
         _sagaLineThresholds.set(li, _sagaLineThresholds.get(li - 1));
@@ -2213,7 +2254,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // sentence's own rule lasts, not a condition on the other sentences of the line.
     if (/\b(?:doesn't|don't) untap during [^.\n]*\bfor$/i.test(full.slice(0, offset))) return match;
     let cond = _parseCondition(condText);
-    if (cond && /\bfor$/i.test(full.slice(0, offset))) cond = _lastingCondition(cond, condText, full.slice(0, offset).split('\n').length - 1);
+    if (cond && /\bfor$/i.test(full.slice(0, offset))) cond = _lastingCondition(cond, condText, full.slice(0, offset).split('\n').length - 1, full.slice(full.lastIndexOf('\n', offset - 1) + 1, offset));
     if (cond) {
       const idx = _stashCond(cond);
       // On a triggered or activated line ("When this creature enters, … can't attack or block for as long as you control this creature" —
@@ -2478,7 +2519,19 @@ function parseCardEffects(permanent, card, opts = {}) {
     const textBefore = oracle.substring(0, adjustedPos);
     const lineNum = textBefore.split('\n').length - 1;
     const condIdx = _lineConditionMap.has(lineNum) ? _lineConditionMap.get(lineNum) : -1;
-    return condIdx >= 0 ? _asLongAsConditions[condIdx] : null;
+    const cond = condIdx >= 0 ? _asLongAsConditions[condIdx] : null;
+    if (!cond || !cond._toggle || cond._lasts) return cond;
+    // "If an ability is countered this way, target … loses all abilities for as long as this creature remains on the battlefield" (Tishana's
+    // Tidebinder): the question asked comes first on the line; how long that sentence's own effect lasts holds beside it.
+    const lineStart = oracle.lastIndexOf('\n', adjustedPos - 1) + 1;
+    for (const [key, i] of _markerAt) {
+      if (i === condIdx || !key.startsWith(lineNum + ':') || !_asLongAsConditions[i]._lasts) continue;
+      const at = lineStart + Number(key.slice(key.indexOf(':') + 1));
+      if (/[.;](?=[\s,]|$)/.test(oracle.slice(Math.min(adjustedPos, at), Math.max(adjustedPos, at)))) continue;
+      const lasts = _asLongAsConditions[i];
+      return Object.assign((state, allStates) => cond(state, allStates) && lasts(state, allStates), cond, lasts);
+    }
+    return cond;
   }
 
   const oracleLower = oracle.toLowerCase();
@@ -2640,6 +2693,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     // the copy picker lists the exile zone. "Whenever you cast a permanent spell …, … becomes a copy of that spell" (The Myriad Pools): the
     // site holds no permanent spell on the stack; the card is added to the battlefield, so what is copied is a nontoken permanent of the
     // spell's kind you control (CR 707.2: the spell's copiable values are its card's).
+    // How long the copy lasts, cut out of the text: "a copy of that creature for as long as that creature remains tapped" (Zygon
+    // Infiltrator), "… for as long as this Equipment remains attached to it" (Blade of Shared Souls).
+    let _cpLasts = null;
+    if (!_massCopy && /\s+for$/.test(targetDescRaw)) {
+      targetDescRaw = targetDescRaw.replace(/\s+for$/, '');
+      const c = _getConditionOfOwnSentence(copyMatch.index);
+      if (c && c._lasts) _cpLasts = c;
+    }
     const _cpThat = !_massCopy && isBecomesCopy && targetDescRaw.match(/^(?:that (?:creature|permanent|artifact|spell)|it)(\s+until\s+.+)?$/);
     if (_cpThat) {
       const _cpLine = oracle.lastIndexOf('\n', copyMatch.index - 1) + 1;
@@ -2655,6 +2716,15 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (/\bfrom among them$/.test(_cpDesc) && /\b(?:are|is) put into exile\b/.test(_cpFull))
           _cpDesc = _cpDesc.replace(/\s*from among them$/, ' in exile');
         targetDescRaw = (/^[aeiou]/.test(_cpDesc) ? 'an ' : 'a ') + _cpDesc + (_cpThat[1] || '');
+      } else {
+        // "Tap another target creature and put a stun counter on it. This creature becomes a copy of that creature …" (Zygon Infiltrator),
+        // "tap target creature an opponent controls. Then you may have this card become a copy of that creature" (Kimahri): the target.
+        // (A question asked first, "you may have …", puts the copy on a later line of the fired text.)
+        const _cpTarget = [...oracleLower.substring(permanent.isSpell || permanent.isManualEffect ? 0 : _cpLine, copyMatch.index).matchAll(/\b(another |other )?target ((?:[\w-]+ )*?(?:creature|permanent|artifact)(?: (?:you control|an opponent controls|you don't control))?)\b(?=\s+and\b|[.,])/g)];
+        if (_cpTarget.length === 1) {
+          targetDescRaw = (_cpTarget[0][1] ? 'another ' : '') + _cpTarget[0][2] + (_cpThat[1] || '');
+          _copySourceTargeted = true;
+        }
       }
     }
     // Detect "mana value less than or equal to the amount of mana spent to cast" restriction. Strip it from targetDesc so the
@@ -2673,6 +2743,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       copyTargetZone = /exile/i.test(_copyZoneMatch[2]) ? 'exile' : 'graveyard';
       copyTargetZoneOwner = /^your$/i.test((_copyZoneMatch[1] || '').trim()) ? 'you' : 'any';
     }
+    // "a creature card exiled with this Equipment" (Assimilation Aegis), "… exiled with it" (Lazav, Wearer of Faces; Mimeoplasm, Revered One):
+    // only the exiled cards marked as exiled with the ability's source.
+    const _copyExiledWith = !_massCopy && isBecomesCopy && /\bcard exiled with (?:it|this [\w-]+)\b/.test(targetDesc);
+    if (_copyExiledWith) copyTargetZone = 'exile';
     const isNonlegendaryRestriction = /\bnonlegendary\b/.test(targetDesc);
     const isNonAuraRestriction = /non-?aura/i.test(targetDesc);
     let restriction = null;
@@ -2748,6 +2822,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (!_massCopy && isBecomesCopy && /^(?:up\s+to\s+one\s+)?(?:another|other|one\s+other)\b/i.test(targetDescRaw)) {
       const _ocHead = oracleLower.slice(Math.max(oracleLower.lastIndexOf('.', copyMatch.index - 1), oracleLower.lastIndexOf('\n', copyMatch.index - 1)) + 1, copyMatch.index);
       if (/(?:^|[\s,])(?:this\s+[a-z]+|it|he|she)\s*$/.test(_ocHead) && !/\btarget\b/.test(_ocHead)) copyParams.copyOtherThanSource = true;
+      // (Blade of Shared Souls: nor the equipped creature.)
+      if (/(?:^|[\s,])(?:equipped|enchanted) [a-z]+\s*$/.test(_ocHead)) copyParams.copyOtherThanTarget = true;
     }
     if (_massCopy) {
       copyParams.massCopy = true;
@@ -2761,6 +2837,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
     if (copyTargetZone) { copyParams.copyTargetZone = copyTargetZone; copyParams.copyTargetZoneOwner = copyTargetZoneOwner; }
+    if (_copyExiledWith) copyParams.copyExiledWithSource = true;
     // "…a copy of another target artifact or creature you control" (Saheeli, Sublime Artificer), "a creature an opponent controls" (Mocking
     // Doppelganger): who controls what is copied. "a creature that crewed it this turn" (Mindlink Mech): the site keeps no record of who
     // crewed, but only creatures you control can crew (CR 702.122a), so that much is read.
@@ -2929,7 +3006,12 @@ function parseCardEffects(permanent, card, opts = {}) {
       const _cpEff = pushEff('1', EFFECT_TYPE.COPY, copyParams,
         { appliesTo: null, scope: 'targeted', selfTarget: !isBecomesCopy || _isExiledCardCopy },
         `${isBecomesCopy ? 'Becomes' : 'Enter as'} a copy of ${targetDesc}${exceptClause ? ', except ' + exceptClause : ''}.`);
-      if (_cpAsked) _cpEff.asLongAsCondition = _cpAsked;
+      // "Equipped creature becomes a copy of …": its row, and _pinAboutAttached, name it.
+      const _cpAttached = isBecomesCopy && oracle.slice(0, copyMatch.index).match(/(?:^|[\n.,]\s*)((?:equipped|enchanted) [a-z]+)\s*$/i);
+      if (_cpAttached) copyClauseSpans.push({ start: _sentStartBefore(copyMatch.index), end: copyMatch.index });
+      if (_cpAttached) _cpEff.desc = `${_cpAttached[1].charAt(0).toUpperCase()}${_cpAttached[1].slice(1)} becomes a copy of ${targetDesc}${exceptClause ? ', except ' + exceptClause : ''}.`;
+      const _cpCond = _cpAsked || _cpLasts;
+      if (_cpCond) _cpEff.asLongAsCondition = _cpCond;
       // "Any number of target creatures you control each become a copy of that creature" (Polymorphous Rush): the copies are the targets,
       // as many as were picked.
       if (isBecomesCopy) {
@@ -6016,6 +6098,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const textBefore = oracle.substring(0, matchPos);
     // Skip matches that fall inside a quoted ability string (e.g. "Equipped creature gets +2/+0")
     if ((textBefore.match(/["“”]/g) || []).length % 2 !== 0) continue;
+    // "Equipped creature becomes a copy of …" (Blade of Shared Souls, fired) is the copy parser's.
+    if (/^(?:enchanted|equipped) [a-z]+ becomes a copy of\b/i.test(oracle.slice(matchPos))) continue;
     // "{2}: Enchanted Forest becomes a 4/4 …" (Genju cycle) applies only once activated.
     if (_isInActivatedEffect(matchPos)) continue;
     // "Whenever equipped creature attacks, choose up to one target creature. That creature … has base power and toughness 1/1" (Atomic Microsizer)
@@ -6818,6 +6902,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "Enchanted creature can't become untapped" (Blossombind, Frozen in Ice; Spider-Woman, Secret Agent's target): whatever would untap it,
     // not only its controller's untap step.
     for (const m of oracle.matchAll(/\b(?:can't|cannot) (?:become|be) untapped\b/gi)) _ruleHits.push({ m, kind: 'cantUntap' });
+    // "… and its activated abilities can't be activated" (Arrest), "Enchanted creature's activated abilities can't be activated" (Stupefying
+    // Touch), "Its activated abilities can't be activated for as long as it remains tapped" (Braided Net). Not what a countered or targeted
+    // ability belongs to (Interdict, Trickbind): the board does not say.
+    for (const m of oracle.matchAll(/\b(?:(its|their)|((?:that|target|enchanted|equipped)\s+[^.;:,\n"']+?)'s)\s+(activated|loyalty) abilities( with \{T\} in their costs)? can't be activated( unless they(?:'re| are) mana abilities)?/gi)) {
+      if (/\btarget (?:activated|triggered)\b/i.test(oracle.slice(0, m.index))) continue;
+      _ruleHits.push({ m, kind: 'activate', on: m[2] || '' });
+    }
     _ruleHits.sort((a, b) => a.m.index - b.m.index);
     // A fired trigger about the card itself ("When this creature attacks, target creature defending player controls blocks it this
     // combat if able" - Avalanche Tusker), or a fired activated ability: "it" is the card. Not "Whenever a creature you control
@@ -6890,10 +6981,14 @@ function parseCardEffects(permanent, card, opts = {}) {
         rule = `Can't have ${hit.counterKind ? hit.counterKind.toLowerCase() + ' ' : ''}counters put on it`;
       } else if (hit.kind === 'cantUntap') {
         rule = `Can't become untapped`;
+      } else if (hit.kind === 'activate') {
+        rule = `${cantMatch[3].charAt(0).toUpperCase() + cantMatch[3].slice(1).toLowerCase()} abilities${cantMatch[4] || ''} can't be activated${cantMatch[5] ? " unless they're mana abilities" : ''}`;
       } else {
         rule = hit.ctrl ? `All creatures ${hit.ctrl} able to block it do so` : 'All creatures able to block it do so';
       }
       let subj = (hit.kind === 'lure' ? cantMatch[1] : hit.on ? hit.on.replace(/\s+(?:this turn|until end of turn)$/i, '') : oracle.slice(contentStart, cantMatch.index)).trim().replace(/^(?:•\s*|[^—\n]*—\s*)/, '');
+      // ("Its activated abilities can't be activated": the sentence opens with the possessive.)
+      if (hit.kind === 'activate' && !stripDurationPrefix(subj).replace(/^[,\s]+/, '')) subj = /^their$/i.test(cantMatch[1]) ? 'they' : 'it';
       // (A condition already taken out of the text leaves its comma: "Target creature … can't block this turn. , that creature attacks
       // during its controller's next combat phase if able" - Sizzling Soloist's "If this is the second time …".)
       subj = subj.replace(/^[,\s]+/, '');
@@ -6990,7 +7085,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const params = { ability: rule, isTrait: true, traitOnly: true, traitPlayers: true };
       if (hit.kind === 'counters') params.cantHaveCounters = [hit.counterKind ? hit.counterKind.toLowerCase() : 'all'];
       if (hit.kind === 'cantUntap') params.cantUntap = true;
-      const ruleDesc = hit.kind === 'lure' ? `All creatures able to block ${subj} do so.`
+      const ruleDesc = hit.kind === 'activate' ? `${/^(?:it|they)$/i.test(subj) ? (/^it$/i.test(subj) ? 'Its' : 'Their') : subj.charAt(0).toUpperCase() + subj.slice(1) + (/s$/i.test(subj) ? "'" : "'s")} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`
+        : hit.kind === 'lure' ? `All creatures able to block ${subj} do so.`
         : hit.kind === 'counters' ? `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1).replace(/\bit$/, hit.on || /\bthem$/i.test(cantMatch[0]) ? 'them' : 'it')}.`
         : `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`;
       // (The condition of its own sentence: "Up to one target creature can't block this turn. If you're the monarch, creatures can't block this
@@ -7794,7 +7890,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   // the engine treats it as though it doesn't exist. Not one that phases out later ("at the beginning of the next end step" - Vronos,
   // Masked Inquisitor; "at end of combat"). How long it stays out ("until this enchantment leaves the battlefield" - Oubliette) is
   // the player's: removing the fired ability phases it back in.
-  if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
+  const _phaseFired = permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell;
+  if (_phaseFired || (_sagaLineThresholds.size && !permanent.isManualEffect)) {
     const masked = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));
     // (Commas inside the subject - "Target artifact, creature, or land phases out" (Reality Ripple) - but not ", then it phases out", which is the
     // pronoun's.)
@@ -7802,6 +7899,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     let pm;
     const _phasedAt = new Set();
     while ((pm = phaseRegex.exec(masked)) !== null) {
+      // A Saga's chapter phases its target out as it happens ("I, II — Another target nonland permanent phases out." - The Phasing of
+      // Zhalfir): a pick for each of its lore counters (_phaseChapters).
+      if (!_phaseFired && !(_onSagaChapterLine(pm.index) && /\btarget\b/i.test(pm[1]))) continue;
       const before = masked.slice(0, pm.index);
       // "When this card enters, it and up to one target creature you control phase out" (U.S.S. Defiant, Mirror Migrant): the card phases out
       // beside the target.
@@ -7840,6 +7940,14 @@ function parseCardEffects(permanent, card, opts = {}) {
       // - Divine Smite.)
       const cond = _getConditionForSentence(pm.index);
       if (cond) eff.asLongAsCondition = cond;
+      if (!_phaseFired) {
+        eff._phaseChapters = _sagaLineChapters.get(oracle.slice(0, pm.index).split('\n').length - 1) || [1];
+        if (eff._phaseChapters.length > 1) { eff.maxTargets = eff._phaseChapters.length; eff.targetIds = eff.targetIds || []; }
+      }
+      // "It can't phase in for as long as this card remains tapped" (The Pandorica): Battlefield.phaseInStop.
+      const held = /^[^\n]*?\b(?:it|they|that permanent|those permanents) can't phase in\b/i.exec(masked.slice(pm.index));
+      const heldFor = held && _getConditionOfOwnSentence(pm.index + held[0].length - 14);
+      if (heldFor && heldFor._lasts) eff._cantPhaseIn = heldFor;
       _phasedAt.add(pm.index);
     }
     // No target: the card itself ("{3}{U}{U}: This creature phases out." - Mist Dragon; "• Vision phases out." - a mode; "if Kaito entered
@@ -7849,7 +7957,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // (_phaseWho 'source' / 'attached' / 'group'); _applyFiredPhase works out who it is once, as the ability resolves, and keeps that
     // list. Not a group the player chooses ("that weren't chosen this way", "permanents of that type", "Those permanents", after
     // "choose") and not "this creature and that creature" (Dream Fighter: the other is whatever it fought).
-    const otherRegex = /\b(this (?:creature|permanent|artifact|enchantment|land|card)|equipped creature|enchanted (?:creature|permanent)|he|she|(?:all|each) (?:(?!\b(?:and|then)\b)[^.;:,"])+?|those creatures|they)\s+phases?\s+out\b/gi;
+    const otherRegex = !_phaseFired ? /(?!)/g : /\b(this (?:creature|permanent|artifact|enchantment|land|card)|equipped creature|enchanted (?:creature|permanent)|he|she|(?:all|each) (?:(?!\b(?:and|then)\b)[^.;:,"])+?|those creatures|they)\s+phases?\s+out\b/gi;
     while ((pm = otherRegex.exec(masked)) !== null) {
       if (_phasedAt.has(pm.index)) continue;
       const before = masked.slice(0, pm.index);

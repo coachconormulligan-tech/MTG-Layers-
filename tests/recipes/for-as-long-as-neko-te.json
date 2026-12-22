@@ -1,0 +1,63 @@
+{
+  "name": "Neko-Te — the creature damaged doesn't untap",
+  "notes": "\"That creature\" was no pick, so the ability did nothing. Tapping it is by hand.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "b"
+    },
+    {
+      "add": "Neko-Te",
+      "as": "c"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@c",
+        2,
+        "@b"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Neko-Te (trigger)"
+      },
+      "are": [
+        "Hill Giant"
+      ]
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "traits": [
+          "Doesn't untap during Opponent's untap step"
+        ]
+      }
+    }
+  ]
+}

@@ -187,10 +187,11 @@ function _renderInspectorBody() {
   // Phased out (CR 702.26b): its effects apply to nothing and none reaches it, so the layers are empty
   if (perm?.phasedOut) {
     const host = perm.phasedOutWith ? Battlefield.getPermById(perm.phasedOutWith) : null;
+    const stop = Battlefield.phaseInStop(perm.id);
     html += `<div class="insp-section insp-phased">
       <div class="insp-section-body"><div class="state-block">
         <div class="state-row">Phased out${host ? ` with ${escapeHtml(host.name)}` : ''}: treated as though it doesn't exist (rule 702.26), so none of its abilities apply and no other effect reaches it.${host ? ' It phases in with ' + escapeHtml(host.name) + '.' : ''}</div>
-        ${host ? '' : `<button class="insp-flip-btn" onclick="togglePhased('${perm.id}')">Phase in</button>`}
+        ${host ? '' : `<button class="insp-flip-btn" onclick="togglePhased('${perm.id}')"${stop ? ` disabled title="${escapeAttr(_phaseInStopText(stop))}"` : ''}>Phase in</button>${stop ? `<div class="state-row">${escapeHtml(_phaseInStopText(stop))}</div>` : ''}`}
       </div></div>
     </div>`;
   }

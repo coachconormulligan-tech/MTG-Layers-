@@ -1,0 +1,111 @@
+{
+  "name": "Assimilation Aegis — a copy of the creature card exiled with it",
+  "notes": "The picker offered creatures on the battlefield. Only a creature card marked as exiled with the Aegis is offered.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Serra Angel",
+      "as": "s"
+    },
+    {
+      "add": "Assimilation Aegis",
+      "as": "e"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Hill Giant",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Llanowar Elves",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Pacifism",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@e"
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_3",
+        "@e"
+      ]
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@e",
+        2,
+        "@b"
+      ]
+    },
+    {
+      "fire": "@e",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "copyFromZone": [
+        "@t",
+        "Hill Giant"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Assimilation Aegis (trigger)",
+        "kind": "copy"
+      },
+      "are": [
+        "Hill Giant"
+      ]
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "name": "Hill Giant",
+        "power": 3,
+        "subtypes": [
+          "Giant"
+        ]
+      }
+    },
+    {
+      "perm": "Assimilation Aegis",
+      "final": {
+        "name": "Assimilation Aegis"
+      }
+    }
+  ]
+}

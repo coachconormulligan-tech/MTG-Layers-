@@ -1,0 +1,44 @@
+{
+  "name": "Hot Pursuit — suspected and goaded",
+  "notes": "",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Hot Pursuit",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@h"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "traits": [
+          "Goaded by Player 1",
+          "Suspected"
+        ]
+      }
+    }
+  ]
+}

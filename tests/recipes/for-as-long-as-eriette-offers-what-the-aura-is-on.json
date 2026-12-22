@@ -1,0 +1,52 @@
+{
+  "name": "Eriette, the Beguiler — the permanent the Aura is on",
+  "notes": "Only an opponent's nonland permanent wearing an Aura of yours with mana value no less than its own is offered; the ability gave nothing before.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "a"
+    },
+    {
+      "add": "Eriette, the Beguiler",
+      "as": "c"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@a",
+        "@g"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Eriette, the Beguiler (trigger)"
+      },
+      "are": [
+        "Llanowar Elves"
+      ]
+    }
+  ]
+}

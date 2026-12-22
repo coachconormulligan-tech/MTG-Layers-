@@ -1,0 +1,64 @@
+{
+  "name": "The Phasing of Zhalfir — chapter I phases one permanent out",
+  "notes": "The chapter phased nothing out. One pick for each chapter; the second waits for chapter II.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "The Phasing of Zhalfir",
+      "as": "c"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@c",
+        0,
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@c",
+        1,
+        "@h"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": {"$excludes": [true]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Braided Net — nothing until the target is tapped",
+  "notes": "Tapping the target stays by hand.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Braided Net",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "traits": {
+          "$excludes": [
+            "Activated abilities can't be activated"
+          ]
+        }
+      }
+    }
+  ]
+}

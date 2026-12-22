@@ -1,0 +1,43 @@
+{
+  "name": "Obsidian Fireheart — nothing until the blaze counter is there",
+  "notes": "Counters stay manual, so the duration waits for it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Forest",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Obsidian Fireheart",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Forest",
+      "final": {
+        "abilities": [
+          "{T}: Add {G}."
+        ]
+      }
+    }
+  ]
+}

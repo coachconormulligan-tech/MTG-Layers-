@@ -1,0 +1,107 @@
+{
+  "name": "Activated abilities can't be activated: Arrest, Faith's Fetters, Stupefying Touch, Katabatic Winds",
+  "notes": "A trait in the card's own words; the Activate button is not refused.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Serra Angel",
+      "as": "s",
+      "controller": "p2"
+    },
+    {
+      "add": "Arrest",
+      "as": "a"
+    },
+    {
+      "add": "Faith's Fetters",
+      "as": "f"
+    },
+    {
+      "add": "Stupefying Touch",
+      "as": "t"
+    },
+    {
+      "add": "Katabatic Winds"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@a",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@f",
+        "@h"
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@b"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "traits": [
+          "Enchanted",
+          "Can't attack or block",
+          "Activated abilities can't be activated"
+        ]
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "traits": [
+          "Enchanted",
+          "Can't attack or block",
+          "Activated abilities can't be activated unless they're mana abilities"
+        ]
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "traits": [
+          "Enchanted",
+          "Activated abilities can't be activated"
+        ]
+      }
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "traits": [
+          "Can't attack or block",
+          "Activated abilities with {T} in their costs can't be activated"
+        ]
+      }
+    }
+  ]
+}

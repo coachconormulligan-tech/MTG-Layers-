@@ -1,0 +1,532 @@
+{
+ "name": "Vislor Turlough — the opponent picked controls it, goaded",
+ "notes": "Picking the opponent answers the offer.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "call": [
+     "addPlayer",
+     "Third"
+    ]
+   },
+   {
+    "add": "Vislor Turlough",
+    "as": "c"
+   },
+   {
+    "fire": "@c",
+    "trigger": 0,
+    "as": "t"
+   },
+   {
+    "call": [
+     "setTargetPlayer",
+     "@t",
+     "p2"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Vislor Turlough",
+   "final": {
+    "controller": "player_1",
+    "traits": [
+     "Goaded by Player 1"
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "f25ec946-036b-480a-bab6-c4102e5c31db",
+     "oracle_id": "cdf5c31c-c324-471f-b6d7-06a06e91daa3",
+     "multiverse_ids": [
+      634769
+     ],
+     "tcgplayer_id": 519736,
+     "cardmarket_id": 738618,
+     "name": "Vislor Turlough",
+     "lang": "en",
+     "released_at": "2023-10-13",
+     "uri": "https://api.scryfall.com/cards/f25ec946-036b-480a-bab6-c4102e5c31db",
+     "scryfall_uri": "https://scryfall.com/card/who/74/vislor-turlough?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:50:58Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658",
+      "normal": "https://cards.scryfall.io/normal/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658",
+      "large": "https://cards.scryfall.io/large/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658",
+      "png": "https://cards.scryfall.io/png/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.png?1783914658",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
+      "grid": "https://cards.scryfall.io/grid/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
+      "display": "https://cards.scryfall.io/display/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
+      "art": "https://cards.scryfall.io/art/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
+      "crop": "https://cards.scryfall.io/crop/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.webp?1783914658",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658"
+     },
+     "mana_cost": "{3}{B}",
+     "cmc": 4,
+     "type_line": "Legendary Creature — Rogue",
+     "oracle_text": "Deal with the Black Guardian — When Vislor Turlough enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.\nAt the beginning of your end step, draw a card, then you lose life equal to the number of cards in your hand.\nDoctor's companion (You can have two commanders if the other is the Doctor.)",
+     "power": "2",
+     "toughness": "5",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Deal with the Black Guardian",
+      "Goad",
+      "Doctor's companion"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "efdfdd99-cee7-4c11-a5e9-03d60f88bdd6",
+     "set": "who",
+     "set_name": "Doctor Who",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/efdfdd99-cee7-4c11-a5e9-03d60f88bdd6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Awho&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/who?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/f25ec946-036b-480a-bab6-c4102e5c31db/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Acdf5c31c-c324-471f-b6d7-06a06e91daa3&unique=prints",
+     "collector_number": "74",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Wangjie Li",
+     "artist_ids": [
+      "eef3629c-af13-4cc4-a5d8-3d2ae6dd4ed6"
+     ],
+     "illustration_id": "31d836cd-479c-4dff-8f67-7f8214dee9b3",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 12671,
+     "preview": {
+      "source": "Kotaku",
+      "source_uri": "https://www.kotaku.com.au/2023/10/magic-the-gathering-doctor-who-card-preview/",
+      "previewed_at": "2023-10-05"
+     },
+     "prices": {
+      "usd": "0.40",
+      "usd_foil": "2.26",
+      "usd_etched": null,
+      "eur": "0.25",
+      "eur_foil": "0.50",
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=634769&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DVislor%2BTurlough",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DVislor%2BTurlough",
+      "edhrec": "https://edhrec.com/route/?cc=Vislor+Turlough"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F519736%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=738618&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Vislor+Turlough&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_0_2",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 2,
+    "effectText": "An opponent gains control of this creature. It's goaded for as long as that player controls it.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Deal with the Black Guardian — When this card enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "durations": [
+     {
+      "key": "that player controls it",
+      "target": "perm_1",
+      "on": true
+     }
+    ],
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": "player_1",
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Vislor Turlough",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Rogue"
+       ],
+       "power": 2,
+       "toughness": 5,
+       "colors": [
+        "B"
+       ],
+       "abilities": [
+        "Deal with the Black Guardian — When this card enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.",
+        "At the beginning of your end step, draw a card, then you lose life equal to the number of cards in your hand.",
+        "Doctor's companion"
+       ],
+       "oracleText": "Deal with the Black Guardian — When this card enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.\nAt the beginning of your end step, draw a card, then you lose life equal to the number of cards in your hand.\nDoctor's companion",
+       "manaValue": 4,
+       "manaCost": "{3}{B}",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Vislor Turlough",
+       "imageUri": "https://cards.scryfall.io/small/front/f/2/f25ec946-036b-480a-bab6-c4102e5c31db.jpg?1783914658",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Rogue"
+       ],
+       "printedPower": 2,
+       "printedToughness": 5,
+       "timestamp": 1
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Opponent"
+      },
+      {
+       "id": "player_2",
+       "name": "Third"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 2,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_2",
+    "name": "Third",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 3,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Vislor Turlough",
+    "final": {
+     "name": "Vislor Turlough",
+     "controller": "player_1",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Rogue"
+     ],
+     "power": 2,
+     "toughness": 5,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Deal with the Black Guardian — When this card enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.",
+      "At the beginning of your end step, draw a card, then you lose life equal to the number of cards in your hand.",
+      "Doctor's companion"
+     ],
+     "traits": [
+      "Goaded by Player 1"
+     ]
+    },
+    "changedBy": {
+     "2": [
+      "Vislor Turlough (trigger)"
+     ],
+     "6": [
+      "Vislor Turlough (trigger)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "2": [
+    "Vislor Turlough (trigger)"
+   ],
+   "6": [
+    "Vislor Turlough (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Vislor Turlough (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Vislor Turlough",
+    "params": {
+     "ability": "Goaded",
+     "isTrait": true,
+     "traitOnly": true
+    }
+   },
+   {
+    "source": "Vislor Turlough (trigger)",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "target": "Vislor Turlough",
+    "params": {
+     "newController": "player_1",
+     "untilEndOfTurn": false
+    }
+   }
+  ]
+ }
+}

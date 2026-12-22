@@ -1,0 +1,72 @@
+{
+  "name": "Charisma — gain control of the other creature",
+  "notes": "\"The other creature\" was no pick, so the ability did nothing. Never the enchanted creature itself.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "o",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Charisma",
+      "as": "c"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@c",
+        "@b"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Charisma (trigger)"
+      },
+      "are": [
+        "Hill Giant",
+        "Llanowar Elves"
+      ]
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "controller": "player_0"
+      }
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "controller": "player_1"
+      }
+    }
+  ]
+}

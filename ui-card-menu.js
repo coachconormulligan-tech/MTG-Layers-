@@ -59,7 +59,9 @@ function buildCardMenuItems(permId) {
   }
 
   // (One phased out with what it is attached to phases in only with it, CR 702.26h.)
-  if (!p.phasedOutWith) items.push({ label: p.phasedOut ? 'Phase in' : 'Phase out', hint: p.phasedOut ? '' : 'Treated as though it doesn\'t exist', run: () => togglePhased(permId) });
+  const phaseStop = Battlefield.phaseInStop(permId);
+  if (!p.phasedOutWith) items.push({ label: p.phasedOut ? 'Phase in' : 'Phase out', hint: phaseStop ? phaseStop.by : p.phasedOut ? '' : 'Treated as though it doesn\'t exist',
+    off: phaseStop ? _phaseInStopText(phaseStop) : '', run: () => togglePhased(permId) });
 
   if (isCreature) {
     sep();

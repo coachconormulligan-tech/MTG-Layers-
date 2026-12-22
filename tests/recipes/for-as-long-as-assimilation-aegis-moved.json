@@ -1,0 +1,114 @@
+{
+  "name": "Assimilation Aegis — moved to another creature",
+  "notes": "The copy ends for the first creature; the second needs its own trigger.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Serra Angel",
+      "as": "s"
+    },
+    {
+      "add": "Assimilation Aegis",
+      "as": "e"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Hill Giant",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Llanowar Elves",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Pacifism",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@e"
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_3",
+        "@e"
+      ]
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@e",
+        2,
+        "@b"
+      ]
+    },
+    {
+      "fire": "@e",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "copyFromZone": [
+        "@t",
+        "Hill Giant"
+      ]
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@e",
+        2,
+        "@s"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "name": "Grizzly Bears",
+        "power": 2
+      }
+    },
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "name": "Serra Angel"
+      }
+    },
+    {
+      "ended": "Assimilation Aegis (trigger)",
+      "says": [
+        "Ended: Assimilation Aegis is no longer attached to Grizzly Bears."
+      ],
+      "over": true
+    }
+  ]
+}

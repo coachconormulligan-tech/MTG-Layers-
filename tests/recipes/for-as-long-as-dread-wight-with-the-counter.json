@@ -1,0 +1,55 @@
+{
+  "name": "Dread Wight — while it has a paralyzation counter",
+  "notes": "",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Dread Wight",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setMultiTarget",
+        "@t",
+        0,
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "paralyzation",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "abilities": [
+          "{4}: Remove a paralyzation counter from this creature."
+        ],
+        "traits": [
+          "Doesn't untap during Opponent's untap step"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "name": "Mammoth Harness — the other creature gains first strike",
+  "notes": "Every creature on the board gained it.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "o",
+      "controller": "p2"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Mammoth Harness",
+      "as": "c"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@c",
+        "@b"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 2,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Mammoth Harness (trigger)"
+      },
+      "are": [
+        "Hill Giant",
+        "Llanowar Elves"
+      ]
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "First strike"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": []
+      }
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "First strike"
+          ]
+        }
+      }
+    }
+  ]
+}

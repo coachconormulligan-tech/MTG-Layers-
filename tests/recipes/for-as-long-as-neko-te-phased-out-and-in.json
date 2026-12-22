@@ -1,0 +1,74 @@
+{
+  "name": "Neko-Te — phased out and in",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "b"
+    },
+    {
+      "add": "Neko-Te",
+      "as": "c"
+    },
+    {
+      "call": [
+        "applyEquipAttachment",
+        "@c",
+        2,
+        "@b"
+      ]
+    },
+    {
+      "fire": "@c",
+      "trigger": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@c",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@c",
+        false
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "traits": {"$excludes": ["Doesn't untap during Opponent's untap step"]}
+      }
+    },
+    {
+      "ended": "Neko-Te (trigger)",
+      "says": [
+        "Ended: Neko-Te phased out."
+      ],
+      "over": true
+    }
+  ]
+}

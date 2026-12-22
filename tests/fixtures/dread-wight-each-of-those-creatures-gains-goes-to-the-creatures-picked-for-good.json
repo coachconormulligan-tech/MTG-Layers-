@@ -1151,6 +1151,7 @@
   ],
   "order": {
    "6": [
+    "Dread Wight (trigger)",
     "Dread Wight (trigger)"
    ]
   },
@@ -1166,6 +1167,22 @@
     ],
     "params": {
      "ability": "{4}: Remove a paralyzation counter from this creature."
+    }
+   },
+   {
+    "source": "Dread Wight (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "targets": [
+     "Grizzly Bears",
+     "Gray Ogre"
+    ],
+    "params": {
+     "ability": "Doesn't untap during its controller's untap step",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
     }
    }
   ]

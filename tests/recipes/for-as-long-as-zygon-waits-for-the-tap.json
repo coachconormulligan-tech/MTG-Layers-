@@ -1,0 +1,51 @@
+{
+  "name": "Zygon Infiltrator — no copy until the target is tapped",
+  "notes": "The copy lasts \"for as long as that creature remains tapped\", about the creature copied. The player taps it by hand, so the duration waits. Zygon is no target of its own ability.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Zygon Infiltrator",
+      "as": "z"
+    },
+    {
+      "fire": "@z",
+      "activated": 0,
+      "as": "t"
+    },
+    {
+      "copy": [
+        "@t",
+        "@g"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "targetCandidates": {
+        "perm": "Zygon Infiltrator (activated)",
+        "kind": "copy"
+      },
+      "are": [
+        "Hill Giant"
+      ]
+    },
+    {
+      "perm": "Zygon Infiltrator",
+      "final": {
+        "name": "Zygon Infiltrator",
+        "power": 3,
+        "toughness": 2
+      }
+    }
+  ]
+}

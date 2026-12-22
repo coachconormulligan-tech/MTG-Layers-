@@ -1,0 +1,83 @@
+{
+  "name": "Tishana's Tidebinder — phased out and in",
+  "notes": "The toggle and the duration both hold on the one effect; the duration was dropped (CR 611.2b).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Serra Angel",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Forest",
+      "as": "f",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "p",
+      "controller": "p2"
+    },
+    {
+      "add": "Tishana's Tidebinder",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "trigger": 1,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "setAdditionalCostPaid",
+        "@t",
+        true,
+        1
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@c",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setPhasedOut",
+        "@c",
+        false
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Serra Angel",
+      "final": {
+        "abilities": [
+          "Flying",
+          "Vigilance"
+        ]
+      }
+    },
+    {
+      "ended": "Tishana's Tidebinder (trigger)",
+      "says": [
+        "Ended: Tishana's Tidebinder phased out."
+      ],
+      "over": true
+    }
+  ]
+}

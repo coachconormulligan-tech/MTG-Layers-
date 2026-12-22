@@ -1,0 +1,74 @@
+{
+  "name": "Obsidian Fireheart — the blaze counter goes and comes back",
+  "notes": "CR 611.2b.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Forest",
+      "as": "g",
+      "controller": "p2"
+    },
+    {
+      "add": "Obsidian Fireheart",
+      "as": "c"
+    },
+    {
+      "fire": "@c",
+      "activated": 0,
+      "as": "t"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@t",
+        "@g"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "blaze",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removeCounter",
+        "@g",
+        "blaze",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@g",
+        "blaze",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Forest",
+      "final": {
+        "abilities": [
+          "{T}: Add {G}."
+        ]
+      }
+    },
+    {
+      "ended": "Obsidian Fireheart (activated)",
+      "says": [
+        "Ended: Forest has no blaze counter."
+      ],
+      "over": true
+    }
+  ]
+}

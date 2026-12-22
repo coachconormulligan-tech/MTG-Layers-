@@ -162,6 +162,7 @@ function getCopyCandidates(sourceId) {
       || (!effect.params.sourceYouControl || tCtrl === srcPermForSnap.controller)
       && (!effect.params.sourceOpponentControls || tCtrl !== srcPermForSnap.controller);
     if (!(mvValid && ctrlValid && (!restriction || restriction(tState))) || t.id === otherThanCard) continue;
+    if (effect.params.copyOtherThanTarget && t.id === effect.targetId) continue;
     if (effect.params.targetFilter && !effect.params.targetFilter(_restrictionState(tState, fs, t), snapStates || finalStates, copyCtrl)) continue;
     // "A copy of target creature" (params.sourceTargeted): what is copied is a target, so shroud,
     // hexproof of a permanent the source's controller doesn't control, and protection from the
@@ -207,6 +208,8 @@ function _gatherCopyZoneCards(effect, sourceId) {
   } else if (zone === 'exile') {
     (Battlefield.exile || []).forEach((entry) => {
       if (ownerScope === 'you' && entry.owner !== controllerId) return;
+      // ("A creature card exiled with this Equipment": a face-down card has no characteristics.)
+      if (effect.params.copyExiledWithSource && (entry.isFaceDown || entry.exiledWithId !== ((srcPerm && srcPerm.abilitySourceId) || sourceId))) return;
       const card = entry.card;
       if (card && passes(card)) out.push({ value: `ex:${entry.id}`, name: card.name, card });
     });
@@ -265,7 +268,7 @@ function getRefCandidates(sourceId) {
 function _isAttachedOfAbilitySource(sourcePerm, permId) {
   if (!sourcePerm || !sourcePerm._excludeAttachedOfSource || !sourcePerm.abilitySourceId) return false;
   const src = sourcePerm.abilitySourceId;
-  const att = Battlefield.effects.find(e => e.sourceId === src && e.scope === 'targeted' && e.targetId && !e._isEquipTargetEff && !e.isSpellEffect)?.targetId;
+  const att = Battlefield._attachedOfSource(src); // (Neko-Te has only its equip tracker.)
   return !!att && att === permId;
 }
 
