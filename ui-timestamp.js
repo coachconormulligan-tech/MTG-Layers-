@@ -97,7 +97,7 @@ function renderTimestampPanel() {
       }
       if (Battlefield.effects.some(e => e.sourceId === p.id)) hasAnyParsableAbility = true;
       // (A Saga's chapter with modes is there before its lore counter is.)
-      if (fState && Battlefield.extractTriggeredAbilities(fState.abilities || []).length) hasAnyParsableAbility = true;
+      if (fState && Battlefield.triggersOf(p.id, fState.abilities).length) hasAnyParsableAbility = true;
       // CR 702.16: printed protection is a recognized ability though it generates no continuous effect
       if (!hasAnyParsableAbility) {
         const printed = (fState && fState.abilities) || p.printedAbilities || [];
@@ -124,6 +124,7 @@ function renderTimestampPanel() {
       ${bestowBadge}
       ${effInfo.hasCopyCard ? renderCopyTargetSelect(p.id) : ''}
       ${pickers ? pickers.lists : ''}
+      ${p.isManualEffect || p.isSpell ? '' : renderPairSelect(p.id)}
       <div class="ts-actions">
         ${effInfo.hasCopyToken ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openCopyModal('${p.id}')" title="Select copy source">Copy</button>` : ''}
         ${pickers ? pickers.buttons : ''}

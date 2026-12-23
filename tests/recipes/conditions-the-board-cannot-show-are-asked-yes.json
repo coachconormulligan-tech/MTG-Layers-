@@ -1,0 +1,298 @@
+{
+ "name": "Conditions the board cannot show are asked: Yes gives the bonus",
+ "notes": "Bellowing Elk, Saddled Rimestag, Brightspear Zealot, Karakyk Guardian, The Tarrasque, Armory Mice, Isleback Spawn, Goddric, Thornfist Striker, Deepway Navigator, Shardmage's Rescue: what entered, was cast, dealt damage or attacked this turn is not on the board. Always on before (2026-12-23).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Bellowing Elk",
+   "as": "t0",
+   "controller": "p1"
+  },
+  {
+   "add": "Saddled Rimestag",
+   "as": "t1",
+   "controller": "p1"
+  },
+  {
+   "add": "Brightspear Zealot",
+   "as": "t2",
+   "controller": "p1"
+  },
+  {
+   "add": "Karakyk Guardian",
+   "as": "t3",
+   "controller": "p1"
+  },
+  {
+   "add": "The Tarrasque",
+   "as": "t4",
+   "controller": "p1"
+  },
+  {
+   "add": "Armory Mice",
+   "as": "t5",
+   "controller": "p1"
+  },
+  {
+   "add": "Isleback Spawn",
+   "as": "t6",
+   "controller": "p1"
+  },
+  {
+   "add": "Goddric, Cloaked Reveler",
+   "as": "t7",
+   "controller": "p1"
+  },
+  {
+   "add": "Thornfist Striker",
+   "as": "ts",
+   "controller": "p2"
+  },
+  {
+   "add": "Merfolk of the Pearl Trident",
+   "as": "mp",
+   "controller": "p1"
+  },
+  {
+   "add": "Deepway Navigator",
+   "as": "dn",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "hg",
+   "controller": "p1"
+  },
+  {
+   "add": "Shardmage's Rescue",
+   "as": "sr",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@sr",
+    "@hg"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t0",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t1",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t2",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t3",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t4",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t5",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t6",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t7",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@ts",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@dn",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@sr",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bellowing Elk",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Trample",
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Karakyk Guardian",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "The Tarrasque",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Thornfist Striker",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goddric, Cloaked Reveler",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Saddled Rimestag",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Brightspear Zealot",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Armory Mice",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Isleback Spawn",
+   "final": {
+    "power": 8,
+    "toughness": 16
+   }
+  },
+  {
+   "perm": "Goddric, Cloaked Reveler",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Thornfist Striker",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Merfolk of the Pearl Trident",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Bellowing Elk",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "name": "An enduring story is the player's: Bifur, Fíli, Ori, Thorin, Dáin, Kíli",
+ "notes": "\"As long as you have an enduring story\" (Storied) is a Yes / No row of the player, like the city's blessing: once had it is kept for the rest of the game, so the board cannot show it. The words were dropped, and every such bonus was always on. Player 1 has a story, Player 2 does not. Fíli's +1/+1 reaches Player 1's creatures only.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasEnduringStory",
+    true
+   ]
+  },
+  {
+   "add": "Bifur, Melodic Rider",
+   "controller": "p1"
+  },
+  {
+   "add": "Fíli the Pathfinder",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p1"
+  },
+  {
+   "add": "Ori, Keeper of Songs",
+   "controller": "p2"
+  },
+  {
+   "add": "Thorin Oakenshield",
+   "controller": "p2"
+  },
+  {
+   "add": "Dáin, Lord of the Iron Hills",
+   "controller": "p2"
+  },
+  {
+   "add": "Kíli the Resourceful",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Bifur, Melodic Rider",
+   "lines": {
+    "As long as you have an enduring story": true
+   }
+  },
+  {
+   "perm": "Bifur, Melodic Rider",
+   "final": {
+    "power": 5,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "conditional": "Ori, Keeper of Songs",
+   "lines": {
+    "As long as you have an enduring story": false
+   }
+  },
+  {
+   "perm": "Ori, Keeper of Songs",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Thorin Oakenshield",
+   "lines": {
+    "As long as you have an enduring story": false
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": []
+   }
+  },
+  {
+   "conditional": "Dáin, Lord of the Iron Hills",
+   "lines": {
+    "As long as you have an enduring story": false
+   }
+  },
+  {
+   "conditional": "Kíli the Resourceful",
+   "lines": {
+    "As long as you have an enduring story": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "name": "Escaped Shapeshifter takes only what an opponent's creature has",
+ "notes": "\"As long as an opponent controls a creature with flying not named Escaped Shapeshifter, … The same is true for first strike, trample, and protection from any color.\"",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Escaped Shapeshifter",
+   "as": "es",
+   "controller": "p1"
+  },
+  {
+   "add": "Escaped Shapeshifter",
+   "as": "es2",
+   "controller": "p2"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "ae",
+   "controller": "p2"
+  },
+  {
+   "add": "War Mammoth",
+   "as": "wm",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Escaped Shapeshifter",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Escaped Shapeshifter",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "First strike",
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Escaped Shapeshifter",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Escaped Shapeshifter",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying",
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

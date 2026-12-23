@@ -1,0 +1,95 @@
+{
+ "name": "Max speed is the player's: Far Fortune's replacement effect, Gastal Raider, Vnwxt",
+ "notes": "CR 702.179: \"Max speed — …\" holds while its controller has max speed, a Yes / No row of the player (2026-12-23, Conor; it was a toggle on each card that has or gets something, and Far Fortune, Vnwxt and Racers' Scoreboard were always on). Player 1 has max speed, Player 2 does not. A triggered or activated max speed ability is always listed, to be fired.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasMaxSpeed",
+    true
+   ]
+  },
+  {
+   "add": "Far Fortune, End Boss",
+   "controller": "p1"
+  },
+  {
+   "add": "Gastal Raider",
+   "controller": "p1"
+  },
+  {
+   "add": "Vnwxt, Verbose Host",
+   "controller": "p2"
+  },
+  {
+   "add": "Racers' Scoreboard",
+   "controller": "p2"
+  },
+  {
+   "add": "Swiftwing Assailant",
+   "controller": "p2"
+  },
+  {
+   "add": "Embalmed Ascendant",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Far Fortune, End Boss",
+   "lines": {
+    "Max speed — If a source you control": true
+   }
+  },
+  {
+   "perm": "Gastal Raider",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Vnwxt, Verbose Host",
+   "lines": {
+    "Max speed — If you would draw": false
+   }
+  },
+  {
+   "conditional": "Racers' Scoreboard",
+   "lines": {
+    "Max speed — Spells you cast": false
+   }
+  },
+  {
+   "perm": "Swiftwing Assailant",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Embalmed Ascendant",
+   "lines": {}
+  }
+ ]
+}

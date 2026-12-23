@@ -14,6 +14,9 @@ const DEFAULT_GAME_STATE = {
   isMonarch: false,
   hasInitiative: false,
   hasCityBlessing: false,
+  hasEnduringStory: false,
+  hasMaxSpeed: false,
+  hasCompletedDungeon: false,
   poisonCounters: 0,
   experienceCounters: 0,
   customCounters: {},
@@ -260,7 +263,21 @@ const Battlefield = {
      counter is on it. */
   triggersOf(permId, abilities) {
     const lore = ((this.getPermById(permId) || {}).counters || {}).lore || 0;
-    return this.extractTriggeredAbilities(abilities || []).filter(t => !t.chapters || lore >= Math.min(...t.chapters));
+    // "Renown 1" is a trigger too (CR 702.112a), known by its keyword alone; firing it gives the Renowned trait (becomeRenowned).
+    const renown = (abilities || []).map((a, index) => ({ index, fullText: a, m: _stripReminderText(a).trim().match(/^renown (\d+)\.?$/i) }))
+      .filter(a => a.m).map(({ index, fullText, m }) => ({ index, fullText, triggerLimit: null, isRenown: true,
+        effectText: `If this creature isn't renowned, put ${m[1]} +1/+1 counter${m[1] === '1' ? '' : 's'} on it and it becomes renowned.` }));
+    return this.extractTriggeredAbilities(abilities || []).filter(t => !t.chapters || lore >= Math.min(...t.chapters))
+      .concat(renown).sort((a, b) => a.index - b.index);
+  },
+
+  /* CR 702.112b: renowned until it leaves the battlefield. The +1/+1 counters stay the player's, as Monstrosity's do. */
+  becomeRenowned(permId) {
+    const perm = this.getPermById(permId);
+    if (!perm || (perm.traits || []).includes('Renowned')) return false;
+    this._invalidate();
+    perm.traits = [...(perm.traits || []), 'Renowned'];
+    return true;
   },
 
   /* Extract activated abilities from a computed ability list.
@@ -2132,6 +2149,7 @@ const Battlefield = {
     this._durationRegistry.delete(id);
     // Clear targetId on effects that targeted the removed one (e.g. a reconfigure card attached to a creature that leaves the battlefield)
     for (const e of this.effects) if (e.targetId === id) e.targetId = null;
+    for (const p of this.permanents) if (p.pairedWith === id) delete p.pairedWith;
     this._removeFromStack(id);
     // Clean up bestow: remove if this was a bestow creature or a bestow target
     this.bestowTargets.delete(id);
@@ -2191,6 +2209,28 @@ const Battlefield = {
     }
     this.syncCombat();
     return true;
+  },
+
+  /* Pair a creature with another (soulbond, CR 702.95), or with none (null). A creature is paired with one other at most, so both leave
+     the pairs they were in. Who may be picked: getPairCandidates (cards-targeting.js). */
+  setPaired(id, otherId) {
+    const perm = this.getPermById(id), other = otherId ? this.getPermById(otherId) : null;
+    if (!perm || perm === other) return;
+    this._invalidate();
+    for (const p of this.permanents) if ([id, otherId].includes(p.id) || [id, otherId || id].includes(p.pairedWith)) delete p.pairedWith;
+    if (other) { perm.pairedWith = other.id; other.pairedWith = id; }
+  },
+
+  /* Two creatures stay paired only while both are creatures on the battlefield under one player's control; once they are not, the pair is
+     over (CR 702.95e). Run as the board is drawn, as syncCombat is. */
+  syncPairs() {
+    if (!this.permanents.some(p => p.pairedWith)) return false;
+    const states = this.getAllFinalStates();
+    const over = this.permanents.filter(p => p.pairedWith && (p.phasedOut || !_pairedState(states.get(p.id), states)
+      || (this.getPermById(p.pairedWith) || {}).phasedOut));
+    for (const p of over) delete p.pairedWith;
+    if (over.length) this._invalidate();
+    return over.length > 0;
   },
 
   /* Whose turn it is (one player at most; null for nobody's): the gameState flag "Your Turn".
@@ -4122,6 +4162,7 @@ const Battlefield = {
         traits: Array.isArray(p.traits) ? p.traits.slice() : [],
         attackingPlayerId: p.attackingPlayerId || undefined,
         blockingId: p.blockingId || undefined,
+        pairedWith: p.pairedWith || undefined,
         timesAttackedThisTurn: p.timesAttackedThisTurn || undefined,
         counters: { ...(p.counters || {}) },
         counterTimestamps: { ...(p.counterTimestamps || {}) },
@@ -4377,6 +4418,18 @@ const Battlefield = {
     const savedActive = data.activePlayerId || this.players[0].id;
     const idMap = {};
 
+    // The toggles of a permanent ("A permanent left the battlefield under your control this turn": Aether Revolt).
+    const answerToggles = (np, r, text) => {
+      if (r.additionalCostPaid) this.setAdditionalCostPaid(np.id, true);
+      if (r.additionalCostPaid2) this.setAdditionalCostPaid(np.id, true, 2);
+      for (const n of (r.additionalCostPaidMore || [])) this.setAdditionalCostPaid(np.id, true, n);
+      // (An older board has "You have max speed" as a toggle of the card: now it is its controller's.)
+      if (r.additionalCostPaid && !np.additionalCostLabel && /^Max speed [\u2014—]/im.test(text || '')) {
+        const pl = this.getPlayer(r.controller || r.owner);
+        if (pl) pl.gameState.hasMaxSpeed = true;
+      }
+    };
+
     // Re-add permanents in timestamp order so labels/ordering match the original board.
     const sortedPerms = (data.perms || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
     for (const r of sortedPerms) {
@@ -4411,9 +4464,7 @@ const Battlefield = {
         const gyCard = ((this.getPlayer(r.graveyardEnchant.playerId) || {}).graveyard || [])[r.graveyardEnchant.index];
         if (gyCard) np._graveyardEnchant = { playerId: r.graveyardEnchant.playerId, card: gyCard };
       }
-      if (r.additionalCostPaid) this.setAdditionalCostPaid(np.id, true);
-      if (r.additionalCostPaid2) this.setAdditionalCostPaid(np.id, true, 2);
-      for (const n of (r.additionalCostPaidMore || [])) this.setAdditionalCostPaid(np.id, true, n);
+      answerToggles(np, r, np.oracleText);
       // Mutable runtime/display state.
       np.controller = r.controller || r.owner;
       if (r.enteredUnderControlOf) np._enteredUnderControlOf = r.enteredUnderControlOf;
@@ -4443,8 +4494,10 @@ const Battlefield = {
       for (const e of this.effects) if (e.sourceId === np.id && !e._isCounterEffect) e.timestamp = r.timestamp;
     }
 
-    // Which attacker each blocker blocks, once every permanent has its new id.
+    // Which attacker each blocker blocks and which creatures are paired, once every permanent has its new id.
     for (const r of data.perms || []) {
+      const paired = r.pairedWith && this.getPermById(idMap[r.id]);
+      if (paired && idMap[r.pairedWith]) paired.pairedWith = idMap[r.pairedWith];
       const np = r.blockingId && this.getPermById(idMap[r.id]);
       if (np && idMap[r.blockingId]) np.blockingId = idMap[r.blockingId];
     }
@@ -4668,6 +4721,7 @@ const Battlefield = {
       // (Likewise the player a copy chose, saved among the target players then.)
       for (const r of data.perms || []) {
         const np = this.getPermById(idMap[r.id]);
+        if (np && np._copied) answerToggles(np, r, np._copied.card.oracleText);   // (a copy asks what the copied card does)
         if (r.chosenPlayerId === undefined && r.targetPlayerId && np && np._copied && np.needsChosenPlayer && !np.chosenPlayerId) this.setChosenPlayer(np.id, r.targetPlayerId);
       }
     } finally { this._restoringTargets = false; }
@@ -4737,8 +4791,9 @@ const Battlefield = {
       const snap = new Map();
       for (const [oldId, st] of f.firedAtStates) {
         const newId = idMap[oldId];
-        // (The ids a state names are translated too: its own, and the attacker it blocks.)
-        if (newId) snap.set(newId, Object.assign({}, st, { permId: newId, blockingId: (st && st.blockingId && idMap[st.blockingId]) || null }));
+        // (The ids a state names are translated too: its own, the attacker it blocks and the creature it is paired with.)
+        if (newId) snap.set(newId, Object.assign({}, st, { permId: newId, blockingId: (st && st.blockingId && idMap[st.blockingId]) || null,
+          pairedWith: (st && st.pairedWith && idMap[st.pairedWith]) || null }));
       }
       const pseudo = this.getPermById(nsId);
       if (pseudo) pseudo._firedAtStates = snap;

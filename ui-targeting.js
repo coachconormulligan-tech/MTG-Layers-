@@ -113,6 +113,18 @@ function renderRefPermSelect(sourceId) {
     ${options.map(t => `<option value="${t.id}" ${t.id === current ? 'selected' : ''}>${escapeHtml(_refPermDisplayName(t, finalStates))}</option>`).join('')}
   </select>`;
 }
+/* Soulbond: the creature this one is paired with. */
+function renderPairSelect(permId) {
+  const options = getPairCandidates(permId), perm = Battlefield.getPermById(permId);
+  if (!options.length) return '';
+  const states = Battlefield.getAllFinalStates();
+  return `<select class="ts-target-select" onchange="setPaired('${permId}', this.value)" onclick="event.stopPropagation()">
+    <option value="">Paired with\u2026</option>
+    ${options.map(t => `<option value="${t.id}" ${t.id === perm.pairedWith ? 'selected' : ''}>${perm.pairedWith === t.id ? 'Paired with ' : ''}${escapeHtml(_refPermDisplayName(t, states))}</option>`).join('')}
+  </select>`;
+}
+function setPaired(permId, otherId) { Battlefield.setPaired(permId, otherId || null); _evaluateAndRender(); }
+
 /* The card "last chosen" among those exiled with a permanent (Koh, the Face Stealer). */
 function renderChosenExileSelect(permId) {
   const perm = Battlefield.getPermById(permId);

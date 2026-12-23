@@ -1,6 +1,6 @@
 # Save-and-restore check (whole pool)
 
-34740 faces, 64977 units round-tripped, 3 findings, 0 card errors.
+34740 faces, 64972 units round-tripped, 3 findings, 0 card errors.
 
 ## fields.oracleText (3)
 

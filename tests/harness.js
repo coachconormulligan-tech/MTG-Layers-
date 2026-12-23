@@ -254,6 +254,9 @@ function targetCandidateLists() {
     }
     // The reference picker ("choose…", getRefCandidates): "kind": "ref", by name.
     if (p._refPick) out.push({ perm: label, kind: 'ref', candidates: getRefCandidates(p.id).map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
+    // Soulbond's "Paired with" list (getPairCandidates): "kind": "pair", by name.
+    const pairs = _isPermanent(p) ? getPairCandidates(p.id) : [];
+    if (pairs.length) out.push({ perm: label, kind: 'pair', candidates: pairs.map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
     // (Or the "target opponent" picker, _targetsOpponentPlayer, or an Aura's enchanted-player one.)
     const playerKind = p._targetsChosenPlayer ? 'player' : p._targetsOpponentPlayer ? 'opponent' : p._isEnchantPlayer ? 'enchanted' : p.needsChosenPlayer ? 'chosen' : null;
     if (playerKind) {
@@ -446,9 +449,9 @@ function buildFromRecipe(recipe, cards) {
       // "color": the colour picked in the site's pop-up for "protection from the color of your choice".
       if (step.color) effectText = effectText.replace(/the\s+color\s+of\s+your\s+choice/i, step.color);
       const before = new Set(Battlefield.permanents.map(p => p.id));
-      // fireActivatedAbility: Crew and Saddle go to applyCrew / applySaddle.
-      const ret = isTrigger
-        ? Battlefield.addTriggeredAbility(id, ab.index, effectText, ab.fullText, states)
+      // fireActivatedAbility: Crew and Saddle go to applyCrew / applySaddle; fireTriggeredAbility: Renown.
+      const ret = ab.isRenown ? Battlefield.becomeRenowned(id) && null
+        : isTrigger ? Battlefield.addTriggeredAbility(id, ab.index, effectText, ab.fullText, states)
         : ab.isCrew ? Battlefield.applyCrew(id, ab.index, ab.fullText)
         : ab.isSaddle ? Battlefield.applySaddle(id, ab.index, ab.fullText)
         : Battlefield.addActivatedAbility(id, ab.index, effectText, ab.fullText, states);

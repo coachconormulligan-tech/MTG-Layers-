@@ -1801,7 +1801,6 @@
      "toughness": null,
      "colors": [],
      "abilities": [
-      "As long as this card is attached to a creature, this card can't be attacked and has \"Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card.\"",
       "+1: Attach this card to up to one target creature you control. Put a +1/+1 counter on that creature.",
       "−5: Draw two cards.",
       "−10: Add ten mana of any one color."
@@ -1887,7 +1886,8 @@
     "source": "The Aetherspark",
     "layer": "6",
     "type": "add_ability",
-    "scope": "global",
+    "scope": "targeted",
+    "selfTarget": true,
     "params": {
      "ability": "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card."
     }

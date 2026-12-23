@@ -1,47 +1,57 @@
 {
-  "name": "Gastal Raider — Max speed: Yes gives +1/+1 and menace",
-  "notes": "Partial sweep (single cards, 2026-10-12). Found with Tsagan. \"Max speed — This creature gets +1/+1 and has menace.\" applied at any speed. Now behind the \"You have max speed\" toggle on the permanent.",
-  "steps": [
-    {
-      "add": "Gastal Raider",
-      "as": "raider"
+ "name": "Gastal Raider — Max speed: Yes gives +1/+1 and menace",
+ "notes": "Partial sweep (single cards, 2026-10-12). Found with Tsagan. \"Max speed — This creature gets +1/+1 and has menace.\" applied at any speed. Max speed is a Yes / No row of the player since 2026-12-23: Player 1 has it, Player 2 does not.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasMaxSpeed",
+    true
+   ]
+  },
+  {
+   "add": "Gastal Raider",
+   "controller": "p1"
+  },
+  {
+   "add": "Streaking Oilgorger",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gastal Raider",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
     },
-    {
-      "add": "Gastal Raider",
-      "as": "raider2"
-    },
-    {
-      "call": [
-        "setAdditionalCostPaid",
-        "@raider",
-        true
-      ]
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Streaking Oilgorger",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Lifelink"
+     ]
     }
-  ],
-  "asserts": [
-    {
-      "perm": "Gastal Raider A",
-      "final": {
-        "abilities": {
-          "$includes": [
-            "Menace"
-          ]
-        },
-        "power": 3,
-        "toughness": 2
-      }
-    },
-    {
-      "perm": "Gastal Raider B",
-      "final": {
-        "abilities": {
-          "$excludes": [
-            "Menace"
-          ]
-        },
-        "power": 2,
-        "toughness": 1
-      }
-    }
-  ]
+   }
+  }
+ ]
 }

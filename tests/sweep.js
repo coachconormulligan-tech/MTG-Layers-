@@ -1880,6 +1880,9 @@ function conditionParts(text, free) {
 // part: read by its last condition alone, every other part was judged under the wrong one.)
 function _selfCondition(text) {
   if (conditionParts(text)) return null;
+  // ("Max speed — This creature has lifelink": the condition is in the lead, CR 702.179.)
+  const fast = text.match(/^\s*Max speed —\s*((?!when|at\b)[^:]+)$/i);
+  if (fast) return { kind: 'as long as', cond: 'you have max speed', rest: fast[1] };
   let t =text.replace(/^\s*[IVX]+(?:\s*,\s*[IVX]+)*\s*—\s*/, '').replace(/^\s*[A-Z][^{\n.;:"“”—]{0,40}—\s*/, '').trim();
   t = t.replace(/^until (?:end of turn|your next turn)\s*,\s*/i, '');
   let m = t.match(/^(as long as|for as long as|during|while)\s+([^,]+),\s*(.+)$/i);
@@ -1992,6 +1995,9 @@ function conditionSetup(text, shortName, ownCard, att, member) {
     if ((m = c.match(/^an opponent (?:has (\w+) or more poison counters|is poisoned)$/i))) return [1, 'an opponent poisoned', () => { gs(opp()).poisonCounters = (m[1] && _cNum(m[1])) || 1; return true; }];
     if ((m = c.match(/^you've drawn (\w+) or more cards this turn$/i)) && _cNum(m[1])) return [1, m[1] + ' cards drawn', () => { gs('player_0').drawsThisTurn = _cNum(m[1]); return true; }];
     if (/^you have the city's blessing$/i.test(c)) return [1, "the city's blessing", () => { gs('player_0').hasCityBlessing = true; return true; }];
+    if (/^you have max speed$/i.test(c)) return [1, 'max speed', () => { gs('player_0').hasMaxSpeed = true; return true; }];
+    if (/^you have an enduring story$/i.test(c)) return [1, 'an enduring story', () => { gs('player_0').hasEnduringStory = true; return true; }];
+    if ((m = c.match(/^you have (\w+) or fewer cards in hand$/i)) && _cNum(m[1])) return [1, m[1] + ' in hand', () => { gs('player_0').handSize = _cNum(m[1]); return true; }];
     if (/^you're the monarch$/i.test(c)) return [1, 'the monarch', () => { gs('player_0').isMonarch = true; return true; }];
     if (/^you have the initiative$/i.test(c)) return [1, 'the initiative', () => { gs('player_0').hasInitiative = true; return true; }];
     // Graveyard cards: "there are seven or more cards in your graveyard", "a Lesson card is in your

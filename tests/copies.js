@@ -53,7 +53,7 @@ else {
   const FACE = ['_classLevelThresholds', '_levelerData', '_spacecraftData'], LEFT = [...FACE, '_sideData'];
   const RE = { chosenCreatureType: /choose (?:a creature card name and )?a (?:\w+ )?creature type/i, chosenCardName: /choose an? (?:[\w-]+,? )*card name/i, chosenColor: /choose (?:a|one or more) (?:\w+ )?colors?/i,
     chosenLandType: /choose a (?:\w+ )*land type/i, chosenCardType: /choose a (?:\w+ )?card type/i, chosenAbilities: /choose (?:two|three) abilities/i,
-    chosenSide: /^As [^,]*, choose [\w ]+ or [\w ]+\.?$/i, chosenParity: /choose odd or even/i, chosenPlayerId: /choose (?:a player|an opponent)\b(?! at random)/i };
+    chosenSide: /^As [^,]*, choose [\w ]+ or [\w ]+\.?$/i, chosenParity: /choose odd or even/i, chosenPlayerId: /choose (?:a color and )?(?:a player|an opponent)\b(?! at random)/i };
   let faces = 0;
   function faceChecks(card) {
     const out = (code, detail) => print('@@F ' + JSON.stringify([code, card.name, detail || '']));

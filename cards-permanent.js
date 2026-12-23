@@ -379,11 +379,11 @@ function _parseSides(abilities) {
   return { words, lines };
 }
 
-/* "As this creature enters, (secretly) choose a player / an opponent", or a choice made by a trigger that another ability reads as "the
+/* "As this creature enters, (secretly) choose a player / an opponent" ("a color and an opponent": Jihad), or a choice made by a trigger that another ability reads as "the
    (last) chosen player" (Triarch Stalker): 'player', 'opponent' or null. A target or a random player is no such choice. */
 function _playerChoiceOf(text, whole) {
   const t = String(text || '');
-  const m = t.match(/^\s*As [^.\n]*?,\s*(?:secretly\s+)?choose (a player|an opponent)\b/im)
+  const m = t.match(/^\s*As [^.\n]*?,\s*(?:secretly\s+)?choose (?:a color and )?(a player|an opponent)\b/im)
     || (/\bthe (?:last )?chosen player\b|\bthe player you chose\b/i.test(whole || t) && t.match(/\bchoose (a player|an opponent)\b(?! at random)/i));
   return !m ? null : /opponent/i.test(m[1]) ? 'opponent' : 'player';
 }

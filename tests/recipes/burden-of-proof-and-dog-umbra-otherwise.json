@@ -1,0 +1,185 @@
+{
+ "name": "Burden of Proof and Dog Umbra: the condition or its \"Otherwise\"",
+ "notes": "Burden of Proof on a Detective of mine and on another creature; Dog Umbra on my creature and on an opponent's; Stunning Strike on a legendary and a nonlegendary creature.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Novice Inspector",
+   "as": "det",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "hg",
+   "controller": "p1"
+  },
+  {
+   "add": "Burden of Proof",
+   "as": "b1",
+   "controller": "p1"
+  },
+  {
+   "add": "Burden of Proof",
+   "as": "b2",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@b1",
+    "@det"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@b2",
+    "@hg"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "gb",
+   "controller": "p1"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "cw",
+   "controller": "p2"
+  },
+  {
+   "add": "Dog Umbra",
+   "as": "d1",
+   "controller": "p1"
+  },
+  {
+   "add": "Dog Umbra",
+   "as": "d2",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d1",
+    "@gb"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d2",
+    "@cw"
+   ]
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "is",
+   "controller": "p1"
+  },
+  {
+   "add": "Stunning Strike",
+   "as": "s1",
+   "controller": "p1"
+  },
+  {
+   "add": "Stunning Strike",
+   "as": "s2",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s1",
+    "@is"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s2",
+    "@gb"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Novice Inspector",
+   "final": {
+    "power": 3,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block Detectives"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Novice Inspector",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block Detectives"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't attack or block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack or block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Doesn't untap during Player 1's untap step"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Isamaru, Hound of Konda",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Doesn't untap during Player 1's untap step"
+     ]
+    }
+   }
+  }
+ ]
+}

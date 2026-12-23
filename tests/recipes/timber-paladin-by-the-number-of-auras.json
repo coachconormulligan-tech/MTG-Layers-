@@ -1,0 +1,175 @@
+{
+ "name": "Timber Paladin with no, one, two and three Auras",
+ "notes": "\"Enchanted by exactly one Aura\", \"exactly two Auras\", \"three or more Auras\": all three lines applied at once.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Timber Paladin",
+   "as": "tp0",
+   "controller": "p1"
+  },
+  {
+   "add": "Timber Paladin",
+   "as": "tp1",
+   "controller": "p1"
+  },
+  {
+   "add": "Timber Paladin",
+   "as": "tp2",
+   "controller": "p1"
+  },
+  {
+   "add": "Timber Paladin",
+   "as": "tp3",
+   "controller": "p1"
+  },
+  {
+   "add": "Flight",
+   "as": "fl1",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fl1",
+    "@tp1"
+   ]
+  },
+  {
+   "add": "Flight",
+   "as": "fl2",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fl2",
+    "@tp2"
+   ]
+  },
+  {
+   "add": "Flight",
+   "as": "fl3",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fl3",
+    "@tp2"
+   ]
+  },
+  {
+   "add": "Flight",
+   "as": "fl4",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fl4",
+    "@tp3"
+   ]
+  },
+  {
+   "add": "Flight",
+   "as": "fl5",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fl5",
+    "@tp3"
+   ]
+  },
+  {
+   "add": "Flight",
+   "as": "fl6",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fl6",
+    "@tp3"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Timber Paladin A",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Timber Paladin B",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Timber Paladin C",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Timber Paladin D",
+   "final": {
+    "power": 10,
+    "toughness": 10
+   }
+  },
+  {
+   "perm": "Timber Paladin B",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Timber Paladin C",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Timber Paladin C",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Timber Paladin D",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

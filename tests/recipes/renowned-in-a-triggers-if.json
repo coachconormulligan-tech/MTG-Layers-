@@ -1,0 +1,59 @@
+{
+ "name": "A trigger's \"if it's renowned\": Consul's Lieutenant",
+ "notes": "False until Renown has been fired, so the attack trigger does nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Consul's Lieutenant",
+   "as": "c",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 2
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Consul's Lieutenant"
+   },
+   "is": false
+  }
+ ]
+}

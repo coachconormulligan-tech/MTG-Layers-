@@ -1,0 +1,63 @@
+{
+ "name": "A trigger's \"if it's renowned\", met",
+ "notes": "The same with Renown fired first.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Consul's Lieutenant",
+   "as": "c",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1
+  },
+  {
+   "fire": "@c",
+   "trigger": 2
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Consul's Lieutenant"
+   },
+   "is": true
+  }
+ ]
+}

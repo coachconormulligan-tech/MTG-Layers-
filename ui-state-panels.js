@@ -180,6 +180,25 @@ function toggleCityBlessing() {
   _gsCommit();
 }
 
+// So are an enduring story (Storied) and max speed (Start your engines!).
+function toggleEnduringStory() {
+  const gs = Battlefield.gameState;
+  gs.hasEnduringStory = !gs.hasEnduringStory;
+  _gsCommit();
+}
+
+function toggleMaxSpeed() {
+  const gs = Battlefield.gameState;
+  gs.hasMaxSpeed = !gs.hasMaxSpeed;
+  _gsCommit();
+}
+
+function toggleCompletedDungeon() {
+  const gs = Battlefield.gameState;
+  gs.hasCompletedDungeon = !gs.hasCompletedDungeon;
+  _gsCommit();
+}
+
 function renderGameStatePanel() {
   const panel = document.getElementById('game-state-panel');
   if (!panel) return;
@@ -200,6 +219,9 @@ function renderGameStatePanel() {
     + yesNo('Monarch', gs.isMonarch, 'toggleMonarch')
     + yesNo('Initiative', gs.hasInitiative, 'toggleInitiative')
     + yesNo("City's blessing", gs.hasCityBlessing, 'toggleCityBlessing')
+    + yesNo('Enduring story', gs.hasEnduringStory, 'toggleEnduringStory')
+    + yesNo('Max speed', gs.hasMaxSpeed, 'toggleMaxSpeed')
+    + yesNo('Completed a dungeon', gs.hasCompletedDungeon, 'toggleCompletedDungeon')
     + stat('Poison counters', 'poisonCounters')
     + stat('Experience counters', 'experienceCounters')
     + row('Starting life', `<input type="number" class="gs-input" inputmode="numeric" value="${gs.startingLife}" min="0" onchange="_setStartingLife(this.value)">`)

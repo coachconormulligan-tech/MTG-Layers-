@@ -1,0 +1,160 @@
+{
+ "name": "Ten lands on the battlefield, and nonartifact creatures that share a color",
+ "notes": "Limited Resources and Common Cause met; Knight of Grace with no black permanent, and Multiclass Baldric with no party, not.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Knight of Grace",
+   "as": "kg",
+   "controller": "p1"
+  },
+  {
+   "add": "Erebos's Titan",
+   "as": "et",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@et"
+   ]
+  },
+  {
+   "add": "Common Cause",
+   "as": "cc",
+   "controller": "p1"
+  },
+  {
+   "add": "Multiclass Baldric",
+   "as": "mb",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "x",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@x"
+   ]
+  },
+  {
+   "add": "Silvercoat Lion",
+   "as": "lion",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i0",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i1",
+   "controller": "p2"
+  },
+  {
+   "add": "Island",
+   "as": "i2",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i3",
+   "controller": "p2"
+  },
+  {
+   "add": "Island",
+   "as": "i4",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i5",
+   "controller": "p2"
+  },
+  {
+   "add": "Island",
+   "as": "i6",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i7",
+   "controller": "p2"
+  },
+  {
+   "add": "Island",
+   "as": "i8",
+   "controller": "p1"
+  },
+  {
+   "add": "Forest",
+   "as": "f",
+   "controller": "p1"
+  },
+  {
+   "add": "Limited Resources",
+   "as": "lr",
+   "controller": "p1"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "orn",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@cc"
+   ]
+  },
+  {
+   "add": "Common Cause",
+   "as": "cc2",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Knight of Grace",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Silvercoat Lion",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "power": 0,
+    "toughness": 2
+   }
+  },
+  {
+   "conditional": "Limited Resources",
+   "lines": {
+    "Players can't play lands": true
+   }
+  },
+  {
+   "conditional": "Multiclass Baldric",
+   "lines": {
+    "As long as you have a full party": false
+   }
+  }
+ ]
+}

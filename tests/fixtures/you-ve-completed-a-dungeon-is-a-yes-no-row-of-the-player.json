@@ -1,0 +1,2943 @@
+{
+ "name": "\"You've completed a dungeon\" is a Yes / No row of the player",
+ "notes": "Nadaar, Cloister Gargoyle, Gloom Stalker, Precipitous Drop (\"It gets -5/-5 instead\"): always on, now a row of the player as max speed is. Player 1 has completed one, Player 2 has not.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Nadaar, Selfless Paladin",
+    "as": "np1",
+    "controller": "p1"
+   },
+   {
+    "add": "Cloister Gargoyle",
+    "as": "cp1",
+    "controller": "p1"
+   },
+   {
+    "add": "Gloom Stalker",
+    "as": "gp1",
+    "controller": "p1"
+   },
+   {
+    "add": "Colossal Dreadmaw",
+    "as": "cdp1",
+    "controller": "p1"
+   },
+   {
+    "add": "Nadaar, Selfless Paladin",
+    "as": "np2",
+    "controller": "p2"
+   },
+   {
+    "add": "Cloister Gargoyle",
+    "as": "cp2",
+    "controller": "p2"
+   },
+   {
+    "add": "Gloom Stalker",
+    "as": "gp2",
+    "controller": "p2"
+   },
+   {
+    "add": "Colossal Dreadmaw",
+    "as": "cdp2",
+    "controller": "p2"
+   },
+   {
+    "add": "Precipitous Drop",
+    "as": "pd",
+    "controller": "p1"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@pd",
+     "@cdp2"
+    ]
+   },
+   {
+    "add": "Precipitous Drop",
+    "as": "pd2",
+    "controller": "p2"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@pd2",
+     "@cdp1"
+    ]
+   },
+   {
+    "call": [
+     "setActivePlayer",
+     "p1"
+    ]
+   },
+   {
+    "call": [
+     "updateGameState",
+     "hasCompletedDungeon",
+     true
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Nadaar, Selfless Paladin",
+   "of": "player_0",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_0",
+   "final": {
+    "power": 4,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gloom Stalker",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Colossal Dreadmaw",
+   "of": "player_1",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Colossal Dreadmaw",
+   "of": "player_0",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_1",
+   "final": {
+    "power": 0,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gloom Stalker",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gloom Stalker",
+   "of": "player_1",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "878a0d8c-11c1-4c65-9051-78e036ac496f",
+     "oracle_id": "0e3f9345-d986-4d60-a343-45598ab59aff",
+     "multiverse_ids": [
+      527314
+     ],
+     "mtgo_id": 91556,
+     "arena_id": 77132,
+     "tcgplayer_id": 242779,
+     "cardmarket_id": 570641,
+     "name": "Nadaar, Selfless Paladin",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/878a0d8c-11c1-4c65-9051-78e036ac496f",
+     "scryfall_uri": "https://scryfall.com/card/afr/27/nadaar-selfless-paladin?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:48Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "normal": "https://cards.scryfall.io/normal/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "large": "https://cards.scryfall.io/large/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "png": "https://cards.scryfall.io/png/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.png?1783926528",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "grid": "https://cards.scryfall.io/grid/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "display": "https://cards.scryfall.io/display/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "art": "https://cards.scryfall.io/art/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "crop": "https://cards.scryfall.io/crop/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Dragon Knight",
+     "oracle_text": "Vigilance\nWhenever Nadaar enters or attacks, venture into the dungeon. (Enter the first room or advance to the next room.)\nOther creatures you control get +1/+1 as long as you've completed a dungeon.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Vigilance",
+      "Venture into the dungeon"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "c9dbd2a5-1d12-4900-8487-92912d66c059",
+       "component": "combo_piece",
+       "name": "Nadaar, Selfless Paladin",
+       "type_line": "Legendary Creature — Dragon Knight",
+       "uri": "https://api.scryfall.com/cards/c9dbd2a5-1d12-4900-8487-92912d66c059"
+      },
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/878a0d8c-11c1-4c65-9051-78e036ac496f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A0e3f9345-d986-4d60-a343-45598ab59aff&unique=prints",
+     "collector_number": "27",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Aaron Miller",
+     "artist_ids": [
+      "fc021f3d-773a-4706-bbe7-f602324f511f"
+     ],
+     "illustration_id": "0b15961e-8a08-4419-9799-4446c47a7df7",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6669,
+     "penny_rank": 2483,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/feature/adventures-forgotten-realms-mechanics-2021-06-24",
+      "previewed_at": "2021-06-24"
+     },
+     "prices": {
+      "usd": "0.43",
+      "usd_foil": "0.47",
+      "usd_etched": null,
+      "eur": "0.69",
+      "eur_foil": "1.08",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527314&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNadaar%252C%2BSelfless%2BPaladin",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNadaar%252C%2BSelfless%2BPaladin",
+      "edhrec": "https://edhrec.com/route/?cc=Nadaar%2C+Selfless+Paladin"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F242779%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=570641&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91556?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "297bf274-d13d-4b75-b251-2d004b16b431",
+     "oracle_id": "e1e84b14-c521-4eb7-92ed-bde1131e8662",
+     "multiverse_ids": [
+      527294
+     ],
+     "mtgo_id": 91516,
+     "arena_id": 77112,
+     "tcgplayer_id": 242800,
+     "cardmarket_id": 570768,
+     "name": "Cloister Gargoyle",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/297bf274-d13d-4b75-b251-2d004b16b431",
+     "scryfall_uri": "https://scryfall.com/card/afr/7/cloister-gargoyle?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "normal": "https://cards.scryfall.io/normal/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "large": "https://cards.scryfall.io/large/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "png": "https://cards.scryfall.io/png/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.png?1783926537",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "grid": "https://cards.scryfall.io/grid/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "display": "https://cards.scryfall.io/display/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "art": "https://cards.scryfall.io/art/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "crop": "https://cards.scryfall.io/crop/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Gargoyle",
+     "oracle_text": "When this creature enters, venture into the dungeon. (Enter the first room or advance to the next room.)\nAs long as you've completed a dungeon, this creature gets +3/+0 and has flying.",
+     "power": "0",
+     "toughness": "4",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Venture into the dungeon"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      },
+      {
+       "object": "related_card",
+       "id": "ab380bf5-2202-4098-b850-2cb660ec5351",
+       "component": "combo_piece",
+       "name": "Cloister Gargoyle",
+       "type_line": "Artifact Creature — Gargoyle",
+       "uri": "https://api.scryfall.com/cards/ab380bf5-2202-4098-b850-2cb660ec5351"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/297bf274-d13d-4b75-b251-2d004b16b431/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae1e84b14-c521-4eb7-92ed-bde1131e8662&unique=prints",
+     "collector_number": "7",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mark Zug",
+     "artist_ids": [
+      "48e2b98c-5467-4671-bd42-4c3746115117"
+     ],
+     "illustration_id": "5e8297bc-ae99-4db5-8977-9b14b112d5dc",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 14419,
+     "penny_rank": 13724,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/card-image-gallery/adventures-in-the-forgotten-realms",
+      "previewed_at": "2021-06-26"
+     },
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.27",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.21",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527294&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCloister%2BGargoyle",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCloister%2BGargoyle",
+      "edhrec": "https://edhrec.com/route/?cc=Cloister+Gargoyle"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F242800%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=570768&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91516?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "388722ad-dcc6-41b9-afd8-a93be91b30e0",
+     "oracle_id": "16201410-86e9-40a7-88a6-c6c2fb2ea6bd",
+     "multiverse_ids": [
+      527303
+     ],
+     "mtgo_id": 91534,
+     "arena_id": 77121,
+     "tcgplayer_id": 242782,
+     "cardmarket_id": 570644,
+     "name": "Gloom Stalker",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0",
+     "scryfall_uri": "https://scryfall.com/card/afr/16/gloom-stalker?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "normal": "https://cards.scryfall.io/normal/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "large": "https://cards.scryfall.io/large/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "png": "https://cards.scryfall.io/png/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.png?1783926532",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "grid": "https://cards.scryfall.io/grid/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "display": "https://cards.scryfall.io/display/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "art": "https://cards.scryfall.io/art/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "crop": "https://cards.scryfall.io/crop/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Creature — Dwarf Ranger",
+     "oracle_text": "As long as you've completed a dungeon, this creature has double strike.",
+     "power": "2",
+     "toughness": "3",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "388722ad-dcc6-41b9-afd8-a93be91b30e0",
+       "component": "combo_piece",
+       "name": "Gloom Stalker",
+       "type_line": "Creature — Dwarf Ranger",
+       "uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0"
+      },
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A16201410-86e9-40a7-88a6-c6c2fb2ea6bd&unique=prints",
+     "collector_number": "16",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"I'll make sure you never mistake a roper for a stalagmite again.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Tomas Duchek",
+     "artist_ids": [
+      "ceb3ce65-efa6-4bcc-b2a3-33e83a047528"
+     ],
+     "illustration_id": "f4866ca4-365c-4173-a0aa-2e47754cded4",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 25996,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/feature/adventures-forgotten-realms-mechanics-2021-06-24",
+      "previewed_at": "2021-06-24"
+     },
+     "prices": {
+      "usd": "0.15",
+      "usd_foil": "0.29",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.09",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527303&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGloom%2BStalker",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGloom%2BStalker",
+      "edhrec": "https://edhrec.com/route/?cc=Gloom+Stalker"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F242782%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=570644&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91534?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "bee08d2f-e875-473c-adc6-8dc286792ab5",
+     "oracle_id": "08c7db90-c0cf-4482-b7ee-bb033e5996d2",
+     "multiverse_ids": [
+      683278
+     ],
+     "arena_id": 93204,
+     "tcgplayer_id": 590195,
+     "cardmarket_id": 796805,
+     "name": "Colossal Dreadmaw",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/bee08d2f-e875-473c-adc6-8dc286792ab5",
+     "scryfall_uri": "https://scryfall.com/card/j25/646/colossal-dreadmaw?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:10:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "normal": "https://cards.scryfall.io/normal/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "large": "https://cards.scryfall.io/large/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "png": "https://cards.scryfall.io/png/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.png?1783908649",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "grid": "https://cards.scryfall.io/grid/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "display": "https://cards.scryfall.io/display/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "art": "https://cards.scryfall.io/art/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "crop": "https://cards.scryfall.io/crop/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649"
+     },
+     "mana_cost": "{4}{G}{G}",
+     "cmc": 6,
+     "type_line": "Creature — Dinosaur",
+     "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+     "power": "6",
+     "toughness": "6",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Trample"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "bee08d2f-e875-473c-adc6-8dc286792ab5",
+       "component": "combo_piece",
+       "name": "Colossal Dreadmaw",
+       "type_line": "Creature — Dinosaur",
+       "uri": "https://api.scryfall.com/cards/bee08d2f-e875-473c-adc6-8dc286792ab5"
+      },
+      {
+       "object": "related_card",
+       "id": "3d668722-fbbf-43d8-94da-60cffc1dd9cd",
+       "component": "combo_piece",
+       "name": "Colossal Chorus",
+       "type_line": "Sorcery — Chorus",
+       "uri": "https://api.scryfall.com/cards/3d668722-fbbf-43d8-94da-60cffc1dd9cd"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+     "set": "j25",
+     "set_name": "Foundations Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bee08d2f-e875-473c-adc6-8dc286792ab5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A08c7db90-c0cf-4482-b7ee-bb033e5996d2&unique=prints",
+     "collector_number": "646",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "If you feel the ground quake, run. If you hear its bellow, flee. If you see its teeth, it's too late.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jesper Ejsing",
+     "artist_ids": [
+      "a5f8354a-8b51-4e59-96b2-0e3aeae4fa1d"
+     ],
+     "illustration_id": "1339de69-bb3d-4925-a3c3-fd44da310958",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 10646,
+     "penny_rank": 11648,
+     "prices": {
+      "usd": "0.30",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.16",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=683278&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DColossal%2BDreadmaw",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DColossal%2BDreadmaw",
+      "edhrec": "https://edhrec.com/route/?cc=Colossal+Dreadmaw"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590195%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796805&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Colossal+Dreadmaw&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "878a0d8c-11c1-4c65-9051-78e036ac496f",
+     "oracle_id": "0e3f9345-d986-4d60-a343-45598ab59aff",
+     "multiverse_ids": [
+      527314
+     ],
+     "mtgo_id": 91556,
+     "arena_id": 77132,
+     "tcgplayer_id": 242779,
+     "cardmarket_id": 570641,
+     "name": "Nadaar, Selfless Paladin",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/878a0d8c-11c1-4c65-9051-78e036ac496f",
+     "scryfall_uri": "https://scryfall.com/card/afr/27/nadaar-selfless-paladin?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:48Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "normal": "https://cards.scryfall.io/normal/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "large": "https://cards.scryfall.io/large/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "png": "https://cards.scryfall.io/png/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.png?1783926528",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "grid": "https://cards.scryfall.io/grid/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "display": "https://cards.scryfall.io/display/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "art": "https://cards.scryfall.io/art/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "crop": "https://cards.scryfall.io/crop/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.webp?1783926528",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/7/878a0d8c-11c1-4c65-9051-78e036ac496f.jpg?1783926528"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Dragon Knight",
+     "oracle_text": "Vigilance\nWhenever Nadaar enters or attacks, venture into the dungeon. (Enter the first room or advance to the next room.)\nOther creatures you control get +1/+1 as long as you've completed a dungeon.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Vigilance",
+      "Venture into the dungeon"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "c9dbd2a5-1d12-4900-8487-92912d66c059",
+       "component": "combo_piece",
+       "name": "Nadaar, Selfless Paladin",
+       "type_line": "Legendary Creature — Dragon Knight",
+       "uri": "https://api.scryfall.com/cards/c9dbd2a5-1d12-4900-8487-92912d66c059"
+      },
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/878a0d8c-11c1-4c65-9051-78e036ac496f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A0e3f9345-d986-4d60-a343-45598ab59aff&unique=prints",
+     "collector_number": "27",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Aaron Miller",
+     "artist_ids": [
+      "fc021f3d-773a-4706-bbe7-f602324f511f"
+     ],
+     "illustration_id": "0b15961e-8a08-4419-9799-4446c47a7df7",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6669,
+     "penny_rank": 2483,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/feature/adventures-forgotten-realms-mechanics-2021-06-24",
+      "previewed_at": "2021-06-24"
+     },
+     "prices": {
+      "usd": "0.43",
+      "usd_foil": "0.47",
+      "usd_etched": null,
+      "eur": "0.69",
+      "eur_foil": "1.08",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527314&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNadaar%252C%2BSelfless%2BPaladin",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNadaar%252C%2BSelfless%2BPaladin",
+      "edhrec": "https://edhrec.com/route/?cc=Nadaar%2C+Selfless+Paladin"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F242779%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=570641&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91556?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "297bf274-d13d-4b75-b251-2d004b16b431",
+     "oracle_id": "e1e84b14-c521-4eb7-92ed-bde1131e8662",
+     "multiverse_ids": [
+      527294
+     ],
+     "mtgo_id": 91516,
+     "arena_id": 77112,
+     "tcgplayer_id": 242800,
+     "cardmarket_id": 570768,
+     "name": "Cloister Gargoyle",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/297bf274-d13d-4b75-b251-2d004b16b431",
+     "scryfall_uri": "https://scryfall.com/card/afr/7/cloister-gargoyle?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "normal": "https://cards.scryfall.io/normal/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "large": "https://cards.scryfall.io/large/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "png": "https://cards.scryfall.io/png/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.png?1783926537",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "grid": "https://cards.scryfall.io/grid/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "display": "https://cards.scryfall.io/display/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "art": "https://cards.scryfall.io/art/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "crop": "https://cards.scryfall.io/crop/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.webp?1783926537",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/9/297bf274-d13d-4b75-b251-2d004b16b431.jpg?1783926537"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Gargoyle",
+     "oracle_text": "When this creature enters, venture into the dungeon. (Enter the first room or advance to the next room.)\nAs long as you've completed a dungeon, this creature gets +3/+0 and has flying.",
+     "power": "0",
+     "toughness": "4",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Venture into the dungeon"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      },
+      {
+       "object": "related_card",
+       "id": "ab380bf5-2202-4098-b850-2cb660ec5351",
+       "component": "combo_piece",
+       "name": "Cloister Gargoyle",
+       "type_line": "Artifact Creature — Gargoyle",
+       "uri": "https://api.scryfall.com/cards/ab380bf5-2202-4098-b850-2cb660ec5351"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/297bf274-d13d-4b75-b251-2d004b16b431/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae1e84b14-c521-4eb7-92ed-bde1131e8662&unique=prints",
+     "collector_number": "7",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mark Zug",
+     "artist_ids": [
+      "48e2b98c-5467-4671-bd42-4c3746115117"
+     ],
+     "illustration_id": "5e8297bc-ae99-4db5-8977-9b14b112d5dc",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 14419,
+     "penny_rank": 13724,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/card-image-gallery/adventures-in-the-forgotten-realms",
+      "previewed_at": "2021-06-26"
+     },
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.27",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.21",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527294&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCloister%2BGargoyle",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCloister%2BGargoyle",
+      "edhrec": "https://edhrec.com/route/?cc=Cloister+Gargoyle"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F242800%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=570768&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91516?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_7",
+    "scryfallData": {
+     "object": "card",
+     "id": "388722ad-dcc6-41b9-afd8-a93be91b30e0",
+     "oracle_id": "16201410-86e9-40a7-88a6-c6c2fb2ea6bd",
+     "multiverse_ids": [
+      527303
+     ],
+     "mtgo_id": 91534,
+     "arena_id": 77121,
+     "tcgplayer_id": 242782,
+     "cardmarket_id": 570644,
+     "name": "Gloom Stalker",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0",
+     "scryfall_uri": "https://scryfall.com/card/afr/16/gloom-stalker?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "normal": "https://cards.scryfall.io/normal/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "large": "https://cards.scryfall.io/large/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "png": "https://cards.scryfall.io/png/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.png?1783926532",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "grid": "https://cards.scryfall.io/grid/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "display": "https://cards.scryfall.io/display/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "art": "https://cards.scryfall.io/art/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "crop": "https://cards.scryfall.io/crop/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.webp?1783926532",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/8/388722ad-dcc6-41b9-afd8-a93be91b30e0.jpg?1783926532"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Creature — Dwarf Ranger",
+     "oracle_text": "As long as you've completed a dungeon, this creature has double strike.",
+     "power": "2",
+     "toughness": "3",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "388722ad-dcc6-41b9-afd8-a93be91b30e0",
+       "component": "combo_piece",
+       "name": "Gloom Stalker",
+       "type_line": "Creature — Dwarf Ranger",
+       "uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0"
+      },
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A16201410-86e9-40a7-88a6-c6c2fb2ea6bd&unique=prints",
+     "collector_number": "16",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"I'll make sure you never mistake a roper for a stalagmite again.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Tomas Duchek",
+     "artist_ids": [
+      "ceb3ce65-efa6-4bcc-b2a3-33e83a047528"
+     ],
+     "illustration_id": "f4866ca4-365c-4173-a0aa-2e47754cded4",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 25996,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/feature/adventures-forgotten-realms-mechanics-2021-06-24",
+      "previewed_at": "2021-06-24"
+     },
+     "prices": {
+      "usd": "0.15",
+      "usd_foil": "0.29",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.09",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527303&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGloom%2BStalker",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGloom%2BStalker",
+      "edhrec": "https://edhrec.com/route/?cc=Gloom+Stalker"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F242782%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=570644&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91534?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_8",
+    "scryfallData": {
+     "object": "card",
+     "id": "bee08d2f-e875-473c-adc6-8dc286792ab5",
+     "oracle_id": "08c7db90-c0cf-4482-b7ee-bb033e5996d2",
+     "multiverse_ids": [
+      683278
+     ],
+     "arena_id": 93204,
+     "tcgplayer_id": 590195,
+     "cardmarket_id": 796805,
+     "name": "Colossal Dreadmaw",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/bee08d2f-e875-473c-adc6-8dc286792ab5",
+     "scryfall_uri": "https://scryfall.com/card/j25/646/colossal-dreadmaw?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:10:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "normal": "https://cards.scryfall.io/normal/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "large": "https://cards.scryfall.io/large/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "png": "https://cards.scryfall.io/png/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.png?1783908649",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "grid": "https://cards.scryfall.io/grid/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "display": "https://cards.scryfall.io/display/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "art": "https://cards.scryfall.io/art/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "crop": "https://cards.scryfall.io/crop/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.webp?1783908649",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/e/bee08d2f-e875-473c-adc6-8dc286792ab5.jpg?1783908649"
+     },
+     "mana_cost": "{4}{G}{G}",
+     "cmc": 6,
+     "type_line": "Creature — Dinosaur",
+     "oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+     "power": "6",
+     "toughness": "6",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Trample"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "bee08d2f-e875-473c-adc6-8dc286792ab5",
+       "component": "combo_piece",
+       "name": "Colossal Dreadmaw",
+       "type_line": "Creature — Dinosaur",
+       "uri": "https://api.scryfall.com/cards/bee08d2f-e875-473c-adc6-8dc286792ab5"
+      },
+      {
+       "object": "related_card",
+       "id": "3d668722-fbbf-43d8-94da-60cffc1dd9cd",
+       "component": "combo_piece",
+       "name": "Colossal Chorus",
+       "type_line": "Sorcery — Chorus",
+       "uri": "https://api.scryfall.com/cards/3d668722-fbbf-43d8-94da-60cffc1dd9cd"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+     "set": "j25",
+     "set_name": "Foundations Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bee08d2f-e875-473c-adc6-8dc286792ab5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A08c7db90-c0cf-4482-b7ee-bb033e5996d2&unique=prints",
+     "collector_number": "646",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "If you feel the ground quake, run. If you hear its bellow, flee. If you see its teeth, it's too late.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jesper Ejsing",
+     "artist_ids": [
+      "a5f8354a-8b51-4e59-96b2-0e3aeae4fa1d"
+     ],
+     "illustration_id": "1339de69-bb3d-4925-a3c3-fd44da310958",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 10646,
+     "penny_rank": 11648,
+     "prices": {
+      "usd": "0.30",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.16",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=683278&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DColossal%2BDreadmaw",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DColossal%2BDreadmaw",
+      "edhrec": "https://edhrec.com/route/?cc=Colossal+Dreadmaw"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590195%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796805&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Colossal+Dreadmaw&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 8,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_9",
+    "scryfallData": {
+     "object": "card",
+     "id": "7293f9b4-565a-4065-940b-543f76ebecae",
+     "oracle_id": "d60c8cfe-435c-419e-a44b-b47d49d1afef",
+     "multiverse_ids": [
+      527402
+     ],
+     "mtgo_id": 91732,
+     "arena_id": 77220,
+     "tcgplayer_id": 243225,
+     "cardmarket_id": 571335,
+     "name": "Precipitous Drop",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae",
+     "scryfall_uri": "https://scryfall.com/card/afr/115/precipitous-drop?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:11Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "normal": "https://cards.scryfall.io/normal/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "large": "https://cards.scryfall.io/large/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "png": "https://cards.scryfall.io/png/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.png?1783926491",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "grid": "https://cards.scryfall.io/grid/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "display": "https://cards.scryfall.io/display/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "art": "https://cards.scryfall.io/art/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "crop": "https://cards.scryfall.io/crop/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491"
+     },
+     "mana_cost": "{2}{B}",
+     "cmc": 3,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nWhen this Aura enters, venture into the dungeon. (Enter the first room or advance to the next room.)\nEnchanted creature gets -2/-2. It gets -5/-5 instead as long as you've completed a dungeon.",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Enchant",
+      "Venture into the dungeon"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      },
+      {
+       "object": "related_card",
+       "id": "7293f9b4-565a-4065-940b-543f76ebecae",
+       "component": "combo_piece",
+       "name": "Precipitous Drop",
+       "type_line": "Enchantment — Aura",
+       "uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad60c8cfe-435c-419e-a44b-b47d49d1afef&unique=prints",
+     "collector_number": "115",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Gabor Szikszai",
+     "artist_ids": [
+      "44c3877f-8771-43dc-9e40-f4c765f59d2e"
+     ],
+     "illustration_id": "fb67fac2-fac7-4216-ab5a-927cb7009c21",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16103,
+     "penny_rank": 13997,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/card-image-gallery/adventures-in-the-forgotten-realms",
+      "previewed_at": "2021-07-01"
+     },
+     "prices": {
+      "usd": "0.25",
+      "usd_foil": "0.12",
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": "0.21",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527402&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrecipitous%2BDrop",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrecipitous%2BDrop",
+      "edhrec": "https://edhrec.com/route/?cc=Precipitous+Drop"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F243225%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=571335&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91732?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 9,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_8",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 10,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_10",
+    "scryfallData": {
+     "object": "card",
+     "id": "7293f9b4-565a-4065-940b-543f76ebecae",
+     "oracle_id": "d60c8cfe-435c-419e-a44b-b47d49d1afef",
+     "multiverse_ids": [
+      527402
+     ],
+     "mtgo_id": 91732,
+     "arena_id": 77220,
+     "tcgplayer_id": 243225,
+     "cardmarket_id": 571335,
+     "name": "Precipitous Drop",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae",
+     "scryfall_uri": "https://scryfall.com/card/afr/115/precipitous-drop?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:11Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "normal": "https://cards.scryfall.io/normal/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "large": "https://cards.scryfall.io/large/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "png": "https://cards.scryfall.io/png/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.png?1783926491",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "grid": "https://cards.scryfall.io/grid/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "display": "https://cards.scryfall.io/display/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "art": "https://cards.scryfall.io/art/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "crop": "https://cards.scryfall.io/crop/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.webp?1783926491",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/2/7293f9b4-565a-4065-940b-543f76ebecae.jpg?1783926491"
+     },
+     "mana_cost": "{2}{B}",
+     "cmc": 3,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nWhen this Aura enters, venture into the dungeon. (Enter the first room or advance to the next room.)\nEnchanted creature gets -2/-2. It gets -5/-5 instead as long as you've completed a dungeon.",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Enchant",
+      "Venture into the dungeon"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "component": "combo_piece",
+       "name": "Dungeon of the Mad Mage",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+      },
+      {
+       "object": "related_card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "component": "combo_piece",
+       "name": "Lost Mine of Phandelver",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+      },
+      {
+       "object": "related_card",
+       "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+       "component": "combo_piece",
+       "name": "Tomb of Annihilation",
+       "type_line": "Dungeon",
+       "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+      },
+      {
+       "object": "related_card",
+       "id": "7293f9b4-565a-4065-940b-543f76ebecae",
+       "component": "combo_piece",
+       "name": "Precipitous Drop",
+       "type_line": "Enchantment — Aura",
+       "uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad60c8cfe-435c-419e-a44b-b47d49d1afef&unique=prints",
+     "collector_number": "115",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Gabor Szikszai",
+     "artist_ids": [
+      "44c3877f-8771-43dc-9e40-f4c765f59d2e"
+     ],
+     "illustration_id": "fb67fac2-fac7-4216-ab5a-927cb7009c21",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16103,
+     "penny_rank": 13997,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/card-image-gallery/adventures-in-the-forgotten-realms",
+      "previewed_at": "2021-07-01"
+     },
+     "prices": {
+      "usd": "0.25",
+      "usd_foil": "0.12",
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": "0.21",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527402&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrecipitous%2BDrop",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrecipitous%2BDrop",
+      "edhrec": "https://edhrec.com/route/?cc=Precipitous+Drop"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F243225%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=571335&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91732?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 11,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_4",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 12,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": true,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Nadaar, Selfless Paladin",
+    "final": {
+     "name": "Nadaar, Selfless Paladin",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dragon",
+      "Knight"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Whenever this card enters or attacks, venture into the dungeon."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Cloister Gargoyle",
+    "final": {
+     "name": "Cloister Gargoyle",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Gargoyle"
+     ],
+     "power": 4,
+     "toughness": 5,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "When this creature enters, venture into the dungeon.",
+      "Flying"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Cloister Gargoyle"
+     ],
+     "7c": [
+      "Nadaar, Selfless Paladin",
+      "Cloister Gargoyle"
+     ]
+    }
+   },
+   {
+    "perm": "Gloom Stalker",
+    "final": {
+     "name": "Gloom Stalker",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dwarf",
+      "Ranger"
+     ],
+     "power": 3,
+     "toughness": 4,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Double strike"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Gloom Stalker"
+     ],
+     "7c": [
+      "Nadaar, Selfless Paladin"
+     ]
+    }
+   },
+   {
+    "perm": "Colossal Dreadmaw",
+    "final": {
+     "name": "Colossal Dreadmaw",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dinosaur"
+     ],
+     "power": 5,
+     "toughness": 5,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Trample"
+     ],
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Nadaar, Selfless Paladin",
+      "Precipitous Drop"
+     ]
+    }
+   },
+   {
+    "perm": "Nadaar, Selfless Paladin",
+    "final": {
+     "name": "Nadaar, Selfless Paladin",
+     "controller": "player_1",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dragon",
+      "Knight"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Whenever this card enters or attacks, venture into the dungeon."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Cloister Gargoyle",
+    "final": {
+     "name": "Cloister Gargoyle",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Gargoyle"
+     ],
+     "power": 0,
+     "toughness": 4,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "When this creature enters, venture into the dungeon."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Gloom Stalker",
+    "final": {
+     "name": "Gloom Stalker",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dwarf",
+      "Ranger"
+     ],
+     "power": 2,
+     "toughness": 3,
+     "colors": [
+      "W"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Colossal Dreadmaw",
+    "final": {
+     "name": "Colossal Dreadmaw",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dinosaur"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Trample"
+     ],
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Precipitous Drop"
+     ]
+    }
+   },
+   {
+    "perm": "Precipitous Drop",
+    "final": {
+     "name": "Precipitous Drop",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "When this Aura enters, venture into the dungeon.",
+      "Enchanted creature gets -2/-2. It gets -5/-5 instead as long as you've completed a dungeon."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Precipitous Drop",
+    "final": {
+     "name": "Precipitous Drop",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "When this Aura enters, venture into the dungeon.",
+      "Enchanted creature gets -2/-2. It gets -5/-5 instead as long as you've completed a dungeon."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Cloister Gargoyle",
+    "Gloom Stalker",
+    "Cloister Gargoyle",
+    "Gloom Stalker"
+   ],
+   "7c": [
+    "Nadaar, Selfless Paladin",
+    "Cloister Gargoyle",
+    "Nadaar, Selfless Paladin",
+    "Cloister Gargoyle",
+    "Precipitous Drop",
+    "Precipitous Drop",
+    "Precipitous Drop",
+    "Precipitous Drop"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Nadaar, Selfless Paladin",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Cloister Gargoyle",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 3,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Cloister Gargoyle",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Gloom Stalker",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Double strike"
+    }
+   },
+   {
+    "source": "Nadaar, Selfless Paladin",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Cloister Gargoyle",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 3,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Cloister Gargoyle",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Gloom Stalker",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Double strike"
+    }
+   },
+   {
+    "source": "Precipitous Drop",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Colossal Dreadmaw",
+    "params": {
+     "power": -2,
+     "toughness": -2
+    }
+   },
+   {
+    "source": "Precipitous Drop",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Colossal Dreadmaw",
+    "params": {
+     "power": -5,
+     "toughness": -5
+    }
+   },
+   {
+    "source": "Precipitous Drop",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Colossal Dreadmaw",
+    "params": {
+     "power": -2,
+     "toughness": -2
+    }
+   },
+   {
+    "source": "Precipitous Drop",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Colossal Dreadmaw",
+    "params": {
+     "power": -5,
+     "toughness": -5
+    }
+   }
+  ]
+ }
+}

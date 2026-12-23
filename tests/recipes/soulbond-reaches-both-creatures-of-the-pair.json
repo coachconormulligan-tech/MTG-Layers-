@@ -1,0 +1,219 @@
+{
+ "name": "Soulbond reaches the two creatures of the pair, and no other",
+ "notes": "CR 702.95: \"As long as this creature is paired with another creature, both creatures have …\" reached nobody. The pair is picked on the card's row (\"Paired with\", Battlefield.setPaired). Wolfir Silverheart is paired with nothing. The list offers your other unpaired creatures, and the one it is paired with.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Trusted Forcemage",
+   "as": "force",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "Hill Giant",
+   "controller": "p1"
+  },
+  {
+   "add": "Silverblade Paladin",
+   "as": "pal",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "Goblin Piker",
+   "controller": "p1"
+  },
+  {
+   "add": "Stonewright",
+   "as": "stone",
+   "controller": "p1"
+  },
+  {
+   "add": "Merfolk of the Pearl Trident",
+   "as": "Merfolk of the Pearl Trident",
+   "controller": "p1"
+  },
+  {
+   "add": "Wolfir Silverheart",
+   "as": "Wolfir Silverheart",
+   "controller": "p1"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "Craw Wurm",
+   "controller": "p2"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "Ornithopter",
+   "controller": "p1"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "Bonesplitter",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setPaired",
+    "@force",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "setPaired",
+    "@pal",
+    "@Goblin Piker"
+   ]
+  },
+  {
+   "call": [
+    "setPaired",
+    "@stone",
+    "@Merfolk of the Pearl Trident"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Trusted Forcemage",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Wolfir Silverheart",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Silverblade Paladin",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Merfolk of the Pearl Trident",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{R}: This creature gets +1/+0 until end of turn."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Stonewright",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{R}: This creature gets +1/+0 until end of turn."
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Trusted Forcemage",
+   "lines": {
+    "As long as this creature is paired": true
+   }
+  },
+  {
+   "conditional": "Wolfir Silverheart",
+   "lines": {
+    "As long as this creature is paired": false
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Trusted Forcemage",
+    "kind": "pair"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant",
+    "Ornithopter",
+    "Wolfir Silverheart"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Wolfir Silverheart",
+    "kind": "pair"
+   },
+   "are": [
+    "Hill Giant",
+    "Ornithopter"
+   ]
+  }
+ ]
+}

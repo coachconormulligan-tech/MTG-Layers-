@@ -76,6 +76,8 @@ const SIMPLE_TRAIT_CONDITIONS = [{ re: /\bis legendary\b/, fn: s => s.supertypes
   { re: _typeCondition("isn'?t a creature|is not a creature"), fn: s => !s.types.includes('Creature') },
   { re: /\bis monstrous\b/, fn: s => (s.traits || []).includes('Monstrous') },
   { re: /\bisn'?t monstrous\b|\bis not monstrous\b/, fn: s => !(s.traits || []).includes('Monstrous') },
+  { re: /\bis renowned\b/, fn: s => (s.traits || []).includes('Renowned') },
+  { re: /\bisn'?t renowned\b|\bis not renowned\b/, fn: s => !(s.traits || []).includes('Renowned') },
   { re: /\bis saddled\b/, fn: s => (s.traits || []).includes('Saddled') },
   { re: /\bisn'?t saddled\b|\bis not saddled\b/, fn: s => !(s.traits || []).includes('Saddled') },
   { re: /\bis crewed\b/, fn: s => (s.traits || []).includes('Crewed') },
@@ -325,7 +327,27 @@ const CONDITION_PARSERS = [
     const subtype = singularizeCreatureType(m[1]);
     return (s) => s.subtypes.includes(subtype);
   },
-  // "is enchanted" / "enchanted creature". Must precede the "is a [subtype]" branch.
+  // "this creature's power is even" (Kianne, Corrupted Memory): the source's own power.
+  (ct, srcId, selfId) => {
+    const m = ct.match(/^this [\w-]+'s power is (even|odd)$/);
+    return m ? (state, allStates) => {
+      const self = (allStates && allStates.get(selfId)) || state;
+      return !!self && (Math.abs(Number(self.power) || 0) % 2 === 1) === (m[1] === 'odd');
+    } : null;
+  },
+  // "an artifact creature you control is attacking" (Sanwell, Avenger Ace), "you control a permanent of each color" (Spirit of Resistance).
+  (ct, srcId, selfId, bearer) => {
+    const attacker = ct.match(/^an? (.+) you control is attacking$/);
+    const group = attacker && _countGroupReader(attacker[1]);
+    if (!group && !/^you control a permanent of each color$/.test(ct)) return null;
+    return (state, allStates) => {
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      const mine = [...(allStates || new Map()).values()].filter(s => s.controller === you && !s.isEmblem && !s.isZoneCard && !s.isSpell);
+      if (!group) return ['W', 'U', 'B', 'R', 'G'].every(c => mine.some(s => (s.colors || []).includes(c)));
+      return mine.some(s => (s.traits || []).includes('Attacking') && group.fn(s, allStates, you));
+    };
+  },
+  // "is enchanted" / "enchanted creature". (Like the two above, must precede the "is a [subtype]" branch.)
   (ct) => (/\b(?:is\s+)?enchanted\b/.test(ct) && !/equipped/.test(ct)) ? (s) => (s.traits || []).includes('Enchanted') : null,
   // "it is a [subtype]" — falls through if word is a color or known type (handled above).
   (ct) => {
@@ -469,6 +491,10 @@ const CONDITION_PARSERS = [
     : null,
   // "you have the city's blessing" (Ascend): the City's Blessing toggle in Game State.
   (ct, srcId) => /\byou have the city's blessing\b/.test(ct) ? _gsTest(srcId, gs => !!gs.hasCityBlessing, false) : null,
+  // "you have an enduring story" (Storied: Bifur, Melodic Rider), "you have max speed" (what "Max speed — …" is written as, below; CR
+  // 702.179): the Enduring Story and Max Speed toggles in Game State.
+  (ct, srcId) => /\byou have an enduring story\b/.test(ct) ? _gsTest(srcId, gs => !!gs.hasEnduringStory, false) : null,
+  (ct, srcId) => /\byou have max speed\b/.test(ct) ? _gsTest(srcId, gs => !!gs.hasMaxSpeed, false) : null,
   // "you're the monarch" (Dawnglade Regent), "you're not the monarch": the Monarch toggle in Game State; "an opponent is the monarch": any
   // opponent's.
   (ct, srcId) => {
@@ -490,10 +516,12 @@ const CONDITION_PARSERS = [
     ? (state, allStates) => { const r = _anyOrEvery(_gsOfNamedPlayers(ct, srcId, state, allStates), gs => gs.handSize === 0); return r === null ? true : r; }
     : null,
   (ct, srcId) => {
-    const m = ct.match(/(\w+)\s+or\s+more\s+cards?\s+in\s+hand/);
+    // ("you have one or fewer cards in hand": Neheb, the Worthy, Quantum Riddler.)
+    const m = ct.match(/(\w+)\s+or\s+(more|fewer)\s+cards?\s+in\s+hand/);
     if (!m) return null;
     const threshold = _wordThresh(m[1]);
-    return (state, allStates) => { const r = _anyOrEvery(_gsOfNamedPlayers(ct, srcId, state, allStates), gs => gs.handSize >= threshold); return r === null ? true : r; };
+    const holds = m[2] === 'more' ? gs => gs.handSize >= threshold : gs => gs.handSize <= threshold;
+    return (state, allStates) => { const r = _anyOrEvery(_gsOfNamedPlayers(ct, srcId, state, allStates), holds); return r === null ? true : r; };
   },
 
   // --- Life-total conditions ---
@@ -643,10 +671,10 @@ const CONDITION_PARSERS = [
   (ct) => _UNSEEN_CARD_CONDITION_RE.test(ct) ? () => false : null,
 
   // --- Commander / command zone ---
-  // Eminence: "this card is in the command zone or on the battlefield" — true when
-  // source is a commander; pseudo-perms (source not on battlefield) also satisfy.
+  // Eminence: "this card is in the command zone or on the battlefield" — true of a source that is on the battlefield, commander or not (The
+  // Ur-Dragon), or is a commander; pseudo-perms (source not on battlefield) also satisfy.
   (ct, srcId) => /\b(?:this card|it) is in the command zone or on the battlefield\b/.test(ct) ? (_state, allStates) => {
-        if (allStates) { const s = allStates.get(srcId); if (s) return s.isCommander || false; }
+        if (allStates) { const s = allStates.get(srcId); if (s) return !s.isZoneCard || s.isCommander || false; }
         return true;
       }
     : null,
@@ -1165,6 +1193,18 @@ function parseCardEffects(permanent, card, opts = {}) {
       .replace(/(\bthis (?:card|creature) has base power and toughness \d+\/\d+) and they (?:gain|have)\b/gi, '$1 and gains');
   }
 
+  // "it has base power and toughness 10/10, vigilance, and trample" (Timber Paladin), "Goddric is a Dragon with base power and toughness 4/4,
+  // flying, and "…"": the keywords after the numbers are things it has.
+  oracleRaw = oracleRaw
+    .replace(/(\bit has base power and toughness \d+\/\d+)(?:, (\w+(?: strike)?), and | and )(\w+(?: strike)?)(?=\.)/g,
+      (whole, head, first, last) => [first, last].every(k => !k || KEYWORD_SET.has(k)) ? `${head} and has ${first ? first + ' and ' : ''}${last}` : whole)
+    .replace(/(?<=, |^)([^,.\n"]+?) (is an? [\w ]+ with base power and toughness \d+\/\d+), (\w+(?: strike)?), and (?="[^"\n]*")/gm,
+      (whole, who, what, keyword) => KEYWORD_SET.has(keyword) ? `${who} has ${keyword}. ${who} ${what} and ` : whole)
+    // "this card can't be attacked and has "…"" (The Aetherspark): the quote is its own.
+    .replace(/\b(this \w+) can't be attacked and has (?=")/gi, "$1 has ");
+  // "you control no nonartifact, nonwhite creatures" (Angelic Voices): one group; a condition ends at a comma.
+  oracleRaw = oracleRaw.replace(/\b(control no non\w+), (?=non\w+ \w+)/gi, '$1 ');
+
   // Factory: build + push a parsed effect object with the common boilerplate.
   // ctx accepts either { isSelf, isTargeted, fn, selfAffect } (derives appliesTo/scope/selfTarget) or pre-computed { appliesTo, scope,
   // selfTarget, affectsSelf } (used by setType-section sites). extra is merged last for sites that need _oraclePos, abilityGroupId,
@@ -1272,6 +1312,15 @@ function parseCardEffects(permanent, card, opts = {}) {
       const inner = _parseCondition(notMatch[1]);
       return inner ? (state, allStates) => !inner(state, allStates) : null;
     }
+    // What the board shows, whole (cards-conditions.js), before any reading of a part of it; and what it cannot show, which is asked.
+    if (_isUnseenCondition(ct)) return null;
+    {
+      const words = ct.replace(/\b(it|that)'s\b/g, '$1 is');
+      for (const parse of BOARD_CONDITION_PARSERS) {
+        const pred = parse(words, permanent.id, permanent.abilitySourceId || permanent.id, _condBearer, permanent.isSpell || permanent.isManualEffect);
+        if (pred) return pred;
+      }
+    }
     // "… for as long as target creature an opponent controls has an odor counter on it" (Olinda the Oblivious, fired: its "it" written out
     // as the target): the controller words belong to the target, not a condition that an opponent controls something. Read as "target
     // creature has …", as Liege of the Tangle's is.
@@ -1339,7 +1388,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (!inner) return null;
       const selfId = permanent.abilitySourceId || permanent.id;
       const onSelf = (state, allStates) => inner((allStates && allStates.get(selfId)) || state, allStates);
-      for (const k of ['_toggle', '_onResolution', '_finalPT']) if (inner[k]) onSelf[k] = inner[k];
+      for (const k of ['_toggle', '_onResolution', '_finalPT', '_afterPT']) if (inner[k]) onSelf[k] = inner[k];
       return onSelf;
     }
     // "As long as equipped creature is attacking, it has first strike" (Ace's Baseball Bat), "equipped creature is untapped / tapped"
@@ -1362,9 +1411,11 @@ function parseCardEffects(permanent, card, opts = {}) {
           }
           return inner(on || state, allStates);
         };
-        for (const k of ['_toggle', '_onResolution', '_finalPT']) if (inner[k]) onAttached[k] = inner[k];
+        for (const k of ['_toggle', '_onResolution', '_finalPT', '_afterPT']) if (inner[k]) onAttached[k] = inner[k];
         return onAttached;
       }
+      // (Unread, a permanent's is asked: _askUnread. "Is enchanted" below would be true of anything wearing the card.)
+      if (!permanent.isSpell && !permanent.isManualEffect) return null;
     }
     // "… can't attack or block for as long as you control this creature" (Extraction Specialist), "gains indestructible …" (Aegis Angel),
     // "gain control of target creature …" (Mind Flayer; the card's name is already "this card"): true while the card the ability comes from
@@ -1471,10 +1522,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // Compound "X and Y" — split when "and" is followed by another condition-like phrase, recurse on each half, AND the resulting
     // predicates.
-    const andParts = ct.split(/\s+and\s+(?=(?:it(?:\s+is|'s)?\s|this\s|you\s|there|during|on\s|(?:an?|each)\s+(?:opponent|player)\s+has\s|\w+\s+(?:is|has)\s))/i);
+    const andParts = ct.split(/\s+and\s+(?=(?:it(?:\s+is|'s)?\s|this\s|you\s|there|\[|during|on\s|(?:an?|each)\s+(?:opponent|player)\s+has\s|\w+\s+(?:is|has)\s))/i);
     if (andParts.length >= 2) {
-      const subs = andParts.map(p => _parseCondition(p.trim())).filter(Boolean);
-      if (subs.length >= 2) return (state, allStates) => subs.every(c => c(state, allStates));
+      const subs = andParts.map(p => _parseCondition(p.trim()));
+      if (subs.every(Boolean)) return (state, allStates) => subs.every(c => c(state, allStates));
     }
     // Comma-list compound: "this card is enchanted, equipped, and has a counter on it".
     if (ct.includes(',')) {
@@ -1485,7 +1536,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
     // "As long as you control a Desert or there is a Desert card in your graveyard" (Sidewinder Naga): either one, when each is read.
-    const orParts = ct.split(/\s+or\s+(?=there (?:is|are)\s|you (?:control|have)\s)/);
+    const orParts = ct.split(/\s+or\s+(?=there (?:is|are)\s|you (?:control|have)\s|\[)/);
     if (orParts.length >= 2) {
       const subs = orParts.map(p => _parseCondition(p.trim()));
       if (subs.every(Boolean)) return (state, allStates) => subs.some(c => c(state, allStates));
@@ -2036,6 +2087,32 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     return null;
   };
+  const _askUnread = (line, li) => {
+    if (!/\bas long as\b/i.test(line) || _sagaLineThresholds.has(li)) return line;
+    if (_isTriggeredSentence(line.trim()) || /:/.test(line.replace(/"[^"]*"/g, '').replace(/\{[^}]+\}/g, ''))) return line;
+    // (A draft and the casting of the card itself are over once it is on the battlefield: Archdemon of Paliano, Asmoranomardicadaistinaculdacar.)
+    if (/\bduring the draft\b|\bto cast this (?:spell|card)\b/i.test(line)) return line;
+    const asked = (cond) => {
+      // Not a devotion count (the Theros gods') or the top card of your library (Conspicuous Snoop), which the engine reads itself, nor what
+      // goes on for a moment only ("While voting", "While an opponent is searching their library").
+      if (/^your devotion\b|^the top card of your library\b|\badditional cost (?:\d+ )?(?:not )?paid\b|^voting$|\bis (?:choosing|searching)\b/i.test(cond)) return null;
+      if (_parseCondition(cond)) return null;
+      const ask = (words) => _askStatic(words.charAt(0).toUpperCase() + words.slice(1));
+      // "it is your turn and you've sacrificed a nontoken permanent this turn" (Evendo Brushrazer), "you control a land creature or a land
+      // entered the battlefield under your control this turn" (Earth Rumble Wrestlers): only the part the board does not show is asked.
+      const part = cond.match(/^(.+?) (and|or) ((?:you(?:'ve| have(?:n't)?)|an? [\w ]+ entered)\b.*)$/i);
+      if (!part || !_parseCondition(part[1])) return ask(cond);
+      const token = ask(part[3]);
+      return token && `${part[1]} ${part[2]} ${token}`;
+    };
+    return line.replace(/(^|\. )(As long as )([^,\n"]+)(?=, )/g, (whole, start, lead, cond) => {
+      const token = asked(cond);
+      return token ? start + lead + token : whole;
+    }).replace(/(?<!\bfor)( as long as )([^.,;\n"]+)/g, (whole, lead, cond, at, full) => {
+      const token = !_insideQuote(full, at) && asked(cond);
+      return token ? lead + token : whole;
+    });
+  };
   // A Saga chapter happens once, as a spell does, so on a chapter line that names a target, "it" and "that creature" are that target, not
   // the Saga (the Saga pass before the spell block, and "gain control of that creature"). Whether a text position is on a chapter's line:
   const _onSagaChapterLine = (pos) => _sagaLineThresholds.size > 0 && !permanent.isSpell && !permanent.isManualEffect
@@ -2061,13 +2138,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (cond._lasts || prev._lasts) both._lasts = true;
     eff.asLongAsCondition = both;
   };
-  // "Max speed — This creature gets +1/+1 and has menace." (Gastal Raider): unlike the ability words stripped below, "Max speed" is a
-  // condition (CR 702.179), and speed is not tracked.
+  // "Max speed — This creature gets +1/+1 and has menace." (Gastal Raider), "Max speed — If a source you control would deal damage …" (Far
+  // Fortune, End Boss): unlike the ability words stripped below, "Max speed" is a condition (CR 702.179). Not of a triggered or activated
+  // ability (Muraganda Raceway), which stays there to be fired: whoever fires it has max speed.
   if (!permanent.isSpell && !permanent.isManualEffect) {
-    oracle = oracle.replace(/^Max speed [——] (this [\w-]+ (?:has|gets)\s[^.\n"]+\.)$/gim, (whole, body) => {
-      const token = _askStatic('You have max speed');
-      return token ? `As long as ${token}, ${body}` : whole;
-    });
+    oracle = oracle.replace(/^Max speed [\u2014—] ([^\n]+)$/gim, (whole, body) =>
+      _isTriggeredSentence(body) || /^[^."]*:\s/.test(body) ? whole : `As long as you have max speed, ${body}`);
   }
 
   // Strip ability words (flavor words before em dashes at the start of lines). E.g. "Jump — During your turn, this card has flying." →
@@ -2235,6 +2311,22 @@ function parseCardEffects(permanent, card, opts = {}) {
       return token ? `As long as ${token}, ${trail[1]}.` : line;
     }).join('\n');
   }
+  // "Nonartifact creatures get +2/+2 as long as they all share a color." (Common Cause): "they" are the ones it reaches.
+  oracle = oracle.replace(/^([\w -]+?) (gets?|gains?|have) ([^.\n"]+?) as long as they all share a color\.$/gim,
+    (_, group, verb, what) => `${group} ${verb} ${what} as long as all ${group.toLowerCase()} share a color.`);
+  // "As long as you control exactly one creature, that creature gets +2/+0 and has …" (Deadly Wanderings): every creature you control then.
+  oracle = oracle.replace(/^(As long as you control exactly one creature, )that creature (?=gets|has)/gim, '$1each creature you control ');
+  // "As long as this creature is paired with another creature, both creatures have double strike" (Silverblade Paladin), "each of those creatures
+  // gets +4/+4" (Wolfir Silverheart), "each of those creatures has "…"" (Deadeye Navigator): the two are written as a group, and the
+  // condition says that it is this creature's pair, so the ability reaches both of them and no other.
+  oracle = oracle.replace(/^As long as this [\w-]+ is paired with another creature, (?:both|each of those) creatures (?=(?:have|has|gets?) )/gim,
+    'As long as it is of the pair of this creature, each paired creature ')
+    .replace(/^(As long as it is of the pair of this creature, each paired creature) have /gim, '$1 has ');
+  // "As long as another creature entered the battlefield under your control this turn, this creature has …" (Bellowing Elk), "Revolt — As long
+  // as a permanent left the battlefield under your control this turn, if a source you control would deal noncombat damage …" (Aether Revolt),
+  // "This creature gets +1/+1 as long as you've cast two or more spells this turn" (Brightspear Zealot): so is every other condition of a
+  // permanent's static ability that nothing here reads. Dropped, it left the bonus always on.
+  if (!permanent.isSpell && !permanent.isManualEffect) oracle = oracle.split('\n').map((line, li) => _askUnread(line, li)).join('\n');
   // "This card has deathtouch and other creatures you control have first strike" (Tsagan, Raider Warlord): two subjects, each with its own
   // keywords, are two sentences. (A condition in front is the line's, so it holds for both.)
   oracle = oracle.replace(/^(As long as [^,\n]+, )?(this [\w-]+ (?:has|gains?) [a-z ,]+?) and ((?:each other |other |all )?[\w' -]*?\byou control (?:have|gain) [^.\n"]+\.)$/gim,
@@ -2317,8 +2409,9 @@ function parseCardEffects(permanent, card, opts = {}) {
   // …" — Archangel of Tithes), but without the newline before it: eating it joined the line to the one before ("As long as you have a full
   // party, prevent all damage …" — Multiclass Baldric), so every later line's index moved and the Equip line was taken for a conditional
   // line. Pattern D's "if" likewise stays on its line.
+  // (Or the first line's: "As long as this artifact is untapped, players can't untap …" — Winter Orb.)
   // Exception: preserve "as long as your devotion" (Theros gods)
-  oracle = oracle.replace(/(?:[ \t]+|(?<=\n))as long as\s+(?!your devotion\b)([^.,;\n]+)(?=[.,;]|$)/gi, (match, condText, offset, full) => {
+  oracle = oracle.replace(/(?:[ \t]+|(?<=\n)|^)as long as\s+(?!your devotion\b)([^.,;\n]+)(?=[.,;]|$)/gi, (match, condText, offset, full) => {
     // An "as long as" inside a quoted ability belongs to that ability, not to the grant ('Equipped creature gets +0/+1 and has "This
     // creature has hexproof as long as it's untapped."' — Giant's Amulet: the +0/+1 always applies).
     if (_insideQuote(full, offset)) return match;
@@ -4202,7 +4295,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
       const isntWord = isntMatch[2];
       // Skip state-based words that are not card types/subtypes
-      if (/^(?:monstrous|saddled|crewed|tapped|attacking|blocking|still|legendary|basic|snow|world)\b/i.test(isntWord)) continue;
+      if (/^(?:monstrous|renowned|saddled|crewed|tapped|attacking|blocking|still|legendary|basic|snow|world)\b/i.test(isntWord)) continue;
       // Strip leading duration prefix
       isntFilter = stripDurationPrefix(isntFilter);
       // Strip "has base power and toughness X/Y[,]" clause (compound activated-ability pattern)
@@ -4810,10 +4903,13 @@ function parseCardEffects(permanent, card, opts = {}) {
   // "enchanted/equipped creature gets +X/+Y" is boostRegex's (the old auraBoost parser was removed: double application).
   const auraSetPT = oracleLower.match(/(?:enchanted|equipped)\s+(?:(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\s+(?:has\s+)?base\s+power\s+and\s+toughness\s+(\d+)\/(\d+)/);
   if (auraSetPT) {
+    // ("Otherwise, it has base power and toughness 1/1": Burden of Proof.)
+    const cond = _getConditionForPos(auraSetPT.index);
     pushEff('7b', EFFECT_TYPE.SET_PT,
       { power: parseInt(auraSetPT[1]), toughness: parseInt(auraSetPT[2]) },
       { appliesTo: null, scope: 'targeted' },
-      `Enchanted creature has base P/T ${auraSetPT[1]}/${auraSetPT[2]}.`);
+      `Enchanted creature has base P/T ${auraSetPT[1]}/${auraSetPT[2]}.`,
+      cond ? { asLongAsCondition: cond } : undefined);
   }
 
   // General "[filter] have/has base power and toughness X/Y [and are [type] [in addition to...]]" pattern
@@ -5555,7 +5651,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // The two branches of an "… instead" rider may grant the same keyword ("gains first strike … If that creature is equipped,
       // it gains first strike and vigilance … instead" - Éowyn, Lady of Rohan): each branch line carries its own condition.
       const _haveLine = oracle.slice(0, _getMatchContentPos(haveMatch.index)).split('\n').length - 1;
-      const branchPos = _branchInfo && _haveLine >= _branchInfo.baseLineCount ? `@branch${_haveLine}` : '';
+      // (So may two lines of a permanent, each under its own condition: vigilance for two Auras, and for three, of Timber Paladin.)
+      const branchPos = _branchInfo && _haveLine >= _branchInfo.baseLineCount || _lineConditionMap.has(_haveLine) ? `@branch${_haveLine}` : '';
       const key = `${filterText}|${ability}${linePos}${branchPos}`.toLowerCase();
       if (haveAbilityParsed.has(key)) continue;
       haveAbilityParsed.add(key);

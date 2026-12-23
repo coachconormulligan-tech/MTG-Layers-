@@ -1534,6 +1534,8 @@ function _buildAppliesToFromTextInner(filterText) {
   // marks it, so a creature still marked attacking (attacking you) or blocking. Unread, "attacked"
   // was taken for a subtype and nothing was offered.
   const raw = filterText.toLowerCase().trim()
+    // "Basic lands each player controls" (Sheltering Prayers): everybody's.
+    .replace(/^(.+?)\s+each player controls$/, '$1')
     .replace(/^(.+?)\s+that attacked you(?: this turn)?$/, '$1 attacking you')
     .replace(/^(.+?)\s+that (attacked|blocked)(?: this turn)?$/, (_, what, verb) =>
       `${verb === 'attacked' ? 'attacking' : 'blocking'} ${what.replace(/^(?:an?|the)\s+/, '')}`);
@@ -1834,6 +1836,11 @@ function _buildAppliesToFromTextInner(filterText) {
       fn: (p) => (p.traits || []).includes(traitName),
       desc: `Applies to: ${f} (${traitName.toLowerCase()} permanents)`,
     };
+  }
+
+  // The two creatures of a pair (soulbond): what "both creatures" is written as, under the condition that says whose pair (_writePair).
+  if (/^(?:each |both )?paired creatures?$/.test(f)) {
+    return { fn: (p) => !!p.pairedWith && p.types.includes('Creature'), desc: 'Applies to: both paired creatures' };
   }
 
   // "modified creatures" = filter for modified permanents (CR 701.52)
@@ -2782,6 +2789,8 @@ function _evaluateTriggerCondition(condText, sourceState) {
   if (gy) return gy((sourceState && sourceState.controller) || Battlefield.activePlayerId, sourceState, null);
   if (/\bis monstrous\b/.test(ct)) return traits.includes('Monstrous');
   if (/\bisn'?t monstrous\b|\bis not monstrous\b/.test(ct)) return !traits.includes('Monstrous');
+  if (/\b(?:is|it's) renowned\b/.test(ct)) return traits.includes('Renowned');
+  if (/\bisn'?t renowned\b|\bis not renowned\b/.test(ct)) return !traits.includes('Renowned');
   if (/\bis saddled\b/.test(ct)) return traits.includes('Saddled');
   if (/\bisn'?t saddled\b|\bis not saddled\b/.test(ct)) return !traits.includes('Saddled');
   if (/\bis crewed\b/.test(ct)) return traits.includes('Crewed');

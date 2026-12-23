@@ -1,0 +1,90 @@
+{
+ "name": "What the defending player controls",
+ "notes": "Bouncing Beebles, Hazy Homunculus, Ayesha Tanaka, Hooded Horror, Nightkin Ambusher's kind: the line held always. Player 2 has one artifact and a tapped land.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Bouncing Beebles",
+   "as": "bb",
+   "controller": "p1"
+  },
+  {
+   "add": "Hazy Homunculus",
+   "as": "hh",
+   "controller": "p1"
+  },
+  {
+   "add": "Ayesha Tanaka, Armorer",
+   "as": "at",
+   "controller": "p1"
+  },
+  {
+   "add": "Tanglewalker",
+   "as": "tw",
+   "controller": "p1"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "or",
+   "controller": "p2"
+  },
+  {
+   "add": "Forest",
+   "as": "f",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@f"
+   ]
+  },
+  {
+   "add": "Darksteel Citadel",
+   "as": "dc",
+   "controller": "p1"
+  },
+  {
+   "add": "Hooded Horror",
+   "as": "ho",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Bouncing Beebles",
+   "lines": {
+    "This creature can't be blocked": true
+   }
+  },
+  {
+   "conditional": "Hazy Homunculus",
+   "lines": {
+    "This creature can't be blocked": false
+   }
+  },
+  {
+   "conditional": "Ayesha Tanaka, Armorer",
+   "lines": {
+    "This card can't be blocked": false
+   }
+  },
+  {
+   "conditional": "Hooded Horror",
+   "lines": {
+    "This creature can't be blocked": false
+   }
+  }
+ ]
+}

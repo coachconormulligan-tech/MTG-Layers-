@@ -1,0 +1,90 @@
+{
+ "name": "\"One or fewer cards in hand\" is read: Quantum Riddler, Neheb, Thresher Lizard, Carnage Interpreter",
+ "notes": "Only \"N or more cards in hand\" was read, so these were always on. Player 1 has one card in hand, Player 2 seven.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    1
+   ]
+  },
+  {
+   "add": "Quantum Riddler",
+   "controller": "p1"
+  },
+  {
+   "add": "Neheb, the Worthy",
+   "controller": "p1"
+  },
+  {
+   "add": "Thresher Lizard",
+   "controller": "p1"
+  },
+  {
+   "add": "Djeru and Hazoret",
+   "controller": "p1"
+  },
+  {
+   "add": "Carnage Interpreter",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Quantum Riddler",
+   "lines": {
+    "As long as you have one or fewer cards in hand": true
+   }
+  },
+  {
+   "perm": "Neheb, the Worthy",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Thresher Lizard",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Djeru and Hazoret",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Carnage Interpreter",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  }
+ ]
+}

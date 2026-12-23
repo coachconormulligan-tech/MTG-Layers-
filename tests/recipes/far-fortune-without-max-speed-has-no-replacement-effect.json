@@ -1,0 +1,29 @@
+{
+ "name": "Far Fortune, End Boss without max speed: the extra damage is dimmed",
+ "notes": "See \"Max speed is the player's\". A new board starts at No.",
+ "steps": [
+  {
+   "add": "Far Fortune, End Boss"
+  },
+  {
+   "add": "Glorious Anthem"
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Far Fortune, End Boss",
+   "lines": {
+    "Max speed — If a source you control": false
+   }
+  },
+  {
+   "perm": "Far Fortune, End Boss",
+   "final": {
+    "abilities": [
+     "Start your engines!",
+     "Whenever you attack, this card deals 1 damage to each opponent."
+    ]
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "name": "The Aetherspark — a saved board keeps it attached by its own +1",
- "notes": "(2026-12-21) \"+1: Attach The Aetherspark to up to one target creature you control.\" The Aetherspark has no Equip line and no targeted effect of its own, so the fired attach (_applyFiredAttach -> _attachPermTo) attaches it through its tracker (_ensureEquipTracker). A restore set its saved target with setTarget, but the restored card has no tracker until an Equip ability is replayed, so it came back unattached: the creature lost Equipped and \"As long as The Aetherspark is attached to a creature\" stopped. reapplyTargets now attaches through _attachPermTo. Found by tests/roundtrip.py (the source's record); a trigger audited on an attached Equipment showed the same (Mjolnir, Sting, Skyclave Pick-Axe).",
+ "notes": "(2026-12-21) \"+1: Attach The Aetherspark to up to one target creature you control.\" The Aetherspark has no Equip line and no targeted effect of its own, so the fired attach (_applyFiredAttach -> _attachPermTo) attaches it through its tracker (_ensureEquipTracker). A restore set its saved target with setTarget, but the restored card has no tracker until an Equip ability is replayed, so it came back unattached: the creature lost Equipped and \"As long as The Aetherspark is attached to a creature\" stopped. reapplyTargets now attaches through _attachPermTo. Found by tests/roundtrip.py (the source's record); a trigger audited on an attached Equipment showed the same (Mjolnir, Sting, Skyclave Pick-Axe). (2026-12-23) Attached, it has the quoted ability itself; the condition was not read and the ability reached nothing.",
  "recipe": {
   "steps": [
    {
@@ -13,7 +13,7 @@
    },
    {
     "fire": "@spark",
-    "activated": 1,
+    "activated": 0,
     "as": "plus"
    },
    {
@@ -32,6 +32,26 @@
     "traits": {
      "$includes": [
       "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "The Aetherspark",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card."
      ]
     }
    }
@@ -206,6 +226,9 @@
     "chosenLandType": null,
     "chosenCardType": null,
     "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
     "linkedCards": null,
     "graveyardEnchant": null,
     "enteredUnderControlOf": null,
@@ -400,6 +423,9 @@
     "chosenLandType": null,
     "chosenCardType": null,
     "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
     "linkedCards": null,
     "graveyardEnchant": null,
     "enteredUnderControlOf": null,
@@ -424,13 +450,13 @@
   ],
   "firedAbilities": [
    {
-    "id": "act_perm_2_1_3",
+    "id": "act_perm_2_0_3",
     "kind": "activated",
     "pseudoKind": "ability",
     "sourceId": "perm_2",
     "isCommandZone": false,
     "commanderIdx": null,
-    "abilityIndex": 1,
+    "abilityIndex": 0,
     "timestamp": 3,
     "effectText": "Attach this card to up to one target creature you control. Put a +1/+1 counter on that creature.",
     "xValue": null,
@@ -493,14 +519,22 @@
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
        "oracleTextModified": false,
        "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
        "cdaUserValue": null,
        "counters": {},
        "stickers": [],
        "traits": [],
        "attackingPlayerId": null,
        "blockingId": null,
+       "pairedWith": null,
        "permId": "perm_1",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [],
@@ -512,6 +546,9 @@
        "classLevel": null,
        "levelerData": null,
        "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
        "owner": "player_0",
        "controller": "player_0",
        "tapped": false,
@@ -537,7 +574,6 @@
        "basePower": null,
        "baseToughness": null,
        "abilities": [
-        "As long as this card is attached to a creature, this card can't be attacked and has \"Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card.\"",
         "+1: Attach this card to up to one target creature you control. Put a +1/+1 counter on that creature.",
         "−5: Draw two cards.",
         "−10: Add ten mana of any one color."
@@ -560,8 +596,15 @@
        "opponentsControlEffects": [],
        "abilitiesRemovedBy305_7": false,
        "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
        "oracleTextModified": false,
        "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
        "cdaUserValue": null,
        "counters": {
         "loyalty": 4
@@ -570,6 +613,7 @@
        "traits": [],
        "attackingPlayerId": null,
        "blockingId": null,
+       "pairedWith": null,
        "permId": "perm_2",
        "timesAttackedThisTurn": 0,
        "allPrintedAbilities": [
@@ -579,13 +623,16 @@
         "−10: Add ten mana of any one color."
        ],
        "cdaAbilities": [],
-       "conditionalAbilityIndices": null,
-       "conditionalAbilityConditions": null,
+       "conditionalAbilityIndices": {},
+       "conditionalAbilityConditions": {},
        "sagaChapterThresholds": null,
        "classLevelThresholds": null,
        "classLevel": null,
        "levelerData": null,
        "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
        "owner": "player_0",
        "controller": "player_0",
        "tapped": false,
@@ -682,6 +729,9 @@
      "isMonarch": false,
      "hasInitiative": false,
      "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
      "poisonCounters": 0,
      "experienceCounters": 0,
      "customCounters": {}
@@ -745,16 +795,20 @@
      "toughness": null,
      "colors": [],
      "abilities": [
-      "As long as this card is attached to a creature, this card can't be attacked and has \"Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card.\"",
       "+1: Attach this card to up to one target creature you control. Put a +1/+1 counter on that creature.",
       "−5: Draw two cards.",
-      "−10: Add ten mana of any one color."
+      "−10: Add ten mana of any one color.",
+      "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card."
      ],
      "counters": {
       "loyalty": 4
      }
     },
-    "changedBy": {}
+    "changedBy": {
+     "6": [
+      "The Aetherspark"
+     ]
+    }
    }
   ],
   "order": {
@@ -771,7 +825,9 @@
     "source": "The Aetherspark",
     "layer": "6",
     "type": "add_ability",
-    "scope": "global",
+    "scope": "targeted",
+    "selfTarget": true,
+    "target": "Grizzly Bears",
     "params": {
      "ability": "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card."
     }

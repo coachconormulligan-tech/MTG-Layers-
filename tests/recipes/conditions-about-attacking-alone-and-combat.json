@@ -1,0 +1,100 @@
+{
+ "name": "Attacking alone, not attacking or blocking, two or more creatures blocking it",
+ "notes": "Dream Prowler, Gutter Shortcut, Security Bypass, Intrepid Ace, The Muckslinger Gang, Rampaging Cyclops. Only Player 1's Dream Prowler attacks, and two creatures block nothing of it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Dream Prowler",
+   "as": "dp",
+   "controller": "p1"
+  },
+  {
+   "add": "Intrepid Ace",
+   "as": "ia",
+   "controller": "p1"
+  },
+  {
+   "add": "The Muckslinger Gang",
+   "as": "mg",
+   "controller": "p1"
+  },
+  {
+   "add": "Rampaging Cyclops",
+   "as": "rc",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "cw",
+   "controller": "p2"
+  },
+  {
+   "add": "Security Bypass",
+   "as": "sb",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@sb",
+    "@ia"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@dp"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Dream Prowler",
+   "lines": {
+    "This creature can't be blocked": true
+   }
+  },
+  {
+   "perm": "Intrepid Ace",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Intrepid Ace",
+   "final": {
+    "power": 7,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Dream Prowler",
+   "final": {
+    "power": 1,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Rampaging Cyclops",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

@@ -1,0 +1,228 @@
+{
+ "name": "Conditions that were read wrongly, met",
+ "notes": "Kavu Runner, Vexing Beetle, Angelic Voices, Doctor Doom, Flutterfox, Goblin Caves, Hungry Ridgewolf, Kumena's Speaker, Champion's Drake, Drill-Skimmer, Formation Breaker, Gray Harbor Merfolk, Konda's Hatamoto. Player 2 controls no creature.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Kavu Runner",
+   "as": "kr",
+   "controller": "p1"
+  },
+  {
+   "add": "Vexing Beetle",
+   "as": "vb",
+   "controller": "p1"
+  },
+  {
+   "add": "Doctor Doom",
+   "as": "dd",
+   "controller": "p1"
+  },
+  {
+   "add": "Flutterfox",
+   "as": "ff",
+   "controller": "p1"
+  },
+  {
+   "add": "Mountain",
+   "as": "mo",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Caves",
+   "as": "gc",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@gc",
+    "@mo"
+   ]
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "gp",
+   "controller": "p1"
+  },
+  {
+   "add": "Hungry Ridgewolf",
+   "as": "hr",
+   "controller": "p1"
+  },
+  {
+   "add": "Village Ironsmith",
+   "as": "vi",
+   "controller": "p1"
+  },
+  {
+   "add": "Kumena's Speaker",
+   "as": "ks",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "is",
+   "controller": "p1"
+  },
+  {
+   "add": "Champion's Drake",
+   "as": "cd",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@gp",
+    "level",
+    3
+   ]
+  },
+  {
+   "add": "Drill-Skimmer",
+   "as": "ds",
+   "controller": "p1"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "or",
+   "controller": "p1"
+  },
+  {
+   "add": "Formation Breaker",
+   "as": "fb",
+   "controller": "p1"
+  },
+  {
+   "add": "Konda's Hatamoto",
+   "as": "kh",
+   "controller": "p1"
+  },
+  {
+   "add": "Isao, Enlightened Bushi",
+   "as": "ie",
+   "controller": "p1"
+  },
+  {
+   "add": "Watchwolf",
+   "as": "ww",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Kavu Runner",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Vexing Beetle",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Doctor Doom",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Flutterfox",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Hungry Ridgewolf",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hungry Ridgewolf",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Kumena's Speaker",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Champion's Drake",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Drill-Skimmer",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Shroud"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Formation Breaker",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Konda's Hatamoto",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Konda's Hatamoto",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  }
+ ]
+}

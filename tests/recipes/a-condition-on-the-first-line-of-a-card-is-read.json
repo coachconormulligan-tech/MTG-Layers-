@@ -1,0 +1,134 @@
+{
+ "name": "\"As long as …\" on a card's first line is a condition: Winter Orb, Thunderstaff, The Ur-Dragon, Kianne",
+ "notes": "Pattern B read a leading \"As long as\" only after another line, so 20 cards that open with one were always on. Winter Orb is tapped, Static Orb and Thunderstaff are not; it is Player 1's turn. Reading them showed four misread conditions: eminence was false on the battlefield but for a commander, a permanent \"of each color\", power \"even\" / \"odd\" and \"an artifact creature you control is attacking\" were taken for subtypes.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Winter Orb",
+   "as": "w"
+  },
+  {
+   "add": "Static Orb"
+  },
+  {
+   "add": "Thunderstaff"
+  },
+  {
+   "add": "Grand Abolisher"
+  },
+  {
+   "add": "Naiad of Hidden Coves"
+  },
+  {
+   "add": "The Ur-Dragon"
+  },
+  {
+   "add": "Kianne, Corrupted Memory"
+  },
+  {
+   "add": "Sanwell, Avenger Ace"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "add": "Spirit of Resistance"
+  },
+  {
+   "add": "Thranduil's Company"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Winter Orb",
+   "lines": {
+    "As long as this artifact is untapped": false
+   }
+  },
+  {
+   "conditional": "Static Orb",
+   "lines": {
+    "As long as this artifact is untapped": true
+   }
+  },
+  {
+   "conditional": "Thunderstaff",
+   "lines": {
+    "As long as this artifact is untapped": true
+   }
+  },
+  {
+   "conditional": "Grand Abolisher",
+   "lines": {
+    "During your turn": true
+   }
+  },
+  {
+   "conditional": "Naiad of Hidden Coves",
+   "lines": {
+    "During turns other than yours": false
+   }
+  },
+  {
+   "conditional": "The Ur-Dragon",
+   "lines": {
+    "Eminence": true
+   }
+  },
+  {
+   "conditional": "Kianne, Corrupted Memory",
+   "lines": {
+    "As long as this card's power is even": true,
+    "As long as this card's power is odd": false
+   }
+  },
+  {
+   "conditional": "Sanwell, Avenger Ace",
+   "lines": {
+    "As long as an artifact creature": true
+   }
+  },
+  {
+   "conditional": "Spirit of Resistance",
+   "lines": {
+    "As long as you control a permanent of each color": true
+   }
+  },
+  {
+   "conditional": "Thranduil's Company",
+   "lines": {
+    "As long as you control another Elf": false
+   }
+  }
+ ]
+}

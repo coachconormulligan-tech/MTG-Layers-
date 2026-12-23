@@ -1,38 +1,58 @@
 {
-  "name": "The Aetherspark — a saved board keeps it attached by its own +1",
-  "notes": "(2026-12-21) \"+1: Attach The Aetherspark to up to one target creature you control.\" The Aetherspark has no Equip line and no targeted effect of its own, so the fired attach (_applyFiredAttach -> _attachPermTo) attaches it through its tracker (_ensureEquipTracker). A restore set its saved target with setTarget, but the restored card has no tracker until an Equip ability is replayed, so it came back unattached: the creature lost Equipped and \"As long as The Aetherspark is attached to a creature\" stopped. reapplyTargets now attaches through _attachPermTo. Found by tests/roundtrip.py (the source's record); a trigger audited on an attached Equipment showed the same (Mjolnir, Sting, Skyclave Pick-Axe).",
-  "steps": [
-    {
-      "add": "Grizzly Bears",
-      "as": "bear"
-    },
-    {
-      "add": "The Aetherspark",
-      "as": "spark"
-    },
-    {
-      "fire": "@spark",
-      "activated": 1,
-      "as": "plus"
-    },
-    {
-      "call": [
-        "setTarget",
-        "@plus",
-        "@bear"
-      ]
+ "name": "The Aetherspark — a saved board keeps it attached by its own +1",
+ "notes": "(2026-12-21) \"+1: Attach The Aetherspark to up to one target creature you control.\" The Aetherspark has no Equip line and no targeted effect of its own, so the fired attach (_applyFiredAttach -> _attachPermTo) attaches it through its tracker (_ensureEquipTracker). A restore set its saved target with setTarget, but the restored card has no tracker until an Equip ability is replayed, so it came back unattached: the creature lost Equipped and \"As long as The Aetherspark is attached to a creature\" stopped. reapplyTargets now attaches through _attachPermTo. Found by tests/roundtrip.py (the source's record); a trigger audited on an attached Equipment showed the same (Mjolnir, Sting, Skyclave Pick-Axe). (2026-12-23) Attached, it has the quoted ability itself; the condition was not read and the ability reached nothing.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "bear"
+  },
+  {
+   "add": "The Aetherspark",
+   "as": "spark"
+  },
+  {
+   "fire": "@spark",
+   "activated": 0,
+   "as": "plus"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@plus",
+    "@bear"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Equipped"
+     ]
     }
-  ],
-  "asserts": [
-    {
-      "perm": "Grizzly Bears",
-      "final": {
-        "traits": {
-          "$includes": [
-            "Equipped"
-          ]
-        }
-      }
+   }
+  },
+  {
+   "perm": "The Aetherspark",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card."
+     ]
     }
-  ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever equipped creature deals combat damage during your turn, put that many loyalty counters on this card."
+     ]
+    }
+   }
+  }
+ ]
 }

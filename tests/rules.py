@@ -278,6 +278,7 @@ def compare_test_catalog(cr, s):
 SELECTIONS = [
     ('cards-text-utils.js', 'const IRREGULAR_PLURALS', 'irregular plurals'),
     ('engine-compute.js', 'const IRREGULAR_PLURAL_MAP_LOCAL', 'irregular plurals'),
+    ('engine-compute.js', 'const PARTY_TYPES', 'the four types of a party (CR 700.8), which no new type joins'),
     ('ui-battlefield.js', 'const COUNTER_ICON_SET', 'names of counters, some spelled as subtypes are'),
     ('cards-text-utils.js', "'octopi':", 'irregular plurals'),
     ('cards-text-utils.js', "'efreet':", 'irregular plurals'),

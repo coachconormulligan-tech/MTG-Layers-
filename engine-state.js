@@ -68,6 +68,7 @@ function createBaseState(permanent) {
     traits: [...(permanent.traits || [])], // special traits like "Has all card names"
     attackingPlayerId: permanent.attackingPlayerId || null, // the player an attacker was declared against
     blockingId: permanent.blockingId || null, // the attacker a blocker blocks (Battlefield.setBlockedAttacker)
+    pairedWith: permanent.pairedWith || null, // the creature it is paired with (soulbond, Battlefield.setPaired)
     permId: permanent.id,
     timesAttackedThisTurn: permanent.timesAttackedThisTurn || 0, // typed by hand (Moraug)
     allPrintedAbilities: allPrinted, // full list including conditional for display

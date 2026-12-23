@@ -1,0 +1,134 @@
+{
+ "name": "Most common color among permanents, and a permanent of the chosen color the chosen player controls",
+ "notes": "Goham Djinn (or tied) and Ruham Djinn, Call to Arms (not tied) and Jihad by the chosen color and opponent. Black and white are tied among all permanents; Player 2 has one red permanent and one green, Player 1 the only blue.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Goham Djinn",
+   "as": "gd",
+   "controller": "p1"
+  },
+  {
+   "add": "Halam Djinn",
+   "as": "hd",
+   "controller": "p1"
+  },
+  {
+   "add": "Ruham Djinn",
+   "as": "rd",
+   "controller": "p1"
+  },
+  {
+   "add": "Call to Arms",
+   "as": "ca",
+   "controller": "p1"
+  },
+  {
+   "add": "Jihad",
+   "as": "ji",
+   "controller": "p1"
+  },
+  {
+   "add": "Jihad",
+   "as": "ji2",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@ca",
+    "Red"
+   ]
+  },
+  {
+   "call": [
+    "setChosenPlayer",
+    "@ca",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@ji",
+    "Green"
+   ]
+  },
+  {
+   "call": [
+    "setChosenPlayer",
+    "@ji",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@ji2",
+    "Blue"
+   ]
+  },
+  {
+   "call": [
+    "setChosenPlayer",
+    "@ji2",
+    "p2"
+   ]
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "gp",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "gb",
+   "controller": "p2"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "ae",
+   "controller": "p1"
+  },
+  {
+   "add": "Silvercoat Lion",
+   "as": "sl",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Silvercoat Lion",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Goham Djinn",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Halam Djinn",
+   "final": {
+    "power": 6,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Ruham Djinn",
+   "final": {
+    "power": 5,
+    "toughness": 4
+   }
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "name": "Two Equipment on Balan, The Aetherspark and Conqueror's Flail on a creature, another Aura beside Face of Divinity",
+ "notes": "Met on one side and unmet on the other.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Balan, Wandering Knight",
+   "as": "ba",
+   "controller": "p1"
+  },
+  {
+   "add": "Balan, Wandering Knight",
+   "as": "ba2",
+   "controller": "p2"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "e1",
+   "controller": "p1"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "e2",
+   "controller": "p1"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "e3",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e1",
+    "@ba"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e2",
+    "@ba"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e3",
+    "@ba2"
+   ]
+  },
+  {
+   "add": "Conqueror's Flail",
+   "as": "cf",
+   "controller": "p1"
+  },
+  {
+   "add": "Conqueror's Flail",
+   "as": "cf2",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "hg",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@cf",
+    "@hg"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "gb",
+   "controller": "p1"
+  },
+  {
+   "add": "Face of Divinity",
+   "as": "fd",
+   "controller": "p1"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "cw",
+   "controller": "p2"
+  },
+  {
+   "add": "Face of Divinity",
+   "as": "fd2",
+   "controller": "p2"
+  },
+  {
+   "add": "Holy Strength",
+   "as": "hs",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fd",
+    "@gb"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fd2",
+    "@cw"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@hs",
+    "@gb"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Balan, Wandering Knight",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Balan, Wandering Knight",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "First strike",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "First strike",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 8,
+    "toughness": 6
+   }
+  }
+ ]
+}

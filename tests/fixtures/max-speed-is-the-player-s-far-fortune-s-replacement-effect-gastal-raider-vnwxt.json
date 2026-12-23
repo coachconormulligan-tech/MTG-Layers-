@@ -1,0 +1,1673 @@
+{
+ "name": "Max speed is the player's: Far Fortune's replacement effect, Gastal Raider, Vnwxt",
+ "notes": "CR 702.179: \"Max speed — …\" holds while its controller has max speed, a Yes / No row of the player (2026-12-23, Conor; it was a toggle on each card that has or gets something, and Far Fortune, Vnwxt and Racers' Scoreboard were always on). Player 1 has max speed, Player 2 does not. A triggered or activated max speed ability is always listed, to be fired.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "call": [
+     "setActivePlayer",
+     "p1"
+    ]
+   },
+   {
+    "call": [
+     "updateGameState",
+     "hasMaxSpeed",
+     true
+    ]
+   },
+   {
+    "add": "Far Fortune, End Boss",
+    "controller": "p1"
+   },
+   {
+    "add": "Gastal Raider",
+    "controller": "p1"
+   },
+   {
+    "add": "Vnwxt, Verbose Host",
+    "controller": "p2"
+   },
+   {
+    "add": "Racers' Scoreboard",
+    "controller": "p2"
+   },
+   {
+    "add": "Swiftwing Assailant",
+    "controller": "p2"
+   },
+   {
+    "add": "Embalmed Ascendant",
+    "controller": "p2"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "conditional": "Far Fortune, End Boss",
+   "lines": {
+    "Max speed — If a source you control": true
+   }
+  },
+  {
+   "perm": "Gastal Raider",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Vnwxt, Verbose Host",
+   "lines": {
+    "Max speed — If you would draw": false
+   }
+  },
+  {
+   "conditional": "Racers' Scoreboard",
+   "lines": {
+    "Max speed — Spells you cast": false
+   }
+  },
+  {
+   "perm": "Swiftwing Assailant",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Embalmed Ascendant",
+   "lines": {}
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "f523e96d-9df1-4854-accb-9876aef787e5",
+     "oracle_id": "8b9734c1-7185-40f6-8582-9f87109e3a09",
+     "multiverse_ids": [
+      690640
+     ],
+     "mtgo_id": 136529,
+     "arena_id": 95005,
+     "tcgplayer_id": 614166,
+     "cardmarket_id": 807199,
+     "name": "Far Fortune, End Boss",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/f523e96d-9df1-4854-accb-9876aef787e5",
+     "scryfall_uri": "https://scryfall.com/card/dft/203/far-fortune-end-boss?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:57:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.jpg?1783907858",
+      "normal": "https://cards.scryfall.io/normal/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.jpg?1783907858",
+      "large": "https://cards.scryfall.io/large/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.jpg?1783907858",
+      "png": "https://cards.scryfall.io/png/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.png?1783907858",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.jpg?1783907858",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.jpg?1783907858",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.webp?1783907858",
+      "grid": "https://cards.scryfall.io/grid/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.webp?1783907858",
+      "display": "https://cards.scryfall.io/display/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.webp?1783907858",
+      "art": "https://cards.scryfall.io/art/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.webp?1783907858",
+      "crop": "https://cards.scryfall.io/crop/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.webp?1783907858",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/5/f523e96d-9df1-4854-accb-9876aef787e5.jpg?1783907858"
+     },
+     "mana_cost": "{2}{B}{R}",
+     "cmc": 4,
+     "type_line": "Legendary Creature — Human Mercenary",
+     "oracle_text": "Start your engines! (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)\nWhenever you attack, Far Fortune deals 1 damage to each opponent.\nMax speed — If a source you control would deal damage to an opponent or a permanent an opponent controls, it deals that much damage plus 1 instead.",
+     "power": "4",
+     "toughness": "5",
+     "colors": [
+      "B",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "R"
+     ],
+     "keywords": [
+      "Max speed",
+      "Start your engines!"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "3655e0a5-af3e-4720-b4cf-c93ae9c10cac",
+       "component": "combo_piece",
+       "name": "Far Fortune, End Boss",
+       "type_line": "Legendary Creature — Human Mercenary",
+       "uri": "https://api.scryfall.com/cards/3655e0a5-af3e-4720-b4cf-c93ae9c10cac"
+      },
+      {
+       "object": "related_card",
+       "id": "82613de6-ed37-48c1-8d2f-d91a3f496794",
+       "component": "combo_piece",
+       "name": "Start Your Engines! // Max Speed",
+       "type_line": "Card // Card",
+       "uri": "https://api.scryfall.com/cards/82613de6-ed37-48c1-8d2f-d91a3f496794"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/f523e96d-9df1-4854-accb-9876aef787e5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8b9734c1-7185-40f6-8582-9f87109e3a09&unique=prints",
+     "collector_number": "203",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Javier Charro",
+     "artist_ids": [
+      "8fd2d5fa-3b94-4e48-9cec-9d148acc8180"
+     ],
+     "illustration_id": "e0e9f49e-9a91-41ee-adce-50b2ad083bed",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 11464,
+     "penny_rank": 10614,
+     "prices": {
+      "usd": "0.27",
+      "usd_foil": "0.23",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "0.26",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690640&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFar%2BFortune%252C%2BEnd%2BBoss",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFar%2BFortune%252C%2BEnd%2BBoss",
+      "edhrec": "https://edhrec.com/route/?cc=Far+Fortune%2C+End+Boss"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F614166%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=807199&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136529?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "6e4877b5-4ce5-466a-810f-6501f2a0f217",
+     "oracle_id": "26c09127-8225-4ba2-9f97-f5558b1c41b5",
+     "multiverse_ids": [
+      690523
+     ],
+     "mtgo_id": 136295,
+     "arena_id": 94888,
+     "tcgplayer_id": 615381,
+     "cardmarket_id": 808412,
+     "name": "Gastal Raider",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/6e4877b5-4ce5-466a-810f-6501f2a0f217",
+     "scryfall_uri": "https://scryfall.com/card/dft/86/gastal-raider?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:58:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.jpg?1783907897",
+      "normal": "https://cards.scryfall.io/normal/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.jpg?1783907897",
+      "large": "https://cards.scryfall.io/large/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.jpg?1783907897",
+      "png": "https://cards.scryfall.io/png/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.png?1783907897",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.jpg?1783907897",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.jpg?1783907897",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.webp?1783907897",
+      "grid": "https://cards.scryfall.io/grid/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.webp?1783907897",
+      "display": "https://cards.scryfall.io/display/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.webp?1783907897",
+      "art": "https://cards.scryfall.io/art/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.webp?1783907897",
+      "crop": "https://cards.scryfall.io/crop/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.webp?1783907897",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/e/6e4877b5-4ce5-466a-810f-6501f2a0f217.jpg?1783907897"
+     },
+     "mana_cost": "{2}{B}",
+     "cmc": 3,
+     "type_line": "Creature — Vampire Rogue",
+     "oracle_text": "Start your engines!\nWhen this creature enters, target opponent reveals their hand. You choose an instant or sorcery card from it. That player discards that card.\nMax speed — This creature gets +1/+1 and has menace.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Max speed",
+      "Start your engines!"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "4a8b12dd-2ce3-48a6-9ea7-7d5f155164c9",
+       "component": "combo_piece",
+       "name": "Gastal Raider",
+       "type_line": "Creature — Vampire Rogue",
+       "uri": "https://api.scryfall.com/cards/4a8b12dd-2ce3-48a6-9ea7-7d5f155164c9"
+      },
+      {
+       "object": "related_card",
+       "id": "82613de6-ed37-48c1-8d2f-d91a3f496794",
+       "component": "combo_piece",
+       "name": "Start Your Engines! // Max Speed",
+       "type_line": "Card // Card",
+       "uri": "https://api.scryfall.com/cards/82613de6-ed37-48c1-8d2f-d91a3f496794"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6e4877b5-4ce5-466a-810f-6501f2a0f217/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A26c09127-8225-4ba2-9f97-f5558b1c41b5&unique=prints",
+     "collector_number": "86",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Win or lose, she will sate her hunger.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Lorenzo Mastroianni",
+     "artist_ids": [
+      "70213e7d-47e0-4543-a1ae-451009053e2d"
+     ],
+     "illustration_id": "b8883a30-c7b7-405f-ac6f-c4172a8529dd",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19902,
+     "penny_rank": 7048,
+     "preview": {
+      "source": "SAYS",
+      "source_uri": "https://says.com/my/entertainment/exclusive-magic-the-gathering-aetherdrift-gastral-raider-card-preview",
+      "previewed_at": "2025-01-27"
+     },
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": "0.23",
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": "0.23",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690523&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGastal%2BRaider",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGastal%2BRaider",
+      "edhrec": "https://edhrec.com/route/?cc=Gastal+Raider"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F615381%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=808412&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136295?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "893254c7-64cc-4cb9-b79f-2c41a8935ea0",
+     "oracle_id": "6454c457-a278-431a-9e8d-bfd1a966bdde",
+     "multiverse_ids": [
+      690510
+     ],
+     "mtgo_id": 136269,
+     "arena_id": 94875,
+     "tcgplayer_id": 614181,
+     "cardmarket_id": 807178,
+     "name": "Vnwxt, Verbose Host",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/893254c7-64cc-4cb9-b79f-2c41a8935ea0",
+     "scryfall_uri": "https://scryfall.com/card/dft/73/vnwxt-verbose-host?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:58:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.jpg?1783907900",
+      "normal": "https://cards.scryfall.io/normal/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.jpg?1783907900",
+      "large": "https://cards.scryfall.io/large/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.jpg?1783907900",
+      "png": "https://cards.scryfall.io/png/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.png?1783907900",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.jpg?1783907900",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.jpg?1783907900",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.webp?1783907900",
+      "grid": "https://cards.scryfall.io/grid/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.webp?1783907900",
+      "display": "https://cards.scryfall.io/display/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.webp?1783907900",
+      "art": "https://cards.scryfall.io/art/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.webp?1783907900",
+      "crop": "https://cards.scryfall.io/crop/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.webp?1783907900",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/9/893254c7-64cc-4cb9-b79f-2c41a8935ea0.jpg?1783907900"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Legendary Creature — Homunculus",
+     "oracle_text": "Start your engines! (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)\nYou have no maximum hand size.\nMax speed — If you would draw a card, draw two cards instead.",
+     "power": "0",
+     "toughness": "4",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Max speed",
+      "Start your engines!"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "7642f9db-3eee-471d-ada6-60e990ec3fab",
+       "component": "combo_piece",
+       "name": "Vnwxt, Verbose Host",
+       "type_line": "Legendary Creature — Homunculus",
+       "uri": "https://api.scryfall.com/cards/7642f9db-3eee-471d-ada6-60e990ec3fab"
+      },
+      {
+       "object": "related_card",
+       "id": "82613de6-ed37-48c1-8d2f-d91a3f496794",
+       "component": "combo_piece",
+       "name": "Start Your Engines! // Max Speed",
+       "type_line": "Card // Card",
+       "uri": "https://api.scryfall.com/cards/82613de6-ed37-48c1-8d2f-d91a3f496794"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/893254c7-64cc-4cb9-b79f-2c41a8935ea0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6454c457-a278-431a-9e8d-bfd1a966bdde&unique=prints",
+     "collector_number": "73",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Racers! Start! Your! Engiiiiiines!\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Izzy",
+     "artist_ids": [
+      "2c3d2473-ff5d-4309-8194-e0b2def2ab65"
+     ],
+     "illustration_id": "28cf55b5-3ce4-4b1e-80e3-7f1a1e536032",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3115,
+     "penny_rank": 10076,
+     "prices": {
+      "usd": "0.36",
+      "usd_foil": "0.82",
+      "usd_etched": null,
+      "eur": "0.31",
+      "eur_foil": "0.39",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690510&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DVnwxt%252C%2BVerbose%2BHost",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DVnwxt%252C%2BVerbose%2BHost",
+      "edhrec": "https://edhrec.com/route/?cc=Vnwxt%2C+Verbose+Host"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F614181%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=807178&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136269?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "50bae2ba-a6a0-4a6a-96e9-0e0372e55108",
+     "oracle_id": "54c2b3b3-e247-4146-8045-d49480b795f2",
+     "multiverse_ids": [
+      690676
+     ],
+     "mtgo_id": 136601,
+     "arena_id": 95041,
+     "tcgplayer_id": 615420,
+     "cardmarket_id": 808434,
+     "name": "Racers' Scoreboard",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/50bae2ba-a6a0-4a6a-96e9-0e0372e55108",
+     "scryfall_uri": "https://scryfall.com/card/dft/239/racers-scoreboard?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:57:27Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.jpg?1783907847",
+      "normal": "https://cards.scryfall.io/normal/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.jpg?1783907847",
+      "large": "https://cards.scryfall.io/large/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.jpg?1783907847",
+      "png": "https://cards.scryfall.io/png/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.png?1783907847",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.jpg?1783907847",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.jpg?1783907847",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.webp?1783907847",
+      "grid": "https://cards.scryfall.io/grid/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.webp?1783907847",
+      "display": "https://cards.scryfall.io/display/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.webp?1783907847",
+      "art": "https://cards.scryfall.io/art/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.webp?1783907847",
+      "crop": "https://cards.scryfall.io/crop/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.webp?1783907847",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/0/50bae2ba-a6a0-4a6a-96e9-0e0372e55108.jpg?1783907847"
+     },
+     "mana_cost": "{4}",
+     "cmc": 4,
+     "type_line": "Artifact",
+     "oracle_text": "Start your engines! (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)\nWhen this artifact enters, draw two cards, then discard a card.\nMax speed — Spells you cast cost {1} less to cast.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Max speed",
+      "Start your engines!"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "50bae2ba-a6a0-4a6a-96e9-0e0372e55108",
+       "component": "combo_piece",
+       "name": "Racers' Scoreboard",
+       "type_line": "Artifact",
+       "uri": "https://api.scryfall.com/cards/50bae2ba-a6a0-4a6a-96e9-0e0372e55108"
+      },
+      {
+       "object": "related_card",
+       "id": "82613de6-ed37-48c1-8d2f-d91a3f496794",
+       "component": "combo_piece",
+       "name": "Start Your Engines! // Max Speed",
+       "type_line": "Card // Card",
+       "uri": "https://api.scryfall.com/cards/82613de6-ed37-48c1-8d2f-d91a3f496794"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/50bae2ba-a6a0-4a6a-96e9-0e0372e55108/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A54c2b3b3-e247-4146-8045-d49480b795f2&unique=prints",
+     "collector_number": "239",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Konstantin Porubov",
+     "artist_ids": [
+      "103a5bc1-7a87-428d-853b-f86057a61cfe"
+     ],
+     "illustration_id": "5f5c9ceb-410b-4c4b-b5ed-8b0a9a167835",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6254,
+     "penny_rank": 6278,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://x.com/wizards_magicFR/status/1883887086836625775",
+      "previewed_at": "2025-01-27"
+     },
+     "prices": {
+      "usd": "0.28",
+      "usd_foil": "0.34",
+      "usd_etched": null,
+      "eur": "0.18",
+      "eur_foil": "0.34",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690676&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRacers%2527%2BScoreboard",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRacers%2527%2BScoreboard",
+      "edhrec": "https://edhrec.com/route/?cc=Racers%27+Scoreboard"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F615420%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=808434&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136601?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "72db9bb9-d930-40e5-b144-01ebfd377996",
+     "oracle_id": "46b36d25-25bd-48c5-9a53-75230bb27dee",
+     "multiverse_ids": [
+      690469
+     ],
+     "mtgo_id": 136187,
+     "arena_id": 94834,
+     "tcgplayer_id": 616057,
+     "cardmarket_id": 809190,
+     "name": "Swiftwing Assailant",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/72db9bb9-d930-40e5-b144-01ebfd377996",
+     "scryfall_uri": "https://scryfall.com/card/dft/32/swiftwing-assailant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:58:33Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.jpg?1783907913",
+      "normal": "https://cards.scryfall.io/normal/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.jpg?1783907913",
+      "large": "https://cards.scryfall.io/large/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.jpg?1783907913",
+      "png": "https://cards.scryfall.io/png/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.png?1783907913",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.jpg?1783907913",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.jpg?1783907913",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.webp?1783907913",
+      "grid": "https://cards.scryfall.io/grid/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.webp?1783907913",
+      "display": "https://cards.scryfall.io/display/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.webp?1783907913",
+      "art": "https://cards.scryfall.io/art/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.webp?1783907913",
+      "crop": "https://cards.scryfall.io/crop/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.webp?1783907913",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/2/72db9bb9-d930-40e5-b144-01ebfd377996.jpg?1783907913"
+     },
+     "mana_cost": "{3}{W}",
+     "cmc": 4,
+     "type_line": "Creature — Bird Warrior",
+     "oracle_text": "Flying\nStart your engines! (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)\nMax speed — This creature gets +0/+1 and has vigilance.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Flying",
+      "Max speed",
+      "Start your engines!"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "72db9bb9-d930-40e5-b144-01ebfd377996",
+       "component": "combo_piece",
+       "name": "Swiftwing Assailant",
+       "type_line": "Creature — Bird Warrior",
+       "uri": "https://api.scryfall.com/cards/72db9bb9-d930-40e5-b144-01ebfd377996"
+      },
+      {
+       "object": "related_card",
+       "id": "82613de6-ed37-48c1-8d2f-d91a3f496794",
+       "component": "combo_piece",
+       "name": "Start Your Engines! // Max Speed",
+       "type_line": "Card // Card",
+       "uri": "https://api.scryfall.com/cards/82613de6-ed37-48c1-8d2f-d91a3f496794"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/72db9bb9-d930-40e5-b144-01ebfd377996/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A46b36d25-25bd-48c5-9a53-75230bb27dee&unique=prints",
+     "collector_number": "32",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Pig Hands",
+     "artist_ids": [
+      "c5de930f-1f2f-4f5f-b6ba-b021d634365c"
+     ],
+     "illustration_id": "6ec8a5b8-5c0e-4e4d-82e0-f72a2f18ffa7",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 24578,
+     "prices": {
+      "usd": "0.12",
+      "usd_foil": "0.13",
+      "usd_etched": null,
+      "eur": "0.08",
+      "eur_foil": "0.06",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690469&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSwiftwing%2BAssailant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSwiftwing%2BAssailant",
+      "edhrec": "https://edhrec.com/route/?cc=Swiftwing+Assailant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F616057%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=809190&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136187?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "5cf181ae-daa7-42f9-b667-5e679d80cf34",
+     "oracle_id": "2f4d7988-3f5b-45d7-9838-02897d7180be",
+     "multiverse_ids": [
+      690638
+     ],
+     "mtgo_id": 136525,
+     "arena_id": 95003,
+     "tcgplayer_id": 615235,
+     "cardmarket_id": 808218,
+     "name": "Embalmed Ascendant",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/5cf181ae-daa7-42f9-b667-5e679d80cf34",
+     "scryfall_uri": "https://scryfall.com/card/dft/201/embalmed-ascendant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:57:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "normal": "https://cards.scryfall.io/normal/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "large": "https://cards.scryfall.io/large/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "png": "https://cards.scryfall.io/png/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.png?1783907858",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "grid": "https://cards.scryfall.io/grid/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "display": "https://cards.scryfall.io/display/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "art": "https://cards.scryfall.io/art/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "crop": "https://cards.scryfall.io/crop/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858"
+     },
+     "mana_cost": "{1}{W}{B}",
+     "cmc": 3,
+     "type_line": "Creature — Zombie",
+     "oracle_text": "Start your engines! (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)\nWhen this creature enters, create a 2/2 black Zombie creature token.\nMax speed — Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.",
+     "power": "1",
+     "toughness": "2",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [
+      "Max speed",
+      "Start your engines!"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "5cf181ae-daa7-42f9-b667-5e679d80cf34",
+       "component": "combo_piece",
+       "name": "Embalmed Ascendant",
+       "type_line": "Creature — Zombie",
+       "uri": "https://api.scryfall.com/cards/5cf181ae-daa7-42f9-b667-5e679d80cf34"
+      },
+      {
+       "object": "related_card",
+       "id": "82613de6-ed37-48c1-8d2f-d91a3f496794",
+       "component": "combo_piece",
+       "name": "Start Your Engines! // Max Speed",
+       "type_line": "Card // Card",
+       "uri": "https://api.scryfall.com/cards/82613de6-ed37-48c1-8d2f-d91a3f496794"
+      },
+      {
+       "object": "related_card",
+       "id": "b82be730-c63b-4c2b-99f4-476befdb95cb",
+       "component": "token",
+       "name": "Zombie",
+       "type_line": "Token Creature — Zombie",
+       "uri": "https://api.scryfall.com/cards/b82be730-c63b-4c2b-99f4-476befdb95cb"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5cf181ae-daa7-42f9-b667-5e679d80cf34/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A2f4d7988-3f5b-45d7-9838-02897d7180be&unique=prints",
+     "collector_number": "201",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Edgar Sánchez Hidalgo",
+     "artist_ids": [
+      "cd897b75-a7b0-4902-8dc4-b1fda5303ec8"
+     ],
+     "illustration_id": "3f2e587b-c3ee-409b-ab59-87e552280b60",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 15854,
+     "penny_rank": 10130,
+     "preview": {
+      "source": "Good Games Morley",
+      "source_uri": "https://www.tiktok.com/@goodgamesmorley/video/7463721505851985170",
+      "previewed_at": "2025-01-25"
+     },
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "0.28",
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": "0.08",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690638&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEmbalmed%2BAscendant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEmbalmed%2BAscendant",
+      "edhrec": "https://edhrec.com/route/?cc=Embalmed+Ascendant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F615235%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=808218&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136525?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": true,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Far Fortune, End Boss",
+    "final": {
+     "name": "Far Fortune, End Boss",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Mercenary"
+     ],
+     "power": 4,
+     "toughness": 5,
+     "colors": [
+      "B",
+      "R"
+     ],
+     "abilities": [
+      "Start your engines!",
+      "Whenever you attack, this card deals 1 damage to each opponent."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Gastal Raider",
+    "final": {
+     "name": "Gastal Raider",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Vampire",
+      "Rogue"
+     ],
+     "power": 3,
+     "toughness": 2,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Start your engines!",
+      "When this creature enters, target opponent reveals their hand. You choose an instant or sorcery card from it. That player discards that card.",
+      "Menace"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Gastal Raider"
+     ],
+     "7c": [
+      "Gastal Raider"
+     ]
+    }
+   },
+   {
+    "perm": "Vnwxt, Verbose Host",
+    "final": {
+     "name": "Vnwxt, Verbose Host",
+     "controller": "player_1",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Homunculus"
+     ],
+     "power": 0,
+     "toughness": 4,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Start your engines!",
+      "You have no maximum hand size."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Racers' Scoreboard",
+    "final": {
+     "name": "Racers' Scoreboard",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Start your engines!",
+      "When this artifact enters, draw two cards, then discard a card."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Swiftwing Assailant",
+    "final": {
+     "name": "Swiftwing Assailant",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bird",
+      "Warrior"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Flying",
+      "Start your engines!"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Embalmed Ascendant",
+    "final": {
+     "name": "Embalmed Ascendant",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Zombie"
+     ],
+     "power": 1,
+     "toughness": 2,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "Start your engines!",
+      "When this creature enters, create a 2/2 black Zombie creature token.",
+      "Max speed — Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Gastal Raider",
+    "Swiftwing Assailant"
+   ],
+   "7c": [
+    "Gastal Raider",
+    "Swiftwing Assailant"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Gastal Raider",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Gastal Raider",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Menace"
+    }
+   },
+   {
+    "source": "Swiftwing Assailant",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 0,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Swiftwing Assailant",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,183 @@
+{
+ "name": "\"You've completed a dungeon\" is a Yes / No row of the player",
+ "notes": "Nadaar, Cloister Gargoyle, Gloom Stalker, Precipitous Drop (\"It gets -5/-5 instead\"): always on, now a row of the player as max speed is. Player 1 has completed one, Player 2 has not.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Nadaar, Selfless Paladin",
+   "as": "np1",
+   "controller": "p1"
+  },
+  {
+   "add": "Cloister Gargoyle",
+   "as": "cp1",
+   "controller": "p1"
+  },
+  {
+   "add": "Gloom Stalker",
+   "as": "gp1",
+   "controller": "p1"
+  },
+  {
+   "add": "Colossal Dreadmaw",
+   "as": "cdp1",
+   "controller": "p1"
+  },
+  {
+   "add": "Nadaar, Selfless Paladin",
+   "as": "np2",
+   "controller": "p2"
+  },
+  {
+   "add": "Cloister Gargoyle",
+   "as": "cp2",
+   "controller": "p2"
+  },
+  {
+   "add": "Gloom Stalker",
+   "as": "gp2",
+   "controller": "p2"
+  },
+  {
+   "add": "Colossal Dreadmaw",
+   "as": "cdp2",
+   "controller": "p2"
+  },
+  {
+   "add": "Precipitous Drop",
+   "as": "pd",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@pd",
+    "@cdp2"
+   ]
+  },
+  {
+   "add": "Precipitous Drop",
+   "as": "pd2",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@pd2",
+    "@cdp1"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasCompletedDungeon",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Nadaar, Selfless Paladin",
+   "of": "player_0",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_0",
+   "final": {
+    "power": 4,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gloom Stalker",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Colossal Dreadmaw",
+   "of": "player_1",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Colossal Dreadmaw",
+   "of": "player_0",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_1",
+   "final": {
+    "power": 0,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Cloister Gargoyle",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gloom Stalker",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gloom Stalker",
+   "of": "player_1",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  }
+ ]
+}

@@ -1,8 +1,15 @@
 {
  "name": "Short-name self references — Maarika and Óin",
- "notes": "Fourth sweep list (2026-10-06). A card that gives its full name once and its short name afterwards (\"Maarika, Brutal Gladiator must be blocked if able. … Maarika has indestructible\") only had the full name read as itself, so the second sentence did nothing; and \\b never matched before the accented letter in \"Óin\". Both now parse. The first word of a name is not treated as a short name when it is a type word (Rat Colony's \"each other Rat\").",
+ "notes": "Fourth sweep list (2026-10-06). A card that gives its full name once and its short name afterwards (\"Maarika, Brutal Gladiator must be blocked if able. … Maarika has indestructible\") only had the full name read as itself, so the second sentence did nothing; and \\b never matched before the accented letter in \"Óin\". Both now parse. The first word of a name is not treated as a short name when it is a type word (Rat Colony's \"each other Rat\"). (Óin has haste while you have an enduring story.)",
  "recipe": {
   "steps": [
+   {
+    "call": [
+     "updateGameState",
+     "hasEnduringStory",
+     true
+    ]
+   },
    {
     "add": "Maarika, Brutal Gladiator",
     "as": "maarika"
@@ -68,7 +75,8 @@
       "grid": "https://cards.scryfall.io/grid/front/8/6/86123ab7-ee60-4ef2-8467-1ad420213eb1.webp?1783917774",
       "display": "https://cards.scryfall.io/display/front/8/6/86123ab7-ee60-4ef2-8467-1ad420213eb1.webp?1783917774",
       "art": "https://cards.scryfall.io/art/front/8/6/86123ab7-ee60-4ef2-8467-1ad420213eb1.webp?1783917774",
-      "crop": "https://cards.scryfall.io/crop/front/8/6/86123ab7-ee60-4ef2-8467-1ad420213eb1.webp?1783917774"
+      "crop": "https://cards.scryfall.io/crop/front/8/6/86123ab7-ee60-4ef2-8467-1ad420213eb1.webp?1783917774",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/6/86123ab7-ee60-4ef2-8467-1ad420213eb1.jpg?1783917774"
      },
      "mana_cost": "{2}{B}{R}{G}",
      "cmc": 5,
@@ -155,19 +163,19 @@
      "textless": false,
      "booster": false,
      "story_spotlight": false,
-     "edhrec_rank": 10632,
+     "edhrec_rank": 10929,
      "preview": {
       "source": "Wizards of the Coast",
       "source_uri": "https://www.twitch.tv/videos/1678101037",
       "previewed_at": "2022-12-13"
      },
      "prices": {
-      "usd": "2.43",
+      "usd": "2.00",
       "usd_foil": null,
       "usd_etched": null,
-      "eur": "1.04",
+      "eur": "0.81",
       "eur_foil": null,
-      "tix": "0.37"
+      "tix": "0.48"
      },
      "related_uris": {
       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMaarika%252C%2BBrutal%2BGladiator",
@@ -192,17 +200,30 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
     "hasXValue": false,
     "xValue": null,
     "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
+    "chosenExileIndex": null,
     "chosenLandType": null,
     "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -211,10 +232,12 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
     "copyTargetPermId": null,
+    "refPermId": null,
     "choices": null,
     "firedAtSnapshot": null
    },
@@ -250,7 +273,8 @@
       "grid": "https://cards.scryfall.io/grid/front/9/9/9984b9ef-e81c-48f4-aa33-0504171a2d3c.webp?1785496200",
       "display": "https://cards.scryfall.io/display/front/9/9/9984b9ef-e81c-48f4-aa33-0504171a2d3c.webp?1785496200",
       "art": "https://cards.scryfall.io/art/front/9/9/9984b9ef-e81c-48f4-aa33-0504171a2d3c.webp?1785496200",
-      "crop": "https://cards.scryfall.io/crop/front/9/9/9984b9ef-e81c-48f4-aa33-0504171a2d3c.webp?1785496200"
+      "crop": "https://cards.scryfall.io/crop/front/9/9/9984b9ef-e81c-48f4-aa33-0504171a2d3c.webp?1785496200",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/9/9984b9ef-e81c-48f4-aa33-0504171a2d3c.jpg?1785496200"
      },
      "mana_cost": "{1}{R}",
      "cmc": 2,
@@ -278,7 +302,7 @@
       "legacy": "legal",
       "pauper": "legal",
       "vintage": "legal",
-      "penny": "legal",
+      "penny": "not_legal",
       "commander": "legal",
       "oathbreaker": "legal",
       "standardbrawl": "legal",
@@ -340,19 +364,19 @@
      "promo_types": [
       "universesbeyond"
      ],
-     "edhrec_rank": 11629,
+     "edhrec_rank": 10104,
      "preview": {
       "source": "RobertRedBeardMTG",
       "source_uri": "https://www.instagram.com/p/DbVtsM5jd2K/?igsh=MXBma2VybTM4cXozcA==",
       "previewed_at": "2026-07-30"
      },
      "prices": {
-      "usd": "0.19",
-      "usd_foil": "0.28",
+      "usd": "0.24",
+      "usd_foil": "0.27",
       "usd_etched": null,
       "eur": "0.05",
-      "eur_foil": "0.16",
-      "tix": "0.01"
+      "eur_foil": "0.12",
+      "tix": "0.03"
      },
      "related_uris": {
       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3D%25C3%2593in%2Bthe%2BBrave",
@@ -377,17 +401,30 @@
     "counterTimestamps": {},
     "isFaceDown": false,
     "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
     "roomLocked": null,
     "cdaUserValue": null,
     "classLevel": null,
     "hasXValue": false,
     "xValue": null,
     "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
     "chosenCreatureType": null,
     "chosenColor": null,
     "chosenCardName": null,
+    "chosenExileIndex": null,
     "chosenLandType": null,
     "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
     "targetOpponentPlayerId": null,
     "targetPlayerId": null,
     "enchantedPlayerId": null,
@@ -396,10 +433,12 @@
     "multiTarget": null,
     "slotTargets": {},
     "modalTargets": {},
+    "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
     "copyTargetPermId": null,
+    "refPermId": null,
     "choices": null,
     "firedAtSnapshot": null
    }
@@ -418,12 +457,16 @@
      "isYourTurn": true,
      "isMonarch": false,
      "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": true,
+     "hasMaxSpeed": false,
      "poisonCounters": 0,
      "experienceCounters": 0,
      "customCounters": {}
     },
     "commanders": [],
     "graveyard": [],
+    "libraryTop": null,
     "emblems": []
    }
   ],
@@ -493,7 +536,6 @@
      ],
      "abilities": [
       "Storied",
-      "As long as you have an enduring story, this card gets +1/+0 and has haste.",
       "{1}, {T}, Discard a card: Draw a card.",
       "Haste"
      ]

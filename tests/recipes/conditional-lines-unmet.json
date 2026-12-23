@@ -1,0 +1,52 @@
+{
+ "name": "Conqueror's Flail, Novice Knight, Karsus Depthguard: the line holds not",
+ "notes": "Lines the board shows dimmed or not: attached to a creature, enchanted or equipped, power 5 or greater (the power layer 7 leaves).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Karsus Depthguard",
+   "as": "kd",
+   "controller": "p1"
+  },
+  {
+   "add": "Novice Knight",
+   "as": "nk",
+   "controller": "p1"
+  },
+  {
+   "add": "Conqueror's Flail",
+   "as": "cf",
+   "controller": "p1"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "bs",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Conqueror's Flail",
+   "lines": {
+    "As long as this Equipment is attached to a creature": false
+   }
+  },
+  {
+   "conditional": "Novice Knight",
+   "lines": {
+    "As long as this creature is enchanted or equipped": false
+   }
+  },
+  {
+   "conditional": "Karsus Depthguard",
+   "lines": {
+    "As long as this creature's power is 5": false
+   }
+  }
+ ]
+}

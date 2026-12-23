@@ -12,6 +12,7 @@
 A recipe is { name, notes, steps, asserts }. Steps are documented in tests/harness.js.
 Asserts are the hand-written facts the fixture exists to protect, checked on every run:
     { "perm": "Grizzly Bears", "final": { "power": 3, "toughness": 3 } }
+        (with "of": "player_1", that player's, where two players control one of the name)
     { "effect": { "source": "Glorious Anthem", "layer": "7c", "type": "modify_pt" } }
     { "order": { "4": ["Conversion", "Blood Moon"] } }
     { "triggerCondition": { "perm": "Reaper of Night B", "trigger": 0 }, "is": false }
@@ -31,7 +32,7 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         Archmagi", "kind": "equip", "equip": 1 }, 0-based in text order; empty when blocked. A
         copy card's copy picker: { "kind": "copy" } (a graveyard or exile copy's by card name); the
         reference picker ("choose…": Belligerent Yearling, Goblin War Cry's chosen creature):
-        { "kind": "ref" }; the player picker of "target player / target
+        { "kind": "ref" }; soulbond's "Paired with" list: { "kind": "pair" }; the player picker of "target player / target
         opponent gains control of", of "creatures target opponent controls …" and of an "Enchant
         player / opponent" Aura, and the "As this enters, choose a player / an opponent" box:
         { "kind": "players" }, by player name; the text-change pop-up's
@@ -495,11 +496,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
                     short(a['triggerCondition']), short(a.get('is')), short(found[0]['result']), found[0]['condition']))
             continue
         if 'perm' in a:
-            found = [p for p in actual['permanents'] if p['perm'] == a['perm']]
+            found = [p for p in actual['permanents'] if p['perm'] == a['perm'] and ('of' not in a or p['final'].get('controller') == a['of'])]
             if not found:
                 out.append('assert: no permanent named %s' % a['perm'])
                 continue
-            spec = {k: v for k, v in a.items() if k != 'perm'}
+            spec = {k: v for k, v in a.items() if k not in ('perm', 'of')}
             if not matches(spec, found[0]):
                 got = {k: found[0].get(k) for k in spec}
                 if 'final' in spec and isinstance(found[0].get('final'), dict):

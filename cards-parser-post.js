@@ -300,6 +300,11 @@ function _markCharacteristicDefining(effects, permanent) {
 
 function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, contentPos) {
   const _oracle = (oracleText || '').toLowerCase();
+  // "Equipped creature can't be blocked as long as its power is 3 or less" (Thieves' Tools): power is what layer 7 leaves. (A spell or a fired
+  // ability reads the board it was cast or fired on.)
+  if (permanent && !permanent.isSpell && !permanent.isManualEffect) {
+    for (const e of effects) if (e.layer === '6' && e.asLongAsCondition && e.asLongAsCondition._afterPT) e._judgedAfterPT = true;
+  }
   // "…, loses all abilities, and gains flying" (Dance of the Skywise, Dragonshift): effects of
   // one source apply in list order, so the loss must stand before the grant it leaves alone.
   // ('gains equip {3} and "Equipped creature gets +3/+3" and loses all other abilities' — The

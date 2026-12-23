@@ -1,0 +1,212 @@
+{
+ "name": "What any player, no opponent, that player or its controller controls",
+ "notes": "Knight of Grace, Erebos's Titan, Favorable Destiny, Predator's Gambit, Sheltering Prayers, Limited Resources, Common Cause, Multiclass Baldric's full party: not read, so always on. Player 1 has creatures, Player 2 one, Player 3 none.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Knight of Grace",
+   "as": "kg",
+   "controller": "p1"
+  },
+  {
+   "add": "Knight of Malice",
+   "as": "km",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b1",
+   "controller": "p1"
+  },
+  {
+   "add": "Favorable Destiny",
+   "as": "fd",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fd",
+    "@kg"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w2",
+   "controller": "p2"
+  },
+  {
+   "add": "Favorable Destiny",
+   "as": "fd2",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fd2",
+    "@w2"
+   ]
+  },
+  {
+   "add": "Predator's Gambit",
+   "as": "pg",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@pg",
+    "@w2"
+   ]
+  },
+  {
+   "add": "Predator's Gambit",
+   "as": "pg2",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@pg2",
+    "@b1"
+   ]
+  },
+  {
+   "add": "Island",
+   "as": "i0",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i1",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i2",
+   "controller": "p1"
+  },
+  {
+   "add": "Island",
+   "as": "i3",
+   "controller": "p1"
+  },
+  {
+   "add": "Forest",
+   "as": "f",
+   "controller": "p2"
+  },
+  {
+   "add": "Sheltering Prayers",
+   "as": "sp",
+   "controller": "p1"
+  },
+  {
+   "add": "Limited Resources",
+   "as": "lr",
+   "controller": "p1"
+  },
+  {
+   "add": "Erebos's Titan",
+   "as": "et",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Knight of Grace",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Knight of Malice",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Knight of Grace",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Shroud"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Shroud"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Intimidate"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Intimidate"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Shroud"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Island A",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Shroud"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Limited Resources",
+   "lines": {
+    "Players can't play lands": false
+   }
+  },
+  {
+   "perm": "Erebos's Titan",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -34,7 +34,7 @@ function _phoneLayersItem() {
 
 function _phoneChoicesItem(permId) {
   const row = isPhoneLayout() && document.querySelector(`.ts-item[data-id="${CSS.escape(permId)}"]`);
-  if (!row || !row.querySelector('select, input, .ts-actions button, .modal-mode-btn')) return [];
+  if (!row || !row.querySelector('select, input, .ts-actions button, .cda-counter-row button, .modal-mode-btn')) return [];
   return [{ label: 'Targets and choices', run: () => {
     showPhoneView('cards');
     const now = document.querySelector(`.ts-item[data-id="${CSS.escape(permId)}"]`);

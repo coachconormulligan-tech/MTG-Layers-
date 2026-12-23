@@ -1,0 +1,265 @@
+{
+ "name": "Cards exiled with it by number and by card type, and a card an opponent owns in exile",
+ "notes": "Keen-Eyed Curator, Veteran Survivor, Warden of the Beyond. Player 1 owns the only cards in exile.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Keen-Eyed Curator",
+   "as": "kc",
+   "controller": "p1"
+  },
+  {
+   "add": "Keen-Eyed Curator",
+   "as": "kc2",
+   "controller": "p2"
+  },
+  {
+   "add": "Veteran Survivor",
+   "as": "vs",
+   "controller": "p1"
+  },
+  {
+   "add": "Veteran Survivor",
+   "as": "vs2",
+   "controller": "p2"
+  },
+  {
+   "add": "Warden of the Beyond",
+   "as": "wb",
+   "controller": "p1"
+  },
+  {
+   "add": "Warden of the Beyond",
+   "as": "wb2",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Ornithopter"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_1",
+    "@kc"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Lightning Bolt"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_2",
+    "@kc"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Forest"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_3",
+    "@kc"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_4",
+    "@kc2"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Forest"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_5",
+    "@kc2"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_6",
+    "@kc2"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Ornithopter"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_7",
+    "@kc2"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_8",
+    "@vs"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_9",
+    "@vs"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_10",
+    "@vs"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_11",
+    "@vs2"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_12",
+    "@vs2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Keen-Eyed Curator",
+   "of": "player_0",
+   "final": {
+    "power": 7,
+    "toughness": 7
+   }
+  },
+  {
+   "perm": "Veteran Survivor",
+   "of": "player_0",
+   "final": {
+    "power": 5,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Veteran Survivor",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Veteran Survivor",
+   "of": "player_1",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Warden of the Beyond",
+   "of": "player_0",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Warden of the Beyond",
+   "of": "player_1",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Keen-Eyed Curator",
+   "of": "player_1",
+   "final": {
+    "power": 7,
+    "toughness": 7
+   }
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "name": "The same conditions, unmet",
+ "notes": "Player 2 controls a white creature; Player 1 no artifact, enchantment, Island, other Merfolk, other Wolf, level or other counter, or legendary Samurai. Goblin Caves is on a Forest.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Kavu Runner",
+   "as": "kr",
+   "controller": "p1"
+  },
+  {
+   "add": "Vexing Beetle",
+   "as": "vb",
+   "controller": "p1"
+  },
+  {
+   "add": "Doctor Doom",
+   "as": "dd",
+   "controller": "p1"
+  },
+  {
+   "add": "Flutterfox",
+   "as": "ff",
+   "controller": "p1"
+  },
+  {
+   "add": "Forest",
+   "as": "fo",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Caves",
+   "as": "gc",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@gc",
+    "@fo"
+   ]
+  },
+  {
+   "add": "Silvercoat Lion",
+   "as": "sl",
+   "controller": "p2"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "gp",
+   "controller": "p1"
+  },
+  {
+   "add": "Hungry Ridgewolf",
+   "as": "hr",
+   "controller": "p1"
+  },
+  {
+   "add": "Kumena's Speaker",
+   "as": "ks",
+   "controller": "p1"
+  },
+  {
+   "add": "Champion's Drake",
+   "as": "cd",
+   "controller": "p1"
+  },
+  {
+   "add": "Formation Breaker",
+   "as": "fb",
+   "controller": "p1"
+  },
+  {
+   "add": "Gray Harbor Merfolk",
+   "as": "gh",
+   "controller": "p2"
+  },
+  {
+   "add": "Konda's Hatamoto",
+   "as": "kh",
+   "controller": "p1"
+  },
+  {
+   "add": "Drill-Skimmer",
+   "as": "ds",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Kavu Runner",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Vexing Beetle",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Doctor Doom",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Flutterfox",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Hungry Ridgewolf",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hungry Ridgewolf",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Kumena's Speaker",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Champion's Drake",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Drill-Skimmer",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Shroud"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Formation Breaker",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Gray Harbor Merfolk",
+   "final": {
+    "power": 0,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Konda's Hatamoto",
+   "final": {
+    "power": 1,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Konda's Hatamoto",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  }
+ ]
+}

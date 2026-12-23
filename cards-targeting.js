@@ -261,6 +261,21 @@ function getRefCandidates(sourceId) {
   });
 }
 
+/* Which creatures a creature with soulbond may be paired with (CR 702.95a): another creature its controller controls that is not paired
+   with a third. None for a creature without soulbond, unless it is paired and neither has soulbond any more (the pair stands). */
+function getPairCandidates(permId) {
+  const states = Battlefield.getAllFinalStates(), st = states.get(permId), perm = Battlefield.getPermById(permId);
+  const bonds = (s) => !!s && (s.abilities || []).some(a => /^soulbond\b/i.test(a));
+  if (!st || !perm || perm.phasedOut || !(st.types || []).includes('Creature')) return [];
+  if (!bonds(st) && (!perm.pairedWith || bonds(states.get(perm.pairedWith)))) return [];
+  return Battlefield.permanents.filter(p => {
+    const s = states.get(p.id);
+    if (p.id === permId || !_isPermanent(p) || p.phasedOut || !s || !(s.types || []).includes('Creature') || s.controller !== st.controller) return false;
+    const stack = Battlefield.getStack(p.id);
+    return (!stack || stack[0] === p.id) && (!p.pairedWith || p.pairedWith === permId);
+  });
+}
+
 /* "Audit Bear A [Player 2]" - how a permanent is named in a picker. The modal-mode picker leaves
    the player off. */
 /* What a target restriction is asked about a candidate. The pickers' own tState carries only

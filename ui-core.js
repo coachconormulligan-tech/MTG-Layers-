@@ -127,6 +127,7 @@ function _doRenderAll() {
   // And a permanent that became a copy, or stopped being one, has that card's effects and pickers (CR 707.2).
   Battlefield.syncCopies();
   Battlefield.syncDurations();
+  Battlefield.syncPairs();
   Battlefield.syncCombat();
   renderPlayerTabs();
   renderBattlefield();

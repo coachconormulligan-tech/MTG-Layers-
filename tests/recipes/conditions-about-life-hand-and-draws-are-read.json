@@ -1,0 +1,275 @@
+{
+ "name": "Life against the starting life, cards in hand against each opponent, cards drawn this turn",
+ "notes": "Path of Bravery, Bane and Anya, Okina Nightwatch, Evangel of Synthesis: not read, so always on. Player 1 has 20 life of 20, 5 cards in hand and 2 drawn; Player 2 has 9 life, 5 cards and 1 drawn; Player 3 10 life and 4 cards.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Bane, Lord of Darkness",
+   "as": "banep1",
+   "controller": "p1"
+  },
+  {
+   "add": "Bane, Lord of Darkness",
+   "as": "banep2",
+   "controller": "p2"
+  },
+  {
+   "add": "Bane, Lord of Darkness",
+   "as": "banep3",
+   "controller": "p3"
+  },
+  {
+   "add": "Path of Bravery",
+   "as": "pb1",
+   "controller": "p1"
+  },
+  {
+   "add": "Path of Bravery",
+   "as": "pb2",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b1",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g2",
+   "controller": "p2"
+  },
+  {
+   "add": "Anya, Merciless Angel",
+   "as": "a1",
+   "controller": "p1"
+  },
+  {
+   "add": "Anya, Merciless Angel",
+   "as": "a2",
+   "controller": "p2"
+  },
+  {
+   "add": "Okina Nightwatch",
+   "as": "o1",
+   "controller": "p1"
+  },
+  {
+   "add": "Okina Nightwatch",
+   "as": "o3",
+   "controller": "p3"
+  },
+  {
+   "add": "Evangel of Synthesis",
+   "as": "e1",
+   "controller": "p1"
+  },
+  {
+   "add": "Evangel of Synthesis",
+   "as": "e2",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    5
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "drawsThisTurn",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    9
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    4
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "drawsThisTurn",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    10
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    4
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bane, Lord of Darkness",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Bane, Lord of Darkness",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Bane, Lord of Darkness",
+   "of": "player_2",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Anya, Merciless Angel",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Anya, Merciless Angel",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Okina Nightwatch",
+   "of": "player_0",
+   "final": {
+    "power": 8,
+    "toughness": 7
+   }
+  },
+  {
+   "perm": "Okina Nightwatch",
+   "of": "player_2",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Evangel of Synthesis",
+   "of": "player_0",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Evangel of Synthesis",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Evangel of Synthesis",
+   "of": "player_1",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Evangel of Synthesis",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  }
+ ]
+}

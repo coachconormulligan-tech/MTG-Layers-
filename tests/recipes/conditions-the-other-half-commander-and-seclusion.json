@@ -1,0 +1,77 @@
+{
+ "name": "Gray Harbor Merfolk with a commander, Homicidal Seclusion with one creature",
+ "notes": "The met half of two conditions.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "addCommander",
+    "card:Isamaru, Hound of Konda"
+   ]
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "is",
+   "controller": "p1"
+  },
+  {
+   "add": "Gray Harbor Merfolk",
+   "as": "gh",
+   "controller": "p1"
+  },
+  {
+   "add": "Homicidal Seclusion",
+   "as": "hs",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "gb",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gray Harbor Merfolk",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Isamaru, Hound of Konda",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

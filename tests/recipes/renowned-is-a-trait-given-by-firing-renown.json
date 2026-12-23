@@ -1,0 +1,180 @@
+{
+ "name": "Renowned: Goblin Glory Chaser and Honored Hierarch before and after Renown is fired",
+ "notes": "CR 702.112: \"Renown N\" is a trigger known by its keyword alone; firing it gives the Renowned trait, as Monstrosity gives Monstrous (the +1/+1 counters stay the player's). \"As long as this creature is renowned\" and a trigger's \"if it's renowned\" read the trait. Aragorn gives attacking creatures renown 1; the ability is offered on them, and a creature renowned stays so.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Goblin Glory Chaser",
+   "as": "g1",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Glory Chaser",
+   "as": "g2",
+   "controller": "p2"
+  },
+  {
+   "add": "Honored Hierarch",
+   "as": "h1",
+   "controller": "p1"
+  },
+  {
+   "add": "Honored Hierarch",
+   "as": "h2",
+   "controller": "p2"
+  },
+  {
+   "add": "Consul's Lieutenant",
+   "as": "c1",
+   "controller": "p1"
+  },
+  {
+   "add": "Consul's Lieutenant",
+   "as": "c2",
+   "controller": "p2"
+  },
+  {
+   "add": "Citadel Castellan",
+   "as": "cc",
+   "controller": "p1"
+  },
+  {
+   "add": "Aragorn, Hornburg Hero",
+   "as": "ar",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "gb",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "hg",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@gb"
+   ]
+  },
+  {
+   "fire": "@g1",
+   "trigger": 0
+  },
+  {
+   "fire": "@h1",
+   "trigger": 0
+  },
+  {
+   "fire": "@c1",
+   "trigger": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Glory Chaser",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Glory Chaser",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Glory Chaser",
+   "of": "player_0",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Goblin Glory Chaser",
+   "of": "player_0",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Renowned"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Glory Chaser",
+   "of": "player_1",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Renowned"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Honored Hierarch",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "{T}: Add one mana of any color"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Honored Hierarch",
+   "of": "player_1",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vigilance",
+      "{T}: Add one mana of any color"
+     ]
+    }
+   }
+  },
+  {
+   "triggers": "Citadel Castellan",
+   "are": [
+    "If this creature isn't renowned, put 2 +1/+1 counters on it and it becomes renowned."
+   ]
+  },
+  {
+   "triggers": "Grizzly Bears",
+   "are": [
+    "If this creature isn't renowned, put 1 +1/+1 counter on it and it becomes renowned."
+   ]
+  },
+  {
+   "triggers": "Hill Giant",
+   "are": []
+  }
+ ]
+}

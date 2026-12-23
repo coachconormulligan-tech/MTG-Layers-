@@ -1,0 +1,269 @@
+{
+ "name": "\"Exactly one tide counter\", \"no shell counters\", \"five or more growth counters\", counters among your creatures",
+ "notes": "Each condition was not read, so its effect was always on. Every card stands on both sides, or twice, with the counters it asks for and without.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Homarid",
+   "as": "h1",
+   "controller": "p1"
+  },
+  {
+   "add": "Homarid",
+   "as": "h2",
+   "controller": "p1"
+  },
+  {
+   "add": "Homarid",
+   "as": "h3",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h2",
+    "tide"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h3",
+    "tide",
+    3
+   ]
+  },
+  {
+   "add": "Roc Hatchling",
+   "as": "roc",
+   "controller": "p1"
+  },
+  {
+   "add": "Roc Hatchling",
+   "as": "roc0",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@roc",
+    "shell",
+    4
+   ]
+  },
+  {
+   "add": "Hundred-Battle Veteran",
+   "as": "v1",
+   "controller": "p1"
+  },
+  {
+   "add": "Hundred-Battle Veteran",
+   "as": "v2",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "bears",
+   "controller": "p1"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "wurm",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@bears",
+    "charge"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@bears",
+    "oil"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@wurm",
+    "charge",
+    3
+   ]
+  },
+  {
+   "add": "Comforting Counsel",
+   "as": "cc",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@cc",
+    "growth",
+    4
+   ]
+  },
+  {
+   "add": "Tom Bombadil",
+   "as": "tom",
+   "controller": "p1"
+  },
+  {
+   "add": "Tom Bombadil",
+   "as": "tom2",
+   "controller": "p2"
+  },
+  {
+   "add": "The Eldest Reborn",
+   "as": "saga",
+   "controller": "p1"
+  },
+  {
+   "add": "History of Benalia",
+   "as": "saga2",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@saga",
+    "lore",
+    2
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@saga2",
+    "lore",
+    1
+   ]
+  },
+  {
+   "add": "Obscura Ascendancy",
+   "as": "oa",
+   "controller": "p2"
+  },
+  {
+   "add": "Kami of Old Stone",
+   "as": "kami",
+   "controller": "p2"
+  },
+  {
+   "add": "Comforting Counsel",
+   "as": "cc1",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@cc1",
+    "growth",
+    5
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@oa",
+    "soul",
+    5
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Homarid A",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Homarid B",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Homarid C",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Roc Hatchling A",
+   "final": {
+    "power": 3,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Roc Hatchling B",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Roc Hatchling B",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Roc Hatchling A",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hundred-Battle Veteran",
+   "of": "player_0",
+   "final": {
+    "power": 9,
+    "toughness": 9
+   }
+  },
+  {
+   "perm": "Hundred-Battle Veteran",
+   "of": "player_1",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Kami of Old Stone",
+   "final": {
+    "power": 4,
+    "toughness": 10
+   }
+  }
+ ]
+}

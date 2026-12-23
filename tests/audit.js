@@ -653,10 +653,12 @@ function sourceChangedByOwnText(ctx, base) {
   if (!base) return false;
   const now = sourceChangeKeys(ctx);
   if (!now) return false;
+  // (An Equipment attached gets a new timestamp, and so do its effects: The Aetherspark.)
+  const own = new Set(Battlefield.effects.filter(e => e.sourceId === ctx.sourceId).map(e => Number(e.timestamp)));
   const diff = [...now.keys].filter(k => !base.keys.has(k)).concat([...base.keys].filter(k => !now.keys.has(k)));
   return diff.length > 0 && diff.every(k => {
     const f = k.split('|');
-    return f[1] === String(ctx.sourceId) && Number(f[2]) === Number(base.ts);
+    return f[1] === String(ctx.sourceId) && (Number(f[2]) === Number(base.ts) || own.has(Number(f[2])));
   });
 }
 
@@ -2417,6 +2419,7 @@ function roundTripUnit(u, id, opts) {
   for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function') saved[k] = Battlefield[k];
   try {
     Battlefield.syncDurations();
+    Battlefield.syncPairs();
     Battlefield.syncCombat();
     const before = rtFull(id);
     const ts = me.timestamp;
@@ -2479,6 +2482,9 @@ function rtOwnSetup(perm) {
   Battlefield._invalidate();
   const cp = rtPickCopy(perm.id);
   if (cp) picks.push(cp);
+  // Soulbond's "Paired with" (Battlefield.setPaired).
+  const pairs = getPairCandidates(perm.id);
+  if (pairs.length) { Battlefield.setPaired(perm.id, pairs[pairs.length - 1].id); picks.push('paired with = ' + rtName(pairs[pairs.length - 1].id)); }
   return picks;
 }
 function roundTripOwn(card, faceIndex, rec, face) {

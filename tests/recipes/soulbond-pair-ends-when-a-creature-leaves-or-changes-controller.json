@@ -1,0 +1,161 @@
+{
+ "name": "A pair is over once one of the two is no longer yours, or is gone",
+ "notes": "CR 702.95e. Player 2 takes Grizzly Bears with Control Magic, and Goblin Piker leaves the battlefield. Hill Giant was paired with Druid's Familiar, then Nearheath Pilgrim with Hill Giant: a creature is in one pair only.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Trusted Forcemage",
+   "as": "force",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears",
+   "controller": "p1"
+  },
+  {
+   "add": "Wolfir Silverheart",
+   "as": "wolf",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "Goblin Piker",
+   "controller": "p1"
+  },
+  {
+   "add": "Druid's Familiar",
+   "as": "fam",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "Hill Giant",
+   "controller": "p1"
+  },
+  {
+   "add": "Nearheath Pilgrim",
+   "as": "pil",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setPaired",
+    "@force",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "setPaired",
+    "@wolf",
+    "@Goblin Piker"
+   ]
+  },
+  {
+   "call": [
+    "setPaired",
+    "@fam",
+    "@Hill Giant"
+   ]
+  },
+  {
+   "call": [
+    "setPaired",
+    "@pil",
+    "@Hill Giant"
+   ]
+  },
+  {
+   "add": "Control Magic",
+   "as": "cm",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@cm",
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@Goblin Piker"
+   ]
+  },
+  {
+   "call": [
+    "syncPairs"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@cm"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Trusted Forcemage",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Wolfir Silverheart",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Druid's Familiar",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Nearheath Pilgrim",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Lifelink"
+     ]
+    }
+   }
+  }
+ ]
+}

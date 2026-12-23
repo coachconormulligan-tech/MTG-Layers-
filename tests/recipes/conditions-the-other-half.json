@@ -1,0 +1,243 @@
+{
+ "name": "The other half: defending player, attachments, exile and attacking alone",
+ "notes": "What the other recipes of 2026-12-23 test one way only. Met: Hazy Homunculus, Ayesha Tanaka, Hooded Horror, Security Bypass, Gray Harbor Merfolk, Novice Knight, Conqueror's Flail. Unmet: Keen-Eyed Curator (three card types), Player 2's Conqueror's Flail and Novice Knight, Homicidal Seclusion with several creatures.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Hazy Homunculus",
+   "as": "hh",
+   "controller": "p1"
+  },
+  {
+   "add": "Ayesha Tanaka, Armorer",
+   "as": "at",
+   "controller": "p1"
+  },
+  {
+   "add": "Hooded Horror",
+   "as": "ho",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "hg",
+   "controller": "p1"
+  },
+  {
+   "add": "Security Bypass",
+   "as": "sb",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@sb",
+    "@hg"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@hg"
+   ]
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o0",
+   "controller": "p2"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o1",
+   "controller": "p2"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o2",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g0",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g1",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g2",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g3",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g4",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g5",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g6",
+   "controller": "p2"
+  },
+  {
+   "add": "Forest",
+   "as": "f",
+   "controller": "p2"
+  },
+  {
+   "add": "Keen-Eyed Curator",
+   "as": "kc",
+   "controller": "p1"
+  },
+  {
+   "add": "Homicidal Seclusion",
+   "as": "hs",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Ornithopter"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_1",
+    "@kc"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_2",
+    "@kc"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Lightning Bolt"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_3",
+    "@kc"
+   ]
+  },
+  {
+   "add": "Novice Knight",
+   "as": "nk",
+   "controller": "p1"
+  },
+  {
+   "add": "Holy Strength",
+   "as": "st",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@st",
+    "@nk"
+   ]
+  },
+  {
+   "add": "Novice Knight",
+   "as": "nk2",
+   "controller": "p2"
+  },
+  {
+   "add": "Conqueror's Flail",
+   "as": "cf",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@cf",
+    "@nk"
+   ]
+  },
+  {
+   "add": "Conqueror's Flail",
+   "as": "cf2",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Hazy Homunculus",
+   "lines": {
+    "This creature can't be blocked": true
+   }
+  },
+  {
+   "conditional": "Ayesha Tanaka, Armorer",
+   "lines": {
+    "This card can't be blocked": true
+   }
+  },
+  {
+   "conditional": "Hooded Horror",
+   "lines": {
+    "This creature can't be blocked": true
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Keen-Eyed Curator",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

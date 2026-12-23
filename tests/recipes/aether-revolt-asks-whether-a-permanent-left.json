@@ -1,0 +1,58 @@
+{
+ "name": "Aether Revolt asks whether a permanent left the battlefield this turn, and so does a copy of it",
+ "notes": "The site does not record what left the battlefield this turn, so the card asks (No to begin). The \"as long as\" was dropped, and the replacement effect always on. The first is at Yes, the second at No; the copy is at Yes, also once saved and reopened.",
+ "steps": [
+  {
+   "add": "Aether Revolt",
+   "as": "a"
+  },
+  {
+   "add": "Aether Revolt",
+   "as": "b"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@a",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@c",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Aether Revolt A",
+   "lines": {
+    "Revolt — As long as a permanent left": true
+   }
+  },
+  {
+   "conditional": "Aether Revolt B",
+   "lines": {
+    "Revolt — As long as a permanent left": false
+   }
+  },
+  {
+   "conditional": "Copy Enchantment",
+   "lines": {
+    "Revolt — As long as a permanent left": true
+   }
+  }
+ ]
+}

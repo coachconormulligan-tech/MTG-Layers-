@@ -842,21 +842,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   // creature types among creatures you control (CR 700.8), as many as can be matched. The types
   // are read off the card's own reminder text, so none is named here.
   const partyTypes = /^creatures? in your party$/.test(rawDesc) ? _partyTypesOf(srcPermId) : null;
-  if (partyTypes) {
-    const slots = partyTypes.map(() => null);
-    const mine = [...allStates].filter(([, st]) => st.controller === ctrlId && st.types.includes('Creature'));
-    const place = (i, seen) => {
-      const subs = mine[i][1].subtypes || [];
-      for (let k = 0; k < slots.length; k++) {
-        if (!subs.includes(partyTypes[k]) || seen.has(k)) continue;
-        seen.add(k);
-        if (slots[k] === null || place(slots[k], seen)) { slots[k] = i; return true; }
-      }
-      return false;
-    };
-    for (let i = 0; i < mine.length; i++) place(i, new Set());
-    return slots.filter(x => x !== null).length;
-  }
+  if (partyTypes) return _partySize(partyTypes, allStates, ctrlId);
   // "for each creature it is blocking" (Guardian of the Gateless): the attacker it blocks.
   if (/^creatures? (?:it|that creature) is blocking$/.test(rawDesc)) {
     return (selfState.traits || []).includes('Blocking') && selfState.blockingId ? 1 : 0;
@@ -920,6 +906,24 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
 
   return null; // couldn't auto-compute; fall back to user input
 }
+
+/* How many creatures a player's party has (CR 700.8): up to one of each of `types`, a creature standing for one of them only. */
+function _partySize(types, allStates, playerId) {
+  const slots = types.map(() => null);
+  const mine = [...allStates].filter(([, st]) => st.controller === playerId && st.types.includes('Creature'));
+  const place = (i, seen) => {
+    const subs = mine[i][1].subtypes || [];
+    for (let k = 0; k < slots.length; k++) {
+      if (!subs.includes(types[k]) || seen.has(k)) continue;
+      seen.add(k);
+      if (slots[k] === null || place(slots[k], seen)) { slots[k] = i; return true; }
+    }
+    return false;
+  };
+  for (let i = 0; i < mine.length; i++) place(i, new Set());
+  return slots.filter(x => x !== null).length;
+}
+const PARTY_TYPES = ['Cleric', 'Rogue', 'Warrior', 'Wizard'];   // a full party's (CR 700.8), for a card without the reminder text
 
 /* The creature types of a party, from the reminder text of the card with the count ("Your party
    consists of up to one each of …", CR 700.8a; a fired ability's or spell's source card), or

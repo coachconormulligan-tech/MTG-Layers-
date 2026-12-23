@@ -1,0 +1,109 @@
+{
+ "name": "Two creatures attack, so neither attacks alone, and a Cyclops with two blockers",
+ "notes": "The other half of \"Attacking alone, not attacking or blocking\".",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Dream Prowler",
+   "as": "dp",
+   "controller": "p1"
+  },
+  {
+   "add": "Intrepid Ace",
+   "as": "ia",
+   "controller": "p1"
+  },
+  {
+   "add": "Rampaging Cyclops",
+   "as": "rc",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b1",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "b2",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@dp"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@ia"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@rc"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b1"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b1",
+    "@rc"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b2"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b2",
+    "@rc"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Dream Prowler",
+   "lines": {
+    "This creature can't be blocked": false
+   }
+  },
+  {
+   "perm": "Intrepid Ace",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Rampaging Cyclops",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  }
+ ]
+}

@@ -30,6 +30,8 @@ function fireTriggeredAbility(permId, abilityIdx) {
   const t = Battlefield.triggersOf(permId, fState.abilities).find(tr => tr.index === abilityIdx);
   if (!t) return;
   if (t.triggerLimit !== null && Battlefield.getTriggerCount(permId, abilityIdx) >= t.triggerLimit) return;
+  // Renown: the Renowned trait, no pseudo-permanent (as Monstrosity below).
+  if (t.isRenown) { if (Battlefield.becomeRenowned(permId)) _evaluateAndRender(); return; }
   // An "if [condition]," prefix that is evaluable and false: do nothing.
   const ifCondMatch = t.effectText.match(/^if\s+([^,]+),\s*/i);
   if (ifCondMatch && _evaluateTriggerCondition(ifCondMatch[1].trim(), fState) === false) return;
@@ -370,7 +372,7 @@ function _updateAbilityPopupContent() {
     rowsHtml += '<div class="ability-popup-section-label">Triggered Abilities</div>';
     for (const t of triggers) {
       const count = Battlefield.getTriggerCount(permId, t.index);
-      const atLimit = t.triggerLimit !== null && count >= t.triggerLimit;
+      const atLimit = (t.triggerLimit !== null && count >= t.triggerLimit) || (t.isRenown && (perm.traits || []).includes('Renowned'));
       rowsHtml += _abilityPopupRow(permId, t, true, count, t.triggerLimit, atLimit);
     }
   }

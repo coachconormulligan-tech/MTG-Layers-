@@ -1,0 +1,91 @@
+{
+ "name": "Angelic Voices with only white and artifact creatures, Deadly Wanderings with exactly one creature",
+ "notes": "Player 1 has a white creature and an artifact creature; Player 2 a green one, and Deadly Wanderings and Homicidal Seclusion with just that one.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Angelic Voices",
+   "as": "av",
+   "controller": "p1"
+  },
+  {
+   "add": "Silvercoat Lion",
+   "as": "sl",
+   "controller": "p1"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "or",
+   "controller": "p1"
+  },
+  {
+   "add": "Deadly Wanderings",
+   "as": "dw1",
+   "controller": "p1"
+  },
+  {
+   "add": "Angelic Voices",
+   "as": "av2",
+   "controller": "p2"
+  },
+  {
+   "add": "Deadly Wanderings",
+   "as": "dw",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "gb",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Silvercoat Lion",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "power": 1,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Deathtouch",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Silvercoat Lion",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  }
+ ]
+}

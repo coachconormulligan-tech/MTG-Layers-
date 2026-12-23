@@ -1,0 +1,77 @@
+{
+ "name": "Call to Arms once the chosen color is ahead, and black tied for most common",
+ "notes": "The met half: Player 2 has two red permanents and one green. Black, red and white have as many permanents.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Goham Djinn",
+   "as": "gd",
+   "controller": "p1"
+  },
+  {
+   "add": "Call to Arms",
+   "as": "ca",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@ca",
+    "Red"
+   ]
+  },
+  {
+   "call": [
+    "setChosenPlayer",
+    "@ca",
+    "p2"
+   ]
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "gp",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "hg",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "gb",
+   "controller": "p2"
+  },
+  {
+   "add": "Silvercoat Lion",
+   "as": "sl",
+   "controller": "p1"
+  },
+  {
+   "add": "Scathe Zombies",
+   "as": "sz",
+   "controller": "p1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Silvercoat Lion",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Goham Djinn",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

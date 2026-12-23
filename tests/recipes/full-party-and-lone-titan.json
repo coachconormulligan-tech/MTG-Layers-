@@ -1,0 +1,90 @@
+{
+ "name": "A full party, no opposing creatures, and creatures that do not share a color",
+ "notes": "Multiclass Baldric (CR 700.8: one each of Cleric, Rogue, Warrior and Wizard), Erebos's Titan, Common Cause.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Erebos's Titan",
+   "as": "et",
+   "controller": "p1"
+  },
+  {
+   "add": "Common Cause",
+   "as": "cc",
+   "controller": "p1"
+  },
+  {
+   "add": "Multiclass Baldric",
+   "as": "mb",
+   "controller": "p1"
+  },
+  {
+   "add": "Soul Warden",
+   "as": "c",
+   "controller": "p1"
+  },
+  {
+   "add": "Zulaport Cutthroat",
+   "as": "ro",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "w",
+   "controller": "p1"
+  },
+  {
+   "add": "Prodigal Sorcerer",
+   "as": "wi",
+   "controller": "p1"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Erebos's Titan",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Erebos's Titan",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  },
+  {
+   "conditional": "Multiclass Baldric",
+   "lines": {
+    "As long as you have a full party": true
+   }
+  }
+ ]
+}
