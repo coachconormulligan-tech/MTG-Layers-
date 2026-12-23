@@ -1,0 +1,47 @@
+{
+  "name": "Harmonious Emergence — sacrificed, its fired ability stays on a saved board",
+  "notes": "A fired ability outlives its source (CR 113.7a). Until 2026-12-23 a saved board, and so an Undo, dropped every fired ability whose source had left the battlefield, mode and target with it; this fixture is restored from such a board.",
+  "steps": [
+    {
+      "add": "Forest",
+      "as": "land"
+    },
+    {
+      "add": "Harmonious Emergence",
+      "as": "aura"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@aura",
+        "@land"
+      ]
+    },
+    {
+      "fire": "@aura",
+      "trigger": 2,
+      "as": "f"
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@aura"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Forest",
+      "final": {
+        "types": [
+          "Land"
+        ],
+        "abilities": {
+          "$includes": [
+            "Indestructible"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -486,7 +486,7 @@ function _boardToLiteRecipe(data) {
     if (o.linkedCards && o.linkedCards.length) o.linkedCardNames = o.linkedCards.map(c => c.name);
     delete o.linkedCards;
   }
-  for (const f of lite.firedAbilities || []) _stripDefaults(f);
+  for (const f of lite.firedAbilities || []) { if (f.leftSource) nameOnly(f.leftSource); _stripDefaults(f); }
   for (const pl of lite.players || []) {
     // Drop gameState keys still at their default (restore backfills from DEFAULT_GAME_STATE).
     if (pl.gameState) {
@@ -533,6 +533,7 @@ async function _hydrateLiteRecipe(lite) {
     if (pl.libraryTopName) fill(pl, 'libraryTopName', 'libraryTop', false);
   }
   for (const e of lite.exile || []) fill(e, 'cardName', 'card', false);
+  for (const f of lite.firedAbilities || []) if (f.leftSource) fill(f.leftSource, 'cardName', 'card', f.leftSource.isToken);
   for (const o of [...(lite.perms || []), ...(lite.firedAbilities || [])]) {
     if (!o.linkedCardNames) continue;
     const names = o.linkedCardNames;

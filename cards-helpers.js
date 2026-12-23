@@ -249,8 +249,28 @@ function _modalTriggerPreamble(text) {
 // those characteristics." (Outlaws' Merriment), whose lines are no effects.
 const _MODAL_SENTENCE_RE = /^(?:[^\n.:;"]*?\u2014\s*)?(?:when(?:ever)?|at)\b[^\n]*?,\s*(?:you may\s+)?choose\s+(?:one|two|three|four|any number|up to \w+)\b(?!\s+(?:other\s+)?target\b)[^.\n]*\.(?:\s|$)(?![^\n]*\bthose characteristics\b)/i;
 function _modalHeadNeedsLines(text) { return !!_modalTriggerPreamble(text) || _MODAL_SENTENCE_RE.test(String(text || '').trim()); }
+// "Visit — [effect]" on an Attraction is "Whenever you roll to visit your Attractions, if the result is a number lit up on this
+// Attraction, [effect]" (CR 702.159a): the line said as a trigger, which it is. So is, for the site, "If enchanted land would be
+// destroyed, instead sacrifice this Aura and that land gains indestructible until end of turn." (Harmonious Emergence): a replacement
+// effect, fired each time it happens (as Khârn's is), the sacrifice being the player's. Any other line as it is.
+function _readAsTrigger(line) {
+  const s = String(line || '');
+  const visit = s.match(/^\s*Visit\s*\u2014\s*(\S.*)$/i);
+  if (visit) return 'Whenever you roll to visit this Attraction, ' + visit[1].charAt(0).toLowerCase() + visit[1].slice(1);
+  const instead = s.match(/^\s*If (enchanted ([\w-]+)) would ([^,.]+), instead sacrifice this (?:aura|card|enchantment) and that \2 (\S.*)$/i);
+  return instead ? `When ${instead[1]} would ${instead[3]}, ${instead[1]} ${instead[4]}` : line;
+}
+// "I, II — Choose one —" (Life of Toshiro Umezawa), "I, II, III — Choose one at random —" (Summon: Magus Sisters): a Saga chapter with
+// modes is fired, its mode and target picked then (Conor, 2026-12-23); every other chapter applies by its lore counter. Returns the
+// chapter's numbers, or null.
+function _modalChapterNumbers(text) {
+  const m = String(text || '').trim().match(/^([IVXLC]+(?:\s*,\s*[IVXLC]+)*)\s*\u2014\s*choose\s+(?:one or (?:both|more)|one|two|three|four|any number|up to \w+)(?: at random)?\s*[.\u2014]?$/i);
+  const numbers = m ? m[1].split(',').map(s => ROMAN_MAP[s.trim().toUpperCase()]).filter(Boolean) : [];
+  return numbers.length ? numbers : null;
+}
 function _modalTriggerHeader(text) {
-  const t = String(text || '').trim();
+  const t = String(_readAsTrigger(text) || '').trim();
+  if (_modalChapterNumbers(t)) return t.replace(/\s*\u2014$/, '');
   if (_MODAL_SENTENCE_RE.test(t)) return t;
   if (_MODAL_AND_RE.test(t)) return t.replace(/\s*\.$/, '');
   if (!/[\u2014—]$/.test(t)) return null;

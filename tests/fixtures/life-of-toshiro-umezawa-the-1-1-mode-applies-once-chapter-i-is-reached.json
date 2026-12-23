@@ -1,6 +1,6 @@
 {
  "name": "Life of Toshiro Umezawa — the -1/-1 mode applies once chapter I is reached",
- "notes": "Companion of the recipe where no lore counter is on the Saga: a chapter's '•' lines take its lore threshold, so at one lore counter the picked -1/-1 mode applies.",
+ "notes": "Companion of the recipe where no lore counter is on the Saga. A chapter with modes is fired (Conor, 2026-12-23): at one lore counter it is among the Saga's triggers, and the -1/-1 mode and its target are picked on the fired chapter. Until 2026-12-23 both were picked on the Saga itself.",
  "recipe": {
   "steps": [
    {
@@ -20,19 +20,15 @@
     ]
    },
    {
-    "call": [
-     "setModalModeSelections",
-     "@saga",
-     [
-      1
-     ]
-    ]
+    "fire": "@saga",
+    "trigger": 0,
+    "mode": 1,
+    "as": "ch1"
    },
    {
     "call": [
-     "setModalModeTarget",
-     "@saga",
-     1,
+     "setTarget",
+     "@ch1",
      "@bears"
     ]
    }
@@ -165,7 +161,7 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 8181,
+     "edhrec_rank": 8180,
      "penny_rank": 11248,
      "prices": {
       "usd": "0.23",
@@ -216,6 +212,9 @@
     "chosenLandType": null,
     "chosenCardType": null,
     "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
     "linkedCards": null,
     "graveyardEnchant": null,
     "enteredUnderControlOf": null,
@@ -401,7 +400,7 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 17743,
+     "edhrec_rank": 17739,
      "penny_rank": 1748,
      "preview": {
       "source": "Wizards of the Coast",
@@ -412,7 +411,7 @@
       "usd": "0.16",
       "usd_foil": "0.30",
       "usd_etched": null,
-      "eur": "0.05",
+      "eur": "0.04",
       "eur_foil": "0.18",
       "tix": "0.03"
      },
@@ -461,6 +460,9 @@
     "chosenLandType": null,
     "chosenCardType": null,
     "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
     "linkedCards": null,
     "graveyardEnchant": null,
     "enteredUnderControlOf": null,
@@ -472,25 +474,192 @@
     "primaryTarget": null,
     "multiTarget": null,
     "slotTargets": {},
-    "modalTargets": {
-     "1": "perm_1"
-    },
+    "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
-    "choices": {
-     "modalDisabled": {
-      "0": true,
-      "1": false
-     }
-    },
+    "choices": null,
     "firedAtSnapshot": null
    }
   ],
-  "firedAbilities": [],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_2_0_4",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 4,
+    "effectText": "Target creature gets -1/-1 until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "I, II — Choose one —\n• Target creature gets +2/+2 until end of turn.\n• Target creature gets -1/-1 until end of turn.\n• You gain 2 life.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Grizzly Bears",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Bear"
+       ],
+       "power": 2,
+       "toughness": 2,
+       "colors": [
+        "G"
+       ],
+       "abilities": [],
+       "oracleText": "",
+       "manaValue": 2,
+       "manaCost": "{1}{G}",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Life of Toshiro Umezawa",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Saga"
+       ],
+       "power": null,
+       "toughness": null,
+       "colors": [
+        "B"
+       ],
+       "abilities": [
+        "I, II — Choose one —",
+        "• Target creature gets +2/+2 until end of turn.",
+        "• Target creature gets -1/-1 until end of turn.",
+        "• You gain 2 life.",
+        "III — Exile this Saga, then return it to the battlefield transformed under your control."
+       ],
+       "oracleText": "I, II — Choose one —\n• Target creature gets +2/+2 until end of turn.\n• Target creature gets -1/-1 until end of turn.\n• You gain 2 life.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.",
+       "manaValue": 2,
+       "manaCost": "{1}{B}",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {
+        "lore": 1
+       }
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Life of Toshiro Umezawa",
+       "imageUri": "https://cards.scryfall.io/small/front/f/7/f7f4adf7-b871-417b-8904-7f024ca21486.jpg?1783923889",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {
+        "lore": 1
+       },
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Saga"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "isTransformable": true,
+       "isChooseableFace": false,
+       "isRoom": false,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 5,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
   "players": [
    {
     "id": "player_0",
@@ -546,7 +715,7 @@
     },
     "changedBy": {
      "7c": [
-      "Life of Toshiro Umezawa"
+      "Life of Toshiro Umezawa (trigger)"
      ]
     }
    },
@@ -583,23 +752,12 @@
   ],
   "order": {
    "7c": [
-    "Life of Toshiro Umezawa"
+    "Life of Toshiro Umezawa (trigger)"
    ]
   },
   "effects": [
    {
-    "source": "Life of Toshiro Umezawa",
-    "layer": "7c",
-    "type": "modify_pt",
-    "scope": "targeted",
-    "disabled": true,
-    "params": {
-     "power": 2,
-     "toughness": 2
-    }
-   },
-   {
-    "source": "Life of Toshiro Umezawa",
+    "source": "Life of Toshiro Umezawa (trigger)",
     "layer": "7c",
     "type": "modify_pt",
     "scope": "targeted",

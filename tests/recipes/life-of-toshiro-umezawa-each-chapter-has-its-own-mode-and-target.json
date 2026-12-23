@@ -1,0 +1,97 @@
+{
+  "name": "Life of Toshiro Umezawa — chapters I and II each have their own mode and target",
+  "notes": "Chapter I gives one creature +2/+2 and chapter II gives another -1/-1; both stay once the Saga has turned over (III). While the modes were picked on the Saga, the two chapters shared one pick.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "as": "other"
+    },
+    {
+      "add": "Life of Toshiro Umezawa",
+      "as": "saga"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@saga",
+        "lore",
+        1
+      ]
+    },
+    {
+      "fire": "@saga",
+      "trigger": 0,
+      "mode": 0,
+      "as": "ch1"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@ch1",
+        "@bears"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@saga",
+        "lore",
+        1
+      ]
+    },
+    {
+      "fire": "@saga",
+      "trigger": 0,
+      "mode": 1,
+      "as": "ch2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@ch2",
+        "@other"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@saga",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "flipCard",
+        "@saga"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 4,
+        "toughness": 4
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "perm": "Memory of Toshiro",
+      "final": {
+        "power": 2,
+        "toughness": 3
+      }
+    }
+  ]
+}

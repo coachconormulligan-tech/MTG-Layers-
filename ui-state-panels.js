@@ -93,10 +93,13 @@ function _counterStopText(stop) {
 }
 
 function modifyCounter(permId, counterType, delta) {
+  const loreOf = () => ((Battlefield.getPermById(permId) || {}).counters || {}).lore || 0;
+  const lore = loreOf();
   if (delta > 0) Battlefield.addCounter(permId, counterType, delta);
   else Battlefield.removeCounter(permId, counterType, -delta);
   Battlefield.evaluate();
   renderAll();
+  if (counterType === 'lore' && loreOf() > lore) askChapterMode(permId, lore, loreOf());
 }
 
 function modifyClassLevel(permId, delta) {

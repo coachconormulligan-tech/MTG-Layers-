@@ -1,0 +1,54 @@
+{
+  "name": "Kiddie Coaster, Foam Weapons Kiosk, Haunted House — a Visit does nothing until it is fired",
+  "notes": "Before 2026-12-23 Kiddie Coaster gave your creatures +1/+0 all the time, Foam Weapons Kiosk had vigilance and Haunted House had haste.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Kiddie Coaster"
+    },
+    {
+      "add": "Foam Weapons Kiosk"
+    },
+    {
+      "add": "Haunted House"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    },
+    {
+      "perm": "Foam Weapons Kiosk",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Vigilance"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Haunted House",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Haste"
+          ]
+        }
+      }
+    },
+    {
+      "triggers": "Kiddie Coaster",
+      "are": [
+        "Creatures you control get +1/+0 until end of turn."
+      ]
+    }
+  ]
+}

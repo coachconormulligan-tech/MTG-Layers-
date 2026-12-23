@@ -49,7 +49,7 @@ function buildCardMenuItems(permId) {
     if (traits.includes('Blocking') || _mayBlockState(cs, combatStates)) items.push({ label: traits.includes('Blocking') ? 'Stop blocking' : 'Block', key: 'B', run: () => toggleBlocking(permId) });
   }
   if (fs) {
-    const n = Battlefield.extractTriggeredAbilities(fs.abilities || []).length
+    const n = Battlefield.triggersOf(permId, fs.abilities).length
             + Battlefield.extractActivatedAbilities(fs.abilities || []).length;
     if (n) items.push({ label: 'Abilities', hint: String(n), run: () => openAbilityPopup(permId) });
   }

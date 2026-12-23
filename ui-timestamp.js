@@ -84,7 +84,7 @@ function renderTimestampPanel() {
       hasAnyParsableAbility = false;
       const fState = finalStates.get(p.id);
       if (fState) {
-        const total = Battlefield.extractTriggeredAbilities(fState.abilities || []).length
+        const total = Battlefield.triggersOf(p.id, fState.abilities).length
                     + Battlefield.extractActivatedAbilities(fState.abilities || []).length;
         if (total) {
           hasAnyParsableAbility = true;
@@ -96,6 +96,8 @@ function renderTimestampPanel() {
         }
       }
       if (Battlefield.effects.some(e => e.sourceId === p.id)) hasAnyParsableAbility = true;
+      // (A Saga's chapter with modes is there before its lore counter is.)
+      if (fState && Battlefield.extractTriggeredAbilities(fState.abilities || []).length) hasAnyParsableAbility = true;
       // CR 702.16: printed protection is a recognized ability though it generates no continuous effect
       if (!hasAnyParsableAbility) {
         const printed = (fState && fState.abilities) || p.printedAbilities || [];

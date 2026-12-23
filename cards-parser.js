@@ -993,6 +993,11 @@ function parseCardEffects(permanent, card, opts = {}) {
   // the ability that rolls; they are parsed when it is fired with a result (see _d20Rows). Read as static text they gave every creature
   // deathtouch, and Delina, Wild Mage made everything nonlegendary. (The lines stay, emptied.)
   if (!/\b(?:instant|sorcery)\b/i.test(card.type_line || '')) oracleRaw = oracleRaw.split('\n').map(l => _D20_ROW_RE.test(l) ? '' : l).join('\n');
+  // An Attraction's "Visit — …" is a triggered ability (Kiddie Coaster gave its +1/+0 to every creature you control unfired), and its
+  // "Prize — …" part of that one (CR 702.159).
+  if (!permanent.isSpell && !permanent.isManualEffect) {
+    oracleRaw = oracleRaw.split('\n').map(l => _readAsTrigger(l.replace(/^\s*Prize\s*\u2014\s*/i, 'When you claim the prize, '))).join('\n');
+  }
 
   // "Enchant player" / "Enchant opponent" cards: "enchanted player controls" is read as "you control" and "enchanted player" as "you"; the
   // engine then reads "you" as the player the Aura is attached to (_enchantedPlayerScoped), and nobody until one is picked. "Enchant
@@ -8249,7 +8254,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         // ("Whenever you scry, choose one and Glorfindel gets +1/+1 until end of turn." is such a head too.)
         // (Nor an activated ability's: "{G}: Choose one. Activate only once each turn.", Skinshifter, stood as a 4/4 Rhino unfired.)
         // ("…, choose one. If you have no cards in hand, choose one or more instead.", Captain James T. Kirk, is one too.)
-        return !isBullet(head) && (_isTriggeredSentence(head) ? /\bchoose\b[^.]*$/i.test(head) || !!_modalTriggerHeader(head) : !!_modalActivatedHeader(head));
+        return !isBullet(head) && (_isTriggeredSentence(head) ? /\bchoose\b[^.]*$/i.test(head) || !!_modalTriggerHeader(head) : !!(_modalTriggerHeader(head) || _modalActivatedHeader(head)));
       };
       for (let i = effects.length - 1; i >= 0; i--) {
         if (effects[i].modalModeIndex !== undefined && ofAbility(effects[i].modalModeIndex)) effects.splice(i, 1);

@@ -1,14 +1,44 @@
 {
   "name": "Life of Toshiro Umezawa — the -1/-1 mode applies once chapter I is reached",
-  "notes": "Companion of the recipe where no lore counter is on the Saga: a chapter's '•' lines take its lore threshold, so at one lore counter the picked -1/-1 mode applies.",
+  "notes": "Companion of the recipe where no lore counter is on the Saga. A chapter with modes is fired (Conor, 2026-12-23): at one lore counter it is among the Saga's triggers, and the -1/-1 mode and its target are picked on the fired chapter. Until 2026-12-23 both were picked on the Saga itself.",
   "steps": [
-    { "add": "Grizzly Bears", "as": "bears" },
-    { "add": "Life of Toshiro Umezawa", "as": "saga" },
-    { "call": ["addCounter", "@saga", "lore", 1] },
-    { "call": ["setModalModeSelections", "@saga", [1]] },
-    { "call": ["setModalModeTarget", "@saga", 1, "@bears"] }
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Life of Toshiro Umezawa",
+      "as": "saga"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@saga",
+        "lore",
+        1
+      ]
+    },
+    {
+      "fire": "@saga",
+      "trigger": 0,
+      "mode": 1,
+      "as": "ch1"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@ch1",
+        "@bears"
+      ]
+    }
   ],
   "asserts": [
-    { "perm": "Grizzly Bears", "final": { "power": 1, "toughness": 1 } }
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 1,
+        "toughness": 1
+      }
+    }
   ]
 }

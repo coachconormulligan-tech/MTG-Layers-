@@ -1,0 +1,60 @@
+{
+  "name": "Life of Toshiro Umezawa — destroyed, its fired chapter keeps its mode and target",
+  "notes": "The -1/-1 picked on chapter I stays on its target after the Saga has left, on a saved board too (see the Harmonious Emergence recipe).",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Runeclaw Bear"
+    },
+    {
+      "add": "Life of Toshiro Umezawa",
+      "as": "saga"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@saga",
+        "lore",
+        1
+      ]
+    },
+    {
+      "fire": "@saga",
+      "trigger": 0,
+      "mode": 1,
+      "as": "ch1"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@ch1",
+        "@bears"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@saga"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 1,
+        "toughness": 1
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    }
+  ]
+}

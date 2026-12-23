@@ -169,7 +169,7 @@ const Battlefield = {
   extractTriggeredAbilities(abilities) {
     const result = [];
     for (let i = 0; i < abilities.length; i++) {
-      const ab = abilities[i];
+      const ab = _readAsTrigger(abilities[i]);
       // Strip any ability-word prefix ("Eminence — ") before parsing.
       // ("…, choose one and <effect>." and "…, choose one. If …" are modal headers only with "• …" lines below them.)
       const modalHead = _modalHeadNeedsLines(ab) && !/^\s*•/.test(abilities[i + 1] || '') ? null : _modalTriggerHeader(ab);
@@ -182,41 +182,42 @@ const Battlefield = {
         for (let j = i + 1; j < abilities.length && /^\s*\u2022/.test(abilities[j]); j++) {
           options.push(abilities[j].trim().replace(/^\u2022\s*/, ''));
         }
-        if (options.length && /^(?:when(?:ever)?|at)\b/i.test(stripped)) {
+        const chapters = _modalChapterNumbers(ab);
+        if (options.length && (chapters || /^(?:when(?:ever)?|at)\b/i.test(stripped))) {
           const limitM = options.join(' ').match(/this ability triggers only (\w+)(?: times)? each turn/i);
           // "\u2026, choose one and Glorfindel gets +1/+1 until end of turn.": that effect is fired with the picked mode. The pop-up
           // shows the modes as printed (optionLabels).
           const pre = _modalTriggerPreamble(ab);
           const fired = pre ? options.map(o => pre.charAt(0).toUpperCase() + pre.slice(1) + '. ' + o) : options;
-          result.push({ index: i, fullText: [ab.trim(), ...options.map(o => '\u2022 ' + o)].join('\n'),
+          result.push({ index: i, fullText: [abilities[i].trim(), ...options.map(o => '\u2022 ' + o)].join('\n'),
                         effectText: fired[0], triggerLimit: limitM ? _parseWordNumber(limitM[1]) : null, options: fired,
-                        ...(pre ? { optionLabels: options } : {}) });
+                        ...(pre ? { optionLabels: options } : {}), ...(chapters ? { chapters } : {}) });
         }
         continue;
       }
       // Exert (Hooded Brawler, Themberchaud): "When you do, …" is a reflexive trigger (CR 603.12).
       const exertMatch = stripped.match(/^You may exert this (?:creature|card|permanent) as (?:it|he|she|they) attacks\.\s+When you do,\s*(.+)$/i);
       if (exertMatch) {
-        result.push({ index: i, fullText: ab, effectText: exertMatch[1].trim(), triggerLimit: null });
+        result.push({ index: i, fullText: abilities[i], effectText: exertMatch[1].trim(), triggerLimit: null });
         continue;
       }
       // "As this creature enters or is turned face up, it becomes your choice of 5/1 or 1/5" (Aquamorph Entity): offered like a trigger.
       const asEntersPT = stripped.match(/^As this (creature|card|permanent) enters(?: or is turned face up)?, it becomes your choice of (\d+\/\d+) or (\d+\/\d+)\.?$/i);
       if (asEntersPT) {
         const options = [2, 3].map(g => `This ${asEntersPT[1].toLowerCase()} has base power and toughness ${asEntersPT[g]}.`);
-        result.push({ index: i, fullText: ab, effectText: options[0], triggerLimit: null, options });
+        result.push({ index: i, fullText: abilities[i], effectText: options[0], triggerLimit: null, options });
         continue;
       }
       // Khârn the Betrayer: a replacement effect, offered like a trigger and fired each time damage would be dealt.
       const dmgPrevent = stripped.match(/^If damage would be dealt to [^,]+, prevent that damage and (.+\bgains? control of .+)$/i);
       if (dmgPrevent) {
-        result.push({ index: i, fullText: ab, effectText: dmgPrevent[1].trim(), triggerLimit: null });
+        result.push({ index: i, fullText: abilities[i], effectText: dmgPrevent[1].trim(), triggerLimit: null });
         continue;
       }
       // Prismatic Dragon: a trigger in wording older than "At the beginning of your upkeep".
       const oldUpkeep = stripped.match(/^During your upkeep,\s*(.*\bbecomes a random color\b.*)$/i);
       if (oldUpkeep) {
-        result.push({ index: i, fullText: ab, effectText: oldUpkeep[1].trim(), triggerLimit: null });
+        result.push({ index: i, fullText: abilities[i], effectText: oldUpkeep[1].trim(), triggerLimit: null });
         continue;
       }
       // Triggered abilities start with "when", "whenever", or "at" (CR 603.1)
@@ -232,12 +233,12 @@ const Battlefield = {
       // "…, you may have this creature's base power and toughness become 4/1 or 1/4" (Master of Winds): two outcomes, picked when fired.
       const choiceOptions = _yourChoiceOfOptions(effectText);
       if (choiceOptions) {
-        result.push({ index: i, fullText: ab, effectText, triggerLimit, options: choiceOptions });
+        result.push({ index: i, fullText: abilities[i], effectText, triggerLimit, options: choiceOptions });
         continue;
       }
       const eitherPT = effectText.match(/^(.*\bbecomes?\s+)(\d+\/\d+)\s+or\s+(\d+\/\d+)(\b.*)$/i);
       if (eitherPT) {
-        result.push({ index: i, fullText: ab, effectText, triggerLimit,
+        result.push({ index: i, fullText: abilities[i], effectText, triggerLimit,
                       options: [2, 3].map(g => (eitherPT[1] + eitherPT[g] + eitherPT[4])
                         .replace(/^you may have\s+/i, '').replace(/^./, c => c.toUpperCase())) });
         continue;
@@ -245,12 +246,21 @@ const Battlefield = {
       // "…, roll a d20." with its result rows below (Lightfoot Rogue): the rows are the outcomes.
       const d20Rows = /\broll a d20\b/i.test(effectText) ? _d20Rows(abilities, i) : [];
       if (d20Rows.length >= 2) {
-        result.push({ index: i, fullText: [ab.trim(), ...d20Rows].join('\n'), effectText, triggerLimit, options: d20Rows });
+        result.push({ index: i, fullText: [abilities[i].trim(), ...d20Rows].join('\n'), effectText, triggerLimit, options: d20Rows });
         continue;
       }
-      result.push({ index: i, fullText: ab, effectText, triggerLimit });
+      // (An Attraction as printed, with what its prize is: CR 702.159b.)
+      const prize = ab !== abilities[i] && /^\s*Prize\s*\u2014/i.test(abilities[i + 1] || '') ? '\n' + abilities[i + 1].trim() : '';
+      result.push({ index: i, fullText: abilities[i] + prize, effectText, triggerLimit });
     }
     return result;
+  },
+
+  /* The triggered abilities a permanent can fire now, off its evaluated abilities: a Saga's chapter with modes once its first lore
+     counter is on it. */
+  triggersOf(permId, abilities) {
+    const lore = ((this.getPermById(permId) || {}).counters || {}).lore || 0;
+    return this.extractTriggeredAbilities(abilities || []).filter(t => !t.chapters || lore >= Math.min(...t.chapters));
   },
 
   /* Extract activated abilities from a computed ability list.
@@ -2108,6 +2118,14 @@ const Battlefield = {
     for (const pid of linkedPseudoIds) {
       this.permanents = this.permanents.filter(p => p.id !== pid);
       this.effects = this.effects.filter(e => e.sourceId !== pid);
+    }
+    // An ability outlives its source (CR 113.7a): what a saved board or an Undo needs to make the fired ability again goes with it.
+    if (removingPerm && !removingPerm.abilitySourceId && !removingPerm.isEmblem && removingPerm.scryfallData) {
+      for (const p of this.permanents) {
+        if (p.abilitySourceId !== id) continue;
+        p._leftSource = { card: removingPerm.scryfallData, faceIndex: removingPerm.activeFaceIndex || 0, isToken: !!removingPerm.isToken,
+          owner: removingPerm.owner || 'player_0', controller: removingPerm.controller || removingPerm.owner || 'player_0', name: p.name };
+      }
     }
     this.permanents = this.permanents.filter(p => p.id !== id);
     this.effects = this.effects.filter(e => e.sourceId !== id);
@@ -4177,6 +4195,7 @@ const Battlefield = {
         kind: p.isTriggeredAbility ? 'trigger' : 'activated',
         pseudoKind,
         sourceId: p.abilitySourceId,
+        leftSource: p._leftSource || undefined,
         isCommandZone,
         commanderIdx: isCommandZone ? Number(String(p.abilitySourceId).slice('cmdzone_'.length)) : null,
         abilityIndex: p.abilityIndex,
@@ -4437,8 +4456,12 @@ const Battlefield = {
     const sortedFired = (data.firedAbilities || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
     for (const f of sortedFired) {
       this.activePlayerId = f.owner;   // command-zone fire reads activePlayerId for its commander list + owner
+      let srcId = f.isCommandZone ? f.sourceId : idMap[f.sourceId];
+      // Its source has left the battlefield: put back while the ability is made, then taken off again.
+      const left = !srcId && (f.pseudoKind || 'ability') === 'ability' && f.leftSource && f.leftSource.card ? f.leftSource : null;
+      const stand = left ? this.addPermanent(left.card, { faceIndex: left.faceIndex, isToken: left.isToken, owner: left.owner, controller: left.controller, suppressPrompt: true }) : null;
+      if (stand) srcId = stand.id;
       const states = this.getAllFinalStates();
-      const srcId = f.isCommandZone ? f.sourceId : idMap[f.sourceId];
       let pseudo;
       if (f.pseudoKind === 'crew') {
         if (!srcId) continue;
@@ -4460,6 +4483,10 @@ const Battlefield = {
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).
         if (pseudo) this.injectTriggeredBecomesLand(pseudo, srcId, f.effectText, { imperative: false });
+      }
+      if (stand) {
+        this.removePermanent(stand.id);
+        if (pseudo) pseudo.name = left.name;
       }
       if (!pseudo) continue;
       idMap[f.id] = pseudo.id;

@@ -1,0 +1,60 @@
+{
+  "name": "Balloon Stand — the fired second mode gives its target flying",
+  "notes": "Mode 2, \"Sacrifice a Balloon. If you do, target creature gains flying until end of turn.\": the pick and the \"Sacrifice a Balloon\" answer are on the fired ability, and only the target gains flying.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Runeclaw Bear",
+      "as": "other"
+    },
+    {
+      "add": "Balloon Stand",
+      "as": "stand"
+    },
+    {
+      "fire": "@stand",
+      "trigger": 0,
+      "mode": 1,
+      "as": "visit"
+    },
+    {
+      "call": [
+        "setAdditionalCostPaid",
+        "@visit",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@visit",
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Runeclaw Bear",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Flying"
+          ]
+        }
+      }
+    }
+  ]
+}

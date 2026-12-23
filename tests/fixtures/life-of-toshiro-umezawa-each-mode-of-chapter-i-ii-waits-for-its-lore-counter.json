@@ -1,6 +1,6 @@
 {
  "name": "Life of Toshiro Umezawa — each mode of chapter I, II waits for its lore counter",
- "notes": "Found by the sweep's line check (2026-12-12). Ability-word stripping ate the newline after 'I, II — Choose one —', so the first mode's line took the chapter line's place and its lore condition, by accident, and the second mode had none. The newline is kept now, and a chapter's '•' lines take its lore threshold. With no lore counter, the -1/-1 mode does nothing.",
+ "notes": "Found by the sweep's line check (2026-12-12): the second mode once had no lore condition. With no lore counter the chapter can't be fired and none of its modes does anything; picking a mode on the Saga itself does nothing either (Conor, 2026-12-23: an ability's modes are never chosen on the card).",
  "recipe": {
   "steps": [
    {
@@ -37,6 +37,10 @@
     "power": 2,
     "toughness": 2
    }
+  },
+  {
+   "triggers": "Life of Toshiro Umezawa",
+   "are": []
   }
  ],
  "board": {
@@ -157,7 +161,7 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 8181,
+     "edhrec_rank": 8180,
      "penny_rank": 11248,
      "prices": {
       "usd": "0.23",
@@ -208,6 +212,9 @@
     "chosenLandType": null,
     "chosenCardType": null,
     "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
     "linkedCards": null,
     "graveyardEnchant": null,
     "enteredUnderControlOf": null,
@@ -393,7 +400,7 @@
      "textless": false,
      "booster": true,
      "story_spotlight": false,
-     "edhrec_rank": 17743,
+     "edhrec_rank": 17739,
      "penny_rank": 1748,
      "preview": {
       "source": "Wizards of the Coast",
@@ -404,7 +411,7 @@
       "usd": "0.16",
       "usd_foil": "0.30",
       "usd_etched": null,
-      "eur": "0.05",
+      "eur": "0.04",
       "eur_foil": "0.18",
       "tix": "0.03"
      },
@@ -449,6 +456,9 @@
     "chosenLandType": null,
     "chosenCardType": null,
     "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
     "linkedCards": null,
     "graveyardEnchant": null,
     "enteredUnderControlOf": null,
@@ -460,21 +470,14 @@
     "primaryTarget": null,
     "multiTarget": null,
     "slotTargets": {},
-    "modalTargets": {
-     "1": "perm_1"
-    },
+    "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
     "targetTs": null,
     "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
-    "choices": {
-     "modalDisabled": {
-      "0": true,
-      "1": false
-     }
-    },
+    "choices": null,
     "firedAtSnapshot": null
    }
   ],
@@ -562,34 +565,7 @@
     "changedBy": {}
    }
   ],
-  "order": {
-   "7c": [
-    "Life of Toshiro Umezawa"
-   ]
-  },
-  "effects": [
-   {
-    "source": "Life of Toshiro Umezawa",
-    "layer": "7c",
-    "type": "modify_pt",
-    "scope": "targeted",
-    "disabled": true,
-    "params": {
-     "power": 2,
-     "toughness": 2
-    }
-   },
-   {
-    "source": "Life of Toshiro Umezawa",
-    "layer": "7c",
-    "type": "modify_pt",
-    "scope": "targeted",
-    "target": "Grizzly Bears",
-    "params": {
-     "power": -1,
-     "toughness": -1
-    }
-   }
-  ]
+  "order": {},
+  "effects": []
  }
 }

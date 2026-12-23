@@ -115,7 +115,7 @@ function cdaAbilityLists() {
       // The triggers its Trigger buttons offer (ui-abilities.js reads the final state's
       // abilities the same way), by the text each one fires; a "triggers" assert reads them.
       let triggers = [];
-      try { triggers = Battlefield.extractTriggeredAbilities(fs.abilities || []).map(t => String(t.effectText || '').replace(/^./, c => c.toUpperCase())); } catch (e) { /* none */ }
+      try { triggers = Battlefield.triggersOf(p.id, fs.abilities).map(t => String(t.effectText || '').replace(/^./, c => c.toUpperCase())); } catch (e) { /* none */ }
       // And its Activate buttons, a modal ability by the text of each mode ("activated" asserts).
       let activated = [];
       try { activated = Battlefield.extractActivatedAbilities(fs.abilities || []).flatMap(a => a.options || [a.effectText]).map(t => String(t || '').replace(/^./, c => c.toUpperCase())); } catch (e) { /* none */ }
@@ -361,6 +361,7 @@ function summarizeBoard() {
    popup does — use it when the fix is in how an ability line is split into condition and effect.
    "vote" lists the option(s) that got the most votes, as picked in the site's vote pop-up.
    "mode" is the 0-based mode picked in the site's pop-up for a "choose one —" trigger.
+   A Saga's chapter with modes ("I, II — Choose one —") is a trigger once its first lore counter is on it.
    "color" is the colour picked in the site's pop-up for "protection from the color of your choice".
    "asEach" names every ability one fire makes, in order: a "for each opponent" ability fires once
    an opponent (Nihiloor), and "as" names only the first.
@@ -430,7 +431,7 @@ function buildFromRecipe(recipe, cards) {
       const abilities = ((states.get(id) || {}).abilities || []).slice();
       const isTrigger = step.trigger != null;
       const index = isTrigger ? step.trigger : step.activated;
-      const ab = (isTrigger ? Battlefield.extractTriggeredAbilities(abilities) : Battlefield.extractActivatedAbilities(abilities))
+      const ab = (isTrigger ? Battlefield.triggersOf(id, abilities) : Battlefield.extractActivatedAbilities(abilities))
         .find(a => a.index === index);
       if (!ab) throw new Error('fire step: no ' + (isTrigger ? 'triggered' : 'activated') + ' ability at index ' + index + ' of ' + JSON.stringify(abilities));
       const ifCond = isTrigger && ab.effectText.match(/^if\s+([^,]+),\s*/i);

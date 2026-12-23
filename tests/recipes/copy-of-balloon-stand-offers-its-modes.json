@@ -1,0 +1,56 @@
+{
+  "name": "Copy Artifact copying Balloon Stand — the copy's Visit has its modes",
+  "notes": "The copied header and its \"• …\" lines go together, and nothing applies unfired.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Balloon Stand",
+      "as": "stand"
+    },
+    {
+      "add": "Copy Artifact",
+      "as": "copy"
+    },
+    {
+      "copy": [
+        "@copy",
+        "@stand"
+      ]
+    },
+    {
+      "fire": "@copy",
+      "trigger": 0,
+      "mode": 1,
+      "as": "visit"
+    },
+    {
+      "call": [
+        "setAdditionalCostPaid",
+        "@visit",
+        true
+      ]
+    },
+    {
+      "call": [
+        "setTarget",
+        "@visit",
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ]
+        }
+      }
+    }
+  ]
+}

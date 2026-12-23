@@ -1,13 +1,44 @@
 {
   "name": "Life of Toshiro Umezawa — each mode of chapter I, II waits for its lore counter",
-  "notes": "Found by the sweep's line check (2026-12-12). Ability-word stripping ate the newline after 'I, II — Choose one —', so the first mode's line took the chapter line's place and its lore condition, by accident, and the second mode had none. The newline is kept now, and a chapter's '•' lines take its lore threshold. With no lore counter, the -1/-1 mode does nothing.",
+  "notes": "Found by the sweep's line check (2026-12-12): the second mode once had no lore condition. With no lore counter the chapter can't be fired and none of its modes does anything; picking a mode on the Saga itself does nothing either (Conor, 2026-12-23: an ability's modes are never chosen on the card).",
   "steps": [
-    { "add": "Grizzly Bears", "as": "bears" },
-    { "add": "Life of Toshiro Umezawa", "as": "saga" },
-    { "call": ["setModalModeSelections", "@saga", [1]] },
-    { "call": ["setModalModeTarget", "@saga", 1, "@bears"] }
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Life of Toshiro Umezawa",
+      "as": "saga"
+    },
+    {
+      "call": [
+        "setModalModeSelections",
+        "@saga",
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "call": [
+        "setModalModeTarget",
+        "@saga",
+        1,
+        "@bears"
+      ]
+    }
   ],
   "asserts": [
-    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2 } }
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 2,
+        "toughness": 2
+      }
+    },
+    {
+      "triggers": "Life of Toshiro Umezawa",
+      "are": []
+    }
   ]
 }

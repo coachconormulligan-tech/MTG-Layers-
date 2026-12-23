@@ -1052,7 +1052,8 @@ function sweepFace(card, faceIndex) {
       const lc = text.toLowerCase();
       fired.forEach((f, i) => {
         const ft = f.text.toLowerCase();
-        if (lc.endsWith(ft) || withX(text).toLowerCase().endsWith(ft)) { usedFired.add(i); ctx = f.kind; wasFired = true; covered = covered || f.covered; pr = pr || f.pr; ly = ly || f.ly; }
+        // (_readAsTrigger: a line fired in other words, "If enchanted land would be destroyed, instead …".)
+        if (lc.endsWith(ft) || withX(text).toLowerCase().endsWith(ft) || String(_readAsTrigger(text)).toLowerCase().endsWith(ft)) { usedFired.add(i); ctx = f.kind; wasFired = true; covered = covered || f.covered; pr = pr || f.pr; ly = ly || f.ly; }
       });
     }
     // A sentence of an ability is probed where it was fired; any other, in the card's own text.

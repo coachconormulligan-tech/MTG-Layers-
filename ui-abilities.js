@@ -27,7 +27,7 @@ function fireTriggeredAbility(permId, abilityIdx) {
   const finalStates = Battlefield.getAllFinalStates();
   const fState = finalStates.get(permId);
   if (!fState) return;
-  const t = Battlefield.extractTriggeredAbilities(fState.abilities || []).find(tr => tr.index === abilityIdx);
+  const t = Battlefield.triggersOf(permId, fState.abilities).find(tr => tr.index === abilityIdx);
   if (!t) return;
   if (t.triggerLimit !== null && Battlefield.getTriggerCount(permId, abilityIdx) >= t.triggerLimit) return;
   // An "if [condition]," prefix that is evaluable and false: do nothing.
@@ -240,6 +240,7 @@ function openColorChoicePopup(promptText, onChoice) {
 function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
   chooseFn = chooseFn || '_chooseActivateOption';
   const overlay = _showPopupOverlay('activate-options-overlay');
+  document.body.appendChild(overlay);   // (above the pop-up it was opened from)
   const optsHtml = (a.optionLabels || a.options).map((opt, i) => `
     <button class="ability-popup-fire-btn ability-popup-activated-fire" style="display:block;width:100%;margin:6px 0;text-align:left;"
       onclick="${chooseFn}('${escapeAttr(permId)}', ${abilityIdx}, ${i})">${escapeHtml(capitalizeFirst(_replaceYouControl(opt, permId)))}</button>
@@ -259,11 +260,19 @@ function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
 
 function _hideActivateOptions() { const overlay = document.getElementById('activate-options-overlay'); if (overlay) overlay.style.display = 'none'; }
 
+/* A lore counter has just gone on (from `had` to `now`): a chapter with modes that it reaches triggers, so its mode is asked at once.
+   Closed without a pick, the chapter can still be fired from the card's abilities. */
+function askChapterMode(permId, had, now) {
+  const fState = Battlefield.getAllFinalStates().get(permId);
+  const t = fState && Battlefield.triggersOf(permId, fState.abilities).find(tr => tr.chapters && tr.chapters.some(n => n > had && n <= now));
+  if (t) fireTriggeredAbility(permId, t.index);
+}
+
 function _chooseTriggerMode(permId, abilityIdx, optionIdx) {
   const finalStates = Battlefield.getAllFinalStates();
   const fState = finalStates.get(permId);
   if (!fState) return;
-  const t = Battlefield.extractTriggeredAbilities(fState.abilities || []).find(tr => tr.index === abilityIdx);
+  const t = Battlefield.triggersOf(permId, fState.abilities).find(tr => tr.index === abilityIdx);
   if (!t || !t.options) return;
   _hideActivateOptions();
   _fireTriggeredWithText(permId, abilityIdx, t.options[optionIdx], t.fullText, finalStates);
@@ -352,7 +361,7 @@ function _updateAbilityPopupContent() {
   const fState = Battlefield.getAllFinalStates().get(permId);
   if (!fState) { closeAbilityPopup(); return; }
 
-  const triggers = Battlefield.extractTriggeredAbilities(fState.abilities || []);
+  const triggers = Battlefield.triggersOf(permId, fState.abilities);
   const activated = Battlefield.extractActivatedAbilities(fState.abilities || []);
 
   let rowsHtml = '';

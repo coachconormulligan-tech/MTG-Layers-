@@ -1,0 +1,64 @@
+{
+  "name": "Kiddie Coaster and Foam Weapons Kiosk — their fired Visits",
+  "notes": "Fired, Kiddie Coaster gives your creatures +1/+0 and the Kiosk gives its target vigilance.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bears"
+    },
+    {
+      "add": "Kiddie Coaster",
+      "as": "kc"
+    },
+    {
+      "add": "Foam Weapons Kiosk",
+      "as": "kiosk"
+    },
+    {
+      "fire": "@kc",
+      "trigger": 0,
+      "as": "v1"
+    },
+    {
+      "fire": "@kiosk",
+      "trigger": 0,
+      "as": "v2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@v2",
+        "@bears"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 3,
+        "toughness": 2
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Vigilance"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Foam Weapons Kiosk",
+      "final": {
+        "abilities": {
+          "$excludes": [
+            "Vigilance"
+          ]
+        }
+      }
+    }
+  ]
+}
