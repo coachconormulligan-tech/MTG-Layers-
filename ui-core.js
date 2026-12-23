@@ -310,7 +310,7 @@ function _undoNote() {
     let chars = 0;
     for (const s of _undoPast) chars += s.json.length;
     while (_undoPast.length > 1 && chars > UNDO_MAX_CHARS) chars -= _undoPast.shift().json.length;
-    _undoFuture = [];
+    _undoFuture.length = 0;   // (emptied, not replaced: undoBoard and redoBoard have already handed it to _undoGo)
   }
   _undoNow = cur;
   _renderUndoButtons();
