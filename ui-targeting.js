@@ -310,9 +310,9 @@ function refreshTargetPick() {
   const keys = new Set(_pickKeys(sel));
   document.body.classList.add('bf-picking');
   document.querySelectorAll('#battlefield .bf-card[data-id]').forEach(c => c.classList.toggle('bf-pick-ok', keys.has(c.dataset.id)));
-  // (In the panel of zones, those that hold one.)
+  // (In the list of zones, those that hold one.)
   const zones = new Set([...keys].map(placeOfCard).filter(at => at && at.playerId === Battlefield.activePlayerId).map(at => at.zone));
-  document.querySelectorAll('.zone-tile').forEach(z => z.classList.toggle('pick-ok', zones.has(z.dataset.zone)));
+  document.querySelectorAll('.zone-row').forEach(z => z.classList.toggle('pick-ok', zones.has(z.dataset.zone)));
   document.querySelectorAll('.ts-pick-btn').forEach(b => b.classList.toggle('active', b.previousElementSibling === sel));
 }
 

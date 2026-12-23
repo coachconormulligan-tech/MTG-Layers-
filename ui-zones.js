@@ -1,8 +1,9 @@
 /* ui-zones.js — the zones, shown where the battlefield is.
 
-   The button over the battlefield names the zone the grid shows; pressing it opens a panel with the open player's
-   five zones and how many cards each holds. Each zone is shown as cards like the battlefield's own: pressing one selects it, the Layer
-   Inspector shows its layers, and its menu holds what can be done with it. A search adds to the zone showing.
+   The dropdown over the players names the zone the grid shows and lists the five of them; the player tabs under it say whose. Exile
+   is one zone for everybody (CR 400.1): it shows the same cards whichever player is open, each marked with its owner. Each zone is
+   shown as cards like the battlefield's own: pressing one selects it, the Layer Inspector shows its layers, and its menu holds what
+   can be done with it. A search adds to the zone showing, a card the open player owns.
    Emblems are in the command zone (CR 114.1); of a library only the top card is known.
    No game logic: every action calls a Battlefield method.
 
@@ -11,7 +12,7 @@
    An emblem is a pseudo-permanent, so its key is its id. */
 
 /* [KEY: ZONE-VIEW] */
-const ZONE_NAMES = [['battlefield', 'Battlefield'], ['graveyard', 'Graveyard'], ['exile', 'Exile'], ['command', 'Command'], ['library', 'Library']];
+const ZONE_NAMES = [['battlefield', 'Battlefield'], ['graveyard', 'Graveyard'], ['exile', 'Exile'], ['command', 'Command zone'], ['library', 'Library']];
 let _zoneView = 'battlefield';
 let _zoneSel = null;          // the selected zone card: { key, card }
 
@@ -37,21 +38,22 @@ function zoneRef(key) {
   return null;
 }
 
-/* The keys of the cards a player has in a zone, in the order they are shown (a graveyard and exile from the newest). */
+/* The keys of the cards shown in a zone with a player open, in the order they are shown (a graveyard and exile from the newest). */
 function _zoneKeys(zone, playerId) {
   const pl = Battlefield.getPlayer(playerId);
   if (!pl) return [];
   if (zone === 'graveyard') return (pl.graveyard || []).map((_, i) => `gy:${playerId}:${i}`).reverse();
-  if (zone === 'exile') return Battlefield.exile.filter(e => e.owner === playerId).map(e => 'ex:' + e.id).reverse();
+  if (zone === 'exile') return Battlefield.exile.map(e => 'ex:' + e.id).reverse();
   if (zone === 'command') return [...(pl.commanders || []).map((_, i) => `cz:${playerId}:${i}`), ...(pl.emblems || []).map(e => e.permId)];
   if (zone === 'library') return pl.libraryTop ? ['lib:' + playerId] : [];
   return [];
 }
 
-/* The zone and the player where a card is shown, from its key or a permanent's id: { zone, playerId }, or null. */
+/* The zone and the player where a card is shown, from its key or a permanent's id: { zone, playerId }, or null. (Exile is shown with
+   any player open, so the open one will do.) */
 function placeOfCard(key) {
   const ref = zoneRef(key);
-  if (ref) return { zone: ref.zone, playerId: ref.ownerId };
+  if (ref) return { zone: ref.zone, playerId: ref.zone === 'exile' ? Battlefield.activePlayerId : ref.ownerId };
   const p = Battlefield.getPermById(key);
   if (!p || p.isGraveyardSource) return null;
   if (p.isEmblem) return { zone: 'command', playerId: p.owner };
@@ -71,26 +73,17 @@ function selectZoneCard(key) {
   if (ref) selectInspected(null, { key, card: ref.card });
 }
 
-/* [KEY: ZONE-PICKER] the button naming the zone showing, and the panel of all five under it */
+/* [KEY: ZONE-PICKER] the dropdown of the five zones */
 let _zonePickerOpen = false;
-
-function _zoneCount(zone) {
-  const player = Battlefield.activePlayerId;
-  if (zone !== 'battlefield') return _zoneKeys(zone, player).length;
-  // (Not the spells and fired abilities shown among them, and a merged permanent is one: CR 729.2.)
-  return Battlefield.permanents.filter(p => (_isPermanent(p) || p.phasedOut) && placeOfCard(p.id)?.playerId === player
-    && (Battlefield.getStack(p.id) || [p.id])[0] === p.id).length;
-}
 
 function renderZonePicker() {
   const el = document.getElementById('zone-picker');
   if (!el) return;
-  const tile = ([zone, label]) => `<button class="zone-tile" data-zone="${zone}"${zone === _zoneView ? ' aria-current="true"' : ''} onclick="showZone('${zone}')">
-      <span>${label}</span><span class="zone-count">${_zoneCount(zone)}</span></button>`;
-  const name = ZONE_NAMES.find(z => z[0] === _zoneView)[1];
-  el.innerHTML = `<button class="zone-btn" aria-expanded="${_zonePickerOpen}" aria-controls="zone-panel" onclick="toggleZonePicker()">
-      <span>${name}</span><span class="zone-count">${_zoneCount(_zoneView)}</span>${uiIcon('chevron')}</button>
-    <div class="zone-panel" id="zone-panel" role="group" aria-label="Zones"${_zonePickerOpen ? '' : ' hidden'}>${_zonePickerOpen ? ZONE_NAMES.map(tile).join('') : ''}</div>`;
+  const row = ([zone, label]) => `<button class="zone-row" role="menuitemradio" data-zone="${zone}" aria-checked="${zone === _zoneView}" onclick="showZone('${zone}')">
+      <span>${label}</span>${zone === _zoneView ? uiIcon('check') : ''}</button>`;
+  el.innerHTML = `<button class="zone-btn" aria-haspopup="menu" aria-expanded="${_zonePickerOpen}" aria-controls="zone-list" onclick="toggleZonePicker()">
+      <span>${ZONE_NAMES.find(z => z[0] === _zoneView)[1]}</span>${uiIcon('chevron')}</button>
+    <div class="zone-list" id="zone-list" role="menu" aria-label="Zones"${_zonePickerOpen ? '' : ' hidden'}>${_zonePickerOpen ? ZONE_NAMES.map(row).join('') : ''}</div>`;
 }
 
 function toggleZonePicker(open = !_zonePickerOpen) {
@@ -98,19 +91,25 @@ function toggleZonePicker(open = !_zonePickerOpen) {
   const el = document.getElementById('zone-picker'), focused = el.contains(document.activeElement);
   _zonePickerOpen = open;
   renderZonePicker();
-  if (focused) el.querySelector(open ? '[aria-current]' : '.zone-btn').focus({ preventScroll: true });
+  if (focused) el.querySelector(open ? '[aria-checked="true"]' : '.zone-btn').focus({ preventScroll: true });
   refreshTargetPick();
 }
 
 document.addEventListener('pointerdown', (e) => { if (_zonePickerOpen && !e.target.closest('#zone-picker')) toggleZonePicker(false); }, true);
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !_zonePickerOpen) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  toggleZonePicker(false);
+  const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const inPicker = !!e.target.closest && !!e.target.closest('#zone-picker');
+  if (_zonePickerOpen && e.key === 'Escape') { stop(); toggleZonePicker(false); return; }
+  if (_zonePickerOpen && e.key === 'Tab') { toggleZonePicker(false); return; }
+  if (!inPicker || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  stop();
+  if (!_zonePickerOpen) { toggleZonePicker(true); return; }
+  const rows = [...document.querySelectorAll('.zone-row')], at = rows.indexOf(document.activeElement);
+  const to = e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : at < 0 ? rows.findIndex(r => r.dataset.zone === _zoneView) : at + (e.key === 'ArrowDown' ? 1 : -1);
+  if (rows[to]) rows[to].focus();
 }, true);
 
-/* Show one of the open player's zones in the grid. */
+/* Show a zone in the grid. */
 function showZone(zone) {
   toggleZonePicker(false);
   if (zone === _zoneView) return;
@@ -182,6 +181,7 @@ function _zoneCardHtml(ref) {
     const by = ref.entry.exiledWithId && Battlefield.getPermById(ref.entry.exiledWithId);
     if (by) inner += badge('copy', 'With ' + by.name + (by.label ? ' ' + by.label : ''));
     inner += renderBfCounterBadges(ref.entry);
+    if (Battlefield.players.length > 1) inner += badge('owner', Battlefield.getPlayerName(ref.ownerId));
   }
   if (away) inner += badge('token', 'On the battlefield');
   else if (ref.commander && ref.commander.castCount) inner += badge('token', 'Cast ' + ref.commander.castCount + (ref.commander.castCount === 1 ? ' time' : ' times'));
@@ -223,9 +223,11 @@ function moveZoneCard(key, zone) {
   _zoneCommit();
 }
 
+/* The open player puts it there or casts it, so they control it; whose card it is does not change (a card of another player in exile). */
 function putZoneCardOnBattlefield(key) {
   const ref = zoneRef(key);
   if (!ref) return;
+  const by = Battlefield.activePlayerId;
   const arrived = (perm) => {
     if (!perm) return;
     Battlefield.inspectedId = perm.id;
@@ -237,6 +239,11 @@ function putZoneCardOnBattlefield(key) {
     const still = zoneRef(key);
     if (still && still.card === ref.card) _takeFromZone(still);
     if (ref.card.stickers) perm.stickers = ref.card.stickers.map(s => Object.assign({}, s));
+    if (ref.ownerId !== by && Battlefield.getPlayer(ref.ownerId)) {
+      perm.owner = ref.ownerId;
+      perm.controller = perm._enteredUnderControlOf = by;
+      for (const e of Battlefield.effects) if (e.sourceId === perm.id) e.ownerId = ref.ownerId;
+    }
     arrived(perm);
   });
 }

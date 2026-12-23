@@ -8,7 +8,7 @@
   <title>MTG Layer Inspector - CR 613</title>
   <link rel="icon" type="image/png" href="assets/layer-inspector-tab.png">
   <link rel="apple-touch-icon" href="assets/layer-inspector-tab.png">
-  <link rel="stylesheet" href="styles.css?v=166">
+  <link rel="stylesheet" href="styles.css?v=168">
 </head>
 <body>
 
@@ -30,6 +30,13 @@
     <h1><a href="#">Layer Inspector</a></h1>
     <span class="subtitle">CR 613 Continuous Effects Evaluator</span>
     <div class="header-controls">
+      <a class="header-icon-button" href="#" aria-label="Layer evaluator" title="Layer evaluator">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 7.6 12 3l7 4.6-7 4.6-7-4.6Z"></path>
+          <path d="m5 12 7 4.6 7-4.6"></path>
+          <path d="m5 16.4 7 4.6 7-4.6"></path>
+        </svg>
+      </a>
       <a class="header-icon-button" href="#tutorial" aria-label="How to use the evaluator" title="How to use the evaluator">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9"></circle>
@@ -131,7 +138,6 @@
     <div class="panel center-panel">
       <div class="battlefield-section">
         <div class="board-head">
-          <div class="player-tabs" id="player-tabs"></div>
           <div class="board-bar">
             <div class="zone-picker" id="zone-picker"></div>
             <div class="board-actions">
@@ -140,6 +146,7 @@
               <button id="bf-options-btn" class="board-btn" onclick="openBoardOptions()">Options</button>
             </div>
           </div>
+          <div class="player-tabs" id="player-tabs"></div>
         </div>
         <div id="battlefield"></div>
       </div>
@@ -189,7 +196,7 @@
   <script src="cards-text-utils.js?v=103"></script>
   <script src="cards-parser.js?v=308"></script>
   <script src="cards-parser-post.js?v=31"></script>
-  <script src="cards-battlefield.js?v=194"></script>
+  <script src="cards-battlefield.js?v=195"></script>
   <script src="cards-copies.js?v=5"></script>
   <script src="cards-durations.js?v=5"></script>
   <script src="cards-targeting.js?v=48"></script>
@@ -201,15 +208,15 @@
   <script src="ui-sticker-art.js?v=3"></script>
   <script src="ui-phone.js?v=3"></script>
   <script src="ui-core.js?v=54"></script>
-  <script src="ui-pages.js?v=16"></script>
+  <script src="ui-pages.js?v=17"></script>
   <script src="ui-battlefield.js?v=101"></script>
   <script src="ui-card-menu.js?v=10"></script>
-  <script src="ui-card-drag.js?v=1"></script>
+  <script src="ui-card-drag.js?v=2"></script>
   <script src="ui-live-bg.js?v=63"></script>
   <script src="ui-timestamp.js?v=28"></script>
-  <script src="ui-zones.js?v=29"></script>
+  <script src="ui-zones.js?v=31"></script>
   <script src="ui-abilities.js?v=22"></script>
-  <script src="ui-targeting.js?v=37"></script>
+  <script src="ui-targeting.js?v=38"></script>
   <script src="ui-effect-inputs.js?v=32"></script>
   <script src="ui-state-panels.js?v=16"></script>
   <script src="ui-inspector.js?v=53"></script>
@@ -225,7 +232,7 @@
 
   <!-- landing page + first-visit tour -->
   <script src="ui-landing.js?v=7"></script>
-  <script src="ui-tour.js?v=4"></script>
+  <script src="ui-tour.js?v=5"></script>
 
 </body>
 </html>

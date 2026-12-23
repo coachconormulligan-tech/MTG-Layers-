@@ -46,7 +46,7 @@ const TOUR_STEPS = [
   { sel: '#battlefield', view: 'board', text: 'Your cards live on the battlefield. Choose one to inspect how every layer affects it, and hold one over another to attach it or target it.', pad: 8 },
   { sel: '.right-panel', view: 'layers', text: 'Examine the layer-by-layer changes here. Each CR 613 layer is shown in order, ending with the final characteristics.' },
   { sel: '#timestamp-section', view: 'cards', text: 'Drag cards in Timestamp order to change which effect applies first. The board updates automatically.' },
-  { sel: '#zone-picker', view: 'board', text: "Press here to see the player's graveyard, exile, command zone or library in place of the battlefield." },
+  { sel: '#zone-picker', view: 'board', text: "Choose the zone to look at here: the battlefield, graveyard, exile, command zone or library. The tabs below it choose the player." },
   { sel: '.board-actions', view: 'board', text: 'Undo a change, or open Options to save, open and share your board and to change how it is shown.' },
   { sel: 'a.header-icon-button[href="#tutorial"]', text: 'Open the full written tutorial and practice scenarios any time from here.' },
 ];

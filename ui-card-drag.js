@@ -112,7 +112,7 @@ function _moveCardDrag() {
   d.drop = null;
   let text = '', at = null;
 
-  const tab = el && el.closest('.zone-tile, .zone-btn, .player-tab[data-player]');
+  const tab = el && el.closest('.zone-row, .zone-btn, .player-tab[data-player]');
   const zoneBtn = !!tab && tab.classList.contains('zone-btn');
   if (tab !== d.tab) {
     clearTimeout(d.tabTimer);
@@ -120,7 +120,7 @@ function _moveCardDrag() {
     if (zoneBtn) d.tabTimer = setTimeout(() => { if (_drag === d) toggleZonePicker(true); }, _DRAG_ZONES_MS);
     else if (tab) d.tabTimer = setTimeout(() => { if (_drag === d) (tab.dataset.zone ? showZone(tab.dataset.zone) : tab.classList.contains('active') || switchPlayer(tab.dataset.player)); }, _DRAG_TAB_MS);
   }
-  if (!el || !el.closest('.board-head')) toggleZonePicker(false);
+  if (!el || !el.closest('.board-bar')) toggleZonePicker(false);
   if (tab) {
     d.drop = zoneBtn ? null : tab.dataset.zone ? _dropInZone(d.key, tab.dataset.zone) : _dropOnList(d.key, tab.dataset.player);
     if (d.drop) tab.classList.add('drop-on');

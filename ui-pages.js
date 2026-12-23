@@ -205,7 +205,7 @@ function tutorialPageHtml() {
       </section>
       <section class="tutorial-section">
         <h3>Track extra zones</h3>
-        <p>The button above the cards names the zone you are looking at. Press it to choose the battlefield, graveyard, exile, command zone or library of the player shown. A search adds a card to the zone that is open. To move a card, hold it over the button and drop it on a zone. Press the open player's own tab for life, cards in hand and other game state. Counters are in each card's menu.</p>
+        <p>The list above the players names the zone you are looking at. Press it to choose the battlefield, graveyard, exile, command zone or library, then press a player to see theirs. Exile is shared: it shows every player's cards, each marked with its owner. A search adds a card to the zone that is open. To move a card, hold it over the list and drop it on a zone. Press the open player's own tab for life, cards in hand and other game state. Counters are in each card's menu.</p>
         <div class="tutorial-videos">${_tutorialVideoButtons([
           ['Add a Commander', 'Add a commander.mov'],
         ])}</div>

@@ -118,7 +118,11 @@ const Battlefield = {
     this.players = this.players.filter(p => p.id !== id);
     this.effects = this.effects.filter(e => e.ownerId !== id);
     this.permanents = this.permanents.filter(p => p.owner !== id);
-    for (const p of this.permanents) if (p.chosenPlayerId === id) p.chosenPlayerId = null;
+    this.exile = (this.exile || []).filter(e => e.owner !== id);
+    for (const p of this.permanents) {
+      if (p.chosenPlayerId === id) p.chosenPlayerId = null;
+      if (p._enteredUnderControlOf === id) { p._enteredUnderControlOf = null; p.controller = p.owner; }   // (back to its owner)
+    }
     if (this.activePlayerId === id) {
       this.activePlayerId = 'player_0';
       this.inspectedId = null;
