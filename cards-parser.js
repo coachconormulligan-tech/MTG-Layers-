@@ -7957,9 +7957,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     // (_phaseWho 'source' / 'attached' / 'group'); _applyFiredPhase works out who it is once, as the ability resolves, and keeps that
     // list. Not a group the player chooses ("that weren't chosen this way", "permanents of that type", "Those permanents", after
     // "choose") and not "this creature and that creature" (Dream Fighter: the other is whatever it fought).
-    const otherRegex = !_phaseFired ? /(?!)/g : /\b(this (?:creature|permanent|artifact|enchantment|land|card)|equipped creature|enchanted (?:creature|permanent)|he|she|(?:all|each) (?:(?!\b(?:and|then)\b)[^.;:,"])+?|those creatures|they)\s+phases?\s+out\b/gi;
+    // A Saga's chapter phases a group out as its lore counter is put on ("I — All artifacts and creatures phase out." - The City on the Edge of
+    // Forever): _phaseChapters, once for each chapter of the line (Battlefield._applyChapterPhase).
+    const otherRegex = /\b(this (?:creature|permanent|artifact|enchantment|land|card)|equipped creature|enchanted (?:creature|permanent)|he|she|(?:all|each) (?:(?!\bthen\b|\band\b(?!\s+(?:artifacts?|creatures?|enchantments?|lands?|planeswalkers?|battles?)\b))[^.;:,"])+?|those creatures|they)\s+phases?\s+out\b/gi;
     while ((pm = otherRegex.exec(masked)) !== null) {
       if (_phasedAt.has(pm.index)) continue;
+      if (!_phaseFired && !_onSagaChapterLine(pm.index)) continue;
       const before = masked.slice(0, pm.index);
       if (!/(?:^|[.;:,—•\n]\s*|\bthen\s+|\bif you do,?\s+)$/i.test(before)) continue;
       const after = masked.slice(pm.index + pm[0].length);
@@ -7992,6 +7995,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         built = buildAppliesToFromText(groupText);
         if (!built || !built.fn || built.isSelf || built.isSpellTarget || built.isTargeted) continue;
       }
+      // (A chapter's: a group only, and none that waits for a player to be picked.)
+      if (!_phaseFired && (who !== 'group' || /\btarget\b/i.test(text))) continue;
       // "This creature phases out unless you pay {U}{U}." (Vaporous Djinn): whether it was paid is asked.
       let cond = _getConditionForSentence(pm.index) || null;
       const unless = after.match(/^\s+unless you pay ((?:\{[^}]+\})+)/i);
@@ -8007,6 +8012,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           : { appliesTo: null, scope: 'targeted', selfTarget: who === 'source' },
         desc, { _oraclePos: pm.index, _phaseMarker: true, _phaseWho: who, ...(cond ? { asLongAsCondition: cond } : {}) });
       if (who === 'group') _applyTargetInfo(eff, built, null);
+      if (!_phaseFired) eff._phaseChapters = _sagaLineChapters.get(oracle.slice(0, pm.index).split('\n').length - 1) || [1];
     }
   }
 

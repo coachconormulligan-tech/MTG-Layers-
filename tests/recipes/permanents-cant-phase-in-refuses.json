@@ -1,0 +1,89 @@
+{
+  "name": "Disciple of Caelus Nin — \"Permanents can't phase in\" (as The City on the Edge of Forever's Human token)",
+  "notes": "The Phase in control refuses while a permanent with the ability is on the battlefield.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Bonesplitter",
+      "as": "e"
+    },
+    {
+      "call": [
+        "_attachPermTo",
+        "@e",
+        "@b"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "p",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@p",
+        "@h"
+      ]
+    },
+    {
+      "add": "Sol Ring",
+      "as": "r",
+      "controller": "p2"
+    },
+    {
+      "add": "Forest",
+      "as": "f",
+      "controller": "p2"
+    },
+    {
+      "add": "Glorious Anthem",
+      "as": "g"
+    },
+    {
+      "add": "The City on the Edge of Forever",
+      "as": "c"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "add": "Disciple of Caelus Nin",
+      "as": "d",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@h"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    }
+  ]
+}

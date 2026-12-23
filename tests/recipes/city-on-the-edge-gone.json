@@ -1,0 +1,118 @@
+{
+  "name": "The City on the Edge of Forever — the Saga is gone",
+  "notes": "What it phased out stays out until the player phases it in.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Bonesplitter",
+      "as": "e"
+    },
+    {
+      "call": [
+        "_attachPermTo",
+        "@e",
+        "@b"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "p",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@p",
+        "@h"
+      ]
+    },
+    {
+      "add": "Sol Ring",
+      "as": "r",
+      "controller": "p2"
+    },
+    {
+      "add": "Forest",
+      "as": "f",
+      "controller": "p2"
+    },
+    {
+      "add": "Glorious Anthem",
+      "as": "g"
+    },
+    {
+      "add": "The City on the Edge of Forever",
+      "as": "c"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@c"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@r"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Bonesplitter",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Pacifism",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Sol Ring",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -2526,11 +2526,26 @@ const Battlefield = {
     this._invalidate();
   },
 
-  /* What stops a phased-out permanent phasing in now ("It can't phase in for as long as …": The Pandorica, The Phasing of Zhalfir), { by },
-     or null. It has no state while phased out, so the rule is kept on the marker that phased it out. */
+  /* Phase out several permanents at once. One attached to another of them phases out with it, indirectly (CR 702.26g), so what is attached
+     to nothing in the list goes first and takes its Auras and Equipment along. */
+  _phaseOutTogether(ids, by) {
+    const attached = new Set();
+    for (const id of ids) for (const aid of this._attachedTo(id)) attached.add(aid);
+    for (const id of ids) if (!attached.has(id)) this.setPhasedOut(id, true, by);
+    for (const id of ids) if (attached.has(id)) this.setPhasedOut(id, true, by);
+  },
+
+  /* What stops a phased-out permanent phasing in now, { by }, or null: a permanent with "Permanents can't phase in" (Disciple of Caelus Nin,
+     The City on the Edge of Forever's Human token), read from the abilities it has now, or "It can't phase in for as long as …" (The
+     Pandorica, The Phasing of Zhalfir). A phased-out permanent has no state, so that rule is kept on the marker that phased it out. */
   phaseInStop(permId) {
     const perm = this.getPermById(permId);
-    if (!perm || !perm.phasedOut || !perm.phasedOutBy) return null;
+    if (!perm || !perm.phasedOut) return null;
+    const now = this.getAllFinalStates();
+    const holder = this.permanents.find(p => !p.phasedOut && _isPermanent(p) &&
+      ((now.get(p.id) || {}).abilities || []).some(a => /^permanents can['’]t phase in\.?$/i.test(String(a).trim())));
+    if (holder) return { by: holder.name + (holder.label ? ' ' + holder.label : '') };
+    if (!perm.phasedOutBy) return null;
     const m = this.effects.find(e => e._cantPhaseIn && !e.disabled && e.sourceId === perm.phasedOutBy && (e.targetId === permId || (e.targetIds || []).includes(permId)));
     if (!m) return null;
     const src = this.getPermById(m.sourceId), states = this.getAllFinalStates();
@@ -2552,6 +2567,7 @@ const Battlefield = {
   _applyFiredPhase(pseudoId) {
     const pseudo = this.getPermById(pseudoId);
     if (!pseudo || this._restoringTargets || this._restoringBoard) return;
+    this._applyChapterPhase(pseudo);
     const wanted = new Set();
     const markers = this.effects.filter(m => m.sourceId === pseudoId && m._phaseMarker && !m.disabled);
     // A marker behind a condition ("If this spell was kicked, …", "If that permanent is black, exile it instead", "unless you pay {U}{U}")
@@ -2573,7 +2589,7 @@ const Battlefield = {
     }
     // The card itself, what it is attached to, or a group: who that is was worked out as the ability resolved (pseudo._phaseGroup), and
     // again only when what decides it changes (a toggle, the player picked for "target player controls").
-    const others = markers.filter(m => m._phaseWho && holds(m, null));
+    const others = markers.filter(m => m._phaseWho && !m._phaseChapters && holds(m, null));
     const sig = JSON.stringify(others.map(m => [m.id, m._targetPlayerId || m._targetOpponentPlayerId || null]));
     if (pseudo._phaseGroup && pseudo._phaseGroup.sig === null) pseudo._phaseGroup.sig = sig;
     if (others.length || pseudo.isManualEffect || pseudo.isSpell ? !pseudo._phaseGroup || pseudo._phaseGroup.sig !== sig : false) {
@@ -2607,8 +2623,43 @@ const Battlefield = {
       pseudo._phaseGroup = { sig, ids: [...new Set(ids)] };
     }
     for (const id of (pseudo._phaseGroup || { ids: [] }).ids) if (this.getPermById(id)) wanted.add(id);
-    for (const p of [...this.permanents]) if (p.phasedOut && p.phasedOutBy === pseudoId && !wanted.has(p.id)) this.setPhasedOut(p.id, false);
-    for (const t of wanted) this.setPhasedOut(t, true, pseudoId);
+    // (What a chapter phased out as a group is _applyChapterPhase's.)
+    const byChapter = new Set((pseudo._phasedChapters || []).flatMap(r => r.ids));
+    for (const p of [...this.permanents]) if (p.phasedOut && p.phasedOutBy === pseudoId && !wanted.has(p.id) && !byChapter.has(p.id)) this.setPhasedOut(p.id, false);
+    this._phaseOutTogether([...wanted], pseudoId);
+  },
+
+  /* A Saga's chapter that phases a group out ("I — All artifacts and creatures phase out." - The City on the Edge of Forever): done once, as
+     its lore counter is put on, and noted on the Saga (saga._phasedChapters, [{ chapter, ids }], saved with the board), so a later counter
+     phases out nothing again that has phased in since. Taking the lore counter off again phases them in. `noteOnly`: a board saved before
+     chapters did this is past them, and they do not happen late. */
+  _applyChapterPhase(saga, noteOnly) {
+    const groups = this.effects.filter(m => m.sourceId === saga.id && m._phaseWho && m._phaseChapters && !m.disabled);
+    if (!groups.length && !saga._phasedChapters) return;
+    const lore = (saga.counters || {}).lore || 0;
+    const past = saga._phasedChapters || [];
+    saga._phasedChapters = past.filter(r => r.chapter <= lore);
+    const still = new Set(saga._phasedChapters.flatMap(r => r.ids));
+    for (const id of past.filter(r => r.chapter > lore).flatMap(r => r.ids)) {
+      const p = this.getPermById(id);
+      if (p && p.phasedOut && p.phasedOutBy === saga.id && !still.has(id)) this.setPhasedOut(id, false);
+    }
+    const chapters = [...new Set(groups.flatMap(m => m._phaseChapters))].sort((a, b) => a - b);
+    for (const chapter of chapters) {
+      if (chapter > lore || saga._phasedChapters.some(r => r.chapter === chapter)) continue;
+      const ids = new Set();
+      const states = noteOnly ? null : this.getAllFinalStates();
+      for (const m of noteOnly || saga.phasedOut ? [] : groups) {
+        // (A Saga that has lost its abilities has no chapter to trigger.)
+        if (!m._phaseChapters.includes(chapter) || !isSourceViable(m, states)) continue;
+        const probe = Object.assign({}, m, { _phaseMarker: false, asLongAsCondition: null });
+        for (const p of this.permanents) {
+          if (!p.phasedOut && _isPermanent(p) && states.get(p.id) && effectAppliesToPerm(probe, states.get(p.id), p, p.id, states)) ids.add(p.id);
+        }
+      }
+      saga._phasedChapters.push({ chapter, ids: [...ids] });
+      this._phaseOutTogether([...ids], saga.id);
+    }
   },
 
   /* Ids of the permanents attached to this one: Auras, Equipment and bestowed cards whose own target it is. */
@@ -3984,6 +4035,8 @@ const Battlefield = {
         face: p._face ? p._face.map(r => Object.assign({}, r)) : null,
         // Who a "this creature / all … phase out" phased out as it resolved (_applyFiredPhase).
         phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
+        // Who each chapter of a Saga phased out (_applyChapterPhase).
+        phasedChapters: p._phasedChapters && p._phasedChapters.length ? p._phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.slice() })) : undefined,
         roomLocked: p.roomLocked ? p.roomLocked.slice() : null,
         cdaUserValue: p.cdaUserValue ?? null,
         rollResults: p.rollResults ? p.rollResults.slice() : undefined,
@@ -4479,6 +4532,12 @@ const Battlefield = {
       if (!pseudo) continue;
       // (Its signature names the markers by effect id, which a restore renumbers: the next _applyFiredPhase adopts the one it reads then.)
       pseudo._phaseGroup = { sig: null, ids: f.phaseGroup.ids.map(id => idMap[id]).filter(Boolean) };
+    }
+    for (const f of data.perms || []) {
+      const saga = idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (!saga) continue;
+      if (f.phasedChapters) saga._phasedChapters = f.phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.map(id => idMap[id]).filter(Boolean) }));
+      this._applyChapterPhase(saga, true);
     }
     for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
       const src = f.durations && idMap[f.id] && this.getPermById(idMap[f.id]);

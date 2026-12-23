@@ -1,0 +1,147 @@
+{
+  "name": "The City on the Edge of Forever — chapter I phases out every artifact and creature",
+  "notes": "The chapter did nothing. Both sides' artifacts and creatures go, with the Aura and Equipment on them; the land, the other enchantment and the Saga stay, and so does a creature that enters later.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Bonesplitter",
+      "as": "e"
+    },
+    {
+      "call": [
+        "_attachPermTo",
+        "@e",
+        "@b"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "p",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@p",
+        "@h"
+      ]
+    },
+    {
+      "add": "Sol Ring",
+      "as": "r",
+      "controller": "p2"
+    },
+    {
+      "add": "Forest",
+      "as": "f",
+      "controller": "p2"
+    },
+    {
+      "add": "Glorious Anthem",
+      "as": "g"
+    },
+    {
+      "add": "The City on the Edge of Forever",
+      "as": "c"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "l",
+      "controller": "p2"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Bonesplitter",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Pacifism",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Sol Ring",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Forest",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Glorious Anthem",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "perm": "The City on the Edge of Forever",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    }
+  ]
+}

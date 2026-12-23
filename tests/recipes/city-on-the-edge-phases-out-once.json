@@ -1,0 +1,140 @@
+{
+  "name": "The City on the Edge of Forever — chapter II phases nothing out again",
+  "notes": "The Bears phase in by hand between the chapters, and the Equipment with them (it phased out indirectly, CR 702.26g): they stay in.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Bonesplitter",
+      "as": "e"
+    },
+    {
+      "call": [
+        "_attachPermTo",
+        "@e",
+        "@b"
+      ]
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Pacifism",
+      "as": "p",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@p",
+        "@h"
+      ]
+    },
+    {
+      "add": "Sol Ring",
+      "as": "r",
+      "controller": "p2"
+    },
+    {
+      "add": "Forest",
+      "as": "f",
+      "controller": "p2"
+    },
+    {
+      "add": "Glorious Anthem",
+      "as": "g"
+    },
+    {
+      "add": "The City on the Edge of Forever",
+      "as": "c"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "l",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@b"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@c",
+        "lore",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Bonesplitter",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Sol Ring",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 5,
+        "toughness": 3
+      }
+    }
+  ]
+}
