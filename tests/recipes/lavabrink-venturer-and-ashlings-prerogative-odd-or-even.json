@@ -1,0 +1,28 @@
+{
+  "name": "Lavabrink Venturer, Ashling's Prerogative: odd or even",
+  "notes": "CR 702.16. Venturer A chose even: Pacifism (2) cannot enchant it, Take Possession (7) can. B chose odd: the other way round. C chose nothing: both can. Prerogative (even) gives haste to Bears (2) and Memnite (0, zero is even), not Llanowar Elves (1). Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"add": "Lavabrink Venturer", "as": "a"},
+    {"call": ["setChosenParity", "@a", "even"]},
+    {"add": "Lavabrink Venturer", "as": "b"},
+    {"call": ["setChosenParity", "@b", "odd"]},
+    {"add": "Lavabrink Venturer", "as": "c"},
+    {"add": "Ashling's Prerogative", "as": "p"},
+    {"call": ["setChosenParity", "@p", "even"]},
+    {"add": "Grizzly Bears"},
+    {"add": "Memnite"},
+    {"add": "Llanowar Elves"},
+    {"add": "Pacifism"},
+    {"add": "Take Possession"}
+  ],
+  "asserts": [
+    {"targetCandidates": {"perm": "Pacifism"}, "are": ["Lavabrink Venturer B", "Lavabrink Venturer C", "Grizzly Bears", "Memnite", "Llanowar Elves"]},
+    {"targetCandidates": {"perm": "Take Possession"}, "are": ["Lavabrink Venturer A", "Lavabrink Venturer C", "Grizzly Bears", "Memnite", "Llanowar Elves", "Ashling's Prerogative", "Pacifism"]},
+    {"perm": "Lavabrink Venturer A", "final": {"abilities": {"$includes": ["Protection from even mana values"]}}},
+    {"perm": "Grizzly Bears", "final": {"abilities": {"$includes": ["Haste"]}}},
+    {"perm": "Memnite", "final": {"abilities": {"$includes": ["Haste"]}}},
+    {"perm": "Llanowar Elves", "final": {"abilities": {"$excludes": ["Haste"]}}},
+    {"choices": "Lavabrink Venturer C", "chosen": {"quality": null}},
+    {"choices": "Lavabrink Venturer A", "chosen": {"quality": "even"}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Twins of Discord: odd or even chosen as its trigger resolves",
+  "notes": "The box is on the fired trigger's row. Odd: Llanowar Elves (1) and the Twins (7) can't block, Grizzly Bears (2) can. Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"add": "Twins of Discord", "as": "t"},
+    {"add": "Llanowar Elves"},
+    {"add": "Grizzly Bears"},
+    {"fire": "@t", "trigger": 0, "as": "f"},
+    {"call": ["setChosenParity", "@f", "odd"]}
+  ],
+  "asserts": [
+    {"perm": "Llanowar Elves", "final": {"traits": {"$includes": ["Can't block"]}}},
+    {"perm": "Grizzly Bears", "final": {"traits": {"$excludes": ["Can't block"]}}},
+    {"perm": "Twins of Discord", "final": {"traits": {"$includes": ["Can't block"]}}},
+    {"choices": "Twins of Discord (trigger)", "chosen": {"quality": "odd"}},
+    {"choices": "Twins of Discord", "chosen": {}}
+  ]
+}

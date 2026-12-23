@@ -1,0 +1,21 @@
+{
+  "name": "Hollowmurk Siege: only the chosen side can be fired",
+  "notes": "Both triggers were offered whatever was chosen. Abzan chosen: its trigger alone, fired at the attacking Bears. Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"add": "Hollowmurk Siege", "as": "s"},
+    {"call": ["setChosenSide", "@s", "Abzan"]},
+    {"add": "Hollowmurk Siege", "as": "t"},
+    {"call": ["setChosenSide", "@t", "Sultai"]},
+    {"add": "Grizzly Bears", "as": "b"},
+    {"add": "Hill Giant"},
+    {"call": ["toggleAttacking", "@b"]},
+    {"fire": "@s", "trigger": 1, "as": "f"},
+    {"call": ["setTarget", "@f", "@b"]}
+  ],
+  "asserts": [
+    {"triggers": "Hollowmurk Siege A", "are": ["Put a +1/+1 counter on target attacking creature. It gains menace until end of turn."]},
+    {"triggers": "Hollowmurk Siege B", "are": ["Draw a card. This ability triggers only once each turn."]},
+    {"perm": "Grizzly Bears", "final": {"abilities": {"$includes": ["Menace"]}}},
+    {"perm": "Hill Giant", "final": {"abilities": {"$excludes": ["Menace"]}}}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Triarch Stalker, Beckoning Will-o'-Wisp: creatures attacking the last chosen player",
+  "notes": "Nothing read 'attacking the last chosen player'. Both chose Third. Bears attack Third: 3/2 and menace. Hill Giant attacks the Opponent: neither. Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"call": ["addPlayer", "Opponent"]},
+    {"call": ["addPlayer", "Third"]},
+    {"add": "Triarch Stalker", "as": "t"},
+    {"call": ["setChosenPlayer", "@t", "p3"]},
+    {"add": "Beckoning Will-o'-Wisp", "as": "w"},
+    {"call": ["setChosenPlayer", "@w", "p3"]},
+    {"add": "Grizzly Bears", "as": "b"},
+    {"add": "Hill Giant", "as": "g"},
+    {"call": ["toggleAttacking", "@b"]},
+    {"call": ["setAttackingPlayer", "@b", "p3"]},
+    {"call": ["toggleAttacking", "@g"]},
+    {"call": ["setAttackingPlayer", "@g", "p2"]}
+  ],
+  "asserts": [
+    {"perm": "Grizzly Bears", "final": {"power": 3, "toughness": 2, "abilities": {"$includes": ["Menace"]}}},
+    {"perm": "Hill Giant", "final": {"power": 3, "toughness": 3, "abilities": {"$excludes": ["Menace"]}}},
+    {"choices": "Triarch Stalker", "chosen": {"player": "player_2"}}
+  ]
+}

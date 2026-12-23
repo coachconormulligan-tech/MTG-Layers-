@@ -12,7 +12,8 @@ Each card is copied by Copy Enchantment on a small two-player board (tests/copie
   leftover  something of the card is still on it once it is no copy
 For each card that asks for a choice or has Class, leveler or station lines, both a permanent that enters
 as a copy of it (Copy Enchantment) and one that becomes a copy later (Mirage Mirror):
-  choice    it asks for another choice than it should (none made "as this enters" by one that became a
+  choice    the card itself does not ask for the side, quality or player its words do, or the copy asks for
+            another choice than it should (none made "as this enters" by one that became a
             copy later, CR 607.5a), or its row does not say which were never made
   chosen    the same choice does something else than on the card itself
   level     the same level or counters do something else, or it has no level of its own

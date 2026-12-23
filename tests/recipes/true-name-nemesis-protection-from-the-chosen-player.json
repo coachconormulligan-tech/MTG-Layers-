@@ -1,0 +1,20 @@
+{
+  "name": "True-Name Nemesis: protection from the chosen player",
+  "notes": "CR 702.16k. A chose the opponent: the opponent's Arrest cannot enchant it, yours can. B chose nobody: either can.  Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"call": ["addPlayer", "Opponent"]},
+    {"add": "True-Name Nemesis", "as": "a"},
+    {"call": ["setChosenPlayer", "@a", "p2"]},
+    {"add": "True-Name Nemesis", "as": "b"},
+    {"add": "Pacifism", "as": "mine"},
+    {"add": "Arrest", "as": "theirs", "controller": "p2"}
+  ],
+  "asserts": [
+    {"targetCandidates": {"perm": "Pacifism"}, "are": ["True-Name Nemesis A", "True-Name Nemesis B"]},
+    {"targetCandidates": {"perm": "Arrest"}, "are": ["True-Name Nemesis B"]},
+    {"perm": "True-Name Nemesis A", "final": {"abilities": {"$includes": ["Protection from Opponent"]}}},
+    {"choices": "True-Name Nemesis A", "chosen": {"player": "player_1"}},
+    {"choices": "True-Name Nemesis B", "chosen": {"player": null}},
+    {"targetCandidates": {"perm": "True-Name Nemesis A", "kind": "players"}, "are": ["Player 1", "Opponent"]}
+  ]
+}

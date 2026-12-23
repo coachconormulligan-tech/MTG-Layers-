@@ -1,0 +1,39 @@
+{
+  "name": "Copies choose a side, a quality and a player of their own",
+  "notes": "CR 707.6, 607.5a. Copy Enchantment entered as Frostcliff Siege and chose Temur while the original has Jeskai: Bears 3/2 (and Nyxathid and the Clone +1/+0). Clone entered as Nyxathid and chose Third (hand 1): 6/6, the original the Opponent (hand 3): 4/4. Mirage Mirror became the Siege later: no side, and its row says so. Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"call": ["addPlayer", "Opponent"]},
+    {"call": ["addPlayer", "Third"]},
+    {"call": ["setActivePlayer", "p2"]},
+    {"call": ["updateGameState", "handSize", 3]},
+    {"call": ["setActivePlayer", "p3"]},
+    {"call": ["updateGameState", "handSize", 1]},
+    {"call": ["setActivePlayer", "p1"]},
+    {"add": "Frostcliff Siege", "as": "o"},
+    {"call": ["setChosenSide", "@o", "Jeskai"]},
+    {"add": "Copy Enchantment", "as": "c"},
+    {"copy": ["@c", "@o"]},
+    {"call": ["setChosenSide", "@c", "Temur"]},
+    {"add": "Nyxathid", "as": "n"},
+    {"call": ["setChosenPlayer", "@n", "p2"]},
+    {"add": "Clone", "as": "k"},
+    {"copy": ["@k", "@n"]},
+    {"call": ["setChosenPlayer", "@k", "p3"]},
+    {"add": "Mirage Mirror", "as": "m"},
+    {"fire": "@m", "activated": 0, "as": "f"},
+    {"copy": ["@f", "@o"]},
+    {"add": "Grizzly Bears"}
+  ],
+  "asserts": [
+    {"perm": "Grizzly Bears", "final": {"power": 3, "toughness": 2, "abilities": {"$includes": ["Trample", "Haste"]}}},
+    {"perm": "Nyxathid", "final": {"power": 5, "toughness": 4}},
+    {"perm": "Clone", "final": {"power": 7, "toughness": 6}},
+    {"choices": "Frostcliff Siege", "chosen": {"side": "Jeskai"}},
+    {"choices": "Copy Enchantment A", "chosen": {"side": "Temur"}, "note": ""},
+    {"choices": "Clone", "chosen": {"player": "player_2"}, "note": ""},
+    {"choices": "Mirage Mirror", "chosen": {}, "note": "No side was chosen: it became a copy after it entered."},
+    {"triggers": "Mirage Mirror", "are": []},
+    {"triggers": "Copy Enchantment A", "are": []},
+    {"triggers": "Frostcliff Siege", "are": ["Draw a card."]}
+  ]
+}

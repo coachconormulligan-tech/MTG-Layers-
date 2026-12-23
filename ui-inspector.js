@@ -703,7 +703,8 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
   const levelCount = (state.counters && state.counters['level']) || 0;
   const spacecraftData = state.spacecraftData;
   const chargeCount = (state.counters && state.counters['charge']) || 0;
-  if (state.allPrintedAbilities && (state.conditionalAbilityIndices || sagaThresholds || classThresholds || levelerData || spacecraftData)) {
+  const sideData = state.sideData;
+  if (state.allPrintedAbilities && (state.conditionalAbilityIndices || sagaThresholds || classThresholds || levelerData || spacecraftData || sideData)) {
     const lines = [];
     const line = (ab, cls, title) => lines.push(`<div class="state-ability-line${cls ? ' ' + cls : ''}"${title ? ` title="${title}"` : ''}>${escapeHtml(_repAb(ab))}${_cdaTag(ab)}</div>`);
     const lit = (on, ab, title) => line(ab, on ? 'state-ability-saga-active' : 'state-ability-saga-inactive', title);
@@ -730,6 +731,9 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
         if (minCharge === -1) lit(true, ab, 'Station keyword (always active)');
         else if (chargeCount >= minCharge) lit(true, ab, `Station ${minCharge}+ (active, ${chargeCount} charge counters)`);
         else lit(false, ab, `Station ${minCharge}+ (inactive, needs ${minCharge} charge counters, currently ${chargeCount})`);
+      } else if (sideData && sideData.lines.has(i)) {
+        const word = escapeAttr(sideData.lines.get(i)), on = sideData.lines.get(i) === state.chosenSide;
+        lit(on, ab, on ? `${word} was chosen` : `${word} was not chosen`);
       } else if (state.conditionalAbilityIndices && state.conditionalAbilityIndices.has(i)) {
         if (!state.allAbilitiesRemoved) {
           if (state.conditionalAbilitiesMet && state.conditionalAbilitiesMet.has(i)) line(ab, 'state-ability-conditional-active', 'Conditional (condition met)');

@@ -67,17 +67,6 @@ function _isByHandCount(t) {
   return _BY_HAND_COUNT_RE.test(String(t || '').trim()) && !/\bit has attacked this turn$/i.test(String(t || '').trim());
 }
 
-/* "… the number of creatures the chosen player controls" after "As this creature enters, choose
-   a player / an opponent" (Lost Order of Jarkeld, Skyshroud War Beast, Pallimud): the player
-   list on the card, as Sewer Nemesis has it for "the chosen player's graveyard". */
-function _flagChosenPlayerCount(permanent, countTarget, oracle) {
-  if (!permanent || permanent.isManualEffect || !/\bthe chosen player controls$/i.test(String(countTarget || '').trim())) return;
-  const opp = /\bchoose an opponent\b/i.test(oracle || '');
-  permanent._targetsChosenPlayer = true;
-  permanent._playerPickLabel = opp ? 'chosen opponent' : 'chosen player';
-  if (opp) permanent._chosenPlayerNotYou = 'chosen opponent';
-}
-
 const SIMPLE_TRAIT_CONDITIONS = [{ re: /\bis legendary\b/, fn: s => s.supertypes.includes('Legendary') },
   { re: _typeCondition('is a creature'), fn: s => s.types.includes('Creature') },
   { re: _typeCondition('is an? artifact'), fn: s => s.types.includes('Artifact') },
@@ -1190,6 +1179,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // "[type] target player controls" — scope this global effect to the chosen player and flag the source permanent so the UI renders a
     // player-picker dropdown.
+    if (bResult.isChosenPlayer) eff._chosenPlayerScoped = true;
     if (bResult.isTargetPlayerControl) {
       eff._targetPlayerScoped = true;
       if (permanent) permanent._targetsChosenPlayer = true;
@@ -1888,6 +1878,17 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Detects modal spells (Choose one/two/three, Spree, Tiered, pawprint modes) and strips header lines + mode prefixes so downstream
   // parsers see clean effect text. Must run BEFORE em-dash stripping since Spree/Tiered/pawprint prefixes contain {. Tracks mode indices so
   // effects can be tagged with modalModeIndex for ordering + toggling.
+  // Not the anchor words of "As this enchantment enters, choose Jeskai or Temur." (CR 614.12c): each line is an ability the permanent has
+  // only if its word was chosen (perm.chosenSide, read live), so the word goes and the line waits for it, as a Class level's does.
+  const _sideLines = new Map(); // lineIndex → anchor word
+  if (permanent._sideData && !permanent.isSpell && !permanent.isManualEffect) {
+    oracle = oracle.split('\n').map((line, li) => {
+      const word = permanent._sideData.words.find(w => _sideLineRe(w).test(line));
+      if (!word) return line;
+      _sideLines.set(li, word);
+      return line.replace(_sideLineRe(word), '');
+    }).join('\n');
+  }
   let _isModalSpell = false;
   const _modalModeLineMap = new Map(); // cleaned line index → modal mode index (0-based)
   const _modalHeaderLines = [];        // the header lines dropped below, in order (read only by the sweep's line check)
@@ -2109,7 +2110,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // "Otherwise, …" / "If this spell was kicked, …" branches move to lines of their own, each with its own condition. Not for cards whose
   // lines are already keyed by index to a mode, chapter, level or station.
   let _branchInfo = null;
-  if (!_isModalSpell && !_sagaLineThresholds.size && !_classLineThresholds.size && !_isLeveler && !_isSpacecraft) {
+  if (!_isModalSpell && !_sagaLineThresholds.size && !_classLineThresholds.size && !_isLeveler && !_isSpacecraft && !_sideLines.size) {
     _branchInfo = _splitConditionalBranches(oracle, /\b(?:instant|sorcery)\b/i.test(card.type_line || ''),
       // A condition on a card just revealed or exiled is not about anything on the board.
       (condText) => !condText.includes(',') && !/\b(?:that|the \w+) card\b/i.test(condText) && !!_parseCondition(condText));
@@ -2440,6 +2441,12 @@ function parseCardEffects(permanent, card, opts = {}) {
       };
       _andLineCond(lineIdx, classCond);
     }
+  }
+
+  // An anchor word's line waits for that word to be the one chosen on the permanent.
+  for (const [lineIdx, word] of _sideLines) {
+    const srcId = permanent.id;
+    _andLineCond(lineIdx, () => (Battlefield.getPermById(srcId) || {}).chosenSide === word);
   }
 
   // Inject leveler bracket conditions into _lineConditionMap. Leveler abilities are active only when level counters are in the matching
@@ -4273,8 +4280,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // The boost's own sentence: a lazy match can start sentences earlier, and an earlier "for each" is not this count ("For each land card
     // revealed this way, you create … token. Then creatures you control get +1/+1 … for each nonland card revealed this way." — Phabine).
     const fullSentence = _throughSentenceEnd(oracle, _boostSentPos, boostMatch.index + boostMatch[0].length) || boostMatch[0];
-    const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets: _maxTgts, isTargetPlayerControl: _boostTPC } = buildAppliesToFromText(filterText);
-    const _buildResult = { isSpellTarget: !!needsTargetSelection, maxTargets: _maxTgts || 1, isTargetPlayerControl: !!_boostTPC };
+    const { fn, desc, isSelf, isTargeted, needsTargetSelection, maxTargets: _maxTgts, isTargetPlayerControl: _boostTPC, isChosenPlayer: _boostCP } = buildAppliesToFromText(filterText);
+    const _buildResult = { isSpellTarget: !!needsTargetSelection, maxTargets: _maxTgts || 1, isTargetPlayerControl: !!_boostTPC, isChosenPlayer: !!_boostCP };
     const _needsTarget = isTargeted;
     const selfAffect = isSelf ? true : detectSelfAffect(filterText);
 
@@ -4949,7 +4956,6 @@ function parseCardEffects(permanent, card, opts = {}) {
     const isGraveyard = countTarget.toLowerCase().includes('graveyard') || countTarget.toLowerCase().includes('exile');
     const cleanTarget = countTarget.replace(/\s+you control$/i, '');   // (whose graveyard stays)
     const cdaPlusCond = _getConditionForPos(cdaPlusMatch.index);
-    _flagChosenPlayerCount(permanent, countTarget, oracle);
     _cdaPush(cdaPlusMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: isGraveyard || _isByHandCount(cleanTarget), isGraveyardCount: isGraveyard, forEachDesc: cleanTarget, compute: null, cdaBaseValue: baseVal,
         ...(cdaPlusMatch[2] ? { cdaMultiplier: 2 } : {}) },
@@ -5076,12 +5082,6 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _ceIsGrave = !_ceIsCompound && !_ceIsExile && _ceCtLower.includes('graveyard');
     const isGraveyard = _ceIsExile || _ceIsGrave;
     // "you control" and "in your / all graveyards" stay in forEachDesc so _computeForEachCount counts by controller and graveyard owner.
-    // "As this creature enters, choose a player. … cards in the chosen player's graveyard" (Sewer Nemesis): the player list.
-    _flagChosenPlayerCount(permanent, countTarget, oracle);
-    if (_ceIsGrave && /\bthe chosen player's graveyard$/i.test(countTarget) && !permanent.isManualEffect) {
-      permanent._targetsChosenPlayer = true;
-      permanent._playerPickLabel = 'chosen player';
-    }
     _cdaPush(cdaEqualMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { userAdjustable: isGraveyard || _isByHandCount(countTarget), isGraveyardCount: _ceIsGrave, isExileCount: _ceIsExile, forEachDesc: countTarget, compute: null,
         ...(cdaEqualMatch[1] ? { cdaMultiplier: 2 } : {}) },
@@ -5133,14 +5133,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _coIsGrave = !_coIsExile && _coLower.includes('graveyard');
     const isGraveyard = _coIsExile || _coIsGrave;
     const _charParams = whichChar === 'toughness' ? { toughnessOnly: true } : { powerOnly: true };
-    // "you control" stays in forEachDesc so _computeForEachCount filters by controller. "… in the chosen player's graveyard"
-    // after "As this creature enters, choose an opponent" (Haunting Apparition): the player list, as Sewer Nemesis has it.
-    _flagChosenPlayerCount(permanent, countTarget, oracle);
-    if (_coIsGrave && /\bthe chosen player's graveyard$/i.test(countTarget) && !permanent.isManualEffect) {
-      permanent._targetsChosenPlayer = true;
-      permanent._playerPickLabel = /\bchoose an opponent\b/i.test(oracle) ? 'chosen opponent' : 'chosen player';
-      if (/\bchoose an opponent\b/i.test(oracle)) permanent._chosenPlayerNotYou = 'chosen opponent';
-    }
+    // "you control" stays in forEachDesc so _computeForEachCount filters by controller.
     _cdaPush(cdaSingleCharMatch.index, '7a', EFFECT_TYPE.CDA_PT,
       { ..._charParams, userAdjustable: isGraveyard || _isByHandCount(countTarget), isGraveyardCount: _coIsGrave, isExileCount: _coIsExile, forEachDesc: countTarget, compute: null,
         ...(_scBase ? { cdaBaseValue: _scBase } : {}) },
@@ -5409,8 +5402,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "Then each creature you control with power less than or equal to that land's power gains …"
     // (Earthshape): measured against what the spell picked, on the spell's snapshot.
     const _havePick = (permanent.isSpell || permanent.isManualEffect) ? _pickComparedSubject(filterText, permanent, haveMatch.index) : null;
-    const { fn, desc, isSelf, isTargeted, needsTargetSelection: _haveNTS, maxTargets: _haveMaxT, isTargetPlayerControl: _haveTPC } = _havePick || buildAppliesToFromText(filterText);
-    const _haveBuildResult = { isSpellTarget: !!_haveNTS, maxTargets: _haveMaxT || 1, isTargetPlayerControl: !!_haveTPC };
+    const { fn, desc, isSelf, isTargeted, needsTargetSelection: _haveNTS, maxTargets: _haveMaxT, isTargetPlayerControl: _haveTPC, isChosenPlayer: _haveCP } = _havePick || buildAppliesToFromText(filterText);
+    const _haveBuildResult = { isSpellTarget: !!_haveNTS, maxTargets: _haveMaxT || 1, isTargetPlayerControl: !!_haveTPC, isChosenPlayer: !!_haveCP };
     const _haveNeedsTarget = isTargeted;
     const selfAffect = isSelf ? true : detectSelfAffect(filterText);
     // "This card and target creature you control each get +2/+0 and gain haste" (Gogo, Mysterious Mime), "this creature and up to
@@ -6513,6 +6506,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (_classLineThresholds.has(li)) continue;
       if (_levelerLineData.has(li)) continue;
       if (_spacecraftLineData.has(li)) continue;
+      if (_sideLines.has(li)) continue;
       // Lines already handled by KNOWN_ABILITY_EFFECTS have their own condition logic (asLongAsCondition), not the generic display path's.
       if (_knownHandledLines.has(li)) continue;
       // Branch lines are not printed ability lines, and a line with an "Otherwise" branch

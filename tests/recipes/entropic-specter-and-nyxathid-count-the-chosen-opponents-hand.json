@@ -1,0 +1,25 @@
+{
+  "name": "Entropic Specter, Nyxathid: the chosen opponent's hand",
+  "notes": "Both read the first opponent's hand with nobody chosen, and had no list. Opponent holds 3, Third 1. Specter chose Third (1/1), Nyxathid the Opponent (4/4); the second of each chose nobody: 0/0 and 7/7 (CR 607.5a). Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"call": ["addPlayer", "Opponent"]},
+    {"call": ["addPlayer", "Third"]},
+    {"call": ["setActivePlayer", "p2"]},
+    {"call": ["updateGameState", "handSize", 3]},
+    {"call": ["setActivePlayer", "p3"]},
+    {"call": ["updateGameState", "handSize", 1]},
+    {"add": "Entropic Specter", "as": "s"},
+    {"call": ["setChosenPlayer", "@s", "p3"]},
+    {"add": "Nyxathid", "as": "n"},
+    {"call": ["setChosenPlayer", "@n", "p2"]},
+    {"add": "Entropic Specter"},
+    {"add": "Nyxathid"}
+  ],
+  "asserts": [
+    {"perm": "Entropic Specter A", "final": {"power": 1, "toughness": 1}},
+    {"perm": "Nyxathid A", "final": {"power": 4, "toughness": 4}},
+    {"perm": "Entropic Specter B", "final": {"power": 0, "toughness": 0}},
+    {"perm": "Nyxathid B", "final": {"power": 7, "toughness": 7}},
+    {"targetCandidates": {"perm": "Entropic Specter A", "kind": "players"}, "are": ["Opponent", "Third"]}
+  ]
+}

@@ -22,7 +22,12 @@ else {
   const { base, cards } = JSON.parse(readFile(_args[1]));
   const states = () => { Battlefield._invalidate(); return Battlefield.getAllFinalStates(); };
   const clone = (x) => JSON.parse(JSON.stringify(x));
-  const add = (card, who) => Battlefield.addPermanent(clone(card), { suppressPrompt: true, controller: who, owner: who });
+  // (A permanent added is the active player's, whatever the options say.)
+  const add = (card, who) => {
+    const active = Battlefield.activePlayerId;
+    Battlefield.activePlayerId = who;
+    try { return Battlefield.addPermanent(clone(card), { suppressPrompt: true, controller: who, owner: who }); } finally { Battlefield.activePlayerId = active; }
+  };
   const copy = (id, card, of) => {
     const eff = Battlefield.effects.find(e => e.sourceId === id && e.type === EFFECT_TYPE.COPY);
     if (of) eff.params._copyTargetPermId = of; else delete eff.params._copyTargetPermId;
@@ -35,27 +40,40 @@ else {
   };
   /* The card's "choose …" boxes and its Class, leveler or station lines, on a permanent that entered as a copy of it (Copy Enchantment)
      and on one that became a copy later (Mirage Mirror's ability). What each must ask is read here from the card's own words. */
-  const PICK = [{ chosenCreatureType: 'Bear', chosenCardName: 'Grizzly Bears', chosenColor: 'Green', chosenLandType: 'Forest', chosenCardType: 'creature', chosenAbilities: 'first strike and vigilance' },
-    { chosenCreatureType: 'Elf', chosenCardName: 'Hill Giant', chosenColor: 'Blue', chosenLandType: 'Island', chosenCardType: 'artifact', chosenAbilities: 'vigilance and lifelink' }];
-  const FACE = ['_classLevelThresholds', '_levelerData', '_spacecraftData'];
+  const PICK = [{ chosenCreatureType: 'Bear', chosenCardName: 'Grizzly Bears', chosenColor: 'Green', chosenLandType: 'Forest', chosenCardType: 'creature', chosenAbilities: 'first strike and vigilance', chosenParity: 'odd' },
+    { chosenCreatureType: 'Elf', chosenCardName: 'Hill Giant', chosenColor: 'Blue', chosenLandType: 'Island', chosenCardType: 'artifact', chosenAbilities: 'vigilance and lifelink', chosenParity: 'even' }];
+  // (A side is the card's own first or second word; the player is the second or third, so an opponent whatever the card says.)
+  const pickOf = (p, v, n) => v === 'chosenSide' ? p._sideData.words[n] : v === 'chosenPlayerId' ? Battlefield.players[n + 1].id : PICK[n][v];
+  const FACE = ['_classLevelThresholds', '_levelerData', '_spacecraftData'], LEFT = [...FACE, '_sideData'];
   const RE = { chosenCreatureType: /choose (?:a creature card name and )?a (?:\w+ )?creature type/i, chosenCardName: /choose an? (?:[\w-]+,? )*card name/i, chosenColor: /choose (?:a|one or more) (?:\w+ )?colors?/i,
-    chosenLandType: /choose a (?:\w+ )*land type/i, chosenCardType: /choose a (?:\w+ )?card type/i, chosenAbilities: /choose (?:two|three) abilities/i };
+    chosenLandType: /choose a (?:\w+ )*land type/i, chosenCardType: /choose a (?:\w+ )?card type/i, chosenAbilities: /choose (?:two|three) abilities/i,
+    chosenSide: /^As [^,]*, choose [\w ]+ or [\w ]+\.?$/i, chosenParity: /choose odd or even/i, chosenPlayerId: /choose (?:a player|an opponent)\b(?! at random)/i };
   let faces = 0;
   function faceChecks(card) {
     const out = (code, detail) => print('@@F ' + JSON.stringify([code, card.name, detail || '']));
-    const own = card.name.split(' // ')[0];
+    // (A copy keeps the short name its text is printed with: "As Saskia enters".)
+    const own = card.name.split(' // ')[0], short = own.split(/, | (?:the|of) /)[0];
     let p1, witnesses;
     const board = () => {
       Battlefield.clear(); Battlefield.exile = [];
-      if (Battlefield.players.length < 2) Battlefield.addPlayer('Opponent');
+      while (Battlefield.players.length < 3) Battlefield.addPlayer('Opponent ' + Battlefield.players.length);
       const pl = Battlefield.players.map(p => p.id);
       p1 = pl[0];
       witnesses = ['Grizzly Bears', 'Llanowar Elves', 'Hill Giant'].flatMap(n => pl.map(p => add(base[n], p).id));
+      // Each player has another number of creatures, cards in hand and cards in the graveyard, and is attacked, so it shows who was chosen.
+      witnesses.push(add(base['Grizzly Bears'], pl[2]).id);
+      pl.forEach((id, i) => {
+        Battlefield.setActivePlayer(id);
+        Battlefield.updateGameState('handSize', i + 1);
+        Battlefield.getPlayer(id).graveyard = Array.from({ length: i + 2 }, () => clone(base['Hill Giant']));
+      });
+      Battlefield.setActivePlayer(p1);
+      for (const [w, at] of [[0, 1], [3, 2]]) { Battlefield.toggleAttacking(witnesses[w]); Battlefield.setAttackingPlayer(witnesses[w], pl[at]); }
     };
     const asked = (p) => FACE_CHOICE_KEYS.filter(([needs]) => p[needs]).map(([, value]) => value);
     const values = (p) => JSON.stringify(asked(p).map(v => [v, p[v] || null]));
     const levelled = (p) => FACE.find(k => p[k]);
-    const choose = (p, n) => { for (const v of asked(p)) Battlefield['set' + v[0].toUpperCase() + v.slice(1)](p.id, PICK[n][v]); };
+    const choose = (p, n) => { for (const v of asked(p)) Battlefield['set' + v[0].toUpperCase() + v.slice(1).replace(/Id$/, '')](p.id, pickOf(p, v, n)); };
     const level = (p, n) => {
       if (p._classLevelThresholds) Battlefield.setClassLevel(p.id, n + 1);
       else if (p._levelerData || p._spacecraftData) {
@@ -69,8 +87,8 @@ else {
     const see = (ids) => {
       const m = states();
       return ids.map(id => {
-        const s = m.get(id), text = (t) => String(t).replace(/\s*\([^)]*\)/g, '').split(own).join('this card').toLowerCase();
-        return JSON.stringify([s.types, s.subtypes, s.power, s.toughness, s.colors, s.abilities.map(text).filter(t => t && !under.has(t) && !/^(?:protection|hexproof) from the chosen\b/.test(t)), (s.traits || []).map(text).sort()]);
+        const s = m.get(id), text = (t) => String(t).replace(/\s*\([^)]*\)/g, '').split(own).join('this card').split(short).join('this card').toLowerCase();
+        return JSON.stringify([s.types, s.subtypes, s.power, s.toughness, s.colors, s.abilities.map(text).filter(t => t && !under.has(t) && !/^(?:protection|hexproof) from (?:each mana value of )?the chosen\b/.test(t)), (s.traits || []).map(text).sort()]);
       }).join('\n');
     };
     const differ = (code, what, a, b) => {
@@ -80,7 +98,14 @@ else {
     };
     board();
     const first = add(card, p1);
-    if (!first || first.isManualEffect || (!asked(first).length && !levelled(first))) return;
+    if (!first || first.isManualEffect) return;
+    // It must ask for a side, a quality or a player when its own words do ("As this enters, choose …").
+    const plain = String(Battlefield.copiableCardOf(first.id).oracle_text || '').replace(/ ?\([^)]*\)/g, ''), as = plain.split(/\n|(?<=\.)\s/).filter(s => /^As .*\benters\b/.test(s));
+    const bullets = (s) => s.replace(/^.*, choose |\.$/g, '').split(' or ').every(w => plain.includes('\u2022 ' + w + ' \u2014'));
+    for (const v of ['chosenSide', 'chosenParity', 'chosenPlayerId']) {
+      if (as.some(s => RE[v].test(s) && (v !== 'chosenSide' || bullets(s))) && !asked(first).includes(v)) out('choice', 'the card itself does not ask for ' + v);
+    }
+    if (!asked(first).length && !levelled(first)) return;
     faces++;
     const all = asked(first), rounds = levelled(first) ? [0, 1, 2] : [0];
     const line = (first._conditionalAbilityIndices && [...(first._conditionalAbilityIndices.keys ? first._conditionalAbilityIndices.keys() : first._conditionalAbilityIndices)]) || [];
@@ -98,7 +123,7 @@ else {
     const sentences = text.replace(/\([^)]*\)/g, '').split(/\n|(?<=\.)\s/);
     // (A color an activated ability chooses is asked for as it is fired: Chromatic Armor.)
     const kinds = (keep) => all.filter(v => sentences.some(s => RE[v].test(s) && keep(s) && !(v === 'chosenColor' && /^(?:\{[^}]+\})+:/.test(s)))).sort().join();
-    const never = (s) => /additional cost to cast|before the game begins/i.test(s), enters = (s) => /^(?:as|when) [^,]*\benters\b/i.test(s.trim());
+    const never = (s) => /additional cost to cast|before the game begins|^as this \w+ transforms\b/i.test(s.trim()), enters = (s) => /^(?:as|when) [^,]*\benters\b/i.test(s.trim());
     // It enters as the copy, then becomes one later.
     for (const later of [false, true]) {
       const how = later ? 'became a copy' : 'entered as a copy';
@@ -146,11 +171,11 @@ else {
       if (values(c2) + (c2._classLevelThresholds ? c2.classLevel || 1 : '') !== mine) out('restore', `${how}: ${mine} -> ${values(c2)}${c2.classLevel}`);
       if (Battlefield.copyChoiceNote(c2.id) !== note) out('restore', `${how}: its row says "${Battlefield.copyChoiceNote(c2.id)}"`);
       // (Saved again it must be the same board: nothing is lost or added by the second save.)
-      const again = JSON.stringify(Battlefield.serialize().perms.map(p => [p.copyChoices && p.copyChoices.map(x => x.values), p.classLevel, p.chosenCreatureType, p.chosenColor]));
-      const once = JSON.stringify(saved.perms.map(p => [p.copyChoices && p.copyChoices.map(x => x.values), p.classLevel, p.chosenCreatureType, p.chosenColor]));
+      const again = JSON.stringify(Battlefield.serialize().perms.map(p => [p.copyChoices && p.copyChoices.map(x => x.values), p.classLevel, ...FACE_CHOICE_KEYS.map(([, v]) => p[v])]));
+      const once = JSON.stringify(saved.perms.map(p => [p.copyChoices && p.copyChoices.map(x => x.values), p.classLevel, ...FACE_CHOICE_KEYS.map(([, v]) => p[v])]));
       if (again !== once) out('restore', `${how}, saved again: ${once} -> ${again}`);
       if (later) Battlefield.removePermanent(by2.id); else copy(c2.id, null);
-      const left = [...asked(c2), ...FACE.filter(k => c2[k]), ...FACE_CHOICE_KEYS.map(([, v]) => v).filter(v => c2[v])];
+      const left = [...asked(c2), ...LEFT.filter(k => c2[k]), ...FACE_CHOICE_KEYS.map(([, v]) => v).filter(v => c2[v])];
       if (left.length) out('leftover', `${how}: ${left.join()}`);
       if (Battlefield.copyChoiceNote(c2.id)) out('leftover', how + ': the note on its row');
       // (A Class level stays on a permanent that was a Class, CR 717.2b.)

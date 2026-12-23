@@ -124,7 +124,17 @@ function addAuditedCard(card, faceIndex, isSpell) {
   if (perm.needsChosenCardType) Battlefield.setChosenCardType(perm.id, 'artifact');
   if (perm.needsChosenCardName) Battlefield.setChosenCardName(perm.id, 'Grizzly Bears');
   if (perm.needsChosenAbilities) Battlefield.setChosenAbilities(perm.id, perm.abilityChoices.slice(0, perm.abilityChoiceCount).join(' and '));
+  // The last side (Frostcliff Siege's static one); the other's lines are fired all the same (otherSideLines).
+  if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
+  if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
+  if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   return perm;
+}
+
+// The lines of a permanent's side that was not chosen ("• Abzan — Whenever …"), which it does not have (CR 614.12c).
+function otherSideLines(perm) {
+  const side = perm && perm._sideData;
+  return side ? [...side.lines].filter(([, w]) => w !== perm.chosenSide).map(([i]) => perm.printedAbilities[i]) : [];
 }
 
 /* ─── State summaries ─── */
@@ -1072,6 +1082,7 @@ function finishPseudo(pseudo) {
   if (pseudo.needsChosenColor) Battlefield.setChosenColor(pseudo.id, 'red');
   if (pseudo.needsChosenCreatureType) Battlefield.setChosenCreatureType(pseudo.id, 'Goblin');
   if (pseudo.needsChosenLandType) Battlefield.setChosenLandType(pseudo.id, 'Forest');
+  if (pseudo.needsChosenParity) Battlefield.setChosenParity(pseudo.id, 'even');
 }
 
 // Mirrors ui-abilities.js _fireTriggeredWithText.
@@ -4530,7 +4541,7 @@ function auditFace(card, faceIndex) {
 
   const states = Battlefield.getAllFinalStates();
   const fState = states.get(perm.id);
-  const abilities = ((fState && fState.abilities) || []).slice();
+  const abilities = ((fState && fState.abilities) || []).concat(otherSideLines(perm));
   let triggers = [], activated = [];
   try {
     triggers = Battlefield.extractTriggeredAbilities(abilities);

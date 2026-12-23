@@ -1680,6 +1680,13 @@ function _buildAppliesToFromTextInner(filterText) {
       };
     }
   }
+  // "Creatures attacking the last chosen player" (Beckoning Will-o'-Wisp, Triarch Stalker): "you" here is the player chosen on the
+  // source (_chosenPlayerScoped, engine-deps.js), as it is the enchanted player for a Curse.
+  const attackingChosen = raw.match(/^(.+?)\s+(?:(?:that's|that is|that are)\s+)?attacking\s+the\s+(?:last\s+)?chosen\s+player$/);
+  if (attackingChosen) {
+    const inner = _buildAppliesToFromTextInner(attackingChosen[1] + ' attacking you');
+    if (inner && inner.fn) return { ...inner, isChosenPlayer: true, desc: inner.desc.replace(/you$/, 'the chosen player') };
+  }
   // "Each creature you control attacking a player" (Jurin, Leading the Charge): an attacker. The
   // site records only players as what a creature attacks, so every attacker is attacking one.
   const attackingPlayer = raw.match(/^(.+?)\s+(?:(?:that's|that is|that are)\s+)?attacking\s+a\s+player$/);
@@ -1755,6 +1762,14 @@ function _buildAppliesToFromTextInner(filterText) {
     const traits = [...nonCombat[1].matchAll(/attacking|blocking/g)].map(m => m[0] === 'attacking' ? 'Attacking' : 'Blocking');
     if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       return { ...inner, fn: (p, allStates, effectCtrl) => traits.every(t => !(p.traits || []).includes(t)) && inner.fn(p, allStates, effectCtrl), desc: `Applies to: ${nonCombat[1].trim()} ${inner.desc.replace('Applies to: ', '')}` };
+    }
+  }
+  // "Each creature with an odd mana value" (Ashling's Prerogative once odd is chosen); zero is even.
+  const parityOf = f.match(/^(.+?)\s+(with|without)\s+(?:an?\s+)?(odd|even)\s+mana\s+values?$/);
+  if (parityOf) {
+    const inner = _buildAppliesToFromTextInner(parityOf[1]), odd = (parityOf[3] === 'odd') === (parityOf[2] === 'with');
+    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+      return { ...inner, fn: (p, allStates, effectCtrl) => ((p.manaValue || 0) % 2 === 1) === odd && inner.fn(p, allStates, effectCtrl), desc: `${inner.desc} with an ${odd ? 'odd' : 'even'} mana value` };
     }
   }
   // "Target creature with mana value X" (Entrancing Melody, X already a number), "with power 2".

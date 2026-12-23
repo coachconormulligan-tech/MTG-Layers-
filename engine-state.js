@@ -14,13 +14,15 @@ function createBaseState(permanent) {
   // Conditional lines are added by Layer 6/7 effects when their conditions are met; abilities
   // in non-base leveler brackets (incl. LEVEL headers and P/T lines) depend on level counters.
   const condIndices = permanent._conditionalAbilityIndices;
-  const levelerData = own._levelerData;
+  const levelerData = own._levelerData, sideData = own._sideData;
   const abilities = allPrinted.filter((_, i) => {
     if (condIndices && condIndices.has(i)) return false;
     if (levelerData && levelerData.abilityIndexToBracket) {
       const bracketIdx = levelerData.abilityIndexToBracket.get(i);
       if (bracketIdx !== undefined && bracketIdx > 0) return false;
     }
+    // (An anchor word's ability is the permanent's only if that word was chosen, CR 614.12c.)
+    if (sideData && sideData.lines.has(i) && sideData.lines.get(i) !== own.chosenSide) return false;
     return true;
   });
   return {
@@ -73,6 +75,8 @@ function createBaseState(permanent) {
     classLevel: permanent.classLevel || null,
     levelerData: own._levelerData || null,
     spacecraftData: own._spacecraftData || null,
+    sideData: sideData || null,
+    chosenSide: (sideData && own.chosenSide) || null,
     owner: permanent.owner || 'player_0',
     // Start from owner, not permanent.controller: the engine writes the computed controller back
     // after Layer 2, so reading it here would make CONTROL effects produce no delta.

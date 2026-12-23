@@ -159,6 +159,9 @@ function snapshotState(state) {
     classLevel: state.classLevel || null,
     levelerData: state.levelerData || null,
     spacecraftData: state.spacecraftData || null,
+    sideData: state.sideData || null,
+    chosenSide: state.chosenSide || null,
+    protectedFromPlayers: state.protectedFromPlayers || null,
     owner: state.owner || 'player_0',
     controller: state.controller || state.owner || 'player_0',
     tapped: state.tapped || false,
@@ -481,6 +484,16 @@ function _attackedPlayerId(st) {
   if (st.attackingPlayerId && st.attackingPlayerId !== ctrl && players.some(pl => pl.id === st.attackingPlayerId)) return st.attackingPlayerId;
   const other = players.find(pl => pl.id !== ctrl);
   return other ? other.id : null;
+}
+
+/* The player chosen for a permanent ("As this creature enters, choose a player"), or for the permanent whose fired ability this is; null
+   while none is (CR 607.5a: what refers to the choice then does nothing). */
+function _chosenPlayerOf(permId) {
+  const perm = permId ? Battlefield.getPermById(permId) : null;
+  if (!perm) return null;
+  const src = perm.needsChosenPlayer ? perm : perm.abilitySourceId ? Battlefield.getPermById(perm.abilitySourceId) : null;
+  const id = src && src.needsChosenPlayer ? src.chosenPlayerId : perm._chosenPlayerAtFire;
+  return id && Battlefield.getPlayer(id) ? id : null;
 }
 
 /* "Equip planeswalker {1}" (Luxior, Giada's Gift; CR 702.6a with a quality that names a card

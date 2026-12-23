@@ -26,6 +26,9 @@ function _choiceInputsHtml(p) {
       ${p.needsChosenColor ? renderChosenColorInput(p) : ''}
       ${p.needsChosenCardType ? renderChosenCardTypeInput(p) : ''}
       ${p.needsChosenAbilities ? renderChosenAbilitiesInput(p) : ''}
+      ${p.needsChosenSide ? renderChosenSideInput(p) : ''}
+      ${p.needsChosenParity ? renderChosenParityInput(p) : ''}
+      ${p.needsChosenPlayer ? renderChosenPlayerInput(p) : ''}
       ${note ? `<div class="ts-manual-note">${escapeHtml(note)}</div>` : ''}`;
 }
 

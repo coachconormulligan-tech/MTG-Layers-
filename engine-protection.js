@@ -32,6 +32,11 @@ function _parseOneProtectionClause(clauseRaw) {
     const inner = _parseOneProtectionClause(noNameM[1]);
     return inner ? Object.assign(inner, { noName: true, raw: clauseRaw }) : null;
   }
+  // A choice not made is no quality ("the chosen color", "each mana value of the chosen quality"; CR 607.5a).
+  if (/\bchosen\b/.test(x)) return null;
+  // "odd mana values" (Weird Angel Flame; Lavabrink Venturer once chosen).
+  const parity = x.match(/^(?:each )?(odd|even) mana values?$/);
+  if (parity) return { kind: 'parity', value: parity[1], raw: clauseRaw };
   // Multi-word phrases first
   if (x === 'everything') return { kind: 'everything', value: null, raw: clauseRaw };
   if (x === 'all colors' || x === 'each color')
@@ -87,7 +92,12 @@ function _parseProtectionAbility(abilityLine) {
 function _getStateProtection(state) {
   if (!state || !state.abilities) return [];
   if (state._protectionFrom) return state._protectionFrom;
-  return (state._protectionFrom = state.abilities.flatMap(ab => _parseProtectionAbility(ab)));
+  // (From a player, CR 702.16k: the line gives only the name; ADD_ABILITY notes the player.)
+  const players = state.protectedFromPlayers || [];
+  return (state._protectionFrom = state.abilities.flatMap(ab => {
+    const from = players.filter(p => p.ability === ab);
+    return from.length ? from.map(p => ({ kind: 'player', value: p.playerId, raw: ab })) : _parseProtectionAbility(ab);
+  }));
 }
 
 /* Find the timestamp at which a permanent acquired a particular protection entry.
@@ -108,7 +118,9 @@ function _protectionGrantTimestamp(targetPerm, protEntry) {
   let earliest = Infinity;
   for (const eff of Battlefield.effects) {
     if (eff.type !== EFFECT_TYPE.ADD_ABILITY || !eff.params || !eff.params.ability) continue;
-    if (!matchesEntry(_parseProtectionAbility(eff.params.ability))) continue;
+    if (protEntry.kind === 'player'
+      ? !(/^protection from the chosen player\b/i.test(eff.params.ability) && _chosenPlayerOf(eff.sourceId) === protEntry.value)
+      : !matchesEntry(_parseProtectionAbility(eff.params.ability))) continue;
     // A global effect's filter can't be run here without state: permissively assume it grants at its timestamp.
     const reaches = eff.scope === 'targeted'
       ? eff.targetId === targetPerm.id || (Array.isArray(eff.targetIds) && eff.targetIds.includes(targetPerm.id))
@@ -168,7 +180,9 @@ function _isProtectedFromSource(targetState, sourceState, sourcePerm, targetPerm
     activeProts = prots.filter(p => _protectionGrantTimestamp(targetPerm, p) <= sourceTs);
   }
   if (!activeProts.length) return null;
-  return activeProts.find(p => _sourceHasQuality(p, realSourcePerm, realSourceState)) || null;
+  // (From a player: a spell or ability is that player's by its own controller, CR 702.16k.)
+  return activeProts.find(p => p.kind === 'player' && sourcePerm && sourcePerm.isManualEffect && sourcePerm.controller
+    ? sourcePerm.controller === p.value : _sourceHasQuality(p, realSourcePerm, realSourceState)) || null;
 }
 
 /* Is the source (the permanent whose spell or ability it is, as _protectionRealSource gives
@@ -199,6 +213,9 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
       // Changeling / "is every creature type"
       return sIsAllCreatureTypes && TypeCatalog.everyCreatureType().has(p.value);
     case 'name': return sName === p.value;
+    case 'parity': return (((realSourceState || realSourcePerm || {}).manaValue || 0) % 2 === 1) === (p.value === 'odd');
+    // What that player controls; everything here has a controller, so "owns and no one else controls" adds nothing.
+    case 'player': return ((realSourceState || {}).controller || (realSourcePerm || {}).controller) === p.value;
   }
   return false;
 }
@@ -280,6 +297,8 @@ function _formatProtectionEntry(p) {
     case 'multicolored': return 'protection from multicolored';
     case 'colorless': return 'protection from colorless';
     case 'everything': return 'protection from everything';
+    case 'parity': return `protection from ${p.value} mana values`;
+    case 'player': return `protection from ${Battlefield.getPlayerName(p.value)}`;
     default: return `protection from ${p.value}`;
   }
 }

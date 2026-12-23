@@ -316,6 +316,41 @@ function renderChosenAbilitiesInput(perm) {
   return _pickSelectRow('Abilities:', 'Choose abilities', 'setChosenAbilities', perm.id, options);
 }
 
+/* "As this enchantment enters, choose Jeskai or Temur" (Frostcliff Siege). */
+function renderChosenSideInput(perm) {
+  const words = perm._sideData ? perm._sideData.words : [];
+  return _pickSelectRow('Side:', `Choose ${escapeAttr(words.join(' or '))}`, 'setChosenSide', perm.id, _plainOptions(words, perm.chosenSide || ''));
+}
+
+function setChosenSide(permId, word) {
+  Battlefield.setChosenSide(permId, word || null);
+  _evalAndRender();
+}
+
+/* "As this creature enters, choose odd or even" (Lavabrink Venturer), or as a fired ability resolves (Twins of Discord). */
+function renderChosenParityInput(perm) {
+  const val = perm.chosenParity || '';
+  return _pickSelectRow('Mana value:', 'Choose odd or even. Zero is even.', 'setChosenParity', perm.id,
+    ['odd', 'even'].map(q => `<option value="${q}" ${val === q ? 'selected' : ''}>${capitalizeFirst(q)}</option>`).join(''));
+}
+
+function setChosenParity(permId, parity) {
+  Battlefield.setChosenParity(permId, parity || null);
+  _evalAndRender();
+}
+
+/* "As this creature enters, choose a player / an opponent" (True-Name Nemesis, Nyxathid). */
+function renderChosenPlayerInput(perm) {
+  const who = perm.chosenPlayerNotYou ? 'opponent' : 'player';
+  return _pickSelectRow(capitalizeFirst(who) + ':', `Choose ${who === 'opponent' ? 'an' : 'a'} ${who}`, 'setChosenPlayer', perm.id,
+    buildPlayerSelectOptions(getPlayerCandidates(perm.id, 'chosen'), perm.chosenPlayerId || ''));
+}
+
+function setChosenPlayer(permId, playerId) {
+  Battlefield.setChosenPlayer(permId, playerId || null);
+  _evalAndRender();
+}
+
 function setChosenAbilities(permId, abilities) {
   Battlefield.setChosenAbilities(permId, abilities || null);
   _evalAndRender();

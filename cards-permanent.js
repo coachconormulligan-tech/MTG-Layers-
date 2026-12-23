@@ -282,7 +282,7 @@ function createPermanent(card, timestamp, opts = {}) {
    them, and flipCard (cards-battlefield.js) sets them again for the other face, so a card turned
    over reads as the same face added that way (a saved board restores it at that face). */
 const FACE_MECHANIC_FIELDS = ['hasMutate', 'hasBestow', 'hasImprint', '_sagaChapterThresholds', '_sagaMaxChapter',
-  '_classLevelThresholds', 'classLevel', '_levelerData', '_spacecraftData'];
+  '_classLevelThresholds', 'classLevel', '_levelerData', '_spacecraftData', '_sideData'];
 function _setFaceMechanics(perm, resolvedCard, types) {
   for (const k of FACE_MECHANIC_FIELDS) delete perm[k];
   const rawOracle = resolvedCard.oracle_text || '';
@@ -321,6 +321,36 @@ function _setFaceMechanics(perm, resolvedCard, types) {
     if (perm._spacecraftData && !perm.oracleCounterTypes.includes('charge')) perm.oracleCounterTypes.push('charge');
   }
 
+  // "As this enchantment enters, choose Jeskai or Temur." with a "• Jeskai — …" line for each (CR 614.12c).
+  perm._sideData = _parseSides(perm.printedAbilities) || undefined;
+}
+
+/* The anchor words a card asks for as it enters ("As this enchantment enters, choose Jeskai or Temur."), or null: every word of the
+   choice opens a "• word — …" line of `whole`, which tells it from any other choice between words ("choose Island or Swamp"). */
+function _sideWords(text, whole) {
+  for (const m of String(text || '').matchAll(/^\s*As [^.\n]*?, choose ([^.\n]+?)\.?\s*$/gim)) {
+    const words = m[1].split(/\s*,\s*(?:or\s+)?|\s+or\s+/).filter(Boolean);
+    if (words.length > 1 && words.every(w => _sideLineRe(w).test(whole || text))) return words;
+  }
+  return null;
+}
+function _sideLineRe(word) { return new RegExp('^\\s*\u2022\\s*' + _escapeRegex(word) + '\\s*[\u2014-]\\s*', 'm'); }
+/* { words, lines: Map(line index -> its word) }, or null. The permanent has only the lines of the word chosen (perm.chosenSide). */
+function _parseSides(abilities) {
+  const all = abilities.map(a => _stripReminderText(a)).join('\n'), words = _sideWords(all, all);
+  if (!words) return null;
+  const lines = new Map();
+  abilities.forEach((a, i) => { const w = words.find(x => _sideLineRe(x).test(a)); if (w) lines.set(i, w); });
+  return { words, lines };
+}
+
+/* "As this creature enters, (secretly) choose a player / an opponent", or a choice made by a trigger that another ability reads as "the
+   (last) chosen player" (Triarch Stalker): 'player', 'opponent' or null. A target or a random player is no such choice. */
+function _playerChoiceOf(text, whole) {
+  const t = String(text || '');
+  const m = t.match(/^\s*As [^.\n]*?,\s*(?:secretly\s+)?choose (a player|an opponent)\b/im)
+    || (/\bthe (?:last )?chosen player\b|\bthe player you chose\b/i.test(whole || t) && t.match(/\bchoose (a player|an opponent)\b(?! at random)/i));
+  return !m ? null : /opponent/i.test(m[1]) ? 'opponent' : 'player';
 }
 
 /* Parse saga chapter roman numerals from ability lines.

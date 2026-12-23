@@ -1,0 +1,19 @@
+{
+  "name": "Guardian Archon: the fired ability gives protection from the chosen player",
+  "notes": "'the chosen player' in a fired ability is the one its source chose (CR 607.2d). Fired at the Bears: the opponent's Arrest cannot enchant them, yours can. Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"call": ["addPlayer", "Opponent"]},
+    {"add": "Guardian Archon", "as": "a"},
+    {"call": ["setChosenPlayer", "@a", "p2"]},
+    {"add": "Grizzly Bears", "as": "b"},
+    {"add": "Pacifism", "as": "mine"},
+    {"add": "Arrest", "as": "theirs", "controller": "p2"},
+    {"fire": "@a", "activated": 2, "as": "f"},
+    {"call": ["setTarget", "@f", "@b"]}
+  ],
+  "asserts": [
+    {"perm": "Grizzly Bears", "final": {"abilities": {"$includes": ["Protection from Opponent until end of turn"]}}},
+    {"targetCandidates": {"perm": "Arrest"}, "are": ["Guardian Archon"]},
+    {"targetCandidates": {"perm": "Pacifism"}, "are": ["Guardian Archon", "Grizzly Bears"]}
+  ]
+}

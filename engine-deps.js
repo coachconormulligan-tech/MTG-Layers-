@@ -99,6 +99,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     ? effect._enchantedPlayerId
     : (effect._targetPlayerScoped && effect._targetPlayerId)
     ? effect._targetPlayerId
+    : effect._chosenPlayerScoped
+    ? _chosenPlayerOf(effect.sourceId)
     : effectCtrl;
 
   if (effect.scope === 'targeted') {
@@ -332,6 +334,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // added shrank its own controller's creatures.)
   if (effect._targetPlayerScoped && !effect._targetPlayerId) return false;
   if (effect._enchantedPlayerScoped && !effect._enchantedPlayerId) return false;
+  if (effect._chosenPlayerScoped && !_chosenPlayerOf(effect.sourceId)) return false;
 
   if (effect.appliesTo) {
     // CR 613: If another part of the same ability already applied to this permanent

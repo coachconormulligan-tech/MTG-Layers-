@@ -1,0 +1,3503 @@
+{
+ "name": "Copies choose a side, a quality and a player of their own",
+ "notes": "CR 707.6, 607.5a. Copy Enchantment entered as Frostcliff Siege and chose Temur while the original has Jeskai: Bears 3/2 (and Nyxathid and the Clone +1/+0). Clone entered as Nyxathid and chose Third (hand 1): 6/6, the original the Opponent (hand 3): 4/4. Mirage Mirror became the Siege later: no side, and its row says so. Memory: project_side_parity_and_player_choices_2026-12-23.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "call": [
+     "addPlayer",
+     "Third"
+    ]
+   },
+   {
+    "call": [
+     "setActivePlayer",
+     "p2"
+    ]
+   },
+   {
+    "call": [
+     "updateGameState",
+     "handSize",
+     3
+    ]
+   },
+   {
+    "call": [
+     "setActivePlayer",
+     "p3"
+    ]
+   },
+   {
+    "call": [
+     "updateGameState",
+     "handSize",
+     1
+    ]
+   },
+   {
+    "call": [
+     "setActivePlayer",
+     "p1"
+    ]
+   },
+   {
+    "add": "Frostcliff Siege",
+    "as": "o"
+   },
+   {
+    "call": [
+     "setChosenSide",
+     "@o",
+     "Jeskai"
+    ]
+   },
+   {
+    "add": "Copy Enchantment",
+    "as": "c"
+   },
+   {
+    "copy": [
+     "@c",
+     "@o"
+    ]
+   },
+   {
+    "call": [
+     "setChosenSide",
+     "@c",
+     "Temur"
+    ]
+   },
+   {
+    "add": "Nyxathid",
+    "as": "n"
+   },
+   {
+    "call": [
+     "setChosenPlayer",
+     "@n",
+     "p2"
+    ]
+   },
+   {
+    "add": "Clone",
+    "as": "k"
+   },
+   {
+    "copy": [
+     "@k",
+     "@n"
+    ]
+   },
+   {
+    "call": [
+     "setChosenPlayer",
+     "@k",
+     "p3"
+    ]
+   },
+   {
+    "add": "Mirage Mirror",
+    "as": "m"
+   },
+   {
+    "fire": "@m",
+    "activated": 0,
+    "as": "f"
+   },
+   {
+    "copy": [
+     "@f",
+     "@o"
+    ]
+   },
+   {
+    "add": "Grizzly Bears"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Trample",
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Nyxathid",
+   "final": {
+    "power": 5,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 7,
+    "toughness": 6
+   }
+  },
+  {
+   "choices": "Frostcliff Siege",
+   "chosen": {
+    "side": "Jeskai"
+   }
+  },
+  {
+   "choices": "Copy Enchantment A",
+   "chosen": {
+    "side": "Temur"
+   },
+   "note": ""
+  },
+  {
+   "choices": "Clone",
+   "chosen": {
+    "player": "player_2"
+   },
+   "note": ""
+  },
+  {
+   "choices": "Mirage Mirror",
+   "chosen": {},
+   "note": "No side was chosen: it became a copy after it entered."
+  },
+  {
+   "triggers": "Mirage Mirror",
+   "are": []
+  },
+  {
+   "triggers": "Copy Enchantment A",
+   "are": []
+  },
+  {
+   "triggers": "Frostcliff Siege",
+   "are": [
+    "Draw a card."
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "a750aabb-9788-494a-841f-bf75717970a7",
+     "oracle_id": "e7af31ff-fa1b-4225-b3bc-fde80ac72d0a",
+     "multiverse_ids": [
+      693667
+     ],
+     "resource_id": "449BF8FD8945BA8AFF6817746CA043F027DF722B75A873AF7FB63DA64CA35789",
+     "mtgo_id": 139335,
+     "arena_id": 95711,
+     "tcgplayer_id": 623884,
+     "cardmarket_id": 817857,
+     "name": "Frostcliff Siege",
+     "lang": "en",
+     "released_at": "2025-04-11",
+     "uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7",
+     "scryfall_uri": "https://scryfall.com/card/tdm/187/frostcliff-siege?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-11-13T16:09:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "normal": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "large": "https://cards.scryfall.io/large/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "png": "https://cards.scryfall.io/png/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.png?1794586144",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "grid": "https://cards.scryfall.io/grid/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "display": "https://cards.scryfall.io/display/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "art": "https://cards.scryfall.io/art/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "crop": "https://cards.scryfall.io/crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144"
+     },
+     "mana_cost": "{1}{U}{R}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+     "colors": [
+      "R",
+      "U"
+     ],
+     "color_identity": [
+      "R",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set": "tdm",
+     "set_name": "Tarkir: Dragonstorm",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae7af31ff-fa1b-4225-b3bc-fde80ac72d0a&unique=prints",
+     "collector_number": "187",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Differing philosophies were debated by bloodshed.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Dan Murayama Scott",
+     "artist_ids": [
+      "f852fa13-137e-40f2-bbc1-0f01df09c0e0"
+     ],
+     "illustration_id": "8888d3b7-fc1d-47d2-9b30-8845157b8c46",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1535,
+     "penny_rank": 5754,
+     "prices": {
+      "usd": "1.86",
+      "usd_foil": "2.71",
+      "usd_etched": null,
+      "eur": "2.45",
+      "eur_foil": "2.63",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693667&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+      "edhrec": "https://edhrec.com/route/?cc=Frostcliff+Siege"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623884%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817857&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/139335?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": "Jeskai",
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "oracle_id": "87bc0b1f-49ef-4c06-9049-2c148b467882",
+     "multiverse_ids": [
+      643046
+     ],
+     "mtgo_id": 120605,
+     "tcgplayer_id": 531049,
+     "cardmarket_id": 748387,
+     "name": "Copy Enchantment",
+     "lang": "en",
+     "released_at": "2024-01-12",
+     "uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "scryfall_uri": "https://scryfall.com/card/rvr/39/copy-enchantment?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:28:59Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "normal": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "large": "https://cards.scryfall.io/large/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "png": "https://cards.scryfall.io/png/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.png?1783913339",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "grid": "https://cards.scryfall.io/grid/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "display": "https://cards.scryfall.io/display/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "art": "https://cards.scryfall.io/art/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "crop": "https://cards.scryfall.io/crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339"
+     },
+     "mana_cost": "{2}{U}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "You may have this enchantment enter as a copy of any enchantment on the battlefield.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set": "rvr",
+     "set_name": "Ravnica Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Arvr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/rvr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A87bc0b1f-49ef-4c06-9049-2c148b467882&unique=prints",
+     "collector_number": "39",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Simic mages create redundant backups of their experiments to reduce the consequences of catastrophe.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joel Thomas",
+     "artist_ids": [
+      "87723513-8114-4e78-bf30-a2957fb16fd0"
+     ],
+     "illustration_id": "eac3dfda-52e4-48e3-a728-cf413912d6de",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1952,
+     "penny_rank": 8139,
+     "prices": {
+      "usd": "1.80",
+      "usd_foil": "3.25",
+      "usd_etched": null,
+      "eur": "1.06",
+      "eur_foil": "1.25",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=643046&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "edhrec": "https://edhrec.com/route/?cc=Copy+Enchantment"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F531049%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=748387&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/120605?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "copyChoices": [
+     {
+      "by": "perm_2",
+      "values": {
+       "chosenSide": "Temur"
+      }
+     }
+    ],
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "a750aabb-9788-494a-841f-bf75717970a7",
+     "oracle_id": "e7af31ff-fa1b-4225-b3bc-fde80ac72d0a",
+     "multiverse_ids": [
+      693667
+     ],
+     "resource_id": "449BF8FD8945BA8AFF6817746CA043F027DF722B75A873AF7FB63DA64CA35789",
+     "mtgo_id": 139335,
+     "arena_id": 95711,
+     "tcgplayer_id": 623884,
+     "cardmarket_id": 817857,
+     "name": "Frostcliff Siege",
+     "lang": "en",
+     "released_at": "2025-04-11",
+     "uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7",
+     "scryfall_uri": "https://scryfall.com/card/tdm/187/frostcliff-siege?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-11-13T16:09:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "normal": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "large": "https://cards.scryfall.io/large/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "png": "https://cards.scryfall.io/png/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.png?1794586144",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "grid": "https://cards.scryfall.io/grid/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "display": "https://cards.scryfall.io/display/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "art": "https://cards.scryfall.io/art/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "crop": "https://cards.scryfall.io/crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144"
+     },
+     "mana_cost": "{1}{U}{R}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+     "colors": [
+      "R",
+      "U"
+     ],
+     "color_identity": [
+      "R",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set": "tdm",
+     "set_name": "Tarkir: Dragonstorm",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae7af31ff-fa1b-4225-b3bc-fde80ac72d0a&unique=prints",
+     "collector_number": "187",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Differing philosophies were debated by bloodshed.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Dan Murayama Scott",
+     "artist_ids": [
+      "f852fa13-137e-40f2-bbc1-0f01df09c0e0"
+     ],
+     "illustration_id": "8888d3b7-fc1d-47d2-9b30-8845157b8c46",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1535,
+     "penny_rank": 5754,
+     "prices": {
+      "usd": "1.86",
+      "usd_foil": "2.71",
+      "usd_etched": null,
+      "eur": "2.45",
+      "eur_foil": "2.63",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693667&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+      "edhrec": "https://edhrec.com/route/?cc=Frostcliff+Siege"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623884%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817857&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/139335?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "a9843f26-83ed-4517-8ad6-0e288833d140",
+     "oracle_id": "3c889b2e-380a-4bc4-8d56-5fb12bc7c78b",
+     "multiverse_ids": [
+      489265
+     ],
+     "arena_id": 72321,
+     "tcgplayer_id": 215962,
+     "cardmarket_id": 472539,
+     "name": "Nyxathid",
+     "lang": "en",
+     "released_at": "2020-07-17",
+     "uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140",
+     "scryfall_uri": "https://scryfall.com/card/jmp/259/nyxathid?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:13:34Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "normal": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "large": "https://cards.scryfall.io/large/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "png": "https://cards.scryfall.io/png/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.png?1783930414",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "grid": "https://cards.scryfall.io/grid/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "display": "https://cards.scryfall.io/display/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "art": "https://cards.scryfall.io/art/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "crop": "https://cards.scryfall.io/crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414"
+     },
+     "mana_cost": "{1}{B}{B}",
+     "cmc": 3,
+     "type_line": "Creature — Elemental",
+     "oracle_text": "As this creature enters, choose an opponent.\nThis creature gets -1/-1 for each card in the chosen player's hand.",
+     "power": "7",
+     "toughness": "7",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "0f6ccf25-a627-4263-86df-5757137f1696",
+     "set": "jmp",
+     "set_name": "Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/0f6ccf25-a627-4263-86df-5757137f1696",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ajmp&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/jmp?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3c889b2e-380a-4bc4-8d56-5fb12bc7c78b&unique=prints",
+     "collector_number": "259",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Born of volcanic forces, it thrives on the absolute panic it inspires.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Raymond Swanland",
+     "artist_ids": [
+      "e956bacc-077d-4c12-b6bc-ba798b718af9"
+     ],
+     "illustration_id": "37e178e9-a463-4afc-be18-3ddf98d6ab66",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 15307,
+     "penny_rank": 2843,
+     "preview": {
+      "source": "Val & PL · Magic Arena FR",
+      "source_uri": "https://www.youtube.com/watch?v=2VE8Lbhf1FE",
+      "previewed_at": "2020-06-17"
+     },
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.28",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489265&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNyxathid",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNyxathid",
+      "edhrec": "https://edhrec.com/route/?cc=Nyxathid"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F215962%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=472539&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nyxathid&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": "player_1",
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+     "multiverse_ids": [
+      370622
+     ],
+     "mtgo_id": 49591,
+     "mtgo_foil_id": 49592,
+     "tcgplayer_id": 69958,
+     "cardmarket_id": 262938,
+     "name": "Clone",
+     "lang": "en",
+     "released_at": "2013-07-19",
+     "uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "scryfall_uri": "https://scryfall.com/card/m14/47/clone?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:52:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "large": "https://cards.scryfall.io/large/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "png": "https://cards.scryfall.io/png/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.png?1783939937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "display": "https://cards.scryfall.io/display/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "art": "https://cards.scryfall.io/art/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set": "m14",
+     "set_name": "Magic 2014",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am14&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m14?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42226b87-0746-4ebf-9fd0-108d508462af&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "He knows your strengths, your weaknesses, and the shape of that unfortunate birthmark on your backside.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "2d71423d-b095-47bd-bf25-0723bd5b9d82",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3646,
+     "penny_rank": 7245,
+     "prices": {
+      "usd": "0.63",
+      "usd_foil": "1.52",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "1.03",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=370622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DClone",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DClone",
+      "edhrec": "https://edhrec.com/route/?cc=Clone"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F69958%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=262938&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/49591?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "copyChoices": [
+     {
+      "by": "perm_4",
+      "values": {
+       "chosenPlayerId": "player_2"
+      }
+     }
+    ],
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "a9843f26-83ed-4517-8ad6-0e288833d140",
+     "oracle_id": "3c889b2e-380a-4bc4-8d56-5fb12bc7c78b",
+     "multiverse_ids": [
+      489265
+     ],
+     "arena_id": 72321,
+     "tcgplayer_id": 215962,
+     "cardmarket_id": 472539,
+     "name": "Nyxathid",
+     "lang": "en",
+     "released_at": "2020-07-17",
+     "uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140",
+     "scryfall_uri": "https://scryfall.com/card/jmp/259/nyxathid?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:13:34Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "normal": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "large": "https://cards.scryfall.io/large/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "png": "https://cards.scryfall.io/png/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.png?1783930414",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "grid": "https://cards.scryfall.io/grid/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "display": "https://cards.scryfall.io/display/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "art": "https://cards.scryfall.io/art/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "crop": "https://cards.scryfall.io/crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414"
+     },
+     "mana_cost": "{1}{B}{B}",
+     "cmc": 3,
+     "type_line": "Creature — Elemental",
+     "oracle_text": "As this creature enters, choose an opponent.\nThis creature gets -1/-1 for each card in the chosen player's hand.",
+     "power": "7",
+     "toughness": "7",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "0f6ccf25-a627-4263-86df-5757137f1696",
+     "set": "jmp",
+     "set_name": "Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/0f6ccf25-a627-4263-86df-5757137f1696",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ajmp&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/jmp?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3c889b2e-380a-4bc4-8d56-5fb12bc7c78b&unique=prints",
+     "collector_number": "259",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Born of volcanic forces, it thrives on the absolute panic it inspires.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Raymond Swanland",
+     "artist_ids": [
+      "e956bacc-077d-4c12-b6bc-ba798b718af9"
+     ],
+     "illustration_id": "37e178e9-a463-4afc-be18-3ddf98d6ab66",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 15307,
+     "penny_rank": 2843,
+     "preview": {
+      "source": "Val & PL · Magic Arena FR",
+      "source_uri": "https://www.youtube.com/watch?v=2VE8Lbhf1FE",
+      "previewed_at": "2020-06-17"
+     },
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.28",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489265&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNyxathid",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNyxathid",
+      "edhrec": "https://edhrec.com/route/?cc=Nyxathid"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F215962%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=472539&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nyxathid&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_3",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "e516bc14-749c-4da6-b5d3-cb5c16316e0c",
+     "oracle_id": "6a84eda1-7e72-4b5a-849f-b6e177565aeb",
+     "multiverse_ids": [],
+     "resource_id": "9430820445881D9A9186E308B9009AD87CA7866AAFEB4111C270A2CDFC0FAF32",
+     "mtgo_id": 150881,
+     "tcgplayer_id": 697574,
+     "cardmarket_id": 891874,
+     "name": "Mirage Mirror",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/e516bc14-749c-4da6-b5d3-cb5c16316e0c",
+     "scryfall_uri": "https://scryfall.com/card/msc/206/mirage-mirror?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:40:15Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "normal": "https://cards.scryfall.io/normal/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "large": "https://cards.scryfall.io/large/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "png": "https://cards.scryfall.io/png/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.png?1783903215",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "grid": "https://cards.scryfall.io/grid/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "display": "https://cards.scryfall.io/display/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "art": "https://cards.scryfall.io/art/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "crop": "https://cards.scryfall.io/crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact",
+     "oracle_text": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set": "msc",
+     "set_name": "Marvel Super Heroes Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e516bc14-749c-4da6-b5d3-cb5c16316e0c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6a84eda1-7e72-4b5a-849f-b6e177565aeb&unique=prints",
+     "collector_number": "206",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"I'm Reed Richards. The ultimate Reed Richards. The one who's finally going to solve everything.\"\n—The Maker",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Sveta Pikul",
+     "artist_ids": [
+      "ae919f24-4a7b-43ff-95f2-fec6dd8b0a40"
+     ],
+     "illustration_id": "07c5af56-9ee7-43ab-9812-91d42f153e3a",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 1336,
+     "penny_rank": 4503,
+     "prices": {
+      "usd": "0.39",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.23",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMirage%2BMirror",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMirage%2BMirror",
+      "edhrec": "https://edhrec.com/route/?cc=Mirage+Mirror"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F697574%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=891874&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/150881?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_5_0_6",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_5",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 6,
+    "effectText": "This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Frostcliff Siege",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "As this enchantment enters, choose Jeskai or Temur.",
+        "• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card."
+       ],
+       "colors": [
+        "R",
+        "U"
+       ],
+       "manaValue": 3,
+       "manaCost": "{1}{U}{R}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "As this enchantment enters, choose Jeskai or Temur.",
+        "• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.",
+        "• Temur — Creatures you control get +1/+0 and have trample and haste."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": {
+        "words": [
+         "Jeskai",
+         "Temur"
+        ],
+        "lines": {}
+       },
+       "chosenSide": "Jeskai",
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Frostcliff Siege",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "As this enchantment enters, choose Jeskai or Temur.",
+        "• Temur — Creatures you control get +1/+0 and have trample and haste."
+       ],
+       "colors": [
+        "R",
+        "U"
+       ],
+       "manaValue": 3,
+       "manaCost": "{1}{U}{R}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": true,
+       "copySource": {
+        "object": "card",
+        "id": "a750aabb-9788-494a-841f-bf75717970a7",
+        "oracle_id": "e7af31ff-fa1b-4225-b3bc-fde80ac72d0a",
+        "multiverse_ids": [
+         693667
+        ],
+        "resource_id": "449BF8FD8945BA8AFF6817746CA043F027DF722B75A873AF7FB63DA64CA35789",
+        "mtgo_id": 139335,
+        "arena_id": 95711,
+        "tcgplayer_id": 623884,
+        "cardmarket_id": 817857,
+        "name": "Frostcliff Siege",
+        "lang": "en",
+        "released_at": "2025-04-11",
+        "uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7",
+        "scryfall_uri": "https://scryfall.com/card/tdm/187/frostcliff-siege?utm_source=api",
+        "layout": "normal",
+        "highres_image": false,
+        "image_status": "lowres",
+        "image_updated_at": "2026-11-13T16:09:04Z",
+        "image_uris": {
+         "small": "https://cards.scryfall.io/small/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+         "normal": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+         "large": "https://cards.scryfall.io/large/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+         "png": "https://cards.scryfall.io/png/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.png?1794586144",
+         "art_crop": "https://cards.scryfall.io/art_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+         "border_crop": "https://cards.scryfall.io/border_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+         "thumb": "https://cards.scryfall.io/thumb/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+         "grid": "https://cards.scryfall.io/grid/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+         "display": "https://cards.scryfall.io/display/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+         "art": "https://cards.scryfall.io/art/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+         "crop": "https://cards.scryfall.io/crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+         "jpeg": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144"
+        },
+        "mana_cost": "{1}{U}{R}",
+        "cmc": 3,
+        "type_line": "Enchantment",
+        "oracle_text": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+        "colors": [
+         "R",
+         "U"
+        ],
+        "color_identity": [
+         "R",
+         "U"
+        ],
+        "keywords": [],
+        "legalities": {
+         "standard": "legal",
+         "future": "legal",
+         "historic": "legal",
+         "timeless": "legal",
+         "gladiator": "legal",
+         "pioneer": "legal",
+         "modern": "legal",
+         "legacy": "legal",
+         "pauper": "not_legal",
+         "vintage": "legal",
+         "penny": "legal",
+         "commander": "legal",
+         "oathbreaker": "legal",
+         "standardbrawl": "legal",
+         "brawl": "legal",
+         "competitivebrawl": "legal",
+         "alchemy": "legal",
+         "paupercommander": "not_legal",
+         "duel": "legal",
+         "oldschool": "not_legal",
+         "premodern": "not_legal",
+         "predh": "not_legal",
+         "tlr": "legal"
+        },
+        "games": [
+         "paper",
+         "arena",
+         "mtgo"
+        ],
+        "reserved": false,
+        "game_changer": false,
+        "foil": true,
+        "nonfoil": true,
+        "finishes": [
+         "nonfoil",
+         "foil"
+        ],
+        "oversized": false,
+        "promo": false,
+        "reprint": false,
+        "variation": false,
+        "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+        "set": "tdm",
+        "set_name": "Tarkir: Dragonstorm",
+        "set_type": "expansion",
+        "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+        "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+        "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+        "rulings_uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7/rulings",
+        "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae7af31ff-fa1b-4225-b3bc-fde80ac72d0a&unique=prints",
+        "collector_number": "187",
+        "digital": false,
+        "rarity": "rare",
+        "flavor_text": "Differing philosophies were debated by bloodshed.",
+        "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+        "artist": "Dan Murayama Scott",
+        "artist_ids": [
+         "f852fa13-137e-40f2-bbc1-0f01df09c0e0"
+        ],
+        "illustration_id": "8888d3b7-fc1d-47d2-9b30-8845157b8c46",
+        "border_color": "black",
+        "frame": "2015",
+        "frame_effects": [
+         "enchantment"
+        ],
+        "security_stamp": "oval",
+        "full_art": false,
+        "textless": false,
+        "booster": true,
+        "story_spotlight": false,
+        "edhrec_rank": 1535,
+        "penny_rank": 5754,
+        "prices": {
+         "usd": "1.86",
+         "usd_foil": "2.71",
+         "usd_etched": null,
+         "eur": "2.45",
+         "eur_foil": "2.63",
+         "tix": "0.02"
+        },
+        "related_uris": {
+         "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693667&printed=false",
+         "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+         "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+         "edhrec": "https://edhrec.com/route/?cc=Frostcliff+Siege"
+        },
+        "purchase_uris": {
+         "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623884%3Fpage%3D1",
+         "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817857&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+         "cardhoarder": "https://www.cardhoarder.com/cards/139335?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+        }
+       },
+       "copied": {
+        "name": "Frostcliff Siege",
+        "supertypes": [],
+        "types": [
+         "Enchantment"
+        ],
+        "subtypes": [],
+        "oracleText": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+        "colors": [
+         "R",
+         "U"
+        ],
+        "power": null,
+        "toughness": null,
+        "manaValue": 3,
+        "manaCost": "{1}{U}{R}",
+        "by": "perm_2",
+        "entered": true
+       },
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "As this enchantment enters, choose Jeskai or Temur.",
+        "• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.",
+        "• Temur — Creatures you control get +1/+0 and have trample and haste."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": {
+        "words": [
+         "Jeskai",
+         "Temur"
+        ],
+        "lines": {}
+       },
+       "chosenSide": "Temur",
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Nyxathid",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Elemental"
+       ],
+       "power": 5,
+       "toughness": 4,
+       "basePower": 7,
+       "baseToughness": 7,
+       "abilities": [
+        "As this creature enters, choose an opponent.",
+        "This creature gets -1/-1 for each card in the chosen player's hand.",
+        "Trample",
+        "Haste"
+       ],
+       "colors": [
+        "B"
+       ],
+       "manaValue": 3,
+       "manaCost": "{1}{B}{B}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "As this creature enters, choose an opponent.\nThis creature gets -1/-1 for each card in the chosen player's hand.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "As this creature enters, choose an opponent.",
+        "This creature gets -1/-1 for each card in the chosen player's hand."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Nyxathid",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Elemental"
+       ],
+       "power": 7,
+       "toughness": 6,
+       "basePower": 7,
+       "baseToughness": 7,
+       "abilities": [
+        "As this creature enters, choose an opponent.",
+        "This creature gets -1/-1 for each card in the chosen player's hand.",
+        "Trample",
+        "Haste"
+       ],
+       "colors": [
+        "B"
+       ],
+       "manaValue": 3,
+       "manaCost": "{1}{B}{B}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "As this creature enters, choose an opponent.\nThis creature gets -1/-1 for each card in the chosen player's hand.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": true,
+       "copySource": {
+        "object": "card",
+        "id": "a9843f26-83ed-4517-8ad6-0e288833d140",
+        "oracle_id": "3c889b2e-380a-4bc4-8d56-5fb12bc7c78b",
+        "multiverse_ids": [
+         489265
+        ],
+        "arena_id": 72321,
+        "tcgplayer_id": 215962,
+        "cardmarket_id": 472539,
+        "name": "Nyxathid",
+        "lang": "en",
+        "released_at": "2020-07-17",
+        "uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140",
+        "scryfall_uri": "https://scryfall.com/card/jmp/259/nyxathid?utm_source=api",
+        "layout": "normal",
+        "highres_image": true,
+        "image_status": "highres_scan",
+        "image_updated_at": "2026-07-13T08:13:34Z",
+        "image_uris": {
+         "small": "https://cards.scryfall.io/small/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+         "normal": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+         "large": "https://cards.scryfall.io/large/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+         "png": "https://cards.scryfall.io/png/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.png?1783930414",
+         "art_crop": "https://cards.scryfall.io/art_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+         "border_crop": "https://cards.scryfall.io/border_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+         "thumb": "https://cards.scryfall.io/thumb/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+         "grid": "https://cards.scryfall.io/grid/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+         "display": "https://cards.scryfall.io/display/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+         "art": "https://cards.scryfall.io/art/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+         "crop": "https://cards.scryfall.io/crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+         "jpeg": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414"
+        },
+        "mana_cost": "{1}{B}{B}",
+        "cmc": 3,
+        "type_line": "Creature — Elemental",
+        "oracle_text": "As this creature enters, choose an opponent.\nThis creature gets -1/-1 for each card in the chosen player's hand.",
+        "power": "7",
+        "toughness": "7",
+        "colors": [
+         "B"
+        ],
+        "color_identity": [
+         "B"
+        ],
+        "keywords": [],
+        "legalities": {
+         "standard": "not_legal",
+         "future": "not_legal",
+         "historic": "legal",
+         "timeless": "legal",
+         "gladiator": "legal",
+         "pioneer": "not_legal",
+         "modern": "legal",
+         "legacy": "legal",
+         "pauper": "not_legal",
+         "vintage": "legal",
+         "penny": "legal",
+         "commander": "legal",
+         "oathbreaker": "legal",
+         "standardbrawl": "not_legal",
+         "brawl": "legal",
+         "competitivebrawl": "legal",
+         "alchemy": "not_legal",
+         "paupercommander": "not_legal",
+         "duel": "legal",
+         "oldschool": "not_legal",
+         "premodern": "not_legal",
+         "predh": "legal",
+         "tlr": "legal"
+        },
+        "games": [
+         "arena",
+         "paper"
+        ],
+        "reserved": false,
+        "game_changer": false,
+        "foil": false,
+        "nonfoil": true,
+        "finishes": [
+         "nonfoil"
+        ],
+        "oversized": false,
+        "promo": false,
+        "reprint": true,
+        "variation": false,
+        "set_id": "0f6ccf25-a627-4263-86df-5757137f1696",
+        "set": "jmp",
+        "set_name": "Jumpstart",
+        "set_type": "draft_innovation",
+        "set_uri": "https://api.scryfall.com/sets/0f6ccf25-a627-4263-86df-5757137f1696",
+        "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ajmp&unique=prints",
+        "scryfall_set_uri": "https://scryfall.com/sets/jmp?utm_source=api",
+        "rulings_uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140/rulings",
+        "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3c889b2e-380a-4bc4-8d56-5fb12bc7c78b&unique=prints",
+        "collector_number": "259",
+        "digital": false,
+        "rarity": "rare",
+        "flavor_text": "Born of volcanic forces, it thrives on the absolute panic it inspires.",
+        "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+        "artist": "Raymond Swanland",
+        "artist_ids": [
+         "e956bacc-077d-4c12-b6bc-ba798b718af9"
+        ],
+        "illustration_id": "37e178e9-a463-4afc-be18-3ddf98d6ab66",
+        "border_color": "black",
+        "frame": "2015",
+        "security_stamp": "oval",
+        "full_art": false,
+        "textless": false,
+        "booster": true,
+        "story_spotlight": false,
+        "edhrec_rank": 15307,
+        "penny_rank": 2843,
+        "preview": {
+         "source": "Val & PL · Magic Arena FR",
+         "source_uri": "https://www.youtube.com/watch?v=2VE8Lbhf1FE",
+         "previewed_at": "2020-06-17"
+        },
+        "prices": {
+         "usd": "0.37",
+         "usd_foil": null,
+         "usd_etched": null,
+         "eur": "0.28",
+         "eur_foil": null,
+         "tix": null
+        },
+        "related_uris": {
+         "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489265&printed=false",
+         "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNyxathid",
+         "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNyxathid",
+         "edhrec": "https://edhrec.com/route/?cc=Nyxathid"
+        },
+        "purchase_uris": {
+         "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F215962%3Fpage%3D1",
+         "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=472539&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+         "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nyxathid&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+        }
+       },
+       "copied": {
+        "name": "Nyxathid",
+        "supertypes": [],
+        "types": [
+         "Creature"
+        ],
+        "subtypes": [
+         "Elemental"
+        ],
+        "oracleText": "As this creature enters, choose an opponent.\nThis creature gets -1/-1 for each card in the chosen player's hand.",
+        "colors": [
+         "B"
+        ],
+        "power": 7,
+        "toughness": 7,
+        "manaValue": 3,
+        "manaCost": "{1}{B}{B}",
+        "by": "perm_4",
+        "entered": true
+       },
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "As this creature enters, choose an opponent.",
+        "This creature gets -1/-1 for each card in the chosen player's hand."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Mirage Mirror",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Frostcliff Siege",
+       "imageUri": "https://cards.scryfall.io/small/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Copy Enchantment",
+       "imageUri": "https://cards.scryfall.io/small/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Nyxathid",
+       "imageUri": "https://cards.scryfall.io/small/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elemental"
+       ],
+       "printedPower": 7,
+       "printedToughness": 7,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Clone",
+       "imageUri": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Shapeshifter"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Mirage Mirror",
+       "imageUri": "https://cards.scryfall.io/small/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Opponent"
+      },
+      {
+       "id": "player_2",
+       "name": "Third"
+      }
+     ]
+    },
+    "primaryTarget": "perm_5",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "a750aabb-9788-494a-841f-bf75717970a7",
+     "oracle_id": "e7af31ff-fa1b-4225-b3bc-fde80ac72d0a",
+     "multiverse_ids": [
+      693667
+     ],
+     "resource_id": "449BF8FD8945BA8AFF6817746CA043F027DF722B75A873AF7FB63DA64CA35789",
+     "mtgo_id": 139335,
+     "arena_id": 95711,
+     "tcgplayer_id": 623884,
+     "cardmarket_id": 817857,
+     "name": "Frostcliff Siege",
+     "lang": "en",
+     "released_at": "2025-04-11",
+     "uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7",
+     "scryfall_uri": "https://scryfall.com/card/tdm/187/frostcliff-siege?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-11-13T16:09:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "normal": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "large": "https://cards.scryfall.io/large/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "png": "https://cards.scryfall.io/png/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.png?1794586144",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "grid": "https://cards.scryfall.io/grid/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "display": "https://cards.scryfall.io/display/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "art": "https://cards.scryfall.io/art/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "crop": "https://cards.scryfall.io/crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144"
+     },
+     "mana_cost": "{1}{U}{R}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+     "colors": [
+      "R",
+      "U"
+     ],
+     "color_identity": [
+      "R",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set": "tdm",
+     "set_name": "Tarkir: Dragonstorm",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae7af31ff-fa1b-4225-b3bc-fde80ac72d0a&unique=prints",
+     "collector_number": "187",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Differing philosophies were debated by bloodshed.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Dan Murayama Scott",
+     "artist_ids": [
+      "f852fa13-137e-40f2-bbc1-0f01df09c0e0"
+     ],
+     "illustration_id": "8888d3b7-fc1d-47d2-9b30-8845157b8c46",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1535,
+     "penny_rank": 5754,
+     "prices": {
+      "usd": "1.86",
+      "usd_foil": "2.71",
+      "usd_etched": null,
+      "eur": "2.45",
+      "eur_foil": "2.63",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693667&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+      "edhrec": "https://edhrec.com/route/?cc=Frostcliff+Siege"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623884%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817857&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/139335?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": 6,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 3,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_2",
+    "name": "Third",
+    "gameState": {
+     "handSize": 1,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 3,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Frostcliff Siege",
+    "final": {
+     "name": "Frostcliff Siege",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R",
+      "U"
+     ],
+     "abilities": [
+      "As this enchantment enters, choose Jeskai or Temur.",
+      "• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Copy Enchantment A",
+    "final": {
+     "name": "Frostcliff Siege",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R",
+      "U"
+     ],
+     "abilities": [
+      "As this enchantment enters, choose Jeskai or Temur.",
+      "• Temur — Creatures you control get +1/+0 and have trample and haste."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Frostcliff Siege"
+     ]
+    }
+   },
+   {
+    "perm": "Nyxathid",
+    "final": {
+     "name": "Nyxathid",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental"
+     ],
+     "power": 5,
+     "toughness": 4,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "As this creature enters, choose an opponent.",
+      "This creature gets -1/-1 for each card in the chosen player's hand.",
+      "Trample",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Frostcliff Siege",
+      "Frostcliff Siege"
+     ],
+     "7c": [
+      "Frostcliff Siege",
+      "Nyxathid"
+     ]
+    }
+   },
+   {
+    "perm": "Clone",
+    "final": {
+     "name": "Nyxathid",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental"
+     ],
+     "power": 7,
+     "toughness": 6,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "As this creature enters, choose an opponent.",
+      "This creature gets -1/-1 for each card in the chosen player's hand.",
+      "Trample",
+      "Haste"
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Nyxathid"
+     ],
+     "6": [
+      "Frostcliff Siege",
+      "Frostcliff Siege"
+     ],
+     "7c": [
+      "Frostcliff Siege",
+      "Nyxathid"
+     ]
+    }
+   },
+   {
+    "perm": "Mirage Mirror",
+    "final": {
+     "name": "Frostcliff Siege",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R",
+      "U"
+     ],
+     "abilities": [
+      "As this enchantment enters, choose Jeskai or Temur."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Mirage Mirror (activated)"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 3,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Trample",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Frostcliff Siege",
+      "Frostcliff Siege"
+     ],
+     "7c": [
+      "Frostcliff Siege"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "Frostcliff Siege",
+    "Nyxathid",
+    "Mirage Mirror (activated)"
+   ],
+   "6": [
+    "Frostcliff Siege",
+    "Frostcliff Siege",
+    "Frostcliff Siege",
+    "Frostcliff Siege",
+    "Frostcliff Siege",
+    "Frostcliff Siege"
+   ],
+   "7c": [
+    "Frostcliff Siege",
+    "Frostcliff Siege",
+    "Nyxathid",
+    "Nyxathid",
+    "Frostcliff Siege"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Frostcliff Siege",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Copy Enchantment",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Frostcliff Siege",
+     "copySource": {
+      "arena_id": 95711,
+      "artist": "Dan Murayama Scott",
+      "artist_ids": [
+       "f852fa13-137e-40f2-bbc1-0f01df09c0e0"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 817857,
+      "cmc": 3,
+      "collector_number": "187",
+      "color_identity": [
+       "R",
+       "U"
+      ],
+      "colors": [
+       "R",
+       "U"
+      ],
+      "digital": false,
+      "edhrec_rank": 1535,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "flavor_text": "Differing philosophies were debated by bloodshed.",
+      "foil": true,
+      "frame": "2015",
+      "frame_effects": [
+       "enchantment"
+      ],
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "highres_image": false,
+      "id": "a750aabb-9788-494a-841f-bf75717970a7",
+      "illustration_id": "8888d3b7-fc1d-47d2-9b30-8845157b8c46",
+      "image_status": "lowres",
+      "image_updated_at": "2026-11-13T16:09:04Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "crop": "https://cards.scryfall.io/crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "display": "https://cards.scryfall.io/display/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "grid": "https://cards.scryfall.io/grid/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "jpeg": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "large": "https://cards.scryfall.io/large/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "normal": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "png": "https://cards.scryfall.io/png/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.png?1794586144",
+       "small": "https://cards.scryfall.io/small/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "thumb": "https://cards.scryfall.io/thumb/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "legal",
+       "standardbrawl": "legal",
+       "timeless": "legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{1}{U}{R}",
+      "mtgo_id": 139335,
+      "multiverse_ids": [
+       693667
+      ],
+      "name": "Frostcliff Siege",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "e7af31ff-fa1b-4225-b3bc-fde80ac72d0a",
+      "oracle_text": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+      "oversized": false,
+      "penny_rank": 5754,
+      "prices": {
+       "eur": "2.45",
+       "eur_foil": "2.63",
+       "tix": "0.02",
+       "usd": "1.86",
+       "usd_etched": null,
+       "usd_foil": "2.71"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae7af31ff-fa1b-4225-b3bc-fde80ac72d0a&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/139335?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817857&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623884%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Frostcliff+Siege",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693667&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege"
+      },
+      "released_at": "2025-04-11",
+      "reprint": false,
+      "reserved": false,
+      "resource_id": "449BF8FD8945BA8AFF6817746CA043F027DF722B75A873AF7FB63DA64CA35789",
+      "rulings_uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/tdm/187/frostcliff-siege?utm_source=api",
+      "security_stamp": "oval",
+      "set": "tdm",
+      "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+      "set_name": "Tarkir: Dragonstorm",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+      "story_spotlight": false,
+      "tcgplayer_id": 623884,
+      "textless": false,
+      "type_line": "Enchantment",
+      "uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Nyxathid",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": -1,
+     "baseToughness": -1,
+     "forEachDesc": "card in the chosen player's hand",
+     "isGraveyardCount": false,
+     "power": -1,
+     "toughness": -1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Clone",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Nyxathid",
+     "copySource": {
+      "arena_id": 72321,
+      "artist": "Raymond Swanland",
+      "artist_ids": [
+       "e956bacc-077d-4c12-b6bc-ba798b718af9"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 472539,
+      "cmc": 3,
+      "collector_number": "259",
+      "color_identity": [
+       "B"
+      ],
+      "colors": [
+       "B"
+      ],
+      "digital": false,
+      "edhrec_rank": 15307,
+      "finishes": [
+       "nonfoil"
+      ],
+      "flavor_text": "Born of volcanic forces, it thrives on the absolute panic it inspires.",
+      "foil": false,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "arena",
+       "paper"
+      ],
+      "highres_image": true,
+      "id": "a9843f26-83ed-4517-8ad6-0e288833d140",
+      "illustration_id": "37e178e9-a463-4afc-be18-3ddf98d6ab66",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T08:13:34Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+       "crop": "https://cards.scryfall.io/crop/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+       "display": "https://cards.scryfall.io/display/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+       "grid": "https://cards.scryfall.io/grid/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414",
+       "jpeg": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+       "large": "https://cards.scryfall.io/large/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+       "normal": "https://cards.scryfall.io/normal/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+       "png": "https://cards.scryfall.io/png/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.png?1783930414",
+       "small": "https://cards.scryfall.io/small/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.jpg?1783930414",
+       "thumb": "https://cards.scryfall.io/thumb/front/a/9/a9843f26-83ed-4517-8ad6-0e288833d140.webp?1783930414"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "not_legal",
+       "predh": "legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{1}{B}{B}",
+      "multiverse_ids": [
+       489265
+      ],
+      "name": "Nyxathid",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "3c889b2e-380a-4bc4-8d56-5fb12bc7c78b",
+      "oracle_text": "As this creature enters, choose an opponent.\nThis creature gets -1/-1 for each card in the chosen player's hand.",
+      "oversized": false,
+      "penny_rank": 2843,
+      "power": "7",
+      "preview": {
+       "previewed_at": "2020-06-17",
+       "source": "Val & PL · Magic Arena FR",
+       "source_uri": "https://www.youtube.com/watch?v=2VE8Lbhf1FE"
+      },
+      "prices": {
+       "eur": "0.28",
+       "eur_foil": null,
+       "tix": null,
+       "usd": "0.37",
+       "usd_etched": null,
+       "usd_foil": null
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3c889b2e-380a-4bc4-8d56-5fb12bc7c78b&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nyxathid&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=472539&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F215962%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Nyxathid",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489265&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNyxathid",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNyxathid"
+      },
+      "released_at": "2020-07-17",
+      "reprint": true,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/jmp?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/jmp/259/nyxathid?utm_source=api",
+      "security_stamp": "oval",
+      "set": "jmp",
+      "set_id": "0f6ccf25-a627-4263-86df-5757137f1696",
+      "set_name": "Jumpstart",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ajmp&unique=prints",
+      "set_type": "draft_innovation",
+      "set_uri": "https://api.scryfall.com/sets/0f6ccf25-a627-4263-86df-5757137f1696",
+      "story_spotlight": false,
+      "tcgplayer_id": 215962,
+      "textless": false,
+      "toughness": "7",
+      "type_line": "Creature — Elemental",
+      "uri": "https://api.scryfall.com/cards/a9843f26-83ed-4517-8ad6-0e288833d140",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Mirage Mirror (activated)",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "target": "Mirage Mirror",
+    "params": {
+     "_copyTargetPermId": "@Frostcliff Siege",
+     "copySource": {
+      "arena_id": 95711,
+      "artist": "Dan Murayama Scott",
+      "artist_ids": [
+       "f852fa13-137e-40f2-bbc1-0f01df09c0e0"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 817857,
+      "cmc": 3,
+      "collector_number": "187",
+      "color_identity": [
+       "R",
+       "U"
+      ],
+      "colors": [
+       "R",
+       "U"
+      ],
+      "digital": false,
+      "edhrec_rank": 1535,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "flavor_text": "Differing philosophies were debated by bloodshed.",
+      "foil": true,
+      "frame": "2015",
+      "frame_effects": [
+       "enchantment"
+      ],
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "highres_image": false,
+      "id": "a750aabb-9788-494a-841f-bf75717970a7",
+      "illustration_id": "8888d3b7-fc1d-47d2-9b30-8845157b8c46",
+      "image_status": "lowres",
+      "image_updated_at": "2026-11-13T16:09:04Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "crop": "https://cards.scryfall.io/crop/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "display": "https://cards.scryfall.io/display/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "grid": "https://cards.scryfall.io/grid/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144",
+       "jpeg": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "large": "https://cards.scryfall.io/large/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "normal": "https://cards.scryfall.io/normal/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "png": "https://cards.scryfall.io/png/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.png?1794586144",
+       "small": "https://cards.scryfall.io/small/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.jpg?1794586144",
+       "thumb": "https://cards.scryfall.io/thumb/front/a/7/a750aabb-9788-494a-841f-bf75717970a7.webp?1794586144"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "legal",
+       "standardbrawl": "legal",
+       "timeless": "legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{1}{U}{R}",
+      "mtgo_id": 139335,
+      "multiverse_ids": [
+       693667
+      ],
+      "name": "Frostcliff Siege",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "e7af31ff-fa1b-4225-b3bc-fde80ac72d0a",
+      "oracle_text": "As this enchantment enters, choose Jeskai or Temur.\n• Jeskai — Whenever one or more creatures you control deal combat damage to a player, draw a card.\n• Temur — Creatures you control get +1/+0 and have trample and haste.",
+      "oversized": false,
+      "penny_rank": 5754,
+      "prices": {
+       "eur": "2.45",
+       "eur_foil": "2.63",
+       "tix": "0.02",
+       "usd": "1.86",
+       "usd_etched": null,
+       "usd_foil": "2.71"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae7af31ff-fa1b-4225-b3bc-fde80ac72d0a&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/139335?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817857&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623884%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Frostcliff+Siege",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693667&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrostcliff%2BSiege"
+      },
+      "released_at": "2025-04-11",
+      "reprint": false,
+      "reserved": false,
+      "resource_id": "449BF8FD8945BA8AFF6817746CA043F027DF722B75A873AF7FB63DA64CA35789",
+      "rulings_uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/tdm/187/frostcliff-siege?utm_source=api",
+      "security_stamp": "oval",
+      "set": "tdm",
+      "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+      "set_name": "Tarkir: Dragonstorm",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+      "story_spotlight": false,
+      "tcgplayer_id": 623884,
+      "textless": false,
+      "type_line": "Enchantment",
+      "uri": "https://api.scryfall.com/cards/a750aabb-9788-494a-841f-bf75717970a7",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]",
+     "sourceTargeted": true
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Nyxathid",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": -1,
+     "baseToughness": -1,
+     "forEachDesc": "card in the chosen player's hand",
+     "isGraveyardCount": false,
+     "power": -1,
+     "toughness": -1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Frostcliff Siege",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Haste"
+    }
+   }
+  ]
+ }
+}

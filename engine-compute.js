@@ -883,7 +883,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   const pickedGroup = pickedMatch && _countGroupReader(pickedMatch[1]);
   if (pickedGroup) {
     const holder = srcPermId ? Battlefield.getPermById(srcPermId) : null;
-    const picked = holder && (holder._targetOpponentPlayerId || holder._targetPlayerId || holder._enchantedPlayerId);
+    const picked = _chosenPlayerOf(srcPermId) || (holder && (holder._targetOpponentPlayerId || holder._targetPlayerId || holder._enchantedPlayerId));
     if (!picked) return 0;
     for (const [, st] of pool) {
       const inGroup = _groupFnSafe(pickedGroup, st, allStates, ctrlId);
@@ -1153,8 +1153,7 @@ function _graveyardPlayers(whose, you, modified, effect) {
   } else if (whose === "defending player's") {
     id = _attackedPlayerId(modified);
   } else if (whose === "the chosen player's") {
-    const src = effect && effect.sourceId ? Battlefield.getPermById(effect.sourceId) : null;
-    id = src && src._targetPlayerId;
+    id = effect && _chosenPlayerOf(effect.sourceId);
   }
   return id ? players.filter(p => p.id === id) : null;
 }
@@ -1567,8 +1566,8 @@ function _computeDevotionCounts(allStates, controller) {
    - "defending player's hand": the player the modified creature attacks (Mr. Foxglove).
    - "all players' hands" (Multani), "your opponents' hands" (Enemy of Enlightenment), "the hand
      of the opponent with the most cards in hand" (Adamaro).
-   - a chosen or targeted player or opponent ("the chosen player's hand" — Nyxathid, Entropic
-     Specter; "target opponent's", "an opponent's", "that player's", "their"): the player picked
+   - "the chosen player's hand" (Nyxathid, Entropic Specter): none until a player is chosen.
+   - a targeted player or opponent ("target opponent's", "an opponent's", "that player's", "their"): the player picked
      on the source, else the first opponent. */
 function _countCardsInHand(desc, ctrlId, selfState, effect) {
   if (!Array.isArray(Battlefield.players)) return null;
@@ -1589,7 +1588,11 @@ function _countCardsInHand(desc, ctrlId, selfState, effect) {
     const defending = _attackedPlayerId(selfState);
     return defending ? handOf(defending) : 0;
   }
-  if (/\b(?:(?:the )?chosen (?:player|opponent)'s|target (?:player|opponent)'s|an opponent's|that player's|their) hand\b/.test(desc)) {
+  if (/\bthe chosen player's hand\b/.test(desc)) {
+    const chosen = effect && _chosenPlayerOf(effect.sourceId);
+    return chosen ? handOf(chosen) : 0;
+  }
+  if (/\b(?:target (?:player|opponent)'s|an opponent's|that player's|their) hand\b/.test(desc)) {
     const src = effect && effect.sourceId ? Battlefield.getPermById(effect.sourceId) : null;
     const picked = src && (src._targetOpponentPlayerId || src._targetPlayerId || src._enchantedPlayerId);
     if (picked) return handOf(picked);

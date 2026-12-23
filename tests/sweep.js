@@ -706,6 +706,10 @@ function addCard(card, faceIndex, isSpell) {
   if (perm.needsChosenCardType) Battlefield.setChosenCardType(perm.id, 'artifact');
   if (perm.needsChosenCardName) Battlefield.setChosenCardName(perm.id, 'Grizzly Bears');
   if (perm.needsChosenAbilities) Battlefield.setChosenAbilities(perm.id, perm.abilityChoices.slice(0, perm.abilityChoiceCount).join(' and '));
+  // The last side (Frostcliff Siege's static one); the other's lines are fired all the same (otherSideLines).
+  if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
+  if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
+  if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   // An "Enchant player" Aura reaches nobody until it is attached to a player: you, as the site
   // once assumed ("Enchant opponent": the other player).
   if (perm._isEnchantPlayer && !perm._enchantedPlayerId) {
@@ -714,6 +718,12 @@ function addCard(card, faceIndex, isSpell) {
     if (pick) Battlefield.setEnchantedPlayer(perm.id, pick);
   }
   return perm;
+}
+
+// The lines of a permanent's side that was not chosen ("• Abzan — Whenever …"), which it does not have (CR 614.12c).
+function otherSideLines(perm) {
+  const side = perm && perm._sideData;
+  return side ? [...side.lines].filter(([, w]) => w !== perm.chosenSide).map(([i]) => perm.printedAbilities[i]) : [];
 }
 
 function ownEffects(perm) { return Battlefield.effects.filter(e => e.sourceId === perm.id); }
@@ -740,6 +750,7 @@ function fireAbility(perm, ab, kind, effectText, states, check, read) {
     if (pseudo && pseudo.needsChosenColor) Battlefield.setChosenColor(pseudo.id, 'red');
     if (pseudo && pseudo.needsChosenCreatureType) Battlefield.setChosenCreatureType(pseudo.id, 'Goblin');
     if (pseudo && pseudo.needsChosenLandType) Battlefield.setChosenLandType(pseudo.id, 'Forest');
+    if (pseudo && pseudo.needsChosenParity) Battlefield.setChosenParity(pseudo.id, 'even');
     if (pseudo && kind === 'trigger') {
       Battlefield.injectTriggeredExchange(pseudo, perm.id, text);
       Battlefield.injectTriggeredBecomesLand(pseudo, perm.id, text);
@@ -934,7 +945,7 @@ function sweepFace(card, faceIndex) {
   const fired = [];   // { kind, text (normalised sentence), line, covered }
   try {
     const fState = states.get(base.id);
-    const abilities = ((fState && fState.abilities) || []).slice();
+    const abilities = ((fState && fState.abilities) || []).concat(otherSideLines(base));
     // Abilities the site currently hides ("If this creature is a Spirit, …") are still text
     // the parser must understand, so fire those straight from the oracle lines too.
     const have = new Set(abilities.map(a => String(a).trim().toLowerCase()));
@@ -2399,7 +2410,7 @@ function subjectFace(card, faceIndex) {
 
     try {
       const fState = states.get(base.id);
-      const abilities = ((fState && fState.abilities) || []).slice();
+      const abilities = ((fState && fState.abilities) || []).concat(otherSideLines(base));
       const jobs = [
         ...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
         ...Battlefield.extractActivatedAbilities(abilities)
@@ -2620,7 +2631,7 @@ function attachedFace(card, faceIndex) {
     // Fired abilities: the card attached first, then the ability fired from it.
     try {
       const base0 = put(W), st0 = Battlefield.getAllFinalStates().get(base0.id);
-      const abilities = ((st0 && st0.abilities) || []).slice();
+      const abilities = ((st0 && st0.abilities) || []).concat(otherSideLines(base0));
       const jobs = [
         ...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
         ...Battlefield.extractActivatedAbilities(abilities)
@@ -3026,7 +3037,7 @@ function targetFace(card, faceIndex) {
       }
     } else {
       const base0 = addCard(withOracle(card, faceIndex, W), faceIndex, false), st0 = Battlefield.getAllFinalStates().get(base0.id);
-      const abilities = ((st0 && st0.abilities) || []).slice();
+      const abilities = ((st0 && st0.abilities) || []).concat(otherSideLines(base0));
       const abs = [
         ...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
         ...Battlefield.extractActivatedAbilities(abilities)
@@ -3644,7 +3655,7 @@ function countsFace(card, faceIndex) {
     units = countUnitsOf(ownEffects(base), isSpell ? 'spell' : 'static', null, null);
     const states = Battlefield.getAllFinalStates();
     const fState = states.get(base.id);
-    const abilities = ((fState && fState.abilities) || []).slice();
+    const abilities = ((fState && fState.abilities) || []).concat(otherSideLines(base));
     const have = new Set(abilities.map(a => String(a).trim().toLowerCase()));
     for (const l of W.split('\n').map(norm)) { const k = l.trim().toLowerCase(); if (k && !have.has(k) && !have.has(withX(l.trim()).toLowerCase())) abilities.push(l); }
     jobs = [

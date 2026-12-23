@@ -1,0 +1,24 @@
+{
+  "name": "Frostcliff Siege: only the chosen side is an ability it has",
+  "notes": "CR 614.12c, 607.5a. It was read as a modal card: a 'Modes' button, and no choice on its row. A is Temur (no trigger), B Jeskai (one trigger), C has nothing chosen (neither side): your Bears are 3/2 with trample and haste, the opponent's Elves stay 1/1. Memory: project_side_parity_and_player_choices_2026-12-23.",
+  "steps": [
+    {"call": ["addPlayer", "Opponent"]},
+    {"add": "Frostcliff Siege", "as": "a"},
+    {"add": "Frostcliff Siege", "as": "b"},
+    {"add": "Frostcliff Siege", "as": "c"},
+    {"add": "Grizzly Bears"},
+    {"add": "Llanowar Elves", "controller": "p2"},
+    {"call": ["setChosenSide", "@a", "Temur"]},
+    {"call": ["setChosenSide", "@b", "Jeskai"]}
+  ],
+  "asserts": [
+    {"perm": "Grizzly Bears", "final": {"power": 3, "toughness": 2, "abilities": {"$includes": ["Trample", "Haste"]}}},
+    {"perm": "Llanowar Elves", "final": {"power": 1, "toughness": 1, "abilities": {"$excludes": ["Haste"]}}},
+    {"choices": "Frostcliff Siege A", "chosen": {"side": "Temur"}},
+    {"choices": "Frostcliff Siege B", "chosen": {"side": "Jeskai"}},
+    {"choices": "Frostcliff Siege C", "chosen": {"side": null}},
+    {"triggers": "Frostcliff Siege A", "are": []},
+    {"triggers": "Frostcliff Siege B", "are": ["Draw a card."]},
+    {"triggers": "Frostcliff Siege C", "are": []}
+  ]
+}

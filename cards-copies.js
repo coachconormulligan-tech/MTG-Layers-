@@ -26,9 +26,9 @@ const _isCopyFlag = (k) => (PARSER_PERM_FLAGS.has(k) && !COPY_LINE_NOTES.has(k))
    A permanent that only becomes a copy never entered as that card: no choice was made, so what refers to it does nothing (607.5a);
    rec.unchosen names those choices for its row. A Class level is the permanent's own and stays on it whatever it is (717.2b). */
 const COPY_FACE_FIELDS = [...FACE_CHOICE_KEYS.flat(), 'abilityChoiceCount', 'abilityChoices', 'originalOracleText', 'originalCard',
-  'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData'];
+  'chosenPlayerNotYou', 'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData'];
 const CHOICE_WORDS = { chosenCreatureType: 'creature type', chosenCardName: 'card name', chosenColor: 'color', chosenLandType: 'land type',
-  chosenAbilities: 'abilities', chosenCardType: 'card type' };
+  chosenAbilities: 'abilities', chosenCardType: 'card type', chosenSide: 'side', chosenParity: 'quality', chosenPlayerId: 'player' };
 
 /* A permanent's own choices and level data, whatever it is a copy of. */
 function _ownFace(perm) { return (perm._copied && perm._copied.face) || perm; }
@@ -58,15 +58,16 @@ function _copiedChoices(copied) {
   const asked = [], missed = [];
   for (const line of _stripReminderText(copied.oracleText).split('\n')) {
     for (const s of line.match(/[^.]+\.?/g) || []) {
-      // (Made while casting it, or before the game: Caller of the Hunt, Clara Oswald. No copy does either.)
-      const never = /\bas an additional cost to cast\b|\bbefore the game begins\b/i.test(s);
+      // (Made while casting it, before the game, or as it transforms: Caller of the Hunt, Clara Oswald, Shinryu. No copy does any of them.)
+      const never = /\bas an additional cost to cast\b|\bbefore the game begins\b|^\s*as this \w+ transforms\b/i.test(s);
       // ("When this artifact enters, draw a card, then choose a color" - Puca's Eye - triggers only for one that enters.)
       const entering = /^\s*(?:as|when this \w+)\b[^,]*\benters?\b/i.test(s);
       (never || (entering && !copied.entered) ? missed : asked).push(s);
     }
     asked.push('\n');
   }
-  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text, text); return o; };
+  // (The "• word — …" lines and "the chosen player" tell what a choice is for, so the whole text goes with the sentence.)
+  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text, copied.oracleText); return o; };
   const choices = flags(asked.join('')), not = flags(missed.join('\n'));
   return { choices, unchosen: FACE_CHOICE_KEYS.filter(([needs]) => not[needs] && !choices[needs]).map(([, value]) => CHOICE_WORDS[value]) };
 }
@@ -93,7 +94,7 @@ function _parseCopied(perm, copied, text) {
     printedTypes: copied.types, printedSupertypes: copied.supertypes, printedSubtypes: copied.subtypes,
     printedPower: copied.power, printedToughness: copied.toughness, printedAbilities: _textLines(printed), oracleText,
     _sagaChapterThresholds: undefined, _classLevelThresholds: levels._classLevelThresholds, _levelerData: levels._levelerData,
-    _spacecraftData: levels._spacecraftData,
+    _spacecraftData: levels._spacecraftData, _sideData: levels._sideData,
   });
   const card = {
     name: copied.name, oracle_text: oracleText, colors: copied.colors, cmc: copied.manaValue, mana_cost: copied.manaCost,
@@ -106,7 +107,7 @@ function _parseCopied(perm, copied, text) {
   try { effects = parseCardEffects(view, card, { isSaga: copied.subtypes.includes('Saga') }).filter(e => e.type !== EFFECT_TYPE.COPY); }
   finally { TypeCatalog.chosenType = wasChosen; }
   // (Protection from a choice it will never make is no protection: Serra's Emissary, CR 607.5a.)
-  if (chooser === perm && perm._copied.unchosen.length) effects = effects.filter(e => !(e.type === EFFECT_TYPE.ADD_ABILITY && /^(?:protection|hexproof) from the chosen\b/i.test((e.params && e.params.ability) || '')));
+  if (chooser === perm && perm._copied.unchosen.length) effects = effects.filter(e => !(e.type === EFFECT_TYPE.ADD_ABILITY && /^(?:protection|hexproof) from (?:each mana value of )?the chosen\b/i.test((e.params && e.params.ability) || '')));
   if (chooser === perm) effects.push(...Battlefield._chosenNameEffects(perm));
   for (const e of effects) {
     e.id = e.id + '_copied';
@@ -263,7 +264,7 @@ Object.assign(Battlefield, {
     const levels = _copiedLevels(copied, _textLines(_stripReminderText(copied.oracleText)));
     Object.assign(perm, choices);
     if (choices.originalOracleText !== undefined) perm.originalOracleText = copied.oracleText;
-    for (const k of ['_classLevelThresholds', '_levelerData', '_spacecraftData']) if (levels[k]) perm[k] = levels[k];
+    for (const k of ['_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData']) if (levels[k]) perm[k] = levels[k];
     perm.oracleCounterTypes = [...new Set([...rec.face.oracleCounterTypes || [], ..._extractOracleCounterTypes(copied.oracleText, copied.subtypes, copied.types), ...levels.oracleCounterTypes])];
     for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && mine && mine[value]) perm[value] = mine[value];
     rec.made[copied.by] = { key, values: this._choiceValues(perm) };

@@ -151,10 +151,14 @@ function _settleCopies(allStates, currentEffects) {
       };
       // Its levels are the copied card's (CR 711.2, 717.2, 722.2), by its own level: the inspector dims the lines it has not reached, and
       // a leveler's are not among its abilities until then.
-      const { _classLevelThresholds, _levelerData, _spacecraftData } = _copiedLevels(state.copied, state.abilities);
+      const { _classLevelThresholds, _levelerData, _spacecraftData, _sideData } = _copiedLevels(state.copied, state.abilities);
       state.classLevelThresholds = _classLevelThresholds || null;
       state.levelerData = _levelerData || null;
       state.spacecraftData = _spacecraftData || null;
+      // (The side it chose as this copy: none yet when it has only just become one.)
+      state.sideData = _sideData || null;
+      state.chosenSide = (_sideData && perm._copied && perm._copied.key === _copiedKey(state.copied) && perm._copied.by === state.copied.by && perm.chosenSide) || null;
+      if (_sideData) state.abilities = state.abilities.filter((_, i) => !_sideData.lines.has(i) || _sideData.lines.get(i) === state.chosenSide);
       if (_levelerData) state.abilities = state.abilities.filter((_, i) => !(_levelerData.abilityIndexToBracket.get(i) > 0));
     }
     if (!perm._copied) continue;

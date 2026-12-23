@@ -41,7 +41,8 @@ const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', 
 /* The choices a face asks for as it enters (_setFaceChoices): each flag with the value chosen. */
 const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['needsChosenCardName', 'chosenCardName'],
   ['needsChosenColor', 'chosenColor'], ['needsChosenLandType', 'chosenLandType'], ['needsChosenAbilities', 'chosenAbilities'],
-  ['needsChosenCardType', 'chosenCardType']];
+  ['needsChosenCardType', 'chosenCardType'], ['needsChosenSide', 'chosenSide'], ['needsChosenParity', 'chosenParity'],
+  ['needsChosenPlayer', 'chosenPlayerId']];
 
 const Battlefield = {
   permanents: [],
@@ -117,6 +118,7 @@ const Battlefield = {
     this.players = this.players.filter(p => p.id !== id);
     this.effects = this.effects.filter(e => e.ownerId !== id);
     this.permanents = this.permanents.filter(p => p.owner !== id);
+    for (const p of this.permanents) if (p.chosenPlayerId === id) p.chosenPlayerId = null;
     if (this.activePlayerId === id) {
       this.activePlayerId = 'player_0';
       this.inspectedId = null;
@@ -918,6 +920,14 @@ const Battlefield = {
       pseudoPerm.originalOracleText = parsedEffectText;
       pseudoPerm.originalCard = fakeCard;
     }
+    // "Whenever you attack, choose odd or even. Creatures with mana value of that quality can't block this turn." (Twins of Discord). Not
+    // where the creatures only leave the battlefield, which the player does by hand (Thanos, the Mad Titan).
+    if (/\bchoose odd or even\b[^\n]*\bof (?:that|the chosen) quality (?:can't|gets?|gains?|ha(?:s|ve)|loses?)\b/i.test(parsedEffectText)) {
+      pseudoPerm.needsChosenParity = true;
+      pseudoPerm.chosenParity = null;
+      pseudoPerm.originalOracleText = parsedEffectText;
+      pseudoPerm.originalCard = fakeCard;
+    }
     // X is asked for like any other when: how many times the cost was paid ("put that many +1/+1 counters …" — Primal Adversary); a number read
     // off a card that is not on the battlefield (_fireTimeCardValueAsX); the X of an activation cost ("{X}: … base power and toughness X/X" —
     // Mirror Entity; Kessig Wolf Run; not "where X is …"); or the X of "Monstrosity X" read by its trigger (Death Kiss; CR 702.94c).
@@ -930,6 +940,8 @@ const Battlefield = {
       pseudoPerm.originalOracleText = parsedEffectText;
       pseudoPerm.originalCard = fakeCard;
     }
+    // The player its source chose (Guardian Archon), should the source leave.
+    pseudoPerm._chosenPlayerAtFire = savedFlags.chosenPlayerAtFire || _chosenPlayerOf(sourcePermId) || undefined;
     // Pass pseudoPerm directly (not a spread) so choice flags persist on the stored object.
     pseudoPerm.printedTypes = ['Instant'];
     const newEffects = parseCardEffects(pseudoPerm, fakeCard);
@@ -1660,6 +1672,15 @@ const Battlefield = {
       perm.abilityChoices = fromAmong[2].split(/,\s*(?:and\s+)?|\s+and\s+/).map(a => a.trim()).filter(Boolean);
     }
     if (/\bchoose a card type\b/i.test(choiceText)) needsChoice('needsChosenCardType', 'chosenCardType');
+    // One of two abilities by its anchor word (Frostcliff Siege), odd or even (Lavabrink Venturer; not one chosen as an ability resolves,
+    // Twins of Discord), and a player (True-Name Nemesis). The side and the player are read live: nothing is written into the text.
+    if (_sideWords(_stripReminderText(text || ''), originalText)) needsChoice('needsChosenSide', 'chosenSide');
+    if (/^\s*as [^.\n]*, choose odd or even\b/im.test(choiceText)) needsChoice('needsChosenParity', 'chosenParity');
+    const who = _playerChoiceOf(text, originalText);
+    if (who) {
+      needsChoice('needsChosenPlayer', 'chosenPlayerId');
+      perm.chosenPlayerNotYou = who === 'opponent';
+    }
   },
 
   addPermanent(card, opts = {}) {
@@ -1868,6 +1889,18 @@ const Battlefield = {
   // `abilities`: the chosen keywords joined as they will read, "first strike and vigilance".
   setChosenAbilities(permId, abilities) { this._setChoice(permId, 'needsChosenAbilities', 'chosenAbilities', abilities); },
 
+  // 'odd' or 'even'.
+  setChosenParity(permId, parity) { this._setChoice(permId, 'needsChosenParity', 'chosenParity', parity); },
+  setChosenSide(permId, word) { this._setLiveChoice(permId, 'needsChosenSide', 'chosenSide', word); },
+  setChosenPlayer(permId, playerId) { this._setLiveChoice(permId, 'needsChosenPlayer', 'chosenPlayerId', playerId); },
+  /* A choice the effects read as the board is evaluated, so the text is not read again. */
+  _setLiveChoice(permId, needsKey, valueKey, value) {
+    const perm = this.getPermById(permId);
+    if (!perm || !perm[needsKey]) return;
+    perm[valueKey] = value || null;
+    this._invalidate();
+  },
+
   /* Re-parse effects after chosen type/color/X change */
   _reparseWithChoices(perm) {
     // (A copy's choice is the copied card's: its effects are read again by syncCopies, cards-copies.js.)
@@ -1961,6 +1994,12 @@ const Battlefield = {
       const cct = perm.chosenCardType;
       oracleText = oracleText.replace(/\bthe chosen card type\b/gi, cct);
       oracleText = oracleText.replace(/(?:as [^.]*)?choose a card type\.\s*/gi, '');
+    }
+    // "protection from each mana value of the chosen quality" (Lavabrink Venturer), "with mana value of the chosen / that quality"
+    // (Ashling's Prerogative, Twins of Discord), in the words other cards print.
+    if (perm.chosenParity) {
+      oracleText = oracleText.replace(/\bprotection from each mana value of the chosen quality\b/gi, `protection from ${perm.chosenParity} mana values`)
+        .replace(/\b(with(?:out)?) mana value of (?:the chosen|that) quality\b/gi, `$1 an ${perm.chosenParity} mana value`);
     }
     // Apply chosen abilities substitution
     if (perm.chosenAbilities) {
@@ -3455,7 +3494,7 @@ const Battlefield = {
     for (const k of Object.keys(perm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) delete perm[k];
     const hadChoice = {};
     for (const [needs, value] of FACE_CHOICE_KEYS) { if (perm[needs]) hadChoice[needs] = perm[value]; delete perm[needs]; delete perm[value]; }
-    delete perm.abilityChoiceCount; delete perm.abilityChoices;
+    delete perm.abilityChoiceCount; delete perm.abilityChoices; delete perm.chosenPlayerNotYou;
     delete perm.originalOracleText;
     this._setFaceChoices(perm, card, resolvedCard.oracle_text || '', resolvedCard.oracle_text || '');
     for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && hadChoice[needs] != null) perm[value] = hadChoice[needs];
@@ -4076,6 +4115,9 @@ const Battlefield = {
         chosenLandType: _ownFace(p).chosenLandType || null,
         chosenCardType: _ownFace(p).chosenCardType || null,
         chosenAbilities: _ownFace(p).chosenAbilities || null,
+        chosenSide: _ownFace(p).chosenSide || null,
+        chosenParity: _ownFace(p).chosenParity || null,
+        chosenPlayerId: _ownFace(p).chosenPlayerId || null,
         linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
         // The graveyard card an Aura is on (Animate Dead), by its place in that graveyard.
         graveyardEnchant: (g => g ? { playerId: g.playerId, index: g.index } : null)(this.getGraveyardEnchant(p.id)),
@@ -4128,9 +4170,11 @@ const Battlefield = {
         timestamp: p.timestamp,
         // (With an X of its own, the text is saved with the letter and the value beside it.)
         // (Likewise a creature or land type chosen as it resolves, so the choice can still be changed.)
-        effectText: ((p.hasXValue || p.needsChosenCreatureType || p.needsChosenLandType) && p.originalOracleText) || p.oracleText || '',
+        effectText: ((p.hasXValue || p.needsChosenCreatureType || p.needsChosenLandType || p.needsChosenParity) && p.originalOracleText) || p.oracleText || '',
         chosenCreatureType: (p.needsChosenCreatureType && p.chosenCreatureType) || undefined,
         chosenLandType: (p.needsChosenLandType && p.chosenLandType) || undefined,
+        chosenParity: (p.needsChosenParity && p.chosenParity) || undefined,
+        chosenPlayerAtFire: p._chosenPlayerAtFire || undefined,
         // Readings of the text as fired that the rewritten text no longer shows (_addAbilityPseudo, opts.saved).
         nonTargetingSelection: p._nonTargetingSelection || undefined,
         excludeAbilitySource: p._excludeAbilitySource || undefined,
@@ -4312,6 +4356,10 @@ const Battlefield = {
       if (r.chosenLandType) this.setChosenLandType(np.id, r.chosenLandType);
       if (r.chosenCardType) this.setChosenCardType(np.id, r.chosenCardType);
       if (r.chosenAbilities) this.setChosenAbilities(np.id, r.chosenAbilities);
+      if (r.chosenSide) this.setChosenSide(np.id, r.chosenSide);
+      if (r.chosenParity) this.setChosenParity(np.id, r.chosenParity);
+      // (A board saved before 2026-12-23 has the chosen player among the target players: Sewer Nemesis.)
+      if (r.chosenPlayerId || (r.chosenPlayerId === undefined && r.targetPlayerId)) this.setChosenPlayer(np.id, r.chosenPlayerId || r.targetPlayerId);
       for (const lc of r.linkedCards || []) this.addLinkedCard(np.id, lc);
       if (r.graveyardEnchant) {
         const gyCard = ((this.getPlayer(r.graveyardEnchant.playerId) || {}).graveyard || [])[r.graveyardEnchant.index];
@@ -4394,7 +4442,7 @@ const Battlefield = {
       } else {
         if (!srcId) continue;
         pseudo = this._addAbilityPseudo(srcId, f.abilityIndex, f.effectText, f.fullText, f.kind, states, f.guessedTargetSubjects || null,
-          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned } });
+          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, chosenPlayerAtFire: f.chosenPlayerAtFire } });
         // Re-inject exchange-text / exchange-control effects (no-op for other text).
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).
@@ -4409,6 +4457,7 @@ const Battlefield = {
       if (f.chosenColor) this.setChosenColor(pseudo.id, f.chosenColor);
       if (f.chosenCreatureType && pseudo.needsChosenCreatureType) this.setChosenCreatureType(pseudo.id, f.chosenCreatureType);
       if (f.chosenLandType && pseudo.needsChosenLandType) this.setChosenLandType(pseudo.id, f.chosenLandType);
+      if (f.chosenParity && pseudo.needsChosenParity) this.setChosenParity(pseudo.id, f.chosenParity);
       // (The saved text already has its "where X is …" clause cut, so the flag is saved too.)
       if (f.hasXValue && !pseudo.hasXValue) {
         pseudo.hasXValue = true;
@@ -4532,6 +4581,9 @@ const Battlefield = {
       if (c.modalDisabled) {
         const active = new Set();
         for (const [mi, dis] of Object.entries(c.modalDisabled)) if (!dis) active.add(Number(mi));
+        // (A side was a mode on a board saved before 2026-12-23: Frostcliff Siege.)
+        const sided = this.getPermById(nsId);
+        if (sided && sided.needsChosenSide && !sided.chosenSide) this.setChosenSide(nsId, sided._sideData.words[[...active][0] || 0]);
         this.setModalModeSelections(nsId, active);
       }
     };
@@ -4557,6 +4609,11 @@ const Battlefield = {
           if (np && r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;
           reapplyTargets(r); reapplyChoices(r); restoreEffTimestamps(r);
         }
+      }
+      // (Likewise the player a copy chose, saved among the target players then.)
+      for (const r of data.perms || []) {
+        const np = this.getPermById(idMap[r.id]);
+        if (r.chosenPlayerId === undefined && r.targetPlayerId && np && np._copied && np.needsChosenPlayer && !np.chosenPlayerId) this.setChosenPlayer(np.id, r.targetPlayerId);
       }
     } finally { this._restoringTargets = false; }
     for (const f of data.firedAbilities || []) {

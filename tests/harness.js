@@ -248,7 +248,7 @@ function targetCandidateLists() {
     // The reference picker ("choose…", getRefCandidates): "kind": "ref", by name.
     if (p._refPick) out.push({ perm: label, kind: 'ref', candidates: getRefCandidates(p.id).map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
     // (Or the "target opponent" picker, _targetsOpponentPlayer, or an Aura's enchanted-player one.)
-    const playerKind = p._targetsChosenPlayer ? 'player' : p._targetsOpponentPlayer ? 'opponent' : p._isEnchantPlayer ? 'enchanted' : null;
+    const playerKind = p._targetsChosenPlayer ? 'player' : p._targetsOpponentPlayer ? 'opponent' : p._isEnchantPlayer ? 'enchanted' : p.needsChosenPlayer ? 'chosen' : null;
     if (playerKind) {
       out.push({ perm: label, kind: 'players', candidates: getPlayerCandidates(p.id, playerKind).map(pl => pl.name).sort() });
     }

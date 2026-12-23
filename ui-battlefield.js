@@ -825,6 +825,8 @@ function _liveOwnLines(p, printed) {
     const at = (lev.brackets || []).find(b => b.min > 0 && lvl >= b.min && (b.max == null || lvl <= b.max));
     for (const i of (at && at.abilityIndices) || []) if (printed[i]) gives.set(printed[i].toLowerCase(), printed[i]);
   }
+  // (Which of its sides a card has is a choice, not a change to its text: Frostcliff Siege.)
+  if (p._sideData) printed.forEach((a, i) => { if (p._sideData.lines.has(i)) band.add(a); });
   return { gives, band };
 }
 

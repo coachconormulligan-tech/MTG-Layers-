@@ -392,6 +392,14 @@ function applyEffect(state, effect, context) {
       // "{mana value}" (Bludgeon Brawl's "Equipped creature gets +N/+0") is written as the number,
       // so the text reads plainly and the MODIFY_PT boost scanner parses it.
       if (ab && /\{mana value\}/i.test(ab)) ab = ab.replace(/\{mana value\}/gi, String(state.manaValue || 0));
+      // "Protection from the chosen player" (True-Name Nemesis): the line names the player, and which one it is is noted beside it.
+      if (ab && /^protection from the chosen player\b/i.test(ab)) {
+        const chosen = Battlefield.getPlayer(_chosenPlayerOf(effect.sourceId));
+        if (chosen) {
+          ab = ab.replace(/the chosen player/i, chosen.name);
+          state.protectedFromPlayers = [...(state.protectedFromPlayers || []), { ability: ab, playerId: chosen.id }];
+        }
+      }
       // A status or a rule about attacking, blocking or targeting ("Goaded by Player 1", "Can't
       // attack Player 1 unless Player 2 pays {2}") is a trait only, never a line of rules text.
       if (ab && P.traitOnly) {
@@ -789,6 +797,8 @@ function applyEffect(state, effect, context) {
       state.classLevelThresholds = null;
       state.levelerData = null;
       state.spacecraftData = null;
+      state.sideData = null;
+      state.chosenSide = null;
       changes.push(`Copied "${src.name}" (was "${oldName}")`);
       break;
     }

@@ -107,12 +107,15 @@ function getTargetPickerKind(sourceId, finalState, info) {
    'player' (renderTargetPlayerSelect, "target player gains control of …"; not you when the text
    says "target opponent" or "another player", _chosenPlayerNotYou) and 'enchanted'
    (renderEnchantedPlayerSelect, "Enchant player"; not you for "Enchant opponent", _enchantOpponentOnly).
+   'chosen' (renderChosenPlayerInput) is "As this creature enters, choose a player / an opponent".
    Returns player objects. */
 function getPlayerCandidates(sourceId, which) {
   const sourcePerm = Battlefield.getPermById(sourceId);
   const players = Battlefield.players || [];
   if (!sourcePerm) return [];
   const sourceCtrl = sourcePerm.controller || sourcePerm.owner || Battlefield.activePlayerId;
+  // (One already chosen stays chosen, and listed, when that player takes control of the permanent.)
+  if (which === 'chosen') return players.filter(pl => !sourcePerm.chosenPlayerNotYou || pl.id !== sourceCtrl || pl.id === sourcePerm.chosenPlayerId);
   if (which === 'opponent' || (which === 'player' && sourcePerm._chosenPlayerNotYou) ||
       (which === 'enchanted' && sourcePerm._enchantOpponentOnly)) return players.filter(pl => pl.id !== sourceCtrl);
   return players.slice();
