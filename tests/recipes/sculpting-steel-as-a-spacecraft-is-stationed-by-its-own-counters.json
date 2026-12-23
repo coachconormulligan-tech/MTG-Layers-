@@ -1,0 +1,56 @@
+{
+ "name": "Sculpting Steel as Hearthhull is stationed by its own charge counters",
+ "notes": "The copy was never a creature.",
+ "steps": [
+  {
+   "add": "Hearthhull, the Worldseed",
+   "as": "o"
+  },
+  {
+   "add": "Sculpting Steel",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "charge",
+    8
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Sculpting Steel",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "power": 6,
+    "toughness": 7,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "Vigilance",
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hearthhull, the Worldseed",
+   "final": {
+    "types": [
+     "Artifact"
+    ]
+   }
+  }
+ ]
+}

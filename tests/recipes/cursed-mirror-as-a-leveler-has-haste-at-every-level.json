@@ -1,0 +1,43 @@
+{
+ "name": "Cursed Mirror as Transcendent Master has haste at every level",
+ "notes": "An exception's ability written after the last LEVEL line would be one of that level's.",
+ "steps": [
+  {
+   "add": "Transcendent Master",
+   "as": "o"
+  },
+  {
+   "add": "Cursed Mirror",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "level",
+    6
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Cursed Mirror",
+   "final": {
+    "power": 6,
+    "toughness": 6,
+    "abilities": {
+     "$includes": [
+      "Haste",
+      "Lifelink"
+     ]
+    }
+   }
+  }
+ ]
+}

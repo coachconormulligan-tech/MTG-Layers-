@@ -147,8 +147,15 @@ function _settleCopies(allStates, currentEffects) {
       state.copied = {
         name: state.name, supertypes: [...state.supertypes], types: [...state.types], subtypes: [...state.subtypes],
         oracleText: state.oracleText, colors: [...state.colors], power: state.power, toughness: state.toughness,
-        manaValue: state.manaValue, manaCost: state.manaCost || '',
+        manaValue: state.manaValue, manaCost: state.manaCost || '', by: state.copiedBy, entered: _enteredAsCopy(perm, state.copiedBy),
       };
+      // Its levels are the copied card's (CR 711.2, 717.2, 722.2), by its own level: the inspector dims the lines it has not reached, and
+      // a leveler's are not among its abilities until then.
+      const { _classLevelThresholds, _levelerData, _spacecraftData } = _copiedLevels(state.copied, state.abilities);
+      state.classLevelThresholds = _classLevelThresholds || null;
+      state.levelerData = _levelerData || null;
+      state.spacecraftData = _spacecraftData || null;
+      if (_levelerData) state.abilities = state.abilities.filter((_, i) => !(_levelerData.abilityIndexToBracket.get(i) > 0));
     }
     if (!perm._copied) continue;
     if (!state.copied || _copiedKey(state.copied) !== perm._copied.key) stale.add(id);

@@ -1870,14 +1870,14 @@ const Battlefield = {
 
   /* Re-parse effects after chosen type/color/X change */
   _reparseWithChoices(perm) {
+    // (A copy's choice is the copied card's: its effects are read again by syncCopies, cards-copies.js.)
+    if (perm._copied) { this._invalidate(); this.syncCopies(); return; }
     TypeCatalog.chosenType = perm.chosenCreatureType || null;
     try { return this._reparseChosen(perm); } finally { TypeCatalog.chosenType = null; }
   },
 
-  _reparseChosen(perm) {
-    this._invalidate();
-    let oracleText = perm.originalOracleText || perm.oracleText || '';
-    if (perm.hasXValue && perm.xValue !== null) oracleText = _fixNumberArticle(oracleText.replace(/\bX\b/g, String(perm.xValue)));
+  /* A text with the choices made for the permanent written into it ("of the chosen type" -> "Goblin"). */
+  _writeChoices(perm, oracleText) {
     if (perm.chosenCreatureType) {
       const ct = perm.chosenCreatureType;
       const ctPlural = ct.endsWith('s') ? ct : ct + 's';
@@ -1967,6 +1967,42 @@ const Battlefield = {
       oracleText = oracleText.replace(/\beach of the chosen abilities\b/gi, perm.chosenAbilities);
       oracleText = oracleText.replace(/(?:as [^.]*)?choose (?:two|three) abilities from among [^.]*\.\s*/gi, '');
     }
+    return oracleText;
+  },
+
+  _chosenNameEffects(perm) {
+    const out = [];
+    // SET_NAME / SET_TYPE effects for equipment that sets name and creature type (Psychic Paper: "its name and creature type are [name] and [type]")
+    if (perm.chosenCardName && /\bname\b.*\bare\b/i.test(perm.originalOracleText || '')) {
+      out.push({
+        id: `${perm.id}_eff_setname`,
+        layer: '3', type: EFFECT_TYPE.SET_NAME,
+        params: { name: perm.chosenCardName },
+        appliesTo: null, scope: 'targeted',
+        sourceId: perm.id, sourceName: perm.name, timestamp: perm.timestamp,
+        ownerId: perm.owner || 'player_0',
+        desc: `Name becomes "${perm.chosenCardName}".`,
+      });
+    }
+    if (perm.chosenCreatureType && perm.chosenCardName && /\bcreature type\b.*\bare\b/i.test(perm.originalOracleText || '')) {
+      out.push({
+        id: `${perm.id}_eff_settype`,
+        layer: '4', type: EFFECT_TYPE.SET_TYPE,
+        params: { subtypes: [perm.chosenCreatureType], replaceSubtypeCategory: 'creature', keepTypes: true },
+        appliesTo: null, scope: 'targeted',
+        sourceId: perm.id, sourceName: perm.name, timestamp: perm.timestamp,
+        ownerId: perm.owner || 'player_0',
+        desc: `Creature type becomes ${perm.chosenCreatureType}.`,
+      });
+    }
+    return out;
+  },
+
+  _reparseChosen(perm) {
+    this._invalidate();
+    let oracleText = perm.originalOracleText || perm.oracleText || '';
+    if (perm.hasXValue && perm.xValue !== null) oracleText = _fixNumberArticle(oracleText.replace(/\bX\b/g, String(perm.xValue)));
+    oracleText = this._writeChoices(perm, oracleText);
     oracleText = _stripReminderText(oracleText);
     const processedCard = { ...(perm.originalCard || {}), oracle_text: oracleText };
     perm.oracleText = oracleText;
@@ -1996,29 +2032,7 @@ const Battlefield = {
       newMassCopy.params.copySource = priorMassCopy.params.copySource;
       if (priorMassCopy.params._copyTargetPermId) newMassCopy.params._copyTargetPermId = priorMassCopy.params._copyTargetPermId;
     }
-    // SET_NAME / SET_TYPE effects for equipment that sets name and creature type (Psychic Paper: "its name and creature type are [name] and [type]")
-    if (perm.chosenCardName && /\bname\b.*\bare\b/i.test(perm.originalOracleText || '')) {
-      newEffects.push({
-        id: `${perm.id}_eff_setname`,
-        layer: '3', type: EFFECT_TYPE.SET_NAME,
-        params: { name: perm.chosenCardName },
-        appliesTo: null, scope: 'targeted',
-        sourceId: perm.id, sourceName: perm.name, timestamp: perm.timestamp,
-        ownerId: perm.owner || 'player_0',
-        desc: `Name becomes "${perm.chosenCardName}".`,
-      });
-    }
-    if (perm.chosenCreatureType && perm.chosenCardName && /\bcreature type\b.*\bare\b/i.test(perm.originalOracleText || '')) {
-      newEffects.push({
-        id: `${perm.id}_eff_settype`,
-        layer: '4', type: EFFECT_TYPE.SET_TYPE,
-        params: { subtypes: [perm.chosenCreatureType], replaceSubtypeCategory: 'creature', keepTypes: true },
-        appliesTo: null, scope: 'targeted',
-        sourceId: perm.id, sourceName: perm.name, timestamp: perm.timestamp,
-        ownerId: perm.owner || 'player_0',
-        desc: `Creature type becomes ${perm.chosenCreatureType}.`,
-      });
-    }
+    newEffects.push(...this._chosenNameEffects(perm));
     this._carryModalModes(priorEffects, newEffects);
     this.effects.push(...newEffects);
   },
@@ -4013,7 +4027,7 @@ const Battlefield = {
       return {
         id: p.id,
         // The card as printed: with an X, scryfallData has the value written in (addPermanent), which a restore would read as no X at all.
-        scryfallData: (!p.isSpell && p.originalCard) || p.scryfallData,
+        scryfallData: (!p.isSpell && _ownFace(p).originalCard) || p.scryfallData,
         isSpell: !!p.isSpell,
         faceIndex: p.activeFaceIndex ?? 0,
         isToken: !!p.isToken,
@@ -4051,15 +4065,17 @@ const Battlefield = {
         additionalCostPaid: !!p.additionalCostPaid,
         additionalCostPaid2: !!p.additionalCostPaid2,
         additionalCostPaidMore: [3, 4, 5, 6].filter(n => p['additionalCostPaid' + n]),
-        chosenCreatureType: p.chosenCreatureType || null,
-        chosenColor: p.chosenColor || null,
-        chosenCardName: p.chosenCardName || null,
+        // (Its own choices, set aside while it is a copy; those it made as a copy are copyChoices.)
+        chosenCreatureType: _ownFace(p).chosenCreatureType || null,
+        chosenColor: _ownFace(p).chosenColor || null,
+        chosenCardName: _ownFace(p).chosenCardName || null,
+        copyChoices: this._copyChoicesOf(p),
         // Exile ids are reassigned in order on restore, so the chosen entry is saved by position.
         chosenExileIndex: p._chosenExileId && this.exile.some(e => e.id === p._chosenExileId)
           ? this.exile.findIndex(e => e.id === p._chosenExileId) : null,
-        chosenLandType: p.chosenLandType || null,
-        chosenCardType: p.chosenCardType || null,
-        chosenAbilities: p.chosenAbilities || null,
+        chosenLandType: _ownFace(p).chosenLandType || null,
+        chosenCardType: _ownFace(p).chosenCardType || null,
+        chosenAbilities: _ownFace(p).chosenAbilities || null,
         linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
         // The graveyard card an Aura is on (Animate Dead), by its place in that graveyard.
         graveyardEnchant: (g => g ? { playerId: g.playerId, index: g.index } : null)(this.getGraveyardEnchant(p.id)),
@@ -4525,6 +4541,11 @@ const Battlefield = {
     try {
       const saved = [...(data.perms || []), ...(data.firedAbilities || [])];
       saved.forEach(reapplyCopySource);
+      // (What it chose as a copy, by the permanent or ability that made it one: _becomeCopy puts it on.)
+      for (const r of data.perms || []) {
+        const np = r.copyChoices && idMap[r.id] && this.getPermById(idMap[r.id]);
+        if (np) np._savedCopyChoices = r.copyChoices.filter(c => idMap[c.by]).map(c => ({ by: idMap[c.by], values: { ...c.values } }));
+      }
       this.syncCopies({ restoring: true });
       for (const r of saved) { reapplyTargets(r); reapplyChoices(r); restoreEffTimestamps(r); }
       // (A spell's or ability's target that becomes a copy is one only now: Cytoshape, Infinite Reflection. Its own picks go on again.)

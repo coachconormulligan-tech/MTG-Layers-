@@ -721,7 +721,7 @@ function applyEffect(state, effect, context) {
       if (!P.keepName) state.name = src.name;
       state.power      = src.power !== undefined ? (parseInt(src.power) || 0) : null;
       state.toughness  = src.toughness !== undefined ? (parseInt(src.toughness) || 0) : null;
-      state.colors     = src.colors || [];
+      state.colors     = [...(src.colors || [])]; // (its own list: a colour effect must not write on the copied card)
       state.manaValue  = src.cmc || 0;
       state.manaCost   = src.mana_cost || '';
       // The copied card's name (or the part before a comma, "Deadpool, Trading Card") reads
@@ -750,6 +750,7 @@ function applyEffect(state, effect, context) {
       state.oracleText = state.abilities.filter(l => !_isCopyEnablingAbility(l)).join('\n');
       state.hasChangeling = _hasChangeling(state.abilities);
       state.copySource = src;
+      state.copiedBy = effect.sourceId; // the last copy effect: it, or the ability that made it a copy (_settleCopies)
       state.oracleTextModified = true; // signals re-parse needed
       // Copy exceptions: extra types (Phyrexian Metamorph adds Artifact), subtypes (Sakashima's
       // Student adds Ninja), and the "except" clauses of the generic copy parser.
@@ -759,7 +760,9 @@ function applyEffect(state, effect, context) {
       if (P.setColors) state.colors = [...P.setColors];
       if (P.setPT) { state.power = P.setPT.power; state.toughness = P.setPT.toughness; }
       if (P.addAbilities) {
-        state.abilities.push(...P.addAbilities);
+        // (Ahead of a Class's, leveler's or station card's lines: after them it would be a line of the last level.)
+        if (/^(?:LEVEL \d+[+-]|\d+\+ \||\{[^\n]*: Level \d+$)/m.test(state.abilities.join('\n'))) state.abilities.unshift(...P.addAbilities);
+        else state.abilities.push(...P.addAbilities);
         state.oracleText = state.abilities.filter(l => !_isCopyEnablingAbility(l)).join('\n');
       }
       if (P.notLegendary) {

@@ -1,0 +1,987 @@
+{
+ "name": "Sculpting Steel as Hearthhull is stationed by its own charge counters",
+ "notes": "The copy was never a creature.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Hearthhull, the Worldseed",
+    "as": "o"
+   },
+   {
+    "add": "Sculpting Steel",
+    "as": "c"
+   },
+   {
+    "copy": [
+     "@c",
+     "@o"
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@c",
+     "charge",
+     8
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Sculpting Steel",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "power": 6,
+    "toughness": 7,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "Vigilance",
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hearthhull, the Worldseed",
+   "final": {
+    "types": [
+     "Artifact"
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "6b913e79-a9f6-44d4-bb37-c4f6f66b8151",
+     "oracle_id": "8d6f82d9-5c5b-4c41-8857-c0936f2d894c",
+     "multiverse_ids": [],
+     "resource_id": "A64E4CE16CDDB6DB6383D1105F5925E97D6C4E639A9536307EB6E491EFE4222F",
+     "mtgo_id": 142179,
+     "arena_id": 97269,
+     "tcgplayer_id": 641861,
+     "cardmarket_id": 833907,
+     "name": "Hearthhull, the Worldseed",
+     "lang": "en",
+     "released_at": "2025-08-01",
+     "uri": "https://api.scryfall.com/cards/6b913e79-a9f6-44d4-bb37-c4f6f66b8151",
+     "scryfall_uri": "https://scryfall.com/card/eoc/1/hearthhull-the-worldseed?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:27:47Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "normal": "https://cards.scryfall.io/normal/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "large": "https://cards.scryfall.io/large/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "png": "https://cards.scryfall.io/png/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.png?1783906067",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "grid": "https://cards.scryfall.io/grid/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "display": "https://cards.scryfall.io/display/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "art": "https://cards.scryfall.io/art/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "crop": "https://cards.scryfall.io/crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067"
+     },
+     "mana_cost": "{1}{B}{R}{G}",
+     "cmc": 4,
+     "type_line": "Legendary Artifact — Spacecraft",
+     "oracle_text": "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.)\n2+ | {1}, {T}, Sacrifice a land: Draw two cards. You may play an additional land this turn.\n8+ | Flying, vigilance, haste\nWhenever you sacrifice a land, each opponent loses 2 life.",
+     "power": "6",
+     "toughness": "7",
+     "colors": [
+      "B",
+      "G",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "G",
+      "R"
+     ],
+     "keywords": [
+      "Station"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "b6ec8c6b-b4e6-4cb4-84d6-06234ace3b44",
+     "set": "eoc",
+     "set_name": "Edge of Eternities Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/b6ec8c6b-b4e6-4cb4-84d6-06234ace3b44",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeoc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/eoc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6b913e79-a9f6-44d4-bb37-c4f6f66b8151/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8d6f82d9-5c5b-4c41-8857-c0936f2d894c&unique=prints",
+     "collector_number": "1",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Daniel Ljunggren",
+     "artist_ids": [
+      "0fbd4798-76eb-46d5-a5d4-1e3a25870e34"
+     ],
+     "illustration_id": "3a54592b-de4e-4216-b95d-9d6b6c354ab0",
+     "border_color": "borderless",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary",
+      "inverted"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 3213,
+     "prices": {
+      "usd": "0.86",
+      "usd_foil": "0.45",
+      "usd_etched": null,
+      "eur": "0.62",
+      "eur_foil": "0.68",
+      "tix": "11.81"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHearthhull%252C%2Bthe%2BWorldseed",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHearthhull%252C%2Bthe%2BWorldseed",
+      "edhrec": "https://edhrec.com/route/?cc=Hearthhull%2C+the+Worldseed"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F641861%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=833907&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/142179?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "d1958f01-77e9-4976-b7f8-f9b62aa78edc",
+     "oracle_id": "6c85271c-c711-49b0-a72e-9e576c33714d",
+     "multiverse_ids": [
+      612622
+     ],
+     "mtgo_id": 111216,
+     "tcgplayer_id": 491353,
+     "cardmarket_id": 705920,
+     "name": "Sculpting Steel",
+     "lang": "en",
+     "released_at": "2023-04-21",
+     "uri": "https://api.scryfall.com/cards/d1958f01-77e9-4976-b7f8-f9b62aa78edc",
+     "scryfall_uri": "https://scryfall.com/card/moc/374/sculpting-steel?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:31:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.jpg?1783917109",
+      "normal": "https://cards.scryfall.io/normal/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.jpg?1783917109",
+      "large": "https://cards.scryfall.io/large/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.jpg?1783917109",
+      "png": "https://cards.scryfall.io/png/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.png?1783917109",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.jpg?1783917109",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.jpg?1783917109",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.webp?1783917109",
+      "grid": "https://cards.scryfall.io/grid/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.webp?1783917109",
+      "display": "https://cards.scryfall.io/display/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.webp?1783917109",
+      "art": "https://cards.scryfall.io/art/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.webp?1783917109",
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.webp?1783917109",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d1958f01-77e9-4976-b7f8-f9b62aa78edc.jpg?1783917109"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact",
+     "oracle_text": "You may have this artifact enter as a copy of any artifact on the battlefield.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "6bba5de9-5afb-42af-a7eb-24ac854bf671",
+     "set": "moc",
+     "set_name": "March of the Machine Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/6bba5de9-5afb-42af-a7eb-24ac854bf671",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amoc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/moc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d1958f01-77e9-4976-b7f8-f9b62aa78edc/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6c85271c-c711-49b0-a72e-9e576c33714d&unique=prints",
+     "collector_number": "374",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "An artificer once dropped one in a vault full of coins. She has yet to find it.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Heather Hudson",
+     "artist_ids": [
+      "4441fe52-9e41-40c1-9b74-8510426279ab"
+     ],
+     "illustration_id": "b032c6fe-3dc7-41f2-868c-e576f2456e06",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 672,
+     "penny_rank": 4596,
+     "prices": {
+      "usd": "3.30",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.26",
+      "eur_foil": null,
+      "tix": "0.95"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=612622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSculpting%2BSteel",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSculpting%2BSteel",
+      "edhrec": "https://edhrec.com/route/?cc=Sculpting+Steel"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F491353%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=705920&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/111216?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "charge": 8
+    },
+    "counterTimestamps": {
+     "charge": 3
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "6b913e79-a9f6-44d4-bb37-c4f6f66b8151",
+     "oracle_id": "8d6f82d9-5c5b-4c41-8857-c0936f2d894c",
+     "multiverse_ids": [],
+     "resource_id": "A64E4CE16CDDB6DB6383D1105F5925E97D6C4E639A9536307EB6E491EFE4222F",
+     "mtgo_id": 142179,
+     "arena_id": 97269,
+     "tcgplayer_id": 641861,
+     "cardmarket_id": 833907,
+     "name": "Hearthhull, the Worldseed",
+     "lang": "en",
+     "released_at": "2025-08-01",
+     "uri": "https://api.scryfall.com/cards/6b913e79-a9f6-44d4-bb37-c4f6f66b8151",
+     "scryfall_uri": "https://scryfall.com/card/eoc/1/hearthhull-the-worldseed?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:27:47Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "normal": "https://cards.scryfall.io/normal/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "large": "https://cards.scryfall.io/large/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "png": "https://cards.scryfall.io/png/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.png?1783906067",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "grid": "https://cards.scryfall.io/grid/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "display": "https://cards.scryfall.io/display/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "art": "https://cards.scryfall.io/art/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "crop": "https://cards.scryfall.io/crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067"
+     },
+     "mana_cost": "{1}{B}{R}{G}",
+     "cmc": 4,
+     "type_line": "Legendary Artifact — Spacecraft",
+     "oracle_text": "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.)\n2+ | {1}, {T}, Sacrifice a land: Draw two cards. You may play an additional land this turn.\n8+ | Flying, vigilance, haste\nWhenever you sacrifice a land, each opponent loses 2 life.",
+     "power": "6",
+     "toughness": "7",
+     "colors": [
+      "B",
+      "G",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "G",
+      "R"
+     ],
+     "keywords": [
+      "Station"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "b6ec8c6b-b4e6-4cb4-84d6-06234ace3b44",
+     "set": "eoc",
+     "set_name": "Edge of Eternities Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/b6ec8c6b-b4e6-4cb4-84d6-06234ace3b44",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeoc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/eoc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6b913e79-a9f6-44d4-bb37-c4f6f66b8151/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8d6f82d9-5c5b-4c41-8857-c0936f2d894c&unique=prints",
+     "collector_number": "1",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Daniel Ljunggren",
+     "artist_ids": [
+      "0fbd4798-76eb-46d5-a5d4-1e3a25870e34"
+     ],
+     "illustration_id": "3a54592b-de4e-4216-b95d-9d6b6c354ab0",
+     "border_color": "borderless",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary",
+      "inverted"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 3213,
+     "prices": {
+      "usd": "0.86",
+      "usd_foil": "0.45",
+      "usd_etched": null,
+      "eur": "0.62",
+      "eur_foil": "0.68",
+      "tix": "11.81"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHearthhull%252C%2Bthe%2BWorldseed",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHearthhull%252C%2Bthe%2BWorldseed",
+      "edhrec": "https://edhrec.com/route/?cc=Hearthhull%2C+the+Worldseed"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F641861%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=833907&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/142179?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Hearthhull, the Worldseed",
+    "final": {
+     "name": "Hearthhull, the Worldseed",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Spacecraft"
+     ],
+     "power": 6,
+     "toughness": 7,
+     "colors": [
+      "B",
+      "G",
+      "R"
+     ],
+     "abilities": [
+      "Station",
+      "2+ | {1}, {T}, Sacrifice a land: Draw two cards. You may play an additional land this turn.",
+      "8+ | Flying, vigilance, haste",
+      "Whenever you sacrifice a land, each opponent loses 2 life."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Sculpting Steel",
+    "final": {
+     "name": "Hearthhull, the Worldseed",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Spacecraft"
+     ],
+     "power": 6,
+     "toughness": 7,
+     "colors": [
+      "B",
+      "G",
+      "R"
+     ],
+     "abilities": [
+      "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.)",
+      "2+ | {1}, {T}, Sacrifice a land: Draw two cards. You may play an additional land this turn.",
+      "8+ | Flying, vigilance, haste",
+      "Whenever you sacrifice a land, each opponent loses 2 life.",
+      "Flying",
+      "Vigilance",
+      "Haste"
+     ],
+     "oracleTextModified": true,
+     "counters": {
+      "charge": 8
+     }
+    },
+    "changedBy": {
+     "1": [
+      "Hearthhull, the Worldseed"
+     ],
+     "4": [
+      "Hearthhull, the Worldseed"
+     ],
+     "6": [
+      "Hearthhull, the Worldseed",
+      "Hearthhull, the Worldseed",
+      "Hearthhull, the Worldseed"
+     ],
+     "7b": [
+      "Hearthhull, the Worldseed"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "Hearthhull, the Worldseed"
+   ],
+   "4": [
+    "Hearthhull, the Worldseed",
+    "Hearthhull, the Worldseed"
+   ],
+   "6": [
+    "Hearthhull, the Worldseed",
+    "Hearthhull, the Worldseed",
+    "Hearthhull, the Worldseed",
+    "Hearthhull, the Worldseed",
+    "Hearthhull, the Worldseed",
+    "Hearthhull, the Worldseed"
+   ],
+   "7b": [
+    "Hearthhull, the Worldseed",
+    "Hearthhull, the Worldseed"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 6,
+     "toughness": 7
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Sculpting Steel",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Hearthhull, the Worldseed",
+     "copySource": {
+      "arena_id": 97269,
+      "artist": "Daniel Ljunggren",
+      "artist_ids": [
+       "0fbd4798-76eb-46d5-a5d4-1e3a25870e34"
+      ],
+      "booster": false,
+      "border_color": "borderless",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 833907,
+      "cmc": 4,
+      "collector_number": "1",
+      "color_identity": [
+       "B",
+       "G",
+       "R"
+      ],
+      "colors": [
+       "B",
+       "G",
+       "R"
+      ],
+      "digital": false,
+      "edhrec_rank": 3213,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "foil": true,
+      "frame": "2015",
+      "frame_effects": [
+       "legendary",
+       "inverted"
+      ],
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo",
+       "arena"
+      ],
+      "highres_image": true,
+      "id": "6b913e79-a9f6-44d4-bb37-c4f6f66b8151",
+      "illustration_id": "3a54592b-de4e-4216-b95d-9d6b6c354ab0",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T01:27:47Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+       "crop": "https://cards.scryfall.io/crop/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+       "display": "https://cards.scryfall.io/display/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+       "grid": "https://cards.scryfall.io/grid/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067",
+       "jpeg": "https://cards.scryfall.io/normal/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+       "large": "https://cards.scryfall.io/large/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+       "normal": "https://cards.scryfall.io/normal/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+       "png": "https://cards.scryfall.io/png/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.png?1783906067",
+       "small": "https://cards.scryfall.io/small/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.jpg?1783906067",
+       "thumb": "https://cards.scryfall.io/thumb/front/6/b/6b913e79-a9f6-44d4-bb37-c4f6f66b8151.webp?1783906067"
+      },
+      "keywords": [
+       "Station"
+      ],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "not_legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "not_legal",
+       "pioneer": "not_legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{1}{B}{R}{G}",
+      "mtgo_id": 142179,
+      "multiverse_ids": [],
+      "name": "Hearthhull, the Worldseed",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "8d6f82d9-5c5b-4c41-8857-c0936f2d894c",
+      "oracle_text": "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.)\n2+ | {1}, {T}, Sacrifice a land: Draw two cards. You may play an additional land this turn.\n8+ | Flying, vigilance, haste\nWhenever you sacrifice a land, each opponent loses 2 life.",
+      "oversized": false,
+      "power": "6",
+      "prices": {
+       "eur": "0.62",
+       "eur_foil": "0.68",
+       "tix": "11.81",
+       "usd": "0.86",
+       "usd_etched": null,
+       "usd_foil": "0.45"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8d6f82d9-5c5b-4c41-8857-c0936f2d894c&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/142179?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=833907&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F641861%3Fpage%3D1"
+      },
+      "rarity": "mythic",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Hearthhull%2C+the+Worldseed",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHearthhull%252C%2Bthe%2BWorldseed",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHearthhull%252C%2Bthe%2BWorldseed"
+      },
+      "released_at": "2025-08-01",
+      "reprint": false,
+      "reserved": false,
+      "resource_id": "A64E4CE16CDDB6DB6383D1105F5925E97D6C4E639A9536307EB6E491EFE4222F",
+      "rulings_uri": "https://api.scryfall.com/cards/6b913e79-a9f6-44d4-bb37-c4f6f66b8151/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/eoc?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/eoc/1/hearthhull-the-worldseed?utm_source=api",
+      "security_stamp": "oval",
+      "set": "eoc",
+      "set_id": "b6ec8c6b-b4e6-4cb4-84d6-06234ace3b44",
+      "set_name": "Edge of Eternities Commander",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeoc&unique=prints",
+      "set_type": "commander",
+      "set_uri": "https://api.scryfall.com/sets/b6ec8c6b-b4e6-4cb4-84d6-06234ace3b44",
+      "story_spotlight": false,
+      "tcgplayer_id": 641861,
+      "textless": false,
+      "toughness": "7",
+      "type_line": "Legendary Artifact — Spacecraft",
+      "uri": "https://api.scryfall.com/cards/6b913e79-a9f6-44d4-bb37-c4f6f66b8151",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 6,
+     "toughness": 7
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Hearthhull, the Worldseed",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Haste"
+    }
+   }
+  ]
+ }
+}

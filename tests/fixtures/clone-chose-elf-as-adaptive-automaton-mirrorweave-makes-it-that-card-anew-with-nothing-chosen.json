@@ -1,0 +1,1697 @@
+{
+ "name": "Clone chose Elf as Adaptive Automaton; Mirrorweave makes it that card anew, with nothing chosen",
+ "notes": "CR 607.5a, 707.7: the Elf was chosen for another copy of the ability.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Adaptive Automaton",
+    "as": "o"
+   },
+   {
+    "add": "Clone",
+    "as": "c"
+   },
+   {
+    "copy": [
+     "@c",
+     "@o"
+    ]
+   },
+   {
+    "call": [
+     "setChosenCreatureType",
+     "@c",
+     "Elf"
+    ]
+   },
+   {
+    "add": "Mirrorweave",
+    "as": "w",
+    "spell": true
+   },
+   {
+    "copy": [
+     "@w",
+     "@o"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "subtypes": [
+     "Construct"
+    ]
+   }
+  },
+  {
+   "choices": "Clone",
+   "chosen": {},
+   "note": "No creature type was chosen: it became a copy after it entered."
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+     "oracle_id": "53c730c6-2f8c-4af8-b400-b9d573a71e60",
+     "multiverse_ids": [
+      680862
+     ],
+     "resource_id": "5E27157548E6C2BADE31EF685E236779C3129814C8BD4DD9FF43591F62ADE7E4",
+     "mtgo_id": 134456,
+     "arena_id": 94151,
+     "tcgplayer_id": 591075,
+     "cardmarket_id": 796177,
+     "name": "Adaptive Automaton",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+     "scryfall_uri": "https://scryfall.com/card/fdn/723/adaptive-automaton?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:14:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "normal": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "large": "https://cards.scryfall.io/large/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "png": "https://cards.scryfall.io/png/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.png?1783908889",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "grid": "https://cards.scryfall.io/grid/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "display": "https://cards.scryfall.io/display/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "art": "https://cards.scryfall.io/art/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "crop": "https://cards.scryfall.io/crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Construct",
+     "oracle_text": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": false,
+     "finishes": [
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A53c730c6-2f8c-4af8-b400-b9d573a71e60&unique=prints",
+     "collector_number": "723",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Such loyalty can only be made.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Igor Kieryluk",
+     "artist_ids": [
+      "9c3e9d17-509f-485c-9360-46d897ce716b"
+     ],
+     "illustration_id": "cb2623f4-f76a-43bc-ba84-56c8cf85ff3f",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 1813,
+     "penny_rank": 5085,
+     "prices": {
+      "usd": null,
+      "usd_foil": "0.42",
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": "0.49",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680862&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+      "edhrec": "https://edhrec.com/route/?cc=Adaptive+Automaton"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591075%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796177&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134456?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+     "multiverse_ids": [
+      370622
+     ],
+     "mtgo_id": 49591,
+     "mtgo_foil_id": 49592,
+     "tcgplayer_id": 69958,
+     "cardmarket_id": 262938,
+     "name": "Clone",
+     "lang": "en",
+     "released_at": "2013-07-19",
+     "uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "scryfall_uri": "https://scryfall.com/card/m14/47/clone?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:52:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "large": "https://cards.scryfall.io/large/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "png": "https://cards.scryfall.io/png/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.png?1783939937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "display": "https://cards.scryfall.io/display/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "art": "https://cards.scryfall.io/art/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set": "m14",
+     "set_name": "Magic 2014",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am14&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m14?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42226b87-0746-4ebf-9fd0-108d508462af&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "He knows your strengths, your weaknesses, and the shape of that unfortunate birthmark on your backside.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "2d71423d-b095-47bd-bf25-0723bd5b9d82",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3646,
+     "penny_rank": 7245,
+     "prices": {
+      "usd": "0.63",
+      "usd_foil": "1.52",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "1.03",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=370622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DClone",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DClone",
+      "edhrec": "https://edhrec.com/route/?cc=Clone"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F69958%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=262938&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/49591?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "copyChoices": [
+     {
+      "by": "perm_2",
+      "values": {
+       "chosenCreatureType": "Elf"
+      }
+     }
+    ],
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+     "oracle_id": "53c730c6-2f8c-4af8-b400-b9d573a71e60",
+     "multiverse_ids": [
+      680862
+     ],
+     "resource_id": "5E27157548E6C2BADE31EF685E236779C3129814C8BD4DD9FF43591F62ADE7E4",
+     "mtgo_id": 134456,
+     "arena_id": 94151,
+     "tcgplayer_id": 591075,
+     "cardmarket_id": 796177,
+     "name": "Adaptive Automaton",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+     "scryfall_uri": "https://scryfall.com/card/fdn/723/adaptive-automaton?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:14:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "normal": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "large": "https://cards.scryfall.io/large/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "png": "https://cards.scryfall.io/png/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.png?1783908889",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "grid": "https://cards.scryfall.io/grid/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "display": "https://cards.scryfall.io/display/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "art": "https://cards.scryfall.io/art/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "crop": "https://cards.scryfall.io/crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Construct",
+     "oracle_text": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": false,
+     "finishes": [
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A53c730c6-2f8c-4af8-b400-b9d573a71e60&unique=prints",
+     "collector_number": "723",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Such loyalty can only be made.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Igor Kieryluk",
+     "artist_ids": [
+      "9c3e9d17-509f-485c-9360-46d897ce716b"
+     ],
+     "illustration_id": "cb2623f4-f76a-43bc-ba84-56c8cf85ff3f",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 1813,
+     "penny_rank": 5085,
+     "prices": {
+      "usd": null,
+      "usd_foil": "0.42",
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": "0.49",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680862&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+      "edhrec": "https://edhrec.com/route/?cc=Adaptive+Automaton"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591075%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796177&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134456?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "1c77925b-0944-4b2b-b389-42bf17907b34",
+     "oracle_id": "026b7221-0caf-4c8b-8c1b-e7de836797b7",
+     "multiverse_ids": [
+      446898
+     ],
+     "tcgplayer_id": 168270,
+     "cardmarket_id": 358812,
+     "name": "Mirrorweave",
+     "lang": "en",
+     "released_at": "2018-06-08",
+     "uri": "https://api.scryfall.com/cards/1c77925b-0944-4b2b-b389-42bf17907b34",
+     "scryfall_uri": "https://scryfall.com/card/cm2/162/mirrorweave?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:25:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "normal": "https://cards.scryfall.io/normal/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "large": "https://cards.scryfall.io/large/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "png": "https://cards.scryfall.io/png/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.png?1783934720",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "grid": "https://cards.scryfall.io/grid/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "display": "https://cards.scryfall.io/display/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "art": "https://cards.scryfall.io/art/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "crop": "https://cards.scryfall.io/crop/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720"
+     },
+     "mana_cost": "{2}{W/U}{W/U}",
+     "cmc": 4,
+     "type_line": "Instant",
+     "oracle_text": "Each other creature becomes a copy of target nonlegendary creature until end of turn.",
+     "colors": [
+      "U",
+      "W"
+     ],
+     "color_identity": [
+      "U",
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set": "cm2",
+     "set_name": "Commander Anthology Volume II",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acm2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cm2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1c77925b-0944-4b2b-b389-42bf17907b34/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A026b7221-0caf-4c8b-8c1b-e7de836797b7&unique=prints",
+     "collector_number": "162",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Those who are different are untrustworthy, unpredictable. Put your safety in the hands of your own kind.\"\n—Bowen, Barrenton guardcaptain",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jim Pavelec",
+     "artist_ids": [
+      "1431bdd4-c187-40ea-847a-e1dcd835598a"
+     ],
+     "illustration_id": "64ce8e02-bbca-47f4-b5b4-06851085ccab",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 14114,
+     "penny_rank": 6677,
+     "prices": {
+      "usd": "1.11",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.12",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=446898&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMirrorweave",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMirrorweave",
+      "edhrec": "https://edhrec.com/route/?cc=Mirrorweave"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F168270%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=358812&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Mirrorweave&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+     "oracle_id": "53c730c6-2f8c-4af8-b400-b9d573a71e60",
+     "multiverse_ids": [
+      680862
+     ],
+     "resource_id": "5E27157548E6C2BADE31EF685E236779C3129814C8BD4DD9FF43591F62ADE7E4",
+     "mtgo_id": 134456,
+     "arena_id": 94151,
+     "tcgplayer_id": 591075,
+     "cardmarket_id": 796177,
+     "name": "Adaptive Automaton",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+     "scryfall_uri": "https://scryfall.com/card/fdn/723/adaptive-automaton?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:14:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "normal": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "large": "https://cards.scryfall.io/large/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "png": "https://cards.scryfall.io/png/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.png?1783908889",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "grid": "https://cards.scryfall.io/grid/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "display": "https://cards.scryfall.io/display/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "art": "https://cards.scryfall.io/art/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "crop": "https://cards.scryfall.io/crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Construct",
+     "oracle_text": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": false,
+     "finishes": [
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A53c730c6-2f8c-4af8-b400-b9d573a71e60&unique=prints",
+     "collector_number": "723",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Such loyalty can only be made.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Igor Kieryluk",
+     "artist_ids": [
+      "9c3e9d17-509f-485c-9360-46d897ce716b"
+     ],
+     "illustration_id": "cb2623f4-f76a-43bc-ba84-56c8cf85ff3f",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 1813,
+     "penny_rank": 5085,
+     "prices": {
+      "usd": null,
+      "usd_foil": "0.42",
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": "0.49",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680862&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+      "edhrec": "https://edhrec.com/route/?cc=Adaptive+Automaton"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591075%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796177&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134456?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Adaptive Automaton",
+        "types": [
+         "Artifact",
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Construct"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [
+         "As this creature enters, choose a creature type.",
+         "This creature is the chosen type in addition to its other types.",
+         "Other creatures you control of the chosen type get +1/+1."
+        ],
+        "colors": [],
+        "manaValue": 3,
+        "manaCost": "{3}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "As this creature enters, choose a creature type.",
+         "This creature is the chosen type in addition to its other types.",
+         "Other creatures you control of the chosen type get +1/+1."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Adaptive Automaton",
+        "types": [
+         "Artifact",
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Construct",
+         "Elf"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [
+         "As this creature enters, choose a creature type.",
+         "This creature is the chosen type in addition to its other types.",
+         "Other creatures you control of the chosen type get +1/+1."
+        ],
+        "colors": [],
+        "manaValue": 3,
+        "manaCost": "{3}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": true,
+        "copySource": {
+         "object": "card",
+         "id": "e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+         "oracle_id": "53c730c6-2f8c-4af8-b400-b9d573a71e60",
+         "multiverse_ids": [
+          680862
+         ],
+         "resource_id": "5E27157548E6C2BADE31EF685E236779C3129814C8BD4DD9FF43591F62ADE7E4",
+         "mtgo_id": 134456,
+         "arena_id": 94151,
+         "tcgplayer_id": 591075,
+         "cardmarket_id": 796177,
+         "name": "Adaptive Automaton",
+         "lang": "en",
+         "released_at": "2024-11-15",
+         "uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+         "scryfall_uri": "https://scryfall.com/card/fdn/723/adaptive-automaton?utm_source=api",
+         "layout": "normal",
+         "highres_image": true,
+         "image_status": "highres_scan",
+         "image_updated_at": "2026-07-13T02:14:49Z",
+         "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+          "normal": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+          "large": "https://cards.scryfall.io/large/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+          "png": "https://cards.scryfall.io/png/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.png?1783908889",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+          "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+          "thumb": "https://cards.scryfall.io/thumb/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+          "grid": "https://cards.scryfall.io/grid/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+          "display": "https://cards.scryfall.io/display/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+          "art": "https://cards.scryfall.io/art/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+          "crop": "https://cards.scryfall.io/crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+          "jpeg": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889"
+         },
+         "mana_cost": "{3}",
+         "cmc": 3,
+         "type_line": "Artifact Creature — Construct",
+         "oracle_text": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+         "power": "2",
+         "toughness": "2",
+         "colors": [],
+         "color_identity": [],
+         "keywords": [],
+         "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+         },
+         "games": [
+          "paper",
+          "arena",
+          "mtgo"
+         ],
+         "reserved": false,
+         "game_changer": false,
+         "foil": true,
+         "nonfoil": false,
+         "finishes": [
+          "foil"
+         ],
+         "oversized": false,
+         "promo": false,
+         "reprint": true,
+         "variation": false,
+         "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+         "set": "fdn",
+         "set_name": "Foundations",
+         "set_type": "core",
+         "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+         "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+         "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+         "rulings_uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785/rulings",
+         "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A53c730c6-2f8c-4af8-b400-b9d573a71e60&unique=prints",
+         "collector_number": "723",
+         "digital": false,
+         "rarity": "rare",
+         "flavor_text": "Such loyalty can only be made.",
+         "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+         "artist": "Igor Kieryluk",
+         "artist_ids": [
+          "9c3e9d17-509f-485c-9360-46d897ce716b"
+         ],
+         "illustration_id": "cb2623f4-f76a-43bc-ba84-56c8cf85ff3f",
+         "border_color": "black",
+         "frame": "2015",
+         "security_stamp": "oval",
+         "full_art": false,
+         "textless": false,
+         "booster": false,
+         "story_spotlight": false,
+         "promo_types": [
+          "startercollection"
+         ],
+         "edhrec_rank": 1813,
+         "penny_rank": 5085,
+         "prices": {
+          "usd": null,
+          "usd_foil": "0.42",
+          "usd_etched": null,
+          "eur": null,
+          "eur_foil": "0.49",
+          "tix": "0.02"
+         },
+         "related_uris": {
+          "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680862&printed=false",
+          "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+          "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+          "edhrec": "https://edhrec.com/route/?cc=Adaptive+Automaton"
+         },
+         "purchase_uris": {
+          "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591075%3Fpage%3D1",
+          "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796177&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+          "cardhoarder": "https://www.cardhoarder.com/cards/134456?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+         }
+        },
+        "copied": {
+         "name": "Adaptive Automaton",
+         "supertypes": [],
+         "types": [
+          "Artifact",
+          "Creature"
+         ],
+         "subtypes": [
+          "Construct"
+         ],
+         "oracleText": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+         "colors": [],
+         "power": 2,
+         "toughness": 2,
+         "manaValue": 3,
+         "manaCost": "{3}",
+         "by": "perm_2",
+         "entered": true
+        },
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "As this creature enters, choose a creature type.",
+         "This creature is the chosen type in addition to its other types.",
+         "Other creatures you control of the chosen type get +1/+1."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Adaptive Automaton",
+       "imageUri": "https://cards.scryfall.io/small/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Construct"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Clone",
+       "imageUri": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Shapeshifter"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Adaptive Automaton",
+    "final": {
+     "name": "Adaptive Automaton",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Construct"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [],
+     "abilities": [
+      "As this creature enters, choose a creature type.",
+      "This creature is the chosen type in addition to its other types.",
+      "Other creatures you control of the chosen type get +1/+1."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Clone",
+    "final": {
+     "name": "Adaptive Automaton",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Construct"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [],
+     "abilities": [
+      "As this creature enters, choose a creature type.",
+      "This creature is the chosen type in addition to its other types.",
+      "Other creatures you control of the chosen type get +1/+1."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Adaptive Automaton",
+      "Mirrorweave"
+     ]
+    }
+   },
+   {
+    "perm": "Mirrorweave",
+    "final": {
+     "name": "Mirrorweave",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U",
+      "W"
+     ],
+     "abilities": [
+      "Each other creature becomes a copy of target nonlegendary creature until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "1": [
+    "Adaptive Automaton",
+    "Mirrorweave"
+   ],
+   "7c": [
+    "Adaptive Automaton",
+    "Adaptive Automaton"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Adaptive Automaton",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Clone",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Adaptive Automaton",
+     "copySource": {
+      "arena_id": 94151,
+      "artist": "Igor Kieryluk",
+      "artist_ids": [
+       "9c3e9d17-509f-485c-9360-46d897ce716b"
+      ],
+      "booster": false,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 796177,
+      "cmc": 3,
+      "collector_number": "723",
+      "color_identity": [],
+      "colors": [],
+      "digital": false,
+      "edhrec_rank": 1813,
+      "finishes": [
+       "foil"
+      ],
+      "flavor_text": "Such loyalty can only be made.",
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+      "illustration_id": "cb2623f4-f76a-43bc-ba84-56c8cf85ff3f",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T02:14:49Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "crop": "https://cards.scryfall.io/crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "display": "https://cards.scryfall.io/display/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "grid": "https://cards.scryfall.io/grid/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "jpeg": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "large": "https://cards.scryfall.io/large/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "normal": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "png": "https://cards.scryfall.io/png/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.png?1783908889",
+       "small": "https://cards.scryfall.io/small/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "thumb": "https://cards.scryfall.io/thumb/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "legal",
+       "standardbrawl": "legal",
+       "timeless": "legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{3}",
+      "mtgo_id": 134456,
+      "multiverse_ids": [
+       680862
+      ],
+      "name": "Adaptive Automaton",
+      "nonfoil": false,
+      "object": "card",
+      "oracle_id": "53c730c6-2f8c-4af8-b400-b9d573a71e60",
+      "oracle_text": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+      "oversized": false,
+      "penny_rank": 5085,
+      "power": "2",
+      "prices": {
+       "eur": null,
+       "eur_foil": "0.49",
+       "tix": "0.02",
+       "usd": null,
+       "usd_etched": null,
+       "usd_foil": "0.42"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A53c730c6-2f8c-4af8-b400-b9d573a71e60&unique=prints",
+      "promo": false,
+      "promo_types": [
+       "startercollection"
+      ],
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/134456?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796177&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591075%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Adaptive+Automaton",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680862&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton"
+      },
+      "released_at": "2024-11-15",
+      "reprint": true,
+      "reserved": false,
+      "resource_id": "5E27157548E6C2BADE31EF685E236779C3129814C8BD4DD9FF43591F62ADE7E4",
+      "rulings_uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/fdn/723/adaptive-automaton?utm_source=api",
+      "security_stamp": "oval",
+      "set": "fdn",
+      "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "set_name": "Foundations",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+      "set_type": "core",
+      "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "story_spotlight": false,
+      "tcgplayer_id": 591075,
+      "textless": false,
+      "toughness": "2",
+      "type_line": "Artifact Creature — Construct",
+      "uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Mirrorweave",
+    "layer": "1",
+    "type": "copy",
+    "scope": "global",
+    "params": {
+     "_copyTargetPermId": "@Adaptive Automaton",
+     "copySource": {
+      "arena_id": 94151,
+      "artist": "Igor Kieryluk",
+      "artist_ids": [
+       "9c3e9d17-509f-485c-9360-46d897ce716b"
+      ],
+      "booster": false,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 796177,
+      "cmc": 3,
+      "collector_number": "723",
+      "color_identity": [],
+      "colors": [],
+      "digital": false,
+      "edhrec_rank": 1813,
+      "finishes": [
+       "foil"
+      ],
+      "flavor_text": "Such loyalty can only be made.",
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+      "illustration_id": "cb2623f4-f76a-43bc-ba84-56c8cf85ff3f",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T02:14:49Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "crop": "https://cards.scryfall.io/crop/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "display": "https://cards.scryfall.io/display/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "grid": "https://cards.scryfall.io/grid/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889",
+       "jpeg": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "large": "https://cards.scryfall.io/large/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "normal": "https://cards.scryfall.io/normal/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "png": "https://cards.scryfall.io/png/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.png?1783908889",
+       "small": "https://cards.scryfall.io/small/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.jpg?1783908889",
+       "thumb": "https://cards.scryfall.io/thumb/front/e/3/e35e614c-51a9-4d5c-b7fa-1a0a87108785.webp?1783908889"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "legal",
+       "standardbrawl": "legal",
+       "timeless": "legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{3}",
+      "mtgo_id": 134456,
+      "multiverse_ids": [
+       680862
+      ],
+      "name": "Adaptive Automaton",
+      "nonfoil": false,
+      "object": "card",
+      "oracle_id": "53c730c6-2f8c-4af8-b400-b9d573a71e60",
+      "oracle_text": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nOther creatures you control of the chosen type get +1/+1.",
+      "oversized": false,
+      "penny_rank": 5085,
+      "power": "2",
+      "prices": {
+       "eur": null,
+       "eur_foil": "0.49",
+       "tix": "0.02",
+       "usd": null,
+       "usd_etched": null,
+       "usd_foil": "0.42"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A53c730c6-2f8c-4af8-b400-b9d573a71e60&unique=prints",
+      "promo": false,
+      "promo_types": [
+       "startercollection"
+      ],
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/134456?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796177&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591075%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Adaptive+Automaton",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680862&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAdaptive%2BAutomaton"
+      },
+      "released_at": "2024-11-15",
+      "reprint": true,
+      "reserved": false,
+      "resource_id": "5E27157548E6C2BADE31EF685E236779C3129814C8BD4DD9FF43591F62ADE7E4",
+      "rulings_uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/fdn/723/adaptive-automaton?utm_source=api",
+      "security_stamp": "oval",
+      "set": "fdn",
+      "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "set_name": "Foundations",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+      "set_type": "core",
+      "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "story_spotlight": false,
+      "tcgplayer_id": 591075,
+      "textless": false,
+      "toughness": "2",
+      "type_line": "Artifact Creature — Construct",
+      "uri": "https://api.scryfall.com/cards/e35e614c-51a9-4d5c-b7fa-1a0a87108785",
+      "variation": false
+     },
+     "massCopy": true,
+     "maxManaValue": null,
+     "restriction": "[fn]",
+     "sourceTargeted": true
+    }
+   },
+   {
+    "source": "Adaptive Automaton",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   }
+  ]
+ }
+}

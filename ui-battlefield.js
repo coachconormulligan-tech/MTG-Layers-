@@ -475,7 +475,7 @@ function renderBattlefield() {
       ${p.isTriggeredAbility ? '<div class="bf-card-spell-badge bf-card-trigger-badge">Trigger</div>' : ''}
       ${p._isCrewEffect ? '<div class="bf-card-spell-badge bf-card-crew-badge">Crewed</div>' : p._isSaddleEffect ? '<div class="bf-card-spell-badge bf-card-saddle-badge">Saddled</div>' : p.isActivatedAbility ? '<div class="bf-card-spell-badge bf-card-activated-badge">Activated</div>' : ''}
       ${Battlefield.isCommander(p.id) ? '<div class="bf-card-commander-badge">Commander</div>' : ''}
-      ${p.classLevel ? `<div class="bf-card-class-badge">Level ${p.classLevel}</div>` : ''}
+      ${p.classLevel && p._classLevelThresholds ? `<div class="bf-card-class-badge">Level ${p.classLevel}</div>` : ''}
       ${p.isFaceDown ? `<div class="bf-card-facedown-badge">${p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph'}</div>` : ''}
       ${cardStickersHtml(p, _cardFs)}
       ${p.phasedOut ? `<div class="bf-card-phased-badge" title="Treated as though it doesn't exist (rule 702.26)${p.phasedOutWith ? '. Phased out with what it is attached to' : ''}">Phased out</div>` : ''}

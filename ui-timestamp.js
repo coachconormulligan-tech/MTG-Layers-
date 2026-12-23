@@ -17,6 +17,18 @@ function _cardPickersHtml(p, info, finalState) {
   };
 }
 
+/* The boxes for what a card chooses, and what a copy never chose (copyChoiceNote, cards-copies.js). */
+function _choiceInputsHtml(p) {
+  const note = Battlefield.copyChoiceNote(p.id);
+  return `${p.needsChosenCardName ? renderChosenCardNameInput(p) : ''}
+      ${p.needsChosenCreatureType ? renderChosenCreatureTypeInput(p) : ''}
+      ${p.needsChosenLandType ? renderChosenLandTypeInput(p) : ''}
+      ${p.needsChosenColor ? renderChosenColorInput(p) : ''}
+      ${p.needsChosenCardType ? renderChosenCardTypeInput(p) : ''}
+      ${p.needsChosenAbilities ? renderChosenAbilitiesInput(p) : ''}
+      ${note ? `<div class="ts-manual-note">${escapeHtml(note)}</div>` : ''}`;
+}
+
 function renderTimestampPanel() {
   const container = document.getElementById('timestamp-list');
   const allItems = Battlefield.permanents.slice().sort((a, b) => a.timestamp - b.timestamp);
@@ -121,12 +133,7 @@ function renderTimestampPanel() {
       ${pickers ? pickers.inputs : ''}
       ${p.hasXValue ? renderXValueInput(p) : ''}
       ${p.additionalCostLabel ? renderAdditionalCostToggle(p) : ''}
-      ${p.needsChosenCardName ? renderChosenCardNameInput(p) : ''}
-      ${p.needsChosenCreatureType ? renderChosenCreatureTypeInput(p) : ''}
-      ${p.needsChosenLandType ? renderChosenLandTypeInput(p) : ''}
-      ${p.needsChosenColor ? renderChosenColorInput(p) : ''}
-      ${p.needsChosenCardType ? renderChosenCardTypeInput(p) : ''}
-      ${p.needsChosenAbilities ? renderChosenAbilitiesInput(p) : ''}
+      ${holder ? _choiceInputsHtml(p) + (holder !== p ? _choiceInputsHtml(holder) : '') : ''}
       ${p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length > 0 ? renderModalModeToggles(p.id) : ''}
       ${_manualTapNoteHtml(p)}
       ${lasted ? lasted.lines.map(t => `<div class="ts-ended-note">${escapeHtml(t)}</div>`).join('') : ''}

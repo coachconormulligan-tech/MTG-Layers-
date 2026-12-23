@@ -9,11 +9,12 @@ function _isTransformedPerm(permanent) {
 
 /* [KEY: STATE]  —  Construct mutable state; snapshot for deep clone */
 function createBaseState(permanent) {
+  const own = _ownFace(permanent);   // its level data as printed: a copy has the copied card's (cards-copies.js)
   const allPrinted = [...(permanent.printedAbilities || [])];
   // Conditional lines are added by Layer 6/7 effects when their conditions are met; abilities
   // in non-base leveler brackets (incl. LEVEL headers and P/T lines) depend on level counters.
   const condIndices = permanent._conditionalAbilityIndices;
-  const levelerData = permanent._levelerData;
+  const levelerData = own._levelerData;
   const abilities = allPrinted.filter((_, i) => {
     if (condIndices && condIndices.has(i)) return false;
     if (levelerData && levelerData.abilityIndexToBracket) {
@@ -68,10 +69,10 @@ function createBaseState(permanent) {
     conditionalAbilityIndices: condIndices || null,
     conditionalAbilityConditions: permanent._conditionalAbilityConditions || null,
     sagaChapterThresholds: permanent._sagaChapterThresholds || null,
-    classLevelThresholds: permanent._classLevelThresholds || null,
+    classLevelThresholds: own._classLevelThresholds || null,
     classLevel: permanent.classLevel || null,
-    levelerData: permanent._levelerData || null,
-    spacecraftData: permanent._spacecraftData || null,
+    levelerData: own._levelerData || null,
+    spacecraftData: own._spacecraftData || null,
     owner: permanent.owner || 'player_0',
     // Start from owner, not permanent.controller: the engine writes the computed controller back
     // after Layer 2, so reading it here would make CONTROL effects produce no delta.

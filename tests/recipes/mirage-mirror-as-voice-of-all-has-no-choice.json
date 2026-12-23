@@ -1,0 +1,61 @@
+{
+ "name": "Mirage Mirror as Voice of All: no color was chosen, so no protection",
+ "notes": "CR 607.5a: a permanent that becomes a copy never entered as that card. Its row says so and has no box.",
+ "steps": [
+  {
+   "add": "Voice of All",
+   "as": "o"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@o",
+    "Blue"
+   ]
+  },
+  {
+   "add": "Mirage Mirror",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mirage Mirror",
+   "final": {
+    "power": 2,
+    "abilities": {
+     "$excludes": [
+      "Protection from Blue",
+      "Protection from the chosen color"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Voice of All",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from Blue"
+     ]
+    }
+   }
+  },
+  {
+   "choices": "Mirage Mirror",
+   "chosen": {},
+   "note": "No color was chosen: it became a copy after it entered."
+  }
+ ]
+}

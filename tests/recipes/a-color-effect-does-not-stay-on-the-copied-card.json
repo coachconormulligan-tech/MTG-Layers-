@@ -1,0 +1,52 @@
+{
+ "name": "Clone keeps no color from Painter's Servant once it is gone",
+ "notes": "The copy's colors were the copied card's own list, which the color effect wrote on.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Painter's Servant",
+   "as": "p"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@p",
+    "Blue"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "getAllFinalStates"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@p"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "colors": [
+     "R"
+    ]
+   }
+  }
+ ]
+}

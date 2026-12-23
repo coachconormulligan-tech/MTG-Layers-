@@ -1,0 +1,54 @@
+{
+ "name": "A card with a choice of its own has no box for it while it is a copy of another card",
+ "notes": "Choosing Elf for an Adaptive Automaton that Mirrorweave had made Grizzly Bears made it an Elf Bear.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Adaptive Automaton",
+   "as": "o"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@o",
+    "Goblin"
+   ]
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@w",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@o",
+    "Elf"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Adaptive Automaton",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  },
+  {
+   "choices": "Adaptive Automaton",
+   "chosen": {},
+   "note": ""
+  }
+ ]
+}

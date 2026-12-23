@@ -5,7 +5,7 @@
    every way of becoming a copy: Clone, Mirage Mirror's ability, Mirrorweave, Infinite Reflection, a copy of a copy.
 
    While it is a copy, what it had of its own is kept aside on perm._copied:
-     { key, inputs, card, printed, flags, picks, durations, ts }
+     { key, inputs, card, printed, flags, picks, durations, ts, face, made, unchosen }
    key: what it copies, in words; another key is another card, and the picks made for the old one go. printed: its own effects (but
    its COPY effect, which has the "copy…" picker, and its counters). flags / picks: what the parser and the player wrote on the
    permanent for them. All of it comes back when it stops being a copy.
@@ -18,6 +18,59 @@ const COPY_PICK_FIELDS = ['_targetOpponentPlayerId', '_targetPlayerId', '_enchan
 const COPY_LINE_NOTES = new Set(['_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
 const _isCopyFlag = (k) => (PARSER_PERM_FLAGS.has(k) && !COPY_LINE_NOTES.has(k)) || /^additionalCostLabel\d*$/.test(k);
 
+/* Choices and levels. The copied card's "as this enters, choose …" is asked of the copy, never copied (CR 707.6), and its Class, leveler
+   and station lines go by the copy's own level (717.2) or counters. The permanent's own are set aside meanwhile (rec.face), so the boxes,
+   the level buttons and the setters all work on the copy's.
+   rec.made: what was chosen, by what made it a copy ({ by: { key, values } }). A Clone that a Mirrorweave turns into another card has its
+   own choice again afterwards, and a choice made for one is never used for the other (607.5a, 707.7).
+   A permanent that only becomes a copy never entered as that card: no choice was made, so what refers to it does nothing (607.5a);
+   rec.unchosen names those choices for its row. A Class level is the permanent's own and stays on it whatever it is (717.2b). */
+const COPY_FACE_FIELDS = [...FACE_CHOICE_KEYS.flat(), 'abilityChoiceCount', 'abilityChoices', 'originalOracleText', 'originalCard',
+  'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData'];
+const CHOICE_WORDS = { chosenCreatureType: 'creature type', chosenCardName: 'card name', chosenColor: 'color', chosenLandType: 'land type',
+  chosenAbilities: 'abilities', chosenCardType: 'card type' };
+
+/* A permanent's own choices and level data, whatever it is a copy of. */
+function _ownFace(perm) { return (perm._copied && perm._copied.face) || perm; }
+
+function _takeFace(perm) {
+  const face = {};
+  for (const k of COPY_FACE_FIELDS) if (perm[k] !== undefined) { face[k] = perm[k]; delete perm[k]; }
+  return face;
+}
+
+/* Whether a permanent entered as the copy it is: through its own "enter as a copy of …", or "As this artifact enters, you may have it
+   become a copy of …" (Cursed Mirror), or as a copy token. Any other copy effect finds it on the battlefield. */
+function _enteredAsCopy(perm, by) {
+  return by === perm.id && !Battlefield.effects.some(e => e.sourceId === by && e.type === EFFECT_TYPE.COPY && e.params && e.params.copyFromExiledCard);
+}
+
+/* The Class, leveler or station data of the copied text, whose lines are `lines` (reminder text is no line of a level). */
+function _copiedLevels(copied, lines) {
+  const face = { printedAbilities: lines.map(l => _stripReminderText(l)), printedPower: copied.power, printedToughness: copied.toughness, oracleCounterTypes: [] };
+  _setFaceMechanics(face, { oracle_text: copied.oracleText }, copied);
+  return face;
+}
+
+/* The copied text's "choose …" sentences a copy gets to make. `asked`: those it makes (as it enters, if it entered as the copy; whenever
+   an ability of it says so); `missed`: those no choice was or will be made for. */
+function _copiedChoices(copied) {
+  const asked = [], missed = [];
+  for (const line of _stripReminderText(copied.oracleText).split('\n')) {
+    for (const s of line.match(/[^.]+\.?/g) || []) {
+      // (Made while casting it, or before the game: Caller of the Hunt, Clara Oswald. No copy does either.)
+      const never = /\bas an additional cost to cast\b|\bbefore the game begins\b/i.test(s);
+      // ("When this artifact enters, draw a card, then choose a color" - Puca's Eye - triggers only for one that enters.)
+      const entering = /^\s*(?:as|when this \w+)\b[^,]*\benters?\b/i.test(s);
+      (never || (entering && !copied.entered) ? missed : asked).push(s);
+    }
+    asked.push('\n');
+  }
+  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text, text); return o; };
+  const choices = flags(asked.join('')), not = flags(missed.join('\n'));
+  return { choices, unchosen: FACE_CHOICE_KEYS.filter(([needs]) => not[needs] && !choices[needs]).map(([, value]) => CHOICE_WORDS[value]) };
+}
+
 function _copiedKey(copied) {
   return JSON.stringify([copied.name, copied.supertypes, copied.types, copied.subtypes, copied.oracleText, copied.colors, copied.power, copied.toughness]);
 }
@@ -29,20 +82,32 @@ function _isAttachmentNote(e) { return !!(e._isEquipTargetEff || e._isAttachHold
    permanent lands on the view returned with them, and the rest of the permanent is read live through it. text: the copied text as
    layer 3 changed it, if it did. */
 function _parseCopied(perm, copied, text) {
-  const oracleText = text === undefined ? copied.oracleText : text;
+  // (Without reminder text, as a card's own lines are read; and with the choices made for it written in, once it holds them.)
+  const chooser = perm._copied && perm._copied.key === _copiedKey(copied) && perm._copied.by === copied.by ? perm : {};
+  const printed = _stripReminderText(text === undefined ? copied.oracleText : text);
+  const levels = _copiedLevels(copied, _textLines(printed));
+  const oracleText = _stripReminderText(Battlefield._writeChoices(chooser, printed));
   const view = Object.create(perm);
   for (const k in perm) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) view[k] = undefined;
   Object.assign(view, {
     printedTypes: copied.types, printedSupertypes: copied.supertypes, printedSubtypes: copied.subtypes,
-    printedPower: copied.power, printedToughness: copied.toughness, printedAbilities: _textLines(oracleText), oracleText,
-    _sagaChapterThresholds: undefined, _classLevelThresholds: undefined, _levelerData: undefined, _spacecraftData: undefined,
+    printedPower: copied.power, printedToughness: copied.toughness, printedAbilities: _textLines(printed), oracleText,
+    _sagaChapterThresholds: undefined, _classLevelThresholds: levels._classLevelThresholds, _levelerData: levels._levelerData,
+    _spacecraftData: levels._spacecraftData,
   });
   const card = {
     name: copied.name, oracle_text: oracleText, colors: copied.colors, cmc: copied.manaValue, mana_cost: copied.manaCost,
     type_line: [...copied.supertypes, ...copied.types].join(' ') + (copied.subtypes.length ? ' \u2014 ' + copied.subtypes.join(' ') : ''),
   };
   // (Its chapters wait for this permanent's own lore counters. Its COPY effect is layer 1's, already applied.)
-  const effects = parseCardEffects(view, card, { isSaga: copied.subtypes.includes('Saga') }).filter(e => e.type !== EFFECT_TYPE.COPY);
+  const wasChosen = TypeCatalog.chosenType;
+  TypeCatalog.chosenType = chooser.chosenCreatureType || null;
+  let effects;
+  try { effects = parseCardEffects(view, card, { isSaga: copied.subtypes.includes('Saga') }).filter(e => e.type !== EFFECT_TYPE.COPY); }
+  finally { TypeCatalog.chosenType = wasChosen; }
+  // (Protection from a choice it will never make is no protection: Serra's Emissary, CR 607.5a.)
+  if (chooser === perm && perm._copied.unchosen.length) effects = effects.filter(e => !(e.type === EFFECT_TYPE.ADD_ABILITY && /^(?:protection|hexproof) from the chosen\b/i.test((e.params && e.params.ability) || '')));
+  if (chooser === perm) effects.push(...Battlefield._chosenNameEffects(perm));
   for (const e of effects) {
     e.id = e.id + '_copied';
     e._fromCopy = true;
@@ -53,7 +118,12 @@ function _parseCopied(perm, copied, text) {
 
 /* Give a second reading of the same text the picks made on the first: its effects come in the same order. */
 function _carryCopyPicks(from, to) {
-  if (from.length !== to.length || !from.every((e, i) => e.type === to[i].type && e.scope === to[i].scope)) return;
+  if (from.length !== to.length || !from.every((e, i) => e.type === to[i].type && e.scope === to[i].scope)) {
+    // (A choice made after it was attached can give it other effects: what it is attached to stays, Phantasmal Terrain.)
+    const on = from.find(e => e.scope === 'targeted' && e.targetId && !e.selfTarget && !_isAttachmentNote(e));
+    if (on) for (const n of to) if (n.scope === 'targeted' && !n.selfTarget && n._targetSlot === undefined && n.modalModeIndex === undefined) Object.assign(n, { targetId: on.targetId, timestamp: on.timestamp });
+    return;
+  }
   from.forEach((e, i) => {
     const n = to[i];
     n.timestamp = e.timestamp;
@@ -115,15 +185,55 @@ Object.assign(Battlefield, {
     return this.effects.filter(e => e.sourceId === perm.id && !e._fromCopy && !e._isCounterEffect && e.type !== EFFECT_TYPE.COPY);
   },
 
+  /* The choices it holds as the copy it is now. */
+  _choiceValues(perm) {
+    const values = {};
+    for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && perm[value]) values[value] = perm[value];
+    return values;
+  },
+
+  /* What a copy chose, for the saved board: [{ by, values }] (by: rec.made), or undefined when there is nothing to keep. */
+  _copyChoicesOf(perm) {
+    const rec = perm._copied;
+    // (Phased out as the board was restored: not a copy again yet.)
+    if (!rec) return perm._savedCopyChoices && perm._savedCopyChoices.length ? perm._savedCopyChoices.map(c => ({ by: c.by, values: { ...c.values } })) : undefined;
+    const out = Object.keys(rec.made).filter(by => this.getPermById(by))
+      .map(by => ({ by, values: by === rec.by ? this._choiceValues(perm) : { ...rec.made[by].values } }))
+      .filter(c => c.by !== rec.by || Object.keys(c.values).length);
+    return out.length ? out : undefined;
+  },
+
+  /* For the row of a copy: the choices it never made (CR 607.5a), or ''. */
+  copyChoiceNote(permId) {
+    const perm = this.getPermById(permId), not = (perm && perm._copied && perm._copied.unchosen) || [];
+    if (!not.length) return '';
+    return `No ${not.join(' or ')} ${not.length === 1 && not[0] === 'abilities' ? 'were' : 'was'} chosen: ${
+      perm._copied.entered ? 'a copy does not make that choice' : 'it became a copy after it entered'}.`;
+  },
+
+  /* Run a change to a permanent's own card (turned over, X typed again) on its own choices and levels, not the copy's. */
+  _onOwnFace(perm, change) {
+    const rec = perm._copied, copys = _takeFace(perm), level = perm.classLevel;
+    Object.assign(perm, rec.face);
+    perm._copied = null;
+    try { return change(); } finally {
+      rec.face = _takeFace(perm);
+      Object.assign(perm, copys);
+      if (level != null) perm.classLevel = level;
+      perm._copied = rec;
+    }
+  },
+
   _becomeCopy(perm, copied, { restoring } = {}) {
     const was = perm._copied, key = _copiedKey(copied);
-    const inputs = JSON.stringify([perm.chosenColor || null, perm._chosenExileId || null, perm.controller || null]);
+    const inputsOf = () => JSON.stringify([this._choiceValues(perm), perm.chosenColor || null, perm._chosenExileId || null, perm.controller || null, copied.by]);
+    const inputs = inputsOf();
     // (The card's own text read again under the copy, for a new choice: those effects are set aside in place of the old.)
     const own = this._ownEffectsBesideCopy(perm).filter(e => !((was || restoring) && _isAttachmentNote(e)));
     if (was && was.key === key && was.inputs === inputs && !own.length && (was.count === 0 || this.effects.some(e => e.sourceId === perm.id && e._fromCopy))) return false;
     const sameCard = !!was && was.key === key;
     const old = this.effects.filter(e => e.sourceId === perm.id && e._fromCopy);
-    const rec = was || { printed: [], flags: {}, picks: {}, durations: this._durationRegistry.get(perm.id), notes: perm._durations, ts: perm.timestamp };
+    const rec = was || { printed: [], flags: {}, picks: {}, durations: this._durationRegistry.get(perm.id), notes: perm._durations, ts: perm.timestamp, made: {} };
     if (own.length || !was) {
       // (A pick a restore put on them before the permanent was a copy again was the copy's.)
       if (restoring) for (const e of own) { if (e.targetId) e.targetId = null; if (e.targetIds) e.targetIds = []; }
@@ -137,13 +247,34 @@ Object.assign(Battlefield, {
       this._durationRegistry.delete(perm.id);
       if (!restoring) delete perm._durations;
     }
+    // The copied card's choices and levels, in place of its own or of those of the copy it was.
+    if (was) {
+      rec.made[was.by] = { key: was.key, values: this._choiceValues(perm) };
+      _takeFace(perm);
+    } else {
+      rec.face = _takeFace(perm);
+      for (const c of perm._savedCopyChoices || []) rec.made[c.by] = { key: null, values: c.values };   // (key null: of the board as it was saved)
+      delete perm._savedCopyChoices;
+    }
+    const mine = rec.made[copied.by] && [key, null].includes(rec.made[copied.by].key) ? rec.made[copied.by].values : null;
+    // (Another card entered: its level is its own, CR 717.2d.)
+    if (copied.entered && !mine && !restoring) delete perm.classLevel;
+    const { choices, unchosen } = _copiedChoices(copied);
+    const levels = _copiedLevels(copied, _textLines(_stripReminderText(copied.oracleText)));
+    Object.assign(perm, choices);
+    if (choices.originalOracleText !== undefined) perm.originalOracleText = copied.oracleText;
+    for (const k of ['_classLevelThresholds', '_levelerData', '_spacecraftData']) if (levels[k]) perm[k] = levels[k];
+    perm.oracleCounterTypes = [...new Set([...rec.face.oracleCounterTypes || [], ..._extractOracleCounterTypes(copied.oracleText, copied.subtypes, copied.types), ...levels.oracleCounterTypes])];
+    for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && mine && mine[value]) perm[value] = mine[value];
+    rec.made[copied.by] = { key, values: this._choiceValues(perm) };
+    perm._copied = Object.assign(rec, { key, card: copied, by: copied.by, entered: copied.entered, unchosen });
     const gone = new Set([...own, ...old]);
     this.effects = this.effects.filter(e => !gone.has(e) && !(e.sourceId === perm.id && was && !sameCard && _isAttachmentNote(e)));
     const { effects, view } = _parseCopied(perm, copied);
     for (const k of Object.keys(view)) if (_isCopyFlag(k) && view[k] !== undefined) perm[k] = view[k];
     if (sameCard) _carryCopyPicks(old, effects);
     this.effects.push(...effects);
-    perm._copied = Object.assign(rec, { key, inputs, card: copied, count: effects.length });
+    Object.assign(rec, { inputs: inputsOf(), count: effects.length });
     this._invalidate();
     return true;
   },
@@ -154,6 +285,9 @@ Object.assign(Battlefield, {
     const own = this._ownEffectsBesideCopy(perm).filter(e => !_isAttachmentNote(e));
     this.effects = this.effects.filter(e => e.sourceId !== perm.id || own.includes(e) || e._isCounterEffect || e.type === EFFECT_TYPE.COPY);
     this._dropCopyPicks(perm, null);
+    _takeFace(perm);
+    Object.assign(perm, rec.face);
+    if (rec.entered) delete perm.classLevel;   // (it never was that card, CR 717.2b is of one that was)
     if (!own.length) {
       for (const k of Object.keys(perm)) if (_isCopyFlag(k)) delete perm[k];
       Object.assign(perm, rec.flags, rec.picks);
@@ -184,3 +318,13 @@ Object.assign(Battlefield, {
     for (const p of this.permanents) if (p.phasedOut && p.phasedOutBy === perm.id && !byGroup.has(p.id)) p.phasedOutBy = null;
   },
 });
+
+/* What changes a permanent's own card while it is a copy works on what was set aside. */
+for (const name of ['flipCard', 'switchSplitFace', 'setFaceDown', 'setXValue']) {
+  const act = Battlefield[name];
+  if (typeof act !== 'function') throw new Error('No Battlefield method: ' + name);
+  Battlefield[name] = function (id, ...args) {
+    const perm = this.getPermById(id);
+    return perm && perm._copied ? this._onOwnFace(perm, () => act.call(this, id, ...args)) : act.call(this, id, ...args);
+  };
+}

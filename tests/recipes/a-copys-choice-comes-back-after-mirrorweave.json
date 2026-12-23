@@ -1,0 +1,62 @@
+{
+ "name": "Clone has the Elf it chose again once Mirrorweave is over",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Adaptive Automaton",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@c",
+    "Elf"
+   ]
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@w",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "subtypes": [
+     "Construct",
+     "Elf"
+    ]
+   }
+  },
+  {
+   "choices": "Clone",
+   "chosen": {
+    "creature type": "Elf"
+   },
+   "note": ""
+  }
+ ]
+}

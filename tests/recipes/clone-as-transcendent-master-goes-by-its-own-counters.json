@@ -1,0 +1,52 @@
+{
+ "name": "Clone as Transcendent Master goes by its own level counters",
+ "notes": "The copy stayed 3/3 whatever its counters, with every level's lines among its abilities.",
+ "steps": [
+  {
+   "add": "Transcendent Master",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "level",
+    12
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 9,
+    "toughness": 9,
+    "abilities": [
+     "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)",
+     "Lifelink",
+     "Indestructible"
+    ]
+   }
+  },
+  {
+   "perm": "Transcendent Master",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": [
+     "Level up {1}"
+    ]
+   }
+  }
+ ]
+}

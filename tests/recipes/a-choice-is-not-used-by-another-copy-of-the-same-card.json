@@ -1,0 +1,53 @@
+{
+ "name": "Clone chose Elf as Adaptive Automaton; Mirrorweave makes it that card anew, with nothing chosen",
+ "notes": "CR 607.5a, 707.7: the Elf was chosen for another copy of the ability.",
+ "steps": [
+  {
+   "add": "Adaptive Automaton",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@c",
+    "Elf"
+   ]
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@w",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "subtypes": [
+     "Construct"
+    ]
+   }
+  },
+  {
+   "choices": "Clone",
+   "chosen": {},
+   "note": "No creature type was chosen: it became a copy after it entered."
+  }
+ ]
+}

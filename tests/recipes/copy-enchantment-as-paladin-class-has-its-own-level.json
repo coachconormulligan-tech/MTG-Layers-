@@ -1,0 +1,48 @@
+{
+ "name": "Copy Enchantment as Paladin Class is level 1 until it gains its own level",
+ "notes": "Every line of a copied Class worked at once, whatever its level (the bear was 3/3 beside a level 1 Class). The original is level 2, the copy level 1.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Paladin Class",
+   "as": "o"
+  },
+  {
+   "call": [
+    "setClassLevel",
+    "@o",
+    2
+   ]
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "choices": "Copy Enchantment",
+   "level": 1
+  },
+  {
+   "choices": "Paladin Class",
+   "level": 2
+  }
+ ]
+}

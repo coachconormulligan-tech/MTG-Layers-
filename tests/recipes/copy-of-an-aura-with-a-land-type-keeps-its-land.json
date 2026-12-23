@@ -1,0 +1,60 @@
+{
+ "name": "Copy Enchantment as Convincing Mirage: attached first, then its land type chosen",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Convincing Mirage",
+   "as": "o"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "setChosenLandType",
+    "@c",
+    "Island"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  },
+  {
+   "choices": "Copy Enchantment",
+   "chosen": {
+    "land type": "Island"
+   }
+  },
+  {
+   "choices": "Convincing Mirage",
+   "chosen": {
+    "land type": null
+   }
+  }
+ ]
+}

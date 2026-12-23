@@ -1,0 +1,48 @@
+{
+ "name": "A copied Class gains a level and the original stays where it was",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Paladin Class",
+   "as": "o"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setClassLevel",
+    "@c",
+    2
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "choices": "Copy Enchantment",
+   "level": 2
+  },
+  {
+   "choices": "Paladin Class",
+   "level": 1
+  }
+ ]
+}

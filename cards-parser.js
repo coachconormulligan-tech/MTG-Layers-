@@ -3004,7 +3004,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     } else if (!_isInActivatedEffect(copyMatch.index)) {
       const _cpEff = pushEff('1', EFFECT_TYPE.COPY, copyParams,
-        { appliesTo: null, scope: 'targeted', selfTarget: !isBecomesCopy || _isExiledCardCopy },
+        // ("As this artifact enters, you may have it become a copy of …", Cursed Mirror, is the card itself: with no target it copied nothing.)
+        { appliesTo: null, scope: 'targeted', selfTarget: !isBecomesCopy || _isExiledCardCopy ||
+          /^as this \w+ enters\b[^.]*$/i.test(oracle.slice(_sentStartBefore(copyMatch.index), copyMatch.index).trim()) },
         `${isBecomesCopy ? 'Becomes' : 'Enter as'} a copy of ${targetDesc}${exceptClause ? ', except ' + exceptClause : ''}.`);
       // "Equipped creature becomes a copy of …": its row, and _pinAboutAttached, name it.
       const _cpAttached = isBecomesCopy && oracle.slice(0, copyMatch.index).match(/(?:^|[\n.,]\s*)((?:equipped|enchanted) [a-z]+)\s*$/i);

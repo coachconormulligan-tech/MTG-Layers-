@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does a copy offer the pickers of the card it copies, and do the same with them (cards-copies.js)?
 
-    python3 tests/copies.py                  # every permanent card in the card file (under a minute)
+    python3 tests/copies.py                  # every permanent card in the card file (about a minute)
     python3 tests/copies.py --only "Name"    # just these cards
 
 Each card is copied by Copy Enchantment on a small two-player board (tests/copies.js). Findings:
@@ -10,6 +10,13 @@ Each card is copied by Copy Enchantment on a small two-player board (tests/copie
   result    the same pick does something else
   restore   a saved and reopened board loses what the pick did
   leftover  something of the card is still on it once it is no copy
+For each card that asks for a choice or has Class, leveler or station lines, both a permanent that enters
+as a copy of it (Copy Enchantment) and one that becomes a copy later (Mirage Mirror):
+  choice    it asks for another choice than it should (none made "as this enters" by one that became a
+            copy later, CR 607.5a), or its row does not say which were never made
+  chosen    the same choice does something else than on the card itself
+  level     the same level or counters do something else, or it has no level of its own
+  original  the original's choice or level changed with the copy's
   crash     an error
 Exits with 1 if there is any.
 """
@@ -21,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sweep  # noqa: E402
 import run  # noqa: E402
 
-BASE = ['Grizzly Bears', 'Llanowar Elves', 'Hill Giant', 'Copy Enchantment']
+BASE = ['Grizzly Bears', 'Llanowar Elves', 'Hill Giant', 'Copy Enchantment', 'Mirage Mirror']
 
 
 def main():
@@ -38,7 +45,7 @@ def main():
             and not re.search(r'\b(Instant|Sorcery|Token|Emblem|Plane|Phenomenon|Scheme|Vanguard|Dungeon|Conspiracy|Card|Stickers)\b', (c.get('type_line') or '').split('//')[0])]
     jobs = max(1, (os.cpu_count() or 4) - 1)
     cmd = [x.replace('tests/harness.js', 'tests/copies.js') for x in run.engine_cmd()]
-    findings, broken = [], []
+    findings, broken, faces = [], [], 0
     with tempfile.TemporaryDirectory() as tmp:
         scripts = os.path.join(tmp, 'scripts.json')
         json.dump(run.app_scripts(), open(scripts, 'w'))
@@ -51,13 +58,14 @@ def main():
         with ThreadPoolExecutor(jobs) as ex:
             for r in ex.map(shard, range(jobs)):
                 findings += [json.loads(l[4:]) for l in r.stdout.splitlines() if l.startswith('@@F ')]
+                faces += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@FACES '))
                 if '@@DONE' not in r.stdout:
                     broken.append((r.stderr or r.stdout)[-600:])
     for code, name, detail in sorted(findings):
         print('%-9s %s  %s' % (code, name, detail[:300]))
     for b in broken:
         print('A run stopped early:\n' + b)
-    print('%d cards copied, %d findings' % (len(pool), len(findings)))
+    print('%d cards copied, %d of them with choices or levels, %d findings' % (len(pool), faces, len(findings)))
     sys.exit(1 if findings or broken else 0)
 
 

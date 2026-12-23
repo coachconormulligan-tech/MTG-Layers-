@@ -143,6 +143,14 @@ function endedDurations() {
     .map(({ p, n }) => ({ perm: p.name, lines: n.lines, over: n.over }));
 }
 
+// What the row of each permanent asks it to choose, the value chosen, what a copy's row says was never chosen, and the Class level
+// it shows (cards-copies.js). Kept out of the summary; "choices" asserts read them.
+function choiceRows() {
+  return Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''),
+    chosen: Object.fromEntries(FACE_CHOICE_KEYS.filter(([needs]) => p[needs]).map(([, value]) => [CHOICE_WORDS[value], p[value] || null])),
+    note: Battlefield.copyChoiceNote(p.id), level: p._classLevelThresholds ? p.classLevel || 1 : null }));
+}
+
 // The inspector's change lines ("Added ability …") of each effect on each permanent, by layer. Kept
 // out of the summary (they are wording); "changes" asserts read them.
 function changeLogs() {
@@ -491,6 +499,7 @@ function buildFromRecipe(recipe, cards) {
       out.playerCounterStops = playerCounterStops();
       out.unpaidCosts = unpaidCosts();
       out.endedDurations = endedDurations();
+      out.choiceRows = choiceRows();
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }

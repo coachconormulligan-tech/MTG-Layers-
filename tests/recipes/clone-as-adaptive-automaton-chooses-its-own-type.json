@@ -1,0 +1,80 @@
+{
+ "name": "Clone as Adaptive Automaton chooses its own creature type",
+ "notes": "CR 707.6 uses this very pair. The Automaton chose Goblin, the Clone Elf: each has its own, and each pumps its own type.",
+ "steps": [
+  {
+   "add": "Llanowar Elves",
+   "as": "e"
+  },
+  {
+   "add": "Adaptive Automaton",
+   "as": "o"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@o",
+    "Goblin"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@c",
+    "Elf"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "subtypes": [
+     "Construct",
+     "Elf"
+    ],
+    "power": 2
+   }
+  },
+  {
+   "perm": "Adaptive Automaton",
+   "final": {
+    "subtypes": [
+     "Construct",
+     "Goblin"
+    ],
+    "power": 2
+   }
+  },
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "choices": "Clone",
+   "chosen": {
+    "creature type": "Elf"
+   },
+   "note": ""
+  },
+  {
+   "choices": "Adaptive Automaton",
+   "chosen": {
+    "creature type": "Goblin"
+   }
+  }
+ ]
+}

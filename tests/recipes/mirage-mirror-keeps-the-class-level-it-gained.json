@@ -1,0 +1,77 @@
+{
+ "name": "Mirage Mirror keeps the level it gained as a Class (CR 717.2b)",
+ "notes": "Level 3 as Paladin Class, no Class once the ability is gone, and still level 3 as the next Class it becomes.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Paladin Class",
+   "as": "o"
+  },
+  {
+   "add": "Ranger Class",
+   "as": "r"
+  },
+  {
+   "add": "Mirage Mirror",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setClassLevel",
+    "@m",
+    3
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@f"
+   ]
+  },
+  {
+   "fire": "@m",
+   "activated": 0,
+   "as": "f2"
+  },
+  {
+   "copy": [
+    "@f2",
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "choices": "Mirage Mirror",
+   "level": 3
+  },
+  {
+   "choices": "Paladin Class",
+   "level": 1
+  },
+  {
+   "choices": "Ranger Class",
+   "level": 1
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  }
+ ]
+}
