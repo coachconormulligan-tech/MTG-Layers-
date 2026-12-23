@@ -8012,6 +8012,9 @@ function parseCardEffects(permanent, card, opts = {}) {
           : { appliesTo: null, scope: 'targeted', selfTarget: who === 'source' },
         desc, { _oraclePos: pm.index, _phaseMarker: true, _phaseWho: who, ...(cond ? { asLongAsCondition: cond } : {}) });
       if (who === 'group') _applyTargetInfo(eff, built, null);
+      // "Until the end of your next turn, they can't phase in" (Teferi, Timeless Voyager): until the player removes the fired ability, as the
+      // site has no turns (Battlefield.phaseInStop).
+      if (who === 'group' && /^\.\s+(?:until [^.,]+,\s*)?(?:they|those (?:creatures|permanents)) can't phase in(?: until [^.,]+)?\./i.test(after)) eff._cantPhaseIn = () => true;
       if (!_phaseFired) eff._phaseChapters = _sagaLineChapters.get(oracle.slice(0, pm.index).split('\n').length - 1) || [1];
     }
   }

@@ -1,0 +1,57 @@
+{
+  "name": "Copy Enchantment copying The City on the Edge of Forever — chapter I is done by the copy's own lore counter",
+  "notes": "The chapter was read from the card's own effects, so a copy did nothing.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Sol Ring",
+      "as": "r",
+      "controller": "p2"
+    },
+    {
+      "add": "The City on the Edge of Forever",
+      "as": "c"
+    },
+    {
+      "add": "Copy Enchantment",
+      "as": "e"
+    },
+    {
+      "copy": [
+        "@e",
+        "@c"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@e",
+        "lore",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Sol Ring",
+      "final": {
+        "phasedOut": true
+      }
+    }
+  ]
+}

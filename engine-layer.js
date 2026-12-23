@@ -746,7 +746,9 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     results.set(p.id, { base: snap, layers: [], final: snap, phasedOut: true });
   }
   const playerCounterRules = _playerCounterRules(workingEffects, allStates);
-  for (const result of results.values()) Object.assign(result, { finalStates, playerCounterRules });
+  // The Saga chapters that phase a group out, copied ones too, of Sagas that still have them (Battlefield._applyChapterPhase).
+  const chapterPhases = workingEffects.filter(e => e._phaseWho && e._phaseChapters && !e.disabled && isSourceViable(e, allStates));
+  for (const result of results.values()) Object.assign(result, { finalStates, playerCounterRules, chapterPhases });
 
   return results;
 }

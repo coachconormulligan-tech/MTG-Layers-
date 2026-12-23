@@ -2546,7 +2546,7 @@ const Battlefield = {
       ((now.get(p.id) || {}).abilities || []).some(a => /^permanents can['’]t phase in\.?$/i.test(String(a).trim())));
     if (holder) return { by: holder.name + (holder.label ? ' ' + holder.label : '') };
     if (!perm.phasedOutBy) return null;
-    const m = this.effects.find(e => e._cantPhaseIn && !e.disabled && e.sourceId === perm.phasedOutBy && (e.targetId === permId || (e.targetIds || []).includes(permId)));
+    const m = this.effects.find(e => e._cantPhaseIn && !e.disabled && e.sourceId === perm.phasedOutBy && (e._phaseWho === 'group' || e.targetId === permId || (e.targetIds || []).includes(permId)));
     if (!m) return null;
     const src = this.getPermById(m.sourceId), states = this.getAllFinalStates();
     if (!m._cantPhaseIn(states.get(src.abilitySourceId || src.id) || {}, states)) return null;
@@ -2567,7 +2567,6 @@ const Battlefield = {
   _applyFiredPhase(pseudoId) {
     const pseudo = this.getPermById(pseudoId);
     if (!pseudo || this._restoringTargets || this._restoringBoard) return;
-    this._applyChapterPhase(pseudo);
     const wanted = new Set();
     const markers = this.effects.filter(m => m.sourceId === pseudoId && m._phaseMarker && !m.disabled);
     // A marker behind a condition ("If this spell was kicked, …", "If that permanent is black, exile it instead", "unless you pay {U}{U}")
@@ -2630,34 +2629,33 @@ const Battlefield = {
   },
 
   /* A Saga's chapter that phases a group out ("I — All artifacts and creatures phase out." - The City on the Edge of Forever): done once, as
-     its lore counter is put on, and noted on the Saga (saga._phasedChapters, [{ chapter, ids }], saved with the board), so a later counter
-     phases out nothing again that has phased in since. Taking the lore counter off again phases them in. `noteOnly`: a board saved before
-     chapters did this is past them, and they do not happen late. */
-  _applyChapterPhase(saga, noteOnly) {
-    const groups = this.effects.filter(m => m.sourceId === saga.id && m._phaseWho && m._phaseChapters && !m.disabled);
-    if (!groups.length && !saga._phasedChapters) return;
+     its lore counter is put on (`had`: how many there were before), and noted on the Saga (saga._phasedChapters, [{ chapter, ids }], saved
+     with the board), so a later counter phases out nothing again that has phased in since. Taking the lore counter off again phases them in.
+     The chapters are those it has as the board is evaluated (_chapterPhases), so a copy of the Saga does them (Copy Enchantment). */
+  _applyChapterPhase(saga, had) {
     const lore = (saga.counters || {}).lore || 0;
     const past = saga._phasedChapters || [];
-    saga._phasedChapters = past.filter(r => r.chapter <= lore);
-    const still = new Set(saga._phasedChapters.flatMap(r => r.ids));
-    for (const id of past.filter(r => r.chapter > lore).flatMap(r => r.ids)) {
-      const p = this.getPermById(id);
-      if (p && p.phasedOut && p.phasedOutBy === saga.id && !still.has(id)) this.setPhasedOut(id, false);
+    const kept = past.filter(r => r.chapter <= lore);
+    if (kept.length < past.length) {
+      saga._phasedChapters = kept;
+      const still = new Set(kept.flatMap(r => r.ids));
+      for (const id of past.filter(r => r.chapter > lore).flatMap(r => r.ids)) {
+        const p = this.getPermById(id);
+        if (p && p.phasedOut && p.phasedOutBy === saga.id && !still.has(id)) this.setPhasedOut(id, false);
+      }
     }
-    const chapters = [...new Set(groups.flatMap(m => m._phaseChapters))].sort((a, b) => a - b);
-    for (const chapter of chapters) {
-      if (chapter > lore || saga._phasedChapters.some(r => r.chapter === chapter)) continue;
+    for (let chapter = had + 1; chapter <= lore; chapter++) {
+      const states = this.getAllFinalStates();
       const ids = new Set();
-      const states = noteOnly ? null : this.getAllFinalStates();
-      for (const m of noteOnly || saga.phasedOut ? [] : groups) {
-        // (A Saga that has lost its abilities has no chapter to trigger.)
-        if (!m._phaseChapters.includes(chapter) || !isSourceViable(m, states)) continue;
+      for (const m of this._chapterPhases || []) {
+        if (m.sourceId !== saga.id || !m._phaseChapters.includes(chapter)) continue;
         const probe = Object.assign({}, m, { _phaseMarker: false, asLongAsCondition: null });
         for (const p of this.permanents) {
           if (!p.phasedOut && _isPermanent(p) && states.get(p.id) && effectAppliesToPerm(probe, states.get(p.id), p, p.id, states)) ids.add(p.id);
         }
       }
-      saga._phasedChapters.push({ chapter, ids: [...ids] });
+      if (!ids.size) continue;
+      saga._phasedChapters = [...(saga._phasedChapters || []), { chapter, ids: [...ids] }];
       this._phaseOutTogether([...ids], saga.id);
     }
   },
@@ -3346,11 +3344,12 @@ const Battlefield = {
     this._invalidate();
     if (!perm.counters) perm.counters = {};
     if (!perm.counterTimestamps) perm.counterTimestamps = {};
-    perm.counters[counterType] = (perm.counters[counterType] || 0) + count;
+    const had = perm.counters[counterType] || 0;
+    perm.counters[counterType] = had + count;
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') this._applyFiredMarkers(permId);
+    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); }
     return true;
   },
 
@@ -3364,7 +3363,7 @@ const Battlefield = {
       if (perm.counterTimestamps) delete perm.counterTimestamps[counterType];
     }
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') this._applyFiredMarkers(permId);
+    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); }
   },
 
   _syncCounterEffects(permId) {
@@ -3559,6 +3558,7 @@ const Battlefield = {
       this._cachedFinalStates = map;
       this._cachedFinalStatesVersion = this._cacheVersion;
       this._playerCounterRules = result.playerCounterRules;
+      this._chapterPhases = result.chapterPhases;
     }
     return result;
   },
@@ -3640,6 +3640,7 @@ const Battlefield = {
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
     const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0));
     this._playerCounterRules = [];
+    this._chapterPhases = [];
     const cache = (map) => { this._cachedFinalStates = map; this._cachedFinalStatesVersion = this._cacheVersion; return map; };
     const fallbackMap = () => cache(new Map(realPerms.map(p => [p.id, _fallback(p)])));
     if (realPerms.length === 0) return cache(new Map());
@@ -3650,6 +3651,7 @@ const Battlefield = {
     if (!r || !r.finalStates) return fallbackMap();
     cache(new Map(realPerms.map(p => [p.id, r.finalStates.get(p.id) || _fallback(p)])));
     this._playerCounterRules = r.playerCounterRules;
+    this._chapterPhases = r.chapterPhases;
     // Keep every permanent's inspector trace so card clicks require no dependency work.
     this._inspectorCache = traces;
     this._inspectorCacheVersion = this._cacheVersion;
@@ -4534,10 +4536,8 @@ const Battlefield = {
       pseudo._phaseGroup = { sig: null, ids: f.phaseGroup.ids.map(id => idMap[id]).filter(Boolean) };
     }
     for (const f of data.perms || []) {
-      const saga = idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (!saga) continue;
-      if (f.phasedChapters) saga._phasedChapters = f.phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.map(id => idMap[id]).filter(Boolean) }));
-      this._applyChapterPhase(saga, true);
+      const saga = f.phasedChapters && idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (saga) saga._phasedChapters = f.phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.map(id => idMap[id]).filter(Boolean) }));
     }
     for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
       const src = f.durations && idMap[f.id] && this.getPermById(idMap[f.id]);

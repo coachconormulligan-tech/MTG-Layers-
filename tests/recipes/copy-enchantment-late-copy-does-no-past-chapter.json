@@ -1,0 +1,73 @@
+{
+  "name": "Copy Enchantment copying The City on the Edge of Forever — a chapter already passed does not happen late",
+  "notes": "It had a lore counter before it was a copy, so only chapter II happens.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Sol Ring",
+      "as": "r",
+      "controller": "p2"
+    },
+    {
+      "add": "The City on the Edge of Forever",
+      "as": "c"
+    },
+    {
+      "add": "Copy Enchantment",
+      "as": "e"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@e",
+        "lore",
+        1
+      ]
+    },
+    {
+      "copy": [
+        "@e",
+        "@c"
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@e",
+        "lore",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Sol Ring",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    }
+  ]
+}

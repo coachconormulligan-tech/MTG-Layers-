@@ -1,0 +1,68 @@
+{
+  "name": "Teferi, Timeless Voyager — they still can't phase in once Teferi is gone",
+  "notes": "The rule is the resolved ability's, not Teferi's.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "l",
+      "controller": "p2"
+    },
+    {
+      "add": "Teferi, Timeless Voyager",
+      "as": "t"
+    },
+    {
+      "fire": "@t",
+      "activated": 2,
+      "as": "f"
+    },
+    {
+      "call": [
+        "setTargetOpponent",
+        "@f",
+        "p2"
+      ]
+    },
+    {
+      "call": [
+        "removePermanent",
+        "@t"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@h"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": true
+      }
+    }
+  ]
+}

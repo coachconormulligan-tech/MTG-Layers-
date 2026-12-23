@@ -1,0 +1,72 @@
+{
+  "name": "Teferi, Timeless Voyager — they can't phase in",
+  "notes": "Phase in did not refuse. The rule lasts while the fired ability is on the board.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Hill Giant",
+      "as": "h",
+      "controller": "p2"
+    },
+    {
+      "add": "Llanowar Elves",
+      "as": "l",
+      "controller": "p2"
+    },
+    {
+      "add": "Teferi, Timeless Voyager",
+      "as": "t"
+    },
+    {
+      "fire": "@t",
+      "activated": 2,
+      "as": "f"
+    },
+    {
+      "call": [
+        "setTargetOpponent",
+        "@f",
+        "p2"
+      ]
+    },
+    {
+      "call": [
+        "togglePhased",
+        "@h"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Hill Giant",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Llanowar Elves",
+      "final": {
+        "phasedOut": true
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "phasedOut": {
+          "$excludes": [
+            true
+          ]
+        }
+      }
+    }
+  ]
+}
