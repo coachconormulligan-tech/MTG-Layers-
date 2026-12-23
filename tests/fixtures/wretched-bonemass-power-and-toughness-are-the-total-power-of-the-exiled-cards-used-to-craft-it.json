@@ -810,6 +810,7 @@
     "Wretched Bonemass",
     "Wretched Bonemass",
     "Wretched Bonemass",
+    "Wretched Bonemass",
     "Wretched Bonemass"
    ],
    "7a": [
@@ -817,6 +818,38 @@
    ]
   },
   "effects": [
+   {
+    "source": "Wretched Bonemass",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "hexproof",
+      "which": {
+       "counter": null,
+       "creature": false
+      }
+     }
+    }
+   },
+   {
+    "source": "Wretched Bonemass",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "protection",
+      "which": {
+       "counter": null,
+       "creature": false
+      }
+     }
+    }
+   },
    {
     "source": "Wretched Bonemass",
     "layer": "7a",
@@ -876,16 +909,6 @@
     "selfTarget": true,
     "params": {
      "ability": "Haste"
-    }
-   },
-   {
-    "source": "Wretched Bonemass",
-    "layer": "6",
-    "type": "add_ability",
-    "scope": "targeted",
-    "selfTarget": true,
-    "params": {
-     "ability": "Hexproof"
     }
    },
    {

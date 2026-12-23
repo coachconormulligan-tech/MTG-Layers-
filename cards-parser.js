@@ -197,24 +197,13 @@ function _anyOrEvery(named, test) {
    comma lists) and the opponent-controls precedence branch stay inline at the top
    of _parseCondition so the table is purely a sequence of independent rules. */
 const CONDITION_PARSERS = [
-  // --- Imprint / exile-with (Death-Mask Duplicant) ---
-  // "a card exiled with this <ref> has <ability>" — scan imprinted exile entries.
-  (ct, srcId) => {
-    // (Also "an exiled card used to craft it has <ability>" — Wretched Bonemass.)
-    const m = ct.match(/^(?:a\s+card\s+exiled\s+with\s+this\s+(?:card|creature|permanent|token|artifact)|an\s+exiled\s+card\s+used\s+to\s+craft\s+it)\s+has\s+(.+)$/i);
-    if (!m) return null;
-    const abText = m[1].toLowerCase().trim().replace(/\s+/g, ' ');
-    return () => {
-            for (const e of _getImprintedExileEntries(srcId)) {
-        const cardObj = e.card || {};
-        const text = ((cardObj.oracle_text || '') + ' ' + (cardObj.type_line || '')).toLowerCase();
-        // "landwalk" generically matches any *walk variant.
-        if (abText === 'landwalk') { if (/\b\w+walk\b/.test(text)) return true; continue; }
-        const re = new RegExp('\\b' + abText.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\b');
-        if (re.test(text)) return true;
-      }
-      return false;
-    };
+  // --- Cards in exile (Death-Mask Duplicant, Urborg Scavengers, Rayami) ---
+  // "a card exiled with this creature has flying", "an exiled creature card with a blood counter on it has flying" (_exiledCardWords).
+  (ct, srcId, selfId) => {
+    const m = ct.match(/^(.+) has ([a-z ]+)$/);
+    const which = m && _exiledCardWords(m[1]);
+    if (!which) return null;
+    return () => _exiledCardsOf(which, selfId).some(card => _printedVariants(card, m[2]).length > 0);
   },
 
   // --- Odric, Lunarch Marshal: "an X you control has [ability]" ---
@@ -352,6 +341,26 @@ const CONDITION_PARSERS = [
   },
 
   // --- Counter conditions ---
+  // "a creature has a -1/-1 counter on it" (Tenacious Hunter): any permanent of that group, whoever controls it. Must precede the readers
+  // below, which take the counters of one permanent.
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^(an?|another) (.+?) has (an?|\w+ or (?:more|fewer)) (?:([\w+/ -]+?) )?counters? on it$/);
+    if (!m || /\b(?:card|opponent|player)\b/.test(m[2])) return null;
+    const group = _countGroupReader(m[2]), test = _amountTest(m[3]), kind = m[4];
+    if (!group || !test) return null;
+    return (state, allStates) => {
+      if (!allStates) return false;
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      const ownId = bearer && state ? state.permId : selfId;
+      for (const [id, s] of allStates) {
+        if (s.isEmblem || s.isZoneCard || s.isSpell || (m[1] === 'another' && id === ownId)) continue;
+        const counters = s.counters || {};
+        if (!test(kind ? counters[kind] || 0 : Object.values(counters).reduce((n, v) => n + (v > 0 ? v : 0), 0))) continue;
+        try { if (group.fn(s, allStates, you)) return true; } catch (e) { /* not of the group */ }
+      }
+      return false;
+    };
+  },
   // Each reads the counters of _counterHolder: the source for "this enchantment has …", else the permanent being modified. "has N or more
   // counters on it" — counters of any kind (Ezio, Brash Novice; Hero of Bretagard).
   (ct, srcId, selfId) => {
@@ -377,7 +386,7 @@ const CONDITION_PARSERS = [
   },
   // "has N or more [type] counters on it".
   (ct, srcId, selfId) => {
-    const m = ct.match(/has\s+(\w+)\s+or\s+more\s+([\w+/]+)\s+counter/);
+    const m = ct.match(/has\s+(\w+)\s+or\s+more\s+([\w+/-]+)\s+counter/);
     if (!m) return null;
     const threshold = _wordThresh(m[1]);
     const counterType = m[2];
@@ -386,7 +395,7 @@ const CONDITION_PARSERS = [
   },
   // "has N or fewer [type] counters on it" (Evolved Spinoderm).
   (ct, srcId, selfId) => {
-    const m = ct.match(/has\s+(\w+)\s+or\s+fewer\s+([\w+/]+)\s+counter/);
+    const m = ct.match(/has\s+(\w+)\s+or\s+fewer\s+([\w+/-]+)\s+counter/);
     if (!m) return null;
     const threshold = WORD_TO_NUM[m[1]] !== undefined ? WORD_TO_NUM[m[1]] : parseInt(m[1]);
     if (isNaN(threshold)) return null;
@@ -397,13 +406,13 @@ const CONDITION_PARSERS = [
   // "has a counter on it" — any counter type present.
   (ct, srcId, selfId) => {
     const at = ct.search(/\bhas\s+a\s+counter\b/);
-    if (at < 0 || /has\s+a\s+[\w+/]+\s+counter/.test(ct)) return null;
+    if (at < 0 || /has\s+a\s+[\w+/-]+\s+counter/.test(ct)) return null;
     const holder = _counterHolder(ct, at, selfId);
     return (s, allStates) => Object.values(holder(s, allStates).counters || {}).some(v => v > 0);
   },
   // "has a [type] counter on it" ("an ice counter" — Woolly Razorback).
   (ct, srcId, selfId) => {
-    const m = ct.match(/has\s+an?\s+([\w+/]+)\s+counter\b/);
+    const m = ct.match(/has\s+an?\s+([\w+/-]+)\s+counter\b/);
     if (!m) return null;
     const counterType = m[1];
     const holder = _counterHolder(ct, m.index, selfId);
@@ -595,6 +604,22 @@ const CONDITION_PARSERS = [
     };
   },
 
+  // "you own a card in exile that has an Adventure" (Howling Galefang), "you own three or more cards in exile": the count reader's words
+  // (_countOwnedInExile); words it does not read are false.
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^you own (an?|no|\w+ or (?:more|fewer)) ((?:[\w-]+ )*?)cards? in exile(?: that (?:has|have) (an adventure))?$/);
+    const test = m && _amountTest(m[1]);
+    if (!test) return null;
+    const words = `${m[2]}cards you own in exile${m[3] ? ' that have ' + m[3] : ''}`;
+    return (state, allStates) => {
+      const n = _countOwnedInExile(words, _srcState(srcId, state, allStates, bearer).controller, state, { sourceId: srcId });
+      return n !== null && test(n);
+    };
+  },
+
+  // "a card discarded this way has flying" (Indominus Rex, Alpha): a card the board does not show, and never the permanent being changed.
+  (ct) => /^an? (?:[\w-]+ )?card \w+ this way has\b/.test(ct) ? () => false : null,
+
   // A card of no zone read above: "it is a land card" of a card revealed or exiled as the ability resolves, "the top card of target
   // player's graveyard is a creature card" (Guiding Spirit). The board does not show it, and it is never the permanent being changed, so it
   // does not hold; what it gates is asked with a toggle where it changes the board (the Deceivers, Paroxysm). (Not null: an unread
@@ -623,17 +648,13 @@ const CONDITION_PARSERS = [
   // it now (isCommander reads the owner's command zone).
   (ct) => /\b(?:is\s+)?your\s+commander\b/.test(ct) ? (s) => s.isCommander || false : null,
 
-  // --- Generic "has [ability]" — must come AFTER counter checks so "has a +1/+1
-  // counter" doesn't get treated as an ability match.
+  // --- "it has defender" (Manor Gargoyle), "that creature has toxic" (Porcelain Zealot; "target creature …" once fired): the keyword
+  // abilities the permanent itself has, not text that names one. Any other subject or words are not read here.
   (ct) => {
-    const m = ct.match(/\bhas\s+(\w[\w\s]*\w|\w+)/);
-    if (!m) return null;
-    const abText = m[1].toLowerCase().trim();
-    if (/counter|card/.test(abText)) return null;
-    // Perfect tense, not possession: "an opponent has cast a blue or black spell this turn" (Veil of Summer), "has attacked", "has been
-    // dealt damage". These are game-history conditions the engine can't evaluate, not "has [ability]".
-    if (/^(?:cast|been|attacked|blocked|dealt|entered|left|died|gained|lost|drawn|played|taken|put|had)\b/.test(abText)) return null;
-    return (s) => s.abilities.some(a => a.toLowerCase().includes(abText));
+    const m = ct.match(/^(?:it|(?:this|that|target) [\w-]+|the creature you control) has ([a-z ]+)$/);
+    const kw = m && m[1];
+    if (!kw || !(KEYWORD_SET.has(kw) || PARAMETERIZED_KEYWORDS.has(kw) || /^(?:protection|suspend|unearth)$/.test(kw))) return null;
+    return (s) => _hasKeywordAbility(s.abilities, kw);
   },
 
   // --- Stickers (CR 123.4): "you control a stickered permanent" (Scared Stiff, Grabby Tabby),
@@ -2046,6 +2067,11 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Normalize "While " at start of line → "As long as " so existing condition parsers handle it
   oracle = oracle.replace(/^While\b/gim, 'As long as');
 
+  // "If a creature card with flying was exiled with this creature's delve ability, this creature has flying." (Soulflayer): true while the
+  // card is in exile, "Exiled with" it.
+  oracle = oracle.replace(/^If (an? (?:creature )?card) with ([a-z ]+?) was exiled with (this [a-z]+)'s delve ability,/gim,
+    'As long as $1 exiled with $3 has $2,');
+
   // Expansion: "<base sentence>. The same is true for <list>." — Odric / Death-Mask Duplicant.
   // Find a keyword ability mentioned in the base sentence, then emit N copies of the base sentence with each list item substituted for that
   // keyword (each on its own line so per-sentence conditions can be registered in _lineConditionMap independently).
@@ -2054,6 +2080,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   // the "At the beginning of each combat," prefix and we want one triggered ability that produces multiple effects on fire, not 13 separate
   // static triggered abilities. After the user fires Odric's trigger, the pseudo-permanent's effectText (post-comma) no longer starts with
   // a trigger word, so expansion fires there and emits one ADD_ABILITY effect per keyword.
+  // The printed line of each, and where its copies are: the line does something while any of them does.
+  const _sameIsTrueLines = [];
   {
     const _EXPANDABLE_KEYWORDS = ['first strike', 'double strike', 'flying', 'deathtouch', 'haste', 'hexproof',
       'indestructible', 'lifelink', 'menace', 'reach', 'trample', 'vigilance',
@@ -2066,40 +2094,50 @@ function parseCardEffects(permanent, card, opts = {}) {
     // ("Equip {1}" after Eater of Virtue's "As long as a card exiled with this card has flying, … The same is true for …" was taken for a
     // conditional line and left out of the card's abilities).
     const _expandedLines = [];
-    oracle = oracle.replace(/([^.\n]+?)\.\s*The same is true for\s+([^.\n]+?)\./gi, (match, baseSentence, listText) => {
+    oracle = oracle.replace(/([^.\n]+?)\.\s*The same is true for\s+([^.\n]+?)\./gi, (match, baseSentence, listText, offset, whole) => {
         const trimmedBase = baseSentence.trim();
         // Skip expansion for static triggered abilities — they should expand at fire time instead.
         if (_isTriggeredSentence(trimmedBase)) return match;
         let items = listText.split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).map(s => s.trim().replace(/\.+$/, '')).filter(Boolean);
         if (items.length === 0) return match;
-        // "Protection" can't be expanded into a normal substituted sentence — bare "protection" isn't a valid keyword (it always needs
-        // "from X"), and the specific X values depend on what's currently exiled-with / controlled. Handle it via a special engine-side
-        // effect that derives the actual "Protection from X" clauses at apply time from the imprinted exile entries. (Currently only
-        // supports the Duplicant-shape exiled-with base sentence; "a creature you control has" cards don't list "protection" in their
-        // expansion.)
-        const hasProtectionItem = items.some(i => /^protection$/i.test(i));
-        if (hasProtectionItem && /\ba card exiled with\b/i.test(trimmedBase)) {
-          items = items.filter(i => !/^protection$/i.test(i));
+        // Of cards in exile, protection, hexproof and landwalk are each variant those cards have ("Protection from red", "Hexproof from
+        // white", "Swampwalk"; CR 702.1c), known only as the effect applies: one effect a keyword (variantsFromExile, engine-apply.js).
+        const inExile = trimmedBase.match(/\b(an? (?:exiled )?(?:creature )?card (?:exiled with|used to craft|with an?) [^.,]+?) has\b/i);
+        const which = inExile && _exiledCardWords(inExile[1]);
+        const special = [];
+        if (which) {
           const srcId = permanent.id;
-          // Whose the protection is: the base sentence's subject ("…, equipped creature has flying" - Eater of Virtue), else the card
-          // itself (Death-Mask Duplicant).
-          const _protSubj = trimmedBase.match(/,\s*((?:equipped|enchanted) (?:creature|permanent)) has\b/i);
-          const _protAppliesTo = _protSubj ? buildAppliesToFromText(_protSubj[1].toLowerCase()) : null;
-          pushEff('6', EFFECT_TYPE.ADD_ABILITY, { protectionFromImprinted: true },
-            _protAppliesTo && !_protAppliesTo.isFallback ? _protAppliesTo : { isSelf: true, isTargeted: false, fn: null, selfAffect: true },
-            _protSubj ? `${_protSubj[1].charAt(0).toUpperCase() + _protSubj[1].slice(1)} has each "Protection from X" of a card exiled with ${card.name}.` : `${card.name} has each "Protection from X" of a card exiled with it.`,
-            { asLongAsCondition: () => _getImprintedExileEntries(srcId)
-              .some(e => /\bprotection from\b/.test(((e.card && e.card.oracle_text) || '').toLowerCase())) });
+          // Who gains them: the base sentence's subject ("…, equipped creature has flying" - Eater of Virtue), else the card itself.
+          const subj = trimmedBase.match(/,\s*((?:equipped|enchanted) (?:creature|permanent)) has\b/i);
+          const subjCtx = subj ? buildAppliesToFromText(subj[1].toLowerCase()) : null;
+          const ctx = subjCtx && !subjCtx.isFallback ? subjCtx : { isSelf: true, isTargeted: false, fn: null, selfAffect: true };
+          const whose = subj ? subj[1].charAt(0).toUpperCase() + subj[1].slice(1) : card.name;
+          const cards = inExile[1].toLowerCase().replace(/\b(?:this [a-z]+|it)$/, subj ? card.name : 'it');
+          for (const item of items) {
+            const keyword = item.toLowerCase();
+            if (!/^(?:protection|hexproof|landwalk)$/.test(keyword)) continue;
+            const held = () => _exiledCardsOf(which, srcId).some(c => _printedVariants(c, keyword).length > 0);
+            special.push(held);
+            pushEff('6', EFFECT_TYPE.ADD_ABILITY, { variantsFromExile: { keyword, which } }, ctx,
+              `${whose} has each ${keyword === 'protection' ? '"Protection from X"' : keyword + ' ability'} of ${cards}.`, { asLongAsCondition: held });
+          }
+          items = items.filter(i => !/^(?:protection|hexproof|landwalk)$/i.test(i));
         }
         if (items.length === 0) return match;
         const templateKw = _expSorted.find(kw => new RegExp('\\b' + kw.replace(/ /g, '\\s+') + '\\b', 'i').test(trimmedBase));
         if (!templateKw) return match;
         const reTemplate = new RegExp('\\b' + templateKw.replace(/ /g, '\\s+') + '\\b', 'gi');
+        _sameIsTrueLines.push({ line: whole.slice(0, offset).split('\n').length - 1, first: _expandedLines.length, count: items.length, special });
         for (const item of items) _expandedLines.push(trimmedBase.replace(reTemplate, item) + '.');
         return match.slice(0, match.indexOf(baseSentence)) + trimmedBase + '.';
       }
     );
-    if (_expandedLines.length) oracle = oracle.replace(/\s*$/, '') + '\n' + _expandedLines.join('\n');
+    if (_expandedLines.length) {
+      oracle = oracle.replace(/\s*$/, '');
+      const base = oracle.split('\n').length;
+      for (const x of _sameIsTrueLines) x.first += base;
+      oracle += '\n' + _expandedLines.join('\n');
+    }
   }
 
   // "Equipped creature has deathtouch during your turn." → "… as long as it is your turn." (Hunter's Blowgun, Razorkin Needlehead) so the
@@ -6519,7 +6557,12 @@ function parseCardEffects(permanent, card, opts = {}) {
       // it has a saurian counter on it", Sauron, Dino Devotee), not a condition for the card to have the line. (Once the lines were kept
       // in step, this put the mode itself out of the card's abilities; before, the shift put the other mode out.)
       if (_modalModeLineMap.has(li) && !permanent.isSpell && !permanent.isManualEffect) continue;
-      condMap.set(li, _asLongAsConditions[condIdx]);
+      if (!permanent.printedAbilities[li]) continue;   // (a copy of a "The same is true for …" line)
+      const own = _asLongAsConditions[condIdx];
+      // "As long as … has flying, this card has flying. The same is true for …": any one of them.
+      const same = _sameIsTrueLines.find(x => x.line === li);
+      const conds = !same ? [own] : [own, ...same.special, ...Array.from({ length: same.count }, (_, k) => _asLongAsConditions[_lineConditionMap.get(same.first + k)])].filter(Boolean);
+      condMap.set(li, conds.length > 1 ? (state, allStates) => conds.some(c => c(state, allStates)) : own);
     }
     if (condMap.size > 0) {
       permanent._conditionalAbilityIndices = new Set(condMap.keys());

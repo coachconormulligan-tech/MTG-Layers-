@@ -1,0 +1,530 @@
+{
+ "name": "Howling Galefang — haste while you own an exiled card that has an Adventure",
+ "notes": "Memory: project_has_x_condition_fallback_2026-12-23. Read as an ability of its own. Bonecrusher Giant is on an Adventure.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Howling Galefang",
+    "as": "g"
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Bonecrusher Giant",
+     {
+      "owner": "player_0"
+     }
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Howling Galefang",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Haste"
+     ],
+     "$excludes": []
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "86311523-d0eb-4db3-b586-8349de9c2d37",
+     "oracle_id": "f12c2b65-4a04-4fab-ae77-973fe5cc823d",
+     "multiverse_ids": [
+      629676
+     ],
+     "mtgo_id": 116690,
+     "arena_id": 86883,
+     "tcgplayer_id": 512582,
+     "cardmarket_id": 728409,
+     "name": "Howling Galefang",
+     "lang": "en",
+     "released_at": "2023-09-08",
+     "uri": "https://api.scryfall.com/cards/86311523-d0eb-4db3-b586-8349de9c2d37",
+     "scryfall_uri": "https://scryfall.com/card/woe/175/howling-galefang?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:58:00Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.jpg?1783915080",
+      "normal": "https://cards.scryfall.io/normal/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.jpg?1783915080",
+      "large": "https://cards.scryfall.io/large/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.jpg?1783915080",
+      "png": "https://cards.scryfall.io/png/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.png?1783915080",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.jpg?1783915080",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.jpg?1783915080",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.webp?1783915080",
+      "grid": "https://cards.scryfall.io/grid/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.webp?1783915080",
+      "display": "https://cards.scryfall.io/display/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.webp?1783915080",
+      "art": "https://cards.scryfall.io/art/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.webp?1783915080",
+      "crop": "https://cards.scryfall.io/crop/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.webp?1783915080",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/6/86311523-d0eb-4db3-b586-8349de9c2d37.jpg?1783915080"
+     },
+     "mana_cost": "{2}{G}{G}",
+     "cmc": 4,
+     "type_line": "Creature — Beast",
+     "oracle_text": "Vigilance\nThis creature has haste as long as you own a card in exile that has an Adventure.",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Vigilance"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "79139661-13ee-43c4-8bad-a8c069f1a1df",
+     "set": "woe",
+     "set_name": "Wilds of Eldraine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/79139661-13ee-43c4-8bad-a8c069f1a1df",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Awoe&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/woe?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/86311523-d0eb-4db3-b586-8349de9c2d37/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af12c2b65-4a04-4fab-ae77-973fe5cc823d&unique=prints",
+     "collector_number": "175",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"I have to hand it to you, Yorvo. Since your pet showed up, not a single smallfolk has even made it to the door of my vault.\"\n—Beluna Grandsquall",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Néstor Ossandón Leal",
+     "artist_ids": [
+      "7a6f1667-a8ac-47f5-a302-f71cb54b2adf"
+     ],
+     "illustration_id": "60fe1098-dd48-4c57-b2e1-31a40a30a5bf",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 26664,
+     "penny_rank": 10828,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.facebook.com/photo/?fbid=672119771610142&set=a.629842859171167",
+      "previewed_at": "2023-08-16"
+     },
+     "prices": {
+      "usd": "0.17",
+      "usd_foil": "0.19",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.05",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=629676&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHowling%2BGalefang",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHowling%2BGalefang",
+      "edhrec": "https://edhrec.com/route/?cc=Howling+Galefang"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F512582%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=728409&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/116690?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [
+   {
+    "card": {
+     "object": "card",
+     "id": "b5b71cd2-de35-451f-b16e-2e3936169407",
+     "oracle_id": "d6d72f5f-8f5d-4180-b514-f22ff5482902",
+     "multiverse_ids": [
+      567598
+     ],
+     "resource_id": "91E0118567C6C4F9735BF2DD3DD5961DFDA2ED64FE174DD277BF483123DADC85",
+     "mtgo_id": 101104,
+     "tcgplayer_id": 273681,
+     "cardmarket_id": 661922,
+     "name": "Bonecrusher Giant // Stomp",
+     "lang": "en",
+     "released_at": "2022-06-10",
+     "uri": "https://api.scryfall.com/cards/b5b71cd2-de35-451f-b16e-2e3936169407",
+     "scryfall_uri": "https://scryfall.com/card/clb/781/bonecrusher-giant-stomp?utm_source=api",
+     "layout": "adventure",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:00:35Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
+      "normal": "https://cards.scryfall.io/normal/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
+      "large": "https://cards.scryfall.io/large/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
+      "png": "https://cards.scryfall.io/png/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.png?1783922435",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.webp?1783922435",
+      "grid": "https://cards.scryfall.io/grid/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.webp?1783922435",
+      "display": "https://cards.scryfall.io/display/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.webp?1783922435",
+      "art": "https://cards.scryfall.io/art/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.webp?1783922435",
+      "crop": "https://cards.scryfall.io/crop/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.webp?1783922435",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/5/b5b71cd2-de35-451f-b16e-2e3936169407.jpg?1783922435"
+     },
+     "mana_cost": "{2}{R} // {1}{R}",
+     "cmc": 3,
+     "type_line": "Creature — Giant // Instant — Adventure",
+     "power": "4",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Bonecrusher Giant",
+       "mana_cost": "{2}{R}",
+       "type_line": "Creature — Giant",
+       "oracle_text": "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that spell's controller.",
+       "power": "4",
+       "toughness": "3",
+       "flavor_text": "Not every tale ends in glory.",
+       "artist": "Victor Adame Minguez",
+       "artist_id": "bd8f7368-5b10-4554-b6b8-d052c6aca89f",
+       "illustration_id": "c7f49422-def6-4502-bc02-38aee9924371"
+      },
+      {
+       "object": "card_face",
+       "name": "Stomp",
+       "mana_cost": "{1}{R}",
+       "type_line": "Instant — Adventure",
+       "oracle_text": "Damage can't be prevented this turn. Stomp deals 2 damage to any target.",
+       "artist": "Victor Adame Minguez",
+       "artist_id": "bd8f7368-5b10-4554-b6b8-d052c6aca89f"
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "5e289bb3-f6de-450d-9f7e-77e2e70cb7cc",
+       "component": "combo_piece",
+       "name": "On an Adventure",
+       "type_line": "Card",
+       "uri": "https://api.scryfall.com/cards/5e289bb3-f6de-450d-9f7e-77e2e70cb7cc"
+      },
+      {
+       "object": "related_card",
+       "id": "b5b71cd2-de35-451f-b16e-2e3936169407",
+       "component": "combo_piece",
+       "name": "Bonecrusher Giant // Stomp",
+       "type_line": "Creature — Giant // Instant — Adventure",
+       "uri": "https://api.scryfall.com/cards/b5b71cd2-de35-451f-b16e-2e3936169407"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set": "clb",
+     "set_name": "Commander Legends: Battle for Baldur's Gate",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclb&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/clb?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b5b71cd2-de35-451f-b16e-2e3936169407/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad6d72f5f-8f5d-4180-b514-f22ff5482902&unique=prints",
+     "collector_number": "781",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Not every tale ends in glory.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Victor Adame Minguez",
+     "artist_ids": [
+      "bd8f7368-5b10-4554-b6b8-d052c6aca89f"
+     ],
+     "illustration_id": "c7f49422-def6-4502-bc02-38aee9924371",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 6155,
+     "penny_rank": 89,
+     "prices": {
+      "usd": "0.34",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.29",
+      "eur_foil": null,
+      "tix": "0.41"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=567598&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBonecrusher%2BGiant%2B%252F%252F%2BStomp",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBonecrusher%2BGiant%2B%252F%252F%2BStomp",
+      "edhrec": "https://edhrec.com/route/?cc=Bonecrusher+Giant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F273681%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=661922&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/101104?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {},
+    "isFaceDown": false
+   }
+  ],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Howling Galefang",
+    "final": {
+     "name": "Howling Galefang",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Beast"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Howling Galefang"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Howling Galefang"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Howling Galefang",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Haste"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Urborg Scavengers — keywords of the cards exiled with it, not of other exiled cards",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. \"A card exiled with it\" was not known, only \"with this creature\". Sylvan Caryatid (hexproof; defender is not in the list) is exiled with it, Serra Angel is not. The line is not dimmed though the card has no flying: one of \"the same is true for …\" holds.",
+  "steps": [
+    {
+      "add": "Urborg Scavengers",
+      "as": "u"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Sylvan Caryatid",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@u"
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Serra Angel",
+        {
+          "owner": "player_0"
+        }
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Urborg Scavengers",
+      "final": {
+        "power": 2,
+        "toughness": 2,
+        "abilities": {
+          "$includes": [
+            "Hexproof"
+          ],
+          "$excludes": [
+            "Flying",
+            "Vigilance",
+            "Defender"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Urborg Scavengers",
+      "lines": {
+        "This creature has flying": true
+      }
+    }
+  ]
+}

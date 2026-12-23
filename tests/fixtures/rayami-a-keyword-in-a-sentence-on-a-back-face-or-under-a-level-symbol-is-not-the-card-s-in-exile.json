@@ -1,0 +1,1337 @@
+{
+ "name": "Rayami — a keyword in a sentence, on a back face or under a level symbol is not the card's in exile",
+ "notes": "Memory: project_has_x_condition_fallback_2026-12-23. Rulings 2019-08-23 and 2014-11-24 (Soulflayer). Battle Brawler has first strike only under a condition, Lunarch Veteran's flying is its back face's, Student of Warfare's first strike and double strike need level counters, Giant Spider's reminder text names flying, and Darksteel Ingot (indestructible) is no creature card.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Rayami, First of the Fallen",
+    "as": "r"
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Battle Brawler",
+     {
+      "owner": "player_0"
+     }
+    ]
+   },
+   {
+    "call": [
+     "addExileCounter",
+     "exile_1",
+     "blood",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Lunarch Veteran // Luminous Phantom",
+     {
+      "owner": "player_0"
+     }
+    ]
+   },
+   {
+    "call": [
+     "addExileCounter",
+     "exile_2",
+     "blood",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Student of Warfare",
+     {
+      "owner": "player_0"
+     }
+    ]
+   },
+   {
+    "call": [
+     "addExileCounter",
+     "exile_3",
+     "blood",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Giant Spider",
+     {
+      "owner": "player_0"
+     }
+    ]
+   },
+   {
+    "call": [
+     "addExileCounter",
+     "exile_4",
+     "blood",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Darksteel Ingot",
+     {
+      "owner": "player_0"
+     }
+    ]
+   },
+   {
+    "call": [
+     "addExileCounter",
+     "exile_5",
+     "blood",
+     1
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Rayami, First of the Fallen",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Reach"
+     ],
+     "$excludes": [
+      "First strike",
+      "Flying",
+      "Double strike",
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Rayami, First of the Fallen",
+   "lines": {
+    "As long as an exiled": true
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "6997ad62-f34c-4490-aee4-6d5c08e14709",
+     "oracle_id": "f196ae91-be5c-461b-a69f-aecb538923b4",
+     "multiverse_ids": [
+      470594
+     ],
+     "mtgo_id": 77150,
+     "tcgplayer_id": 196449,
+     "cardmarket_id": 391242,
+     "name": "Rayami, First of the Fallen",
+     "lang": "en",
+     "released_at": "2019-08-23",
+     "uri": "https://api.scryfall.com/cards/6997ad62-f34c-4490-aee4-6d5c08e14709",
+     "scryfall_uri": "https://scryfall.com/card/c19/48/rayami-first-of-the-fallen?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:53:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "large": "https://cards.scryfall.io/large/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "png": "https://cards.scryfall.io/png/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.png?1783932797",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "display": "https://cards.scryfall.io/display/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "art": "https://cards.scryfall.io/art/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797"
+     },
+     "mana_cost": "{1}{B}{G}{U}",
+     "cmc": 4,
+     "type_line": "Legendary Creature — Vampire",
+     "oracle_text": "If a nontoken creature would die, exile that card with a blood counter on it instead.\nAs long as an exiled creature card with a blood counter on it has flying, Rayami has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance.",
+     "power": "5",
+     "toughness": "4",
+     "colors": [
+      "B",
+      "G",
+      "U"
+     ],
+     "color_identity": [
+      "B",
+      "G",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": false,
+     "finishes": [
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "0fa3ccbb-d86d-4a2e-a55e-c4979c4feeb2",
+     "set": "c19",
+     "set_name": "Commander 2019",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/0fa3ccbb-d86d-4a2e-a55e-c4979c4feeb2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac19&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c19?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6997ad62-f34c-4490-aee4-6d5c08e14709/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af196ae91-be5c-461b-a69f-aecb538923b4&unique=prints",
+     "collector_number": "48",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kieran Yanner",
+     "artist_ids": [
+      "aa7e89ed-d294-4633-9057-ce04dacfcfa4"
+     ],
+     "illustration_id": "e56fb6fd-91d6-4607-8766-fae5492d710d",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 22304,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://twitter.com/wizards_magicES/status/1158316722698502144",
+      "previewed_at": "2019-08-05"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": "0.30",
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": "0.30",
+      "tix": "0.31"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=470594&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRayami%252C%2BFirst%2Bof%2Bthe%2BFallen",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRayami%252C%2BFirst%2Bof%2Bthe%2BFallen",
+      "edhrec": "https://edhrec.com/route/?cc=Rayami%2C+First+of+the+Fallen"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F196449%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=391242&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/77150?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [
+   {
+    "card": {
+     "object": "card",
+     "id": "7c9b5baf-6163-48a9-b58d-195edfeb437d",
+     "oracle_id": "d46d8913-7575-4aef-b511-6c0ca9d4b506",
+     "multiverse_ids": [
+      391800
+     ],
+     "mtgo_id": 55340,
+     "mtgo_foil_id": 55341,
+     "tcgplayer_id": 95268,
+     "cardmarket_id": 271469,
+     "name": "Battle Brawler",
+     "lang": "en",
+     "released_at": "2015-01-23",
+     "uri": "https://api.scryfall.com/cards/7c9b5baf-6163-48a9-b58d-195edfeb437d",
+     "scryfall_uri": "https://scryfall.com/card/frf/63/battle-brawler?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:31:40Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.jpg?1783938700",
+      "normal": "https://cards.scryfall.io/normal/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.jpg?1783938700",
+      "large": "https://cards.scryfall.io/large/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.jpg?1783938700",
+      "png": "https://cards.scryfall.io/png/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.png?1783938700",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.jpg?1783938700",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.jpg?1783938700",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.webp?1783938700",
+      "grid": "https://cards.scryfall.io/grid/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.webp?1783938700",
+      "display": "https://cards.scryfall.io/display/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.webp?1783938700",
+      "art": "https://cards.scryfall.io/art/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.webp?1783938700",
+      "crop": "https://cards.scryfall.io/crop/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.webp?1783938700",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/c/7c9b5baf-6163-48a9-b58d-195edfeb437d.jpg?1783938700"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Creature — Orc Warrior",
+     "oracle_text": "As long as you control a red or white permanent, this creature gets +1/+0 and has first strike.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "7bb5cb2b-081a-4c8c-b7e1-494046e6baa1",
+     "set": "frf",
+     "set_name": "Fate Reforged",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/7bb5cb2b-081a-4c8c-b7e1-494046e6baa1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afrf&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/frf?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7c9b5baf-6163-48a9-b58d-195edfeb437d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad46d8913-7575-4aef-b511-6c0ca9d4b506&unique=prints",
+     "collector_number": "63",
+     "digital": false,
+     "rarity": "uncommon",
+     "watermark": "mardu",
+     "flavor_text": "Every time he returns from battle unscathed, he feels a tinge of disappointment.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Karl Kopinski",
+     "artist_ids": [
+      "0fad2c48-a56e-4a0b-b512-224f6f238f20"
+     ],
+     "illustration_id": "98c478db-0fd3-468a-9f25-b350f59b00e2",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 25671,
+     "penny_rank": 10770,
+     "prices": {
+      "usd": "0.17",
+      "usd_foil": "0.74",
+      "usd_etched": null,
+      "eur": "0.25",
+      "eur_foil": "0.22",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=391800&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBattle%2BBrawler",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBattle%2BBrawler",
+      "edhrec": "https://edhrec.com/route/?cc=Battle+Brawler"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F95268%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=271469&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/55340?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {
+     "blood": 1
+    },
+    "isFaceDown": false
+   },
+   {
+    "card": {
+     "object": "card",
+     "id": "438e3302-daf9-436b-8b08-24b3f33295f6",
+     "oracle_id": "0761a0e7-d443-4bab-bb15-307c83d4a6a1",
+     "multiverse_ids": [
+      685848
+     ],
+     "mtgo_id": 135424,
+     "tcgplayer_id": 609827,
+     "cardmarket_id": 805698,
+     "name": "Lunarch Veteran // Luminous Phantom",
+     "lang": "en",
+     "released_at": "2025-01-24",
+     "uri": "https://api.scryfall.com/cards/438e3302-daf9-436b-8b08-24b3f33295f6",
+     "scryfall_uri": "https://scryfall.com/card/inr/32/lunarch-veteran-luminous-phantom?utm_source=api",
+     "layout": "transform",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:03:03Z",
+     "cmc": 1,
+     "type_line": "Creature — Human Cleric // Creature — Spirit Cleric",
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Flying",
+      "Transform",
+      "Disturb"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Lunarch Veteran",
+       "mana_cost": "{W}",
+       "type_line": "Creature — Human Cleric",
+       "oracle_text": "Whenever another creature you control enters, you gain 1 life.\nDisturb {1}{W} (You may cast this card from your graveyard transformed for its disturb cost.)",
+       "colors": [
+        "W"
+       ],
+       "power": "1",
+       "toughness": "1",
+       "flavor_text": "\"Even in our darkest times, Avacyn's light still guides us.\"",
+       "artist": "Igor Kieryluk",
+       "artist_id": "9c3e9d17-509f-485c-9360-46d897ce716b",
+       "illustration_id": "aebb64c7-ba52-48a7-902e-b21b0b2d04a8",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "normal": "https://cards.scryfall.io/normal/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "large": "https://cards.scryfall.io/large/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "png": "https://cards.scryfall.io/png/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.png?1783908183",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "thumb": "https://cards.scryfall.io/thumb/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "grid": "https://cards.scryfall.io/grid/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "display": "https://cards.scryfall.io/display/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "art": "https://cards.scryfall.io/art/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "crop": "https://cards.scryfall.io/crop/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "jpeg": "https://cards.scryfall.io/normal/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183"
+       }
+      },
+      {
+       "object": "card_face",
+       "name": "Luminous Phantom",
+       "mana_cost": "",
+       "type_line": "Creature — Spirit Cleric",
+       "oracle_text": "Flying\nWhenever another creature you control leaves the battlefield, you gain 1 life.\nIf Luminous Phantom would be put into a graveyard from anywhere, exile it instead.",
+       "colors": [
+        "W"
+       ],
+       "color_indicator": [
+        "W"
+       ],
+       "power": "1",
+       "toughness": "1",
+       "artist": "Igor Kieryluk",
+       "artist_id": "9c3e9d17-509f-485c-9360-46d897ce716b",
+       "illustration_id": "101ab572-41f6-4122-b3a7-40ca14c4b0eb",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "normal": "https://cards.scryfall.io/normal/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "large": "https://cards.scryfall.io/large/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "png": "https://cards.scryfall.io/png/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.png?1783908183",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183",
+        "thumb": "https://cards.scryfall.io/thumb/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "grid": "https://cards.scryfall.io/grid/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "display": "https://cards.scryfall.io/display/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "art": "https://cards.scryfall.io/art/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "crop": "https://cards.scryfall.io/crop/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.webp?1783908183",
+        "jpeg": "https://cards.scryfall.io/normal/back/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183"
+       }
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set": "inr",
+     "set_name": "Innistrad Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ainr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/inr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/438e3302-daf9-436b-8b08-24b3f33295f6/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A0761a0e7-d443-4bab-bb15-307c83d4a6a1&unique=prints",
+     "collector_number": "32",
+     "digital": false,
+     "rarity": "common",
+     "artist": "Igor Kieryluk",
+     "artist_ids": [
+      "9c3e9d17-509f-485c-9360-46d897ce716b"
+     ],
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3229,
+     "penny_rank": 3681,
+     "prices": {
+      "usd": "0.34",
+      "usd_foil": "0.35",
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": "0.48",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=685848&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLunarch%2BVeteran%2B%252F%252F%2BLuminous%2BPhantom",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLunarch%2BVeteran%2B%252F%252F%2BLuminous%2BPhantom",
+      "edhrec": "https://edhrec.com/route/?cc=Lunarch+Veteran"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F609827%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=805698&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/135424?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {
+     "blood": 1
+    },
+    "isFaceDown": false
+   },
+   {
+    "card": {
+     "object": "card",
+     "id": "9f4df9be-324b-458a-9379-ab4aa437a6d2",
+     "oracle_id": "0bc2875b-3a5a-4885-86b9-16ab7330ac10",
+     "multiverse_ids": [
+      193598
+     ],
+     "mtgo_id": 36586,
+     "mtgo_foil_id": 36587,
+     "tcgplayer_id": 34741,
+     "cardmarket_id": 22425,
+     "name": "Student of Warfare",
+     "lang": "en",
+     "released_at": "2010-04-23",
+     "uri": "https://api.scryfall.com/cards/9f4df9be-324b-458a-9379-ab4aa437a6d2",
+     "scryfall_uri": "https://scryfall.com/card/roe/47/student-of-warfare?utm_source=api",
+     "layout": "leveler",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:26:42Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.jpg?1783942002",
+      "normal": "https://cards.scryfall.io/normal/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.jpg?1783942002",
+      "large": "https://cards.scryfall.io/large/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.jpg?1783942002",
+      "png": "https://cards.scryfall.io/png/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.png?1783942002",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.jpg?1783942002",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.jpg?1783942002",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.webp?1783942002",
+      "grid": "https://cards.scryfall.io/grid/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.webp?1783942002",
+      "display": "https://cards.scryfall.io/display/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.webp?1783942002",
+      "art": "https://cards.scryfall.io/art/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.webp?1783942002",
+      "crop": "https://cards.scryfall.io/crop/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.webp?1783942002",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/f/9f4df9be-324b-458a-9379-ab4aa437a6d2.jpg?1783942002"
+     },
+     "mana_cost": "{W}",
+     "cmc": 1,
+     "type_line": "Creature — Human Knight",
+     "oracle_text": "Level up {W} ({W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-6\n3/3\nFirst strike\nLEVEL 7+\n4/4\nDouble strike",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "First strike",
+      "Level Up",
+      "Double strike"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "eadb8a82-ec56-4623-b50e-42e7e60cb535",
+     "set": "roe",
+     "set_name": "Rise of the Eldrazi",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/eadb8a82-ec56-4623-b50e-42e7e60cb535",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aroe&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/roe?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/9f4df9be-324b-458a-9379-ab4aa437a6d2/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A0bc2875b-3a5a-4885-86b9-16ab7330ac10&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Volkan Baǵa",
+     "artist_ids": [
+      "93bec3c0-0260-4d31-8064-5d01efb4153f"
+     ],
+     "illustration_id": "e7a70035-a36c-4c3f-a4d5-c1fea259ecac",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 18623,
+     "penny_rank": 1299,
+     "prices": {
+      "usd": "0.82",
+      "usd_foil": "1.49",
+      "usd_etched": null,
+      "eur": "0.89",
+      "eur_foil": "1.18",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=193598&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DStudent%2Bof%2BWarfare",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DStudent%2Bof%2BWarfare",
+      "edhrec": "https://edhrec.com/route/?cc=Student+of+Warfare"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F34741%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=22425&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/36586?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {
+     "blood": 1
+    },
+    "isFaceDown": false
+   },
+   {
+    "card": {
+     "object": "card",
+     "id": "213c9202-b6f4-43ab-b57f-b97a1da5e263",
+     "oracle_id": "e740ce2f-2134-473c-afa1-1b6d2d1e38ef",
+     "multiverse_ids": [
+      599037
+     ],
+     "mtgo_id": 107815,
+     "tcgplayer_id": 457190,
+     "cardmarket_id": 688418,
+     "name": "Giant Spider",
+     "lang": "en",
+     "released_at": "2023-01-13",
+     "uri": "https://api.scryfall.com/cards/213c9202-b6f4-43ab-b57f-b97a1da5e263",
+     "scryfall_uri": "https://scryfall.com/card/dmr/163/giant-spider?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:54:03Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.jpg?1783918443",
+      "normal": "https://cards.scryfall.io/normal/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.jpg?1783918443",
+      "large": "https://cards.scryfall.io/large/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.jpg?1783918443",
+      "png": "https://cards.scryfall.io/png/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.png?1783918443",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.jpg?1783918443",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.jpg?1783918443",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.webp?1783918443",
+      "grid": "https://cards.scryfall.io/grid/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.webp?1783918443",
+      "display": "https://cards.scryfall.io/display/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.webp?1783918443",
+      "art": "https://cards.scryfall.io/art/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.webp?1783918443",
+      "crop": "https://cards.scryfall.io/crop/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.webp?1783918443",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/1/213c9202-b6f4-43ab-b57f-b97a1da5e263.jpg?1783918443"
+     },
+     "mana_cost": "{3}{G}",
+     "cmc": 4,
+     "type_line": "Creature — Spider",
+     "oracle_text": "Reach (This creature can block creatures with flying.)",
+     "power": "2",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Reach"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "ca4c2884-e539-4b7f-980d-5d6a50220f2a",
+     "set": "dmr",
+     "set_name": "Dominaria Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/ca4c2884-e539-4b7f-980d-5d6a50220f2a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dmr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/213c9202-b6f4-43ab-b57f-b97a1da5e263/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae740ce2f-2134-473c-afa1-1b6d2d1e38ef&unique=prints",
+     "collector_number": "163",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "The giant spider's silk naturally resists gravity, almost weaving itself as it blankets the forest canopy.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Randy Gallegos",
+     "artist_ids": [
+      "a5048cc7-438a-4378-98e4-da99b78e1db0"
+     ],
+     "illustration_id": "6bb01311-3a02-4b23-a5a2-ac3d0e676300",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19774,
+     "penny_rank": 16027,
+     "prices": {
+      "usd": "0.09",
+      "usd_foil": "0.13",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.15",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=599037&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGiant%2BSpider",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGiant%2BSpider",
+      "edhrec": "https://edhrec.com/route/?cc=Giant+Spider"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F457190%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=688418&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/107815?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {
+     "blood": 1
+    },
+    "isFaceDown": false
+   },
+   {
+    "card": {
+     "object": "card",
+     "id": "f279fcf1-e4f5-4873-9d73-8d62e0343b81",
+     "oracle_id": "a2529491-7389-4cfa-92d2-145eda779603",
+     "multiverse_ids": [
+      658700
+     ],
+     "mtgo_id": 124975,
+     "tcgplayer_id": 545219,
+     "cardmarket_id": 764857,
+     "name": "Darksteel Ingot",
+     "lang": "en",
+     "released_at": "2024-04-19",
+     "uri": "https://api.scryfall.com/cards/f279fcf1-e4f5-4873-9d73-8d62e0343b81",
+     "scryfall_uri": "https://scryfall.com/card/otc/256/darksteel-ingot?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:04:50Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890",
+      "normal": "https://cards.scryfall.io/normal/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890",
+      "large": "https://cards.scryfall.io/large/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890",
+      "png": "https://cards.scryfall.io/png/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.png?1783911890",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.webp?1783911890",
+      "grid": "https://cards.scryfall.io/grid/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.webp?1783911890",
+      "display": "https://cards.scryfall.io/display/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.webp?1783911890",
+      "art": "https://cards.scryfall.io/art/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.webp?1783911890",
+      "crop": "https://cards.scryfall.io/crop/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.webp?1783911890",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/2/f279fcf1-e4f5-4873-9d73-8d62e0343b81.jpg?1783911890"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact",
+     "oracle_text": "Indestructible (Effects that say \"destroy\" don't destroy this artifact.)\n{T}: Add one mana of any color.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Indestructible"
+     ],
+     "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "0ea01eca-5ffc-4678-92f1-9c35fbf4a362",
+       "component": "combo_piece",
+       "name": "Darksteel Hydra",
+       "type_line": "Artifact Creature — Phyrexian Hydra",
+       "uri": "https://api.scryfall.com/cards/0ea01eca-5ffc-4678-92f1-9c35fbf4a362"
+      },
+      {
+       "object": "related_card",
+       "id": "f279fcf1-e4f5-4873-9d73-8d62e0343b81",
+       "component": "combo_piece",
+       "name": "Darksteel Ingot",
+       "type_line": "Artifact",
+       "uri": "https://api.scryfall.com/cards/f279fcf1-e4f5-4873-9d73-8d62e0343b81"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set": "otc",
+     "set_name": "Outlaws of Thunder Junction Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/otc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/f279fcf1-e4f5-4873-9d73-8d62e0343b81/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa2529491-7389-4cfa-92d2-145eda779603&unique=prints",
+     "collector_number": "256",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"It reflects the purity of Mirrodin-that-was.\"\n—Koth of the Hammer",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Martina Pilcerova",
+     "artist_ids": [
+      "30fead7c-da53-4c1b-b514-4be6e5ce487c"
+     ],
+     "illustration_id": "fa864803-3d08-49ac-a040-0e4d2cc4fd86",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 2179,
+     "penny_rank": 5545,
+     "prices": {
+      "usd": "0.35",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.17",
+      "eur_foil": null,
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=658700&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDarksteel%2BIngot",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDarksteel%2BIngot",
+      "edhrec": "https://edhrec.com/route/?cc=Darksteel+Ingot"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F545219%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=764857&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/124975?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {
+     "blood": 1
+    },
+    "isFaceDown": false
+   }
+  ],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Rayami, First of the Fallen",
+    "final": {
+     "name": "Rayami, First of the Fallen",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Vampire"
+     ],
+     "power": 5,
+     "toughness": 4,
+     "colors": [
+      "B",
+      "G",
+      "U"
+     ],
+     "abilities": [
+      "If a nontoken creature would die, exile that card with a blood counter on it instead.",
+      "Reach"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Rayami, First of the Fallen"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "hexproof",
+      "which": {
+       "counter": "blood",
+       "creature": true
+      }
+     }
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "protection",
+      "which": {
+       "counter": "blood",
+       "creature": true
+      }
+     }
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "First strike"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Double strike"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Deathtouch"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Indestructible"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Lifelink"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Menace"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Reach"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   }
+  ]
+ }
+}

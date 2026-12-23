@@ -1,0 +1,119 @@
+{
+  "name": "Rayami — a keyword in a sentence, on a back face or under a level symbol is not the card's in exile",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. Rulings 2019-08-23 and 2014-11-24 (Soulflayer). Battle Brawler has first strike only under a condition, Lunarch Veteran's flying is its back face's, Student of Warfare's first strike and double strike need level counters, Giant Spider's reminder text names flying, and Darksteel Ingot (indestructible) is no creature card.",
+  "steps": [
+    {
+      "add": "Rayami, First of the Fallen",
+      "as": "r"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Battle Brawler",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addExileCounter",
+        "exile_1",
+        "blood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Lunarch Veteran // Luminous Phantom",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addExileCounter",
+        "exile_2",
+        "blood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Student of Warfare",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addExileCounter",
+        "exile_3",
+        "blood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Giant Spider",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addExileCounter",
+        "exile_4",
+        "blood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Darksteel Ingot",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addExileCounter",
+        "exile_5",
+        "blood",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Rayami, First of the Fallen",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Reach"
+          ],
+          "$excludes": [
+            "First strike",
+            "Flying",
+            "Double strike",
+            "Indestructible"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Rayami, First of the Fallen",
+      "lines": {
+        "As long as an exiled": true
+      }
+    }
+  ]
+}

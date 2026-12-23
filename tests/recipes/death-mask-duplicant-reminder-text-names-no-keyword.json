@@ -1,0 +1,59 @@
+{
+  "name": "Death-Mask Duplicant — Giant Spider's reminder text gives no flying; Bog Wraith gives swampwalk",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. The exiled card's whole text was searched, so reach's reminder (\"can block creatures with flying\") gave flying. Landwalk is gained as the variant the card has (CR 702.1c).",
+  "steps": [
+    {
+      "add": "Death-Mask Duplicant",
+      "as": "d"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Giant Spider",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@d"
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Bog Wraith",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_2",
+        "@d"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Death-Mask Duplicant",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Swampwalk"
+          ],
+          "$excludes": [
+            "Flying",
+            "Landwalk",
+            "Reach"
+          ]
+        }
+      }
+    }
+  ]
+}

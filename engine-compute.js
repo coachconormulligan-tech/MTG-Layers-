@@ -1202,8 +1202,8 @@ function _graveyardCardQuality(words) {
       const sup = word.charAt(0).toUpperCase() + word.slice(1);
       return (card) => parseTypeLine(card.type_line || '').supertypes.includes(sup);
     }
-    // "have an Adventure" (Candlekeep Inspiration): the whole card's layout, not its front.
-    if (word === 'adventure') return (card, owner, raw) => ((raw || card).layout || '') === 'adventure';
+    // "have an Adventure" (Candlekeep Inspiration): the whole card, not its front. (An Omen has the same layout.)
+    if (word === 'adventure') return (card, owner, raw) => /\bAdventure\b/.test([raw || card, ...((raw || card).card_faces || [])].map(f => f.type_line || '').join(' '));
     if (word === 'colorless') return (card) => !(card.colors || []).length;
     if (word === 'multicolored') return (card) => (card.colors || []).length > 1;
     if (word === 'monocolored') return (card) => (card.colors || []).length === 1;
@@ -1246,6 +1246,54 @@ function _zoneCardHasKeyword(card, keyword) {
   if ((card.keywords || []).some(k => k.toLowerCase() === kw)) return true;
   const text = String(card.oracle_text || '').replace(/\([^)]*\)/g, '').toLowerCase();
   return text.split('\n').some(line => line.split(/,\s*/).some(part => part.trim() === kw || part.trim().startsWith(kw + ' ')));
+}
+
+/* The keyword abilities printed on a card, as it is in exile (its front face): "Flying", "Protection from red", "Ward {2}". Only lines of
+   keywords count: not a keyword in a sentence ("As long as …, this creature has first strike"), in reminder text, or under a level or
+   station symbol, as those conditions do not apply there (rulings on Rayami, First of the Fallen and Soulflayer). Scryfall's own keyword
+   list has the back face's too. */
+function _printedKeywords(card) {
+  const out = [];
+  for (const raw of String(_zoneCardFront(card).oracle_text || '').replace(/\([^)]*\)/g, '').split('\n')) {
+    let line = raw.trim();
+    if (/^(?:level \d|\d+\+ \|)/i.test(line)) break;
+    line = line.replace(/^[\w' -]+ — /, '').replace(/(?:^|,\s*)ward—.*$/i, '');   // ("Menace, ward—Pay 3 life.")
+    if (/[.:"]/.test(line)) continue;
+    let family = '';
+    for (const part of line.split(/[,;]\s*/).map(x => x.trim().replace(/^and (?=from )/i, '')).filter(Boolean)) {
+      // "Protection from black and from red" is two abilities (CR 702.16g).
+      const m = part.match(/^(?:(protection|hexproof) )?(from .+)$/i);
+      if (m && (m[1] || family)) {
+        family = m[1] || family;
+        for (const quality of m[2].split(/\s+and\s+(?=from )/i)) out.push(`${family.charAt(0).toUpperCase()}${family.slice(1).toLowerCase()} ${quality}`);
+      } else { family = ''; out.push(part.charAt(0).toUpperCase() + part.slice(1)); }
+    }
+  }
+  return out;
+}
+/* Those of a card that are this keyword or a variant of it (CR 702.1c): "Hexproof from white" is hexproof, "Swampwalk" landwalk. */
+function _printedVariants(card, keyword) {
+  const kw = keyword.toLowerCase();
+  return _printedKeywords(card).filter(k => {
+    const l = k.toLowerCase();
+    return l === kw || l.startsWith(kw + ' ') || (kw === 'landwalk' && /^(?:[\w-]+ )?\w+walk$/.test(l));
+  });
+}
+
+/* The exiled cards words speak of: "a card exiled with this creature / it", "a creature card exiled with …" (Soulflayer), "an exiled card
+   used to craft it" (Wretched Bonemass), "an exiled creature card with a blood counter on it" (Rayami, First of the Fallen: whoever exiled
+   it). Null for other words. */
+function _exiledCardWords(words) {
+  let m = words.match(/^an? (creature )?card exiled with (?:this [a-z]+|it)$/i) || words.match(/^an exiled (creature )?card used to craft (?:this [a-z]+|it)$/i);
+  if (m) return { creature: !!m[1], counter: null };
+  m = words.match(/^an exiled (creature )?card with an? ([\w+/-]+) counter on it$/i);
+  return m ? { creature: !!m[1], counter: m[2].toLowerCase() } : null;
+}
+/* Those cards now. One face down has no characteristics. */
+function _exiledCardsOf(which, sourceId) {
+  const entries = which.counter ? (Battlefield.exile || []).filter(e => !e.isFaceDown && ((e.counters || {})[which.counter] || 0) > 0)
+    : _getImprintedExileEntries(sourceId);
+  return entries.map(e => e.card).filter(c => c && (!which.creature || _zoneCardIsCreature(c, 'exile')));
 }
 
 /* A count of cards in graveyards, read from its own words ("land card in your graveyard",

@@ -1,0 +1,54 @@
+{
+  "name": "Tenacious Hunter — a +1/+1 counter, or a -1/-1 counter on a noncreature, gives nothing",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. Only creatures with a -1/-1 counter count.",
+  "steps": [
+    {
+      "add": "Tenacious Hunter",
+      "as": "h"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Sol Ring",
+      "as": "s"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@b",
+        "+1/+1",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addCounter",
+        "@s",
+        "-1/-1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Tenacious Hunter",
+      "final": {
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "Vigilance",
+            "Deathtouch"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Tenacious Hunter",
+      "lines": {
+        "As long as a creature": false
+      }
+    }
+  ]
+}

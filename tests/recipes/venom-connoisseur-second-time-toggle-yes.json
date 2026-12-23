@@ -1,0 +1,50 @@
+{
+  "name": "Venom Connoisseur — second time this turn: Yes gives every creature you control deathtouch",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. As inner-flame-igniter-third-time-toggle-yes.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Venom Connoisseur",
+      "as": "v"
+    },
+    {
+      "fire": "@v",
+      "trigger": 0,
+      "as": "f"
+    },
+    {
+      "call": [
+        "setAdditionalCostPaid",
+        "@f",
+        true
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Deathtouch"
+          ],
+          "$excludes": []
+        }
+      }
+    },
+    {
+      "perm": "Venom Connoisseur",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Deathtouch"
+          ],
+          "$excludes": []
+        }
+      }
+    }
+  ]
+}

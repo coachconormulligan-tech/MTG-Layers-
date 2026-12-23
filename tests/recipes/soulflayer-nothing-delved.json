@@ -1,0 +1,34 @@
+{
+  "name": "Soulflayer — nothing delved, no keywords",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. See soulflayer-only-creature-cards-delved.",
+  "steps": [
+    {
+      "add": "Soulflayer",
+      "as": "s"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Soulflayer",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Delve"
+          ],
+          "$excludes": [
+            "Flying",
+            "Vigilance",
+            "Trample",
+            "Hexproof"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Soulflayer",
+      "lines": {
+        "If a creature card": false
+      }
+    }
+  ]
+}

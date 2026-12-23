@@ -1,0 +1,49 @@
+{
+  "name": "Manor Gargoyle — indestructible as long as it has defender itself",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. \"It has defender\" is about the card: still read by the last reader of conditions. One Gargoyle loses defender to its own ability.",
+  "steps": [
+    {
+      "add": "Manor Gargoyle",
+      "as": "g"
+    },
+    {
+      "add": "Manor Gargoyle",
+      "as": "h"
+    },
+    {
+      "fire": "@h",
+      "activated": 1,
+      "as": "f"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Manor Gargoyle A",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Defender",
+            "Indestructible"
+          ],
+          "$excludes": [
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Manor Gargoyle B",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Flying"
+          ],
+          "$excludes": [
+            "Defender",
+            "Indestructible"
+          ]
+        }
+      }
+    }
+  ]
+}

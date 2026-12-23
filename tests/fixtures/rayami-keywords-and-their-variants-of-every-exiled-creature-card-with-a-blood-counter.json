@@ -1,0 +1,1029 @@
+{
+ "name": "Rayami — keywords and their variants of every exiled creature card with a blood counter",
+ "notes": "Memory: project_has_x_condition_fallback_2026-12-23. Rulings 2019-08-23: any exiled creature card with a blood counter counts, and a variant (protection from red, hexproof from black) is gained as it is (CR 702.1c). Goring Ceratops has no blood counter: no double strike. Knight of Grace: hexproof from black, not hexproof.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Rayami, First of the Fallen",
+    "as": "r"
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Akroma, Angel of Wrath",
+     {
+      "owner": "player_1"
+     }
+    ]
+   },
+   {
+    "call": [
+     "addExileCounter",
+     "exile_1",
+     "blood",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Knight of Grace",
+     {
+      "owner": "player_0"
+     }
+    ]
+   },
+   {
+    "call": [
+     "addExileCounter",
+     "exile_2",
+     "blood",
+     1
+    ]
+   },
+   {
+    "call": [
+     "addToExile",
+     "card:Goring Ceratops",
+     {
+      "owner": "player_0"
+     }
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Rayami, First of the Fallen",
+   "final": {
+    "power": 5,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "First strike",
+      "Vigilance",
+      "Trample",
+      "Haste",
+      "Protection from black",
+      "Protection from red",
+      "Hexproof from black"
+     ],
+     "$excludes": [
+      "Hexproof",
+      "Double strike",
+      "Lifelink",
+      "Protection"
+     ]
+    }
+   }
+  },
+  {
+   "conditional": "Rayami, First of the Fallen",
+   "lines": {
+    "As long as an exiled": true
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "6997ad62-f34c-4490-aee4-6d5c08e14709",
+     "oracle_id": "f196ae91-be5c-461b-a69f-aecb538923b4",
+     "multiverse_ids": [
+      470594
+     ],
+     "mtgo_id": 77150,
+     "tcgplayer_id": 196449,
+     "cardmarket_id": 391242,
+     "name": "Rayami, First of the Fallen",
+     "lang": "en",
+     "released_at": "2019-08-23",
+     "uri": "https://api.scryfall.com/cards/6997ad62-f34c-4490-aee4-6d5c08e14709",
+     "scryfall_uri": "https://scryfall.com/card/c19/48/rayami-first-of-the-fallen?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:53:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "large": "https://cards.scryfall.io/large/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "png": "https://cards.scryfall.io/png/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.png?1783932797",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "display": "https://cards.scryfall.io/display/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "art": "https://cards.scryfall.io/art/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.webp?1783932797",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/6997ad62-f34c-4490-aee4-6d5c08e14709.jpg?1783932797"
+     },
+     "mana_cost": "{1}{B}{G}{U}",
+     "cmc": 4,
+     "type_line": "Legendary Creature — Vampire",
+     "oracle_text": "If a nontoken creature would die, exile that card with a blood counter on it instead.\nAs long as an exiled creature card with a blood counter on it has flying, Rayami has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance.",
+     "power": "5",
+     "toughness": "4",
+     "colors": [
+      "B",
+      "G",
+      "U"
+     ],
+     "color_identity": [
+      "B",
+      "G",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": false,
+     "finishes": [
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "0fa3ccbb-d86d-4a2e-a55e-c4979c4feeb2",
+     "set": "c19",
+     "set_name": "Commander 2019",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/0fa3ccbb-d86d-4a2e-a55e-c4979c4feeb2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac19&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c19?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6997ad62-f34c-4490-aee4-6d5c08e14709/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af196ae91-be5c-461b-a69f-aecb538923b4&unique=prints",
+     "collector_number": "48",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kieran Yanner",
+     "artist_ids": [
+      "aa7e89ed-d294-4633-9057-ce04dacfcfa4"
+     ],
+     "illustration_id": "e56fb6fd-91d6-4607-8766-fae5492d710d",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 22304,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://twitter.com/wizards_magicES/status/1158316722698502144",
+      "previewed_at": "2019-08-05"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": "0.30",
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": "0.30",
+      "tix": "0.31"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=470594&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRayami%252C%2BFirst%2Bof%2Bthe%2BFallen",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRayami%252C%2BFirst%2Bof%2Bthe%2BFallen",
+      "edhrec": "https://edhrec.com/route/?cc=Rayami%2C+First+of+the+Fallen"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F196449%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=391242&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/77150?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [
+   {
+    "card": {
+     "object": "card",
+     "id": "bf1ef8ec-d915-41f2-b087-3d6d82e3db85",
+     "oracle_id": "107f204c-9fd3-490d-8887-be63d14fc6a4",
+     "multiverse_ids": [
+      482701
+     ],
+     "tcgplayer_id": 212324,
+     "cardmarket_id": 453558,
+     "name": "Akroma, Angel of Wrath",
+     "lang": "en",
+     "released_at": "2020-04-17",
+     "uri": "https://api.scryfall.com/cards/bf1ef8ec-d915-41f2-b087-3d6d82e3db85",
+     "scryfall_uri": "https://scryfall.com/card/c20/73/akroma-angel-of-wrath?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:26:46Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.jpg?1783931206",
+      "normal": "https://cards.scryfall.io/normal/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.jpg?1783931206",
+      "large": "https://cards.scryfall.io/large/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.jpg?1783931206",
+      "png": "https://cards.scryfall.io/png/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.png?1783931206",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.jpg?1783931206",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.jpg?1783931206",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.webp?1783931206",
+      "grid": "https://cards.scryfall.io/grid/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.webp?1783931206",
+      "display": "https://cards.scryfall.io/display/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.webp?1783931206",
+      "art": "https://cards.scryfall.io/art/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.webp?1783931206",
+      "crop": "https://cards.scryfall.io/crop/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.webp?1783931206",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/f/bf1ef8ec-d915-41f2-b087-3d6d82e3db85.jpg?1783931206"
+     },
+     "mana_cost": "{5}{W}{W}{W}",
+     "cmc": 8,
+     "type_line": "Legendary Creature — Angel",
+     "oracle_text": "Flying, first strike, vigilance, trample, haste, protection from black and from red",
+     "power": "6",
+     "toughness": "6",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Flying",
+      "Vigilance",
+      "First strike",
+      "Protection",
+      "Haste",
+      "Trample"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "bf1ef8ec-d915-41f2-b087-3d6d82e3db85",
+       "component": "combo_piece",
+       "name": "Akroma, Angel of Wrath",
+       "type_line": "Legendary Creature — Angel",
+       "uri": "https://api.scryfall.com/cards/bf1ef8ec-d915-41f2-b087-3d6d82e3db85"
+      },
+      {
+       "object": "related_card",
+       "id": "9a845742-a20d-4332-aaa8-d6cd2d5f482b",
+       "component": "combo_piece",
+       "name": "Nivea, Beloved Battlemage",
+       "type_line": "Legendary Creature — Human Wizard Warrior",
+       "uri": "https://api.scryfall.com/cards/9a845742-a20d-4332-aaa8-d6cd2d5f482b"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "f60ec786-1f8d-42f7-9abc-0d880fe243f6",
+     "set": "c20",
+     "set_name": "Commander 2020",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/f60ec786-1f8d-42f7-9abc-0d880fe243f6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac20&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c20?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bf1ef8ec-d915-41f2-b087-3d6d82e3db85/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A107f204c-9fd3-490d-8887-be63d14fc6a4&unique=prints",
+     "collector_number": "73",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "\"Wrath is no vice when inflicted upon the deserving.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Terese Nielsen",
+     "artist_ids": [
+      "eb55171c-2342-45f4-a503-2d5a75baf752"
+     ],
+     "illustration_id": "81e65bd6-af15-4880-9c99-409a543b5f6d",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 4520,
+     "penny_rank": 5540,
+     "prices": {
+      "usd": "3.67",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "4.50",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=482701&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAkroma%252C%2BAngel%2Bof%2BWrath",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAkroma%252C%2BAngel%2Bof%2BWrath",
+      "edhrec": "https://edhrec.com/route/?cc=Akroma%2C+Angel+of+Wrath"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F212324%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=453558&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Akroma%2C+Angel+of+Wrath&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_1",
+    "exiledWithId": null,
+    "counters": {
+     "blood": 1
+    },
+    "isFaceDown": false
+   },
+   {
+    "card": {
+     "object": "card",
+     "id": "4efb8633-0a70-4ddc-80af-42508ec75cff",
+     "oracle_id": "7b51a979-47e0-4b98-8ec5-8064c83422e1",
+     "multiverse_ids": [
+      680715
+     ],
+     "resource_id": "0D609C0E663D2A5D787FDB6D1B1201A58FF632B618323DE2FBD376F7FA5F042A",
+     "mtgo_id": 134488,
+     "arena_id": 94004,
+     "tcgplayer_id": 590976,
+     "cardmarket_id": 795778,
+     "name": "Knight of Grace",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/4efb8633-0a70-4ddc-80af-42508ec75cff",
+     "scryfall_uri": "https://scryfall.com/card/fdn/576/knight-of-grace?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:15:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.jpg?1783908938",
+      "normal": "https://cards.scryfall.io/normal/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.jpg?1783908938",
+      "large": "https://cards.scryfall.io/large/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.jpg?1783908938",
+      "png": "https://cards.scryfall.io/png/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.png?1783908938",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.jpg?1783908938",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.jpg?1783908938",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.webp?1783908938",
+      "grid": "https://cards.scryfall.io/grid/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.webp?1783908938",
+      "display": "https://cards.scryfall.io/display/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.webp?1783908938",
+      "art": "https://cards.scryfall.io/art/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.webp?1783908938",
+      "crop": "https://cards.scryfall.io/crop/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.webp?1783908938",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/e/4efb8633-0a70-4ddc-80af-42508ec75cff.jpg?1783908938"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Creature — Human Knight",
+     "oracle_text": "First strike (This creature deals combat damage before creatures without first strike.)\nHexproof from black (This creature can't be the target of black spells or abilities your opponents control.)\nThis creature gets +1/+0 as long as any player controls a black permanent.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Hexproof from",
+      "Hexproof",
+      "First strike"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4efb8633-0a70-4ddc-80af-42508ec75cff/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A7b51a979-47e0-4b98-8ec5-8064c83422e1&unique=prints",
+     "collector_number": "576",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "A light to pierce the shadows.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Sidharth Chaturvedi",
+     "artist_ids": [
+      "55e6d846-2f73-4fba-9b88-441686bb8dcb"
+     ],
+     "illustration_id": "d18baa05-6de4-45f1-9a4b-e20fdc73026a",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 17646,
+     "penny_rank": 6920,
+     "prices": {
+      "usd": "0.16",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680715&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKnight%2Bof%2BGrace",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKnight%2Bof%2BGrace",
+      "edhrec": "https://edhrec.com/route/?cc=Knight+of+Grace"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590976%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=795778&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134488?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {
+     "blood": 1
+    },
+    "isFaceDown": false
+   },
+   {
+    "card": {
+     "object": "card",
+     "id": "8309f684-5912-4191-9f64-d573f1cc84c9",
+     "oracle_id": "34f5383b-21fe-45f5-9598-7382ee4c5b12",
+     "multiverse_ids": [
+      435164
+     ],
+     "mtgo_id": 65036,
+     "mtgo_foil_id": 65037,
+     "arena_id": 65985,
+     "tcgplayer_id": 141994,
+     "cardmarket_id": 301193,
+     "name": "Goring Ceratops",
+     "lang": "en",
+     "released_at": "2017-09-29",
+     "uri": "https://api.scryfall.com/cards/8309f684-5912-4191-9f64-d573f1cc84c9",
+     "scryfall_uri": "https://scryfall.com/card/xln/13/goring-ceratops?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.jpg?1783935801",
+      "normal": "https://cards.scryfall.io/normal/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.jpg?1783935801",
+      "large": "https://cards.scryfall.io/large/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.jpg?1783935801",
+      "png": "https://cards.scryfall.io/png/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.png?1783935801",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.jpg?1783935801",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.jpg?1783935801",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.webp?1783935801",
+      "grid": "https://cards.scryfall.io/grid/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.webp?1783935801",
+      "display": "https://cards.scryfall.io/display/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.webp?1783935801",
+      "art": "https://cards.scryfall.io/art/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.webp?1783935801",
+      "crop": "https://cards.scryfall.io/crop/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.webp?1783935801",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/3/8309f684-5912-4191-9f64-d573f1cc84c9.jpg?1783935801"
+     },
+     "mana_cost": "{5}{W}{W}",
+     "cmc": 7,
+     "type_line": "Creature — Dinosaur",
+     "oracle_text": "Double strike\nWhenever this creature attacks, other creatures you control gain double strike until end of turn.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Double strike"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "fe0dad85-54bc-4151-9200-d68da84dd0f2",
+     "set": "xln",
+     "set_name": "Ixalan",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/fe0dad85-54bc-4151-9200-d68da84dd0f2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Axln&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/xln?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/8309f684-5912-4191-9f64-d573f1cc84c9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A34f5383b-21fe-45f5-9598-7382ee4c5b12&unique=prints",
+     "collector_number": "13",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Follow her footsteps and she will show you the way.\"\n—Itzama the Crested",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Zezhou Chen",
+     "artist_ids": [
+      "810677e5-a502-4c03-b726-78cd808a75d4"
+     ],
+     "illustration_id": "67427585-2332-4ec7-a7da-f13fe85dc07b",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6583,
+     "penny_rank": 16053,
+     "prices": {
+      "usd": "0.66",
+      "usd_foil": "7.77",
+      "usd_etched": null,
+      "eur": "0.53",
+      "eur_foil": "2.79",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=435164&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGoring%2BCeratops",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGoring%2BCeratops",
+      "edhrec": "https://edhrec.com/route/?cc=Goring+Ceratops"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F141994%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=301193&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/65036?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "owner": "player_0",
+    "exiledWithId": null,
+    "counters": {},
+    "isFaceDown": false
+   }
+  ],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Rayami, First of the Fallen",
+    "final": {
+     "name": "Rayami, First of the Fallen",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Vampire"
+     ],
+     "power": 5,
+     "toughness": 4,
+     "colors": [
+      "B",
+      "G",
+      "U"
+     ],
+     "abilities": [
+      "If a nontoken creature would die, exile that card with a blood counter on it instead.",
+      "Hexproof from black",
+      "Protection from black",
+      "Protection from red",
+      "Flying",
+      "First strike",
+      "Haste",
+      "Trample",
+      "Vigilance"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Rayami, First of the Fallen",
+      "Rayami, First of the Fallen",
+      "Rayami, First of the Fallen",
+      "Rayami, First of the Fallen",
+      "Rayami, First of the Fallen",
+      "Rayami, First of the Fallen",
+      "Rayami, First of the Fallen"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen",
+    "Rayami, First of the Fallen"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "hexproof",
+      "which": {
+       "counter": "blood",
+       "creature": true
+      }
+     }
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "protection",
+      "which": {
+       "counter": "blood",
+       "creature": true
+      }
+     }
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "First strike"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Double strike"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Deathtouch"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Indestructible"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Lifelink"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Menace"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Reach"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Rayami, First of the Fallen",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   }
+  ]
+ }
+}

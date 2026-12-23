@@ -1,0 +1,43 @@
+{
+  "name": "Venom Connoisseur — second time this turn: No gives only itself deathtouch",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. As inner-flame-igniter-third-time-toggle-no.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Venom Connoisseur",
+      "as": "v"
+    },
+    {
+      "fire": "@v",
+      "trigger": 0,
+      "as": "f"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "Deathtouch"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Venom Connoisseur",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Deathtouch"
+          ],
+          "$excludes": []
+        }
+      }
+    }
+  ]
+}

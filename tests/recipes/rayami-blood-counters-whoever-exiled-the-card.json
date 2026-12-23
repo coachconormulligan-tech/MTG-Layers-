@@ -1,0 +1,92 @@
+{
+  "name": "Rayami — keywords and their variants of every exiled creature card with a blood counter",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. Rulings 2019-08-23: any exiled creature card with a blood counter counts, and a variant (protection from red, hexproof from black) is gained as it is (CR 702.1c). Goring Ceratops has no blood counter: no double strike. Knight of Grace: hexproof from black, not hexproof.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Rayami, First of the Fallen",
+      "as": "r"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Akroma, Angel of Wrath",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addExileCounter",
+        "exile_1",
+        "blood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Knight of Grace",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addExileCounter",
+        "exile_2",
+        "blood",
+        1
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Goring Ceratops",
+        {
+          "owner": "player_0"
+        }
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Rayami, First of the Fallen",
+      "final": {
+        "power": 5,
+        "toughness": 4,
+        "abilities": {
+          "$includes": [
+            "Flying",
+            "First strike",
+            "Vigilance",
+            "Trample",
+            "Haste",
+            "Protection from black",
+            "Protection from red",
+            "Hexproof from black"
+          ],
+          "$excludes": [
+            "Hexproof",
+            "Double strike",
+            "Lifelink",
+            "Protection"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Rayami, First of the Fallen",
+      "lines": {
+        "As long as an exiled": true
+      }
+    }
+  ]
+}

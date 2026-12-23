@@ -1,0 +1,34 @@
+{
+  "name": "Inner-Flame Igniter — third time this turn: No gives only +1/+0",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. See inner-flame-igniter-third-time-toggle-yes.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Inner-Flame Igniter",
+      "as": "i"
+    },
+    {
+      "fire": "@i",
+      "activated": 0,
+      "as": "f"
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 3,
+        "toughness": 2,
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "First strike"
+          ]
+        }
+      }
+    }
+  ]
+}

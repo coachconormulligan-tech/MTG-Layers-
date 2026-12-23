@@ -1,0 +1,51 @@
+{
+  "name": "Indominus Rex, Alpha — \"a card discarded this way has flying\" gives nothing on the board",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. The board does not show the discarded cards, and its counters are placed by hand. Unread, the line gave every permanent all twelve keywords.",
+  "steps": [
+    {
+      "add": "Indominus Rex, Alpha",
+      "as": "i"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@i",
+        "trample",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Indominus Rex, Alpha",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Trample"
+          ],
+          "$excludes": [
+            "Flying",
+            "Haste"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "Flying",
+            "Haste",
+            "Trample"
+          ]
+        }
+      }
+    }
+  ]
+}

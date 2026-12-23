@@ -1,0 +1,64 @@
+{
+  "name": "Soulflayer — keywords only of creature cards exiled with its delve ability",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. It always had all eleven. The exile row's \"Exiled with\" says what was delved. Darksteel Ingot (indestructible) is no creature card.",
+  "steps": [
+    {
+      "add": "Soulflayer",
+      "as": "s"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Serra Angel",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_1",
+        "@s"
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Darksteel Ingot",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileTag",
+        "exile_2",
+        "@s"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Soulflayer",
+      "final": {
+        "power": 4,
+        "toughness": 4,
+        "abilities": {
+          "$includes": [
+            "Delve",
+            "Flying",
+            "Vigilance"
+          ],
+          "$excludes": [
+            "Indestructible",
+            "Trample",
+            "Haste",
+            "Hexproof"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Thunderblust — trample only while it has a -1/-1 counter",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. The counter readers did not know the \"-\" of \"-1/-1\"; the fallback then looked for \"a\" in its abilities and always found it. One Thunderblust has the counter, the other has not.",
+  "steps": [
+    {
+      "add": "Thunderblust",
+      "as": "t"
+    },
+    {
+      "add": "Thunderblust",
+      "as": "u"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@t",
+        "-1/-1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Thunderblust A",
+      "final": {
+        "power": 6,
+        "toughness": 1,
+        "abilities": {
+          "$includes": [
+            "Haste",
+            "Trample"
+          ],
+          "$excludes": []
+        }
+      }
+    },
+    {
+      "perm": "Thunderblust B",
+      "final": {
+        "power": 7,
+        "abilities": {
+          "$includes": [
+            "Haste"
+          ],
+          "$excludes": [
+            "Trample"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Howling Galefang — haste while you own an exiled card that has an Adventure",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. Read as an ability of its own. Bonecrusher Giant is on an Adventure.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Howling Galefang",
+      "as": "g"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Bonecrusher Giant",
+        {
+          "owner": "player_0"
+        }
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Howling Galefang",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Vigilance",
+            "Haste"
+          ],
+          "$excludes": []
+        }
+      }
+    }
+  ]
+}

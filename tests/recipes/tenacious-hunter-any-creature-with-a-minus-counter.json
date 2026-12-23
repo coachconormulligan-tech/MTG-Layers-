@@ -1,0 +1,64 @@
+{
+  "name": "Tenacious Hunter — a -1/-1 counter on an opponent's creature gives it vigilance and deathtouch",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. \"A creature has a -1/-1 counter on it\" was read as an ability of the Hunter's own.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Tenacious Hunter",
+      "as": "h"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "b",
+      "controller": "p2"
+    },
+    {
+      "call": [
+        "addCounter",
+        "@b",
+        "-1/-1",
+        1
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Tenacious Hunter",
+      "final": {
+        "power": 4,
+        "toughness": 4,
+        "abilities": {
+          "$includes": [
+            "Vigilance",
+            "Deathtouch"
+          ],
+          "$excludes": []
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 1,
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "Vigilance",
+            "Deathtouch"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Tenacious Hunter",
+      "lines": {
+        "As long as a creature": true
+      }
+    }
+  ]
+}

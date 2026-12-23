@@ -341,22 +341,16 @@ function applyEffect(state, effect, context) {
     }
 
     case EFFECT_TYPE.ADD_ABILITY: {
-      // Death-Mask Duplicant's "the same is true for … protection …": the protection abilities of
-      // the imprinted cards, known only once one is imprinted, one clause per ability
-      // ("protection from red and from white" is two).
-      if (P.protectionFromImprinted) {
-        const seenLower = new Set(state.abilities.map(a => a.toLowerCase()));
-        const reProt = /protection from [^.,;\n)]+(?:\s+and from [^.,;\n)]+)*/gi;
-        for (const e of _getImprintedExileEntries(effect.sourceId)) {
-          const txt = (e.card && e.card.oracle_text) || '';
-          let pm;
-          while ((pm = reProt.exec(txt)) !== null) {
-            for (const p of pm[0].toLowerCase().replace(/^protection from\s+/, '').split(/,?\s+and\s+from\s+|,\s+from\s+/)) {
-              const clause = ('Protection from ' + p.trim()).replace(/\s+$/, '');
-              if (seenLower.has(clause.toLowerCase())) continue;
-              _grantAbility(state, clause, changes, `Added ability "${clause}"`, effect);
-              seenLower.add(clause.toLowerCase());
-            }
+      // "The same is true for … hexproof, … protection, …" (Death-Mask Duplicant, Rayami): each variant of
+      // that keyword on the exiled cards ("Protection from red", "Hexproof from white"), CR 702.1c.
+      if (P.variantsFromExile) {
+        const { keyword, which } = P.variantsFromExile;
+        const seen = new Set(state.abilities.map(a => a.toLowerCase()));
+        for (const card of _exiledCardsOf(which, effect.sourceId)) {
+          for (const variant of _printedVariants(card, keyword)) {
+            if (seen.has(variant.toLowerCase())) continue;
+            seen.add(variant.toLowerCase());
+            _grantAbility(state, variant, changes, `Added ability "${variant}"`, effect);
           }
         }
         break;

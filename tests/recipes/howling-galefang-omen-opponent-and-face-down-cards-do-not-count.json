@@ -1,0 +1,65 @@
+{
+  "name": "Howling Galefang — an Omen, an opponent's Adventure card and a face-down one give no haste",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. An Omen card has Scryfall's \"adventure\" layout but no Adventure (CR 715); a face-down card has no characteristics (CR 708.2).",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Howling Galefang",
+      "as": "g"
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Dirgur Island Dragon",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Bonecrusher Giant",
+        {
+          "owner": "player_1"
+        }
+      ]
+    },
+    {
+      "call": [
+        "addToExile",
+        "card:Bonecrusher Giant",
+        {
+          "owner": "player_0"
+        }
+      ]
+    },
+    {
+      "call": [
+        "setExileFaceDown",
+        "exile_3",
+        true
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Howling Galefang",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Vigilance"
+          ],
+          "$excludes": [
+            "Haste"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Inner-Flame Igniter — third time this turn: a toggle, Yes gives first strike",
+  "notes": "Memory: project_has_x_condition_fallback_2026-12-23. How often an ability has resolved this turn is not on the board, so it is asked (project_asked_condition_toggles_2026-10-11). The first strike could never be reached.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "b"
+    },
+    {
+      "add": "Inner-Flame Igniter",
+      "as": "i"
+    },
+    {
+      "fire": "@i",
+      "activated": 0,
+      "as": "f"
+    },
+    {
+      "call": [
+        "setAdditionalCostPaid",
+        "@f",
+        true
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "power": 3,
+        "toughness": 2,
+        "abilities": {
+          "$includes": [
+            "First strike"
+          ],
+          "$excludes": []
+        }
+      }
+    }
+  ]
+}
