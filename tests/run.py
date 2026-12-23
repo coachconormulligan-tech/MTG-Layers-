@@ -59,6 +59,9 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
     { "choices": "Clone", "chosen": { "creature type": "Elf" }, "note": "", "level": null }
         (the choice boxes on a permanent's row with what is chosen, null when nothing is; what the row
         says a copy never chose; and its Class level, null when it is no Class. Each key is optional)
+    { "conditional": "Clone", "lines": { "As long as you control three": false } }
+        (every line of a permanent the inspector treats as conditional, by how it starts, and whether
+        its condition is met; none may be among its abilities too)
 A recipe may carry "knownFailure": "reason" to mark an open bug whose asserts do not hold
 yet; it is reported but does not fail the run, and is flagged once it starts passing.
 Matching is partial: only the keys given are compared. Use { "$includes": [...] } or
@@ -470,6 +473,12 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = next((c for c in choice_rows or [] if c['perm'] == a['choices']), None) or {}
             if any(got.get(k) != a[k] for k in ('chosen', 'note', 'level') if k in a):
                 out.append('assert on choices of %s: expected %s, got %s' % (a['choices'], short(a), short(got)))
+            continue
+        if 'conditional' in a:
+            got = (next((c for c in choice_rows or [] if c['perm'] == a['conditional']), None) or {}).get('conditional') or []
+            want = a.get('lines') or {}
+            if len(got) != len(want) or any(c['listed'] or not any(str(c['text']).startswith(k) and c['met'] is v for k, v in want.items()) for c in got):
+                out.append('assert on conditional lines of %s: expected %s, got %s' % (a['conditional'], short(want), short(got)))
             continue
         if 'changes' in a:
             found = [c for c in change_logs or [] if matches(a['changes'], c)]

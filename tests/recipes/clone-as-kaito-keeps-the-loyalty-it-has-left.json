@@ -1,0 +1,67 @@
+{
+ "name": "Clone as Kaito keeps the 2 loyalty it has left after a Mirrorweave ends",
+ "notes": "The loyalty is given once, as it enters: not again when another copy effect on top of it ends.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Kaito, Bane of Nightmares",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "removeCounter",
+    "@c",
+    "loyalty",
+    2
+   ]
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@w",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 3,
+    "toughness": 4,
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Ninja"
+    ],
+    "counters": {
+     "loyalty": 2
+    }
+   }
+  }
+ ]
+}

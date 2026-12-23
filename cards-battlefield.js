@@ -2937,6 +2937,7 @@ const Battlefield = {
       toughness: layer1State.toughness != null ? String(layer1State.toughness) : undefined,
       cmc: layer1State.manaValue || 0,
       mana_cost: layer1State.manaCost || '',
+      loyalty: (layer1State.copySource || {}).loyalty,
     };
   },
 

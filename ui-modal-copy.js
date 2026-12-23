@@ -287,6 +287,7 @@ function applyCopyFromEditor() {
     toughness: toughStr || undefined,
     cmc: _copyModalSelectedCard?.cmc || 0,
     mana_cost: _copyModalSelectedCard?.mana_cost || '',
+    loyalty: _copyModalSelectedCard?.loyalty,
   };
 
   Battlefield.setCopySource(_copyModalSourceId, syntheticCard);

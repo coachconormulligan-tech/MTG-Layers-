@@ -3,7 +3,7 @@
    For each card: it and a Copy Enchantment copying it are on a two-player board. Both must show the same picker, list and inputs;
    the first pick must do the same to the permanent picked; the copy's pick must survive a save;
    and once it is no copy, nothing of the card may be left on it.
-   Then its choices and levels (faceChecks), for each card that has any. Findings: "@@F " + JSON [code, card, detail]. */
+   Then its lines under a condition (conditionChecks) and its choices and levels (faceChecks), for each card that has any. Findings: "@@F " + JSON [code, card, detail]. */
 var _args;
 if (typeof load === 'function' && typeof readFile === 'function') _args = Array.prototype.slice.call(arguments);
 else {
@@ -81,14 +81,12 @@ else {
         if (want > have) Battlefield.addCounter(p.id, kind, want - have); else if (have > want) Battlefield.removeCounter(p.id, kind, have - want);
       }
     };
-    // (A printed line under a condition is left out: a copy lists it whether or not the condition holds. So is protection from a choice
-    // not made: the real card shows it until it is, a copy that will never make it does not.)
-    let under = new Set();
+    // (Protection from a choice not made is left out: the real card shows it until it is, a copy that will never make it does not.)
     const see = (ids) => {
       const m = states();
       return ids.map(id => {
         const s = m.get(id), text = (t) => String(t).replace(/\s*\([^)]*\)/g, '').split(own).join('this card').split(short).join('this card').toLowerCase();
-        return JSON.stringify([s.types, s.subtypes, s.power, s.toughness, s.colors, s.abilities.map(text).filter(t => t && !under.has(t) && !/^(?:protection|hexproof) from (?:each mana value of )?the chosen\b/.test(t)), (s.traits || []).map(text).sort()]);
+        return JSON.stringify([s.types, s.subtypes, s.power, s.toughness, s.colors, s.abilities.map(text).filter(t => t && !/^(?:protection|hexproof) from (?:each mana value of )?the chosen\b/.test(t)), (s.traits || []).map(text).sort()]);
       }).join('\n');
     };
     const differ = (code, what, a, b) => {
@@ -108,8 +106,6 @@ else {
     if (!asked(first).length && !levelled(first)) return;
     faces++;
     const all = asked(first), rounds = levelled(first) ? [0, 1, 2] : [0];
-    const line = (first._conditionalAbilityIndices && [...(first._conditionalAbilityIndices.keys ? first._conditionalAbilityIndices.keys() : first._conditionalAbilityIndices)]) || [];
-    under = new Set(line.map(i => String(first.printedAbilities[i] || '').replace(/\s*\([^)]*\)/g, '').split(own).join('this card').toLowerCase()));
     // What the real card does, with nothing chosen and with the first picks, at each level.
     const real = {};
     for (const pick of [null, 0]) for (const n of rounds) {
@@ -194,8 +190,8 @@ else {
       if (!orig || orig.isManualEffect) continue;
       const cop = add(base['Copy Enchantment'], p1);
       copy(cop.id, clone(Battlefield.copiableCardOf(orig.id)), orig.id);
-      // (It has the counters the card entered with: Luxior, Ignited counts its loyalty.)
-      for (const [kind, n] of Object.entries(orig.counters || {})) if (n) Battlefield.addCounter(cop.id, kind, n);
+      // It has the counters the card entered with: a planeswalker's loyalty (CR 707.5).
+      if (JSON.stringify(orig.counters) !== JSON.stringify(cop.counters)) out('counters', JSON.stringify(orig.counters) + ' -> ' + JSON.stringify(cop.counters));
       const a = pickers(orig.id), b = pickers(cop.id);
       if (JSON.stringify(a) !== JSON.stringify(b)) {
         // (A card that enters as a copy makes that choice as it enters: its copy has none left to make, CR 707.5.)
@@ -239,6 +235,74 @@ else {
       }
     } catch (e) { out('crash', String(e) + ' ' + String((e && e.stack) || '').split('\n').slice(0, 2).join(' ')); }
   }
+  /* The card's lines under a condition ("As long as …", "During your turn, …"): which there are, whether each is met, what the card and the
+     permanents around it are, on your turn and not, on the card and on both kinds of copy, and again once saved and reopened; then the
+     permanent's own lines when it is no copy. A copy that enters has a planeswalker's loyalty without help, one that becomes one has none. */
+  let conditional = 0;
+  function conditionChecks(card) {
+    const out = (code, detail) => print('@@F ' + JSON.stringify([code, card.name, detail || '']));
+    // (A copy keeps the short name its text is printed with: "Zurgo has indestructible", "Dr. Crusher". Any words of its name are the card.)
+    const words = card.name.split(' // ')[0].split(/[\s,]+/).filter(w => /^[A-Z]/.test(w)).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const named = new RegExp('(?:(?:this card|(?<![\\w-])(?:' + (words.join('|') || '(?!)') + ')(?![\\w-]))\\s?)+', 'g');
+    const text = (t) => _stripReminderText(String(t)).replace(named, 'this card ').replace(/\s+/g, ' ').replace(/ (?=[',.:;])/g, '').trim().toLowerCase();
+    const look = (ids) => ids.map((id, n) => {
+      const s = states().get(id), p = Battlefield.getPermById(id), f = evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, id).final;
+      const lines = n ? [] : [...f.conditionalAbilityIndices || []].filter(i => i < f.allPrintedAbilities.length).map(i => [text(f.allPrintedAbilities[i]), f.conditionalAbilitiesMet.has(i)]);
+      // (Not the lines the parser writes for "The same is true for …": the inspector shows none. A line dimmed is not among the abilities as well.)
+      return JSON.stringify([lines, s.types, s.subtypes, s.power, s.toughness, s.colors, s.abilities.map(text).filter(Boolean), (s.traits || []).map(text).sort()]);
+    }).join('\n');
+    const [p1, p2] = Battlefield.players.map(p => p.id);
+    const board = () => {
+      Battlefield.clear(); Battlefield.exile = [];
+      // (The Copy Enchantment copies nothing. A board without any effect is shown as printed, not evaluated: getAllFinalStates.)
+      return [add(base['Grizzly Bears'], p1), add(base['Llanowar Elves'], p2), add(base['Hill Giant'], p2), add(base['Copy Enchantment'], p2)].map(p => p.id);
+    };
+    const turn = (mine) => Battlefield.updateGameState('isYourTurn', mine);
+    board();
+    const first = add(card, p1);
+    if (!first || first.isManualEffect || !first._conditionalAbilityIndices || !first._conditionalAbilityIndices.size) return;
+    // (A Room's doors are locked: a copy of one lists both halves.)
+    if (first.isRoom) return;
+    conditional++;
+    for (const later of [false, true]) {
+      const how = later ? 'became a copy' : 'entered as a copy', real = {};
+      let ids = board();
+      const o = add(card, p1);
+      if (later && o.counters.loyalty) Battlefield.removeCounter(o.id, 'loyalty', o.counters.loyalty);
+      for (const mine of [true, false]) { turn(mine); real[mine] = look([o.id, ...ids]); }
+      ids = board(); turn(true);
+      const src = add(card, p1), c = add(base[later ? 'Mirage Mirror' : 'Copy Enchantment'], p1), it = clone(Battlefield.copiableCardOf(src.id));
+      Battlefield.removePermanent(src.id);
+      const before = look([c.id]);
+      let by = c;
+      if (later) {
+        const ab = Battlefield.extractActivatedAbilities(c.printedAbilities)[0];
+        by = Battlefield.addActivatedAbility(c.id, ab.index, ab.effectText, ab.fullText, states());
+      }
+      copy(by.id, it, null);
+      const same = (what, now) => {
+        for (const mine of [true, false]) {
+          turn(mine);
+          const x = real[mine].split('\n'), y = look(now).split('\n'), i = x.findIndex((l, j) => l !== y[j]);
+          if (i >= 0) { out('condition', `${how}${what}, ${mine ? 'your' : "the opponent's"} turn: ${x[i]} -> ${y[i]}`); return; }
+        }
+      };
+      same('', [c.id, ...ids]);
+      const stamps = [c.id, ...ids].map(id => Battlefield.getPermById(id).timestamp), byStamp = by.timestamp;
+      Battlefield.restore(clone(Battlefield.serialize()));
+      const find = (t, fired) => Battlefield.permanents.find(p => p.timestamp === t && !!p.isManualEffect === !!fired).id;
+      same(', reopened', stamps.map(t => find(t)));
+      const c2 = find(stamps[0]);
+      if (later) Battlefield.removePermanent(find(byStamp, true)); else copy(c2, null);
+      turn(true);
+      if (look([c2]) !== before) out('leftover', `${how}: ${before} -> ${look([c2])}`);
+    }
+  }
+
+  for (const card of cards) {
+    try { conditionChecks(card); } catch (e) { print('@@F ' + JSON.stringify(['crash', card.name, 'conditions: ' + e + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' ')])); }
+  }
+  print('@@CONDITIONS ' + conditional);
   for (const card of cards) {
     try { faceChecks(card); } catch (e) { print('@@F ' + JSON.stringify(['crash', card.name, 'choices: ' + e + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' ')])); }
   }

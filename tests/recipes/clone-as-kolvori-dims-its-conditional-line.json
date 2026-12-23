@@ -1,0 +1,53 @@
+{
+ "name": "Clone as Kolvori, God of Kinship dims the line until its own controller has three legendary creatures",
+ "notes": "A copy listed the copied card's conditional lines among its abilities whether or not they held, and the inspector dimmed none (COPY dropped the notes on them). The original is the opponent's, who has only one.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Kolvori, God of Kinship",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Clone",
+   "lines": {
+    "As long as you control three or more legendary creatures": false
+   }
+  },
+  {
+   "conditional": "Kolvori, God of Kinship",
+   "lines": {
+    "As long as you control three or more legendary creatures": false
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 2,
+    "toughness": 4,
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  }
+ ]
+}

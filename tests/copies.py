@@ -6,10 +6,16 @@
 
 Each card is copied by Copy Enchantment on a small two-player board (tests/copies.js). Findings:
   pickers   the copy shows another picker, player list, exchange, text change or number box
+  counters  it did not enter with the counters the card enters with (a planeswalker's loyalty)
   list      its first picker offers other permanents
   result    the same pick does something else
   restore   a saved and reopened board loses what the pick did
   leftover  something of the card is still on it once it is no copy
+For each card with a line under a condition ("As long as ...", "During your turn, ..."), both a permanent that
+enters as a copy of it and one that becomes a copy later, on your turn and on the opponent's:
+  condition the copy has other such lines than the card, lists one among its abilities, takes one for met
+            when the card does not (or the reverse), or does something else than the card; also once saved
+            and reopened
 For each card that asks for a choice or has Class, leveler or station lines, both a permanent that enters
 as a copy of it (Copy Enchantment) and one that becomes a copy later (Mirage Mirror):
   choice    the card itself does not ask for the side, quality or player its words do, or the copy asks for
@@ -46,7 +52,7 @@ def main():
             and not re.search(r'\b(Instant|Sorcery|Token|Emblem|Plane|Phenomenon|Scheme|Vanguard|Dungeon|Conspiracy|Card|Stickers)\b', (c.get('type_line') or '').split('//')[0])]
     jobs = max(1, (os.cpu_count() or 4) - 1)
     cmd = [x.replace('tests/harness.js', 'tests/copies.js') for x in run.engine_cmd()]
-    findings, broken, faces = [], [], 0
+    findings, broken, faces, conditional = [], [], 0, 0
     with tempfile.TemporaryDirectory() as tmp:
         scripts = os.path.join(tmp, 'scripts.json')
         json.dump(run.app_scripts(), open(scripts, 'w'))
@@ -60,13 +66,14 @@ def main():
             for r in ex.map(shard, range(jobs)):
                 findings += [json.loads(l[4:]) for l in r.stdout.splitlines() if l.startswith('@@F ')]
                 faces += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@FACES '))
+                conditional += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@CONDITIONS '))
                 if '@@DONE' not in r.stdout:
                     broken.append((r.stderr or r.stdout)[-600:])
     for code, name, detail in sorted(findings):
-        print('%-9s %s  %s' % (code, name, detail[:300]))
+        print('%-9s %s  %s' % (code, name, detail[:300] if not args.only else detail))
     for b in broken:
         print('A run stopped early:\n' + b)
-    print('%d cards copied, %d of them with choices or levels, %d findings' % (len(pool), faces, len(findings)))
+    print('%d cards copied, %d of them with conditional lines, %d with choices or levels, %d findings' % (len(pool), conditional, faces, len(findings)))
     sys.exit(1 if findings or broken else 0)
 
 

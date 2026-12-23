@@ -1,0 +1,39 @@
+{
+ "name": "Sculpting Steel as The Aetherspark enters with no loyalty under Solemnity",
+ "notes": "It would be an artifact, so no counter can be put on it (CR 614.17d), as on the card itself.",
+ "steps": [
+  {
+   "add": "The Aetherspark",
+   "as": "o"
+  },
+  {
+   "add": "Solemnity"
+  },
+  {
+   "add": "Sculpting Steel",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Sculpting Steel",
+   "final": {
+    "types": [
+     "Artifact",
+     "Planeswalker"
+    ],
+    "counters": {
+     "$excludes": [
+      "loyalty"
+     ]
+    }
+   }
+  }
+ ]
+}

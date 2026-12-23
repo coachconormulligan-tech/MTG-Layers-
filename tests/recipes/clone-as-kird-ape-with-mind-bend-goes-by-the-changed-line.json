@@ -1,0 +1,70 @@
+{
+ "name": "Clone as Kird Ape whose line Mind Bend changed to Swamp goes by the Swamp",
+ "notes": "The copy's conditional line is the changed one, listed once and judged by its new words; the original's stays about Forests.",
+ "steps": [
+  {
+   "add": "Swamp"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@c",
+    [
+     {
+      "from": "Forest",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Clone",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Swamp": true
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 2,
+    "toughness": 3,
+    "abilities": []
+   }
+  },
+  {
+   "conditional": "Kird Ape",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": false
+   }
+  },
+  {
+   "perm": "Kird Ape",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

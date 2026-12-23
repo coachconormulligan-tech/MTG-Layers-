@@ -1,0 +1,1259 @@
+{
+ "name": "Clone as Kaito keeps the 2 loyalty it has left after a Mirrorweave ends",
+ "notes": "The loyalty is given once, as it enters: not again when another copy effect on top of it ends.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Grizzly Bears",
+    "as": "b"
+   },
+   {
+    "add": "Kaito, Bane of Nightmares",
+    "as": "o"
+   },
+   {
+    "add": "Clone",
+    "as": "c"
+   },
+   {
+    "copy": [
+     "@c",
+     "@o"
+    ]
+   },
+   {
+    "call": [
+     "removeCounter",
+     "@c",
+     "loyalty",
+     2
+    ]
+   },
+   {
+    "add": "Mirrorweave",
+    "as": "w",
+    "spell": true
+   },
+   {
+    "copy": [
+     "@w",
+     "@b"
+    ]
+   },
+   {
+    "call": [
+     "removePermanent",
+     "@w"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 3,
+    "toughness": 4,
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Ninja"
+    ],
+    "counters": {
+     "loyalty": 2
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "55a14f30-4ff9-4472-90a6-c3139f1c18e5",
+     "oracle_id": "fa43077b-5d8b-4fb1-8dda-2a9185e6715e",
+     "multiverse_ids": [
+      673625
+     ],
+     "mtgo_id": 130571,
+     "arena_id": 92314,
+     "tcgplayer_id": 575076,
+     "cardmarket_id": 786606,
+     "name": "Kaito, Bane of Nightmares",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/55a14f30-4ff9-4472-90a6-c3139f1c18e5",
+     "scryfall_uri": "https://scryfall.com/card/dsk/220/kaito-bane-of-nightmares?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-25T07:06:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "normal": "https://cards.scryfall.io/normal/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "large": "https://cards.scryfall.io/large/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "png": "https://cards.scryfall.io/png/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.png?1784963190",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "grid": "https://cards.scryfall.io/grid/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "display": "https://cards.scryfall.io/display/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "art": "https://cards.scryfall.io/art/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "crop": "https://cards.scryfall.io/crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190"
+     },
+     "mana_cost": "{2}{U}{B}",
+     "cmc": 4,
+     "type_line": "Legendary Planeswalker — Kaito",
+     "oracle_text": "Ninjutsu {1}{U}{B} ({1}{U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nDuring your turn, as long as Kaito has one or more loyalty counters on him, he's a 3/4 Ninja creature and has hexproof.\n+1: You get an emblem with \"Ninjas you control get +1/+1.\"\n0: Surveil 2. Then draw a card for each opponent who lost life this turn.\n−2: Tap target creature. Put two stun counters on it.",
+     "loyalty": "4",
+     "colors": [
+      "B",
+      "U"
+     ],
+     "color_identity": [
+      "B",
+      "U"
+     ],
+     "keywords": [
+      "Surveil",
+      "Ninjutsu"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "435e707c-2b1d-48a7-ba75-c3c67824b50d",
+       "component": "combo_piece",
+       "name": "Kaito, Bane of Nightmares Emblem",
+       "type_line": "Emblem",
+       "uri": "https://api.scryfall.com/cards/435e707c-2b1d-48a7-ba75-c3c67824b50d"
+      },
+      {
+       "object": "related_card",
+       "id": "14901700-881a-4c79-b162-aeeb1579757e",
+       "component": "combo_piece",
+       "name": "Kaito, Bane of Nightmares",
+       "type_line": "Legendary Planeswalker — Kaito",
+       "uri": "https://api.scryfall.com/cards/14901700-881a-4c79-b162-aeeb1579757e"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/55a14f30-4ff9-4472-90a6-c3139f1c18e5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Afa43077b-5d8b-4fb1-8dda-2a9185e6715e&unique=prints",
+     "collector_number": "220",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joshua Raphael",
+     "artist_ids": [
+      "553b2a73-780f-414b-b2d7-3b7888821082"
+     ],
+     "illustration_id": "a1ee2a49-c207-4e41-8a72-fdad57fec225",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 5016,
+     "prices": {
+      "usd": "9.32",
+      "usd_foil": "10.73",
+      "usd_etched": null,
+      "eur": "11.44",
+      "eur_foil": "12.85",
+      "tix": "3.51"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673625&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKaito%252C%2BBane%2Bof%2BNightmares",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKaito%252C%2BBane%2Bof%2BNightmares",
+      "edhrec": "https://edhrec.com/route/?cc=Kaito%2C+Bane+of+Nightmares"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F575076%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786606&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130571?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "loyalty": 4
+    },
+    "counterTimestamps": {
+     "loyalty": 2
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+     "multiverse_ids": [
+      370622
+     ],
+     "mtgo_id": 49591,
+     "mtgo_foil_id": 49592,
+     "tcgplayer_id": 69958,
+     "cardmarket_id": 262938,
+     "name": "Clone",
+     "lang": "en",
+     "released_at": "2013-07-19",
+     "uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "scryfall_uri": "https://scryfall.com/card/m14/47/clone?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:52:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "large": "https://cards.scryfall.io/large/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "png": "https://cards.scryfall.io/png/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.png?1783939937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "display": "https://cards.scryfall.io/display/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "art": "https://cards.scryfall.io/art/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set": "m14",
+     "set_name": "Magic 2014",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am14&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m14?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42226b87-0746-4ebf-9fd0-108d508462af&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "He knows your strengths, your weaknesses, and the shape of that unfortunate birthmark on your backside.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "2d71423d-b095-47bd-bf25-0723bd5b9d82",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3646,
+     "penny_rank": 7245,
+     "prices": {
+      "usd": "0.63",
+      "usd_foil": "1.52",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "1.03",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=370622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DClone",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DClone",
+      "edhrec": "https://edhrec.com/route/?cc=Clone"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F69958%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=262938&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/49591?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "loyalty": 2
+    },
+    "counterTimestamps": {
+     "loyalty": 3
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "55a14f30-4ff9-4472-90a6-c3139f1c18e5",
+     "oracle_id": "fa43077b-5d8b-4fb1-8dda-2a9185e6715e",
+     "multiverse_ids": [
+      673625
+     ],
+     "mtgo_id": 130571,
+     "arena_id": 92314,
+     "tcgplayer_id": 575076,
+     "cardmarket_id": 786606,
+     "name": "Kaito, Bane of Nightmares",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/55a14f30-4ff9-4472-90a6-c3139f1c18e5",
+     "scryfall_uri": "https://scryfall.com/card/dsk/220/kaito-bane-of-nightmares?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-25T07:06:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "normal": "https://cards.scryfall.io/normal/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "large": "https://cards.scryfall.io/large/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "png": "https://cards.scryfall.io/png/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.png?1784963190",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "grid": "https://cards.scryfall.io/grid/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "display": "https://cards.scryfall.io/display/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "art": "https://cards.scryfall.io/art/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "crop": "https://cards.scryfall.io/crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190"
+     },
+     "mana_cost": "{2}{U}{B}",
+     "cmc": 4,
+     "type_line": "Legendary Planeswalker — Kaito",
+     "oracle_text": "Ninjutsu {1}{U}{B} ({1}{U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nDuring your turn, as long as Kaito has one or more loyalty counters on him, he's a 3/4 Ninja creature and has hexproof.\n+1: You get an emblem with \"Ninjas you control get +1/+1.\"\n0: Surveil 2. Then draw a card for each opponent who lost life this turn.\n−2: Tap target creature. Put two stun counters on it.",
+     "loyalty": "4",
+     "colors": [
+      "B",
+      "U"
+     ],
+     "color_identity": [
+      "B",
+      "U"
+     ],
+     "keywords": [
+      "Surveil",
+      "Ninjutsu"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "435e707c-2b1d-48a7-ba75-c3c67824b50d",
+       "component": "combo_piece",
+       "name": "Kaito, Bane of Nightmares Emblem",
+       "type_line": "Emblem",
+       "uri": "https://api.scryfall.com/cards/435e707c-2b1d-48a7-ba75-c3c67824b50d"
+      },
+      {
+       "object": "related_card",
+       "id": "14901700-881a-4c79-b162-aeeb1579757e",
+       "component": "combo_piece",
+       "name": "Kaito, Bane of Nightmares",
+       "type_line": "Legendary Planeswalker — Kaito",
+       "uri": "https://api.scryfall.com/cards/14901700-881a-4c79-b162-aeeb1579757e"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/55a14f30-4ff9-4472-90a6-c3139f1c18e5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Afa43077b-5d8b-4fb1-8dda-2a9185e6715e&unique=prints",
+     "collector_number": "220",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joshua Raphael",
+     "artist_ids": [
+      "553b2a73-780f-414b-b2d7-3b7888821082"
+     ],
+     "illustration_id": "a1ee2a49-c207-4e41-8a72-fdad57fec225",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 5016,
+     "prices": {
+      "usd": "9.32",
+      "usd_foil": "10.73",
+      "usd_etched": null,
+      "eur": "11.44",
+      "eur_foil": "12.85",
+      "tix": "3.51"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673625&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKaito%252C%2BBane%2Bof%2BNightmares",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKaito%252C%2BBane%2Bof%2BNightmares",
+      "edhrec": "https://edhrec.com/route/?cc=Kaito%2C+Bane+of+Nightmares"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F575076%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786606&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130571?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_2",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Kaito, Bane of Nightmares",
+    "final": {
+     "name": "Kaito, Bane of Nightmares",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Ninja"
+     ],
+     "power": 3,
+     "toughness": 4,
+     "colors": [
+      "B",
+      "U"
+     ],
+     "abilities": [
+      "Ninjutsu {1}{U}{B}",
+      "+1: You get an emblem with \"Ninjas you control get +1/+1.\"",
+      "0: Surveil 2. Then draw a card for each opponent who lost life this turn.",
+      "−2: Tap target creature. Put two stun counters on it.",
+      "Hexproof"
+     ],
+     "counters": {
+      "loyalty": 4
+     }
+    },
+    "changedBy": {
+     "4": [
+      "Kaito, Bane of Nightmares"
+     ],
+     "6": [
+      "Kaito, Bane of Nightmares"
+     ],
+     "7b": [
+      "Kaito, Bane of Nightmares"
+     ]
+    }
+   },
+   {
+    "perm": "Clone",
+    "final": {
+     "name": "Kaito, Bane of Nightmares",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Ninja"
+     ],
+     "power": 3,
+     "toughness": 4,
+     "colors": [
+      "B",
+      "U"
+     ],
+     "abilities": [
+      "Ninjutsu {1}{U}{B} ({1}{U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)",
+      "+1: You get an emblem with \"Ninjas you control get +1/+1.\"",
+      "0: Surveil 2. Then draw a card for each opponent who lost life this turn.",
+      "−2: Tap target creature. Put two stun counters on it.",
+      "Hexproof"
+     ],
+     "oracleTextModified": true,
+     "counters": {
+      "loyalty": 2
+     }
+    },
+    "changedBy": {
+     "1": [
+      "Kaito, Bane of Nightmares"
+     ],
+     "4": [
+      "Kaito, Bane of Nightmares"
+     ],
+     "6": [
+      "Kaito, Bane of Nightmares"
+     ],
+     "7b": [
+      "Kaito, Bane of Nightmares"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "Kaito, Bane of Nightmares"
+   ],
+   "4": [
+    "Kaito, Bane of Nightmares",
+    "Kaito, Bane of Nightmares"
+   ],
+   "6": [
+    "Kaito, Bane of Nightmares",
+    "Kaito, Bane of Nightmares",
+    "Kaito, Bane of Nightmares",
+    "Kaito, Bane of Nightmares"
+   ],
+   "7b": [
+    "Kaito, Bane of Nightmares",
+    "Kaito, Bane of Nightmares"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Ninja"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 3,
+     "toughness": 4
+    }
+   },
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Hexproof"
+    }
+   },
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Hexproof"
+    }
+   },
+   {
+    "source": "Clone",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Kaito, Bane of Nightmares",
+     "copySource": {
+      "all_parts": [
+       {
+        "component": "combo_piece",
+        "id": "435e707c-2b1d-48a7-ba75-c3c67824b50d",
+        "name": "Kaito, Bane of Nightmares Emblem",
+        "object": "related_card",
+        "type_line": "Emblem",
+        "uri": "https://api.scryfall.com/cards/435e707c-2b1d-48a7-ba75-c3c67824b50d"
+       },
+       {
+        "component": "combo_piece",
+        "id": "14901700-881a-4c79-b162-aeeb1579757e",
+        "name": "Kaito, Bane of Nightmares",
+        "object": "related_card",
+        "type_line": "Legendary Planeswalker — Kaito",
+        "uri": "https://api.scryfall.com/cards/14901700-881a-4c79-b162-aeeb1579757e"
+       }
+      ],
+      "arena_id": 92314,
+      "artist": "Joshua Raphael",
+      "artist_ids": [
+       "553b2a73-780f-414b-b2d7-3b7888821082"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 786606,
+      "cmc": 4,
+      "collector_number": "220",
+      "color_identity": [
+       "B",
+       "U"
+      ],
+      "colors": [
+       "B",
+       "U"
+      ],
+      "digital": false,
+      "edhrec_rank": 5016,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo",
+       "arena"
+      ],
+      "highres_image": true,
+      "id": "55a14f30-4ff9-4472-90a6-c3139f1c18e5",
+      "illustration_id": "a1ee2a49-c207-4e41-8a72-fdad57fec225",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-25T07:06:30Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+       "crop": "https://cards.scryfall.io/crop/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+       "display": "https://cards.scryfall.io/display/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+       "grid": "https://cards.scryfall.io/grid/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190",
+       "jpeg": "https://cards.scryfall.io/normal/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+       "large": "https://cards.scryfall.io/large/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+       "normal": "https://cards.scryfall.io/normal/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+       "png": "https://cards.scryfall.io/png/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.png?1784963190",
+       "small": "https://cards.scryfall.io/small/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.jpg?1784963190",
+       "thumb": "https://cards.scryfall.io/thumb/front/5/5/55a14f30-4ff9-4472-90a6-c3139f1c18e5.webp?1784963190"
+      },
+      "keywords": [
+       "Surveil",
+       "Ninjutsu"
+      ],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "not_legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "legal",
+       "standardbrawl": "legal",
+       "timeless": "legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "loyalty": "4",
+      "mana_cost": "{2}{U}{B}",
+      "mtgo_id": 130571,
+      "multiverse_ids": [
+       673625
+      ],
+      "name": "Kaito, Bane of Nightmares",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "fa43077b-5d8b-4fb1-8dda-2a9185e6715e",
+      "oracle_text": "Ninjutsu {1}{U}{B} ({1}{U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nDuring your turn, as long as Kaito has one or more loyalty counters on him, he's a 3/4 Ninja creature and has hexproof.\n+1: You get an emblem with \"Ninjas you control get +1/+1.\"\n0: Surveil 2. Then draw a card for each opponent who lost life this turn.\n−2: Tap target creature. Put two stun counters on it.",
+      "oversized": false,
+      "prices": {
+       "eur": "11.44",
+       "eur_foil": "12.85",
+       "tix": "3.51",
+       "usd": "9.32",
+       "usd_etched": null,
+       "usd_foil": "10.73"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Afa43077b-5d8b-4fb1-8dda-2a9185e6715e&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/130571?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786606&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F575076%3Fpage%3D1"
+      },
+      "rarity": "mythic",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Kaito%2C+Bane+of+Nightmares",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673625&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKaito%252C%2BBane%2Bof%2BNightmares",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKaito%252C%2BBane%2Bof%2BNightmares"
+      },
+      "released_at": "2024-09-27",
+      "reprint": false,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/55a14f30-4ff9-4472-90a6-c3139f1c18e5/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/dsk/220/kaito-bane-of-nightmares?utm_source=api",
+      "security_stamp": "oval",
+      "set": "dsk",
+      "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+      "set_name": "Duskmourn: House of Horror",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+      "story_spotlight": false,
+      "tcgplayer_id": 575076,
+      "textless": false,
+      "type_line": "Legendary Planeswalker — Kaito",
+      "uri": "https://api.scryfall.com/cards/55a14f30-4ff9-4472-90a6-c3139f1c18e5",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Ninja"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 3,
+     "toughness": 4
+    }
+   },
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Hexproof"
+    }
+   },
+   {
+    "source": "Kaito, Bane of Nightmares",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Hexproof"
+    }
+   }
+  ]
+ }
+}

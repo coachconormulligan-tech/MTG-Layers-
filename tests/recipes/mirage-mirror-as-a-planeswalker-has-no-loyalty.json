@@ -1,0 +1,42 @@
+{
+ "name": "Mirage Mirror that becomes Kaito has no loyalty and is no creature",
+ "notes": "It did not enter as him (CR 707.2: counters are not copied).",
+ "steps": [
+  {
+   "add": "Kaito, Bane of Nightmares",
+   "as": "o"
+  },
+  {
+   "add": "Mirage Mirror",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mirage Mirror",
+   "final": {
+    "types": [
+     "Planeswalker"
+    ],
+    "power": null
+   }
+  },
+  {
+   "conditional": "Mirage Mirror",
+   "lines": {
+    "During your turn, as long as this card has one or more loyalty": false
+   }
+  }
+ ]
+}

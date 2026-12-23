@@ -1,0 +1,41 @@
+{
+ "name": "Sculpting Steel as K'Vort-Class Raider dims \"During your turn\" on the opponent's turn, and its 4+ line goes by its own counters",
+ "notes": "A copy listed the copied card's conditional lines among its abilities whether or not they held, and the inspector dimmed none (COPY dropped the notes on them). A station card: the conditional line and the lines of its levels are left out together.",
+ "steps": [
+  {
+   "add": "K'Vort-Class Raider",
+   "as": "o"
+  },
+  {
+   "add": "Sculpting Steel",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isYourTurn",
+    false
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Sculpting Steel",
+   "lines": {
+    "During your turn, this ": false
+   }
+  },
+  {
+   "conditional": "K'Vort-Class Raider",
+   "lines": {
+    "During your turn, this ": false
+   }
+  }
+ ]
+}

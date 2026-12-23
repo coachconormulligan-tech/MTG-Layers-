@@ -11,6 +11,8 @@ const BASIC_LAND_MANA = {
 /* [END: LAND-MANA] */
 
 const _textLines = (text) => text.split('\n').map(l => l.trim()).filter(Boolean);
+// "You may have this creature enter as a copy of …" (Clone): it does nothing once its permanent is on the battlefield.
+const _isCopyEnablingAbility = (line) => /\benters?\b[^\n]*\bas a copy of\b/i.test(line);
 const _hasChangeling = (abilities) => abilities.some(a => /\bchangeling\b/i.test(a));
 // Push `item` into `arr` unless it is there; log `msg` when it is added.
 function _pushNew(arr, item, changes, msg) {
@@ -718,6 +720,7 @@ function applyEffect(state, effect, context) {
           toughness: liveSrc.toughness != null ? String(liveSrc.toughness) : undefined,
           cmc: liveSrc.manaValue || 0,
           mana_cost: liveSrc.manaCost || '',
+          loyalty: liveSrc.copySource.loyalty,
         };
       }
       if (!src) break;   // No copy source selected — effect is inactive
@@ -753,7 +756,6 @@ function applyEffect(state, effect, context) {
       // Spark Double) is part of its copiable values, so the copy has that text; it does nothing
       // on a permanent already on the battlefield. It is kept out of oracleText only so the
       // post-copy re-parse builds no second COPY effect from it.
-      const _isCopyEnablingAbility = (line) => /\benters?\b[^\n]*\bas a copy of\b/i.test(line);
       state.abilities  = _textLines(copyOracleText);
       state.oracleText = state.abilities.filter(l => !_isCopyEnablingAbility(l)).join('\n');
       state.hasChangeling = _hasChangeling(state.abilities);
@@ -791,7 +793,9 @@ function applyEffect(state, effect, context) {
       state.allPrintedAbilities = [...state.abilities];
       // The copied card's characteristic-defining lines, read from their words alone.
       state.cdaAbilities = _cdaAbilityTexts(state.abilities, null);
+      // (Its conditional lines and levels: _settleCopies, at the end of the layer.)
       state.conditionalAbilityIndices = null;
+      state.conditionalAbilityConditions = null;
       state.conditionalAbilitiesMet = null;
       state.sagaChapterThresholds = null;
       state.classLevelThresholds = null;

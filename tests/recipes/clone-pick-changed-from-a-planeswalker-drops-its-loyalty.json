@@ -1,0 +1,49 @@
+{
+ "name": "Clone whose pick is changed from Kaito to Grizzly Bears has no loyalty counters",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Kaito, Bane of Nightmares",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "copy": [
+    "@c",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "name": "Grizzly Bears",
+    "power": 2
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "counters": {
+     "$excludes": [
+      "loyalty"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "name": "Mirage Mirror that became Tenacious Hunter has no vigilance or deathtouch of its own accord",
+ "notes": "The copy listed \"As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch\" among its abilities, and the reader of the condition found those words there and took it for met.",
+ "steps": [
+  {
+   "add": "Tenacious Hunter",
+   "as": "o"
+  },
+  {
+   "add": "Mirage Mirror",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Mirage Mirror",
+   "lines": {
+    "As long as a creature": false
+   }
+  },
+  {
+   "perm": "Mirage Mirror",
+   "final": {
+    "name": "Tenacious Hunter",
+    "abilities": {
+     "$excludes": [
+      "Vigilance",
+      "Deathtouch"
+     ]
+    }
+   }
+  }
+ ]
+}

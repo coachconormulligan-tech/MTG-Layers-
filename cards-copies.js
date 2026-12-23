@@ -5,10 +5,11 @@
    every way of becoming a copy: Clone, Mirage Mirror's ability, Mirrorweave, Infinite Reflection, a copy of a copy.
 
    While it is a copy, what it had of its own is kept aside on perm._copied:
-     { key, inputs, card, printed, flags, picks, durations, ts, face, made, unchosen }
+     { key, inputs, card, printed, flags, picks, durations, ts, face, made, unchosen, conditions, loyal }
    key: what it copies, in words; another key is another card, and the picks made for the old one go. printed: its own effects (but
    its COPY effect, which has the "copy…" picker, and its counters). flags / picks: what the parser and the player wrote on the
-   permanent for them. All of it comes back when it stops being a copy.
+   permanent for them. conditions: which copied lines are under a condition (_noteCopiedConditions, engine-bestow-mutate.js). loyal: it
+   entered as a planeswalker, with that loyalty. All of it comes back when it stops being a copy.
    Synced after every change to the board and as it is drawn (cards-durations.js, _doRenderAll), never inside an evaluation: some
    evaluate a board with an effect lifted out for a moment. The engine drops effects that no longer fit (_settleCopies), so an
    evaluation in between is right too. */
@@ -80,8 +81,8 @@ function _copiedKey(copied) {
 function _isAttachmentNote(e) { return !!(e._isEquipTargetEff || e._isAttachHolder); }
 
 /* The effects of the card a permanent is a copy of. It is read as that card added fresh would be; what the parser writes on the
-   permanent lands on the view returned with them, and the rest of the permanent is read live through it. text: the copied text as
-   layer 3 changed it, if it did. */
+   permanent lands on the view returned with them, and the rest of the permanent is read live through it. conditions: its lines under a
+   condition. text: the copied text as layer 3 changed it, if it did. */
 function _parseCopied(perm, copied, text) {
   // (Without reminder text, as a card's own lines are read; and with the choices made for it written in, once it holds them.)
   const chooser = perm._copied && perm._copied.key === _copiedKey(copied) && perm._copied.by === copied.by ? perm : {};
@@ -114,7 +115,15 @@ function _parseCopied(perm, copied, text) {
     e._fromCopy = true;
     e._reparsedEffect = true;   // _effectiveSourceId: the source is right as it is
   }
-  return { effects, view };
+  // Its lines under a condition, by their place in the printed text. (A line that only asks for a choice is gone once it is made: Roaming Throne.)
+  const conditions = new Map(), noted = view._conditionalAbilityConditions;
+  let read = 0;
+  if (noted) view.printedAbilities.forEach((line, i) => {
+    if (!_stripReminderText(Battlefield._writeChoices(chooser, line))) return;
+    if (noted.has(read)) conditions.set(i, noted.get(read));
+    read++;
+  });
+  return { effects, view, conditions };
 }
 
 /* Give a second reading of the same text the picks made on the first: its effects come in the same order. */
@@ -181,6 +190,19 @@ Object.assign(Battlefield, {
     return row && row.abilitySourceId && this.copyRowOf(row.abilitySourceId) === rowId ? row.abilitySourceId : rowId;
   },
 
+  /* The loyalty counters a permanent enters with (none where they can't be put on it, CR 614.17d: Solemnity). */
+  _setLoyalty(perm, n) {
+    if (n && this.counterStop(perm.id, 'loyalty')) n = 0;
+    if (n) {
+      perm.counters.loyalty = n;
+      perm.counterTimestamps.loyalty = perm.timestamp;
+    } else {
+      delete perm.counters.loyalty;
+      delete perm.counterTimestamps.loyalty;
+    }
+    this._invalidate();
+  },
+
   /* The effects a permanent has of its own beside a copy's: not its COPY effect, nor its counters. */
   _ownEffectsBesideCopy(perm) {
     return this.effects.filter(e => e.sourceId === perm.id && !e._fromCopy && !e._isCounterEffect && e.type !== EFFECT_TYPE.COPY);
@@ -200,7 +222,8 @@ Object.assign(Battlefield, {
     if (!rec) return perm._savedCopyChoices && perm._savedCopyChoices.length ? perm._savedCopyChoices.map(c => ({ by: c.by, values: { ...c.values } })) : undefined;
     const out = Object.keys(rec.made).filter(by => this.getPermById(by))
       .map(by => ({ by, values: by === rec.by ? this._choiceValues(perm) : { ...rec.made[by].values } }))
-      .filter(c => c.by !== rec.by || Object.keys(c.values).length);
+      // (Kept for a phased-out one even with nothing chosen: it is a copy again only once it phases in, and does not enter then.)
+      .filter(c => c.by !== rec.by || Object.keys(c.values).length || perm.phasedOut);
     return out.length ? out : undefined;
   },
 
@@ -271,12 +294,17 @@ Object.assign(Battlefield, {
     perm._copied = Object.assign(rec, { key, card: copied, by: copied.by, entered: copied.entered, unchosen });
     const gone = new Set([...own, ...old]);
     this.effects = this.effects.filter(e => !gone.has(e) && !(e.sourceId === perm.id && was && !sameCard && _isAttachmentNote(e)));
-    const { effects, view } = _parseCopied(perm, copied);
+    const { effects, view, conditions } = _parseCopied(perm, copied);
     for (const k of Object.keys(view)) if (_isCopyFlag(k) && view[k] !== undefined) perm[k] = view[k];
     if (sameCard) _carryCopyPicks(old, effects);
     this.effects.push(...effects);
-    Object.assign(rec, { inputs: inputsOf(), count: effects.length });
+    Object.assign(rec, { inputs: inputsOf(), count: effects.length, conditions });
     this._invalidate();
+    // It entered as a planeswalker, with the loyalty printed on that card (CR 306.5b, 707.5): once, as addPermanent does for the card itself.
+    if (copied.entered) {
+      if (!mine && !restoring && (rec.loyal || copied.loyalty)) this._setLoyalty(perm, copied.loyalty);
+      rec.loyal = copied.loyalty > 0;
+    }
     return true;
   },
 
@@ -288,7 +316,9 @@ Object.assign(Battlefield, {
     this._dropCopyPicks(perm, null);
     _takeFace(perm);
     Object.assign(perm, rec.face);
-    if (rec.entered) delete perm.classLevel;   // (it never was that card, CR 717.2b is of one that was)
+    // (It never was that card: CR 717.2b is of one that was.)
+    if (rec.entered) delete perm.classLevel;
+    if (rec.loyal) this._setLoyalty(perm, 0);
     if (!own.length) {
       for (const k of Object.keys(perm)) if (_isCopyFlag(k)) delete perm[k];
       Object.assign(perm, rec.flags, rec.picks);

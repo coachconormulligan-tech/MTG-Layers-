@@ -1,0 +1,1083 @@
+{
+ "name": "Mirage Mirror that became Tenacious Hunter has no vigilance or deathtouch of its own accord",
+ "notes": "The copy listed \"As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch\" among its abilities, and the reader of the condition found those words there and took it for met.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Tenacious Hunter",
+    "as": "o"
+   },
+   {
+    "add": "Mirage Mirror",
+    "as": "m"
+   },
+   {
+    "fire": "@m",
+    "activated": 0,
+    "as": "f"
+   },
+   {
+    "copy": [
+     "@f",
+     "@o"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "conditional": "Mirage Mirror",
+   "lines": {
+    "As long as a creature": false
+   }
+  },
+  {
+   "perm": "Mirage Mirror",
+   "final": {
+    "name": "Tenacious Hunter",
+    "abilities": {
+     "$excludes": [
+      "Vigilance",
+      "Deathtouch"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "3eec0010-52ab-4bf2-b589-e7fd97c290fe",
+     "oracle_id": "8c7436fa-4802-405b-ba45-4e14f14a3d8e",
+     "multiverse_ids": [
+      430825
+     ],
+     "mtgo_id": 64756,
+     "mtgo_foil_id": 64757,
+     "tcgplayer_id": 136661,
+     "cardmarket_id": 298856,
+     "name": "Tenacious Hunter",
+     "lang": "en",
+     "released_at": "2017-07-14",
+     "uri": "https://api.scryfall.com/cards/3eec0010-52ab-4bf2-b589-e7fd97c290fe",
+     "scryfall_uri": "https://scryfall.com/card/hou/136/tenacious-hunter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:46:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "normal": "https://cards.scryfall.io/normal/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "large": "https://cards.scryfall.io/large/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "png": "https://cards.scryfall.io/png/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.png?1783936012",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "grid": "https://cards.scryfall.io/grid/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "display": "https://cards.scryfall.io/display/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "art": "https://cards.scryfall.io/art/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "crop": "https://cards.scryfall.io/crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012"
+     },
+     "mana_cost": "{2}{G}{G}",
+     "cmc": 4,
+     "type_line": "Creature — Crocodile",
+     "oracle_text": "As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch.",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "65ff168b-bb94-47a5-a8f9-4ec6c213e768",
+     "set": "hou",
+     "set_name": "Hour of Devastation",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/65ff168b-bb94-47a5-a8f9-4ec6c213e768",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ahou&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/hou?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3eec0010-52ab-4bf2-b589-e7fd97c290fe/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8c7436fa-4802-405b-ba45-4e14f14a3d8e&unique=prints",
+     "collector_number": "136",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "The crocodiles of the Broken Lands, long used to feeding on undead flesh, eagerly flooded into Naktamun for a taste of something fresher.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Zezhou Chen",
+     "artist_ids": [
+      "810677e5-a502-4c03-b726-78cd808a75d4"
+     ],
+     "illustration_id": "5103082e-2536-4cec-be34-0b2f3570fd43",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28306,
+     "penny_rank": 13578,
+     "prices": {
+      "usd": "0.04",
+      "usd_foil": "0.31",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.16",
+      "tix": "0.05"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=430825&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTenacious%2BHunter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTenacious%2BHunter",
+      "edhrec": "https://edhrec.com/route/?cc=Tenacious+Hunter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F136661%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=298856&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/64756?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "e516bc14-749c-4da6-b5d3-cb5c16316e0c",
+     "oracle_id": "6a84eda1-7e72-4b5a-849f-b6e177565aeb",
+     "multiverse_ids": [],
+     "resource_id": "9430820445881D9A9186E308B9009AD87CA7866AAFEB4111C270A2CDFC0FAF32",
+     "mtgo_id": 150881,
+     "tcgplayer_id": 697574,
+     "cardmarket_id": 891874,
+     "name": "Mirage Mirror",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/e516bc14-749c-4da6-b5d3-cb5c16316e0c",
+     "scryfall_uri": "https://scryfall.com/card/msc/206/mirage-mirror?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:40:15Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "normal": "https://cards.scryfall.io/normal/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "large": "https://cards.scryfall.io/large/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "png": "https://cards.scryfall.io/png/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.png?1783903215",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "grid": "https://cards.scryfall.io/grid/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "display": "https://cards.scryfall.io/display/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "art": "https://cards.scryfall.io/art/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "crop": "https://cards.scryfall.io/crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact",
+     "oracle_text": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set": "msc",
+     "set_name": "Marvel Super Heroes Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e516bc14-749c-4da6-b5d3-cb5c16316e0c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6a84eda1-7e72-4b5a-849f-b6e177565aeb&unique=prints",
+     "collector_number": "206",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"I'm Reed Richards. The ultimate Reed Richards. The one who's finally going to solve everything.\"\n—The Maker",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Sveta Pikul",
+     "artist_ids": [
+      "ae919f24-4a7b-43ff-95f2-fec6dd8b0a40"
+     ],
+     "illustration_id": "07c5af56-9ee7-43ab-9812-91d42f153e3a",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 1336,
+     "penny_rank": 4503,
+     "prices": {
+      "usd": "0.39",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.23",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMirage%2BMirror",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMirage%2BMirror",
+      "edhrec": "https://edhrec.com/route/?cc=Mirage+Mirror"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F697574%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=891874&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/150881?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_2_0_3",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 3,
+    "effectText": "This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Tenacious Hunter",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Crocodile"
+       ],
+       "power": 4,
+       "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 4,
+       "abilities": [],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 4,
+       "manaCost": "{2}{G}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": {},
+       "conditionalAbilityConditions": {},
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Mirage Mirror",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Tenacious Hunter",
+       "imageUri": "https://cards.scryfall.io/small/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Crocodile"
+       ],
+       "printedPower": 4,
+       "printedToughness": 4,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Mirage Mirror",
+       "imageUri": "https://cards.scryfall.io/small/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "3eec0010-52ab-4bf2-b589-e7fd97c290fe",
+     "oracle_id": "8c7436fa-4802-405b-ba45-4e14f14a3d8e",
+     "multiverse_ids": [
+      430825
+     ],
+     "mtgo_id": 64756,
+     "mtgo_foil_id": 64757,
+     "tcgplayer_id": 136661,
+     "cardmarket_id": 298856,
+     "name": "Tenacious Hunter",
+     "lang": "en",
+     "released_at": "2017-07-14",
+     "uri": "https://api.scryfall.com/cards/3eec0010-52ab-4bf2-b589-e7fd97c290fe",
+     "scryfall_uri": "https://scryfall.com/card/hou/136/tenacious-hunter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:46:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "normal": "https://cards.scryfall.io/normal/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "large": "https://cards.scryfall.io/large/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "png": "https://cards.scryfall.io/png/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.png?1783936012",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "grid": "https://cards.scryfall.io/grid/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "display": "https://cards.scryfall.io/display/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "art": "https://cards.scryfall.io/art/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "crop": "https://cards.scryfall.io/crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012"
+     },
+     "mana_cost": "{2}{G}{G}",
+     "cmc": 4,
+     "type_line": "Creature — Crocodile",
+     "oracle_text": "As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch.",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "65ff168b-bb94-47a5-a8f9-4ec6c213e768",
+     "set": "hou",
+     "set_name": "Hour of Devastation",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/65ff168b-bb94-47a5-a8f9-4ec6c213e768",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ahou&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/hou?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3eec0010-52ab-4bf2-b589-e7fd97c290fe/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8c7436fa-4802-405b-ba45-4e14f14a3d8e&unique=prints",
+     "collector_number": "136",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "The crocodiles of the Broken Lands, long used to feeding on undead flesh, eagerly flooded into Naktamun for a taste of something fresher.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Zezhou Chen",
+     "artist_ids": [
+      "810677e5-a502-4c03-b726-78cd808a75d4"
+     ],
+     "illustration_id": "5103082e-2536-4cec-be34-0b2f3570fd43",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28306,
+     "penny_rank": 13578,
+     "prices": {
+      "usd": "0.04",
+      "usd_foil": "0.31",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.16",
+      "tix": "0.05"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=430825&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTenacious%2BHunter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTenacious%2BHunter",
+      "edhrec": "https://edhrec.com/route/?cc=Tenacious+Hunter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F136661%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=298856&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/64756?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": 3,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Tenacious Hunter",
+    "final": {
+     "name": "Tenacious Hunter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Crocodile"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Mirage Mirror",
+    "final": {
+     "name": "Tenacious Hunter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Crocodile"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Mirage Mirror (activated)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "Mirage Mirror (activated)"
+   ],
+   "6": [
+    "Tenacious Hunter",
+    "Tenacious Hunter",
+    "Tenacious Hunter",
+    "Tenacious Hunter"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Tenacious Hunter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Tenacious Hunter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Deathtouch"
+    }
+   },
+   {
+    "source": "Mirage Mirror (activated)",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "target": "Mirage Mirror",
+    "params": {
+     "_copyTargetPermId": "@Tenacious Hunter",
+     "copySource": {
+      "artist": "Zezhou Chen",
+      "artist_ids": [
+       "810677e5-a502-4c03-b726-78cd808a75d4"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 298856,
+      "cmc": 4,
+      "collector_number": "136",
+      "color_identity": [
+       "G"
+      ],
+      "colors": [
+       "G"
+      ],
+      "digital": false,
+      "edhrec_rank": 28306,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "flavor_text": "The crocodiles of the Broken Lands, long used to feeding on undead flesh, eagerly flooded into Naktamun for a taste of something fresher.",
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "3eec0010-52ab-4bf2-b589-e7fd97c290fe",
+      "illustration_id": "5103082e-2536-4cec-be34-0b2f3570fd43",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T09:46:52Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+       "crop": "https://cards.scryfall.io/crop/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+       "display": "https://cards.scryfall.io/display/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+       "grid": "https://cards.scryfall.io/grid/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012",
+       "jpeg": "https://cards.scryfall.io/normal/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+       "large": "https://cards.scryfall.io/large/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+       "normal": "https://cards.scryfall.io/normal/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+       "png": "https://cards.scryfall.io/png/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.png?1783936012",
+       "small": "https://cards.scryfall.io/small/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.jpg?1783936012",
+       "thumb": "https://cards.scryfall.io/thumb/front/3/e/3eec0010-52ab-4bf2-b589-e7fd97c290fe.webp?1783936012"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "not_legal",
+       "commander": "legal",
+       "competitivebrawl": "not_legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "not_legal",
+       "historic": "not_legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "not_legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "not_legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{2}{G}{G}",
+      "mtgo_foil_id": 64757,
+      "mtgo_id": 64756,
+      "multiverse_ids": [
+       430825
+      ],
+      "name": "Tenacious Hunter",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "8c7436fa-4802-405b-ba45-4e14f14a3d8e",
+      "oracle_text": "As long as a creature has a -1/-1 counter on it, this creature has vigilance and deathtouch.",
+      "oversized": false,
+      "penny_rank": 13578,
+      "power": "4",
+      "prices": {
+       "eur": "0.03",
+       "eur_foil": "0.16",
+       "tix": "0.05",
+       "usd": "0.04",
+       "usd_etched": null,
+       "usd_foil": "0.31"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8c7436fa-4802-405b-ba45-4e14f14a3d8e&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/64756?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=298856&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F136661%3Fpage%3D1"
+      },
+      "rarity": "uncommon",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Tenacious+Hunter",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=430825&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTenacious%2BHunter",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTenacious%2BHunter"
+      },
+      "released_at": "2017-07-14",
+      "reprint": false,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/3eec0010-52ab-4bf2-b589-e7fd97c290fe/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/hou?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/hou/136/tenacious-hunter?utm_source=api",
+      "set": "hou",
+      "set_id": "65ff168b-bb94-47a5-a8f9-4ec6c213e768",
+      "set_name": "Hour of Devastation",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ahou&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/65ff168b-bb94-47a5-a8f9-4ec6c213e768",
+      "story_spotlight": false,
+      "tcgplayer_id": 136661,
+      "textless": false,
+      "toughness": "4",
+      "type_line": "Creature — Crocodile",
+      "uri": "https://api.scryfall.com/cards/3eec0010-52ab-4bf2-b589-e7fd97c290fe",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]",
+     "sourceTargeted": true
+    }
+   },
+   {
+    "source": "Tenacious Hunter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Tenacious Hunter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Deathtouch"
+    }
+   }
+  ]
+ }
+}

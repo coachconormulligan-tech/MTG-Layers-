@@ -6513,6 +6513,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // applies one way or the other whatever its condition says.
       if (_branchInfo && (li >= _branchInfo.baseLineCount || _branchInfo.alwaysOnLines.has(li))) continue;
       if (_midAbilityConditions.has(condIdx)) continue;
+      // "You may have this creature enter as a copy of …, except …, if it's a creature, …" (Spark Double): the "if" is of the exception.
+      if (_isCopyEnablingAbility(permanent.printedAbilities[li] || '')) continue;
       // A mode of a permanent's ability is part of that ability: its condition is the mode's own ("It's a green Dinosaur … for as long as
       // it has a saurian counter on it", Sauron, Dino Devotee), not a condition for the card to have the line. (Once the lines were kept
       // in step, this put the mode itself out of the card's abilities; before, the shift put the other mode out.)

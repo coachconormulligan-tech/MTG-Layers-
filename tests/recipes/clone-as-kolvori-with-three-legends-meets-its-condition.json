@@ -1,0 +1,66 @@
+{
+ "name": "Clone as Kolvori, God of Kinship is 6/6 with three legendary creatures of its own controller, the original is not",
+ "notes": "A copy listed the copied card's conditional lines among its abilities whether or not they held, and the inspector dimmed none (COPY dropped the notes on them).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Kolvori, God of Kinship",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Isamaru, Hound of Konda"
+  },
+  {
+   "add": "Zurgo Helmsmasher"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Clone",
+   "lines": {
+    "As long as you control three or more legendary creatures": true
+   }
+  },
+  {
+   "conditional": "Kolvori, God of Kinship",
+   "lines": {
+    "As long as you control three or more legendary creatures": false
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 6,
+    "toughness": 6,
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Kolvori, God of Kinship",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  }
+ ]
+}

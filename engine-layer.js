@@ -718,21 +718,21 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
     // Evaluate which conditional abilities have their conditions met
     // so the UI can show them as active/inactive
-    const finalState = result.final;
-    if (finalState.conditionalAbilityConditions && finalState.conditionalAbilityConditions.size > 0) {
-      const metSet = new Set();
-      const inspState = allStates.get(id);
-      for (const [idx, condFn] of finalState.conditionalAbilityConditions) {
-        try {
-          if (condFn(inspState, _permanentStates(allStates))) metSet.add(idx);
-        } catch(e) { /* condition eval failed, leave as unmet */ }
+    // (each state by its own lines: a copy's base state has the permanent's own, the later ones the copied card's).
+    const metBy = new Map();
+    for (const st of [result.base, result.final, ...result.layers.map(l => l.stateAfter)]) {
+      const conditions = st && st.conditionalAbilityConditions;
+      if (!conditions || !conditions.size) continue;
+      if (!metBy.has(conditions)) {
+        const metSet = new Set();
+        for (const [idx, condFn] of conditions) {
+          try {
+            if (condFn(allStates.get(id), _permanentStates(allStates))) metSet.add(idx);
+          } catch(e) { /* condition eval failed, leave as unmet */ }
+        }
+        metBy.set(conditions, metSet);
       }
-      result.final.conditionalAbilitiesMet = metSet;
-      result.base.conditionalAbilitiesMet = metSet;
-      // Propagate to layer stateAfter snapshots
-      for (const layer of result.layers) {
-        if (layer.stateAfter) layer.stateAfter.conditionalAbilitiesMet = metSet;
-      }
+      st.conditionalAbilitiesMet = metBy.get(conditions);
     }
   }
 

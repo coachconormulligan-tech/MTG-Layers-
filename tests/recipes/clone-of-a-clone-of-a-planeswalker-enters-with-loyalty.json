@@ -1,0 +1,49 @@
+{
+ "name": "Clone copying a Spark Double that copies Jace Beleren enters with Jace's loyalty",
+ "notes": "A copy of a copy: the loyalty number is among the copiable values (CR 707.2, 707.3).",
+ "steps": [
+  {
+   "add": "Jace Beleren",
+   "as": "o"
+  },
+  {
+   "add": "Spark Double",
+   "as": "s"
+  },
+  {
+   "copy": [
+    "@s",
+    "@o"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone B",
+   "final": {
+    "name": "Jace Beleren",
+    "counters": {
+     "loyalty": 3
+    }
+   }
+  },
+  {
+   "perm": "Spark Double A",
+   "final": {
+    "counters": {
+     "loyalty": 3
+    }
+   }
+  }
+ ]
+}

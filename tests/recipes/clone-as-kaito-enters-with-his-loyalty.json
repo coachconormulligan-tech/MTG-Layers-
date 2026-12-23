@@ -1,0 +1,44 @@
+{
+ "name": "Clone as Kaito, Bane of Nightmares enters with 4 loyalty and is a 3/4 Ninja",
+ "notes": "A copy of a planeswalker had no loyalty counters, so Kaito's condition was never met on it. It enters with the printed loyalty (CR 306.5b, 707.5).",
+ "steps": [
+  {
+   "add": "Kaito, Bane of Nightmares",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 3,
+    "toughness": 4,
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Ninja"
+    ],
+    "counters": {
+     "loyalty": 4
+    }
+   }
+  },
+  {
+   "conditional": "Clone",
+   "lines": {
+    "During your turn, as long as this card has one or more loyalty": true
+   }
+  }
+ ]
+}

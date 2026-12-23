@@ -1,0 +1,33 @@
+{
+ "name": "Kolvori turned into Tenacious Hunter by Mirrorweave has the Hunter's conditional line, not hers",
+ "notes": "A copy listed the copied card's conditional lines among its abilities whether or not they held, and the inspector dimmed none (COPY dropped the notes on them).",
+ "steps": [
+  {
+   "add": "Tenacious Hunter",
+   "as": "h"
+  },
+  {
+   "add": "Kolvori, God of Kinship",
+   "as": "o"
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@w",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Kolvori, God of Kinship",
+   "lines": {
+    "As long as a creature": false
+   }
+  }
+ ]
+}

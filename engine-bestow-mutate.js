@@ -134,6 +134,30 @@ function _applyMutateLayer1(Battlefield, allStates, layerResults) {
   }
 }
 
+/* A copy's lines under a condition ("As long as …", "During your turn, …"), told apart as a card's own are (createBaseState): the parser's
+   notes on the copied text (conditions: its line → test, from _parseCopied) by the place of the line among `lines`, the abilities the
+   copy lists. The parser reads the text without reminder text and without an "enter as a copy of" line. */
+function _noteCopiedConditions(state, conditions, lines) {
+  const at = new Map();
+  if (conditions.size) {
+    let read = 0;
+    lines.forEach((line, i) => {
+      if (_isCopyEnablingAbility(line) || !_stripReminderText(line)) return;
+      if (conditions.has(read)) at.set(i, conditions.get(read));
+      read++;
+    });
+  }
+  state.conditionalAbilityIndices = at.size ? new Set(at.keys()) : null;
+  state.conditionalAbilityConditions = at.size ? at : null;
+}
+
+/* What a permanent is a copy of, read again inside an evaluation: nothing is written on the permanent (syncCopies does that). */
+function _readCopied(perm, copied, text) {
+  const quiet = Battlefield._quietDurations;
+  Battlefield._quietDurations = true;
+  try { return _parseCopied(perm, copied, text); } finally { Battlefield._quietDurations = quiet; }
+}
+
 /* What each permanent is a copy of once layer 1 is done (state.copied; not in a mutate stack, whose text is merged). The copied card's
    effects are among Battlefield.effects (syncCopies, cards-copies.js): those of a card it no longer copies are left out here, and the
    effects of its own that were set aside come back when it is a copy no more. */
@@ -148,6 +172,7 @@ function _settleCopies(allStates, currentEffects) {
         name: state.name, supertypes: [...state.supertypes], types: [...state.types], subtypes: [...state.subtypes],
         oracleText: state.oracleText, colors: [...state.colors], power: state.power, toughness: state.toughness,
         manaValue: state.manaValue, manaCost: state.manaCost || '', by: state.copiedBy, entered: _enteredAsCopy(perm, state.copiedBy),
+        loyalty: state.types.includes('Planeswalker') ? parseInt(state.copySource.loyalty, 10) || 0 : 0,
       };
       // Its levels are the copied card's (CR 711.2, 717.2, 722.2), by its own level: the inspector dims the lines it has not reached, and
       // a leveler's are not among its abilities until then.
@@ -157,9 +182,12 @@ function _settleCopies(allStates, currentEffects) {
       state.spacecraftData = _spacecraftData || null;
       // (The side it chose as this copy: none yet when it has only just become one.)
       state.sideData = _sideData || null;
-      state.chosenSide = (_sideData && perm._copied && perm._copied.key === _copiedKey(state.copied) && perm._copied.by === state.copied.by && perm.chosenSide) || null;
-      if (_sideData) state.abilities = state.abilities.filter((_, i) => !_sideData.lines.has(i) || _sideData.lines.get(i) === state.chosenSide);
-      if (_levelerData) state.abilities = state.abilities.filter((_, i) => !(_levelerData.abilityIndexToBracket.get(i) > 0));
+      const synced = perm._copied && perm._copied.key === _copiedKey(state.copied) && perm._copied.by === state.copied.by;
+      state.chosenSide = (_sideData && synced && perm.chosenSide) || null;
+      _noteCopiedConditions(state, synced ? perm._copied.conditions : _readCopied(perm, state.copied).conditions, state.abilities);
+      state.abilities = state.abilities.filter((_, i) => !(state.conditionalAbilityIndices && state.conditionalAbilityIndices.has(i)) &&
+        !(_sideData && _sideData.lines.has(i) && _sideData.lines.get(i) !== state.chosenSide) &&
+        !(_levelerData && _levelerData.abilityIndexToBracket.get(i) > 0));
     }
     if (!perm._copied) continue;
     if (!state.copied || _copiedKey(state.copied) !== perm._copied.key) stale.add(id);
@@ -213,12 +241,17 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
     const perm = allPermanents.find(p => p.id === id);
     if (!perm || !state) continue;
 
-    // A copy: read as the copied card, with the picks made on its effects. Nothing is written on the permanent (syncCopies does that).
+    // A copy: read as the copied card, with the picks made on its effects.
     if (state.copied) {
-      const quiet = Battlefield._quietDurations;
-      Battlefield._quietDurations = true;
-      let read;
-      try { read = _parseCopied(perm, state.copied, state.oracleText).effects; } finally { Battlefield._quietDurations = quiet; }
+      const { effects: read, conditions } = _readCopied(perm, state.copied, state.oracleText);
+      // (Its lines are those of the changed text, each under the condition it has there. A text box exchanged with another permanent's
+      // came without its conditional lines.)
+      if (state.oracleText !== state.copied.oracleText && state.textExchangedTo == null) {
+        state.allPrintedAbilities = [...state.abilities];
+        state.cdaAbilities = _cdaAbilityTexts(state.abilities, null);
+        _noteCopiedConditions(state, conditions, state.abilities);
+        if (state.conditionalAbilityIndices) state.abilities = state.abilities.filter((_, i) => !state.conditionalAbilityIndices.has(i));
+      }
       _carryCopyPicks(copiesOf(id), read);
       const pick = removedTargetIds.get(id);
       for (const ne of read) {

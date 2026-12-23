@@ -1,0 +1,30 @@
+{
+ "name": "Spark Double lists its \"enter as a copy\" line, and so does a Clone of it",
+ "notes": "The \"if it's a creature\" in it made the whole line conditional: dimmed on the card, not on a copy.",
+ "steps": [
+  {
+   "add": "Spark Double",
+   "as": "s"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Spark Double",
+   "lines": {}
+  },
+  {
+   "conditional": "Clone",
+   "lines": {}
+  }
+ ]
+}

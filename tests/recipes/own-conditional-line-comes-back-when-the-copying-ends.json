@@ -1,0 +1,46 @@
+{
+ "name": "Kolvori has her own conditional line again once Mirrorweave is over, and it is dimmed",
+ "notes": "A copy listed the copied card's conditional lines among its abilities whether or not they held, and the inspector dimmed none (COPY dropped the notes on them).",
+ "steps": [
+  {
+   "add": "Tenacious Hunter",
+   "as": "h"
+  },
+  {
+   "add": "Kolvori, God of Kinship",
+   "as": "o"
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@w",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Kolvori, God of Kinship",
+   "lines": {
+    "As long as you control three or more legendary creatures": false
+   }
+  },
+  {
+   "perm": "Kolvori, God of Kinship",
+   "final": {
+    "name": "Kolvori, God of Kinship",
+    "power": 2
+   }
+  }
+ ]
+}
