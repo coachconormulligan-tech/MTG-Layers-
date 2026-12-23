@@ -2100,26 +2100,33 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (_isTriggeredSentence(trimmedBase)) return match;
         let items = listText.split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).map(s => s.trim().replace(/\.+$/, '')).filter(Boolean);
         if (items.length === 0) return match;
-        // Of cards in exile, protection, hexproof and landwalk are each variant those cards have ("Protection from red", "Hexproof from
+        // Of cards in exile or a graveyard, protection, hexproof and landwalk are each variant those cards have ("Protection from red", "Hexproof from
         // white", "Swampwalk"; CR 702.1c), known only as the effect applies: one effect a keyword (variantsFromExile, engine-apply.js).
         const inExile = trimmedBase.match(/\b(an? (?:exiled )?(?:creature )?card (?:exiled with|used to craft|with an?) [^.,]+?) has\b/i);
-        const which = inExile && _exiledCardWords(inExile[1]);
+        // "As long as a creature card with flying is in a graveyard, this creature has flying" (Cairn Wanderer), "creatures you control gain
+        // flying until end of turn if a creature card in your graveyard has flying" (Bleeding Effect). Not Kathril's "put a flying counter".
+        const inGrave = trimmedBase.match(/\ba creature card with [a-z ]+ is in (a|your) graveyard, this [a-z]+ has\b/i)
+          || trimmedBase.match(/^[a-z ]+? gain [a-z ]+? if a creature card in (a|your) graveyard has\b/i);
+        const which = inExile ? _exiledCardWords(inExile[1])
+          : inGrave ? { creature: true, graveyard: inGrave[1].toLowerCase() === 'your' ? 'your' : 'all' } : null;
         const special = [];
         if (which) {
           const srcId = permanent.id;
           // Who gains them: the base sentence's subject ("…, equipped creature has flying" - Eater of Virtue), else the card itself.
-          const subj = trimmedBase.match(/,\s*((?:equipped|enchanted) (?:creature|permanent)) has\b/i);
+          const subj = trimmedBase.match(/,\s*((?:equipped|enchanted) (?:creature|permanent)) has\b/i) || (which.graveyard && trimmedBase.match(/^([a-z ]+?) gain\b/i));
           const subjCtx = subj ? buildAppliesToFromText(subj[1].toLowerCase()) : null;
           const ctx = subjCtx && !subjCtx.isFallback ? subjCtx : { isSelf: true, isTargeted: false, fn: null, selfAffect: true };
           const whose = subj ? subj[1].charAt(0).toUpperCase() + subj[1].slice(1) : card.name;
-          const cards = inExile[1].toLowerCase().replace(/\b(?:this [a-z]+|it)$/, subj ? card.name : 'it');
+          const verb = subj && which.graveyard ? 'gain' : 'has';
+          const cards = which.graveyard ? `the creature cards in ${which.graveyard === 'your' ? 'your graveyard' : 'all graveyards'}`
+            : inExile[1].toLowerCase().replace(/\b(?:this [a-z]+|it)$/, subj ? card.name : 'it');
           for (const item of items) {
             const keyword = item.toLowerCase();
             if (!/^(?:protection|hexproof|landwalk)$/.test(keyword)) continue;
-            const held = () => _exiledCardsOf(which, srcId).some(c => _printedVariants(c, keyword).length > 0);
+            const held = (state, allStates) => _variantCardsOf(which, { sourceId: srcId, ownerId: permanent.controller }, allStates).some(c => _printedVariants(c, keyword).length > 0);
             special.push(held);
             pushEff('6', EFFECT_TYPE.ADD_ABILITY, { variantsFromExile: { keyword, which } }, ctx,
-              `${whose} has each ${keyword === 'protection' ? '"Protection from X"' : keyword + ' ability'} of ${cards}.`, { asLongAsCondition: held });
+              `${whose} ${verb} each ${keyword === 'protection' ? '"Protection from X"' : keyword + ' ability'} of ${cards}.`, { asLongAsCondition: held });
           }
           items = items.filter(i => !/^(?:protection|hexproof|landwalk)$/i.test(i));
         }

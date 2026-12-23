@@ -1,0 +1,86 @@
+{
+  "name": "A graveyard card's keywords are those printed on its front, not a back face's or a level's",
+  "notes": "Memory: project_graveyard_card_keywords_2026-12-23. Scryfall's keyword list has both, and was trusted: Lunarch Veteran (flying is Luminous Phantom's), Student of Warfare (first strike and double strike need level counters), Battle Brawler (first strike only under a condition). Whip Vine's \"Defender; reach\" is a list with a semicolon.",
+  "steps": [
+    {
+      "add": "Cairn Wanderer"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Bleeding Effect",
+      "as": "b"
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Lunarch Veteran // Luminous Phantom"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Student of Warfare"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Battle Brawler"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Whip Vine"
+      ]
+    },
+    {
+      "fire": "@b",
+      "trigger": 0
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Cairn Wanderer",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Reach"
+          ],
+          "$excludes": [
+            "Flying",
+            "First strike",
+            "Double strike"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Reach"
+          ],
+          "$excludes": [
+            "Flying",
+            "First strike",
+            "Double strike"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Cairn Wanderer",
+      "lines": {
+        "As long as a creature card": true
+      }
+    }
+  ]
+}

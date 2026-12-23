@@ -2322,6 +2322,7 @@
     "Cairn Wanderer",
     "Cairn Wanderer",
     "Cairn Wanderer",
+    "Cairn Wanderer",
     "Bleeding Effect (trigger)",
     "Bleeding Effect (trigger)",
     "Bleeding Effect (trigger)",
@@ -2336,6 +2337,38 @@
    ]
   },
   "effects": [
+   {
+    "source": "Cairn Wanderer",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "landwalk",
+      "which": {
+       "creature": true,
+       "graveyard": "all"
+      }
+     }
+    }
+   },
+   {
+    "source": "Cairn Wanderer",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "protection",
+      "which": {
+       "creature": true,
+       "graveyard": "all"
+      }
+     }
+    }
+   },
    {
     "source": "Cairn Wanderer",
     "layer": "4",
@@ -2413,16 +2446,6 @@
     "scope": "targeted",
     "selfTarget": true,
     "params": {
-     "ability": "Landwalk"
-    }
-   },
-   {
-    "source": "Cairn Wanderer",
-    "layer": "6",
-    "type": "add_ability",
-    "scope": "targeted",
-    "selfTarget": true,
-    "params": {
      "ability": "Lifelink"
     }
    },
@@ -2472,6 +2495,21 @@
     "type": "add_ability",
     "scope": "global",
     "params": {
+     "variantsFromExile": {
+      "keyword": "hexproof",
+      "which": {
+       "creature": true,
+       "graveyard": "your"
+      }
+     }
+    }
+   },
+   {
+    "source": "Bleeding Effect (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
      "ability": "Flying"
     }
    },
@@ -2500,15 +2538,6 @@
     "scope": "global",
     "params": {
      "ability": "Deathtouch"
-    }
-   },
-   {
-    "source": "Bleeding Effect (trigger)",
-    "layer": "6",
-    "type": "add_ability",
-    "scope": "global",
-    "params": {
-     "ability": "Hexproof"
     }
    },
    {

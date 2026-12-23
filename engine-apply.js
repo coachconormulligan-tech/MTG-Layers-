@@ -342,11 +342,11 @@ function applyEffect(state, effect, context) {
 
     case EFFECT_TYPE.ADD_ABILITY: {
       // "The same is true for … hexproof, … protection, …" (Death-Mask Duplicant, Rayami): each variant of
-      // that keyword on the exiled cards ("Protection from red", "Hexproof from white"), CR 702.1c.
+      // that keyword on the exiled or graveyard cards ("Protection from red", "Hexproof from white"), CR 702.1c.
       if (P.variantsFromExile) {
         const { keyword, which } = P.variantsFromExile;
         const seen = new Set(state.abilities.map(a => a.toLowerCase()));
-        for (const card of _exiledCardsOf(which, effect.sourceId)) {
+        for (const card of _variantCardsOf(which, effect, effect._allStates)) {
           for (const variant of _printedVariants(card, keyword)) {
             if (seen.has(variant.toLowerCase())) continue;
             seen.add(variant.toLowerCase());

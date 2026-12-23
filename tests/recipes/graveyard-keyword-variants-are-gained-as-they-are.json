@@ -1,0 +1,102 @@
+{
+  "name": "Cairn Wanderer and Bleeding Effect — protection, landwalk and hexproof are gained as the variants the graveyard cards have",
+  "notes": "Memory: project_graveyard_card_keywords_2026-12-23. Rulings: Cairn Wanderer 2007-10-01 \"gains any landwalk abilities and any protection abilities\" of all graveyards (it gained a bare \"Landwalk\" and no protection); Bleeding Effect 2024-07-05 \"creatures you control gain those specific variants\" (hexproof from black gave full hexproof). Bog Wraith and Akroma are the opponent's: Bleeding Effect reads only yours.",
+  "steps": [
+    {
+      "call": [
+        "addPlayer",
+        "Opponent"
+      ]
+    },
+    {
+      "add": "Cairn Wanderer"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Craw Wurm",
+      "controller": "p2"
+    },
+    {
+      "add": "Bleeding Effect",
+      "as": "b"
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Knight of Grace"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p2",
+        "card:Bog Wraith"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p2",
+        "card:Akroma, Angel of Wrath"
+      ]
+    },
+    {
+      "fire": "@b",
+      "trigger": 0
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Cairn Wanderer",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Swampwalk",
+            "Protection from black",
+            "Protection from red",
+            "First strike",
+            "Flying",
+            "Haste"
+          ],
+          "$excludes": [
+            "Landwalk",
+            "Protection",
+            "Shroud"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Hexproof from black",
+            "First strike"
+          ],
+          "$excludes": [
+            "Hexproof",
+            "Flying",
+            "Swampwalk",
+            "Protection from black"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Craw Wurm",
+      "final": {
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "Hexproof from black",
+            "First strike"
+          ]
+        }
+      }
+    }
+  ]
+}

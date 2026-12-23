@@ -1239,16 +1239,12 @@ function _zoneCardHasCycling(card) {
 }
 
 /* Does this card, as it is in a graveyard, have that keyword ("a creature card in your graveyard
-   has flying": Bleeding Effect, Cairn Wanderer)? Read off its print: a keyword is a line of its
-   own or of a keyword list. */
+   has flying": Bleeding Effect, Cairn Wanderer)? Read off its print (_printedKeywords). */
 function _zoneCardHasKeyword(card, keyword) {
-  const kw = keyword.toLowerCase();
-  if ((card.keywords || []).some(k => k.toLowerCase() === kw)) return true;
-  const text = String(card.oracle_text || '').replace(/\([^)]*\)/g, '').toLowerCase();
-  return text.split('\n').some(line => line.split(/,\s*/).some(part => part.trim() === kw || part.trim().startsWith(kw + ' ')));
+  return _printedVariants(card, keyword).length > 0;
 }
 
-/* The keyword abilities printed on a card, as it is in exile (its front face): "Flying", "Protection from red", "Ward {2}". Only lines of
+/* The keyword abilities printed on a card, as it is in exile or a graveyard (its front face): "Flying", "Protection from red", "Ward {2}". Only lines of
    keywords count: not a keyword in a sentence ("As long as …, this creature has first strike"), in reminder text, or under a level or
    station symbol, as those conditions do not apply there (rulings on Rayami, First of the Fallen and Soulflayer). Scryfall's own keyword
    list has the back face's too. */
@@ -1257,7 +1253,8 @@ function _printedKeywords(card) {
   for (const raw of String(_zoneCardFront(card).oracle_text || '').replace(/\([^)]*\)/g, '').split('\n')) {
     let line = raw.trim();
     if (/^(?:level \d|\d+\+ \|)/i.test(line)) break;
-    line = line.replace(/^[\w' -]+ — /, '').replace(/(?:^|,\s*)ward—.*$/i, '');   // ("Menace, ward—Pay 3 life.")
+    // Without an ability word, or what follows a keyword's cost: "Menace, ward—Pay 3 life.", "Flashback {8}{R}{R}. This spell costs …".
+    line = line.replace(/^[\w' -]+ — /, '').replace(/([a-z])—\S.*$/i, '$1').replace(/^([a-z]+ (?:\{[^}]+\})+)\. .*$/i, '$1');
     if (/[.:"]/.test(line)) continue;
     let family = '';
     for (const part of line.split(/[,;]\s*/).map(x => x.trim().replace(/^and (?=from )/i, '')).filter(Boolean)) {
@@ -1294,6 +1291,13 @@ function _exiledCardsOf(which, sourceId) {
   const entries = which.counter ? (Battlefield.exile || []).filter(e => !e.isFaceDown && ((e.counters || {})[which.counter] || 0) > 0)
     : _getImprintedExileEntries(sourceId);
   return entries.map(e => e.card).filter(c => c && (!which.creature || _zoneCardIsCreature(c, 'exile')));
+}
+/* The cards an effect takes keyword variants from (params.variantsFromExile): those exiled ones, or, with `which.graveyard` ('your' or
+   'all'), the creature cards there, as they were when a spell or fired ability got its snapshot. */
+function _variantCardsOf(which, effect, allStates) {
+  if (!which.graveyard) return _exiledCardsOf(which, effect.sourceId);
+  return _graveyardPlayers(which.graveyard, getEffectControllerId(effect, allStates), null, effect)
+    .flatMap(p => p.graveyard || []).filter(c => c && _zoneCardIsCreature(c, 'graveyard'));
 }
 
 /* A count of cards in graveyards, read from its own words ("land card in your graveyard",

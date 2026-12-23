@@ -1,0 +1,69 @@
+{
+  "name": "Cairn Wanderer and Bleeding Effect — only a noncreature card or one without keywords in a graveyard: nothing",
+  "notes": "Memory: project_graveyard_card_keywords_2026-12-23. Darksteel Ingot (indestructible) is no creature card; the printed line is dimmed.",
+  "steps": [
+    {
+      "add": "Cairn Wanderer"
+    },
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Bleeding Effect",
+      "as": "b"
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Darksteel Ingot"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Gray Ogre"
+      ]
+    },
+    {
+      "fire": "@b",
+      "trigger": 0
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Cairn Wanderer",
+      "final": {
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "Flying",
+            "Landwalk",
+            "Protection",
+            "Indestructible"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [],
+          "$excludes": [
+            "Indestructible",
+            "Hexproof",
+            "Flying"
+          ]
+        }
+      }
+    },
+    {
+      "conditional": "Cairn Wanderer",
+      "lines": {
+        "As long as a creature card": false
+      }
+    }
+  ]
+}

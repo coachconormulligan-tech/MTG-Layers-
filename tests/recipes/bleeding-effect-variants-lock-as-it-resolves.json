@@ -1,0 +1,56 @@
+{
+  "name": "Bleeding Effect — cards that enter the graveyard after it was fired change nothing",
+  "notes": "Memory: project_graveyard_card_keywords_2026-12-23. Ruling 2024-07-05: the abilities gained do not change afterwards. The variants are read from the snapshot of the graveyards (_graveyardsFor).",
+  "steps": [
+    {
+      "add": "Grizzly Bears"
+    },
+    {
+      "add": "Bleeding Effect",
+      "as": "b"
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Knight of Grace"
+      ]
+    },
+    {
+      "fire": "@b",
+      "trigger": 0
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Slippery Bogle"
+      ]
+    },
+    {
+      "call": [
+        "addToGraveyard",
+        "p1",
+        "card:Serra Angel"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears",
+      "final": {
+        "abilities": {
+          "$includes": [
+            "Hexproof from black",
+            "First strike"
+          ],
+          "$excludes": [
+            "Hexproof",
+            "Flying",
+            "Vigilance"
+          ]
+        }
+      }
+    }
+  ]
+}
