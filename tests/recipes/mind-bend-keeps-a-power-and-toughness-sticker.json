@@ -1,0 +1,52 @@
+{
+ "name": "Mind Bend on a stickered Kird Ape: the sticker stays",
+ "notes": "A sticker is no part of the text: its effect was dropped as the changed text was read again.",
+ "steps": [
+  {
+   "add": "Swamp",
+   "as": "Swamp"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "Kird Ape"
+  },
+  {
+   "call": [
+    "addSticker",
+    "@Kird Ape",
+    {
+     "kind": "pt",
+     "power": 4,
+     "toughness": 4
+    }
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Kird Ape",
+    [
+     {
+      "from": "Forest",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Kird Ape",
+   "final": {
+    "power": 5,
+    "toughness": 6
+   }
+  }
+ ]
+}

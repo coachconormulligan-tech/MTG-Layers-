@@ -1,0 +1,759 @@
+{
+ "name": "Mind Bend on Kazandu Tuskcaller lists no level lines at level 0",
+ "notes": "A text change relisted every line.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Kazandu Tuskcaller",
+    "as": "o"
+   },
+   {
+    "add": "Mind Bend",
+    "as": "m",
+    "spell": true
+   },
+   {
+    "call": [
+     "setTextChangeConfig",
+     "@m",
+     "@o",
+     [
+      {
+       "from": "green",
+       "to": "red"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Kazandu Tuskcaller",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": [
+     "Level up {1}{G}"
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "f5453591-6377-40de-892c-e8dd46687d11",
+     "oracle_id": "ee60ccae-b3ae-47a1-a0bb-2fe51645e95d",
+     "multiverse_ids": [
+      519231
+     ],
+     "mtgo_id": 89493,
+     "tcgplayer_id": 236290,
+     "cardmarket_id": 559106,
+     "name": "Kazandu Tuskcaller",
+     "lang": "en",
+     "released_at": "2021-04-23",
+     "uri": "https://api.scryfall.com/cards/f5453591-6377-40de-892c-e8dd46687d11",
+     "scryfall_uri": "https://scryfall.com/card/c21/196/kazandu-tuskcaller?utm_source=api",
+     "layout": "leveler",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:25:32Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.jpg?1783927532",
+      "normal": "https://cards.scryfall.io/normal/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.jpg?1783927532",
+      "large": "https://cards.scryfall.io/large/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.jpg?1783927532",
+      "png": "https://cards.scryfall.io/png/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.png?1783927532",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.jpg?1783927532",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.jpg?1783927532",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.webp?1783927532",
+      "grid": "https://cards.scryfall.io/grid/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.webp?1783927532",
+      "display": "https://cards.scryfall.io/display/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.webp?1783927532",
+      "art": "https://cards.scryfall.io/art/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.webp?1783927532",
+      "crop": "https://cards.scryfall.io/crop/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.webp?1783927532",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.jpg?1783927532"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Human Shaman",
+     "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-5\n1/1\n{T}: Create a 3/3 green Elephant creature token.\nLEVEL 6+\n1/1\n{T}: Create two 3/3 green Elephant creature tokens.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Level Up"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "663b1e39-8a41-4a9d-bfd8-63a71b04f4f9",
+       "component": "token",
+       "name": "Elephant",
+       "type_line": "Token Creature — Elephant",
+       "uri": "https://api.scryfall.com/cards/663b1e39-8a41-4a9d-bfd8-63a71b04f4f9"
+      },
+      {
+       "object": "related_card",
+       "id": "f5453591-6377-40de-892c-e8dd46687d11",
+       "component": "combo_piece",
+       "name": "Kazandu Tuskcaller",
+       "type_line": "Creature — Human Shaman",
+       "uri": "https://api.scryfall.com/cards/f5453591-6377-40de-892c-e8dd46687d11"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "27bf6dbd-a9e1-4904-afa7-d28fc7745c4f",
+     "set": "c21",
+     "set_name": "Commander 2021",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/27bf6dbd-a9e1-4904-afa7-d28fc7745c4f",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac21&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c21?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/f5453591-6377-40de-892c-e8dd46687d11/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aee60ccae-b3ae-47a1-a0bb-2fe51645e95d&unique=prints",
+     "collector_number": "196",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mike Bierek",
+     "artist_ids": [
+      "e5f52ef5-1a2e-4128-90b0-ccc71cd47ea7"
+     ],
+     "illustration_id": "412fc988-9ae3-4ac7-afe8-58f10e205ef5",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 14942,
+     "penny_rank": 7383,
+     "prices": {
+      "usd": "0.32",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=519231&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKazandu%2BTuskcaller",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKazandu%2BTuskcaller",
+      "edhrec": "https://edhrec.com/route/?cc=Kazandu+Tuskcaller"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F236290%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=559106&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/89493?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "692a5bfa-9a50-4610-acd7-19fc0a53f798",
+     "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a",
+     "multiverse_ids": [
+      129644
+     ],
+     "mtgo_id": 27024,
+     "mtgo_foil_id": 27025,
+     "tcgplayer_id": 15216,
+     "cardmarket_id": 16257,
+     "name": "Mind Bend",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/692a5bfa-9a50-4610-acd7-19fc0a53f798",
+     "scryfall_uri": "https://scryfall.com/card/10e/93/mind-bend?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:44:14Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "large": "https://cards.scryfall.io/large/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "png": "https://cards.scryfall.io/png/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.png?1783943054",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "display": "https://cards.scryfall.io/display/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "art": "https://cards.scryfall.io/art/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054"
+     },
+     "mana_cost": "{U}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another. (For example, you may change \"nonblack creature\" to \"nongreen creature\" or \"forestwalk\" to \"islandwalk.\" This effect lasts indefinitely.)",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/692a5bfa-9a50-4610-acd7-19fc0a53f798/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad8377869-f8f7-4b4b-93ad-3ad3c4826b1a&unique=prints",
+     "collector_number": "93",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mike Dringenberg",
+     "artist_ids": [
+      "a1407afa-0f54-43f8-938b-88b268074f91"
+     ],
+     "illustration_id": "f4abcb52-e241-4b96-a6ac-6066fe665f93",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 15741,
+     "penny_rank": 15285,
+     "prices": {
+      "usd": "3.28",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.12",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129644&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMind%2BBend",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMind%2BBend",
+      "edhrec": "https://edhrec.com/route/?cc=Mind+Bend"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15216%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16257&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27024?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 2,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": {
+     "textChange": {
+      "targetId": "perm_1",
+      "replacements": [
+       {
+        "from": "green",
+        "to": "red"
+       }
+      ]
+     }
+    },
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Kazandu Tuskcaller",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Human",
+         "Shaman"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "Level up {1}{G}"
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Level up {1}{G}\nLEVEL 2-5\n1/1\n{T}: Create a 3/3 green Elephant creature token.\nLEVEL 6+\n1/1\n{T}: Create two 3/3 green Elephant creature tokens.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Level up {1}{G}",
+         "LEVEL 2-5",
+         "1/1",
+         "{T}: Create a 3/3 green Elephant creature token.",
+         "LEVEL 6+",
+         "1/1",
+         "{T}: Create two 3/3 green Elephant creature tokens."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": {
+         "brackets": [
+          {
+           "min": 0,
+           "max": 0,
+           "power": 1,
+           "toughness": 1,
+           "abilityIndices": [
+            0
+           ]
+          },
+          {
+           "min": 2,
+           "max": 5,
+           "power": 1,
+           "toughness": 1,
+           "abilityIndices": [
+            3
+           ]
+          },
+          {
+           "min": 6,
+           "max": null,
+           "power": 1,
+           "toughness": 1,
+           "abilityIndices": [
+            6
+           ]
+          }
+         ],
+         "abilityIndexToBracket": {},
+         "levelUpLineIndex": 0
+        },
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Kazandu Tuskcaller",
+       "imageUri": "https://cards.scryfall.io/small/front/f/5/f5453591-6377-40de-892c-e8dd46687d11.jpg?1783927532",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Shaman"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Kazandu Tuskcaller",
+    "final": {
+     "name": "Kazandu Tuskcaller",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Shaman"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Level up {1}{G}"
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "3": [
+      "Mind Bend"
+     ]
+    }
+   },
+   {
+    "perm": "Mind Bend",
+    "final": {
+     "name": "Mind Bend",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "3": [
+    "Mind Bend"
+   ],
+   "6": [
+    "Kazandu Tuskcaller",
+    "Kazandu Tuskcaller"
+   ],
+   "7b": [
+    "Kazandu Tuskcaller",
+    "Kazandu Tuskcaller"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Kazandu Tuskcaller",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Kazandu Tuskcaller",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Kazandu Tuskcaller",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "{T}: Create a 3/3 green Elephant creature token."
+    }
+   },
+   {
+    "source": "Kazandu Tuskcaller",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "{T}: Create two 3/3 green Elephant creature tokens."
+    }
+   },
+   {
+    "source": "Mind Bend",
+    "layer": "3",
+    "type": "text_change",
+    "scope": "targeted",
+    "target": "Kazandu Tuskcaller",
+    "params": {
+     "changeType": "color_or_land",
+     "replacements": [
+      {
+       "from": "green",
+       "to": "red"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

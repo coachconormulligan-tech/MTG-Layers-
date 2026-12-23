@@ -1,0 +1,41 @@
+{
+ "name": "Windreaver's switch, fired once, under Mind Bend: 3/1",
+ "notes": "The fired switch is the only one, before and after a text change.",
+ "steps": [
+  {
+   "add": "Windreaver",
+   "as": "Windreaver"
+  },
+  {
+   "fire": "@Windreaver",
+   "activated": 3
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Windreaver",
+    [
+     {
+      "from": "blue",
+      "to": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Windreaver",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  }
+ ]
+}

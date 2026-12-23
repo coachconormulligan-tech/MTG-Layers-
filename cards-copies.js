@@ -126,13 +126,15 @@ function _parseCopied(perm, copied, text) {
   return { effects, view, conditions };
 }
 
-/* Give a second reading of the same text the picks made on the first: its effects come in the same order. */
+/* Give a second reading of the same text the picks made on the first: its effects come in the same order. Returns whether they did, so that
+   every pick was carried over. */
 function _carryCopyPicks(from, to) {
   if (from.length !== to.length || !from.every((e, i) => e.type === to[i].type && e.scope === to[i].scope)) {
     // (A choice made after it was attached can give it other effects: what it is attached to stays, Phantasmal Terrain.)
     const on = from.find(e => e.scope === 'targeted' && e.targetId && !e.selfTarget && !_isAttachmentNote(e));
     if (on) for (const n of to) if (n.scope === 'targeted' && !n.selfTarget && n._targetSlot === undefined && n.modalModeIndex === undefined) Object.assign(n, { targetId: on.targetId, timestamp: on.timestamp });
-    return;
+    Battlefield._carryModalModes(from, to);
+    return false;
   }
   from.forEach((e, i) => {
     const n = to[i];
@@ -143,6 +145,7 @@ function _carryCopyPicks(from, to) {
       if (e.params && n.params && e.params[k] != null) n.params[k] = e.params[k];
     }
   });
+  return true;
 }
 
 Object.assign(Battlefield, {

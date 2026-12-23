@@ -1,0 +1,89 @@
+{
+ "name": "\"Switch … power and toughness\" in an ability switches nothing until it is fired",
+ "notes": "It was read as a static effect: Windreaver was 3/1, Phantasmal Fiend 5/1, and Mannichi would switch every creature. A text change added a second switch, so Windreaver went back to 1/3.",
+ "steps": [
+  {
+   "add": "Windreaver",
+   "as": "Windreaver"
+  },
+  {
+   "add": "Phantasmal Fiend",
+   "as": "Phantasmal Fiend"
+  },
+  {
+   "add": "Mannichi, the Fevered Dream",
+   "as": "Mannichi, the Fevered Dream"
+  },
+  {
+   "add": "Crookclaw Transmuter",
+   "as": "Crookclaw Transmuter"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "Hill Giant"
+  },
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Windreaver",
+    [
+     {
+      "from": "Forest",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "+1/+0"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Windreaver",
+   "final": {
+    "power": 1,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Phantasmal Fiend",
+   "final": {
+    "power": 1,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Mannichi, the Fevered Dream",
+   "final": {
+    "power": 1,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Crookclaw Transmuter",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  }
+ ]
+}

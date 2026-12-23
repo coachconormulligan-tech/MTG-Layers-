@@ -1,0 +1,60 @@
+{
+ "name": "Mind Bend on Gemrazer over Elvish Archdruid gives the other Elf +1/+1 once",
+ "notes": "Each card of the stack used to read the whole merged text again.",
+ "steps": [
+  {
+   "add": "Elvish Archdruid",
+   "as": "o"
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "Llanowar Elves"
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@o",
+    "top"
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@g",
+    [
+     {
+      "from": "black",
+      "to": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

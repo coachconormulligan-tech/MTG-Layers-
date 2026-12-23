@@ -1,0 +1,81 @@
+{
+ "name": "Mind Bend on Gemrazer over a Clone of Kird Ape: 5/6 with a Swamp",
+ "notes": "The buried copy's text is changed too.",
+ "steps": [
+  {
+   "add": "Swamp",
+   "as": "Swamp"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@c",
+    "top"
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@g",
+    [
+     {
+      "from": "Forest",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Gemrazer",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Swamp": true
+   }
+  },
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 5,
+    "toughness": 6,
+    "abilities": [
+     "Mutate {1}{G}{G}",
+     "Reach, trample",
+     "Whenever this creature mutates, destroy target artifact or enchantment an opponent controls."
+    ]
+   }
+  },
+  {
+   "perm": "Kird Ape",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

@@ -145,12 +145,13 @@ function endedDurations() {
 
 // What the row of each permanent asks it to choose, the value chosen, what a copy's row says was never chosen, and the Class level
 // it shows (cards-copies.js). Kept out of the summary; "choices" asserts read them. And its lines under a condition, as the inspector
-// dims them or not ("conditional" asserts); listed: also among its abilities, which none should be.
+// dims them or not ("conditional" asserts); listed: also among its abilities, there or in the box
+// of any layer, which none should be.
 function choiceRows() {
   const conditional = (p) => {
-    const s = p.isManualEffect ? null : (evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, p.id) || {}).final;
+    const { final: s, layers = [] } = (!p.isManualEffect && evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, p.id)) || {};
     return [...(s && s.conditionalAbilityIndices) || []].map(i => ({ text: s.allPrintedAbilities[i], met: !!(s.conditionalAbilitiesMet && s.conditionalAbilitiesMet.has(i)),
-      listed: s.abilities.includes(s.allPrintedAbilities[i]) }));
+      listed: [s, ...layers.map(l => l.stateAfter)].some(x => x.abilities.includes(s.allPrintedAbilities[i])) }));
   };
   return Battlefield.permanents.map(p => ({ conditional: conditional(p), perm: p.name + (p.label ? ' ' + p.label : ''),
     chosen: Object.fromEntries(FACE_CHOICE_KEYS.filter(([needs]) => p[needs]).map(([, value]) => [CHOICE_WORDS[value], p[value] || null])),

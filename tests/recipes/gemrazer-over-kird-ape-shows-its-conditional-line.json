@@ -1,0 +1,46 @@
+{
+ "name": "Gemrazer mutated over Kird Ape lists its line lit with a Forest",
+ "notes": "CR 702.140e: the mutated permanent has the buried card's abilities.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@o",
+    "top"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Gemrazer",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": true
+   }
+  },
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 5,
+    "toughness": 6,
+    "abilities": [
+     "Mutate {1}{G}{G}",
+     "Reach, trample",
+     "Whenever this creature mutates, destroy target artifact or enchantment an opponent controls."
+    ]
+   }
+  }
+ ]
+}

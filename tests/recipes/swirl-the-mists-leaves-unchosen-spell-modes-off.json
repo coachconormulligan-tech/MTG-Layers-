@@ -1,0 +1,45 @@
+{
+ "name": "Swirl the Mists over a modal spell: the modes not chosen stay off",
+ "notes": "The changed text was read again with every mode on: Goblin War Party on its first mode gave +1/+1 and haste.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears"
+  },
+  {
+   "add": "Goblin War Party",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@s",
+    [
+     0
+    ]
+   ]
+  },
+  {
+   "add": "Swirl the Mists",
+   "as": "sw"
+  },
+  {
+   "call": [
+    "setSwirlColor",
+    "@sw",
+    "blue"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

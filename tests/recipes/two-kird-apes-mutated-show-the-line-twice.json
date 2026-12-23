@@ -1,0 +1,43 @@
+{
+ "name": "Two mutated Kird Apes are 3/5, each line shown",
+ "notes": "Both abilities apply (CR 702.140e).",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o2"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@o2",
+    "@o",
+    "top"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Kird Ape B",
+   "lines": {
+    "This creature gets +1/+2": true,
+    "This creature gets +1/+2 as long as you control a Forest": true
+   }
+  },
+  {
+   "perm": "Kird Ape B",
+   "final": {
+    "power": 3,
+    "toughness": 5,
+    "abilities": []
+   }
+  }
+ ]
+}

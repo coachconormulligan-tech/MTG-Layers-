@@ -1,0 +1,53 @@
+{
+ "name": "Captain James T. Kirk under Mind Bend is 2/2",
+ "notes": "\"…, choose one. If you have no cards in hand, choose one or more instead.\" has a sentence after the choice: his third mode stayed on the card and a text change made him 3/2.",
+ "steps": [
+  {
+   "add": "Captain James T. Kirk",
+   "as": "Captain James T. Kirk"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Captain James T. Kirk",
+    [
+     {
+      "from": "red",
+      "to": "blue"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Captain James T. Kirk",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "• Create a 1/1 blue Officer creature token."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

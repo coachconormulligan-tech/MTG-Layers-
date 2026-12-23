@@ -1,0 +1,40 @@
+{
+ "name": "Mind Bend on Kazandu Tuskcaller lists no level lines at level 0",
+ "notes": "A text change relisted every line.",
+ "steps": [
+  {
+   "add": "Kazandu Tuskcaller",
+   "as": "o"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@o",
+    [
+     {
+      "from": "green",
+      "to": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Kazandu Tuskcaller",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": [
+     "Level up {1}{G}"
+    ]
+   }
+  }
+ ]
+}

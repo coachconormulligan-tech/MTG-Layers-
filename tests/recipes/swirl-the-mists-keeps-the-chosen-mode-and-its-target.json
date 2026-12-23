@@ -1,0 +1,66 @@
+{
+ "name": "Swirl the Mists over Selesnya Charm: the chosen mode and its target stay",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "Hill Giant"
+  },
+  {
+   "add": "Selesnya Charm",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@s",
+    [
+     0
+    ]
+   ]
+  },
+  {
+   "call": [
+    "setModalModeTarget",
+    "@s",
+    0,
+    "@Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Swirl the Mists",
+   "as": "sw"
+  },
+  {
+   "call": [
+    "setSwirlColor",
+    "@sw",
+    "blue"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": [
+     "Trample"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

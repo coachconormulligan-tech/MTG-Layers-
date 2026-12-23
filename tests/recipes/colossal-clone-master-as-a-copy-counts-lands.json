@@ -1,0 +1,74 @@
+{
+ "name": "Colossal Clone Master as a copy of Hill Giant, and a Clone of it, count lands, also under Mind Bend",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Island",
+   "as": "Island"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "Hill Giant"
+  },
+  {
+   "add": "Colossal Clone Master",
+   "as": "ccm"
+  },
+  {
+   "add": "Clone",
+   "as": "Clone"
+  },
+  {
+   "copy": [
+    "@ccm",
+    "@Hill Giant"
+   ]
+  },
+  {
+   "copy": [
+    "@Clone",
+    "@ccm"
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Clone",
+    [
+     {
+      "from": "Forest",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Colossal Clone Master A",
+   "final": {
+    "name": "Hill Giant",
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "name": "Hill Giant",
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

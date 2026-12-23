@@ -1,0 +1,1752 @@
+{
+ "name": "Mind Bend on a Clone of a Clone, whose text has none of its words: unchanged",
+ "notes": "",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Clone",
+    "as": "c1"
+   },
+   {
+    "add": "Colossal Clone Master",
+    "as": "ccm"
+   },
+   {
+    "add": "Mirage Mirror",
+    "as": "Mirage Mirror"
+   },
+   {
+    "copy": [
+     "@c1",
+     "@ccm"
+    ]
+   },
+   {
+    "add": "Mind Bend",
+    "as": "mb",
+    "spell": true
+   },
+   {
+    "call": [
+     "setTextChangeConfig",
+     "@mb",
+     "@c1",
+     [
+      {
+       "from": "red",
+       "to": "blue"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\""
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+     "multiverse_ids": [
+      370622
+     ],
+     "mtgo_id": 49591,
+     "mtgo_foil_id": 49592,
+     "tcgplayer_id": 69958,
+     "cardmarket_id": 262938,
+     "name": "Clone",
+     "lang": "en",
+     "released_at": "2013-07-19",
+     "uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "scryfall_uri": "https://scryfall.com/card/m14/47/clone?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:52:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "large": "https://cards.scryfall.io/large/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "png": "https://cards.scryfall.io/png/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.png?1783939937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "display": "https://cards.scryfall.io/display/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "art": "https://cards.scryfall.io/art/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set": "m14",
+     "set_name": "Magic 2014",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am14&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m14?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42226b87-0746-4ebf-9fd0-108d508462af&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "He knows your strengths, your weaknesses, and the shape of that unfortunate birthmark on your backside.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "2d71423d-b095-47bd-bf25-0723bd5b9d82",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3646,
+     "penny_rank": 7245,
+     "prices": {
+      "usd": "0.63",
+      "usd_foil": "1.52",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "1.03",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=370622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DClone",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DClone",
+      "edhrec": "https://edhrec.com/route/?cc=Clone"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F69958%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=262938&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/49591?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+     "oracle_id": "94fee2cf-7604-48fa-9d3c-03ca4af0edfd",
+     "multiverse_ids": [],
+     "resource_id": "67228035C2D35B505035E9D44197D0BFC22F526126ADD45FF5E2473C10D6C46F",
+     "mtgo_id": 156860,
+     "tcgplayer_id": 727610,
+     "cardmarket_id": 920227,
+     "name": "Colossal Clone Master",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+     "scryfall_uri": "https://scryfall.com/card/trc/38/colossal-clone-master?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-29T13:39:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "normal": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "large": "https://cards.scryfall.io/large/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "png": "https://cards.scryfall.io/png/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.png?1793281192",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "grid": "https://cards.scryfall.io/grid/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "display": "https://cards.scryfall.io/display/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "art": "https://cards.scryfall.io/art/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "crop": "https://cards.scryfall.io/crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192"
+     },
+     "mana_cost": "{5}{U}",
+     "cmc": 6,
+     "type_line": "Creature — Giant",
+     "oracle_text": "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\"",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Strange new worlds"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set": "trc",
+     "set_name": "Star Trek Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A94fee2cf-7604-48fa-9d3c-03ca4af0edfd&unique=prints",
+     "collector_number": "38",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joel Chaim Holtzman",
+     "artist_ids": [
+      "315ae651-bcb1-46f1-a7b0-d999d5987e2d"
+     ],
+     "illustration_id": "f8dfc1a1-1c55-448b-b106-e9369348a317",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 19855,
+     "preview": {
+      "source": "Good Luck High Five",
+      "source_uri": "https://www.youtube.com/watch?v=io9Eaz6kBP0",
+      "previewed_at": "2026-10-29"
+     },
+     "prices": {
+      "usd": "0.33",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.29",
+      "eur_foil": null,
+      "tix": "1.16"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster",
+      "edhrec": "https://edhrec.com/route/?cc=Colossal+Clone+Master"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F727610%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=920227&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/156860?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_2",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+     "oracle_id": "94fee2cf-7604-48fa-9d3c-03ca4af0edfd",
+     "multiverse_ids": [],
+     "resource_id": "67228035C2D35B505035E9D44197D0BFC22F526126ADD45FF5E2473C10D6C46F",
+     "mtgo_id": 156860,
+     "tcgplayer_id": 727610,
+     "cardmarket_id": 920227,
+     "name": "Colossal Clone Master",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+     "scryfall_uri": "https://scryfall.com/card/trc/38/colossal-clone-master?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-29T13:39:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "normal": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "large": "https://cards.scryfall.io/large/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "png": "https://cards.scryfall.io/png/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.png?1793281192",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "grid": "https://cards.scryfall.io/grid/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "display": "https://cards.scryfall.io/display/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "art": "https://cards.scryfall.io/art/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "crop": "https://cards.scryfall.io/crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192"
+     },
+     "mana_cost": "{5}{U}",
+     "cmc": 6,
+     "type_line": "Creature — Giant",
+     "oracle_text": "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\"",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Strange new worlds"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set": "trc",
+     "set_name": "Star Trek Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A94fee2cf-7604-48fa-9d3c-03ca4af0edfd&unique=prints",
+     "collector_number": "38",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joel Chaim Holtzman",
+     "artist_ids": [
+      "315ae651-bcb1-46f1-a7b0-d999d5987e2d"
+     ],
+     "illustration_id": "f8dfc1a1-1c55-448b-b106-e9369348a317",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 19855,
+     "preview": {
+      "source": "Good Luck High Five",
+      "source_uri": "https://www.youtube.com/watch?v=io9Eaz6kBP0",
+      "previewed_at": "2026-10-29"
+     },
+     "prices": {
+      "usd": "0.33",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.29",
+      "eur_foil": null,
+      "tix": "1.16"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster",
+      "edhrec": "https://edhrec.com/route/?cc=Colossal+Clone+Master"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F727610%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=920227&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/156860?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "e516bc14-749c-4da6-b5d3-cb5c16316e0c",
+     "oracle_id": "6a84eda1-7e72-4b5a-849f-b6e177565aeb",
+     "multiverse_ids": [],
+     "resource_id": "9430820445881D9A9186E308B9009AD87CA7866AAFEB4111C270A2CDFC0FAF32",
+     "mtgo_id": 150881,
+     "tcgplayer_id": 697574,
+     "cardmarket_id": 891874,
+     "name": "Mirage Mirror",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/e516bc14-749c-4da6-b5d3-cb5c16316e0c",
+     "scryfall_uri": "https://scryfall.com/card/msc/206/mirage-mirror?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:40:15Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "normal": "https://cards.scryfall.io/normal/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "large": "https://cards.scryfall.io/large/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "png": "https://cards.scryfall.io/png/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.png?1783903215",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "grid": "https://cards.scryfall.io/grid/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "display": "https://cards.scryfall.io/display/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "art": "https://cards.scryfall.io/art/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "crop": "https://cards.scryfall.io/crop/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.webp?1783903215",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact",
+     "oracle_text": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set": "msc",
+     "set_name": "Marvel Super Heroes Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e516bc14-749c-4da6-b5d3-cb5c16316e0c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6a84eda1-7e72-4b5a-849f-b6e177565aeb&unique=prints",
+     "collector_number": "206",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"I'm Reed Richards. The ultimate Reed Richards. The one who's finally going to solve everything.\"\n—The Maker",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Sveta Pikul",
+     "artist_ids": [
+      "ae919f24-4a7b-43ff-95f2-fec6dd8b0a40"
+     ],
+     "illustration_id": "07c5af56-9ee7-43ab-9812-91d42f153e3a",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 1336,
+     "penny_rank": 4503,
+     "prices": {
+      "usd": "0.39",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.23",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMirage%2BMirror",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMirage%2BMirror",
+      "edhrec": "https://edhrec.com/route/?cc=Mirage+Mirror"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F697574%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=891874&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/150881?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "692a5bfa-9a50-4610-acd7-19fc0a53f798",
+     "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a",
+     "multiverse_ids": [
+      129644
+     ],
+     "mtgo_id": 27024,
+     "mtgo_foil_id": 27025,
+     "tcgplayer_id": 15216,
+     "cardmarket_id": 16257,
+     "name": "Mind Bend",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/692a5bfa-9a50-4610-acd7-19fc0a53f798",
+     "scryfall_uri": "https://scryfall.com/card/10e/93/mind-bend?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:44:14Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "large": "https://cards.scryfall.io/large/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "png": "https://cards.scryfall.io/png/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.png?1783943054",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "display": "https://cards.scryfall.io/display/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "art": "https://cards.scryfall.io/art/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054"
+     },
+     "mana_cost": "{U}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another. (For example, you may change \"nonblack creature\" to \"nongreen creature\" or \"forestwalk\" to \"islandwalk.\" This effect lasts indefinitely.)",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/692a5bfa-9a50-4610-acd7-19fc0a53f798/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad8377869-f8f7-4b4b-93ad-3ad3c4826b1a&unique=prints",
+     "collector_number": "93",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mike Dringenberg",
+     "artist_ids": [
+      "a1407afa-0f54-43f8-938b-88b268074f91"
+     ],
+     "illustration_id": "f4abcb52-e241-4b96-a6ac-6066fe665f93",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 15741,
+     "penny_rank": 15285,
+     "prices": {
+      "usd": "3.28",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.12",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129644&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMind%2BBend",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMind%2BBend",
+      "edhrec": "https://edhrec.com/route/?cc=Mind+Bend"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15216%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16257&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27024?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 4,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": {
+     "textChange": {
+      "targetId": "perm_1",
+      "replacements": [
+       {
+        "from": "red",
+        "to": "blue"
+       }
+      ]
+     }
+    },
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Colossal Clone Master",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Giant"
+        ],
+        "power": 0,
+        "toughness": 0,
+        "basePower": 0,
+        "baseToughness": 0,
+        "abilities": [
+         "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\""
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 6,
+        "manaCost": "{5}{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": true,
+        "copySource": {
+         "object": "card",
+         "id": "1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+         "oracle_id": "94fee2cf-7604-48fa-9d3c-03ca4af0edfd",
+         "multiverse_ids": [],
+         "resource_id": "67228035C2D35B505035E9D44197D0BFC22F526126ADD45FF5E2473C10D6C46F",
+         "mtgo_id": 156860,
+         "tcgplayer_id": 727610,
+         "cardmarket_id": 920227,
+         "name": "Colossal Clone Master",
+         "lang": "en",
+         "released_at": "2026-11-13",
+         "uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+         "scryfall_uri": "https://scryfall.com/card/trc/38/colossal-clone-master?utm_source=api",
+         "layout": "normal",
+         "highres_image": true,
+         "image_status": "highres_scan",
+         "image_updated_at": "2026-10-29T13:39:52Z",
+         "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+          "normal": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+          "large": "https://cards.scryfall.io/large/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+          "png": "https://cards.scryfall.io/png/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.png?1793281192",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+          "border_crop": "https://cards.scryfall.io/border_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+          "thumb": "https://cards.scryfall.io/thumb/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+          "grid": "https://cards.scryfall.io/grid/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+          "display": "https://cards.scryfall.io/display/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+          "art": "https://cards.scryfall.io/art/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+          "crop": "https://cards.scryfall.io/crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+          "jpeg": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192"
+         },
+         "mana_cost": "{5}{U}",
+         "cmc": 6,
+         "type_line": "Creature — Giant",
+         "oracle_text": "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\"",
+         "power": "0",
+         "toughness": "0",
+         "colors": [
+          "U"
+         ],
+         "color_identity": [
+          "U"
+         ],
+         "keywords": [
+          "Strange new worlds"
+         ],
+         "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+         },
+         "games": [
+          "paper",
+          "mtgo"
+         ],
+         "reserved": false,
+         "game_changer": false,
+         "foil": true,
+         "nonfoil": true,
+         "finishes": [
+          "nonfoil",
+          "foil"
+         ],
+         "oversized": false,
+         "promo": false,
+         "reprint": false,
+         "variation": false,
+         "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+         "set": "trc",
+         "set_name": "Star Trek Commander",
+         "set_type": "commander",
+         "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+         "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+         "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+         "rulings_uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69/rulings",
+         "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A94fee2cf-7604-48fa-9d3c-03ca4af0edfd&unique=prints",
+         "collector_number": "38",
+         "digital": false,
+         "rarity": "rare",
+         "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+         "artist": "Joel Chaim Holtzman",
+         "artist_ids": [
+          "315ae651-bcb1-46f1-a7b0-d999d5987e2d"
+         ],
+         "illustration_id": "f8dfc1a1-1c55-448b-b106-e9369348a317",
+         "border_color": "black",
+         "frame": "2015",
+         "security_stamp": "oval",
+         "full_art": false,
+         "textless": false,
+         "booster": false,
+         "story_spotlight": false,
+         "promo_types": [
+          "surgefoil",
+          "universesbeyond"
+         ],
+         "edhrec_rank": 19855,
+         "preview": {
+          "source": "Good Luck High Five",
+          "source_uri": "https://www.youtube.com/watch?v=io9Eaz6kBP0",
+          "previewed_at": "2026-10-29"
+         },
+         "prices": {
+          "usd": "0.33",
+          "usd_foil": null,
+          "usd_etched": null,
+          "eur": "0.29",
+          "eur_foil": null,
+          "tix": "1.16"
+         },
+         "related_uris": {
+          "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster",
+          "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster",
+          "edhrec": "https://edhrec.com/route/?cc=Colossal+Clone+Master"
+         },
+         "purchase_uris": {
+          "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F727610%3Fpage%3D1",
+          "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=920227&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+          "cardhoarder": "https://www.cardhoarder.com/cards/156860?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+         }
+        },
+        "copied": {
+         "name": "Colossal Clone Master",
+         "supertypes": [],
+         "types": [
+          "Creature"
+         ],
+         "subtypes": [
+          "Giant"
+         ],
+         "oracleText": "",
+         "colors": [
+          "U"
+         ],
+         "power": 0,
+         "toughness": 0,
+         "manaValue": 6,
+         "manaCost": "{5}{U}",
+         "by": "perm_1",
+         "entered": true,
+         "loyalty": 0
+        },
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\""
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Colossal Clone Master",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Giant"
+        ],
+        "power": 0,
+        "toughness": 0,
+        "basePower": 0,
+        "baseToughness": 0,
+        "abilities": [
+         "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\""
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 6,
+        "manaCost": "{5}{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\"",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\""
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Mirage Mirror",
+        "types": [
+         "Artifact"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+        ],
+        "colors": [],
+        "manaValue": 3,
+        "manaCost": "{3}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Clone",
+       "imageUri": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Shapeshifter"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Colossal Clone Master",
+       "imageUri": "https://cards.scryfall.io/small/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Giant"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Mirage Mirror",
+       "imageUri": "https://cards.scryfall.io/small/front/e/5/e516bc14-749c-4da6-b5d3-cb5c16316e0c.jpg?1783903215",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Clone",
+    "final": {
+     "name": "Colossal Clone Master",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Giant"
+     ],
+     "power": 0,
+     "toughness": 0,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\""
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Colossal Clone Master"
+     ],
+     "3": [
+      "Mind Bend"
+     ]
+    }
+   },
+   {
+    "perm": "Colossal Clone Master",
+    "final": {
+     "name": "Colossal Clone Master",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Giant"
+     ],
+     "power": 0,
+     "toughness": 0,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\""
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Mirage Mirror",
+    "final": {
+     "name": "Mirage Mirror",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Mind Bend",
+    "final": {
+     "name": "Mind Bend",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "1": [
+    "Colossal Clone Master",
+    "Colossal Clone Master"
+   ],
+   "3": [
+    "Mind Bend"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Clone",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Colossal Clone Master",
+     "copySource": {
+      "artist": "Joel Chaim Holtzman",
+      "artist_ids": [
+       "315ae651-bcb1-46f1-a7b0-d999d5987e2d"
+      ],
+      "booster": false,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 920227,
+      "cmc": 6,
+      "collector_number": "38",
+      "color_identity": [
+       "U"
+      ],
+      "colors": [
+       "U"
+      ],
+      "digital": false,
+      "edhrec_rank": 19855,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+      "illustration_id": "f8dfc1a1-1c55-448b-b106-e9369348a317",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-10-29T13:39:52Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+       "crop": "https://cards.scryfall.io/crop/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+       "display": "https://cards.scryfall.io/display/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+       "grid": "https://cards.scryfall.io/grid/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192",
+       "jpeg": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+       "large": "https://cards.scryfall.io/large/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+       "normal": "https://cards.scryfall.io/normal/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+       "png": "https://cards.scryfall.io/png/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.png?1793281192",
+       "small": "https://cards.scryfall.io/small/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.jpg?1793281192",
+       "thumb": "https://cards.scryfall.io/thumb/front/1/e/1eadfff4-1e89-4ff2-a91c-d45389b80d69.webp?1793281192"
+      },
+      "keywords": [
+       "Strange new worlds"
+      ],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "not_legal",
+       "commander": "legal",
+       "competitivebrawl": "not_legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "not_legal",
+       "historic": "not_legal",
+       "legacy": "legal",
+       "modern": "not_legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "not_legal",
+       "pioneer": "not_legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "not_legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{5}{U}",
+      "mtgo_id": 156860,
+      "multiverse_ids": [],
+      "name": "Colossal Clone Master",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "94fee2cf-7604-48fa-9d3c-03ca4af0edfd",
+      "oracle_text": "Strange new worlds — You may have this creature enter as a copy of any creature on the battlefield, except it isn't legendary and it has \"This creature's power and toughness are each equal to the number of differently named lands you control.\"",
+      "oversized": false,
+      "power": "0",
+      "preview": {
+       "previewed_at": "2026-10-29",
+       "source": "Good Luck High Five",
+       "source_uri": "https://www.youtube.com/watch?v=io9Eaz6kBP0"
+      },
+      "prices": {
+       "eur": "0.29",
+       "eur_foil": null,
+       "tix": "1.16",
+       "usd": "0.33",
+       "usd_etched": null,
+       "usd_foil": null
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A94fee2cf-7604-48fa-9d3c-03ca4af0edfd&unique=prints",
+      "promo": false,
+      "promo_types": [
+       "surgefoil",
+       "universesbeyond"
+      ],
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/156860?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=920227&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F727610%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Colossal+Clone+Master",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DColossal%2BClone%2BMaster"
+      },
+      "released_at": "2026-11-13",
+      "reprint": false,
+      "reserved": false,
+      "resource_id": "67228035C2D35B505035E9D44197D0BFC22F526126ADD45FF5E2473C10D6C46F",
+      "rulings_uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/trc/38/colossal-clone-master?utm_source=api",
+      "security_stamp": "oval",
+      "set": "trc",
+      "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+      "set_name": "Star Trek Commander",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+      "set_type": "commander",
+      "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+      "story_spotlight": false,
+      "tcgplayer_id": 727610,
+      "textless": false,
+      "toughness": "0",
+      "type_line": "Creature — Giant",
+      "uri": "https://api.scryfall.com/cards/1eadfff4-1e89-4ff2-a91c-d45389b80d69",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Colossal Clone Master",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "addAbilities": [
+      "This creature's power and toughness are each equal to the number of differently named lands you control."
+     ],
+     "copySource": null,
+     "maxManaValue": null,
+     "notLegendary": true,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Mind Bend",
+    "layer": "3",
+    "type": "text_change",
+    "scope": "targeted",
+    "target": "Clone",
+    "params": {
+     "changeType": "color_or_land",
+     "replacements": [
+      {
+       "from": "red",
+       "to": "blue"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

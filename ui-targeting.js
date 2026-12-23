@@ -5,8 +5,6 @@ function _candidateOptions(r) {
 
 function _copyEffectOf(sourceId) { return Battlefield.effects.find(e => e.sourceId === sourceId && e.type === EFFECT_TYPE.COPY); }
 
-function _oracleLines(text) { return text.split('\n').map(l => l.trim()).filter(Boolean); }
-
 /* Render a copy-target dropdown for non-token copy cards.
    Uses final evaluated states so cards that gain types through Layer 1+ are valid targets. */
 function renderCopyTargetSelect(sourceId) {
@@ -50,32 +48,9 @@ function setCopyTargetFromBattlefield(sourceId, targetPermId) {
   if (!Battlefield.getPermById(targetPermId)) return;
 
   // The target's copiable values: its Layer-1 state (the copy plus its "except" changes) if it is
-  // itself a copy, otherwise its printed card.
-  let copyCard = Battlefield.copiableCardOf(targetPermId);
+  // itself a copy, otherwise its printed card; a mutated permanent's with all abilities of its stack.
+  const copyCard = Battlefield.copiableCardOf(targetPermId);
   if (!copyCard) return;
-
-  // CR 702.140: the top of a mutate stack is copied with ALL abilities of the stack merged.
-  const mutateStack = Battlefield.getStack(targetPermId);
-  if (mutateStack && mutateStack[0] === targetPermId && mutateStack.length > 1) {
-    const topOracle = _oracleLines(copyCard.oracle_text || '');
-    const seenAb = new Set(topOracle);
-    const allAbilities = [...topOracle];
-    for (let i = 1; i < mutateStack.length; i++) {
-      const stackPerm = Battlefield.getPermById(mutateStack[i]);
-      if (!stackPerm || !stackPerm.scryfallData) continue;
-      for (const ab of _oracleLines(stackPerm.scryfallData.oracle_text || '')) {
-        const abL = ab.toLowerCase().trimStart();
-        const allowDup = /^(?:at|when|whenever)\b/.test(abL) ||
-          /\bat the beginning\b|\bwhenever\b|\bwhen you do\b/i.test(abL) ||
-          /^ward\b/i.test(ab);
-        if (allowDup || !seenAb.has(ab)) {
-          seenAb.add(ab);
-          allAbilities.push(ab);
-        }
-      }
-    }
-    copyCard = { ...copyCard, oracle_text: allAbilities.join('\n') };
-  }
 
   // Remember which perm is copied (the dropdown's selection)
   const eff = _copyEffectOf(sourceId);

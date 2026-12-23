@@ -1,0 +1,40 @@
+{
+ "name": "Mind Bend on Gaea's Liege: \"becomes an Island\"",
+ "notes": "The article before the replaced word goes by the new word.",
+ "steps": [
+  {
+   "add": "Gaea's Liege",
+   "as": "Gaea's Liege"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Gaea's Liege",
+    [
+     {
+      "from": "Forest",
+      "to": "Island"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gaea's Liege",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{T}: Target land becomes an Island until this creature leaves the battlefield."
+     ]
+    }
+   }
+  }
+ ]
+}

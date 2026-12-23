@@ -4,7 +4,7 @@
      _applyBestowLayer4(Battlefield, allStates, layerResults)
      _applyMutateLayer1(Battlefield, allStates, layerResults)
    layerResults maps each traced permanent id to its trace of the layer.
-     _reParseAfterTextChange(allStates, allPermanents, currentEffects) → effects[]
+     _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEffects) → effects[]
 
    Extracted from engine-helpers.js. */
 
@@ -79,19 +79,13 @@ function _applyMutateLayer1(Battlefield, allStates, layerResults) {
       for (const [k, n] of Object.entries(st.counters || {})) mergedCounters[k] = (mergedCounters[k] || 0) + n;
     }
 
-    const mergedAbilities = [];
-    const seen = new Set();
+    // What each card is by itself, before the merge: layer 3 changes the text of each, and only its own is read again.
     for (const permId of stack) {
       const st = allStates.get(permId);
-      if (!st) continue;
-      for (const ab of st.abilities) {
-        const abL = ab.toLowerCase().trimStart();
-        const allowDup = /^(?:at|when|whenever)\b/.test(abL) ||
-          /\bat the beginning\b|\bwhenever\b|\bwhen you do\b/i.test(abL) ||
-          /^ward\b/i.test(ab);
-        if (allowDup || !seen.has(ab)) { seen.add(ab); mergedAbilities.push(ab); }
-      }
+      if (st) st.stackPart = _stackPartOf(st);
     }
+    const merged = _mergedStackLines(stack, allStates);
+    const mergedAbilities = merged.abilities;
 
     for (const permId of stack) {
       const st = allStates.get(permId);
@@ -108,9 +102,7 @@ function _applyMutateLayer1(Battlefield, allStates, layerResults) {
       st.manaCost = topManaCost;
       st.manaValue = topManaValue;
       st.counters = { ...mergedCounters };
-      st.abilities = [...mergedAbilities];
-      // Sync oracleText so Layer 3 text changes on any member operate on the merged ability pool.
-      st.oracleText = mergedAbilities.join('\n');
+      _setStackLines(st, merged);
 
       const layerResult = layerResults.get(permId);
       if (layerResult) {
@@ -134,21 +126,114 @@ function _applyMutateLayer1(Battlefield, allStates, layerResults) {
   }
 }
 
+/* One card of a mutate stack: its whole text, its lines, those that are none of its abilities now (under a condition, of a level or side
+   it does not have) and the conditions of the lines that have one. */
+function _stackPartOf(state) {
+  const lines = [...(state.allPrintedAbilities || state.abilities)];
+  const left = [...state.abilities], out = new Set();
+  lines.forEach((line, i) => {
+    const at = state.conditionalAbilityIndices && state.conditionalAbilityIndices.has(i) ? -1 : left.indexOf(line);
+    if (at < 0) out.add(i); else left.splice(at, 1);
+  });
+  return { text: state.oracleText, was: state.oracleText, lines, out, conditions: state.conditionalAbilityConditions || null, cda: state.cdaAbilities || [],
+    chosenSide: state.chosenSide || null };
+}
+
+/* The lines of the merged permanent (CR 702.140e: all abilities of every card in it). The top card's come first, whole, as its level and side
+   data go by their place; of the cards under it, the lines under a condition are noted (each one: two Kird Apes give +1/+2 twice). */
+function _mergedStackLines(stack, allStates) {
+  const abilities = [], all = [], conditions = new Map(), cda = [], text = [], under = new Set();
+  const members = stack.map(id => allStates.get(id)).filter(st => st && st.stackPart);
+  // A line two cards have is listed once, but for triggers and ward.
+  const addTo = (list, line) => {
+    const lower = line.toLowerCase().trimStart();
+    if (/^(?:at|when|whenever)\b/.test(lower) || /\bat the beginning\b|\bwhenever\b|\bwhen you do\b/.test(lower) || /^ward\b/.test(lower) ||
+        !list.includes(line)) list.push(line);
+  };
+  // (The mana ability of a basic land type goes by the types the permanent has, the top card's: CR 305.6.)
+  const mana = Object.values(BASIC_LAND_MANA);
+  members.forEach((st, n) => {
+    const part = st.stackPart, printed = _textLines(part.text);
+    part.lines.forEach((line, i) => {
+      const condition = part.conditions && part.conditions.get(i);
+      if (condition) { conditions.set(all.length, condition); under.add(line); }
+      if (n === 0 || condition) all.push(line);
+      if (!part.out.has(i) && !(mana.includes(line) && !printed.includes(line))) addTo(abilities, line);
+    });
+    cda.push(...part.cda.filter(c => !cda.includes(c)));
+  });
+  for (const type of members[0].subtypes) if (BASIC_LAND_MANA[type]) _pushNew(abilities, BASIC_LAND_MANA[type]);
+  // (The whole text, for text changes and copies. A Class's, leveler's or station card's goes last: a line after it would be of its last level.)
+  const levels = (st) => /^(?:LEVEL \d+[+-]|\d+\+ \||\{[^\n]*: Level \d+$)/m.test(st.stackPart.text) ? 1 : 0;
+  for (const st of [...members].sort((a, b) => levels(a) - levels(b))) {
+    for (const line of _textLines(st.stackPart.text)) if (levels(st) || under.has(line)) text.push(line); else addTo(text, line);
+  }
+  return { abilities, all, conditions, cda, text: text.join('\n'), top: members[0] };
+}
+
+function _setStackLines(st, merged) {
+  st.abilities = [...merged.abilities];
+  st.oracleText = merged.text;
+  st.allPrintedAbilities = [...merged.all];
+  st.conditionalAbilityIndices = merged.conditions.size ? new Set(merged.conditions.keys()) : null;
+  st.conditionalAbilityConditions = merged.conditions.size ? merged.conditions : null;
+  st.cdaAbilities = [...merged.cda];
+  for (const k of ['sagaChapterThresholds', 'classLevelThresholds', 'levelerData', 'spacecraftData', 'sideData', 'chosenSide']) st[k] = merged.top[k] || null;
+}
+
+/* In a mutate stack (CR 702.140, one permanent): counters on a card under the top one, what such a card says of itself, and external effects
+   (equipment / aura / other) targeting one go to the top card. Again after effects are read anew inside an evaluation. */
+function _redirectToStackTops(effects) {
+  for (const stack of Battlefield.mutateStacks || []) {
+    if (stack.length < 2) continue;
+    const topId = stack[0];
+    const buried = new Set(stack.slice(1));
+    for (const eff of effects) {
+      if (buried.has(eff.sourceId)) {
+        // From a non-top card: its counters and what it says of itself ("Karametra isn't a creature")
+        // are about the merged permanent, whose characteristics are the top card's (CR 702.140e).
+        const selfEffect = eff._isCounterEffect ||
+          (eff.selfTarget && eff.type !== EFFECT_TYPE.COPY && eff.type !== EFFECT_TYPE.TEXT_CHANGE);
+        if (!selfEffect) {
+          // "Other creatures you control": the card's "self" is the whole permanent.
+          if (eff.scope === 'global' && eff.affectsSelf === false && !eff._excludeSourceId) eff._excludeSourceId = topId;
+          continue;
+        }
+        eff.selfTarget = false;
+        eff.targetId = topId;
+      } else if (buried.has(eff.targetId)) {
+        // Exception: TEXT_CHANGE keeps its original target; effectAppliesToPerm applies it to all stack members.
+        if (eff.type !== EFFECT_TYPE.TEXT_CHANGE) eff.targetId = topId;
+      }
+    }
+  }
+  return effects;
+}
+
 /* A copy's lines under a condition ("As long as …", "During your turn, …"), told apart as a card's own are (createBaseState): the parser's
    notes on the copied text (conditions: its line → test, from _parseCopied) by the place of the line among `lines`, the abilities the
-   copy lists. The parser reads the text without reminder text and without an "enter as a copy of" line. */
-function _noteCopiedConditions(state, conditions, lines) {
+   copy lists. The parser reads the text without reminder text and without an "enter as a copy of" line (one the card prints it does read). */
+function _noteCopiedConditions(state, conditions, lines, printed) {
   const at = new Map();
   if (conditions.size) {
     let read = 0;
     lines.forEach((line, i) => {
-      if (_isCopyEnablingAbility(line) || !_stripReminderText(line)) return;
+      if ((!printed && _isCopyEnablingAbility(line)) || !_stripReminderText(line)) return;
       if (conditions.has(read)) at.set(i, conditions.get(read));
       read++;
     });
   }
   state.conditionalAbilityIndices = at.size ? new Set(at.keys()) : null;
   state.conditionalAbilityConditions = at.size ? at : null;
+}
+
+/* The abilities a permanent has of its lines: not those under a condition (layers 6 and 7 add what they give while it holds), of a side
+   not chosen, or of a level not reached. As createBaseState does for a card's printed lines. */
+function _dropUnheldLines(state) {
+  const { conditionalAbilityIndices: under, sideData: side, levelerData: leveler } = state;
+  state.abilities = state.abilities.filter((_, i) => !(under && under.has(i)) &&
+    !(side && side.lines.has(i) && side.lines.get(i) !== state.chosenSide) &&
+    !(leveler && leveler.abilityIndexToBracket.get(i) > 0));
 }
 
 /* What a permanent is a copy of, read again inside an evaluation: nothing is written on the permanent (syncCopies does that). */
@@ -158,7 +243,8 @@ function _readCopied(perm, copied, text) {
   try { return _parseCopied(perm, copied, text); } finally { Battlefield._quietDurations = quiet; }
 }
 
-/* What each permanent is a copy of once layer 1 is done (state.copied; not in a mutate stack, whose text is merged). The copied card's
+/* What each permanent is a copy of once the copy effects are done (state.copied; before a mutate stack is merged, so a Clone in one stays the
+   copy it is). The copied card's
    effects are among Battlefield.effects (syncCopies, cards-copies.js): those of a card it no longer copies are left out here, and the
    effects of its own that were set aside come back when it is a copy no more. */
 function _settleCopies(allStates, currentEffects) {
@@ -166,8 +252,7 @@ function _settleCopies(allStates, currentEffects) {
   for (const [id, state] of allStates) {
     const perm = Battlefield.getPermById(id);
     if (!perm || perm.isSpell) continue;
-    const stack = Battlefield.getStack(id);
-    if (state.copySource && !(stack && stack.length > 1)) {
+    if (state.copySource) {
       state.copied = {
         name: state.name, supertypes: [...state.supertypes], types: [...state.types], subtypes: [...state.subtypes],
         oracleText: state.oracleText, colors: [...state.colors], power: state.power, toughness: state.toughness,
@@ -185,28 +270,40 @@ function _settleCopies(allStates, currentEffects) {
       const synced = perm._copied && perm._copied.key === _copiedKey(state.copied) && perm._copied.by === state.copied.by;
       state.chosenSide = (_sideData && synced && perm.chosenSide) || null;
       _noteCopiedConditions(state, synced ? perm._copied.conditions : _readCopied(perm, state.copied).conditions, state.abilities);
-      state.abilities = state.abilities.filter((_, i) => !(state.conditionalAbilityIndices && state.conditionalAbilityIndices.has(i)) &&
-        !(_sideData && _sideData.lines.has(i) && _sideData.lines.get(i) !== state.chosenSide) &&
-        !(_levelerData && _levelerData.abilityIndexToBracket.get(i) > 0));
+      _dropUnheldLines(state);
     }
     if (!perm._copied) continue;
     if (!state.copied || _copiedKey(state.copied) !== perm._copied.key) stale.add(id);
     if (!state.copied) back.push(...perm._copied.printed.map(e => ({ ...e })));
   }
   if (!stale.size) return currentEffects;
-  return currentEffects.filter(e => !(e._fromCopy && stale.has(e.sourceId))).concat(back);
+  return _redirectToStackTops(currentEffects.filter(e => !(e._fromCopy && stale.has(e.sourceId))).concat(back));
 }
 
-function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
+/* allEffects: the board's, with the modes switched off, which currentEffects leaves out: the modes and targets picked on them go to the new ones. */
+function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEffects) {
   const modifiedSources = new Set();
   for (const [id, state] of allStates) if (state.oracleTextModified) modifiedSources.add(id);
   // A copy whose effects are already among them, and whose text layer 3 left alone, has nothing to read again.
-  const copiesOf = (id) => currentEffects.filter(e => e.sourceId === id && e._fromCopy);
+  // In a mutate stack each card is read by its own text, changed or not: its effects are among them already when it is not.
+  const partOf = (st) => st.fullTextFromZone ? null : st.stackPart;
+  const textOf = (st) => partOf(st) ? partOf(st).text : st.oracleText;
+  // What a permanent has of no text: its counters, its stickers, what it is attached to.
+  const ofNoText = (e) => e._isCounterEffect || e._isStickerEffect || _isAttachmentNote(e);
+  const readBefore = (id, copy) => allEffects.filter(e => e.sourceId === id && !!e._fromCopy === copy && !ofNoText(e));
   for (const id of [...modifiedSources]) {
     const st = allStates.get(id), perm = Battlefield.getPermById(id);
-    if (st.copied && perm && perm._copied && perm._copied.key === _copiedKey(st.copied) && st.oracleText === st.copied.oracleText) modifiedSources.delete(id);
+    if (st.copied && perm && perm._copied && perm._copied.key === _copiedKey(st.copied) && textOf(st) === st.copied.oracleText) modifiedSources.delete(id);
+    else if (partOf(st) && (st.textExchangedTo != null || (!st.copied && partOf(st).text === partOf(st).was))) modifiedSources.delete(id);
   }
-  if (modifiedSources.size === 0) return currentEffects;
+  const touched = (Battlefield.mutateStacks || []).filter(stack => stack.length > 1 && stack.some(id => {
+    const st = allStates.get(id);
+    return st && partOf(st) && partOf(st).textChange && st.textExchangedTo == null;
+  }));
+  if (modifiedSources.size === 0) {
+    _mergeChangedStacks(touched, allStates);
+    return currentEffects;
+  }
   const early = layer => ['1', '2', '3'].includes(layer);
 
   // Re-parsed effects inherit the removed effects' targetId: an Aura like Living Terrain has it
@@ -231,10 +328,8 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
     }
   }
 
-  // CDA_PT, SWITCH_PT and counter effects are not text-dependent: kept.
   const updated = currentEffects.filter(eff =>
-    (!modifiedSources.has(eff.sourceId) && !stackSiblingRemoveSources.has(eff.sourceId)) || early(eff.layer) ||
-    (!eff._fromCopy && (eff.type === EFFECT_TYPE.CDA_PT || eff.type === EFFECT_TYPE.SWITCH_PT)) || eff._isCounterEffect);
+    (!modifiedSources.has(eff.sourceId) && !stackSiblingRemoveSources.has(eff.sourceId)) || early(eff.layer) || ofNoText(eff));
 
   for (const id of modifiedSources) {
     const state = allStates.get(id);
@@ -243,18 +338,11 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
 
     // A copy: read as the copied card, with the picks made on its effects.
     if (state.copied) {
-      const { effects: read, conditions } = _readCopied(perm, state.copied, state.oracleText);
-      // (Its lines are those of the changed text, each under the condition it has there. A text box exchanged with another permanent's
-      // came without its conditional lines.)
-      if (state.oracleText !== state.copied.oracleText && state.textExchangedTo == null) {
-        state.allPrintedAbilities = [...state.abilities];
-        state.cdaAbilities = _cdaAbilityTexts(state.abilities, null);
-        _noteCopiedConditions(state, conditions, state.abilities);
-        if (state.conditionalAbilityIndices) state.abilities = state.abilities.filter((_, i) => !state.conditionalAbilityIndices.has(i));
-      }
-      _carryCopyPicks(copiesOf(id), read);
-      const pick = removedTargetIds.get(id);
-      for (const ne of read) {
+      const { effects: read, conditions } = _readCopied(perm, state.copied, textOf(state));
+      if (textOf(state) !== state.copied.oracleText) _setChangedLines(state, partOf(state), textOf(state), conditions,
+        _copiedLevels({ ...state.copied, oracleText: textOf(state) }, _textLines(textOf(state))), null, false);
+      const pick = _carryCopyPicks(readBefore(id, true), read) ? null : removedTargetIds.get(id);
+      for (const ne of _switchedOnEffects(read, allPermanents)) {
         if (early(ne.layer)) continue;
         if (pick && ne.scope === 'targeted' && !ne.selfTarget && !ne.targetId) ne.targetId = pick;
         updated.push(ne);
@@ -262,28 +350,42 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
       continue;
     }
 
+    const part = partOf(state), text = textOf(state), foreign = state.textExchangedTo != null || state.fullTextFromZone;
     const fakeCard = {
-      name: state.name,
-      oracle_text: state.oracleText,
+      name: part ? perm.name : state.name,
+      oracle_text: text,
       type_line: perm.scryfallData?.type_line || [...state.supertypes, ...state.types].join(' ') + (state.subtypes.length ? ' — ' + state.subtypes.join(' ') : ''),
-      colors: state.colors,
-      cmc: state.manaValue,
+      colors: part ? perm.printedColors : state.colors,
+      cmc: part ? perm.manaValue : state.manaValue,
     };
     // Known abilities are matched by ability text (not card name), so they match the modified/copied text.
-    const savedTargetId = removedTargetIds.get(id);
-    // The parser notes on the permanent which lines are conditional or characteristic-defining,
-    // and the next evaluation takes its printed lines by those notes. Another card's text must
-    // not leave them behind: Volrath's Shapeshifter lost its printed "{2}: Discard a card." for
-    // good once Murasa Behemoth had been on top of the graveyard.
-    const printedNotes = state.fullTextFromZone
-      ? { _conditionalAbilityIndices: perm._conditionalAbilityIndices,
-          _conditionalAbilityConditions: perm._conditionalAbilityConditions,
-          _cdaAbilities: perm._cdaAbilities }
-      : null;
-    // A copy of a Saga reads its chapters as a Saga's, gated by its own lore counters.
-    const newEffects = parseCardEffects(perm, fakeCard, { isSaga: (state.subtypes || []).includes('Saga') });
-    if (printedNotes) Object.assign(perm, printedNotes);
-    for (const ne of newEffects) {
+    // The parser reads the lines and levels of the text off the permanent, and notes on it which lines are conditional or
+    // characteristic-defining. Its printed ones are put back: the next evaluation starts from those (Volrath's Shapeshifter lost its
+    // printed "{2}: Discard a card." for good once Murasa Behemoth had been on top of the graveyard).
+    const levels = foreign ? _copiedLevels({ ...state, oracleText: text }, _textLines(text)) : perm;
+    const own = {};
+    const during = { printedAbilities: _textLines(text).filter(l => _stripReminderText(l)), _conditionalAbilityIndices: undefined,
+      _conditionalAbilityConditions: undefined, _cdaAbilities: undefined, _classLevelThresholds: levels._classLevelThresholds,
+      _levelerData: levels._levelerData, _spacecraftData: levels._spacecraftData, _sideData: levels._sideData };
+    for (const k of Object.keys(during)) own[k] = perm[k];
+    let newEffects;
+    const wasChosen = TypeCatalog.chosenType;
+    TypeCatalog.chosenType = perm.chosenCreatureType || null;
+    try {
+      Object.assign(perm, during);
+      // A copy of a Saga reads its chapters as a Saga's, gated by its own lore counters.
+      newEffects = parseCardEffects(perm, fakeCard, { isSaga: (state.subtypes || []).includes('Saga') });
+      _setChangedLines(state, part, text, perm._conditionalAbilityConditions || new Map(), levels, perm._cdaAbilities, true);
+    } finally { Object.assign(perm, own); TypeCatalog.chosenType = wasChosen; }
+    // Its own text, with other words: the modes and targets picked are still picked. (Another's text box has only what the permanent is attached to.)
+    let carried = false;
+    if (!foreign) {
+      newEffects.push(...Battlefield._chosenNameEffects(perm));
+      if (perm.isSpell) for (const ne of newEffects) ne.isSpellEffect = true;
+      carried = _carryCopyPicks(readBefore(id, false), newEffects);
+    }
+    const savedTargetId = carried ? null : removedTargetIds.get(id);
+    for (const ne of _switchedOnEffects(newEffects, allPermanents)) {
       if (early(ne.layer)) continue;
       if (savedTargetId && ne.scope === 'targeted' && !ne.selfTarget && !ne.targetId) ne.targetId = savedTargetId;
       // Re-parsed effects already have the right sourceId: stops _effectiveSourceId remapping via textExchangedTo.
@@ -292,5 +394,34 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
     }
   }
 
-  return updated;
+  _mergeChangedStacks(touched, allStates);
+  return _redirectToStackTops(updated);
+}
+
+/* The lines of a text layer 3 changed (or gave: an exchanged text box, Volrath's Shapeshifter), each under the condition it has there, in
+   place of those before: of the permanent, or of its own card in a mutate stack (part), which _mergeChangedStacks then puts together. */
+function _setChangedLines(state, part, text, conditions, levels, cda, printed) {
+  const foreign = !part && (state.textExchangedTo != null || state.fullTextFromZone);
+  const st = part ? { chosenSide: state.stackPart.chosenSide } : state;
+  // (Not in the text: the mana abilities of its land types, which layer 3 puts after it.)
+  st.abilities = part ? _textLines(text) : state.abilities;
+  const all = [...st.abilities];
+  st.cdaAbilities = cda || _cdaAbilityTexts(all, null);
+  st.classLevelThresholds = levels._classLevelThresholds || null;
+  st.levelerData = levels._levelerData || null;
+  st.spacecraftData = levels._spacecraftData || null;
+  st.sideData = levels._sideData || null;
+  if (foreign) st.chosenSide = st.sagaChapterThresholds = null;
+  st.allPrintedAbilities = all;
+  _noteCopiedConditions(st, conditions, all, printed);
+  _dropUnheldLines(st);
+  if (part) Object.assign(part, _stackPartOf({ ...st, oracleText: text }), { was: part.was, textChange: true });
+}
+
+/* A mutate stack whose text layer 3 changed, put together again from its cards. */
+function _mergeChangedStacks(stacks, allStates) {
+  for (const stack of stacks) {
+    const merged = _mergedStackLines(stack, allStates);
+    for (const id of stack) if (allStates.get(id)) _setStackLines(allStates.get(id), merged);
+  }
 }

@@ -1,0 +1,57 @@
+{
+ "name": "Artificial Evolution on a Clone of Kird Ape: an Elf whose line is still under its condition",
+ "notes": "Only the type line changes: the text was not read again, and its conditional line turned up among the abilities.",
+ "steps": [
+  {
+   "add": "Kird Ape",
+   "as": "Kird Ape"
+  },
+  {
+   "add": "Clone",
+   "as": "Clone"
+  },
+  {
+   "copy": [
+    "@Clone",
+    "@Kird Ape"
+   ]
+  },
+  {
+   "add": "Artificial Evolution",
+   "as": "ae",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@ae",
+    "@Clone",
+    [
+     {
+      "from": "Ape",
+      "to": "Elf"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "subtypes": [
+     "Elf"
+    ],
+    "abilities": [],
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "conditional": "Clone",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": false
+   }
+  }
+ ]
+}

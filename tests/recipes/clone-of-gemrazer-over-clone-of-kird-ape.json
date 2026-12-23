@@ -1,0 +1,61 @@
+{
+ "name": "Clone of Gemrazer over a Clone of Kird Ape has the Ape's line",
+ "notes": "Copying a mutated permanent takes what each card of it is, a Clone as what it copies (CR 702.140e, 707.2).",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@c",
+    "top"
+   ]
+  },
+  {
+   "add": "Mirror Image",
+   "as": "d"
+  },
+  {
+   "copy": [
+    "@d",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Mirror Image",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": true
+   }
+  },
+  {
+   "perm": "Mirror Image",
+   "final": {
+    "power": 5,
+    "toughness": 6
+   }
+  }
+ ]
+}

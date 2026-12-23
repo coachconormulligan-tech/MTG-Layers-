@@ -1,0 +1,46 @@
+{
+ "name": "Retreat to Emeria under Mind Bend: the fired mode gives +1/+1 once",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Retreat to Emeria",
+   "as": "Retreat to Emeria"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Retreat to Emeria",
+    [
+     {
+      "from": "white",
+      "to": "red"
+     }
+    ]
+   ]
+  },
+  {
+   "fire": "@Retreat to Emeria",
+   "trigger": 0,
+   "mode": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

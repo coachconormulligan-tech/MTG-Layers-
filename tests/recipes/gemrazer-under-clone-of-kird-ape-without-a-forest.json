@@ -1,0 +1,56 @@
+{
+ "name": "Gemrazer mutated under a Clone of Kird Ape: the line dimmed without a Forest",
+ "notes": "The Clone on top.",
+ "steps": [
+  {
+   "add": "Swamp",
+   "as": "Swamp"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@c",
+    "under"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Clone",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": false
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": [
+     "Mutate {1}{G}{G}",
+     "Reach, trample",
+     "Whenever this creature mutates, destroy target artifact or enchantment an opponent controls."
+    ]
+   }
+  }
+ ]
+}

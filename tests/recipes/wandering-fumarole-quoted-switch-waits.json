@@ -1,0 +1,11 @@
+{
+ "name": "Wandering Fumarole becomes a 1/4: the switch it gains waits until it is activated",
+ "notes": "The quoted \"{0}: Switch this creature's power and toughness\" was done as the land became a creature (4/1).",
+ "steps": [
+  { "add": "Wandering Fumarole", "as": "w" },
+  { "fire": "@w", "activated": 2 }
+ ],
+ "asserts": [
+  { "perm": "Wandering Fumarole", "final": { "power": 1, "toughness": 4 } }
+ ]
+}

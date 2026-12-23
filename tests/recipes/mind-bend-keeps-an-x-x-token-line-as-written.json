@@ -1,0 +1,40 @@
+{
+ "name": "Mind Bend on Arboreal Alliance: \"an X/X red Treefolk\"",
+ "notes": "The a/an repair went over the whole text and wrote \"a X/X\"; only the article before the replaced word may change.",
+ "steps": [
+  {
+   "add": "Arboreal Alliance",
+   "as": "Arboreal Alliance"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Arboreal Alliance",
+    [
+     {
+      "from": "green",
+      "to": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Arboreal Alliance",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "When this enchantment enters, create an X/X red Treefolk creature token."
+     ]
+    }
+   }
+  }
+ ]
+}

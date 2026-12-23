@@ -1,0 +1,63 @@
+{
+ "name": "Gemrazer mutated over a Clone of Kird Ape is 5/6 with a Forest, the line lit and no ability",
+ "notes": "The Clone in the stack is still a copy: its effect reaches the top card once.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@c",
+    "top"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Gemrazer",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": true
+   }
+  },
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 5,
+    "toughness": 6,
+    "abilities": [
+     "Mutate {1}{G}{G}",
+     "Reach, trample",
+     "Whenever this creature mutates, destroy target artifact or enchantment an opponent controls."
+    ]
+   }
+  },
+  {
+   "perm": "Kird Ape",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  }
+ ]
+}

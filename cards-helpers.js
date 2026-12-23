@@ -244,8 +244,14 @@ function _modalTriggerPreamble(text) {
   const m = String(text || '').trim().match(_MODAL_AND_RE);
   return m ? m[2] : null;
 }
+// "Whenever Captain Kirk enters or attacks, choose one. If you have no cards in hand, choose one or more instead.": a header with a sentence
+// of its own after the choice (one only with "• …" lines below it, as above). Not "choose one at random. Create a … creature token with
+// those characteristics." (Outlaws' Merriment), whose lines are no effects.
+const _MODAL_SENTENCE_RE = /^(?:[^\n.:;"]*?\u2014\s*)?(?:when(?:ever)?|at)\b[^\n]*?,\s*(?:you may\s+)?choose\s+(?:one|two|three|four|any number|up to \w+)\b(?!\s+(?:other\s+)?target\b)[^.\n]*\.(?:\s|$)(?![^\n]*\bthose characteristics\b)/i;
+function _modalHeadNeedsLines(text) { return !!_modalTriggerPreamble(text) || _MODAL_SENTENCE_RE.test(String(text || '').trim()); }
 function _modalTriggerHeader(text) {
   const t = String(text || '').trim();
+  if (_MODAL_SENTENCE_RE.test(t)) return t;
   if (_MODAL_AND_RE.test(t)) return t.replace(/\s*\.$/, '');
   if (!/[\u2014—]$/.test(t)) return null;
   const head = t.replace(/\s*[\u2014—]$/, '');

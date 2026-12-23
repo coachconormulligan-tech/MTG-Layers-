@@ -1,0 +1,41 @@
+{
+ "name": "Deadpool with Beast of Burden: the count goes with the text",
+ "notes": "The count is an ability in the exchanged text box: Beast of Burden kept it.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears"
+  },
+  {
+   "add": "Beast of Burden",
+   "as": "o"
+  },
+  {
+   "add": "Deadpool, Trading Card",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setDeadpoolTarget",
+    "@d",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Deadpool, Trading Card",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Beast of Burden",
+   "final": {
+    "power": 0,
+    "toughness": 0
+   }
+  }
+ ]
+}

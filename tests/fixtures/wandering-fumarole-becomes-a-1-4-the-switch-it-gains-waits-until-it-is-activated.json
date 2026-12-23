@@ -1,0 +1,468 @@
+{
+ "name": "Wandering Fumarole becomes a 1/4: the switch it gains waits until it is activated",
+ "notes": "The quoted \"{0}: Switch this creature's power and toughness\" was done as the land became a creature (4/1).",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Wandering Fumarole",
+    "as": "w"
+   },
+   {
+    "fire": "@w",
+    "activated": 2
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Wandering Fumarole",
+   "final": {
+    "power": 1,
+    "toughness": 4
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "ce3a6a8e-a01e-4d14-a6e5-c02c8205c749",
+     "oracle_id": "741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9",
+     "multiverse_ids": [
+      567745
+     ],
+     "resource_id": "E73766E674922B30DCA2C32141762F6F804143875C75C98E1977D8CA2E7719DE",
+     "tcgplayer_id": 273567,
+     "cardmarket_id": 662122,
+     "name": "Wandering Fumarole",
+     "lang": "en",
+     "released_at": "2022-06-10",
+     "uri": "https://api.scryfall.com/cards/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749",
+     "scryfall_uri": "https://scryfall.com/card/clb/928/wandering-fumarole?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:59:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.jpg?1783922360",
+      "normal": "https://cards.scryfall.io/normal/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.jpg?1783922360",
+      "large": "https://cards.scryfall.io/large/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.jpg?1783922360",
+      "png": "https://cards.scryfall.io/png/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.png?1783922360",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.jpg?1783922360",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.jpg?1783922360",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.webp?1783922360",
+      "grid": "https://cards.scryfall.io/grid/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.webp?1783922360",
+      "display": "https://cards.scryfall.io/display/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.webp?1783922360",
+      "art": "https://cards.scryfall.io/art/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.webp?1783922360",
+      "crop": "https://cards.scryfall.io/crop/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.webp?1783922360",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.jpg?1783922360"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land",
+     "oracle_text": "This land enters tapped.\n{T}: Add {U} or {R}.\n{2}{U}{R}: Until end of turn, this land becomes a 1/4 blue and red Elemental creature with \"{0}: Switch this creature's power and toughness until end of turn.\" It's still a land.",
+     "colors": [],
+     "color_identity": [
+      "R",
+      "U"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "R",
+      "U"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set": "clb",
+     "set_name": "Commander Legends: Battle for Baldur's Gate",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclb&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/clb?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9&unique=prints",
+     "collector_number": "928",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Florian de Gesincourt",
+     "artist_ids": [
+      "f28c54ff-bbe3-485d-81a4-b2cb49430a52"
+     ],
+     "illustration_id": "7186582f-ab14-45fc-899b-c9617a26760b",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 8111,
+     "penny_rank": 468,
+     "prices": {
+      "usd": "0.27",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.26",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=567745&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWandering%2BFumarole",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWandering%2BFumarole",
+      "edhrec": "https://edhrec.com/route/?cc=Wandering+Fumarole"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F273567%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=662122&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Wandering+Fumarole&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_1_2_2",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 2,
+    "effectText": "Until end of turn, this land becomes a 1/4 blue and red Elemental creature with \"{0}: Switch this creature's power and toughness until end of turn.\" It's still a land.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{2}{U}{R}: Until end of turn, this land becomes a 1/4 blue and red Elemental creature with \"{0}: Switch this creature's power and toughness until end of turn.\" It's still a land.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Wandering Fumarole",
+       "types": [
+        "Land"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "colors": [],
+       "abilities": [
+        "This land enters tapped.",
+        "{T}: Add {U} or {R}.",
+        "{2}{U}{R}: Until end of turn, this land becomes a 1/4 blue and red Elemental creature with \"{0}: Switch this creature's power and toughness until end of turn.\" It's still a land."
+       ],
+       "oracleText": "This land enters tapped.\n{T}: Add {U} or {R}.\n{2}{U}{R}: Until end of turn, this land becomes a 1/4 blue and red Elemental creature with \"{0}: Switch this creature's power and toughness until end of turn.\" It's still a land.",
+       "manaValue": 0,
+       "manaCost": "",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {}
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Wandering Fumarole",
+       "imageUri": "https://cards.scryfall.io/small/front/c/e/ce3a6a8e-a01e-4d14-a6e5-c02c8205c749.jpg?1783922360",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Land"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Wandering Fumarole",
+    "final": {
+     "name": "Wandering Fumarole",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land",
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental"
+     ],
+     "power": 1,
+     "toughness": 4,
+     "colors": [
+      "U",
+      "R"
+     ],
+     "abilities": [
+      "This land enters tapped.",
+      "{T}: Add {U} or {R}.",
+      "{2}{U}{R}: Until end of turn, this land becomes a 1/4 blue and red Elemental creature with \"{0}: Switch this creature's power and toughness until end of turn.\" It's still a land.",
+      "{0}: Switch this creature's power and toughness until end of turn"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Wandering Fumarole (activated)"
+     ],
+     "5": [
+      "Wandering Fumarole (activated)"
+     ],
+     "6": [
+      "Wandering Fumarole (activated)"
+     ],
+     "7b": [
+      "Wandering Fumarole (activated)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Wandering Fumarole (activated)"
+   ],
+   "5": [
+    "Wandering Fumarole (activated)"
+   ],
+   "6": [
+    "Wandering Fumarole (activated)"
+   ],
+   "7b": [
+    "Wandering Fumarole (activated)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Wandering Fumarole (activated)",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "target": "Wandering Fumarole",
+    "params": {
+     "subtypes": [
+      "Elemental"
+     ],
+     "types": [
+      "Creature",
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "Wandering Fumarole (activated)",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Wandering Fumarole",
+    "params": {
+     "power": 1,
+     "toughness": 4
+    }
+   },
+   {
+    "source": "Wandering Fumarole (activated)",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "targeted",
+    "target": "Wandering Fumarole",
+    "params": {
+     "colors": [
+      "U",
+      "R"
+     ]
+    }
+   },
+   {
+    "source": "Wandering Fumarole (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Wandering Fumarole",
+    "params": {
+     "ability": "{0}: Switch this creature's power and toughness until end of turn"
+    }
+   }
+  ]
+ }
+}

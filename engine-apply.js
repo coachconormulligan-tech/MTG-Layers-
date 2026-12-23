@@ -701,7 +701,8 @@ function applyEffect(state, effect, context) {
       // layer 1, so its live state is read (copies apply in timestamp order and the copied one
       // entered first), not the snapshot taken when the copy was set up.
       const liveSrc = P._copyTargetPermId && effect._allStates && effect._allStates.get(P._copyTargetPermId);
-      if (liveSrc && liveSrc.copySource) {
+      // (A mutated permanent as it was when picked: its card's own state is not merged yet.)
+      if (liveSrc && liveSrc.copySource && !(src && src.mergedPermanent)) {
         const _subs = (liveSrc.subtypes && liveSrc.subtypes.length) ? ' — ' + liveSrc.subtypes.join(' ') : '';
         src = {
           name: liveSrc.name,
@@ -896,6 +897,7 @@ function applyEffect(state, effect, context) {
           st.hasChangeling = _hasChangeling(abs);
           st.oracleTextModified = true;
           st.textExchangedTo = other;
+          st.stackPart = null;   // (the one text box of a mutate stack is this one)
         }
         _setOnStack(allSt, idA, 'textExchangedTo', idB);
         _setOnStack(allSt, idB, 'textExchangedTo', idA);
@@ -923,7 +925,10 @@ function applyEffect(state, effect, context) {
         reps = expanded.sort((a, b) => b.from.length - a.from.length);
       }
       const caseOf = (match, word) => match[0] === match[0].toUpperCase() ? capitalizeFirst(word) : word.toLowerCase();
-      let text = state.oracleText;
+      // (In a mutate stack, the text of its own card is changed with it: that alone is read again, _reParseAfterTextChange.)
+      const part = state.stackPart, between = '\n\u0000\n';
+      const before = state.oracleText + (part ? between + part.text : ''), subtypesBefore = state.subtypes.join();
+      let text = before;
       for (const { from, to, pluralTo } of reps) {
         if (!from || !to) continue;
         const escaped = _escapeRegex(from);
@@ -937,11 +942,15 @@ function applyEffect(state, effect, context) {
         // (its plurals are pairs of their own; "Rat" is not in "separate").
         const _isColorWord = /^(?:white|blue|black|red|green)$/i.test(from);
         const _isLandWord = /^(?:plains|islands?|swamps?|mountains?|forests?)$/i.test(from);
-        const regex = _isColorWord ? new RegExp('(?:(?<=\\bnon)|(?<![a-z]))' + escaped + '(?![a-z])', 'gi')
-          : _isLandWord ? new RegExp('(?<![a-z])' + escaped, 'gi')
-          : changeType === 'creature_type' ? new RegExp('(?<![a-z])' + escaped + '(?![a-z])', 'gi')
-          : new RegExp(escaped, 'gi');
-        text = text.replace(regex, (match) => caseOf(match, to));
+        const word = _isColorWord ? '(?:(?<=\\bnon)|(?<![a-z]))' + escaped + '(?![a-z])'
+          : _isLandWord ? '(?<![a-z])' + escaped
+          : changeType === 'creature_type' ? '(?<![a-z])' + escaped + '(?![a-z])' : escaped;
+        // An article right before it agrees with the new word ("an Island" → "a Swamp"); no other is touched ("an X/X", "an 8/8").
+        text = text.replace(new RegExp('(?:\\b(an?)(\\s+))?' + word, 'gi'), (match, article, gap) => {
+          if (!article) return caseOf(match, to);
+          const an = /^(?!uni)[aeiou]/i.test(to);
+          return article[0] + (an ? 'n' : '') + gap + caseOf(match.slice(article.length + gap.length), to);
+        });
         changes.push(`Text: "${from}" → "${to}"`);
         // A creature or land type is replaced in the type line too (CR 305.6).
         if (typeWords) {
@@ -953,15 +962,25 @@ function applyEffect(state, effect, context) {
           }
         }
       }
-      // Fix article agreement after word replacements (a/an)
-      text = text.replace(/\ba\s+([aeiouAEIOU])/g, (m, vowel) => 'an ' + vowel);
-      text = text.replace(/\ban\s+([^aeiouAEIOU\s])/g, (m, consonant) => 'a ' + consonant);
+      // None of its words is in the text or the type line: it stays as it is.
+      if (text === before && state.subtypes.join() === subtypesBefore) break;
+      if (part) {
+        [text, part.text] = text.split(between);
+        part.textChange = true;
+      }
       state.oracleText = text;
       // Abilities from the new text, plus the intrinsic mana abilities of its basic land
       // subtypes (CR 305.6), which live in the type line.
       const tcAbilities = _textLines(text);
+      // (A copy's "enter as a copy of" line is one of its abilities, though not in the text that is read again: Clone of a Clone.)
+      if (state.copySource && !part) (state.allPrintedAbilities || []).forEach((line, i) => { if (_isCopyEnablingAbility(line)) tcAbilities.splice(i, 0, line); });
       for (const subtype of state.subtypes) if (BASIC_LAND_MANA[subtype]) _pushNew(tcAbilities, BASIC_LAND_MANA[subtype]);
       state.abilities = tcAbilities;
+      // (Only the type line of a copy changed: its text is not read again, so its lines under a condition are left out here.)
+      if (state.copySource && !part && text === before) {
+        state.allPrintedAbilities = [...tcAbilities];
+        _dropUnheldLines(state);
+      }
       state.oracleTextModified = true;
       break;
     }

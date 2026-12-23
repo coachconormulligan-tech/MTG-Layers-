@@ -366,6 +366,24 @@ function _playerCounterRules(effects, allStates) {
   return out;
 }
 
+/* The effects that apply, each a copy of its own: not those of a mode switched off, and those of a repeatable mode as often as it was picked. */
+function _switchedOnEffects(effects, allPermanents) {
+  const on = [];
+  for (const e of effects) {
+    if (e.disabled) continue;
+    if (e.modalModeIndex !== undefined) {
+      const srcPerm = allPermanents.find(p => p.id === e.sourceId);
+      if (srcPerm && srcPerm.modalRepeatable && srcPerm.modalModeCounts) {
+        const count = srcPerm.modalModeCounts[e.modalModeIndex] ?? 0;
+        for (let i = 0; i < count; i++) on.push({ ...e });
+        continue;
+      }
+    }
+    on.push({ ...e });
+  }
+  return on;
+}
+
 function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   // PHASING (CR 702.26b): a phased-out permanent is treated as though it doesn't exist. It gets no
   // state (so no effect reaches it, nothing counts it and no condition sees it) and its own
@@ -401,19 +419,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   // Working copy of effects (replaced after Layer 3 text changes): shallow-copied so mutations (bestow
   // redirect, text-change) don't affect the originals; disabled modal effects (toggled off) are dropped and
   // a repeatable modal mode is duplicated per its mode count.
-  let workingEffects = [];
-  for (const e of allEffects) {
-    if (e.disabled) continue;
-    if (e.modalModeIndex !== undefined) {
-      const srcPerm = allPermanents.find(p => p.id === e.sourceId);
-      if (srcPerm && srcPerm.modalRepeatable && srcPerm.modalModeCounts) {
-        const count = srcPerm.modalModeCounts[e.modalModeIndex] ?? 0;
-        for (let i = 0; i < count; i++) workingEffects.push({ ...e });
-        continue;
-      }
-    }
-    workingEffects.push({ ...e });
-  }
+  let workingEffects = _switchedOnEffects(allEffects, allPermanents);
   // Stickers (CR 123): effects of the permanent they are on, built here (engine-stickers.js).
   for (const p of allPermanents) {
     if (p.stickers && p.stickers.length && !p.isManualEffect) workingEffects.push(...stickerEffectsFor(p));
@@ -450,36 +456,8 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     }
   }
 
-  // MUTATE (CR 702.140): a mutate stack is one permanent: counters on a non-top card, and external effects
-  // (equipment / aura / other) targeting one, redirect to the top card.
-  if (Battlefield.mutateStacks && Battlefield.mutateStacks.length) {
-    for (const stack of Battlefield.mutateStacks) {
-      if (stack.length < 2) continue;
-      const topId = stack[0];
-      for (let i = 1; i < stack.length; i++) {
-        const nonTopId = stack[i];
-        for (const eff of workingEffects) {
-          if (eff.sourceId === nonTopId) {
-            // From a non-top card: its counters and what it says of itself ("Karametra isn't a creature")
-            // are about the merged permanent, whose characteristics are the top card's (CR 702.140e).
-            const selfEffect = eff._isCounterEffect ||
-              (eff.selfTarget && eff.type !== EFFECT_TYPE.COPY && eff.type !== EFFECT_TYPE.TEXT_CHANGE);
-            if (!selfEffect) {
-              // "Other creatures you control": the card's "self" is the whole permanent.
-              if (eff.scope === 'global' && eff.affectsSelf === false && !eff._excludeSourceId) eff._excludeSourceId = topId;
-              continue;
-            }
-            eff.selfTarget = false;
-            eff.targetId = topId;
-          } else if (eff.targetId === nonTopId) {
-            // Exception: TEXT_CHANGE keeps its original target; effectAppliesToPerm applies it to all stack members.
-            if (eff.type !== EFFECT_TYPE.TEXT_CHANGE) eff.targetId = topId;
-          }
-        }
-      }
-    }
-  }
-
+  // MUTATE (CR 702.140): a mutate stack is one permanent, its top card.
+  _redirectToStackTops(workingEffects);
 
   // RECONFIGURE (CR 702.151): a permanent with reconfigure attached to a creature (a targeted effect with a
   // targetId set) stops being a creature: inject a self-targeting REMOVE_TYPE effect for Creature.
@@ -630,8 +608,8 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     if (layerEffects.length === 0) {
       // For Layer 1, still apply mutate even if no COPY effects exist
       if (layerDef.id === '1') {
-        _applyMutateLayer1(Battlefield, allStates, layerResults);
         workingEffects = _settleCopies(allStates, workingEffects);
+        _applyMutateLayer1(Battlefield, allStates, layerResults);
       }
       // For Layer 4, apply bestow even if no other type effects exist
       if (layerDef.id === '4') {
@@ -643,11 +621,8 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
           layerResult.orderLog.push('No effects exist in this layer.');
         }
       }
+      if (layerDef.id === '3') workingEffects = _reParseAfterTextChange(allStates, allPermanents, workingEffects, allEffects);
       closeLayer(layerResults);
-      // Post-Layer-3 re-parse
-      if (layerDef.id === '3') {
-        workingEffects = _reParseAfterTextChange(allStates, allPermanents, workingEffects);
-      }
       continue;
     }
 
@@ -663,8 +638,8 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
     // MUTATE (CR 702.140): Applied at end of Layer 1, after COPY effects.
     if (layerDef.id === '1') {
-      _applyMutateLayer1(Battlefield, allStates, layerResults);
       workingEffects = _settleCopies(allStates, workingEffects);
+      _applyMutateLayer1(Battlefield, allStates, layerResults);
     }
 
     // BESTOW (CR 702.102): applied at end of Layer 4, after other type effects.
@@ -684,12 +659,13 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       }
     }
 
-    closeLayer(layerResults);
-
-    // After Layer 3 (Text), re-parse effects from permanents whose text was modified (changed text, changed effects).
+    // After Layer 3 (Text), re-parse effects from permanents whose text was modified (changed text, changed effects). Before the layer's
+    // "after" state is taken: the lines of that text under a condition are none of its abilities there either.
     if (layerDef.id === '3') {
-      workingEffects = _reParseAfterTextChange(allStates, allPermanents, workingEffects);
+      workingEffects = _reParseAfterTextChange(allStates, allPermanents, workingEffects, allEffects);
     }
+
+    closeLayer(layerResults);
   }
 
   for (const [lateEffects, applied] of [[afterPTEffects, appliedSourceIds], [gameRuleEffects, new Set()]]) {

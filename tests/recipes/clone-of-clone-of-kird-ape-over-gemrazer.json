@@ -1,0 +1,66 @@
+{
+ "name": "Clone of a Clone of Kird Ape over Gemrazer has Gemrazer's abilities",
+ "notes": "The stack's top is itself a copy.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@c",
+    "under"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "d"
+  },
+  {
+   "copy": [
+    "@d",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Clone B",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": true
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "power": 2,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Reach, trample"
+     ]
+    }
+   }
+  }
+ ]
+}

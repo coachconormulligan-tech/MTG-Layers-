@@ -1,0 +1,45 @@
+{
+ "name": "Deadpool with Kird Ape's text box: the line is under its condition there, and gone from the Ape",
+ "notes": "The exchanged text's own conditions.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Deadpool, Trading Card",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setDeadpoolTarget",
+    "@d",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Deadpool, Trading Card",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Forest": true
+   }
+  },
+  {
+   "perm": "Deadpool, Trading Card",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "abilities": []
+   }
+  },
+  {
+   "conditional": "Kird Ape",
+   "lines": {}
+  }
+ ]
+}

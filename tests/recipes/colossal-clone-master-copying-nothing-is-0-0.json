@@ -1,0 +1,41 @@
+{
+ "name": "Colossal Clone Master is 0/0 while it copies nothing, and so is a Clone of it",
+ "notes": "The quoted ability is an exception of its copy effect: it had it as a copy of nothing (1/1 with one land).",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Colossal Clone Master",
+   "as": "ccm"
+  },
+  {
+   "add": "Clone",
+   "as": "Clone"
+  },
+  {
+   "copy": [
+    "@Clone",
+    "@ccm"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Colossal Clone Master",
+   "final": {
+    "power": 0,
+    "toughness": 0
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "name": "Colossal Clone Master",
+    "power": 0,
+    "toughness": 0
+   }
+  }
+ ]
+}

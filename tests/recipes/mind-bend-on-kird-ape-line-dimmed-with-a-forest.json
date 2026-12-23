@@ -1,0 +1,48 @@
+{
+ "name": "Mind Bend on Kird Ape: the Swamp line is dimmed with only a Forest",
+ "notes": "See the one with a Swamp.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "Forest"
+  },
+  {
+   "add": "Kird Ape",
+   "as": "o"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@o",
+    [
+     {
+      "from": "Forest",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Kird Ape",
+   "lines": {
+    "This creature gets +1/+2 as long as you control a Swamp": false
+   }
+  },
+  {
+   "perm": "Kird Ape",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": []
+   }
+  }
+ ]
+}

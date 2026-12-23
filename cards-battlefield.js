@@ -167,8 +167,8 @@ const Battlefield = {
     for (let i = 0; i < abilities.length; i++) {
       const ab = abilities[i];
       // Strip any ability-word prefix ("Eminence — ") before parsing.
-      // ("…, choose one and <effect>." is a modal header only with "• …" lines below it.)
-      const modalHead = _modalTriggerPreamble(ab) && !/^\s*•/.test(abilities[i + 1] || '') ? null : _modalTriggerHeader(ab);
+      // ("…, choose one and <effect>." and "…, choose one. If …" are modal headers only with "• …" lines below them.)
+      const modalHead = _modalHeadNeedsLines(ab) && !/^\s*•/.test(abilities[i + 1] || '') ? null : _modalTriggerHeader(ab);
       const stripped = (modalHead || ab.trim()).replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '')
         // A Spacecraft station line ("2+ | At the beginning of combat …", Synthesizer Labship) is the ability after its label.
         .replace(/^\d+\+\s*\|\s*/, '');
@@ -2913,6 +2913,14 @@ const Battlefield = {
      A permanent that is itself a copy is copied as it looks after Layer 1 (the copy plus its
      "except" changes); anything else is its printed card. */
   copiableCardOf(permId) {
+    const card = this._copiableCardAlone(permId), stack = this.getStack(permId);
+    if (!card || !stack || stack.length < 2) return card;
+    // A mutated permanent: its top card, with the abilities of every card in it (CR 702.140e, 731.2a), a Clone's being those it copied.
+    const top = stack[0] === permId ? card : this._copiableCardAlone(stack[0]), merged = this.getPostLayer1State(stack[0]);
+    return { ...top, mergedPermanent: true,
+      oracle_text: merged ? merged.oracleText : stack.map(id => (this.getPermById(id) || {}).oracleText).filter(Boolean).join('\n') };
+  },
+  _copiableCardAlone(permId) {
     const perm = this.getPermById(permId);
     if (!perm) return null;
     const isCopy = this.effects.some(e => e.type === EFFECT_TYPE.COPY &&

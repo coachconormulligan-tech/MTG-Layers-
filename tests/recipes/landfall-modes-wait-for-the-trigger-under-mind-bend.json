@@ -1,0 +1,84 @@
+{
+ "name": "Felidar Retreat and Retreat to Emeria: landfall modes do nothing unfired, also under Mind Bend",
+ "notes": "A trigger behind an ability word (\"Landfall — Whenever …, choose one —\") was not recognised as the modes' header: they stayed on the card, switched off, and a text change switched them all on.",
+ "steps": [
+  {
+   "add": "Felidar Retreat",
+   "as": "Felidar Retreat"
+  },
+  {
+   "add": "Retreat to Emeria",
+   "as": "Retreat to Emeria"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "Grizzly Bears"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "mb",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@mb",
+    "@Felidar Retreat",
+    [
+     {
+      "from": "white",
+      "to": "blue"
+     }
+    ]
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m2",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m2",
+    "@Retreat to Emeria",
+    [
+     {
+      "from": "white",
+      "to": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Felidar Retreat",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "• Create a 2/2 blue Cat Beast creature token."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Retreat to Emeria",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "• Create a 1/1 red Kor Ally creature token."
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -4938,6 +4938,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const rawFilter = (switchPTMatch[1] || switchPTMatch[2] || switchPTMatch[3] || '').trim()
       .replace(/^each of\s+(?=(?:up to \w+\s+|any number of\s+|\w+\s+)?(?:other\s+|another\s+)?target\b)/i, '');
     if (!rawFilter || !filterReferencesPermanents(rawFilter)) continue;
+    // An ability's switch waits until it is fired: Windreaver's "{U}: Switch this creature's …" made the 1/3 a 3/1 as it was added.
+    if (_isInActivatedEffect(switchPTMatch.index) || _isInTriggeredSentence(switchPTMatch.index)) continue;
     const switchCond = _getConditionForPos(switchPTMatch.index);
     const { fn: switchFn, desc: switchDesc, isSelf: switchIsSelf, isTargeted: switchIsTargeted,
             needsTargetSelection: switchNeedsTarget, maxTargets: switchMaxTgts } = buildAppliesToFromText(rawFilter);
@@ -4957,12 +4959,13 @@ function parseCardEffects(permanent, card, opts = {}) {
   // belongs to the token. (A land that "becomes a creature with" a quoted P/T ability does get it, in layer 7b: _cdaPush.)
   const _cdaIsQuoted = (idx) => {
     const before = oracle.slice(oracle.lastIndexOf('\n', idx) + 1, idx);
-    return (before.split('"').length - 1) % 2 === 1 && /\bcreates?\b[^"]*"[^"]*$/i.test(before);
+    return (before.split('"').length - 1) % 2 === 1 && /(?:\bcreates?\b|\benters?\b[^"]*\bas a copy of\b)[^"]*"[^"]*$/i.test(before);
   };
   // An ability an object grants itself, or one an effect grants another object, is no CDA (CR 604.3a(2), (4)): "this artifact
   // becomes a … creature with "This creature's power and toughness are each equal to …"" (Chimeric Mass, Svogthos, Myth
   // Realized, Beorn's Hospitality, Druid Class) sets P/T in layer 7b, in timestamp order. A token created with one, or a
-  // copy given one as an exception (Colossal Clone Master), has it as a CDA (604.3a(2)).
+  // copy given one as an exception (Colossal Clone Master), has it as a CDA (604.3a(2)): the copy, whose text then has the ability (_parseCopied),
+  // and not the card while it copies nothing (_cdaIsQuoted).
   const _cdaGranted = (idx) => {
     const before = oracle.slice(oracle.lastIndexOf('\n', idx) + 1, idx);
     if ((before.split('"').length - 1) % 2 !== 1) return false;
@@ -8241,10 +8244,12 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (line < 0 && bulletLines.length === modeNorms.length) line = bulletLines[mode];
         if (line === undefined || line < 0) return false;
         while (line > 0 && isBullet(nowLines[line])) line--;
-        const head = (nowLines[line] || '').trim();
+        // (Without its ability word: "Landfall \u2014 Whenever a land you control enters, choose one \u2014", Felidar Retreat.)
+        const head = (nowLines[line] || '').trim().replace(/^[^\n.:;"\u2014]+\u2014\s*(?=(?:when(?:ever)?|at)\b)/i, '');
         // ("Whenever you scry, choose one and Glorfindel gets +1/+1 until end of turn." is such a head too.)
         // (Nor an activated ability's: "{G}: Choose one. Activate only once each turn.", Skinshifter, stood as a 4/4 Rhino unfired.)
-        return !isBullet(head) && (_isTriggeredSentence(head) ? /\bchoose\b[^.]*$/i.test(head) || !!_modalTriggerPreamble(head) : !!_modalActivatedHeader(head));
+        // ("…, choose one. If you have no cards in hand, choose one or more instead.", Captain James T. Kirk, is one too.)
+        return !isBullet(head) && (_isTriggeredSentence(head) ? /\bchoose\b[^.]*$/i.test(head) || !!_modalTriggerHeader(head) : !!_modalActivatedHeader(head));
       };
       for (let i = effects.length - 1; i >= 0; i--) {
         if (effects[i].modalModeIndex !== undefined && ofAbility(effects[i].modalModeIndex)) effects.splice(i, 1);
