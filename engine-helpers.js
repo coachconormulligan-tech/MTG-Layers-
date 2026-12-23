@@ -141,6 +141,7 @@ function snapshotState(state) {
     cantUntap: state.cantUntap ? state.cantUntap.slice() : null,
     oracleTextModified: state.oracleTextModified || false,
     copySource: state.copySource || null,
+    copied: state.copied || null,
     cdaUserValue: state.cdaUserValue ?? null,
     counters: { ...(state.counters || {}) },
     stickers: state.stickers ? state.stickers.slice() : [],

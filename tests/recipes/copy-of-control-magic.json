@@ -1,0 +1,46 @@
+{
+ "name": "Copy Enchantment copying Control Magic — the copy takes the creature it is put on",
+ "notes": "A layer-2 effect: the re-parse after layer 3 comes too late for it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Control Magic",
+   "as": "p"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

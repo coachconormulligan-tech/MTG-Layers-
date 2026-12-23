@@ -1,0 +1,75 @@
+{
+ "name": "Copy Enchantment copying Pacifism — it is attached with its own picker and stops the creature",
+ "notes": "The site gave the picker through UI code the tests could not see. syncCopies (cards-copies.js) now keeps a copy's effects.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Pacifism",
+   "as": "p"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Copy Enchantment",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't attack or block",
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack or block"
+     ]
+    }
+   }
+  }
+ ]
+}

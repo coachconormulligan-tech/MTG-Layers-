@@ -2373,8 +2373,8 @@ function rtPickCopy(id) {
   if (!copyCard) return null;
   Battlefield.setCopySource(id, JSON.parse(JSON.stringify(copyCard)));
   eff.params._copyTargetPermId = c.id;
-  if (typeof _injectKnownCardEffectsForCopy === 'function') _injectKnownCardEffectsForCopy(id, copyCard);
   Battlefield._invalidate();
+  Battlefield.syncCopies();
   return 'copy = ' + rtName(c.id);
 }
 // The whole record of a unit: the object itself (a pseudo-permanent or the card's own permanent),

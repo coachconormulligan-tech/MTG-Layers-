@@ -122,6 +122,8 @@ function openShortcutsHelp() {
 function _doRenderAll() {
   // Whatever just changed, a creature that changed controller or stopped being a creature has left combat (CR 506.4), as in a reloaded board.
   // And a "for as long as …" effect whose duration stopped being true is over (CR 611.2b).
+  // And a permanent that became a copy, or stopped being one, has that card's effects and pickers (CR 707.2).
+  Battlefield.syncCopies();
   Battlefield.syncDurations();
   Battlefield.syncCombat();
   renderPlayerTabs();

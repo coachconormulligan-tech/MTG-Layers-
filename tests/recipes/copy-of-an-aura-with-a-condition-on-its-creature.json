@@ -1,0 +1,45 @@
+{
+ "name": "Copy Enchantment copying Favor of Jukai — \"as long as enchanted permanent is a creature\" holds for the copy",
+ "notes": "The condition looked for the Aura's attachment among the board's effects and never found a copy's.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Favor of Jukai",
+   "as": "p"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Reach"
+     ]
+    }
+   }
+  }
+ ]
+}

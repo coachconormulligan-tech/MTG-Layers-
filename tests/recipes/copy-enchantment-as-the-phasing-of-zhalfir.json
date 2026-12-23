@@ -1,0 +1,78 @@
+{
+ "name": "Copy Enchantment copying The Phasing of Zhalfir — a pick for each chapter, done by the copy's own lore counters",
+ "notes": "The copy had no picker and its chapters did nothing. The second pick waits for chapter II.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "The Phasing of Zhalfir",
+   "as": "p"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@e",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@e",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@e",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "phasedOut": true
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "phasedOut": {
+     "$excludes": [
+      true
+     ]
+    }
+   }
+  }
+ ]
+}

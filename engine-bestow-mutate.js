@@ -134,9 +134,39 @@ function _applyMutateLayer1(Battlefield, allStates, layerResults) {
   }
 }
 
+/* What each permanent is a copy of once layer 1 is done (state.copied; not in a mutate stack, whose text is merged). The copied card's
+   effects are among Battlefield.effects (syncCopies, cards-copies.js): those of a card it no longer copies are left out here, and the
+   effects of its own that were set aside come back when it is a copy no more. */
+function _settleCopies(allStates, currentEffects) {
+  const stale = new Set(), back = [];
+  for (const [id, state] of allStates) {
+    const perm = Battlefield.getPermById(id);
+    if (!perm || perm.isSpell) continue;
+    const stack = Battlefield.getStack(id);
+    if (state.copySource && !(stack && stack.length > 1)) {
+      state.copied = {
+        name: state.name, supertypes: [...state.supertypes], types: [...state.types], subtypes: [...state.subtypes],
+        oracleText: state.oracleText, colors: [...state.colors], power: state.power, toughness: state.toughness,
+        manaValue: state.manaValue, manaCost: state.manaCost || '',
+      };
+    }
+    if (!perm._copied) continue;
+    if (!state.copied || _copiedKey(state.copied) !== perm._copied.key) stale.add(id);
+    if (!state.copied) back.push(...perm._copied.printed.map(e => ({ ...e })));
+  }
+  if (!stale.size) return currentEffects;
+  return currentEffects.filter(e => !(e._fromCopy && stale.has(e.sourceId))).concat(back);
+}
+
 function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
   const modifiedSources = new Set();
   for (const [id, state] of allStates) if (state.oracleTextModified) modifiedSources.add(id);
+  // A copy whose effects are already among them, and whose text layer 3 left alone, has nothing to read again.
+  const copiesOf = (id) => currentEffects.filter(e => e.sourceId === id && e._fromCopy);
+  for (const id of [...modifiedSources]) {
+    const st = allStates.get(id), perm = Battlefield.getPermById(id);
+    if (st.copied && perm && perm._copied && perm._copied.key === _copiedKey(st.copied) && st.oracleText === st.copied.oracleText) modifiedSources.delete(id);
+  }
   if (modifiedSources.size === 0) return currentEffects;
   const early = layer => ['1', '2', '3'].includes(layer);
 
@@ -165,12 +195,28 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects) {
   // CDA_PT, SWITCH_PT and counter effects are not text-dependent: kept.
   const updated = currentEffects.filter(eff =>
     (!modifiedSources.has(eff.sourceId) && !stackSiblingRemoveSources.has(eff.sourceId)) || early(eff.layer) ||
-    eff.type === EFFECT_TYPE.CDA_PT || eff.type === EFFECT_TYPE.SWITCH_PT || eff._isCounterEffect);
+    (!eff._fromCopy && (eff.type === EFFECT_TYPE.CDA_PT || eff.type === EFFECT_TYPE.SWITCH_PT)) || eff._isCounterEffect);
 
   for (const id of modifiedSources) {
     const state = allStates.get(id);
     const perm = allPermanents.find(p => p.id === id);
     if (!perm || !state) continue;
+
+    // A copy: read as the copied card, with the picks made on its effects. Nothing is written on the permanent (syncCopies does that).
+    if (state.copied) {
+      const quiet = Battlefield._quietDurations;
+      Battlefield._quietDurations = true;
+      let read;
+      try { read = _parseCopied(perm, state.copied, state.oracleText).effects; } finally { Battlefield._quietDurations = quiet; }
+      _carryCopyPicks(copiesOf(id), read);
+      const pick = removedTargetIds.get(id);
+      for (const ne of read) {
+        if (early(ne.layer)) continue;
+        if (pick && ne.scope === 'targeted' && !ne.selfTarget && !ne.targetId) ne.targetId = pick;
+        updated.push(ne);
+      }
+      continue;
+    }
 
     const fakeCard = {
       name: state.name,

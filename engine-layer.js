@@ -631,6 +631,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       // For Layer 1, still apply mutate even if no COPY effects exist
       if (layerDef.id === '1') {
         _applyMutateLayer1(Battlefield, allStates, layerResults);
+        workingEffects = _settleCopies(allStates, workingEffects);
       }
       // For Layer 4, apply bestow even if no other type effects exist
       if (layerDef.id === '4') {
@@ -663,6 +664,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     // MUTATE (CR 702.140): Applied at end of Layer 1, after COPY effects.
     if (layerDef.id === '1') {
       _applyMutateLayer1(Battlefield, allStates, layerResults);
+      workingEffects = _settleCopies(allStates, workingEffects);
     }
 
     // BESTOW (CR 702.102): applied at end of Layer 4, after other type effects.

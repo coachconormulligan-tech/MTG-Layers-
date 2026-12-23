@@ -1,0 +1,86 @@
+{
+ "name": "A copy that becomes a copy of something else loses the picks made for the first card",
+ "notes": "Copy Enchantment as Pacifism on the Giant, then as The Phasing of Zhalfir: the Giant is free.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Pacifism",
+   "as": "p"
+  },
+  {
+   "add": "The Phasing of Zhalfir",
+   "as": "z"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@g"
+   ]
+  },
+  {
+   "copy": [
+    "@e",
+    "@z"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@e",
+    "lore",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack or block",
+      "Enchanted"
+     ]
+    },
+    "phasedOut": {
+     "$excludes": [
+      true
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Copy Enchantment",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Hill Giant",
+    "Pacifism",
+    "The Phasing of Zhalfir"
+   ]
+  }
+ ]
+}

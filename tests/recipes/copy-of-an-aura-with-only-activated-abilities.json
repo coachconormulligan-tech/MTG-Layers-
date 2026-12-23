@@ -1,0 +1,52 @@
+{
+ "name": "Copy Enchantment copying Freed from the Real — it can be attached though it has no continuous effect",
+ "notes": "251 such Auras gave their copy no picker at all.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Freed from the Real",
+   "as": "p"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Copy Enchantment",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

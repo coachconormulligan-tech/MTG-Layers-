@@ -20,6 +20,7 @@ Object.assign(Battlefield, {
   _durationDepth: 0,
 
   noteDuration(permId, key, entry) {
+    if (this._quietDurations) return;   // (a copy read inside an evaluation, before it is synced)
     if (!this._durationRegistry.has(permId)) this._durationRegistry.set(permId, new Map());
     this._durationRegistry.get(permId).set(key, entry);
   },
@@ -171,7 +172,7 @@ Object.assign(Battlefield, {
   },
 });
 
-/* Every action that can end a duration records it once it is done; an action made of others, once at the end of all. */
+/* Every action that can end a duration, or change what a permanent is a copy of (syncCopies, cards-copies.js), records it once it is done; an action made of others, once at the end of all. */
 for (const name of ['addPermanent', 'removePermanent', 'addSpell', 'addTriggeredAbility', 'addActivatedAbility', 'addCommandZoneAbility',
   'toggleTapped', 'setPhasedOut', 'flipCard', 'setFaceDown', 'addCounter', 'removeCounter', 'setTarget', 'setSlottedTarget', 'setMultiTarget',
   'setModalModeTarget', 'setModalModeSelections', 'setTargetOpponent', 'setTargetPlayer', 'setEnchantedPlayer', 'setExchangeControlTargets',
@@ -181,6 +182,6 @@ for (const name of ['addPermanent', 'removePermanent', 'addSpell', 'addTriggered
   Battlefield[name] = function (...args) {
     this._durationDepth++;
     try { return act.apply(this, args); }
-    finally { if (--this._durationDepth === 0) this.syncDurations(); }
+    finally { if (--this._durationDepth === 0) { this.syncCopies(); this.syncDurations(); } }
   };
 }

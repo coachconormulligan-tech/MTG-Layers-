@@ -38,12 +38,11 @@ function renderCopyTargetSelect(sourceId) {
    final state). */
 function setCopyTargetFromBattlefield(sourceId, targetPermId) {
   if (!targetPermId) {
-    // Clear the copy source and the known-card effects injected by a previous copy
+    // (What the copied card gave it goes with the copy: syncCopies, cards-copies.js.)
     const eff = _copyEffectOf(sourceId);
     if (eff) {
-      eff.params.copySource = null;
       delete eff.params._copyTargetPermId;
-      _removeInjectedCopyEffects(sourceId);
+      Battlefield.setCopySource(sourceId, null);
     }
     _evaluateAndRender();
     return;
@@ -82,9 +81,6 @@ function setCopyTargetFromBattlefield(sourceId, targetPermId) {
   const eff = _copyEffectOf(sourceId);
   if (eff) eff.params._copyTargetPermId = targetPermId;
   Battlefield.setCopySource(sourceId, copyCard);
-
-  // Inject the effects of a known card (not for a mass copy: its row is a spell or fired ability, not one of the copies).
-  if (!(eff && eff.params.massCopy)) _injectKnownCardEffectsForCopy(sourceId, copyCard);
   _evaluateAndRender();
 }
 
@@ -94,9 +90,8 @@ function setCopyTargetFromZone(sourceId, value) {
   const eff = _copyEffectOf(sourceId);
   if (!eff) return;
   if (!value) {
-    eff.params.copySource = null;
     delete eff.params._copyTargetZoneRef;
-    _removeInjectedCopyEffects(sourceId);
+    Battlefield.setCopySource(sourceId, null);
     _evaluateAndRender();
     return;
   }
@@ -104,67 +99,7 @@ function setCopyTargetFromZone(sourceId, value) {
   if (!picked) return;
   eff.params._copyTargetZoneRef = value;
   Battlefield.setCopySource(sourceId, picked.card);
-  _injectKnownCardEffectsForCopy(sourceId, picked.card);
   _evaluateAndRender();
-}
-
-function _removeInjectedCopyEffects(sourceId) { Battlefield.effects = Battlefield.effects.filter(e => e._injectedByCopy !== sourceId); }
-
-/* If the copy source is a known card (e.g. Deadpool, Exchange of Words),
-   inject that card's known effects so the copy behaves like the original */
-function _injectKnownCardEffectsForCopy(sourceId, copyCard) {
-  _removeInjectedCopyEffects(sourceId);
-
-  const perm = Battlefield.getPermById(sourceId);
-  if (!perm) return;
-
-  // Match the copy source's ability lines (not its name) against KNOWN_ABILITY_EFFECTS.
-  const oracleText = copyCard.oracle_text || '';
-  const normalized = _replaceProperNounSelfRef(copyCard.name || '', _stripReminderText(oracleText), false);
-
-  for (const line of _oracleLines(normalized)) {
-    for (const template of KNOWN_ABILITY_EFFECTS[line.toLowerCase()] || []) {
-      if (template.type === EFFECT_TYPE.COPY) continue;   // the copy effect is already there
-      const eff = {
-        ...template,
-        id: `${sourceId}_copyinj_${Battlefield.effects.length}`,
-        sourceId: sourceId,
-        sourceName: perm.name,
-        timestamp: perm.timestamp,
-        _injectedByCopy: sourceId, // marker for cleanup
-      };
-      // Copy params / appliesTo so the template is not shared
-      if (template.params) eff.params = { ...template.params };
-      if (template.appliesTo) eff.appliesTo = { ...template.appliesTo };
-      Battlefield.effects.push(eff);
-    }
-  }
-
-  // A copy of an Aura needs an attachment target. The engine re-parses the copied text inside the
-  // evaluation (_reParseAfterTextChange), but those effects never reach Battlefield.effects, so no
-  // "Enchant ___" dropdown would show. Inject the source's targeted aura effects so getEffectInfo()
-  // reports hasTargeted and setTarget() can stamp a targetId; the next evaluate drops them and
-  // recreates them from the copied text with that targetId, so the effect applies exactly once.
-  const isAuraCopy = /\bAura\b/.test(copyCard.type_line || '') || /\benchant\b/i.test(oracleText);
-  if (isAuraCopy) {
-    const fakeCard = {
-      name: copyCard.name || '',
-      oracle_text: oracleText,
-      type_line: copyCard.type_line || '',
-      colors: copyCard.colors || [],
-      cmc: copyCard.cmc || 0,
-    };
-    const parsed = parseCardEffects(perm, fakeCard) || [];
-    for (const pe of parsed) {
-      if (!pe.auraRestriction || pe.scope !== 'targeted' || pe.selfTarget) continue;
-      pe.id = `${sourceId}_copyaura_${Battlefield.effects.length}`;
-      pe.sourceId = sourceId;
-      pe.sourceName = perm.name;
-      pe.timestamp = perm.timestamp;
-      pe._injectedByCopy = sourceId; // marker for cleanup
-      Battlefield.effects.push(pe);
-    }
-  }
 }
 
 /* The target picker(s) the timestamp panel shows for a source, given getTargetPickerKind's answer. */

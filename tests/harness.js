@@ -397,11 +397,9 @@ function buildFromRecipe(recipe, cards) {
       const tp = Battlefield.getPermById(target);
       if (!eff || !tp) throw new Error('copy step: no COPY effect or no target');
       eff.params._copyTargetPermId = target;
-      // A multi-face card (a double-faced token) is copied as the face it shows, as the site's
-      // copy picker does (copiableCardOf); anything else as its printed card.
-      const sd = tp.scryfallData;
-      const multiFace = sd && sd.card_faces && sd.card_faces.length > 1 && !sd._isFaceResolved;
-      Battlefield.setCopySource(copier, JSON.parse(JSON.stringify((multiFace && Battlefield.copiableCardOf(target)) || sd)));
+      // (As the site's copy picker does: a copy as what it is a copy of now, a multi-face card as the face it shows.)
+      Battlefield.setCopySource(copier, JSON.parse(JSON.stringify(Battlefield.copiableCardOf(target))));
+      Battlefield.syncCopies();
     } else if (step.copyFromZone) {
       // { "copyFromZone": ["@copier", "Card Name"] } — pick that card in the copy picker's zone list
       // (a graveyard or exile, _gatherCopyZoneCards), as setCopyTargetFromZone does.

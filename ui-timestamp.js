@@ -1,4 +1,22 @@
 /* [KEY: TIMESTAMP-UI] */
+/* What the card of a row asks the player: its target, player and reference lists, its Edit / Exchange buttons, and its typed numbers. */
+function _cardPickersHtml(p, info, finalState) {
+  return {
+    lists: `${renderTargetPickers(p.id, getTargetPickerKind(p.id, finalState, info))}
+      ${p._refPick && !p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}
+      ${p._needsChosenExileCard ? renderChosenExileSelect(p.id) : ''}
+      ${p._targetsOpponentPlayer ? renderTargetOpponentSelect(p.id) : ''}
+      ${p._refPick && p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}
+      ${p._targetsChosenPlayer ? renderTargetPlayerSelect(p.id) : ''}
+      ${p._isEnchantPlayer ? renderEnchantedPlayerSelect(p.id) : ''}`,
+    buttons: `${info.hasText && info.textChangeType !== 'volrath_text' ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openTextChangeModal('${p.id}')" title="Configure text change">Edit</button>` : ''}
+        ${info.hasExchangeControl ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openExchangeControlModal('${p.id}')" title="Configure exchange control">Exchange</button>` : ''}`,
+    inputs: `${info.hasCDA ? renderCDAInput(p) : ''}
+      ${info.rollResultsEffect ? renderRollResultInputs(p, info.rollResultsEffect) : ''}
+      ${info.attackCountEffect ? renderTimesAttackedInputs(info.attackCountEffect) : ''}`,
+  };
+}
+
 function renderTimestampPanel() {
   const container = document.getElementById('timestamp-list');
   const allItems = Battlefield.permanents.slice().sort((a, b) => a.timestamp - b.timestamp);
@@ -13,7 +31,12 @@ function renderTimestampPanel() {
 
   container.innerHTML = allItems.map((p, i) => {
     const effInfo = getEffectInfo(p.id, finalStates.get(p.id));
-    const textBadgeLabel = { creature_type: 'Type-text', color_global: 'Color-all', exchange_text: 'Exchange', volrath_text: 'Volrath' }[effInfo.textChangeType] || 'Text';
+    // Whose card's pickers this row shows: its own, but those of a permanent that is a copy through its fired ability (Mirage Mirror)
+    // are on that ability's row, beside "copy…" (pickHolderOf, cards-copies.js).
+    const holder = Battlefield.getPermById(Battlefield.pickHolderOf(p.id));
+    const picks = holder === p ? effInfo : holder ? getEffectInfo(holder.id, finalStates.get(holder.id)) : null;
+    const textBadgeLabel = { creature_type: 'Type-text', color_global: 'Color-all', exchange_text: 'Exchange', volrath_text: 'Volrath' }[picks && picks.textChangeType] || 'Text';
+    const pickers = holder ? _cardPickersHtml(holder, picks, finalStates.get(holder.id)) : null;
     const stack = Battlefield.getStack(p.id);
     const stackPresent = stack ? stack.filter(id => Battlefield.permanents.some(pp => pp.id === id)) : null;
     const inStack = stackPresent && stackPresent.length >= 2;
@@ -78,22 +101,15 @@ function renderTimestampPanel() {
       ${p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility ? '<span class="ts-badge ts-badge-spell">Spell</span>' : ''}
       ${abilityBadge}
       ${effInfo.hasCopy ? '<span class="ts-badge ts-badge-copy">Copy</span>' : ''}
-      ${effInfo.hasText ? '<span class="ts-badge ts-badge-text">' + textBadgeLabel + '</span>' : ''}
-      ${effInfo.hasExchangeControl ? '<span class="ts-badge ts-badge-exchange">Exchange</span>' : ''}
+      ${picks && picks.hasText ? '<span class="ts-badge ts-badge-text">' + textBadgeLabel + '</span>' : ''}
+      ${picks && picks.hasExchangeControl ? '<span class="ts-badge ts-badge-exchange">Exchange</span>' : ''}
       ${mutateBadge}
       ${bestowBadge}
       ${effInfo.hasCopyCard ? renderCopyTargetSelect(p.id) : ''}
-      ${renderTargetPickers(p.id, getTargetPickerKind(p.id, finalStates.get(p.id), effInfo))}
-      ${p._refPick && !p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}
-      ${p._needsChosenExileCard ? renderChosenExileSelect(p.id) : ''}
-      ${p._targetsOpponentPlayer ? renderTargetOpponentSelect(p.id) : ''}
-      ${p._refPick && p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}
-      ${p._targetsChosenPlayer ? renderTargetPlayerSelect(p.id) : ''}
-      ${p._isEnchantPlayer ? renderEnchantedPlayerSelect(p.id) : ''}
+      ${pickers ? pickers.lists : ''}
       <div class="ts-actions">
         ${effInfo.hasCopyToken ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openCopyModal('${p.id}')" title="Select copy source">Copy</button>` : ''}
-        ${effInfo.hasText && effInfo.textChangeType !== 'volrath_text' ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openTextChangeModal('${p.id}')" title="Configure text change">Edit</button>` : ''}
-        ${effInfo.hasExchangeControl ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openExchangeControlModal('${p.id}')" title="Configure exchange control">Exchange</button>` : ''}
+        ${pickers ? pickers.buttons : ''}
         ${showMutateBtn ? `<button class="ts-action-btn configure mutate-btn${inStack ? ' mutate-active' : ''}" onclick="event.stopPropagation(); openMutateModal('${p.id}')" title="Mutate">Mutate</button>` : ''}
         ${inStack ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeMutate('${p.id}')" title="Remove from mutate stack">✕</button>` : ''}
         ${showBestowBtn ? `<button class="ts-action-btn configure bestow-btn${isBestowActive ? ' bestow-active' : ''}" onclick="event.stopPropagation(); openBestowModal('${p.id}')" title="Bestow">Bestow</button>` : ''}
@@ -102,9 +118,7 @@ function renderTimestampPanel() {
         ${p._linkedCardSlot ? renderLinkedCardButton(p.id) : ''}
         ${showAbilityRemove ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeAbilityEffect('${p.id}')" title="Remove">✕</button>` : ''}
       </div>
-      ${effInfo.hasCDA ? renderCDAInput(p) : ''}
-      ${effInfo.rollResultsEffect ? renderRollResultInputs(p, effInfo.rollResultsEffect) : ''}
-      ${effInfo.attackCountEffect ? renderTimesAttackedInputs(effInfo.attackCountEffect) : ''}
+      ${pickers ? pickers.inputs : ''}
       ${p.hasXValue ? renderXValueInput(p) : ''}
       ${p.additionalCostLabel ? renderAdditionalCostToggle(p) : ''}
       ${p.needsChosenCardName ? renderChosenCardNameInput(p) : ''}

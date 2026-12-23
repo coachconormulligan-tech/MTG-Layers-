@@ -1,0 +1,1394 @@
+{
+ "name": "Copy Enchantment copying The Phasing of Zhalfir — a pick for each chapter, done by the copy's own lore counters",
+ "notes": "The copy had no picker and its chapters did nothing. The second pick waits for chapter II.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "b",
+    "controller": "p2"
+   },
+   {
+    "add": "Hill Giant",
+    "as": "g",
+    "controller": "p2"
+   },
+   {
+    "add": "The Phasing of Zhalfir",
+    "as": "p"
+   },
+   {
+    "add": "Copy Enchantment",
+    "as": "e"
+   },
+   {
+    "copy": [
+     "@e",
+     "@p"
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@e",
+     "lore",
+     1
+    ]
+   },
+   {
+    "call": [
+     "setMultiTarget",
+     "@e",
+     0,
+     "@g"
+    ]
+   },
+   {
+    "call": [
+     "setMultiTarget",
+     "@e",
+     1,
+     "@b"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "phasedOut": true
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "phasedOut": {
+     "$excludes": [
+      true
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "oracle_id": "342199e0-15b6-4824-83da-25caef2592b3",
+     "multiverse_ids": [
+      129591
+     ],
+     "mtgo_id": 27040,
+     "mtgo_foil_id": 27041,
+     "tcgplayer_id": 15162,
+     "cardmarket_id": 16376,
+     "name": "Hill Giant",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "scryfall_uri": "https://scryfall.com/card/10e/212/hill-giant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "normal": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "large": "https://cards.scryfall.io/large/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "png": "https://cards.scryfall.io/png/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.png?1783943018",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Giant",
+     "oracle_text": "",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A342199e0-15b6-4824-83da-25caef2592b3&unique=prints",
+     "collector_number": "212",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Fortunately, hill giants have large blind spots in which a human can easily hide. Unfortunately, these blind spots are beneath the bottoms of their feet.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "fd46160d-4dd0-4ab6-b452-cff004f5e6f2",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29630,
+     "prices": {
+      "usd": "0.05",
+      "usd_foil": "0.83",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.28",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129591&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "edhrec": "https://edhrec.com/route/?cc=Hill+Giant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15162%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16376&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27040?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "phasedOut": true,
+    "phasedOutBy": "perm_4",
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "0770eb6a-4f01-4677-a401-14c1b30692c9",
+     "oracle_id": "6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5",
+     "multiverse_ids": [
+      574539
+     ],
+     "mtgo_id": 102594,
+     "arena_id": 82111,
+     "tcgplayer_id": 282763,
+     "cardmarket_id": 671333,
+     "name": "The Phasing of Zhalfir",
+     "lang": "en",
+     "released_at": "2022-09-09",
+     "uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9",
+     "scryfall_uri": "https://scryfall.com/card/dmu/59/the-phasing-of-zhalfir?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:42:27Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "normal": "https://cards.scryfall.io/normal/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "large": "https://cards.scryfall.io/large/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "png": "https://cards.scryfall.io/png/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.png?1783921347",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "grid": "https://cards.scryfall.io/grid/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "display": "https://cards.scryfall.io/display/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "art": "https://cards.scryfall.io/art/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "crop": "https://cards.scryfall.io/crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347"
+     },
+     "mana_cost": "{2}{U}{U}",
+     "cmc": 4,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "Read ahead (Choose a chapter and start with that many lore counters. Add one after your draw step. Skipped chapters don't trigger. Sacrifice after III.)\nI, II — Another target nonland permanent phases out. It can't phase in for as long as you control this Saga.\nIII — Destroy all creatures. For each creature destroyed this way, its controller creates a 2/2 black Phyrexian creature token.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Read Ahead"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "0770eb6a-4f01-4677-a401-14c1b30692c9",
+       "component": "combo_piece",
+       "name": "The Phasing of Zhalfir",
+       "type_line": "Enchantment — Saga",
+       "uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9"
+      },
+      {
+       "object": "related_card",
+       "id": "ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692",
+       "component": "token",
+       "name": "Phyrexian",
+       "type_line": "Token Creature — Phyrexian",
+       "uri": "https://api.scryfall.com/cards/ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+     "set": "dmu",
+     "set_name": "Dominaria United",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admu&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dmu?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5&unique=prints",
+     "collector_number": "59",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "L.A. Draws",
+     "artist_ids": [
+      "1f22abb8-3873-4e81-93f3-79db5e56dd64"
+     ],
+     "illustration_id": "32d897ff-b4c2-4898-a5d2-2b654fa51617",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 11454,
+     "penny_rank": 14124,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/videos/1565562937",
+      "previewed_at": "2022-08-18"
+     },
+     "prices": {
+      "usd": "0.31",
+      "usd_foil": "0.37",
+      "usd_etched": null,
+      "eur": "0.28",
+      "eur_foil": "0.32",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=574539&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThe%2BPhasing%2Bof%2BZhalfir",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThe%2BPhasing%2Bof%2BZhalfir",
+      "edhrec": "https://edhrec.com/route/?cc=The+Phasing+of+Zhalfir"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F282763%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=671333&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/102594?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "oracle_id": "87bc0b1f-49ef-4c06-9049-2c148b467882",
+     "multiverse_ids": [
+      643046
+     ],
+     "mtgo_id": 120605,
+     "tcgplayer_id": 531049,
+     "cardmarket_id": 748387,
+     "name": "Copy Enchantment",
+     "lang": "en",
+     "released_at": "2024-01-12",
+     "uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "scryfall_uri": "https://scryfall.com/card/rvr/39/copy-enchantment?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:28:59Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "normal": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "large": "https://cards.scryfall.io/large/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "png": "https://cards.scryfall.io/png/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.png?1783913339",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "grid": "https://cards.scryfall.io/grid/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "display": "https://cards.scryfall.io/display/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "art": "https://cards.scryfall.io/art/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "crop": "https://cards.scryfall.io/crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339"
+     },
+     "mana_cost": "{2}{U}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "You may have this enchantment enter as a copy of any enchantment on the battlefield.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set": "rvr",
+     "set_name": "Ravnica Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Arvr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/rvr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A87bc0b1f-49ef-4c06-9049-2c148b467882&unique=prints",
+     "collector_number": "39",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Simic mages create redundant backups of their experiments to reduce the consequences of catastrophe.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joel Thomas",
+     "artist_ids": [
+      "87723513-8114-4e78-bf30-a2957fb16fd0"
+     ],
+     "illustration_id": "eac3dfda-52e4-48e3-a728-cf413912d6de",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1952,
+     "penny_rank": 8139,
+     "prices": {
+      "usd": "1.80",
+      "usd_foil": "3.25",
+      "usd_etched": null,
+      "eur": "1.06",
+      "eur_foil": "1.25",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=643046&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "edhrec": "https://edhrec.com/route/?cc=Copy+Enchantment"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F531049%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=748387&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/120605?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 1
+    },
+    "counterTimestamps": {
+     "lore": 5
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": [
+     "perm_2",
+     "perm_1"
+    ],
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "0770eb6a-4f01-4677-a401-14c1b30692c9",
+     "oracle_id": "6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5",
+     "multiverse_ids": [
+      574539
+     ],
+     "mtgo_id": 102594,
+     "arena_id": 82111,
+     "tcgplayer_id": 282763,
+     "cardmarket_id": 671333,
+     "name": "The Phasing of Zhalfir",
+     "lang": "en",
+     "released_at": "2022-09-09",
+     "uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9",
+     "scryfall_uri": "https://scryfall.com/card/dmu/59/the-phasing-of-zhalfir?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:42:27Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "normal": "https://cards.scryfall.io/normal/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "large": "https://cards.scryfall.io/large/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "png": "https://cards.scryfall.io/png/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.png?1783921347",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "grid": "https://cards.scryfall.io/grid/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "display": "https://cards.scryfall.io/display/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "art": "https://cards.scryfall.io/art/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "crop": "https://cards.scryfall.io/crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347"
+     },
+     "mana_cost": "{2}{U}{U}",
+     "cmc": 4,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "Read ahead (Choose a chapter and start with that many lore counters. Add one after your draw step. Skipped chapters don't trigger. Sacrifice after III.)\nI, II — Another target nonland permanent phases out. It can't phase in for as long as you control this Saga.\nIII — Destroy all creatures. For each creature destroyed this way, its controller creates a 2/2 black Phyrexian creature token.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Read Ahead"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "0770eb6a-4f01-4677-a401-14c1b30692c9",
+       "component": "combo_piece",
+       "name": "The Phasing of Zhalfir",
+       "type_line": "Enchantment — Saga",
+       "uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9"
+      },
+      {
+       "object": "related_card",
+       "id": "ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692",
+       "component": "token",
+       "name": "Phyrexian",
+       "type_line": "Token Creature — Phyrexian",
+       "uri": "https://api.scryfall.com/cards/ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+     "set": "dmu",
+     "set_name": "Dominaria United",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admu&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dmu?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5&unique=prints",
+     "collector_number": "59",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "L.A. Draws",
+     "artist_ids": [
+      "1f22abb8-3873-4e81-93f3-79db5e56dd64"
+     ],
+     "illustration_id": "32d897ff-b4c2-4898-a5d2-2b654fa51617",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 11454,
+     "penny_rank": 14124,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/videos/1565562937",
+      "previewed_at": "2022-08-18"
+     },
+     "prices": {
+      "usd": "0.31",
+      "usd_foil": "0.37",
+      "usd_etched": null,
+      "eur": "0.28",
+      "eur_foil": "0.32",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=574539&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThe%2BPhasing%2Bof%2BZhalfir",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThe%2BPhasing%2Bof%2BZhalfir",
+      "edhrec": "https://edhrec.com/route/?cc=The+Phasing+of+Zhalfir"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F282763%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=671333&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/102594?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_3",
+    "refPermId": null,
+    "choices": null,
+    "durations": [
+     {
+      "key": "1: you control this saga",
+      "target": null,
+      "on": true,
+      "you": "player_0"
+     }
+    ],
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Hill Giant",
+    "final": {
+     "name": "Hill Giant",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Giant"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [],
+     "phasedOut": true
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "The Phasing of Zhalfir",
+    "final": {
+     "name": "The Phasing of Zhalfir",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Read ahead",
+      "I, II — Another target nonland permanent phases out. It can't phase in for as long as you control this Saga.",
+      "III — Destroy all creatures. For each creature destroyed this way, its controller creates a 2/2 black Phyrexian creature token."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Copy Enchantment",
+    "final": {
+     "name": "The Phasing of Zhalfir",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Read ahead (Choose a chapter and start with that many lore counters. Add one after your draw step. Skipped chapters don't trigger. Sacrifice after III.)",
+      "I, II — Another target nonland permanent phases out. It can't phase in for as long as you control this Saga.",
+      "III — Destroy all creatures. For each creature destroyed this way, its controller creates a 2/2 black Phyrexian creature token."
+     ],
+     "oracleTextModified": true,
+     "counters": {
+      "lore": 1
+     }
+    },
+    "changedBy": {
+     "1": [
+      "The Phasing of Zhalfir"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "The Phasing of Zhalfir"
+   ],
+   "7c": [
+    "The Phasing of Zhalfir",
+    "The Phasing of Zhalfir"
+   ]
+  },
+  "effects": [
+   {
+    "source": "The Phasing of Zhalfir",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Copy Enchantment",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@The Phasing of Zhalfir",
+     "copySource": {
+      "all_parts": [
+       {
+        "component": "combo_piece",
+        "id": "0770eb6a-4f01-4677-a401-14c1b30692c9",
+        "name": "The Phasing of Zhalfir",
+        "object": "related_card",
+        "type_line": "Enchantment — Saga",
+        "uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9"
+       },
+       {
+        "component": "token",
+        "id": "ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692",
+        "name": "Phyrexian",
+        "object": "related_card",
+        "type_line": "Token Creature — Phyrexian",
+        "uri": "https://api.scryfall.com/cards/ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692"
+       }
+      ],
+      "arena_id": 82111,
+      "artist": "L.A. Draws",
+      "artist_ids": [
+       "1f22abb8-3873-4e81-93f3-79db5e56dd64"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 671333,
+      "cmc": 4,
+      "collector_number": "59",
+      "color_identity": [
+       "U"
+      ],
+      "colors": [
+       "U"
+      ],
+      "digital": false,
+      "edhrec_rank": 11454,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "0770eb6a-4f01-4677-a401-14c1b30692c9",
+      "illustration_id": "32d897ff-b4c2-4898-a5d2-2b654fa51617",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T05:42:27Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+       "crop": "https://cards.scryfall.io/crop/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+       "display": "https://cards.scryfall.io/display/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+       "grid": "https://cards.scryfall.io/grid/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347",
+       "jpeg": "https://cards.scryfall.io/normal/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+       "large": "https://cards.scryfall.io/large/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+       "normal": "https://cards.scryfall.io/normal/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+       "png": "https://cards.scryfall.io/png/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.png?1783921347",
+       "small": "https://cards.scryfall.io/small/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.jpg?1783921347",
+       "thumb": "https://cards.scryfall.io/thumb/front/0/7/0770eb6a-4f01-4677-a401-14c1b30692c9.webp?1783921347"
+      },
+      "keywords": [
+       "Read Ahead"
+      ],
+      "lang": "en",
+      "layout": "saga",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{2}{U}{U}",
+      "mtgo_id": 102594,
+      "multiverse_ids": [
+       574539
+      ],
+      "name": "The Phasing of Zhalfir",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5",
+      "oracle_text": "Read ahead (Choose a chapter and start with that many lore counters. Add one after your draw step. Skipped chapters don't trigger. Sacrifice after III.)\nI, II — Another target nonland permanent phases out. It can't phase in for as long as you control this Saga.\nIII — Destroy all creatures. For each creature destroyed this way, its controller creates a 2/2 black Phyrexian creature token.",
+      "oversized": false,
+      "penny_rank": 14124,
+      "preview": {
+       "previewed_at": "2022-08-18",
+       "source": "Wizards of the Coast",
+       "source_uri": "https://www.twitch.tv/videos/1565562937"
+      },
+      "prices": {
+       "eur": "0.28",
+       "eur_foil": "0.32",
+       "tix": "0.02",
+       "usd": "0.31",
+       "usd_etched": null,
+       "usd_foil": "0.37"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/102594?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=671333&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F282763%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=The+Phasing+of+Zhalfir",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=574539&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThe%2BPhasing%2Bof%2BZhalfir",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThe%2BPhasing%2Bof%2BZhalfir"
+      },
+      "released_at": "2022-09-09",
+      "reprint": false,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/dmu?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/dmu/59/the-phasing-of-zhalfir?utm_source=api",
+      "security_stamp": "oval",
+      "set": "dmu",
+      "set_id": "4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+      "set_name": "Dominaria United",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admu&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+      "story_spotlight": false,
+      "tcgplayer_id": 282763,
+      "textless": false,
+      "type_line": "Enchantment — Saga",
+      "uri": "https://api.scryfall.com/cards/0770eb6a-4f01-4677-a401-14c1b30692c9",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "The Phasing of Zhalfir",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "targets": [
+     "Hill Giant",
+     "Grizzly Bears"
+    ],
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

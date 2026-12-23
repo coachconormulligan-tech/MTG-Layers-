@@ -298,8 +298,6 @@ function applyCopyFromEditor() {
     else delete copyEff.params._copyTargetPermId;
   }
 
-  _injectKnownCardEffectsForCopy(_copyModalSourceId, syntheticCard);
-
   closeCopyModal();
   _evalAndRender();
 }

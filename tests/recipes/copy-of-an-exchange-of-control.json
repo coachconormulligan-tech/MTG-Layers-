@@ -1,0 +1,65 @@
+{
+ "name": "Copy Enchantment copying The Trickster-God's Heist — the copy's own chapter I exchanges the two creatures picked for it",
+ "notes": "The exchange of a copied card was made only inside the evaluation, so its pop-up had nothing to set. The original Saga has no lore counter and no picks: only the copy exchanges.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "The Trickster-God's Heist",
+   "as": "h"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@e",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setExchangeControlTargets",
+    "@e",
+    "@b",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

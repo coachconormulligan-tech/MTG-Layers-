@@ -865,6 +865,46 @@
      "maxManaValue": null,
      "restriction": "[fn]"
     }
+   },
+   {
+    "source": "Melira, Sylvok Outcast",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "global",
+    "params": {
+     "specificAbilities": [
+      "Infect"
+     ]
+    }
+   },
+   {
+    "source": "Melira, Sylvok Outcast",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can't have -1/-1 counters put on it",
+     "cantHaveCounters": [
+      "-1/-1"
+     ],
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Melira, Sylvok Outcast",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can't get poison counters",
+     "cantHaveCounters": [
+      "poison"
+     ],
+     "isTrait": true,
+     "traitOnly": true
+    }
    }
   ]
  }

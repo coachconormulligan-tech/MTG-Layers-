@@ -1,0 +1,53 @@
+{
+ "name": "Mirrorweave — each creature that is a copy of Quickening Licid has its own picker and pick",
+ "notes": "Copies made by a spell had no pickers. Their picks survive the save the builder makes.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Quickening Licid",
+   "as": "l"
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@m",
+    "@l"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "name": "Quickening Licid"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Grizzly Bears",
+    "kind": "single"
+   },
+   "are": [
+    "Hill Giant",
+    "Quickening Licid"
+   ]
+  }
+ ]
+}

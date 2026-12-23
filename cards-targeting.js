@@ -23,7 +23,8 @@ function getEffectInfo(permId, finalState) {
   const hasTextChange = !!textEff;
   const isToken = perm ? perm.isToken : false;
   // Bestow cards: targeting is handled by the bestow modal (bestow button), not the target dropdown.
-  const isBestowCard = perm ? !!perm.hasBestow : false;
+  // (A copy's: what the copied card says. It was not cast bestowed.)
+  const isBestowCard = perm && perm._copied ? /^bestow\b/im.test(perm._copied.card.oracleText) : perm ? !!perm.hasBestow : false;
   // Non-top mutate stack members: they are part of a single merged permanent.
   // Their effects don't get individual target selects — the top card manages targeting.
   const stack = perm ? Battlefield.getStack(perm.id) : null;
@@ -370,7 +371,7 @@ function getTargetCandidates(sourceId, opts) {
 const _ENCHANT_GRAVEYARD_CARD_RE = /^enchant\s+(.+?)\s+card\s+in\s+(a|your|an opponent's)\s+graveyard\.?$/i;
 function _graveyardEnchantCandidates(sourceId) {
   const perm = Battlefield.getPermById(sourceId);
-  if (!perm || perm.isManualEffect || perm.isSpell || !(perm.printedSubtypes || []).includes('Aura')) return null;
+  if (!perm || perm.isManualEffect || perm.isSpell || !(perm._copied ? perm._copied.card.subtypes : perm.printedSubtypes || []).includes('Aura')) return null;
   const fs = Battlefield.getAllFinalStates().get(sourceId);
   const line = ((fs && fs.abilities) || []).map(a => String(a).trim().match(_ENCHANT_GRAVEYARD_CARD_RE)).find(Boolean);
   if (!line) return null;

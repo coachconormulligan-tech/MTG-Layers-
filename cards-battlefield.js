@@ -1073,7 +1073,7 @@ const Battlefield = {
     // A source Aura/Equipment/Fortification attached to something: redirect effects on "Enchanted/Equipped/Fortified <perm>" (auto-pinned to
     // the source by _pinAbilityEffectsToSource) to the attached permanent. setTarget() stamps effects, not the permanent, so it is looked up
     // from them (incl. the _isEquipTargetEff tracker of equipment with no static targeted effects, like Adventuring Gear).
-    const _sourceAttachments = sourcePerm.printedSubtypes || [];
+    const _sourceAttachments = sourcePerm._copied ? sourcePerm._copied.card.subtypes : sourcePerm.printedSubtypes || [];
     const _isAttachmentSource = _sourceAttachments.includes('Aura') || _sourceAttachments.includes('Equipment') || _sourceAttachments.includes('Fortification');
     if (_isAttachmentSource) {
       const _attachedTargetId = this._attachedOfSource(sourcePermId);
@@ -2385,6 +2385,8 @@ const Battlefield = {
         if (e._targetSlot !== undefined) return; // slotted effects use setSlottedTarget
         if (e._sourceHalf && e._autoTargetSource) return;
         if (e._followsCopyTarget) return;
+        // (A copy keeps the moment it became one, whatever the Aura it is now is moved to: CR 613.7, 707.2b.)
+        if (e.type === EFFECT_TYPE.COPY && e.selfTarget) return;
         e.targetId = targetPermId;
         e.timestamp = newTs;
       }
@@ -2420,7 +2422,7 @@ const Battlefield = {
   _attachPermTo(permId, targetId) {
     // (An Equipment with no targeted effect of its own is attached through its tracker.)
     const perm = this.getPermById(permId);
-    if (targetId && perm && (perm.printedSubtypes || []).includes('Equipment') &&
+    if (targetId && perm && (perm._copied ? perm._copied.card.subtypes : perm.printedSubtypes || []).includes('Equipment') &&
         !this.effects.some(e => e.sourceId === permId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect)) {
       this._ensureEquipTracker(permId);
     }
@@ -2861,7 +2863,7 @@ const Battlefield = {
     const perm = this.getPermById(permId);
     if (!perm) return null;
     const isCopy = this.effects.some(e => e.type === EFFECT_TYPE.COPY &&
-      ((e.params.copySource && (e.sourceId === permId || (e.params.copiesAbilitySource && e.targetId === permId))) ||
+      ((e.params.copySource && (e.sourceId === permId || e.targetId === permId || (e.targetIds || []).includes(permId))) ||
        (e.params.massCopy && (e.params.copySource || e.params.copyFromLinkedCard))));
     const layer1State = isCopy ? this.getPostLayer1State(permId) : null;
     if (!layer1State || !(layer1State.copySource || this.effects.some(e => e.sourceId === permId && e.type === EFFECT_TYPE.COPY && e.params.copySource))) {
@@ -2880,8 +2882,8 @@ const Battlefield = {
       colors: layer1State.colors || [],
       power: layer1State.power != null ? String(layer1State.power) : undefined,
       toughness: layer1State.toughness != null ? String(layer1State.toughness) : undefined,
-      cmc: perm.scryfallData?.cmc || 0,
-      mana_cost: perm.scryfallData?.mana_cost || '',
+      cmc: layer1State.manaValue || 0,
+      mana_cost: layer1State.manaCost || '',
     };
   },
 
@@ -4442,24 +4444,35 @@ const Battlefield = {
       if (nb && nt) this.applyBestow(nb, nt);
     }
 
+    // The timestamps the targeted effects of a source were saved with (below); put back after each pick too, as copies apply in that order.
+    const restoreEffTimestamps = (r) => {
+      const nsId = idMap[r.id];
+      if (!nsId) return;
+      if (r.targetTs != null) {
+        for (const e of this.effects) {
+          if (e.sourceId === nsId && e.scope === 'targeted' && !e.selfTarget && e._targetSlot === undefined && e.modalModeIndex === undefined) {
+            e.timestamp = r.targetTs;
+          }
+        }
+      }
+      for (const [slot, ts] of Object.entries(r.slotTs || {})) {
+        for (const e of this.effects) if (e.sourceId === nsId && e._targetSlot === Number(slot)) e.timestamp = ts;
+      }
+    };
+    // What each copy copies comes first: the picks below may be for the card it is a copy of, whose effects syncCopies then gives it.
+    const reapplyCopySource = (r) => {
+      const nsId = idMap[r.id];
+      if (!nsId || !r.copySource) return;
+      this.setCopySource(nsId, r.copySource);
+      // Restore the live copy-of-copy link (CR 707.2) so the engine re-derives copiable values from the source's Layer-1 state, not the frozen
+      // snapshot (the stored source perm id is translated through idMap).
+      const copyEff = r.copyTargetPermId && idMap[r.copyTargetPermId] && this.effects.find(e => e.sourceId === nsId && e.type === EFFECT_TYPE.COPY);
+      if (copyEff) copyEff.params._copyTargetPermId = idMap[r.copyTargetPermId];
+    };
     // Re-apply effect targets now that all sources/targets (incl. fired abilities) exist.
     const reapplyTargets = (r) => {
       const nsId = idMap[r.id];
       if (!nsId) return;
-      // Set the copy source FIRST: a copy of an Aura injects its targeted attachment effect (_injectKnownCardEffectsForCopy) that setTarget() needs.
-      // to exist before it can stamp the enchant target.
-      if (r.copySource) {
-        this.setCopySource(nsId, r.copySource);
-        // Restore the live copy-of-copy link (CR 707.2) so the engine re-derives copiable values from the source's Layer-1 state, not the frozen
-        // snapshot (the stored source perm id is translated through idMap).
-        if (r.copyTargetPermId && idMap[r.copyTargetPermId]) {
-          const copyEff = this.effects.find(e => e.sourceId === nsId && e.type === EFFECT_TYPE.COPY);
-          if (copyEff) copyEff.params._copyTargetPermId = idMap[r.copyTargetPermId];
-        }
-        // Not for a fired "<target> becomes a copy of this creature": its source is the ability, which has none of the copied card's effects.
-        const isAbilityCopy = this.effects.some(e => e.sourceId === nsId && e.type === EFFECT_TYPE.COPY && (e.params.copiesAbilitySource || e.params.massCopy));
-        if (!isAbilityCopy && typeof _injectKnownCardEffectsForCopy === 'function') _injectKnownCardEffectsForCopy(nsId, r.copySource);
-      }
       // (An Equipment with no targeted effect of its own is attached through its tracker, which only an Equip ability replayed above makes: a
       // fired "Attach The Aetherspark to target creature" left it attached by the tracker alone, which a restore lost.)
       if (r.primaryTarget && idMap[r.primaryTarget]) this._attachPermTo(nsId, idMap[r.primaryTarget]);
@@ -4509,8 +4522,20 @@ const Battlefield = {
     // saved with, which may be a later one.)
     this._restoringTargets = true;
     try {
-      for (const r of data.perms || []) { reapplyTargets(r); reapplyChoices(r); }
-      for (const f of data.firedAbilities || []) { reapplyTargets(f); reapplyChoices(f); }
+      const saved = [...(data.perms || []), ...(data.firedAbilities || [])];
+      saved.forEach(reapplyCopySource);
+      this.syncCopies({ restoring: true });
+      for (const r of saved) { reapplyTargets(r); reapplyChoices(r); restoreEffTimestamps(r); }
+      // (A spell's or ability's target that becomes a copy is one only now: Cytoshape, Infinite Reflection. Its own picks go on again.)
+      for (let pass = 0; pass < 5; pass++) {
+        const made = this.syncCopies({ restoring: true });
+        if (!made.size) break;
+        for (const r of saved) if (made.has(idMap[r.id])) {
+          const np = this.getPermById(idMap[r.id]);
+          if (np && r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;
+          reapplyTargets(r); reapplyChoices(r); restoreEffTimestamps(r);
+        }
+      }
     } finally { this._restoringTargets = false; }
     for (const f of data.firedAbilities || []) {
       const pseudo = f.attach && idMap[f.id] && this.getPermById(idMap[f.id]);
@@ -4557,20 +4582,6 @@ const Battlefield = {
     // setTarget / setSlottedTarget above gave targeted effects FRESH timestamps (in array order), scrambling last-timestamp-wins layer ordering
     // for auras/equipment. Now that every target is wired up, stamp them back to the timestamps captured at save time so the rebuilt board's
     // CR 613.7 order is identical (real perms and fired-ability pseudo-perms alike).
-    const restoreEffTimestamps = (r) => {
-      const nsId = idMap[r.id];
-      if (!nsId) return;
-      if (r.targetTs != null) {
-        for (const e of this.effects) {
-          if (e.sourceId === nsId && e.scope === 'targeted' && !e.selfTarget && e._targetSlot === undefined && e.modalModeIndex === undefined) {
-            e.timestamp = r.targetTs;
-          }
-        }
-      }
-      for (const [slot, ts] of Object.entries(r.slotTs || {})) {
-        for (const e of this.effects) if (e.sourceId === nsId && e._targetSlot === Number(slot)) e.timestamp = ts;
-      }
-    };
     for (const r of data.perms || []) restoreEffTimestamps(r);
     for (const f of data.firedAbilities || []) restoreEffTimestamps(f);
 
