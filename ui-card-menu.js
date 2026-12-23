@@ -1,98 +1,69 @@
 /* [KEY: CARD-MENU]
-   The menu of a battlefield card: right-click the card, or the "More" button
-   shown on hover (touch screens have no right-click). One item list
-   (buildCardMenuItems) feeds the menu and the keyboard shortcuts, and every
-   item calls a handler that already exists elsewhere (toggleTapped, flipCard,
-   setFaceDown, modifyCounter, openAbilityPopup, ...): no game logic here.
+   The menu of a card, on the battlefield or in another zone (ui-zones.js): a press on it on a phone, a right-click
+   or a press on the selected card with a mouse. The board's Options (openBoardOptions) is the same menu.
+   One item list feeds the menu and the keyboard shortcuts, and every item calls a handler that already exists
+   elsewhere (toggleTapped, flipCard, setFaceDown, openAbilityPopup, ...): no game logic here.
 
-   An item is { label, run } with optional { key, hint, danger }, a submenu is
-   { label, children: [items] }, a divider is { sep: true }.
+   An item is { label, run } with optional { key, hint, danger, off: why it can't be used }. Others:
+     { sep: true }                        a divider
+     { label, children: [items] }         a submenu
+     { label, on: true }                  the choice in force, in a submenu
+     { label, toggle: true|false, run }   a switch: the menu stays open
+     { label, value, step(by) }           a number with a minus and a plus: the menu stays open
+     { html }                             a control of its own
    ========================================================================= */
 
 let _cardMenuActions = [];
-
-function _cardMenuCounterTypes(perm) {
-  const seen = new Set();
-  const out = [];
-  const add = (type, label) => {
-    if (seen.has(type)) return;
-    seen.add(type);
-    out.push({ type, label: label || (type.charAt(0).toUpperCase() + type.slice(1)) });
-  };
-  for (const t of (perm.oracleCounterTypes || [])) add(t);
-  for (const c of COUNTER_PRESETS) add(c.type, c.label);
-  for (const p2 of Battlefield.permanents) (p2.oracleCounterTypes || []).forEach(t => add(t));
-  return out;
-}
 
 function buildCardMenuItems(permId) {
   const p = Battlefield.getPermById(permId);
   if (!p) return [];
   const items = [];
   const sep = () => { if (items.length && !items[items.length - 1].sep) items.push({ sep: true }); };
-  const remove = { label: 'Remove', danger: true, run: () => removePermanent(permId) };
+  const last = () => {
+    sep();
+    const zones = zonesForPerm(p);
+    if (zones.length) items.push(zones.length === 1 ? { label: 'Move to the ' + _zoneName(zones[0]).toLowerCase(), run: () => movePermToZone(permId, zones[0]) }
+      : { label: 'Move to', children: zones.map(z => ({ label: _zoneName(z), run: () => movePermToZone(permId, z) })) });
+    items.push({ label: 'Remove', danger: true, run: () => removePermanent(permId) });
+    return items;
+  };
+  items.push(..._phoneLayersItem(), ..._phoneChoicesItem(permId));
 
-  // A spell, a fired ability or an emblem is no permanent: it can only be removed.
-  if (p.isManualEffect || p.isSpell || p.isEmblem) return [remove];
+  // A spell or a fired ability is no permanent.
+  if (p.isManualEffect || p.isSpell || p.isEmblem) return last();
 
   const fs = Battlefield.getAllFinalStates().get(permId);
   const isCreature = fs ? (fs.types || []).includes('Creature') : (p.printedTypes || []).includes('Creature');
   const traits = p.traits || [];
 
-  items.push({ label: 'Analyze', run: () => openAnalyzeAbilities(permId) });
-
-  sep();
   // (Off, beside what stops it, for one that can't become untapped: Blossombind.)
   const untapStop = p.tapped ? Battlefield.untapStop(permId) : null;
   items.push({ label: p.tapped ? 'Untap' : 'Tap', key: 'T', hint: untapStop ? untapStop.by : '', off: untapStop ? _untapStopText(untapStop) : '', run: () => toggleTapped(permId) });
-  if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
-  if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
-  if (p.isRoom && p.roomFaces) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
-  if (p.isFaceDown) items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
-  else {
-    const down = (label, mode, hint) => ({ label, hint, run: () => setFaceDown(permId, mode) });
-    items.push({ label: 'Turn face down', children: [
-      down('Morph', 'morph', '2/2 creature, no abilities'),
-      down('Manifest', 'manifest', '2/2 creature, no abilities'),
-      down('Cloak', 'cloak', '2/2 creature, ward {2}'),
-    ] });
-  }
-
-  // (One phased out with what it is attached to phases in only with it, CR 702.26h.)
-  const phaseStop = Battlefield.phaseInStop(permId);
-  if (!p.phasedOutWith) items.push({ label: p.phasedOut ? 'Phase in' : 'Phase out', hint: phaseStop ? phaseStop.by : p.phasedOut ? '' : 'Treated as though it doesn\'t exist',
-    off: phaseStop ? _phaseInStopText(phaseStop) : '', run: () => togglePhased(permId) });
-
   if (isCreature) {
-    sep();
     // Only the player whose turn it is attacks; a creature blocks only when its controller is
     // being attacked (Battlefield.toggleAttacking / toggleBlocking refuse the rest).
     const combatStates = Battlefield.getAllFinalStates();
     const cs = combatStates.get(permId);
-    if (traits.includes('Attacking') || _mayAttackState(cs)) items.push({ label: traits.includes('Attacking') ? 'Remove attacking' : 'Mark as attacking', key: 'A', run: () => toggleAttacking(permId) });
-    if (traits.includes('Blocking') || _mayBlockState(cs, combatStates)) items.push({ label: traits.includes('Blocking') ? 'Remove blocking' : 'Mark as blocking', key: 'B', run: () => toggleBlocking(permId) });
+    if (traits.includes('Attacking') || _mayAttackState(cs)) items.push({ label: traits.includes('Attacking') ? 'Stop attacking' : 'Attack', key: 'A', run: () => toggleAttacking(permId) });
+    if (traits.includes('Blocking') || _mayBlockState(cs, combatStates)) items.push({ label: traits.includes('Blocking') ? 'Stop blocking' : 'Block', key: 'B', run: () => toggleBlocking(permId) });
   }
-
-  sep();
-  // (One that can't be put on it is off, beside what stops it: Solemnity, Tatterkite.)
-  items.push({ label: 'Add a counter', children: _cardMenuCounterTypes(p).map(c => {
-    const stop = Battlefield.counterStop(permId, c.type);
-    return { label: c.label, hint: stop ? stop.by : '', off: stop ? _counterStopText(stop) : '', run: () => modifyCounter(permId, c.type, 1) };
-  }) });
-  const present = Object.entries(p.counters || {}).filter(([, n]) => n > 0);
-  if (present.length) {
-    items.push({ label: 'Remove a counter', children: present.map(([type, n]) => (
-      { label: type.charAt(0).toUpperCase() + type.slice(1), hint: 'x' + n, run: () => modifyCounter(permId, type, -1) }
-    )) });
-  }
-
-  // What the timestamp panel offers for this card, offered here too.
-  sep();
   if (fs) {
     const n = Battlefield.extractTriggeredAbilities(fs.abilities || []).length
             + Battlefield.extractActivatedAbilities(fs.abilities || []).length;
-    if (n) items.push({ label: 'Abilities (' + n + ')', run: () => openAbilityPopup(permId) });
+    if (n) items.push({ label: 'Abilities', hint: String(n), run: () => openAbilityPopup(permId) });
   }
+  if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
+  if (p.isFaceDown) items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
+  if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
+  if (p.isRoom && p.roomFaces) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
+  items.push({ label: 'Counters', hint: _counterTotal(p.counters), run: () => openCounters(permId) });
+  if (p._classLevelThresholds) {
+    const top = Math.max(...p._classLevelThresholds.values()), at = p.classLevel || 1;
+    items.push({ label: 'Class level', value: at, min: 1, max: top, step: (by) => modifyClassLevel(permId, by) });
+  }
+
+  // What the timestamp panel offers for this card, offered here too.
   const eff = getEffectInfo(permId, fs);
   if (eff.hasCopyToken) items.push({ label: 'Choose what it copies', run: () => openCopyModal(permId) });
   if (eff.hasText && eff.textChangeType !== 'volrath_text') items.push({ label: 'Edit text change', run: () => openTextChangeModal(permId) });
@@ -104,11 +75,61 @@ function buildCardMenuItems(permId) {
   if (p.hasBestow && notCopyCard) items.push({ label: 'Bestow', run: () => openBestowModal(permId) });
   if (Battlefield.getBestowTarget(permId)) items.push({ label: 'Remove bestow', run: () => removeBestow(permId) });
 
-  items.push({ label: 'Stickers...', run: () => openStickerModal(permId) });
-
+  // (One phased out with what it is attached to phases in only with it, CR 702.26h.)
+  const phaseStop = Battlefield.phaseInStop(permId);
+  const phase = p.phasedOutWith ? null : { label: p.phasedOut ? 'Phase in' : 'Phase out', hint: phaseStop ? phaseStop.by : '',
+    off: phaseStop ? _phaseInStopText(phaseStop) : '', run: () => togglePhased(permId) };
+  if (phase && p.phasedOut) items.push(phase);
+  const down = (label, mode, hint) => ({ label, hint, run: () => setFaceDown(permId, mode) });
   sep();
-  items.push(remove);
-  return items;
+  items.push({ label: 'Analyze', run: () => openAnalyzeAbilities(permId) });
+  items.push({ label: 'More', children: [
+    ...(p.isFaceDown ? [] : [down('Turn face down', 'morph', 'Morph'), down('Manifest', 'manifest', 'Face down'), down('Cloak', 'cloak', 'Face down, ward {2}')]),
+    ...(phase && !p.phasedOut ? [phase] : []),
+    { label: 'Stickers', run: () => openStickerModal(permId) },
+  ] });
+  return last();
+}
+
+/* The items of any card's menu, from its key (ui-zones.js) or its id. */
+function _menuItemsFor(key) {
+  if (zoneRef(key)) return buildZoneMenuItems(key);
+  const p = Battlefield.getPermById(key);
+  return p && p.isEmblem ? buildEmblemMenuItems(p) : buildCardMenuItems(key);
+}
+
+function openCardMenu(event, key) {
+  const ref = zoneRef(key), perm = ref ? null : Battlefield.getPermById(key);
+  if (!ref && !perm) { closeCardMenu(); return; }
+  if (ref) selectZoneCard(key);
+  else if (Battlefield.inspectedId !== key) selectInspected(key);
+  const name = ref ? (ref.entry && ref.entry.isFaceDown ? 'Face-down card' : zoneCardState(ref).final.name || ref.card.name) : perm.name + (perm.label ? ' ' + perm.label : '');
+  _openMenu({ title: name, build: () => _menuItemsFor(key), x: event.clientX, y: event.clientY,
+    owns: (el) => el.closest('#battlefield .bf-card')?.dataset.id === key });
+}
+
+/* The board's own menu: how it is shown, its file and link, and on a phone the site's pages (the header is hidden there). */
+function openBoardOptions() {
+  const btn = document.getElementById('bf-options-btn');
+  const r = btn.getBoundingClientRect();
+  const page = (label, hash) => ({ label, run: () => { location.hash = hash; } });
+  _openMenu({ title: 'Options', x: r.right - 236, y: r.bottom + 6, owns: (el) => btn.contains(el), build: () => [
+    { html: `<label class="card-menu-item card-menu-range"><span class="card-menu-label">Card size</span>
+        <input type="range" min="100" max="300" step="10" value="${_bfCardSize}" oninput="setBfCardSize(this.value)" onchange="setBfCardSize(this.value, true)"></label>` },
+    { label: 'Live text', toggle: _liveTextOn, run: toggleLiveText },
+    { label: 'Show fired abilities', toggle: !_hideAbilityPseudoPerms, run: toggleHideAbilityPerms },
+    { label: 'Silver border', hint: 'Un-set creature types', toggle: !!Battlefield.silverBorder, run: toggleSilverBorder },
+    { sep: true },
+    { label: 'Save to a file', run: exportBoard },
+    { label: 'Open a file', run: importBoard },
+    { label: 'Copy a link to this board', run: shareBoard },
+    { sep: true },
+    ...(isPhoneLayout() ? [page('How to use', 'tutorial'), page('About', 'about'), page('Report a card interaction', 'contact'),
+      { label: 'Support this tool', hint: 'Ko-fi', run: () => window.open('https://ko-fi.com/mulliman', '_blank', 'noopener') }]
+      : [{ label: 'Keyboard shortcuts', key: '?', run: openShortcutsHelp }]),
+    { sep: true },
+    { label: 'Clear all', danger: true, run: clearBoard },
+  ] });
 }
 
 function closeCardMenu() {
@@ -118,6 +139,7 @@ function closeCardMenu() {
     document.removeEventListener('click', menu._close, true);
     document.removeEventListener('contextmenu', menu._close, true);
   }
+  document.getElementById('card-menu-backdrop')?.remove();
   menu.remove();
   _cardMenuActions = [];
   return true;
@@ -129,41 +151,59 @@ function _cardMenuClamp(menu, x, y) {
   menu.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
 }
 
-function openCardMenu(event, permId) {
-  closeCardMenu();
-  const perm = Battlefield.getPermById(permId);
-  if (!perm) return;
-  if (Battlefield.inspectedId !== permId) selectInspected(permId);
-
-  _cardMenuActions = [];
-  const renderItem = (it) => {
-    if (it.sep) return '<div class="card-menu-sep"></div>';
-    if (it.children) {
-      return `<div class="card-menu-group">
-        <button class="card-menu-item card-menu-parent" onclick="_cardMenuToggleGroup(this)" aria-expanded="false">
-          <span class="card-menu-label">${escapeHtml(it.label)}</span><span class="card-menu-key">More</span>
-        </button>
-        <div class="card-menu-sub">${it.children.map(renderItem).join('')}</div>
+function _menuItemHtml(it) {
+  if (it.sep) return '<div class="card-menu-sep"></div>';
+  if (it.html) return it.html;
+  const label = `<span class="card-menu-label">${escapeHtml(it.label)}${it.hint ? `<span class="card-menu-hint">${symbolsHtml(escapeHtml(it.hint))}</span>` : ''}</span>`;
+  if (it.children) {
+    return `<div class="card-menu-group">
+        <button class="card-menu-item card-menu-parent" data-group="${escapeAttr(it.label)}" onclick="_cardMenuToggleGroup(this)" aria-expanded="false">${label}${uiIcon('chevron')}</button>
+        <div class="card-menu-sub">${it.children.map(_menuItemHtml).join('')}</div>
       </div>`;
-    }
-    const i = _cardMenuActions.push(it.run) - 1;
-    return `<button class="card-menu-item${it.danger ? ' card-menu-danger' : ''}" onclick="_cardMenuRun(${i})"${it.off ? ` disabled title="${escapeAttr(it.off)}"` : ''}>
-      <span class="card-menu-label">${escapeHtml(it.label)}${it.hint ? `<span class="card-menu-hint">${escapeHtml(it.hint)}</span>` : ''}</span>${it.key ? `<kbd class="card-menu-key">${escapeHtml(it.key)}</kbd>` : ''}
+  }
+  const add = (run) => _cardMenuActions.push(run) - 1;
+  if (it.step) {
+    const btn = (by, icon, name, off) => `<button class="step-btn" onclick="_cardMenuKeep(${add(() => it.step(by))})" aria-label="${name}"${off ? ' disabled' : ''}>${uiIcon(icon)}</button>`;
+    return `<div class="card-menu-item card-menu-step">${label}<span class="step">${btn(-1, 'minus', 'One less', it.value <= (it.min || 0))}<span class="step-value">${it.value}</span>${btn(1, 'plus', 'One more', it.max != null && it.value >= it.max)}</span></div>`;
+  }
+  if (it.toggle !== undefined) {
+    return `<button class="card-menu-item" role="menuitemcheckbox" aria-checked="${it.toggle}" onclick="_cardMenuKeep(${add(it.run)})">${label}<span class="card-menu-key">${it.toggle ? 'On' : 'Off'}</span></button>`;
+  }
+  return `<button class="card-menu-item${it.danger ? ' card-menu-danger' : ''}" role="menuitem" onclick="_cardMenuRun(${add(it.run)})"${it.off ? ` disabled title="${escapeAttr(it.off)}"` : ''}>
+      ${label}${it.on ? uiIcon('check') : it.key ? `<kbd class="card-menu-key">${escapeHtml(it.key)}</kbd>` : ''}
     </button>`;
-  };
+}
 
+/* Show a menu at x, y (on a phone it comes up from the foot). `build` gives its items, again after a switch or a number is
+   changed; `owns(el)` says whether el is what the menu was opened from: a press there closes it and does no more. */
+function _openMenu({ title, build, x, y, owns }) {
+  closeCardMenu();
   const menu = document.createElement('div');
   menu.id = 'card-menu';
   menu.className = 'card-menu';
   menu.setAttribute('role', 'menu');
-  menu.innerHTML = `<div class="card-menu-title">${escapeHtml(perm.name)}${perm.label ? ' ' + escapeHtml(perm.label) : ''}</div>`
-    + buildCardMenuItems(permId).map(renderItem).join('');
+  if (isPhoneLayout()) {
+    const backdrop = document.createElement('div');
+    backdrop.id = 'card-menu-backdrop';
+    document.body.appendChild(backdrop);
+  }
   document.body.appendChild(menu);
-  menu._x = event.clientX;
-  menu._y = event.clientY;
-  _cardMenuClamp(menu, menu._x, menu._y);
+  menu._x = x;
+  menu._y = y;
+  menu._draw = () => {
+    const open = [...menu.querySelectorAll('.card-menu-group.open > .card-menu-parent')].map(b => b.dataset.group);
+    _cardMenuActions = [];
+    menu.innerHTML = `<div class="card-menu-title">${escapeHtml(title)}</div>` + build().map(_menuItemHtml).join('');
+    menu.querySelectorAll('.card-menu-parent').forEach(b => { if (open.includes(b.dataset.group)) _cardMenuToggleGroup(b); });
+    _cardMenuClamp(menu, menu._x, menu._y);
+  };
+  menu._draw();
 
-  menu._close = (e) => { if (!menu.contains(e.target)) closeCardMenu(); };
+  menu._close = (e) => {
+    if (menu.contains(e.target)) return;
+    closeCardMenu();
+    if (isPhoneLayout() || (owns && owns(e.target))) { e.preventDefault(); e.stopPropagation(); }
+  };
   setTimeout(() => {
     if (!menu.isConnected) return;
     document.addEventListener('click', menu._close, true);
@@ -172,18 +212,24 @@ function openCardMenu(event, permId) {
 }
 
 function _cardMenuToggleGroup(btn) {
-  const group = btn.closest('.card-menu-group');
-  const open = group.classList.toggle('open');
+  const open = btn.closest('.card-menu-group').classList.toggle('open');
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  btn.querySelector('.card-menu-key').textContent = open ? 'Less' : 'More';
   const menu = document.getElementById('card-menu');
   if (menu) _cardMenuClamp(menu, menu._x, menu._y);
+  if (open) btn.closest('.card-menu-group').scrollIntoView({ block: 'nearest' });
 }
 
 function _cardMenuRun(i) {
   const run = _cardMenuActions[i];
   closeCardMenu();
   if (run) run();
+}
+
+/* A switch or a number: done with the menu left open. */
+function _cardMenuKeep(i) {
+  const run = _cardMenuActions[i];
+  if (run) run();
+  document.getElementById('card-menu')?._draw();
 }
 
 /* Keyboard shortcuts on the inspected card: the keys shown beside the menu's

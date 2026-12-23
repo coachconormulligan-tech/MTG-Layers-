@@ -51,7 +51,14 @@ async function _stkLoadSheets() {
   if (document.getElementById('sticker-modal-overlay')) _stkRender();
 }
 
-/* A card in a graveyard or in exile keeps its stickers (CR 123.5): the Stickers button on its row. */
+/* The stickers of a card, from its id or its key (a press on a sticker). */
+function openCardStickers(key) {
+  const ref = zoneRef(key);
+  if (!ref) openStickerModal(key);
+  else openZoneStickerModal(ref.zone, ref.entry ? ref.entry.id : ref.ownerId, ref.index);
+}
+
+/* A card in a graveyard or in exile keeps its stickers (CR 123.5). */
 function openZoneStickerModal(zone, a, b) {
   openStickerModal(zone === 'graveyard' ? { zone, playerId: a, index: b } : { zone, id: a });
 }
@@ -180,18 +187,7 @@ function _stkRemove(stickerId) {
 function _stkApply(change) {
   change();
   renderAll();
-  _stkRefreshZoneLists();
   _stkRender();
 }
 
-/* The graveyard or exile list under the pop-up shows a card's sticker count. */
-function _stkRefreshZoneLists() {
-  const t = _stkTarget;
-  if (!t || typeof t !== 'object') return;
-  if (t.zone === 'graveyard') {
-    const pl = Battlefield.getPlayer(t.playerId);
-    const listEl = document.getElementById('graveyard-card-list');
-    if (pl && listEl) listEl.innerHTML = _renderGraveyardList(pl.graveyard || [], t.playerId);
-  } else _refreshExileModal();
-}
 /* [END: MODAL-STICKER] */

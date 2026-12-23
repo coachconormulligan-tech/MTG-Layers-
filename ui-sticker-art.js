@@ -45,7 +45,7 @@ function stickerArtHtml(s) {
 function cardStickersHtml(perm, fs) {
   const stickers = perm.stickers || [];
   if (!stickers.length) return '';
-  const open = `onclick="event.stopPropagation();openStickerModal('${escapeAttr(perm.id)}')"`;
+  const open = `onclick="event.stopPropagation();openCardStickers('${escapeAttr(perm.id)}')"`;
   const isCreature = !!fs && (fs.types || []).includes('Creature');
   const onBox = stickers.filter(s => s.kind === 'pt' && isCreature && s.power === fs.power && s.toughness === fs.toughness).pop();
   const rest = stickers.filter(s => s !== onBox);

@@ -209,6 +209,7 @@ function _addStagedCardToBattlefield(card) {
 function examineFinalState(forceContinue) {
   const staged = _landingStaged.slice();
   hideLandingPage();
+  _zoneView = 'battlefield';
 
   if (!forceContinue && staged.length) {
     Battlefield.clear();

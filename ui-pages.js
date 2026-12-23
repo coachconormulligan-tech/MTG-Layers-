@@ -34,6 +34,8 @@ async function buildScenario(file, btn) {
     const data = await res.json();
     if (!_restoreFromData(data)) throw new Error('Board restore failed');
     closeUtilityPage();              // leave the tutorial page so the built board is visible
+    _zoneView = 'battlefield';
+    showPhoneView('board');
     renderAll();
     window.scrollTo(0, 0);
   } catch (e) {
@@ -93,6 +95,7 @@ function utilityPageFrame(kicker, bodyHtml) {
   return `
     <section class="utility-page">
       <header class="utility-page-header">
+        <a class="utility-back" href="#">Back</a>
         <h2 class="utility-page-title" tabindex="-1">${kicker}</h2>
       </header>
       ${bodyHtml}
@@ -168,7 +171,7 @@ function tutorialPageHtml() {
     <div class="tutorial-layout">
       <section class="tutorial-section">
         <h3>Build the board</h3>
-        <p>Use Card Search to find a card, then choose it to add it to the battlefield. Turn on Search Tokens when you need token cards, and use the player tabs above the battlefield to switch boards or add another player.</p>
+        <p>Search for a card, then choose it to add it to the battlefield. Turn on Search tokens when you need token cards, and use the player tabs above the battlefield to switch boards or add another player.</p>
         <div class="tutorial-videos">${_tutorialVideoButtons([
           ['Build the Board',         'Build the Board.mov'],
           ['Build the Board (Tokens)', 'Build the Board (Tokens).mov'],
@@ -179,7 +182,8 @@ function tutorialPageHtml() {
       </section>
       <section class="tutorial-section">
         <h3>Configure the cards</h3>
-        <p>Cards with choices, targets, counters, copy effects, modal abilities, equipment, Bestow, Mutate, or face options expose small controls in the timestamp list, card tile, or inspector. Set those options so the board matches the game state you want to check.</p>
+        <p>Cards with choices, targets, counters, copy effects, modal abilities, equipment, Bestow, Mutate, or face options have controls in the timestamp list and in the card's menu. Right-click a card to open its menu, or press it on a phone. Set those options so the board matches the game state you want to check.</p>
+        <p>Hold a card over another to attach it, mutate it, target the other card or copy it: it shows how it would lie there, and letting go does it. On a phone, keep a finger on the card for a moment to pick it up.</p>
         <div class="tutorial-videos">${_tutorialVideoButtons([
           ['Configure Bestow',  'Configure bestow.mov'],
           ['Configure Mutate',  'Configure Mutate.mov'],
@@ -194,21 +198,21 @@ function tutorialPageHtml() {
       </section>
       <section class="tutorial-section">
         <h3>Adjust ordering</h3>
-        <p>Drag items in Timestamp Order when effects need a different timestamp. The website will automatically update to reflect any changes in timestamp order.</p>
+        <p>Drag items in Timestamp order when effects need a different timestamp, or drop a card on the left or right side of another on the battlefield to go before or after it. The website will automatically update to reflect any changes in timestamp order.</p>
         <div class="tutorial-videos">${_tutorialVideoButtons([
           ['Reorder Effects',  'Reorder Effects.mov'],
         ])}</div>
       </section>
       <section class="tutorial-section">
         <h3>Track extra zones</h3>
-        <p>The left panel also supports the command zone, emblems, graveyard, exile, counters, and general game-state values. Use those when a card's effect depends on something outside the visible battlefield.</p>
+        <p>The button above the cards names the zone you are looking at. Press it to choose the battlefield, graveyard, exile, command zone or library of the player shown. A search adds a card to the zone that is open. To move a card, hold it over the button and drop it on a zone. Press the open player's own tab for life, cards in hand and other game state. Counters are in each card's menu.</p>
         <div class="tutorial-videos">${_tutorialVideoButtons([
           ['Add a Commander', 'Add a commander.mov'],
         ])}</div>
       </section>
       <section class="tutorial-section">
         <h3>Reset or simplify</h3>
-        <p>Use Clear All to empty the current battlefield. Hide Abilities reduces battlefield card text when you want a cleaner view while keeping the rules evaluation intact.</p>
+        <p>Options, above the battlefield, has Clear all, which empties the whole board. It also saves, opens and shares boards, sets the card size, and can hide fired abilities without changing any result.</p>
         <div class="tutorial-videos">${_tutorialVideoButtons([
           ['Clear All',      'Clear All.mov'],
           ['Hide Abilities', 'Hide Abilities.mov'],
@@ -219,7 +223,7 @@ function tutorialPageHtml() {
         <p>These shortcuts work while you are not typing in a field and no dialog is open. Press the question-mark key at any time to bring up this same list.</p>
         <table class="shortcuts-help-table tutorial-shortcuts-table">
           <tr><td><kbd>/</kbd></td><td>Card search</td></tr>
-          <tr><td><kbd>c</kbd></td><td>Clear battlefield</td></tr>
+          <tr><td><kbd>c</kbd></td><td>Clear the board</td></tr>
           <tr><td><kbd>h</kbd></td><td>Toggle Hide abilities</td></tr>
           <tr><td><kbd>t</kbd></td><td>Tap or untap the selected card</td></tr>
           <tr><td><kbd>f</kbd></td><td>Transform the selected card</td></tr>

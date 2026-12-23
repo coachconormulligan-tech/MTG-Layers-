@@ -848,6 +848,45 @@ function getEquipCandidates(permId, abilityIdx) {
   return out;
 }
 
+/* What a card may mutate with (the Mutate pop-up and dragging, ui-card-drag.js): a non-Human creature its controller controls
+   (CR 702.140b), not one of its own stack. */
+function getMutateCandidates(permId) {
+  const perm = Battlefield.getPermById(permId);
+  if (!perm) return [];
+  const own = Battlefield.getStack(permId) || [];
+  const finalStates = Battlefield.getAllFinalStates();
+  const you = perm.controller || perm.owner || 'player_0';
+  return Battlefield.permanents.filter(p => {
+    if (p.isManualEffect || p.id === permId || own.includes(p.id)) return false;
+    const fs = finalStates.get(p.id);
+    const types = fs ? fs.types : p.printedTypes;
+    const subtypes = fs ? fs.subtypes : (p.printedSubtypes || []);
+    const controller = (fs && fs.controller) ? fs.controller : (p.controller || p.owner || 'player_0');
+    return types.includes('Creature') && !subtypes.includes('Human') && controller === you;
+  }).map(p => ({ id: p.id, perm: p }));
+}
+
+/* What a card may be bestowed on (the Bestow pop-up and dragging): any other creature, a mutated one as its top card (CR 702.140),
+   that it can target (shroud; an opponent's hexproof; protection, CR 702.16). */
+function getBestowCandidates(permId) {
+  const perm = Battlefield.getPermById(permId);
+  if (!perm) return [];
+  const finalStates = Battlefield.getAllFinalStates();
+  const you = perm.controller || perm.owner || 'player_0';
+  return Battlefield.permanents.filter(p => {
+    if (p.isManualEffect || p.id === permId) return false;
+    const fs = finalStates.get(p.id);
+    const types = fs ? fs.types : (p.printedTypes || []);
+    if (!types.includes('Creature')) return false;
+    const stack = Battlefield.getStack(p.id);
+    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    const abilities = fs ? (fs.abilities || []) : [];
+    if (abilities.some(a => /\bshroud\b/i.test(a))) return false;
+    if ((p.controller || p.owner || 'player_0') !== you && abilities.some(a => /\bhexproof\b/i.test(a))) return false;
+    return !_isProtectedFromSource(fs, finalStates.get(permId), perm, p);
+  }).map(p => ({ id: p.id, perm: p }));
+}
+
 /* ===== Exchange control of two targets =====
    "Exchange control of target creature you control and target creature with power less than or
    equal to that creature's power an opponent controls" (Spawnbroker). The exchange-control modal

@@ -1,9 +1,9 @@
 /* ui-phone.js — the phone layout.
 
    On a phone the three columns do not fit side by side, so each is a view of its own behind the tab bar
-   at the foot of the screen: "cards" (search, timestamps, zones), "board" (the battlefield) and "layers"
-   (the Layer Inspector). Styles are in the PHONE block at the end of styles.css, under the same query.
-   A touch screen has no hover, so what a card shows on hover is in the bar above the tabs instead.
+   at the foot of the screen: "cards" (search, timestamps), "board" (the battlefield and the other zones) and
+   "layers" (the Layer Inspector). Styles are in the PHONE block at the end of styles.css, under the same query.
+   A press on a card opens its menu (pressCard, ui-battlefield.js); a card held is picked up (ui-card-drag.js).
    No game logic: every button calls a handler that exists elsewhere. */
 
 /* [KEY: PHONE] */
@@ -27,30 +27,19 @@ function showPhoneView(view) {
   if (moved && isPhoneLayout()) window.scrollTo(0, _phoneScroll[view] || 0);
 }
 
-/* The selected card's buttons, above the tabs while the battlefield is showing. */
-function renderPhoneCardBar() {
-  const bar = document.getElementById('phone-card-bar');
-  if (!bar) return;
-  const p = Battlefield.inspectedId ? Battlefield.getPermById(Battlefield.inspectedId) : null;
-  bar.hidden = !p;
-  if (!p) { bar.innerHTML = ''; return; }
-  const id = escapeAttr(p.id);
-  const isCard = !p.isManualEffect && !p.isSpell && !p.isEmblem;
-  const stop = p.tapped ? Battlefield.untapStop(p.id) : null;
-  bar.innerHTML = `
-    <div class="phone-card-name">${escapeHtml(p.name)}${p.label ? ' ' + escapeHtml(p.label) : ''}</div>
-    <div class="phone-card-actions">
-      <button class="btn btn-primary" onclick="_phoneScroll.layers = 0; showPhoneView('layers')">Layers</button>
-      ${isCard ? `<button class="btn" onclick="toggleTapped('${id}')"${stop ? ' disabled' : ''}>${p.tapped ? 'Untap' : 'Tap'}</button>` : ''}
-      ${isCard ? `<button class="btn" onclick="openCardMenu(event, '${id}')">More</button>` : ''}
-      <button class="btn btn-danger" onclick="removePermanent('${id}')">Remove</button>
-    </div>`;
+/* The first items of a card's menu on a phone, where the Layer Inspector and the card's lists are in the other views. */
+function _phoneLayersItem() {
+  return isPhoneLayout() ? [{ label: 'Layers', run: () => { _phoneScroll.layers = 0; showPhoneView('layers'); } }] : [];
 }
 
-/* The battlefield's less used controls, folded away behind "Options" on a phone. */
-function toggleBoardOptions() {
-  const open = document.querySelector('.bf-title-bar').classList.toggle('options-open');
-  document.getElementById('bf-options-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+function _phoneChoicesItem(permId) {
+  const row = isPhoneLayout() && document.querySelector(`.ts-item[data-id="${CSS.escape(permId)}"]`);
+  if (!row || !row.querySelector('select, input, .ts-actions button, .modal-mode-btn')) return [];
+  return [{ label: 'Targets and choices', run: () => {
+    showPhoneView('cards');
+    const now = document.querySelector(`.ts-item[data-id="${CSS.escape(permId)}"]`);
+    if (now) now.scrollIntoView({ block: 'center' });
+  } }];
 }
 
 /* [KEY: TOUCH-REORDER]

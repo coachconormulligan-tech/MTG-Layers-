@@ -8,23 +8,7 @@ function openBestowModal(permId) {
 
   const finalStates = Battlefield.getAllFinalStates();
   const currentTargetId = Battlefield.getBestowTarget(permId) || '';
-  const bestowCtrl = perm.controller || perm.owner || 'player_0';
-  // Valid targets: any other creature; non-top mutate stack members are not targetable (CR 702.140).
-  const validTargets = Battlefield.permanents.filter(p => {
-    if (p.isManualEffect || p.id === permId) return false;
-    const fs = finalStates.get(p.id);
-    const types = fs ? fs.types : (p.printedTypes || []);
-    if (!types.includes('Creature')) return false;
-    const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
-    const tAbilities = fs ? (fs.abilities || []) : [];
-    if (tAbilities.some(a => /\bshroud\b/i.test(a))) return false;
-    // Hexproof stops opponents only
-    const tCtrl = p.controller || p.owner || 'player_0';
-    if (tCtrl !== bestowCtrl && tAbilities.some(a => /\bhexproof\b/i.test(a))) return false;
-    // CR 702.16: bestow targets the creature, so protection applies
-    return !_isProtectedFromSource(fs, finalStates.get(permId), perm, p);
-  });
+  const validTargets = getBestowCandidates(permId).map(c => c.perm);
 
   const overlay = _createModalOverlay('bestow-modal-overlay', closeBestowModal);
 

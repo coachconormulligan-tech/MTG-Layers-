@@ -59,66 +59,6 @@ function _bfCardImage(uri) {
 }
 
 /* [KEY: BATTLEFIELD-UI] */
-/* Drag a card onto another to reorder timestamps: dropped on its left half it gets the timestamp just before
-   that card, on its right half the one just after (reorderTimestamps over every permanent, so other players'
-   cards keep their places). An Aura or Equipment stays drawn behind what it is attached to; only its
-   timestamp moves. Listeners are bound once on the grid, which outlives every re-render. */
-let _bfDragId = null;
-function _initBattlefieldDrag(container) {
-  if (container._bfDragBound) return;
-  container._bfDragBound = true;
-  const clearMarks = () => container.querySelectorAll('.bf-drop-before, .bf-drop-after')
-    .forEach(el => el.classList.remove('bf-drop-before', 'bf-drop-after'));
-  const cardOf = (e) => e.target.closest ? e.target.closest('.bf-card[data-id]') : null;
-  const targetOf = (e) => {
-    const card = cardOf(e);
-    if (!card || !_bfDragId || card.dataset.id === _bfDragId) return null;
-    const r = card.getBoundingClientRect();
-    return { card, after: e.clientX > r.left + r.width / 2 };
-  };
-
-  container.addEventListener('dragstart', (e) => {
-    const card = cardOf(e);
-    if (!card) return;
-    _bfDragId = card.dataset.id;
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', _bfDragId);
-    const r = card.getBoundingClientRect();
-    try { e.dataTransfer.setDragImage(card, e.clientX - r.left, e.clientY - r.top); } catch (err) { /* keep the default image */ }
-    setTimeout(() => card.classList.add('bf-card-dragging'), 0);
-  });
-
-  container.addEventListener('dragover', (e) => {
-    if (!_bfDragId) return;
-    const t = targetOf(e);
-    clearMarks();
-    if (!t) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    t.card.classList.add(t.after ? 'bf-drop-after' : 'bf-drop-before');
-  });
-
-  container.addEventListener('drop', (e) => {
-    const t = targetOf(e);
-    if (!t) return;
-    e.preventDefault();
-    const dragId = _bfDragId, targetId = t.card.dataset.id;
-    const order = Battlefield.permanents.slice().sort((a, b) => a.timestamp - b.timestamp).map(p => p.id);
-    const from = order.indexOf(dragId);
-    if (from < 0 || !order.includes(targetId)) return;
-    order.splice(from, 1);
-    order.splice(order.indexOf(targetId) + (t.after ? 1 : 0), 0, dragId);
-    Battlefield.reorderTimestamps(order);
-    _bfCommit();
-  });
-
-  container.addEventListener('dragend', () => {
-    _bfDragId = null;
-    clearMarks();
-    container.querySelectorAll('.bf-card-dragging').forEach(el => el.classList.remove('bf-card-dragging'));
-  });
-}
-
 // A state-based action changed the board: toast it, and draw again once this render is done.
 function _sbaNotify(message) {
   _showSBAToast(message);
@@ -151,21 +91,9 @@ function renderBattlefield() {
   });
 
   applyBfCardSize();
-  const markActive = (id, on) => { const btn = document.getElementById(id); if (btn) btn.classList.toggle('active', on); };
-  markActive('live-text-btn', _liveTextOn);
-  markActive('silver-border-btn', !!Battlefield.silverBorder);
-  const sizeInput = document.getElementById('bf-card-size');
-  if (sizeInput && document.activeElement !== sizeInput) sizeInput.value = _bfCardSize;
-  const hideBtn = document.getElementById('hide-abilities-btn');
-  if (hideBtn) {
-    hideBtn.textContent = _hideAbilityPseudoPerms ? 'Show abilities' : 'Hide abilities';
-    hideBtn.classList.toggle('active', _hideAbilityPseudoPerms);
-  }
-
   if (perms.length === 0) {
-    container.innerHTML = `<div class="bf-empty">
-      <div>Search and add cards to begin inspection</div>
-    </div>`;
+    if (_zoneView !== 'battlefield') renderZoneCards(container);
+    else container.innerHTML = _addCardTile();
     return;
   }
 
@@ -446,20 +374,16 @@ function renderBattlefield() {
     const hasSBA = sbaIds.has(p.id);
     const sbaReasons = [[legendViolationIds, 'legend'], [zeroToughnessIds, 'toughness'], [noLoyaltyIds, 'loyalty'], [sagaFinishedIds, 'saga'],
       [creatureAttachedIds, 'creature-attached'], [unattachedAuraIds, 'aura-unattached']].filter(([ids]) => ids.has(p.id)).map(([, reason]) => reason);
-    const _untapStop = p.tapped ? Battlefield.untapStop(p.id) : null;
     // Live text is cut from Scryfall's "normal" image, so a card that has any is
     // drawn with that same image: the patch and the card are then the same pixels.
     const _live = renderLivePatches(p, _cardFs);
     const _imgSrc = (p.imageUri && _live.includes('data-src=')) ? p.imageUri.replace('/small/', '/normal/') : _bfCardImage(p.imageUri);
     return `
-    <div class="bf-card ${isSelected ? 'bf-card-selected' : ''} ${hasSBA ? 'bf-card-sba' : ''} ${(p.isManualEffect || p.isSpell) ? 'bf-card-spell' : ''} ${p.tapped ? 'bf-card-tapped' : ''} ${_cardIsSideways(p) ? 'bf-card-sideways' : ''} ${p.isFaceDown ? 'bf-card-facedown' : ''} ${p.phasedOut ? 'bf-card-phased' : ''}" data-id="${p.id}" data-sba="${sbaReasons.join(',')}" draggable="true" onclick="selectPermanent('${p.id}')" oncontextmenu="event.preventDefault(); event.stopPropagation(); openCardMenu(event, '${p.id}');">
-      ${p.imageUri ? `<img src="${_imgSrc}" alt="${escapeAttr(p.name)}" class="bf-card-img${_liveFlipped(p) ? ' bf-card-img-turned' : ''}">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+    <div class="bf-card ${isSelected ? 'bf-card-selected' : ''} ${hasSBA ? 'bf-card-sba' : ''} ${(p.isManualEffect || p.isSpell) ? 'bf-card-spell' : ''} ${p.tapped ? 'bf-card-tapped' : ''} ${_cardIsSideways(p) ? 'bf-card-sideways' : ''} ${p.isFaceDown ? 'bf-card-facedown' : ''} ${p.phasedOut ? 'bf-card-phased' : ''}" data-id="${p.id}" data-sba="${sbaReasons.join(',')}" onclick="pressCard(event, '${p.id}')" oncontextmenu="cardContextMenu(event, '${p.id}')">
+      ${p.imageUri ? `<img src="${_imgSrc}" alt="${escapeAttr(p.name)}" class="bf-card-img${_liveFlipped(p) ? ' bf-card-img-turned' : ''}" draggable="false">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       <div class="bf-card-overlay">${_live}</div>
       ${p._isEnchantPlayer && p._enchantedPlayerId ? `<div class="bf-card-spell-badge bf-card-enchant-player-badge">Enchanting: ${escapeHtml(Battlefield.getPlayerName(p._enchantedPlayerId))}</div>` : ''}
-      <button class="bf-card-remove" onclick="event.stopPropagation(); removePermanent('${p.id}')" title="Remove" aria-label="Remove">${uiIcon('close')}</button>
-      ${!p.isManualEffect && !p.isSpell ? `<button class="bf-card-tap" onclick="event.stopPropagation(); toggleTapped('${p.id}')" ${_untapStop ? `disabled title="${escapeAttr(_untapStopText(_untapStop))}"` : `title="${p.tapped ? 'Untap' : 'Tap'}"`}>${uiIcon('tap')}</button>` : ''}
-      <button class="bf-card-more" onclick="event.stopPropagation(); openCardMenu(event, '${p.id}')" title="More actions (or right-click the card)">More</button>
       ${p.isRoom && p.roomFaces ? (() => {
         const unlockedCount = p.roomFaces.filter((_, i) => !p.roomLocked[i]).length;
         return `<button class="bf-room-btn bf-room-popup-btn"
@@ -509,8 +433,8 @@ function renderBattlefield() {
     return `<div class="bf-card bf-card-ghost ${isSelected ? 'bf-card-selected' : ''}"
       data-id="${p.id}"
       title="Controlled by ${escapeAttr(ownerLabel)} — click to inspect"
-      onclick="selectPermanent('${p.id}')">
-      ${p.imageUri ? `<img src="${p.imageUri}" alt="${escapeAttr(p.name)}" class="bf-card-img">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+      onclick="pressCard(event, '${p.id}')" oncontextmenu="cardContextMenu(event, '${p.id}')">
+      ${p.imageUri ? `<img src="${p.imageUri}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       <div class="bf-card-overlay"></div>
       <div class="bf-card-ghost-badge">${escapeHtml(ownerLabel)}</div>
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
@@ -518,7 +442,7 @@ function renderBattlefield() {
     </div>`;
   }
 
-  _initBattlefieldDrag(container);
+  if (_zoneView !== 'battlefield') { renderZoneCards(container); return; }
   container.innerHTML = renderItems.map(item => {
     if (item.type === 'card') return wrapWithAttachers(item.perm, renderCardDiv(item.perm));
     else {
@@ -534,10 +458,8 @@ function renderBattlefield() {
             const isNonTop = idx !== 0;
             const stackLabel = idx === 0 ? '<div class="bf-mutate-pos-badge">Top</div>'
               : (idx === item.stackPerms.length - 1 ? '<div class="bf-mutate-pos-badge bf-mutate-pos-bottom">Bottom</div>' : '<div class="bf-mutate-pos-badge bf-mutate-pos-mid">Middle</div>');
-            // Non-top cards: add grayed class and block click
-            let cardHtml = renderCardDiv(sp).replace('class="bf-card', `class="bf-card bf-card-in-stack${isNonTop ? ' bf-card-stack-non-top' : ''}`);
-            // (Remove onclick from the top-level div for non-top cards)
-            if (isNonTop) cardHtml = cardHtml.replace(/onclick="selectPermanent\('[^']*'\)"/, 'onclick="event.stopPropagation()"');
+            // (A non-top card is greyed and takes no press: styles.css.)
+            const cardHtml = renderCardDiv(sp).replace('class="bf-card', `class="bf-card bf-card-in-stack${isNonTop ? ' bf-card-stack-non-top' : ''}`);
             return cardHtml + stackLabel;
           }).join('')}
         </div>
@@ -555,7 +477,7 @@ function renderBattlefield() {
       stackGhosts.sort((a, b) => b.timestamp - a.timestamp);
       return fanBehind(stackHtml, stackAttachers, stackGhosts);
     }
-  }).join('');
+  }).join('') + (isPhoneLayout() ? _addCardTile() : '');
   // Live-text patches get the card's own background (ui-live-bg.js)
   applyLiveBackgrounds();
 }
@@ -837,6 +759,20 @@ function _liveSidePlates(p) {
   return p._levelerData ? ' bf-live-sidept-lev' : p._spacecraftData ? ' bf-live-sidept' : '';
 }
 
+// The lines a card shows: its abilities, and each line under a condition ("This creature gets +1/+2 as long as you
+// control a Forest"), which is part of its text whether or not the condition holds (state.abilities leaves it out).
+function _abilityLinesOnCard(p, fs) {
+  const under = fs.conditionalAbilityIndices;
+  if (!under || !under.size || p.isFaceDown || fs.allAbilitiesRemoved || fs.abilitiesRemovedBy305_7) return fs.abilities || [];
+  const left = [...(fs.abilities || [])], lines = [];
+  (fs.allPrintedAbilities || []).forEach((line, i) => {
+    const at = under.has(i) ? -1 : left.indexOf(line);
+    if (at >= 0) left.splice(at, 1);
+    if (under.has(i) || at >= 0) lines.push(line);
+  });
+  return lines.concat(left);
+}
+
 // The rules text box, when the abilities are not the printed ones: rewritten on a frame whose text box is in
 // the usual place (an ability the print lacks is marked), else a strip of the gained abilities on the art.
 function _liveTextBoxHtml(p, fs) {
@@ -856,7 +792,7 @@ function _liveTextBoxHtml(p, fs) {
     // (only a line the card still has: a leveler's band ability is printed but comes and goes)
     if (isKeyword(a) && (fs.abilities || []).includes(a)) a.split(/\s*,\s*/).forEach(w => had.add(w.toLowerCase()));
   }
-  const abilities = (fs.abilities || []).filter(a => {
+  const abilities = _abilityLinesOnCard(p, fs).filter(a => {
     if (printed.includes(a)) return true;
     const k = String(a).toLowerCase();
     if (had.has(k)) return false;
@@ -1006,6 +942,22 @@ const _SBA_MESSAGES = {
   'creature-attached': 'This permanent is a creature and was attached to another object. As a state-based action (rule 704.5p), it has become unattached and remains on the battlefield.',
   'aura-unattached': 'This Aura is not attached to a legal permanent or player. As a state-based action (CR 704.5d/e), it must be put into its owner\'s graveyard.',
 };
+
+/* A press on a card, of the battlefield or of another zone (`key`: ui-zones.js). On a phone it opens the card's menu. With a mouse
+   it selects the card, and a press on the selected card opens the menu, as a right-click on any does. */
+function pressCard(event, key) {
+  const zone = !!zoneRef(key);
+  const selected = zone ? !!zoneSelection() && _zoneSel.key === key : Battlefield.inspectedId === key;
+  if (!selected) { if (zone) selectZoneCard(key); else selectPermanent(key); }
+  if (selected || isPhoneLayout()) openCardMenu(event, key);
+}
+
+function cardContextMenu(event, key) {
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.pointerType === 'touch' || cardDragOn()) return;   // (a finger held on a card picks it up: ui-card-drag.js)
+  openCardMenu(event, key);
+}
 
 function selectPermanent(id) {
   selectInspected(id);

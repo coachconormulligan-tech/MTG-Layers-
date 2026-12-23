@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindSearchUI();
   bindLandingUI();
   initPanelResize();
-  initSectionResize();
+  bindCardDrag();
 
   // A shared-board link (#board=) goes straight to the sandbox; any other arrival opens the landing page,
   // which defers the board restore until "Examine final state" (examineFinalState in ui-landing.js).
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'c': case 'C':
         e.preventDefault();
-        confirmAction('Clear all permanents from the battlefield?', () => { Battlefield.clear(); renderAll(); });
+        clearBoard();
         break;
       case 'h': case 'H':
         e.preventDefault();
@@ -74,8 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'Delete': case 'Backspace':
         // Remove the selected card (Undo brings it back)
-        { const sel = Battlefield.inspectedId && Battlefield.getPermById(Battlefield.inspectedId);
-          if (sel) { e.preventDefault(); closeCardMenu(); removePermanent(sel.id); } }
+        { const sel = Battlefield.inspectedId && Battlefield.getPermById(Battlefield.inspectedId), zone = zoneSelection();
+          if (sel || zone) e.preventDefault();
+          if (sel) { closeCardMenu(); removePermanent(sel.id); }
+          else if (zone) { closeCardMenu(); removeZoneCard(zone.key); } }
         break;
       case 't': case 'T': case 'f': case 'F': case 'a': case 'A': case 'b': case 'B':
         // The selected card's menu items (ui-card-menu.js)
@@ -96,7 +98,7 @@ function openShortcutsHelp() {
   if (document.getElementById(overlayId)) return;
   const rows = [
     ['/', 'Card search'],
-    ['c', 'Clear battlefield'],
+    ['c', 'Clear the board'],
     ['h', 'Toggle Hide abilities'],
     ['t', 'Tap or untap the selected card'],
     ['f', 'Transform the selected card'],
@@ -128,42 +130,35 @@ function _doRenderAll() {
   Battlefield.syncCombat();
   renderPlayerTabs();
   renderBattlefield();
+  renderZonePicker();
   renderTimestampPanel();
-  renderCounterPanel();
-  renderGameStatePanel();
-  renderCommanderPanel();
-  renderEmblemPanel();
-  renderGraveyardPanel();
-  renderLibraryPanel();
-  renderExilePanel();
-  renderZoneBar();
   renderInspector();
-  renderPhoneCardBar();
+  renderCounterPanel();     // (these two only while their pop-up is open)
+  renderGameStatePanel();
+  syncSearchPlace();
   decorateTargetPicks();   // "Pick" buttons beside the target lists (ui-targeting.js)
+  refreshCardDrag();
 }
 
 /* Lightweight selection change: refresh the inspector and timestamp panel without re-evaluating
-   the board or rebuilding the battlefield grid. */
-function selectInspected(id) {
-  const prevId = Battlefield.inspectedId;
+   the board or rebuilding the battlefield grid. `zoneSel` is a selected card of another zone, { key, card }
+   (selectZoneCard, ui-zones.js), and then id is null. */
+function selectInspected(id, zoneSel) {
   Battlefield.inspectedId = id;
+  _zoneSel = zoneSel || null;
   if (_undoNow && !_undoTimer) _undoNow.sel = id;   // Undo comes back to the card that was selected
 
   // Toggle the selected classes on the existing nodes (and their mutate-stack wrapper); no rebuild.
-  const mark = (cardId, on) => {
-    const el = cardId && document.querySelector(`.bf-card[data-id="${cardId}"]`);
-    if (!el) return;
+  const mark = (el, on) => {
     el.classList.toggle('bf-card-selected', on);
     el.closest('.bf-mutate-stack')?.classList.toggle('bf-mutate-stack-selected', on);
   };
-  mark(prevId, false);
-  mark(id, true);
+  const key = zoneSel ? zoneSel.key : id;
+  document.querySelectorAll('#battlefield .bf-card-selected').forEach(el => mark(el, false));
+  if (key) document.querySelectorAll(`#battlefield .bf-card[data-id="${CSS.escape(key)}"]`).forEach(el => mark(el, true));
 
   renderInspector();
   renderTimestampPanel();
-  renderCounterPanel();
-  renderZoneBar();
-  renderPhoneCardBar();
   decorateTargetPicks();
 }
 
@@ -230,7 +225,7 @@ function _rereadBoardForTypes(changed) {
   _rereadTypes.push(...changed.map(c => c.type));
   clearTimeout(_rereadTimer);
   _rereadTimer = setTimeout(function whenIdle() {
-    const popupOpen = [...document.querySelectorAll('.modal-overlay')].some(el => el.getClientRects().length);
+    const popupOpen = document.getElementById('card-menu') || cardDragOn() || [...document.querySelectorAll('.modal-overlay')].some(el => el.getClientRects().length);
     if (popupOpen || _restoreInProgress || _urlRestoreInFlight) { _rereadTimer = setTimeout(whenIdle, 1000); return; }
     const types = _rereadTypes.splice(0);
     const board = JSON.stringify(Battlefield.serialize()).toLowerCase();
@@ -443,7 +438,7 @@ function importBoard() {
         _showSBAToast('That file is not valid board JSON.');
         return;
       }
-      if (_restoreFromData(data)) renderAll();
+      if (_restoreFromData(data)) { _zoneView = 'battlefield'; renderAll(); }
       else _showSBAToast('Could not load this board file.');
     };
     reader.readAsText(file);
@@ -681,7 +676,7 @@ async function shareBoard() {
   if (url.length > MAX_SHARE_URL_LEN) { _showShareTooLargeDialog(); return; }
 
   _copyToClipboard(url).then(ok => {
-    if (ok) _showSBAToast('Share link copied to clipboard. Opening it re-fetches each card by name from Scryfall, so it needs an internet connection, and any custom or unmatched cards (e.g. hand-made tokens) may not carry over — use "Export board to file" for an exact, offline copy.', 'success');
+    if (ok) _showSBAToast('Share link copied to clipboard. Opening it re-fetches each card by name from Scryfall, so it needs an internet connection, and any custom or unmatched cards (e.g. hand-made tokens) may not carry over — use "Save to a file" for an exact, offline copy.', 'success');
     else _showShareLinkFallback(url);
   });
 }
@@ -700,9 +695,9 @@ function _showShareTooLargeDialog() {
          corrupt board when opened. So no link was created.</p>
       <p>To share it anyway, try one of these:</p>
       <ul class="share-advice-list">
-        <li><strong>Share the file instead.</strong> Use "Export board to file" to
+        <li><strong>Share the file instead.</strong> Use "Save to a file" to
             download a .json with no size limit; the other person opens it with
-            "Import board from file".</li>
+            "Open a file".</li>
         <li><strong>Make the board smaller.</strong> Remove any permanents that
             aren't needed to demonstrate the interaction you want to share.</li>
         <li><strong>Trim extra zones and players.</strong> Clear the graveyard,
@@ -742,17 +737,37 @@ function _showShareLinkFallback(url) {
   ta.select();
 }
 
-/* Player tab bar: switch between players' boards */
+/* Player tab bar: a tab opens that player's board; the open one's opens what is known of the player (openPlayerPanel). */
 function renderPlayerTabs() {
   const container = document.getElementById('player-tabs');
   if (!container) return;
-
-  container.style.display = 'flex';
-  container.innerHTML = Battlefield.players.map(player => `<button class="player-tab${player.id === Battlefield.activePlayerId ? ' active' : ''}" onclick="switchPlayer('${player.id}')">
+  container.innerHTML = Battlefield.players.map(player => {
+    const open = player.id === Battlefield.activePlayerId;
+    return `<button class="player-tab${open ? ' active' : ''}" data-player="${escapeAttr(player.id)}" onclick="${open ? 'openPlayerPanel()' : `switchPlayer('${player.id}')`}"${open ? ' title="Life, hand and other game state"' : ''}>
       <span class="player-tab-name">${escapeHtml(player.name)}</span>
-      <span class="player-tab-life">${player.gameState.currentLife}</span>
-      ${player.id !== 'player_0' ? `<span class="player-tab-remove" onclick="event.stopPropagation(); removePlayer('${player.id}')" title="Remove this player">${uiIcon('close')}</span>` : ''}
-    </button>`).join('') + `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()" title="Add a player" aria-label="Add a player">${uiIcon('plus')}</button>`;
+      <span class="player-tab-life">${player.gameState.currentLife}</span>${open ? uiIcon('chevron') : ''}
+    </button>`;
+  }).join('') + `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()" title="Add a player" aria-label="Add a player">${uiIcon('plus')}</button>`;
+  _keepTabInView(container, '.active');
+}
+
+/* A row of tabs too long for the screen scrolls: the open one is kept in sight. */
+function _keepTabInView(row, open) {
+  const tab = row.querySelector(open);
+  if (!tab) return;
+  const r = row.getBoundingClientRect(), t = tab.getBoundingClientRect();
+  if (t.left < r.left) row.scrollLeft -= r.left - t.left;
+  else if (t.right > r.right) row.scrollLeft += t.right - r.right;
+}
+
+function clearBoard() {
+  confirmAction('Clear the whole board, every zone and player included?', () => {
+    Battlefield.clear();
+    Battlefield.exile = [];   // (clear leaves exile alone)
+    _zoneSel = null;
+    _zoneView = 'battlefield';
+    renderAll();
+  });
 }
 
 function switchPlayer(playerId) {
@@ -771,6 +786,7 @@ function addPlayerPrompt() {
 
 function removePlayer(playerId) {
   confirmAction('Remove this player and all their permanents?', () => {
+    closePlayerPanel();
     Battlefield.removePlayer(playerId);
     Battlefield.evaluate();
     renderAll();
@@ -823,24 +839,6 @@ function _playerTabsRowWidth() {
   return Math.ceil(padX + childrenW + gap * (kids.length - 1)) + 4;
 }
 
-/* Vertical resize handles between left-panel sections: dragging one resizes only the section above it. */
-function initSectionResize() {
-  document.querySelectorAll('.section-v-resize').forEach(handle => {
-    handle.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      const aboveSel = handle.dataset.resizeAbove;
-      const above = handle.parentElement.querySelector(aboveSel);
-      if (!above) return;
-
-      const startY = e.clientY;
-      const startAboveH = above.getBoundingClientRect().height;
-
-      _setupDrag(handle, 'row-resize', (e2) => {
-        above.style.flex = `0 0 ${Math.max(60, startAboveH + e2.clientY - startY)}px`;
-      });
-    });
-  });
-}
 /* [END: INIT] */
 
 /* [KEY: SEARCH-UI] */
@@ -883,7 +881,9 @@ function bindSearchUI() {
 async function doSearch(query) {
   const results = document.getElementById('search-results');
   results.innerHTML = '<div class="search-loading">Searching…</div>';
-  const cards = await searchScryfall(query, { searchTokens: _searchTokensMode });
+  const place = searchPlace();
+  const cards = await searchScryfall(place.query ? place.query(query) : query, { searchTokens: _searchTokensMode && !place.add });
+  if (query !== _lastSearchQuery) return;   // (typed on, or another zone opened, meanwhile)
   renderSearchResults(cards);
 }
 
@@ -895,13 +895,13 @@ function renderSearchResults(cards) {
   }
 
   let html = `<div class="search-results-header"><span class="search-count">${cards.length} result${cards.length !== 1 ? 's' : ''}</span><button class="search-close-btn" onclick="closeSearch()" title="Close search results">Close</button></div>`;
-  html += cards.map((card, i) => _searchResultCardHtml(card, i, 'Add to battlefield')).join('');
+  html += cards.map((card, i) => _searchResultCardHtml(card, i, searchPlace().text)).join('');
 
   if (hasMoreScryfallResults()) html += `<button class="btn-load-more" id="load-more-btn">Load more results…</button>`;
 
   results.innerHTML = html;
 
-  _bindSearchRows(results, cards, addCardToBattlefield);
+  _bindSearchRows(results, cards, addCardFromSearch);
 
   const loadMoreBtn = document.getElementById('load-more-btn');
   loadMoreBtn?.addEventListener('click', async () => {
@@ -917,36 +917,34 @@ function _needsFaceChoice(card) {
   return !isRoom && card.card_faces?.length >= 2 && (_hasChooseableFaces(card) || card.layout === 'modal_dfc');
 }
 
-function addCardToBattlefield(card) {
-  if (_needsFaceChoice(card)) _showSplitFaceModal(card);
-  else _doAddCardToBattlefield(card, {});
+/* `done`, when given, is called with the permanent or spell once it is there (a card with two faces asks first). */
+function addCardToBattlefield(card, done) {
+  if (_needsFaceChoice(card)) _showSplitFaceModal(card, done);
+  else _doAddCardToBattlefield(card, {}, done);
 }
 
-function _doAddCardToBattlefield(card, opts) {
+function _doAddCardToBattlefield(card, opts, done) {
   const resolvedFace = (opts.faceIndex !== undefined && card.card_faces)
     ? card.card_faces[opts.faceIndex]
     : card;
   const typeLine = (resolvedFace.type_line || card.type_line || '').toLowerCase();
-  const clearSearch = () => {
-    document.getElementById('card-search-input').value = '';
-    document.getElementById('search-results').innerHTML = '';
-  };
-
   if (/\b(instant|sorcery)\b/.test(typeLine)) {
     const spell = Battlefield.addSpell(card, {
       ...opts,
       controller: Battlefield.activePlayerId,
       owner: Battlefield.activePlayerId,
     });
-    clearSearch();
+    closeSearch();
     Battlefield.inspectedId = spell.id;
+    if (done) done(spell);
     Battlefield.evaluate();
     renderAll();
     return;
   }
 
   const perm = Battlefield.addPermanent(card, { isToken: _isTokenCard(card), ...opts });
-  clearSearch();
+  closeSearch();
+  if (done) done(perm);
   Battlefield.evaluate();
   renderAll();
   if (Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
@@ -954,10 +952,11 @@ function _doAddCardToBattlefield(card, opts) {
   }
 }
 
-let _pendingSplitCard = null;
+let _pendingSplitCard = null, _pendingSplitDone = null;
 
-function _showSplitFaceModal(card) {
+function _showSplitFaceModal(card, done) {
   _pendingSplitCard = card;
+  _pendingSplitDone = done || null;
   const faces = card.card_faces;
   const faceCards = faces.map((face, i) => `
     <div class="split-face-option" onclick="_confirmSplitFace(${i})">
@@ -973,7 +972,7 @@ function _showSplitFaceModal(card) {
     <div class="modal split-face-modal-box">
       <div class="modal-header">
         <h3>${card.layout === 'double_faced_token' ? 'Choose which token to add' : 'Choose which half to play'} — <em>${escapeHtml(card.name)}</em></h3>
-        <button class="modal-close" onclick="_closeSplitFaceModal()">\u00D7</button>
+        <button class="modal-close" onclick="_closeSplitFaceModal()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body split-face-body">${faceCards}</div>
     </div>
@@ -982,15 +981,15 @@ function _showSplitFaceModal(card) {
 }
 
 function _confirmSplitFace(faceIndex) {
-  const card = _pendingSplitCard;
+  const card = _pendingSplitCard, done = _pendingSplitDone;
   _closeSplitFaceModal();
   if (!card) return;
-  _doAddCardToBattlefield(card, { faceIndex });
+  _doAddCardToBattlefield(card, { faceIndex }, done);
 }
 
 function _closeSplitFaceModal() {
   _removeEl('split-face-modal');
-  _pendingSplitCard = null;
+  _pendingSplitCard = _pendingSplitDone = null;
 }
 
 function switchSplitFace(id) {
@@ -1132,82 +1131,4 @@ function closeSearch() {
   _lastSearchQuery = '';
 }
 
-function toggleTimestampExpand() {
-  document.getElementById('timestamp-section')?.classList.toggle('ts-collapsed');
-}
-
-/* Independent accordion toggle for a left-panel section (in memory only; resets each session). */
-function toggleLeftSection(headerEl) {
-  headerEl.closest('.accordion-section')?.classList.toggle('collapsed');
-}
 /* [END: SEARCH-UI] */
-
-/* [KEY: ZONE-DOCK] The zones and trackers under the timestamp list sit behind one header, "Zones and game
-   state", closed until wanted. Open, a row opens its panel underneath (one at a time; again closes it) and
-   shows a count when the zone holds anything. Exile, and with one player the graveyard and library, have
-   nothing to show in a panel, so their rows open the window itself. The header carries the total. */
-const ZONE_KEYS = ['commander', 'emblem', 'graveyard', 'library', 'exile', 'game', 'counter'];
-const ZONE_SECTION_IDS = { commander: 'commander-section', emblem: 'emblem-section', graveyard: 'graveyard-section',
-  library: 'library-section', exile: 'exile-section', game: 'game-state-section', counter: 'counter-section' };
-let _zoneOpen = null;
-
-function _zoneCount(key) {
-  if (key === 'commander') return (Battlefield.commanders || []).length;
-  if (key === 'emblem') return (Battlefield.emblems || []).length;
-  if (key === 'graveyard') return Battlefield.players.reduce((n, pl) => n + (pl.graveyard || []).length, 0);
-  if (key === 'library') return Battlefield.players.filter(pl => pl.libraryTop).length;
-  if (key === 'exile') return Battlefield.getExileCount();
-  if (key === 'counter') {
-    const perm = Battlefield.inspectedId ? Battlefield.getPermById(Battlefield.inspectedId) : null;
-    return perm ? Object.values(perm.counters || {}).reduce((n, v) => n + (v > 0 ? v : 0), 0) : 0;
-  }
-  return 0;
-}
-
-function renderZoneBar() {
-  const dock = document.getElementById('zone-dock');
-  if (!dock) return;
-  // Counters belong to the selected card: with none selected there is nothing to open.
-  const perm = Battlefield.inspectedId ? Battlefield.getPermById(Battlefield.inspectedId) : null;
-  const canCount = !!perm && !perm.isManualEffect;
-  if (_zoneOpen === 'counter' && !canCount) _zoneOpen = null;
-
-  let total = 0;
-  for (const key of ZONE_KEYS) {
-    const n = _zoneCount(key);
-    if (key !== 'counter') total += n;
-    const row = dock.querySelector(`.zone-row[data-zone="${key}"]`);
-    if (row) {
-      row.classList.toggle('active', _zoneOpen === key);
-      row.querySelector('.zone-row-count').textContent = n ? String(n) : '';
-      if (key === 'counter') {
-        row.disabled = !canCount;
-        row.title = canCount ? '' : 'Select a card to see its counters';
-      }
-    }
-    (document.getElementById(ZONE_SECTION_IDS[key]) || dock.querySelector('.' + ZONE_SECTION_IDS[key]))
-      ?.classList.toggle('zone-open', key === _zoneOpen);
-  }
-  const totalEl = document.getElementById('zone-total');
-  if (totalEl) totalEl.textContent = total ? String(total) : '';
-}
-
-function toggleZonePane(key) {
-  if (key === 'exile') { openExileModal(); return; }
-  if ((key === 'graveyard' || key === 'library') && Battlefield.players.length === 1) {
-    (key === 'graveyard' ? openGraveyardModal : openLibraryModal)(Battlefield.players[0].id);
-    return;
-  }
-  _zoneOpen = _zoneOpen === key ? null : key;
-  renderZoneBar();
-}
-
-/* Open a zone's panel, and the list around it (after a commander or emblem is added). */
-function openZonePane(key) {
-  _zoneOpen = key;
-  document.getElementById('zone-dock')?.classList.remove('collapsed');
-  renderZoneBar();
-}
-/* [END: ZONE-DOCK] */
-
-

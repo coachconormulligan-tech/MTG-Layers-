@@ -6,20 +6,8 @@ function openMutateModal(permId) {
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
 
-  const myStack = Battlefield.getStack(permId) || [];
   const finalStates = Battlefield.getAllFinalStates();
-  // Valid targets: non-Human creatures the mutating card's controller controls, not in its own stack
-  const mutatersController = perm.controller || perm.owner || 'player_0';
-  const validTargets = Battlefield.permanents.filter(p => {
-    if (p.isManualEffect || p.id === permId) return false;
-    if (myStack.includes(p.id)) return false;
-    const fs = finalStates.get(p.id);
-    const types = fs ? fs.types : p.printedTypes;
-    const subtypes = fs ? fs.subtypes : (p.printedSubtypes || []);
-    // CR 702.140b: you can only mutate onto a non-Human creature you control
-    const targetController = (fs && fs.controller) ? fs.controller : (p.controller || p.owner || 'player_0');
-    return types.includes('Creature') && !subtypes.includes('Human') && targetController === mutatersController;
-  });
+  const validTargets = getMutateCandidates(permId).map(c => c.perm);
 
   // The current target is the card adjacent in the stack
   const currentStack = Battlefield.getStack(permId);

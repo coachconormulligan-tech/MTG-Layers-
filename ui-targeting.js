@@ -246,85 +246,105 @@ function setModalModeTarget(sourceId, modeIndex, targetId, slotIndex) {
 /* [END: TIMESTAMP-UI] */
 
 /* [KEY: PICK-ON-BOARD]
-   Click a card to target it. Every target list that offers permanents gets a "Pick" button; pressing
-   it lights up the cards the list offers, and a click on one chooses it as the list would (its own
-   onchange runs). No rule is decided here: the cards are the list's own options. */
-let _pickSelect = null;
-let _pickReturnView = null;   // the phone view the pick was started from
+   Press a card to target it. Every target list that offers cards gets a "Pick" button; pressing it lights up the
+   cards the list offers, in whatever zone they are, and a press on one chooses it as the list would (its own onchange
+   runs). The zone and player tabs work meanwhile. No rule is decided here: the cards are the list's own options. */
+let _pick = null;   // { list: the list's onchange (it names the source and the slot, and outlives a re-render), view, back: what was showing }
+
+/* The key of the card a list's value names (ui-zones.js): a permanent's id, "gy:…", "ex:…" (a linked-card list gives the bare exile id). */
+function _pickKeyOf(value) { return zoneRef('ex:' + value) ? 'ex:' + value : value; }
+
+function _pickKeys(sel) {
+  return [...sel.options].filter(o => o.value && !o.disabled).map(o => _pickKeyOf(o.value)).filter(placeOfCard);
+}
+
+function _pickList() {
+  return _pick && [...document.querySelectorAll('select.ts-target-select')].find(s => s.getAttribute('onchange') === _pick.list) || null;
+}
 
 function decorateTargetPicks() {
-  _endTargetPick();
   document.querySelectorAll('select.ts-target-select').forEach(sel => {
     if (sel.nextElementSibling && sel.nextElementSibling.classList.contains('ts-pick-btn')) return;
-    if (!_pickCardsOf(sel).length) return;
+    if (!_pickKeys(sel).length) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ts-pick-btn';
     btn.textContent = 'Pick';
-    btn.title = 'Choose by clicking a card on the battlefield';
-    btn.addEventListener('click', (e) => { e.stopPropagation(); _startTargetPick(sel, btn); });
+    btn.title = 'Choose by pressing the card';
+    btn.addEventListener('click', (e) => { e.stopPropagation(); _startTargetPick(sel); });
     sel.insertAdjacentElement('afterend', btn);
   });
+  refreshTargetPick();
 }
 
-// The battlefield cards a list offers
-function _pickCardsOf(sel) {
-  const cards = [];
-  for (const o of sel.options) {
-    const card = o.value && !o.disabled && document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(o.value)}"]`);
-    if (card) cards.push(card);
-  }
-  return cards;
-}
-
-function _startTargetPick(sel, btn) {
-  const same = _pickSelect === sel;
+function _startTargetPick(sel) {
+  const list = sel.getAttribute('onchange'), same = _pick && _pick.list === list;
   _endTargetPick();
   if (same) return;                               // pressing Pick again cancels
-  const cards = _pickCardsOf(sel);
-  if (!cards.length) return;
-  _pickSelect = sel;
-  btn.classList.add('active');
-  document.body.classList.add('bf-picking');
-  cards.forEach(c => c.classList.add('bf-pick-ok'));
-  if (isPhoneLayout()) {
-    // The list is in another view than the cards: there and back.
-    _pickReturnView = _phoneView;
-    showPhoneView('board');
-    cards[0].scrollIntoView({ block: 'center' });
-    _showSBAToast('Tap a highlighted card to choose it, or anywhere else to cancel.', 'success');
-  } else _showSBAToast('Click a highlighted card to choose it. Press Escape to cancel.', 'success');
+  const keys = _pickKeys(sel);
+  if (!keys.length) return;
+  _pick = { list, view: _phoneView, back: boardPlace() };
+  showPhoneView('board');
+  // Where none of them is showing, the first one's zone and player are opened.
+  const shown = (k) => document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(k)}"]`);
+  if (!keys.some(shown)) {
+    const place = placeOfCard(keys[0]);
+    if (place.playerId !== Battlefield.activePlayerId) Battlefield.activePlayerId = place.playerId;
+    _zoneView = place.zone;
+    renderPlayerTabs();
+    renderZonePicker();
+    renderBattlefield();
+    syncSearchPlace();
+  }
+  refreshTargetPick();
+  const first = keys.map(shown).find(Boolean);
+  if (first && isPhoneLayout()) first.scrollIntoView({ block: 'center' });
+  _showSBAToast(isPhoneLayout() ? 'Tap a highlighted card to choose it, or anywhere else to cancel.' : 'Click a highlighted card to choose it. Press Escape to cancel.', 'success');
 }
 
-/* Leaves pick mode. Returns true if it was on. */
+/* Light up what can be picked among the cards showing (again after the grid is drawn). */
+function refreshTargetPick() {
+  if (!_pick) return;
+  const sel = _pickList();
+  if (!sel) { _endTargetPick(); return; }
+  const keys = new Set(_pickKeys(sel));
+  document.body.classList.add('bf-picking');
+  document.querySelectorAll('#battlefield .bf-card[data-id]').forEach(c => c.classList.toggle('bf-pick-ok', keys.has(c.dataset.id)));
+  // (In the panel of zones, those that hold one.)
+  const zones = new Set([...keys].map(placeOfCard).filter(at => at && at.playerId === Battlefield.activePlayerId).map(at => at.zone));
+  document.querySelectorAll('.zone-tile').forEach(z => z.classList.toggle('pick-ok', zones.has(z.dataset.zone)));
+  document.querySelectorAll('.ts-pick-btn').forEach(b => b.classList.toggle('active', b.previousElementSibling === sel));
+}
+
+/* Leaves pick mode, back to what was showing. Returns true if it was on. */
 function _endTargetPick() {
-  if (!_pickSelect) return false;
-  _pickSelect = null;
+  if (!_pick) return false;
+  const { view, back } = _pick;
+  _pick = null;
   document.body.classList.remove('bf-picking');
   document.querySelectorAll('.bf-pick-ok').forEach(c => c.classList.remove('bf-pick-ok'));
   document.querySelectorAll('.ts-pick-btn.active').forEach(b => b.classList.remove('active'));
   const toast = document.getElementById('sba-toast');
   if (toast) toast.classList.remove('sba-toast-visible');
-  if (_pickReturnView) showPhoneView(_pickReturnView);
-  _pickReturnView = null;
+  returnToPlace(back);
+  showPhoneView(view);
   return true;
 }
 
-// While picking, a click belongs to the pick: on a lit card it chooses, anywhere else it cancels.
+// While picking, a click belongs to the pick: on a lit card it chooses, on a zone or a player it opens it, anywhere else it cancels.
 document.addEventListener('click', (e) => {
-  if (!_pickSelect) return;
-  if (e.target.closest && e.target.closest('.ts-pick-btn')) return;
-  const sel = _pickSelect;
-  const card = e.target.closest ? e.target.closest('.bf-card.bf-pick-ok') : null;
+  if (!_pick || !e.target.closest || e.target.closest('.ts-pick-btn, #zone-picker, .player-tab[data-player]:not(.active)')) return;
+  const { list } = _pick, card = e.target.closest('.bf-card.bf-pick-ok');
+  const key = card && card.dataset.id;
   e.preventDefault();
   e.stopPropagation();
   _endTargetPick();
-  if (card && document.contains(sel)) {
-    sel.value = card.dataset.id;
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-  }
+  const sel = key && [...document.querySelectorAll('select.ts-target-select')].find(s => s.getAttribute('onchange') === list);
+  if (!sel) return;
+  sel.value = [...sel.options].find(o => _pickKeyOf(o.value) === key).value;
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
 }, true);
-document.addEventListener('contextmenu', (e) => { if (_pickSelect) { e.preventDefault(); e.stopPropagation(); _endTargetPick(); } }, true);
+document.addEventListener('contextmenu', (e) => { if (_pick) { e.preventDefault(); e.stopPropagation(); _endTargetPick(); } }, true);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && _endTargetPick()) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);

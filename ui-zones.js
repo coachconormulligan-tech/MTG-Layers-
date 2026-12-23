@@ -1,815 +1,413 @@
-/* [KEY: COMMANDER-UI] */
-let _commanderSearchOpen = false;
+/* ui-zones.js — the zones, shown where the battlefield is.
 
-function renderCommanderPanel() {
-  const panel = document.getElementById('commander-panel');
-  if (!panel) return;
+   The button over the battlefield names the zone the grid shows; pressing it opens a panel with the open player's
+   five zones and how many cards each holds. Each zone is shown as cards like the battlefield's own: pressing one selects it, the Layer
+   Inspector shows its layers, and its menu holds what can be done with it. A search adds to the zone showing.
+   Emblems are in the command zone (CR 114.1); of a library only the top card is known.
+   No game logic: every action calls a Battlefield method.
 
-  let html = '';
+   A zone card is named by a key, the same as in the target lists (cards-targeting.js):
+   "gy:<playerId>:<index>", "ex:<entryId>", "cz:<playerId>:<index>" (a commander), "lib:<playerId>".
+   An emblem is a pseudo-permanent, so its key is its id. */
 
-  // Show current commanders
-  if (Battlefield.commanders.length > 0) {
-    html += '<div class="commander-list">';
-    Battlefield.commanders.forEach((c, i) => {
-      const onBf = c.linkedPermId
-        ? Battlefield.permanents.some(p => p.id === c.linkedPermId)
-        : Battlefield.permanents.some(p => !p.isManualEffect && p.name === c.name);
-      // Eminence abilities of a commander in the command zone (on the battlefield they are ordinary parsed abilities)
-      let eminenceHtml = '';
-      if (!onBf) {
-        const face = c.card.card_faces ? c.card.card_faces[0] : c.card;
-        const oracleText = face.oracle_text || c.card.oracle_text || '';
-        const sourceId = 'cmdzone_' + i;
-        extractAbilities(oracleText).forEach((text, ai) => {
-          if (!/in the command zone or on the battlefield/i.test(text)) return;
-          const strippedText = text.replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '');
-          const [t] = Battlefield.extractTriggeredAbilities([strippedText]);
-          const [a] = Battlefield.extractActivatedAbilities([strippedText]);
-          let inner = '<span class="commander-eminence-static">Static</span>';
-          if (t || a) {
-            const count = t ? Battlefield.getTriggerCount(sourceId, ai) : Battlefield.getActivateCount(sourceId, ai);
-            const limit = t ? t.triggerLimit : a.activateLimit;
-            const atLimit = limit !== null && count >= limit;
-            inner = `<button class="btn btn-sm btn-commander-trigger${atLimit ? ' disabled' : ''}"
-                  onclick="fireCommandZoneAbility(${i}, ${ai}, '${t ? 'trigger' : 'activated'}')"
-                  ${atLimit ? 'disabled' : ''}>${t ? 'Trigger' : 'Activate'}</button>`;
-          }
-          eminenceHtml += `<div class="commander-eminence-row">
-                <span class="commander-eminence-badge" data-tooltip="${escapeAttr(text)}">Eminence</span>
-                ${inner}
-              </div>`;
-        });
-      }
-      html += `<div class="commander-card">
-        ${c.imageUri ? `<img src="${c.imageUri}" class="commander-img" alt="${escapeAttr(c.name)}">` : ''}
-        <div class="commander-info">
-          <span class="commander-name">${escapeHtml(c.name)}</span>
-          ${!onBf ? `<button class="btn btn-sm zone-details-btn" onclick="openZoneCardDetails('commander',${i})">Details</button>` : ''}
-          <div class="commander-actions">
-            ${!onBf ? `<button class="btn btn-sm btn-commander-add" onclick="putCommanderOnBattlefield(${i})" title="Put onto battlefield">Put on battlefield</button>` : '<span class="commander-on-bf">On battlefield</span>'}
-            <button class="btn btn-sm btn-commander-remove" onclick="removeCommander(${i})" title="Remove">${uiIcon('close')}</button>
-          </div>
-          <div class="commander-cast-row">
-            <span class="commander-cast-label">Times cast:</span>
-            <button class="gs-btn" onclick="modifyCommanderCast(${i}, -1)">−</button>
-            <span class="commander-cast-value">${c.castCount || 0}</span>
-            <button class="gs-btn" onclick="modifyCommanderCast(${i}, 1)">+</button>
-          </div>
-          ${eminenceHtml ? `<div class="commander-eminence">${eminenceHtml}</div>` : ''}
-        </div>
-      </div>`;
-    });
-    html += '</div>';
+/* [KEY: ZONE-VIEW] */
+const ZONE_NAMES = [['battlefield', 'Battlefield'], ['graveyard', 'Graveyard'], ['exile', 'Exile'], ['command', 'Command'], ['library', 'Library']];
+let _zoneView = 'battlefield';
+let _zoneSel = null;          // the selected zone card: { key, card }
+
+/* The card a key names: { key, zone, card, ownerId, index, entry, commander }, or null. */
+function zoneRef(key) {
+  let m;
+  if ((m = /^gy:(.+):(\d+)$/.exec(key || ''))) {
+    const index = +m[2], card = ((Battlefield.getPlayer(m[1]) || {}).graveyard || [])[index];
+    return card ? { key, zone: 'graveyard', card, ownerId: m[1], index } : null;
   }
+  if ((m = /^cz:(.+):(\d+)$/.exec(key || ''))) {
+    const index = +m[2], commander = ((Battlefield.getPlayer(m[1]) || {}).commanders || [])[index];
+    return commander ? { key, zone: 'command', card: commander.card, ownerId: m[1], index, commander } : null;
+  }
+  if ((m = /^lib:(.+)$/.exec(key || ''))) {
+    const card = Battlefield.getLibraryTop(m[1]);
+    return card ? { key, zone: 'library', card, ownerId: m[1] } : null;
+  }
+  if ((m = /^ex:(.+)$/.exec(key || ''))) {
+    const entry = Battlefield.exile.find(e => e.id === m[1]);
+    return entry ? { key, zone: 'exile', card: entry.card, ownerId: entry.owner, entry } : null;
+  }
+  return null;
+}
 
-  // Set commander button / search
-  if (_commanderSearchOpen) {
-    html += `<div class="commander-search">
-      <input type="text" id="commander-search-input" placeholder="Search commander…" autocomplete="off">
-      <div id="commander-search-results"></div>
-      <button class="btn btn-sm" onclick="closeCommanderSearch()">Cancel</button>
+/* The keys of the cards a player has in a zone, in the order they are shown (a graveyard and exile from the newest). */
+function _zoneKeys(zone, playerId) {
+  const pl = Battlefield.getPlayer(playerId);
+  if (!pl) return [];
+  if (zone === 'graveyard') return (pl.graveyard || []).map((_, i) => `gy:${playerId}:${i}`).reverse();
+  if (zone === 'exile') return Battlefield.exile.filter(e => e.owner === playerId).map(e => 'ex:' + e.id).reverse();
+  if (zone === 'command') return [...(pl.commanders || []).map((_, i) => `cz:${playerId}:${i}`), ...(pl.emblems || []).map(e => e.permId)];
+  if (zone === 'library') return pl.libraryTop ? ['lib:' + playerId] : [];
+  return [];
+}
+
+/* The zone and the player where a card is shown, from its key or a permanent's id: { zone, playerId }, or null. */
+function placeOfCard(key) {
+  const ref = zoneRef(key);
+  if (ref) return { zone: ref.zone, playerId: ref.ownerId };
+  const p = Battlefield.getPermById(key);
+  if (!p || p.isGraveyardSource) return null;
+  if (p.isEmblem) return { zone: 'command', playerId: p.owner };
+  return { zone: 'battlefield', playerId: Battlefield.getAllFinalStates().get(p.id)?.controller || p.owner || 'player_0' };
+}
+
+function zoneSelection() {
+  if (!_zoneSel) return null;
+  const ref = Battlefield.inspectedId ? null : zoneRef(_zoneSel.key);
+  if (ref && ref.card === _zoneSel.card) return ref;
+  _zoneSel = null;
+  return null;
+}
+
+function selectZoneCard(key) {
+  const ref = zoneRef(key);
+  if (ref) selectInspected(null, { key, card: ref.card });
+}
+
+/* [KEY: ZONE-PICKER] the button naming the zone showing, and the panel of all five under it */
+let _zonePickerOpen = false;
+
+function _zoneCount(zone) {
+  const player = Battlefield.activePlayerId;
+  if (zone !== 'battlefield') return _zoneKeys(zone, player).length;
+  // (Not the spells and fired abilities shown among them, and a merged permanent is one: CR 729.2.)
+  return Battlefield.permanents.filter(p => (_isPermanent(p) || p.phasedOut) && placeOfCard(p.id)?.playerId === player
+    && (Battlefield.getStack(p.id) || [p.id])[0] === p.id).length;
+}
+
+function renderZonePicker() {
+  const el = document.getElementById('zone-picker');
+  if (!el) return;
+  const tile = ([zone, label]) => `<button class="zone-tile" data-zone="${zone}"${zone === _zoneView ? ' aria-current="true"' : ''} onclick="showZone('${zone}')">
+      <span>${label}</span><span class="zone-count">${_zoneCount(zone)}</span></button>`;
+  const name = ZONE_NAMES.find(z => z[0] === _zoneView)[1];
+  el.innerHTML = `<button class="zone-btn" aria-expanded="${_zonePickerOpen}" aria-controls="zone-panel" onclick="toggleZonePicker()">
+      <span>${name}</span><span class="zone-count">${_zoneCount(_zoneView)}</span>${uiIcon('chevron')}</button>
+    <div class="zone-panel" id="zone-panel" role="group" aria-label="Zones"${_zonePickerOpen ? '' : ' hidden'}>${_zonePickerOpen ? ZONE_NAMES.map(tile).join('') : ''}</div>`;
+}
+
+function toggleZonePicker(open = !_zonePickerOpen) {
+  if (open === _zonePickerOpen) return;
+  const el = document.getElementById('zone-picker'), focused = el.contains(document.activeElement);
+  _zonePickerOpen = open;
+  renderZonePicker();
+  if (focused) el.querySelector(open ? '[aria-current]' : '.zone-btn').focus({ preventScroll: true });
+  refreshTargetPick();
+}
+
+document.addEventListener('pointerdown', (e) => { if (_zonePickerOpen && !e.target.closest('#zone-picker')) toggleZonePicker(false); }, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !_zonePickerOpen) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  toggleZonePicker(false);
+}, true);
+
+/* Show one of the open player's zones in the grid. */
+function showZone(zone) {
+  toggleZonePicker(false);
+  if (zone === _zoneView) return;
+  _zoneView = zone;
+  renderZonePicker();
+  renderBattlefield();
+  syncSearchPlace();
+  refreshTargetPick();
+  refreshCardDrag();
+}
+
+/* Back to what was showing before a pick or a drag opened another zone or player: `at` is what boardPlace() gave then. */
+function boardPlace() { return { zone: _zoneView, player: Battlefield.activePlayerId, inspected: Battlefield.inspectedId }; }
+
+function returnToPlace(at) {
+  if (at.zone === _zoneView && at.player === Battlefield.activePlayerId) return;
+  if (Battlefield.getPlayer(at.player)) Battlefield.activePlayerId = at.player;
+  if (Battlefield.getPermById(at.inspected)) Battlefield.inspectedId = at.inspected;
+  _zoneView = at.zone;
+  _doRenderAll();
+}
+
+function _addCardTile() {
+  const text = { command: 'Add a commander or emblem', library: Battlefield.getLibraryTop(Battlefield.activePlayerId) ? 'Change the top card' : 'Set the top card' }[_zoneView] || 'Add a card';
+  return `<button class="bf-add-card" onclick="startCardSearch()">${uiIcon('plus')}<span>${text}</span></button>`;
+}
+
+/* The zone showing, into the battlefield's grid (from renderBattlefield). */
+function renderZoneCards(container) {
+  const states = Battlefield.getAllFinalStates();
+  container.innerHTML = _zoneKeys(_zoneView, Battlefield.activePlayerId).map(key => {
+    const ref = zoneRef(key);
+    if (ref) return _zoneCardHtml(ref);
+    const emblem = Battlefield.getPermById(key);
+    return emblem ? _zoneCardShell(key, emblem, '', key === Battlefield.inspectedId, '<div class="bf-card-token-badge">Emblem</div>') : '';
+  }).join('') + _addCardTile();
+  applyLiveBackgrounds();
+}
+
+function _zoneCardShell(key, p, cls, selected, inner, live = '') {
+  const src = live.includes('data-src=') ? p.imageUri.replace('/small/', '/normal/') : _bfCardImage(p.imageUri);
+  return `<div class="bf-card ${selected ? 'bf-card-selected' : ''} ${cls}" data-id="${escapeAttr(key)}" onclick="pressCard(event, this.dataset.id)" oncontextmenu="cardContextMenu(event, this.dataset.id)">
+      ${p.imageUri ? `<img src="${src}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+      <div class="bf-card-overlay">${live}</div>
+      ${inner}
     </div>`;
+}
+
+function _isCommanderOnBattlefield(c) {
+  return c.linkedPermId ? Battlefield.permanents.some(p => p.id === c.linkedPermId) : Battlefield.permanents.some(p => !p.isManualEffect && p.name === c.name);
+}
+
+function zoneCardState(ref) { return computeZoneCardState(ref.card, ref.zone === 'command' ? 'commander' : ref.zone, ref.ownerId); }
+
+function _zoneCardHtml(ref) {
+  const p = createPermanent(ref.card, 0);   // for its image and its live text only
+  p.id = ref.key;
+  p.stickers = ref.card.stickers;
+  const down = !!(ref.entry && ref.entry.isFaceDown);
+  const away = !!ref.commander && _isCommanderOnBattlefield(ref.commander);
+  const fs = down || away ? null : zoneCardState(ref).final;
+  const live = fs ? renderLivePatches(p, fs) : '';
+  const badge = (cls, text) => `<div class="bf-card-${cls}-badge">${escapeHtml(text)}</div>`;
+  let inner = '';
+  if (ref.zone === 'graveyard' && ref.index === Battlefield.getGraveyardCount(ref.ownerId) - 1 && ref.index > 0) inner += badge('token', 'Top');
+  if (down) inner += badge('facedown', 'Face down');
+  else inner += cardStickersHtml(p, fs);
+  if (ref.entry) {
+    const by = ref.entry.exiledWithId && Battlefield.getPermById(ref.entry.exiledWithId);
+    if (by) inner += badge('copy', 'With ' + by.name + (by.label ? ' ' + by.label : ''));
+    inner += renderBfCounterBadges(ref.entry);
+  }
+  if (away) inner += badge('token', 'On the battlefield');
+  else if (ref.commander && ref.commander.castCount) inner += badge('token', 'Cast ' + ref.commander.castCount + (ref.commander.castCount === 1 ? ' time' : ' times'));
+  const cls = [_cardIsSideways(p) ? 'bf-card-sideways' : '', down ? 'bf-card-facedown' : '', away ? 'bf-card-away' : ''].join(' ');
+  return _zoneCardShell(ref.key, p, cls, !!zoneSelection() && _zoneSel.key === ref.key, inner, live);
+}
+/* [END: ZONE-VIEW] */
+
+/* [KEY: ZONE-MOVES] */
+function _zoneCommit() { Battlefield._invalidate(); _bfCommit(); }   // (addCommander and the cast count do not invalidate)
+
+/* A card put into a zone of a player. Stickers stay on a card in a public zone and are lost in a library (CR 123.5). */
+function _putIntoZone(zone, card, playerId) {
+  if (zone === 'graveyard') Battlefield.addToGraveyard(playerId, card);
+  else if (zone === 'exile') Battlefield.addToExile(card, { owner: playerId });
+  else if (zone === 'library') Battlefield.setLibraryTop(playerId, card.stickers ? Object.assign({}, card, { stickers: undefined }) : card);
+}
+
+function _takeFromZone(ref) {
+  if (ref.zone === 'graveyard') Battlefield.removeFromGraveyard(ref.ownerId, ref.index);
+  else if (ref.zone === 'exile') Battlefield.removeFromExile(ref.entry.id);
+  else if (ref.zone === 'library') Battlefield.setLibraryTop(ref.ownerId, null);
+  else if (ref.zone === 'command') Battlefield.removeCommander(ref.index);
+}
+
+function removeZoneCard(key) {
+  const ref = zoneRef(key);
+  if (!ref) return;
+  _takeFromZone(ref);
+  _zoneCommit();
+}
+
+function moveZoneCard(key, zone) {
+  const ref = zoneRef(key);
+  if (!ref) return;
+  if (zone === 'battlefield') { putZoneCardOnBattlefield(key); return; }
+  _takeFromZone(ref);
+  _putIntoZone(zone, ref.card, ref.ownerId);
+  _zoneCommit();
+}
+
+function putZoneCardOnBattlefield(key) {
+  const ref = zoneRef(key);
+  if (!ref) return;
+  const arrived = (perm) => {
+    if (!perm) return;
+    Battlefield.inspectedId = perm.id;
+    showZone('battlefield');
+    _zoneCommit();
+  };
+  if (ref.commander) { arrived(Battlefield.putCommanderOnBattlefield(ref.index)); return; }
+  addCardToBattlefield(ref.card, (perm) => {
+    const still = zoneRef(key);
+    if (still && still.card === ref.card) _takeFromZone(still);
+    if (ref.card.stickers) perm.stickers = ref.card.stickers.map(s => Object.assign({}, s));
+    arrived(perm);
+  });
+}
+
+/* The zones a permanent or spell can be moved to. A token ceases to exist (CR 111.7), a fired ability is no card, and a commander
+   goes back to the command zone. */
+function zonesForPerm(p) {
+  if (!p || p.isToken || p.isManualEffect || p.isEmblem || !p.scryfallData) return [];
+  return Battlefield.isCommander(p.id) ? ['command'] : ['graveyard', 'exile', 'library'];
+}
+
+function movePermToZone(permId, zone) {
+  const p = Battlefield.getPermById(permId);
+  if (!zonesForPerm(p).includes(zone)) return;
+  // (Every card of a merged permanent goes there with it, CR 729.3; the top one last. A token in it ceases to exist.)
+  const stack = Battlefield.getStack(permId) || [permId];
+  for (const part of [...stack].reverse().map(id => Battlefield.getPermById(id)).filter(Boolean)) {
+    Battlefield.removePermanent(part.id);
+    if (!zonesForPerm(part).includes(zone)) continue;
+    const card = Object.assign({}, part.scryfallData);
+    delete card.stickers;
+    if (part.stickers && part.stickers.length) card.stickers = part.stickers.map(s => Object.assign({}, s));
+    _putIntoZone(zone, card, part.owner || 'player_0');
+  }
+  _zoneCommit();
+}
+
+function _zoneName(zone) { return { battlefield: 'Battlefield', graveyard: 'Graveyard', exile: 'Exile', library: 'Top of library', command: 'Command zone' }[zone]; }
+
+function _changeExile(id, fn) { fn(Battlefield.exile.find(e => e.id === id)); _zoneCommit(); }
+/* [END: ZONE-MOVES] */
+
+/* [KEY: ZONE-MENU] A zone card's menu (openCardMenu, ui-card-menu.js) */
+function buildZoneMenuItems(key) {
+  const ref = zoneRef(key);
+  if (!ref) return [];
+  const { entry, commander } = ref;
+  const items = [];
+  const sep = () => { if (items.length && !items[items.length - 1].sep) items.push({ sep: true }); };
+  const down = !!(entry && entry.isFaceDown);
+
+  if (!down) items.push(..._phoneLayersItem());
+  if (!commander || !_isCommanderOnBattlefield(commander)) {
+    const isSpell = /\b(?:instant|sorcery)\b/i.test((ref.card.card_faces ? ref.card.card_faces[0].type_line : ref.card.type_line) || '');
+    items.push({ label: isSpell ? 'Cast it' : 'Put onto the battlefield', run: () => putZoneCardOnBattlefield(key) });
+  }
+  if (commander) {
+    items.push({ label: 'Times cast', value: commander.castCount || 0, step: (by) => { Battlefield.modifyCommanderCast(ref.index, by); _zoneCommit(); } });
+    if (!_isCommanderOnBattlefield(commander)) items.push(..._eminenceItems(ref));
   } else {
-    html += `<button class="btn btn-sm btn-set-commander" onclick="openCommanderSearch()">+ Set Commander</button>`;
+    items.push({ label: 'Move to', children: ['graveyard', 'exile', 'library'].filter(z => z !== ref.zone).map(z => ({ label: _zoneName(z), run: () => moveZoneCard(key, z) })) });
   }
+  if (ref.zone === 'graveyard' && ref.index < Battlefield.getGraveyardCount(ref.ownerId) - 1) items.push({ label: 'Put on top', run: () => moveZoneCard(key, 'graveyard') });
 
-  panel.innerHTML = html;
-
-  if (_commanderSearchOpen) _bindSearchInput('commander-search-input', 300, doCommanderSearch);
-}
-
-function openCommanderSearch() {
-  _commanderSearchOpen = true;
-  // The section defaults to collapsed; expand it so the search box is visible.
-  openZonePane('commander');
-  renderCommanderPanel();
-}
-
-function closeCommanderSearch() { _commanderSearchOpen = false; renderCommanderPanel(); }
-
-async function doCommanderSearch(query) {
-  const resultsDiv = document.getElementById('commander-search-results');
-  if (!resultsDiv) return;
-  if (query.length < 2) { resultsDiv.innerHTML = ''; return; }
-
-  // Search scryfall for any legal commander. is:commander covers legendary creatures, the
-  // "can be your commander" cards, and oddities like Grist, the Hunger Tide — a legendary
-  // planeswalker that's a creature while not on the battlefield (so it qualifies as a commander).
-  const scryfallQuery = `${query} is:commander`;
-  try {
-    const cards = await searchScryfall(scryfallQuery);
-    _commanderSearchResults = cards || [];
-    resultsDiv.innerHTML = _commanderSearchResults.slice(0, 10).map((card, i) => {
-      const face = card.card_faces ? card.card_faces[0] : card;
-      const name = face.name || card.name;
-      const imgUri = face.image_uris?.small || card.image_uris?.small || '';
-      return `<div class="commander-search-result" onclick="selectCommander(${i})">
-        ${imgUri ? `<img src="${imgUri}" class="commander-result-img">` : ''}
-        <span>${escapeHtml(name)}</span>
-      </div>`;
-    }).join('') || '<div class="dim" style="padding:4px;">No results</div>';
-  } catch (e) {
-    resultsDiv.innerHTML = '<div class="dim" style="padding:4px;">Search error</div>';
+  sep();
+  if (entry) {
+    items.push({ label: 'Counters', hint: _counterTotal(entry.counters), run: () => openCounters(key) });
+    const with_ = Battlefield.permanents.filter(p => (!p.isManualEffect || p.targetId) && !p.isGraveyardSource);
+    const at = entry.exiledWithId;
+    items.push({ label: 'Exiled with', hint: at ? (Battlefield.getPermById(at) || {}).name || '' : '', children: [
+      { label: 'Nothing', on: at ? undefined : true, run: () => _changeExile(entry.id, () => Battlefield.setExileTag(entry.id, null)) },
+      ...with_.map(p => ({ label: p.name + (p.label ? ' ' + p.label : ''), on: at === p.id ? true : undefined, run: () => _changeExile(entry.id, () => Battlefield.setExileTag(entry.id, p.id)) })),
+    ] });
+    if (Battlefield.players.length > 1) items.push({ label: 'Owner', hint: Battlefield.getPlayerName(entry.owner), children: Battlefield.players.map(pl => (
+      { label: pl.name, on: entry.owner === pl.id ? true : undefined, run: () => _changeExile(entry.id, () => Battlefield.setExileOwner(entry.id, pl.id)) })) });
+    items.push({ label: down ? 'Turn face up' : 'Turn face down', run: () => _changeExile(entry.id, () => Battlefield.setExileFaceDown(entry.id, !down)) });
   }
+  if ((ref.zone === 'graveyard' || entry) && !down) items.push({ label: 'Stickers', run: () => openZoneStickerModal(ref.zone, entry ? entry.id : ref.ownerId, ref.index) });
+
+  sep();
+  items.push({ label: 'Remove', danger: true, run: () => removeZoneCard(key) });
+  return items;
 }
 
-let _commanderSearchResults = [];
-
-function selectCommander(index) {
-  const card = _commanderSearchResults[index];
-  if (!card) return;
-  Battlefield.addCommander(card);
-  _commanderSearchOpen = false;
-  renderCommanderPanel();
+/* The eminence abilities of a commander in the command zone (on the battlefield they are its ordinary abilities). */
+function _eminenceItems(ref) {
+  const face = ref.card.card_faces ? ref.card.card_faces[0] : ref.card;
+  const sourceId = 'cmdzone_' + ref.index;
+  return extractAbilities(face.oracle_text || ref.card.oracle_text || '').map((text, ai) => {
+    if (!/in the command zone or on the battlefield/i.test(text)) return null;
+    const plain = [text.replace(/^[^{\n.;"—]+[—]\s*/g, '')];
+    const [t] = Battlefield.extractTriggeredAbilities(plain), [a] = Battlefield.extractActivatedAbilities(plain);
+    if (!t && !a) return null;   // (a static one just applies)
+    const count = t ? Battlefield.getTriggerCount(sourceId, ai) : Battlefield.getActivateCount(sourceId, ai);
+    const limit = t ? t.triggerLimit : a.activateLimit;
+    return { label: t ? 'Trigger eminence' : 'Activate eminence', hint: capitalizeFirst((t || a).effectText), off: limit != null && count >= limit ? 'Already used this turn.' : '',
+      run: () => fireCommandZoneAbility(ref.index, ai, t ? 'trigger' : 'activated') };
+  }).filter(Boolean);
 }
-
-function putCommanderOnBattlefield(index) {
-  const perm = Battlefield.putCommanderOnBattlefield(index);
-  if (!perm) return;
-  document.getElementById('card-search-input').value = '';
-  document.getElementById('search-results').innerHTML = '';
-  Battlefield.evaluate();
-  renderAll();
-  if (Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
-    selectPermanent(perm.id);
-  }
-}
-
-function removeCommander(index) { Battlefield.removeCommander(index); renderCommanderPanel(); }
-
-function modifyCommanderCast(index, delta) { Battlefield.modifyCommanderCast(index, delta); renderCommanderPanel(); }
 
 /* Fire an eminence ability from a commander in the command zone. */
 function fireCommandZoneAbility(commanderIdx, abilityIdx, kind) {
   const commander = Battlefield.commanders[commanderIdx];
   if (!commander) return;
   const face = commander.card.card_faces ? commander.card.card_faces[0] : commander.card;
-  const oracleText = face.oracle_text || commander.card.oracle_text || '';
-  const abilities = extractAbilities(oracleText);
-  const abilityText = abilities[abilityIdx];
+  const abilityText = extractAbilities(face.oracle_text || commander.card.oracle_text || '')[abilityIdx];
   if (!abilityText) return;
   // Strip ability word prefix (e.g. "Eminence — ") so extract functions see "Whenever..."
-  const strippedText = abilityText.replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '');
-  const extractFn = kind === 'trigger'
-    ? Battlefield.extractTriggeredAbilities
-    : Battlefield.extractActivatedAbilities;
+  const strippedText = abilityText.replace(/^[^{\n.;"—]+[—]\s*/g, '');
+  const extractFn = kind === 'trigger' ? Battlefield.extractTriggeredAbilities : Battlefield.extractActivatedAbilities;
   const extracted = extractFn([strippedText]);
   if (extracted.length === 0) return;
-  const effectText = extracted[0].effectText;
-  const firedAtStates = Battlefield.getAllFinalStates();
-  Battlefield.addCommandZoneAbility(commanderIdx, abilityIdx, effectText, abilityText, kind, firedAtStates);
-  Battlefield.evaluate();
-  renderAll();
-}
-/* [END: COMMANDER-UI] */
-
-/* [KEY: EMBLEM-UI] */
-let _emblemSearchOpen = false;
-let _emblemSearchResults = [];
-
-function renderEmblemPanel() {
-  const panel = document.getElementById('emblem-panel');
-  if (!panel) return;
-
-  let html = '';
-
-  if (Battlefield.emblems.length > 0) {
-    html += '<div class="emblem-list">';
-    const finalStates = Battlefield.getAllFinalStates();
-    Battlefield.emblems.forEach((e, i) => {
-      const previewText = e.card.oracle_text || (e.card.card_faces?.[0]?.oracle_text) || '';
-      html += `<div class="emblem-card">
-        ${e.imageUri ? `<img src="${e.imageUri}" class="emblem-img" alt="${escapeAttr(e.name)}">` : '<div class="emblem-img-placeholder">EMB</div>'}
-        <div class="emblem-info">
-          <span class="emblem-name">${escapeHtml(e.name)}</span>
-          ${_renderEmblemText(e, previewText, finalStates)}
-          <div class="emblem-actions">
-            <button class="btn btn-sm btn-emblem-remove" onclick="removeEmblemUI(${i})" title="Remove emblem">Remove</button>
-          </div>
-        </div>
-      </div>`;
-    });
-    html += '</div>';
-  }
-
-  if (_emblemSearchOpen) {
-    html += `<div class="emblem-search">
-      <input type="text" id="emblem-search-input" placeholder="Search emblem by planeswalker name…" autocomplete="off">
-      <div id="emblem-search-results"></div>
-      <button class="btn btn-sm" onclick="closeEmblemSearch()">Cancel</button>
-    </div>`;
-  } else {
-    html += `<button class="btn btn-sm btn-set-commander" onclick="openEmblemSearch()">+ Add Emblem</button>`;
-  }
-
-  panel.innerHTML = html;
-
-  if (_emblemSearchOpen) _bindSearchInput('emblem-search-input', 300, doEmblemSearch);
+  Battlefield.addCommandZoneAbility(commanderIdx, abilityIdx, extracted[0].effectText, abilityText, kind, Battlefield.getAllFinalStates());
+  _zoneCommit();
 }
 
-/* An emblem's text, with a Trigger / Activate button beside each triggered or activated ability.
-   The button fires it exactly as a permanent's ability popup does (fireTriggeredAbility /
-   fireActivatedAbility), the emblem being the ability's source (CR 113.7, 114.4): its controller
-   is the player who owns the emblem. Lines that cannot be fired are shown as plain text. */
-function _renderEmblemText(e, previewText, finalStates) {
-  const permId = e.permId;
-  const fState = permId ? finalStates.get(permId) : null;
-  const abilities = (fState && fState.abilities) || [];
-  const triggers = new Map(Battlefield.extractTriggeredAbilities(abilities).map(t => [t.index, t]));
-  const activated = new Map(Battlefield.extractActivatedAbilities(abilities).map(a => [a.index, a]));
-  if (!triggers.size && !activated.size) {
-    return previewText ? `<div class="emblem-oracle">${escapeHtml(previewText).replace(/\n/g, '<br>')}</div>` : '';
-  }
-  let html = '<div class="emblem-abilities">';
-  abilities.forEach((line, idx) => {
-    const t = triggers.get(idx), a = activated.get(idx);
-    if (!t && !a) {
-      html += `<div class="emblem-ability-line">${escapeHtml(line)}</div>`;
-      return;
-    }
-    const isTrigger = !!t;
-    const ab = t || a;
-    const count = isTrigger ? Battlefield.getTriggerCount(permId, idx) : Battlefield.getActivateCount(permId, idx);
+/* An emblem's menu: its triggered and activated abilities, fired exactly as a permanent's are, the emblem being the ability's source
+   (CR 113.7, 114.4), so its controller is the player who owns the emblem. */
+function buildEmblemMenuItems(p) {
+  const fs = Battlefield.getAllFinalStates().get(p.id);
+  const abilities = (fs && fs.abilities) || [];
+  const fire = (ab, isTrigger) => {
+    const count = isTrigger ? Battlefield.getTriggerCount(p.id, ab.index) : Battlefield.getActivateCount(p.id, ab.index);
     const limit = isTrigger ? ab.triggerLimit : ab.activateLimit;
-    const atLimit = limit !== null && limit !== undefined && count >= limit;
-    const fn = isTrigger ? 'fireTriggeredAbility' : 'fireActivatedAbility';
-    const label = isTrigger ? 'Trigger' : 'Activate';
-    html += `<div class="emblem-ability-row">
-      <span class="emblem-ability-line">${escapeHtml(_replaceYouControl(ab.fullText, permId))}</span>
-      <button class="btn btn-sm btn-emblem-fire${isTrigger ? ' btn-emblem-trigger' : ' btn-emblem-activate'}"
-        onclick="${fn}('${escapeAttr(permId)}', ${idx})" ${atLimit ? 'disabled' : ''}
-        title="${label} this ability of the emblem">${label}${limit !== null && limit !== undefined ? ` (${count}/${limit})` : ''}</button>
-    </div>`;
-  });
-  return html + '</div>';
+    return { label: isTrigger ? 'Trigger' : 'Activate', hint: _replaceYouControl(ab.fullText, p.id), off: limit != null && count >= limit ? 'Already used this turn.' : '',
+      run: () => (isTrigger ? fireTriggeredAbility : fireActivatedAbility)(p.id, ab.index) };
+  };
+  const items = [...Battlefield.extractTriggeredAbilities(abilities).map(t => fire(t, true)), ...Battlefield.extractActivatedAbilities(abilities).map(a => fire(a, false))];
+  if (items.length) items.push({ sep: true });
+  items.push({ label: 'Remove', danger: true, run: () => {
+    const pl = Battlefield.players.find(x => (x.emblems || []).some(e => e.permId === p.id));
+    const was = Battlefield.activePlayerId;
+    if (!pl) return;
+    Battlefield.activePlayerId = pl.id;   // (removeEmblem reads the open player's)
+    Battlefield.removeEmblem(pl.emblems.findIndex(e => e.permId === p.id));
+    Battlefield.activePlayerId = was;
+    if (Battlefield.inspectedId === p.id) Battlefield.inspectedId = null;
+    _zoneCommit();
+  } });
+  return items;
+}
+/* [END: ZONE-MENU] */
+
+/* [KEY: ZONE-SEARCH] Where the card search adds to: the zone showing */
+const _SEARCH_PLACES = {
+  battlefield: { text: 'Add a card to the battlefield' },
+  graveyard: { text: 'Add a card to the graveyard', add: (card) => _putIntoZone('graveyard', card, Battlefield.activePlayerId) },
+  exile: { text: 'Add a card to exile', add: (card) => _putIntoZone('exile', card, Battlefield.activePlayerId) },
+  library: { text: 'Set the top card of the library', add: (card) => _putIntoZone('library', card, Battlefield.activePlayerId) },
+  // is:commander covers legendary creatures, the "can be your commander" cards, and oddities like Grist, the Hunger Tide.
+  command: { text: 'Add a commander or an emblem', query: (q) => `(${q}) (is:commander or t:emblem)`,
+    add: (card) => /\bemblem\b/i.test(card.type_line || '') ? Battlefield.addEmblem(card) : Battlefield.addCommander(card) },
+};
+
+function searchPlace() { return _SEARCH_PLACES[_zoneView]; }
+
+function syncSearchPlace() {
+  const input = document.getElementById('card-search-input');
+  if (!input || input.placeholder === searchPlace().text) return;
+  const had = !!input.placeholder;
+  input.placeholder = searchPlace().text;
+  input.setAttribute('aria-label', searchPlace().text);
+  document.getElementById('search-token-row').hidden = !!searchPlace().add;
+  if (had) closeSearch();
 }
 
-function openEmblemSearch() {
-  _emblemSearchOpen = true;
-  // The section defaults to collapsed; expand it so the search box is visible.
-  openZonePane('emblem');
-  renderEmblemPanel();
+/* The "Add a card" tile: to the search box, and on a phone back to the board once a card is chosen. */
+let _searchFromTile = false;
+function startCardSearch() {
+  _searchFromTile = isPhoneLayout();
+  showPhoneView('cards');
+  if (isPhoneLayout()) window.scrollTo(0, 0);
+  document.getElementById('card-search-input').focus();
 }
 
-function closeEmblemSearch() { _emblemSearchOpen = false; renderEmblemPanel(); }
-
-async function doEmblemSearch(query) {
-  const resultsDiv = document.getElementById('emblem-search-results');
-  if (!resultsDiv) return;
-  if (query.length < 2) { resultsDiv.innerHTML = ''; return; }
-
-  const scryfallQuery = `t:emblem ${query}`;
-  try {
-    const cards = await searchScryfall(scryfallQuery);
-    _emblemSearchResults = cards || [];
-    resultsDiv.innerHTML = _emblemSearchResults.slice(0, 10).map((card, i) => {
-      const imgUri = card.image_uris?.small || '';
-      return `<div class="commander-search-result" onclick="selectEmblem(${i})">
-        ${imgUri ? `<img src="${imgUri}" class="commander-result-img">` : ''}
-        <span>${escapeHtml(card.name)}</span>
-      </div>`;
-    }).join('') || '<div class="dim" style="padding:4px;">No results</div>';
-  } catch (e) {
-    resultsDiv.innerHTML = '<div class="dim" style="padding:4px;">Search error</div>';
-  }
+function addCardFromSearch(card) {
+  const place = searchPlace();
+  const back = _searchFromTile;
+  _searchFromTile = false;
+  if (place.add) { place.add(card); closeSearch(); _zoneCommit(); }
+  else addCardToBattlefield(card);
+  if (back) showPhoneView('board');
 }
-
-function selectEmblem(index) {
-  const card = _emblemSearchResults[index];
-  if (!card) return;
-  Battlefield.addEmblem(card);
-  _emblemSearchOpen = false;
-  Battlefield.evaluate();
-  renderAll();
-}
-
-function removeEmblemUI(index) {
-  Battlefield.removeEmblem(index);
-  Battlefield.evaluate();
-  renderAll();
-}
-/* [END: EMBLEM-UI] */
-
-/* ===== Graveyard Panel & Modal ===== */
-
-function renderGraveyardPanel() {
-  const panel = document.getElementById('graveyard-panel');
-  if (!panel) return;
-
-  let html = '';
-  for (const player of Battlefield.players) {
-    const graveyard = player.graveyard || [];
-    const count = graveyard.length;
-    const topCard = count > 0 ? graveyard[count - 1] : null;
-    const playerLabel = _graveyardLabel(player);
-    html += `<div class="graveyard-row" onclick="openGraveyardModal('${player.id}')">
-      <span class="graveyard-label">${playerLabel}</span>
-      <span class="graveyard-count">${count}</span>
-      ${topCard
-        ? `<span class="graveyard-top-name dim">${escapeHtml(topCard.name)}</span>`
-        : '<span class="graveyard-empty dim">empty</span>'}
-    </div>`;
-  }
-
-  panel.innerHTML = html || '<div class="dim" style="font-size:11px;padding:4px 0;">No players</div>';
-}
-
-let _graveyardModalPlayerId = null;
-
-function openGraveyardModal(playerId) {
-  _graveyardModalPlayerId = playerId;
-  const player = Battlefield.getPlayer(playerId);
-  if (!player) return;
-
-  const graveyard = player.graveyard || [];
-  const playerLabel = _graveyardLabel(player);
-
-  const overlay = _createModalOverlay('graveyard-modal-overlay', closeGraveyardModal);
-  overlay.innerHTML = _zoneModalHtml('modal-graveyard', playerLabel, 'closeGraveyardModal', 'Add a card to the graveyard:', 'graveyard',
-    `Cards in graveyard <span class="graveyard-modal-count">(${graveyard.length})</span>:`, 'graveyard-card-list', _renderGraveyardList(graveyard, playerId));
-
-  document.body.appendChild(overlay);
-  _bindZoneSearch('graveyard', 'graveyardAddCard');
-}
-
-/* The shell of the graveyard, library and exile pop-ups: a search for a card to add, then the zone's list. */
-function _zoneModalHtml(cls, title, closeFn, addLabel, prefix, listLabel, listId, listHtml) {
-  return `
-    <div class="modal ${cls}">
-      <div class="modal-header">
-        <h3>${title}</h3>
-        <button class="modal-close" onclick="${closeFn}()">${uiIcon('close')}</button>
-      </div>
-      <div class="modal-body">
-        <div class="modal-section-title">${addLabel}</div>
-        <div class="modal-search-bar">
-          <input type="text" id="${prefix}-search-input" placeholder="Search for a card\u2026" autocomplete="off">
-        </div>
-        <div class="modal-search-results" id="${prefix}-search-results"></div>
-        <div class="graveyard-divider"></div>
-        <div class="modal-section-title">${listLabel}</div>
-        <div id="${listId}">${listHtml}</div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-sm" onclick="${closeFn}()">Close</button>
-      </div>
-    </div>`;
-}
-
-/* A card's small image, or ''. */
-function _zoneImg(card) { return card.image_uris?.small || card.card_faces?.[0]?.image_uris?.small || ''; }
-
-/* A search box that runs fn(trimmed text) once typing pauses for ms. */
-function _bindSearchInput(id, ms, fn) {
-  const input = document.getElementById(id);
-  if (!input) return;
-  let timer = null;
-  input.addEventListener('input', () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(input.value.trim()), ms);
-  });
-  input.focus();
-}
-
-/* The "Add a card" search of the graveyard and exile pop-ups: results call addFn(index). */
-function _bindZoneSearch(prefix, addFn) {
-  _bindSearchInput(prefix + '-search-input', 350, async q => {
-    const container = document.getElementById(prefix + '-search-results');
-    if (q.length < 2) { container.innerHTML = ''; return; }
-    container.innerHTML = '<div class="search-loading">Searching…</div>';
-    const cards = await searchScryfall(q);
-    const box = document.getElementById(prefix + '-search-results');
-    if (!box) return;
-    if (!cards || !cards.length) { box.innerHTML = '<div class="search-empty">No results</div>'; return; }
-    box.innerHTML = cards.slice(0, 20).map((card, i) => {
-      const imgUrl = _zoneImg(card);
-      return `<div class="modal-perm-item" onclick="${addFn}(${i})">
-      ${imgUrl ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'">` : ''}
-      <div class="perm-info">
-        <div class="perm-name">${escapeHtml(card.name)}</div>
-        <div class="perm-type">${escapeHtml(card.type_line || '')}</div>
-      </div>
-    </div>`;
-    }).join('');
-  });
-}
-
-function _clearZoneSearch(prefix) {
-  const input = document.getElementById(prefix + '-search-input');
-  if (input) input.value = '';
-  const results = document.getElementById(prefix + '-search-results');
-  if (results) results.innerHTML = '';
-}
-
-function _libraryTitle(player) { return Battlefield.players.length > 1 ? 'Top of ' + escapeHtml(player.name) + "'s library" : 'Top of library'; }
-
-function _graveyardLabel(player) { return Battlefield.players.length > 1 ? escapeHtml(player.name) + "'s Graveyard" : 'Graveyard'; }
-
-/* The stickers on a graveyard or exile card, beside its name (CR 123.5). */
-function _zoneStickerTag(card) {
-  const stickers = (card && card.stickers) || [];
-  return stickers.length ? ` <span class="zone-stickers">${stickers.map(stickerArtHtml).join('')}</span>` : '';
-}
-
-function _renderGraveyardList(graveyard, playerId) {
-  if (!graveyard || graveyard.length === 0) return '<div class="graveyard-empty-msg">No cards in graveyard.</div>';
-  // Show newest first (top of graveyard = last element in array)
-  let html = '<div class="graveyard-list">';
-  for (let i = graveyard.length - 1; i >= 0; i--) {
-    const card = graveyard[i];
-    const isTop = i === graveyard.length - 1;
-    const imgUrl = _zoneImg(card);
-    html += `<div class="graveyard-card-item${isTop ? ' graveyard-top-card' : ''}">
-      ${imgUrl
-        ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'" class="graveyard-card-img">`
-        : '<div class="graveyard-card-img-placeholder"></div>'}
-      <div class="perm-info">
-        <div class="perm-name">${escapeHtml(card.name)}${isTop ? ' <span class="graveyard-top-badge">Top</span>' : ''}${_zoneStickerTag(card)}</div>
-        <div class="perm-type">${escapeHtml(card.type_line || '')}</div>
-        <button class="btn btn-sm zone-details-btn" onclick="openZoneCardDetails('graveyard','${escapeAttr(playerId)}',${i})">Details</button>
-        <button class="btn btn-sm zone-details-btn" onclick="openZoneStickerModal('graveyard','${escapeAttr(playerId)}',${i})">Stickers</button>
-      </div>
-      <button class="graveyard-remove-btn" onclick="graveyardRemoveCard('${escapeAttr(playerId)}', ${i})" title="Remove">${uiIcon('close')}</button>
-    </div>`;
-  }
-  html += '</div>';
-  return html;
-}
-
-function _refreshGraveyardModal(playerId) {
-  const player = Battlefield.getPlayer(playerId);
-  if (!player) return;
-  const listEl = document.getElementById('graveyard-card-list');
-  if (listEl) listEl.innerHTML = _renderGraveyardList(player.graveyard || [], playerId);
-  const countEl = document.querySelector('.graveyard-modal-count');
-  if (countEl) countEl.textContent = `(${(player.graveyard || []).length})`;
-}
-
-function graveyardAddCard(idx) {
-  const card = _scryfallLastResults[idx];
-  if (!card || !_graveyardModalPlayerId) return;
-  Battlefield.addToGraveyard(_graveyardModalPlayerId, card);
-  renderAll();
-  _refreshGraveyardModal(_graveyardModalPlayerId);
-  _clearZoneSearch('graveyard');
-}
-
-function graveyardRemoveCard(playerId, index) {
-  Battlefield.removeFromGraveyard(playerId, index);
-  renderAll();
-  _refreshGraveyardModal(playerId);
-}
-
-function closeGraveyardModal() { document.getElementById('graveyard-modal-overlay')?.remove(); _graveyardModalPlayerId = null; }
-
-/* ===== Library Panel & Modal (top card only) ===== */
-/* Cards that read the top card of a library (Conspicuous Snoop, Skill Borrower) take it from
-   player.libraryTop. One card per player. */
-
-function renderLibraryPanel() {
-  const panel = document.getElementById('library-panel');
-  if (!panel) return;
-  let html = '';
-  for (const player of Battlefield.players) {
-    const top = player.libraryTop || null;
-    const label = _libraryTitle(player);
-    html += `<div class="graveyard-row" onclick="openLibraryModal('${player.id}')">
-      <span class="graveyard-label">${label}</span>
-      ${top
-        ? `<span class="graveyard-top-name dim">${escapeHtml(top.name)}</span>`
-        : '<span class="graveyard-empty dim">Not set</span>'}
-    </div>`;
-  }
-  panel.innerHTML = html || '<div class="dim" style="font-size:11px;padding:4px 0;">No players</div>';
-}
-
-let _libraryModalPlayerId = null;
-let _librarySearchResults = [];
-
-function openLibraryModal(playerId) {
-  const player = Battlefield.getPlayer(playerId);
-  if (!player) return;
-  _libraryModalPlayerId = playerId;
-  const title = _libraryTitle(player);
-  const overlay = _createModalOverlay('library-modal-overlay', closeLibraryModal);
-  overlay.innerHTML = _zoneModalHtml('modal-graveyard', title, 'closeLibraryModal', 'Set the top card:', 'library',
-    'Current top card:', 'library-top-card', _renderLibraryTop(player));
-  document.body.appendChild(overlay);
-  _bindSearchInput('library-search-input', 300, async q => {
-    const results = document.getElementById('library-search-results');
-    if (!results) return;
-    if (q.length < 2) { results.innerHTML = ''; return; }
-    results.innerHTML = '<div class="search-loading">Searching…</div>';
-    _librarySearchResults = await searchScryfall(q);
-    const box = document.getElementById('library-search-results');
-    if (!box) return;
-    box.innerHTML = _librarySearchResults.length
-      ? _librarySearchResults.slice(0, 20).map((c, i) => {
-          const imgUrl = _zoneImg(c);
-          return `<div class="modal-perm-item" onclick="librarySetTop(${i})">
-              ${imgUrl ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'">` : ''}
-              <div class="perm-info">
-                <div class="perm-name">${escapeHtml(c.name)}</div>
-                <div class="perm-type">${escapeHtml(c.type_line || '')}</div>
-              </div>
-            </div>`;
-        }).join('')
-      : '<div class="search-empty">No results</div>';
-  });
-}
-
-function _renderLibraryTop(player) {
-  const card = player.libraryTop;
-  if (!card) return '<div class="graveyard-empty-msg">No top card set.</div>';
-  const imgUrl = _zoneImg(card);
-  return `<div class="graveyard-list"><div class="graveyard-card-item graveyard-top-card">
-    ${imgUrl
-      ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'" class="graveyard-card-img">`
-      : '<div class="graveyard-card-img-placeholder"></div>'}
-    <div>
-      <div class="perm-name">${escapeHtml(card.name)}</div>
-      <div class="perm-type">${escapeHtml(card.type_line || '')}</div>
-    </div>
-    <button class="graveyard-remove-btn" onclick="libraryClearTop()" title="Remove">${uiIcon('close')}</button>
-  </div></div>`;
-}
-
-function _refreshLibraryModal() {
-  const player = Battlefield.getPlayer(_libraryModalPlayerId);
-  const el = document.getElementById('library-top-card');
-  if (player && el) el.innerHTML = _renderLibraryTop(player);
-}
-
-function librarySetTop(idx) {
-  const card = _librarySearchResults[idx];
-  if (!card || !_libraryModalPlayerId) return;
-  Battlefield.setLibraryTop(_libraryModalPlayerId, card);
-  renderAll();
-  _refreshLibraryModal();
-  _clearZoneSearch('library');
-}
-
-function libraryClearTop() {
-  if (!_libraryModalPlayerId) return;
-  Battlefield.setLibraryTop(_libraryModalPlayerId, null);
-  renderAll();
-  _refreshLibraryModal();
-}
-
-function closeLibraryModal() { document.getElementById('library-modal-overlay')?.remove(); _libraryModalPlayerId = null; }
-
-/* ─── Exile Zone ──────────────────────────────────────────────────────────── */
-/* [KEY: EXILE-UI] */
-
-function renderExilePanel() {
-  const panel = document.getElementById('exile-panel');
-  if (!panel) return;
-  const count = Battlefield.getExileCount();
-  panel.innerHTML = `<div class="exile-row" onclick="openExileModal()">
-    <span class="exile-label">Exile</span>
-    <span class="exile-count">${count}</span>
-    ${count === 0 ? '<span class="exile-empty dim">empty</span>' : ''}
-  </div>`;
-}
-
-function openExileModal() {
-  const overlay = _createModalOverlay('exile-modal-overlay', closeExileModal);
-  overlay.innerHTML = _zoneModalHtml('modal-exile', 'Exile', 'closeExileModal', 'Add a card to exile:', 'exile',
-    `Cards in exile <span class="exile-modal-count">(${Battlefield.exile.length})</span>:`, 'exile-card-list', _renderExileList());
-  document.body.appendChild(overlay);
-  _bindZoneSearch('exile', 'exileAddCard');
-}
-
-function _renderExileList() {
-  if (!Battlefield.exile.length) return '<div class="exile-empty-msg">No cards in exile.</div>';
-  let html = '<div class="exile-list">';
-  // Show newest first
-  for (let i = Battlefield.exile.length - 1; i >= 0; i--) {
-    const entry = Battlefield.exile[i];
-    const card = entry.card;
-    const id = escapeAttr(entry.id);
-    const imgUrl = !entry.isFaceDown ? _zoneImg(card) : '';
-    const displayName = entry.isFaceDown ? 'Face-down card' : escapeHtml(card.name || '');
-    const typeLine = entry.isFaceDown ? '' : escapeHtml(card.type_line || '');
-    const multi = Battlefield.players.length > 1;
-
-    const ownerOpts = Battlefield.players.map(p =>
-      `<option value="${escapeAttr(p.id)}"${entry.owner === p.id ? ' selected' : ''}>${escapeHtml(p.name)}</option>`
-    ).join('');
-    const ownerSelect = multi
-      ? `<label class="exile-with-label">Owner:</label><select class="exile-owner-select" title="Owner" onchange="exileSetOwner('${id}', this.value)">${ownerOpts}</select>`
-      : '';
-    const ownerPlayer = multi && Battlefield.players.find(p => p.id === entry.owner);
-    const ownerTag = ownerPlayer ? ` <span class="exile-owner-tag">${escapeHtml(ownerPlayer.name)}</span>` : '';
-
-    const noneOpt = `<option value=""${!entry.exiledWithId ? ' selected' : ''}>(none)</option>`;
-    const permOpts = Battlefield.permanents
-      .filter(p => !p.isManualEffect || p.targetId)
-      .map(p => {
-        const pLabel = p.label ? ` [${p.label}]` : '';
-        return `<option value="${escapeAttr(p.id)}"${entry.exiledWithId === p.id ? ' selected' : ''}>${escapeHtml(p.name)}${pLabel}</option>`;
-      }).join('');
-    const tagSelect = `<label class="exile-with-label">Exiled with:</label><select class="exile-tag-select" title="Exiled with" onchange="exileSetTag('${id}', this.value)">${noneOpt}${permOpts}</select>`;
-
-    const counterPills = Object.entries(entry.counters || {}).map(([type, n]) =>
-      `<span class="exile-counter-pill" title="${n}x ${escapeHtml(type)}">${escapeHtml(type)} ×${n}
-        <button class="exile-counter-minus" onclick="exileRemoveCounter('${id}','${escapeAttr(type)}',1)" title="Remove 1">−</button>
-      </span>`
-    ).join('');
-
-    // Counter dropdown: oracle types from this card + all battlefield permanents + global presets, deduplicated
-    const cardTypes = parseTypeLine(card.type_line || '');
-    const ctrTypes = new Set(_extractOracleCounterTypes(card.oracle_text || '', cardTypes.subtypes, cardTypes.types));
-    for (const bp of Battlefield.permanents) {
-      if (bp.oracleCounterTypes) for (const t of bp.oracleCounterTypes) ctrTypes.add(t);
-    }
-    const ctrOpts = [
-      ...[...ctrTypes].map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t.charAt(0).toUpperCase() + t.slice(1))}</option>`),
-      ...COUNTER_PRESETS.filter(p => !ctrTypes.has(p.type)).map(p => `<option value="${escapeAttr(p.type)}">${escapeHtml(p.label)}</option>`),
-    ].join('');
-    const addCounterRow = `<div class="exile-add-counter-row">
-      <select id="exile-counter-select-${id}" class="exile-counter-select">${ctrOpts}</select>
-      <button class="exile-add-counter-btn" onclick="exileAddCounterFromSelect('${id}')">Add</button>
-    </div>`;
-
-    const faceDownBtn = `<button class="exile-facedown-btn${entry.isFaceDown ? ' active' : ''}" onclick="exileToggleFaceDown('${id}')" title="${entry.isFaceDown ? 'Turn face up' : 'Turn face down'}">${entry.isFaceDown ? 'Face up' : 'Face down'}</button>`;
-
-    html += `<div class="exile-card-item" id="exile-item-${id}">
-      <div class="exile-card-img-wrap">
-        ${imgUrl
-          ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'" class="exile-card-img">`
-          : `<div class="exile-card-img-placeholder">${entry.isFaceDown ? '?' : ''}</div>`}
-      </div>
-      <div class="exile-card-info">
-        <div class="perm-name">${displayName}${ownerTag}</div>
-        ${typeLine ? `<div class="perm-type">${typeLine}</div>` : ''}
-        ${!entry.isFaceDown ? `<button class="btn btn-sm zone-details-btn" onclick="openZoneCardDetails('exile','${id}')">Details</button>
-        <button class="btn btn-sm zone-details-btn" onclick="openZoneStickerModal('exile','${id}')">Stickers</button>${_zoneStickerTag(entry.card)}` : ''}
-        <div class="exile-card-controls">
-          ${ownerSelect}
-          ${tagSelect}
-          ${faceDownBtn}
-        </div>
-        <div class="exile-counters-row">
-          ${counterPills}
-        </div>
-        ${addCounterRow}
-      </div>
-      <button class="exile-remove-btn" onclick="exileRemoveEntry('${id}')" title="Remove">${uiIcon('close')}</button>
-    </div>`;
-  }
-  html += '</div>';
-  return html;
-}
-
-
-function _refreshExileModal() {
-  const listEl = document.getElementById('exile-card-list');
-  if (listEl) listEl.innerHTML = _renderExileList();
-  const countEl = document.querySelector('.exile-modal-count');
-  if (countEl) countEl.textContent = `(${Battlefield.exile.length})`;
-}
-
-function _exileChanged() { renderAll(); _refreshExileModal(); }
-
-function exileAddCard(idx) {
-  const card = _scryfallLastResults[idx];
-  if (!card) return;
-  Battlefield.addToExile(card, { owner: Battlefield.activePlayerId });
-  _exileChanged();
-  _clearZoneSearch('exile');
-}
-
-function exileRemoveEntry(entryId) { Battlefield.removeFromExile(entryId); _exileChanged(); }
-
-function exileSetTag(entryId, permanentId) { Battlefield.setExileTag(entryId, permanentId || null); _exileChanged(); }
-
-function exileSetOwner(entryId, playerId) { Battlefield.setExileOwner(entryId, playerId); _exileChanged(); }
-
-function exileToggleFaceDown(entryId) {
-  const entry = Battlefield.exile.find(e => e.id === entryId);
-  if (!entry) return;
-  Battlefield.setExileFaceDown(entryId, !entry.isFaceDown);
-  _exileChanged();
-}
-
-function exileAddCounter(entryId, type, n) { Battlefield.addExileCounter(entryId, type, n); _exileChanged(); }
-
-function exileRemoveCounter(entryId, type, n) { Battlefield.removeExileCounter(entryId, type, n); _exileChanged(); }
-
-function exileAddCounterFromSelect(entryId) {
-  const sel = document.getElementById('exile-counter-select-' + entryId);
-  if (!sel || !sel.value) return;
-  Battlefield.addExileCounter(entryId, sel.value, 1);
-  _exileChanged();
-}
-
-function closeExileModal() { document.getElementById('exile-modal-overlay')?.remove(); }
-/* [END: EXILE-UI] */
-
-/* ---- Zone-card details popup ----
-   Cards in exile / graveyard / the command zone aren't part of Battlefield.permanents, so
-   getAllFinalStates() never evaluates them. This runs the real CR 613 engine on a throwaway
-   permanent built from the raw card data — evaluated alongside the live battlefield perms so
-   board effects flagged for non-battlefield zones (e.g. Mycosynth Lattice's colorless clause)
-   reach it — then renders the full layer-inspector breakdown for an identical look. */
-let _zoneDetailsCard = null;
-
-/* Run the layer engine on a single zone card (computeZoneCardState, shared with other-card checks such as
-   Volrath's Shapeshifter reading the graveyard top). The throwaway perm is flagged isZoneCard so
-   effectAppliesToPerm only feeds it non-battlefield-zone effects. ownerId is "you" for its own CDAs. */
-function evaluateZoneCard(card, zone, ownerId) { return computeZoneCardState(card, zone, ownerId); }
-
-function openZoneCardDetails(zone, idA, idB) {
-  let card = null, ownerId = null;
-  if (zone === 'graveyard') {
-    const player = Battlefield.getPlayer(idA);
-    card = player && player.graveyard ? player.graveyard[idB] : null;
-    ownerId = idA;
-  } else if (zone === 'exile') {
-    const entry = Battlefield.exile.find(e => e.id === idA);
-    card = entry ? entry.card : null;
-    ownerId = entry ? entry.owner : null;
-  } else if (zone === 'commander') {
-    // The command zone panel lists the active player's commanders.
-    const c = Battlefield.commanders[idA];
-    card = c ? c.card : null;
-    ownerId = Battlefield.activePlayerId;
-  }
-  if (!card) return;
-  _zoneDetailsCard = { card, zone, ownerId };
-  _renderZoneDetailsModal();
-}
-
-function _renderZoneDetailsModal() {
-  if (!_zoneDetailsCard) return;
-  const { card, zone, ownerId } = _zoneDetailsCard;
-  const result = evaluateZoneCard(card, zone, ownerId);
-  const isRulesMode = Battlefield.explanationMode === 'rules';
-  const name = result.base.name;
-  const illustrator = card.artist || (card.card_faces && card.card_faces[0] && card.card_faces[0].artist) || '';
-  const imageUri = _zoneImg(card);
-
-  let body = `
-    <div class="insp-header">
-      <div class="insp-title-block">
-        <h2 class="insp-title">${escapeHtml(name)}</h2>
-        ${illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(illustrator)}</div>` : ''}
-      </div>
-      ${imageUri ? `<img src="${escapeAttr(imageUri)}" class="insp-thumb" alt="">` : ''}
-    </div>
-    <div class="insp-section insp-final">
-      <div class="insp-section-head insp-section-head-row">
-        <h3>Final Computed State</h3>
-        <span class="insp-head-actions"><button class="insp-highlight-toggle${_highlightChanges ? ' active' : ''}" onclick="event.stopPropagation(); toggleZoneDetailsHighlight()" title="Highlight everything that differs from the printed Base State">Highlight changes</button></span>
-      </div>
-      <div class="insp-section-body">
-        ${renderStateBlock(result.final, isRulesMode, name, result.base, true)}
-        ${result.final.types.includes('Creature') ? `<div class="insp-final-pt">${_finalPtHtml(result.final, result.base)}</div>` : ''}
-      </div>
-    </div>`;
-
-  for (const layer of [...result.layers].reverse()) {
-    const hasChanges = layer.applicationLog.some(a => a.changes.length > 0);
-    const statusClass = !layer.active ? 'layer-inactive' : hasChanges ? 'layer-changed' : 'layer-unchanged';
-    body += `<div class="insp-section ${statusClass} collapsed">
-      <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-        <span class="insp-section-arrow">${uiIcon('chevron')}</span>
-        <h3>
-          <span class="layer-badge">${layer.id}</span>
-          ${escapeHtml(layer.name)}
-          ${!layer.active ? '<span class="layer-tag inactive">inactive</span>' : ''}
-          ${hasChanges ? '<span class="layer-tag changed">modified</span>' : ''}
-        </h3>
-        <span class="layer-cr">${layer.cr}</span>
-      </div>
-      <div class="insp-section-body">
-        ${renderLayerBody(layer, isRulesMode, result.base.name, result.base)}
-      </div>
-    </div>`;
-  }
-
-  body += `<div class="insp-section collapsed">
-    <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-      <span class="insp-section-arrow">${uiIcon('chevron')}</span>
-      <h3>Base State (Printed Characteristics)</h3>
-    </div>
-    <div class="insp-section-body">
-      ${renderStateBlock(result.base, isRulesMode, result.base.name)}
-    </div>
-  </div>`;
-
-  let overlay = document.getElementById('zone-details-overlay');
-  if (!overlay) {
-    overlay = _createModalOverlay('zone-details-overlay', closeZoneDetailsModal);
-    document.body.appendChild(overlay);
-  }
-  overlay.innerHTML = `<div class="modal modal-zone-details">
-    <div class="modal-header"><h3>Card Details</h3><button class="modal-close" onclick="closeZoneDetailsModal()">${uiIcon('close')}</button></div>
-    <div class="modal-body">${body}</div>
-  </div>`;
-}
-
-function toggleZoneDetailsHighlight() { _highlightChanges = !_highlightChanges; _renderZoneDetailsModal(); }
-
-function closeZoneDetailsModal() { const overlay = document.getElementById('zone-details-overlay'); if (overlay) overlay.remove(); }
+/* [END: ZONE-SEARCH] */

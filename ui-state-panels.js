@@ -18,70 +18,73 @@ const COUNTER_PRESETS = [
   { label: 'Shield', type: 'shield' },
 ];
 
+/* The counters on a card, in a pop-up: a permanent (its id) or a card in exile ("ex:<id>", ui-zones.js). */
+let _counterKey = null;
+
+/* What the pop-up needs to know of the card: { name, counters, own: the kinds its text names, stop(kind), change(kind, by) }, or null. */
+function _counterHolder(key) {
+  const ref = zoneRef(key);
+  if (ref) {
+    if (!ref.entry) return null;
+    const type = parseTypeLine(ref.card.type_line || '');
+    return { name: ref.entry.isFaceDown ? 'Face-down card' : ref.card.name, counters: ref.entry.counters || {}, stop: () => null,
+      own: ref.entry.isFaceDown ? [] : _extractOracleCounterTypes(ref.card.oracle_text || '', type.subtypes, type.types),
+      change: (kind, by) => { if (by > 0) Battlefield.addExileCounter(ref.entry.id, kind, by); else Battlefield.removeExileCounter(ref.entry.id, kind, -by); renderAll(); } };
+  }
+  const p = Battlefield.getPermById(key);
+  if (!p || p.isManualEffect) return null;
+  return { name: p.name + (p.label ? ' ' + p.label : ''), counters: p.counters || {}, own: p.oracleCounterTypes || [],
+    stop: (kind) => Battlefield.counterStop(p.id, kind), change: (kind, by) => modifyCounter(p.id, kind, by) };
+}
+
+/* How many counters, for a menu ('' for none). */
+function _counterTotal(counters) {
+  return String(Object.values(counters || {}).reduce((n, v) => n + (v > 0 ? v : 0), 0) || '');
+}
+
+function openCounters(key) {
+  const h = _counterHolder(key);
+  if (!h) return;
+  _counterKey = key;
+  _openDialog('counter-overlay', 'modal counter-modal', `
+    <div class="modal-header"><h3>Counters on ${escapeHtml(h.name)}</h3><button class="modal-close" aria-label="Close">${uiIcon('close')}</button></div>
+    <div class="modal-body" id="counter-panel"></div>`);
+  renderCounterPanel();
+}
+
+function _changeCounter(kind, by) {
+  const h = _counterHolder(_counterKey);
+  if (h) h.change(kind, by);
+  renderCounterPanel();
+}
+
+function _stepHtml(value, minus, plus, plusOff) {
+  return `<span class="step"><button class="step-btn" onclick="${escapeAttr(minus)}" aria-label="One less">${uiIcon('minus')}</button><span class="step-value">${value}</span><button class="step-btn" onclick="${escapeAttr(plus)}" aria-label="One more"${plusOff ? ` disabled title="${escapeAttr(plusOff)}"` : ''}>${uiIcon('plus')}</button></span>`;
+}
+
 function renderCounterPanel() {
-  const section = document.getElementById('counter-section');
   const panel = document.getElementById('counter-panel');
-  if (!section) return;
-  const perm = Battlefield.inspectedId && Battlefield.getPermById(Battlefield.inspectedId);
-  if (!perm || perm.isManualEffect) { section.style.display = 'none'; return; }
-  section.style.display = '';
+  if (!panel) return;
+  const h = _counterHolder(_counterKey);
+  if (!h) { _removeEl('counter-overlay'); return; }
+  const kindName = (kind) => { const preset = COUNTER_PRESETS.find(c => c.type === kind); return preset ? preset.label : kind.charAt(0).toUpperCase() + kind.slice(1); };
+  const present = Object.entries(h.counters).filter(([, n]) => n > 0);
 
-  const counters = perm.counters || {};
-  const counterEntries = Object.entries(counters).filter(([,v]) => v > 0);
+  // The kinds this card's text names come first, then those of every other card on the board, then the usual ones.
+  const kinds = new Set(h.own);
+  for (const p of Battlefield.permanents) (p.oracleCounterTypes || []).forEach(t => kinds.add(t));
+  COUNTER_PRESETS.forEach(c => kinds.add(c.type));
+  // A counter that can't be put on it (Tatterkite, Solemnity, Melira) is off, and what stops it is said.
+  const stops = new Set();
+  const stopOf = (kind) => { const s = h.stop(kind); if (s) stops.add(_counterStopText(s)); return s ? _counterStopText(s) : ''; };
+  const change = (kind, by) => `_changeCounter('${String(kind).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', ${by})`;
 
-  // A counter that can't be put on it (Tatterkite, Solemnity, Melira): its controls are off, and say what stops it.
-  const stopOf = (type) => Battlefield.counterStop(perm.id, type);
-  const stops = [];
-  let html = `<div class="counter-perm-name">${escapeHtml(perm.name)}</div>`;
-  if (counterEntries.length > 0) {
-    html += `<div class="counter-list">`;
-    for (const [type, count] of counterEntries) {
-      const stop = stopOf(type);
-      html += `<div class="counter-row">
-        <span class="counter-type">${escapeHtml(type)}</span>
-        <span class="counter-count">x${count}</span>
-        <button class="counter-btn counter-minus" onclick="modifyCounter('${perm.id}', '${type}', -1)">−</button>
-        <button class="counter-btn counter-plus" onclick="modifyCounter('${perm.id}', '${type}', 1)" ${stop ? `disabled title="${escapeAttr(_counterStopText(stop))}"` : ''}>+</button>
-      </div>`;
-    }
-    html += `</div>`;
-  } else {
-    html += `<div class="dim" style="font-size:11px;padding:4px 0;">No counters</div>`;
-  }
-  // Oracle counter types from ALL permanents (card-specific types are available everywhere), this one's included
-  const allOracleCounterTypes = new Set();
-  for (const p2 of [...Battlefield.permanents, perm]) {
-    for (const t of p2.oracleCounterTypes || []) allOracleCounterTypes.add(t);
-  }
-  const oracleCounterTypes = [...allOracleCounterTypes];
-
-  const choices = [...oracleCounterTypes.map(t => ({ type: t, label: t.charAt(0).toUpperCase() + t.slice(1) })), ...COUNTER_PRESETS]
-    .map(c => ({ ...c, stop: stopOf(c.type) }));
-  for (const { stop } of choices) if (stop && !stops.includes(_counterStopText(stop))) stops.push(_counterStopText(stop));
-  const none = choices.every(c => c.stop);
-  html += `<div class="counter-add">
-    <select id="counter-type-select" class="counter-select" ${none ? 'disabled' : ''}>
-      ${choices.map(c => `<option value="${c.type}" ${c.stop && !none ? 'disabled' : ''}>${c.label}</option>`).join('')}
-    </select>
-    <button class="btn btn-sm" onclick="addCounterFromUI('${perm.id}')" ${none ? 'disabled' : ''}>Add Counter</button>
-  </div>`;
-  html += stops.map(text => `<div class="counter-stop">${escapeHtml(text)}</div>`).join('');
-
-  // Class enchantment level controls
-  if (perm._classLevelThresholds) {
-    const maxLevel = Math.max(...perm._classLevelThresholds.values());
-    const curLevel = perm.classLevel || 1;
-    html += `<div class="class-level-control">
-      <span class="class-level-label">Class Level</span>
-      <div class="class-level-buttons">
-        <button class="counter-btn counter-minus" onclick="modifyClassLevel('${perm.id}', -1)" ${curLevel <= 1 ? 'disabled' : ''}>−</button>
-        <span class="class-level-value">${curLevel}</span>
-        <button class="counter-btn counter-plus" onclick="modifyClassLevel('${perm.id}', 1)" ${curLevel >= maxLevel ? 'disabled' : ''}>+</button>
-      </div>
-    </div>`;
-  }
-
-  panel.innerHTML = html;
+  panel.innerHTML = present.map(([kind, n]) => `<div class="counter-row"><span class="counter-type">${escapeHtml(kindName(kind))}</span>${_stepHtml(n, change(kind, -1), change(kind, 1), stopOf(kind))}</div>`).join('')
+    + `<div class="counter-kinds">${[...kinds].filter(k => !(h.counters[k] > 0)).map(k => {
+        const off = stopOf(k);
+        return `<button class="btn btn-sm" onclick="${escapeAttr(change(k, 1))}"${off ? ` disabled title="${escapeAttr(off)}"` : ''}>${escapeHtml(kindName(k))}</button>`;
+      }).join('')}</div>`
+    + [...stops].map(text => `<div class="counter-stop">${escapeHtml(text)}</div>`).join('');
 }
 
 /* Why a counter can't be put on a permanent, from Battlefield.counterStop's entry. */
@@ -96,14 +99,6 @@ function modifyCounter(permId, counterType, delta) {
   renderAll();
 }
 
-function addCounterFromUI(permId) {
-  const select = document.getElementById('counter-type-select');
-  if (!select) return;
-  Battlefield.addCounter(permId, select.value, 1);
-  Battlefield.evaluate();
-  renderAll();
-}
-
 function modifyClassLevel(permId, delta) {
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
@@ -112,15 +107,17 @@ function modifyClassLevel(permId, delta) {
 /* [END: COUNTER-UI] */
 
 /* [KEY: GAME-STATE-UI] */
-// Niche game-state stats (Monarch, Initiative, City's Blessing, Starting Life, Poison,
-// Experience, Draws) are tucked behind a "More" expander to keep the panel
-// quiet by default. The common three (Your Turn, Current Life, Cards in Hand)
-// are always shown.
-let _gsShowAdvanced = false;
-function toggleGsAdvanced() {
-  _gsShowAdvanced = !_gsShowAdvanced;
+/* What is known of the open player, in a pop-up from their tab. */
+function openPlayerPanel() {
+  const player = Battlefield.getActivePlayer();
+  _openDialog('player-overlay', 'modal player-modal', `
+    <div class="modal-header"><h3>${escapeHtml(player.name)}</h3><button class="modal-close" aria-label="Close">${uiIcon('close')}</button></div>
+    <div class="modal-body" id="game-state-panel"></div>
+    ${player.id !== 'player_0' ? `<div class="modal-footer"><button class="btn btn-danger" onclick="removePlayer('${escapeAttr(player.id)}')">Remove this player</button></div>` : ''}`);
   renderGameStatePanel();
 }
+
+function closePlayerPanel() { _removeEl('player-overlay'); }
 
 function _gsCommit() {
   Battlefield._invalidate();
@@ -184,72 +181,28 @@ function renderGameStatePanel() {
   const panel = document.getElementById('game-state-panel');
   if (!panel) return;
   const gs = Battlefield.gameState;
-  const h = escapeHtml;
-  let html = '';
-  if (Battlefield.players.length > 1) html += `<div class="gs-player-name">${h(Battlefield.getActivePlayer().name)}'s Game State</div>`;
   // A counter this player can't get (Solemnity, Melira's poison): no "+", and the reason under the rows.
   const stopText = (key) => {
     const stop = PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key]);
     return stop ? `Can't get ${stop.kind === 'all' ? '' : stop.kind + ' '}counters: ${stop.by}.` : '';
   };
-  const statRow = (label, key) => `<div class="gs-row">
-    <span class="gs-label">${label}</span>
-    <div class="gs-controls">
-      <button class="gs-btn" onclick="_adjustGameStat('${key}', -1)">−</button>
-      <span class="gs-value">${gs[key] || 0}</span>
-      <button class="gs-btn" onclick="_adjustGameStat('${key}', 1)" ${stopText(key) ? `disabled title="${escapeAttr(stopText(key))}"` : ''}>+</button>
-    </div>
-  </div>`;
-  const toggleRow = (label, active, onclick) => `<div class="gs-row gs-turn-row">
-    <span class="gs-label">${label}</span>
-    <div class="gs-controls">
-      <button class="gs-turn-toggle ${active ? 'active' : ''}" onclick="${onclick}">
-        ${active ? 'Yes' : 'No'}
-      </button>
-    </div>
-  </div>`;
-  const startingLifeRow = `<div class="gs-row">
-    <span class="gs-label">Starting Life</span>
-    <div class="gs-controls">
-      <input type="number" class="gs-input" value="${gs.startingLife}" min="0"
-        onchange="_setStartingLife(this.value)">
-    </div>
-  </div>`;
+  const row = (label, control) => `<div class="gs-row"><span class="gs-label">${label}</span>${control}</div>`;
+  const stat = (label, key) => row(label, _stepHtml(gs[key] || 0, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, stopText(key)));
+  const yesNo = (label, active, fn) => row(label, `<button class="gs-turn-toggle ${active ? 'active' : ''}" onclick="${fn}()" aria-pressed="${!!active}">${active ? 'Yes' : 'No'}</button>`);
 
-  // Common stats — always visible.
-  html += '<div class="game-state-grid">';
-  html += toggleRow('Your Turn', gs.isYourTurn, 'toggleYourTurn();');
-  html += statRow('Current Life', 'currentLife');
-  html += statRow('Cards in Hand', 'handSize');
-  html += '</div>';
-
-  // More / fewer toggle for the niche stats.
-  html += `<button class="gs-more-toggle" onclick="toggleGsAdvanced()">${_gsShowAdvanced ? 'Fewer game-state options' : 'More game-state options'}</button>`;
-
-  // Advanced stats — hidden until expanded.
-  html += `<div class="game-state-grid gs-advanced"${_gsShowAdvanced ? '' : ' style="display:none"'}>`;
-  html += toggleRow('Monarch', gs.isMonarch, 'toggleMonarch();');
-  html += toggleRow('Have Initiative', gs.hasInitiative, 'toggleInitiative();');
-  html += toggleRow("City's Blessing", gs.hasCityBlessing, 'toggleCityBlessing();');
-  html += startingLifeRow;
-  html += statRow('Poison Counters', 'poisonCounters');
-  html += statRow('Experience Counters', 'experienceCounters');
-  html += statRow('Draws This Turn', 'drawsThisTurn');
-  html += '</div>';
-  if (_gsShowAdvanced) {
-    const texts = new Set(Object.keys(PLAYER_COUNTER_STATS).map(stopText).filter(Boolean));
-    html += [...texts].map(t => `<div class="counter-stop">${h(t)}</div>`).join('');
-  }
-
-  // Reset trigger counts (for once-per-turn triggered abilities) — shown when present.
-  if (Battlefield.triggerCounts.size > 0) {
-    html += `<div class="gs-custom-row">
-      <span class="gs-label" style="flex:1">Trigger Counts</span>
-      <button class="gs-add-btn" onclick="resetTriggerCounts()" title="Reset all once-per-turn trigger counts">New turn</button>
-    </div>`;
-  }
-
-  panel.innerHTML = html;
+  panel.innerHTML = yesNo('Your turn', gs.isYourTurn, 'toggleYourTurn')
+    + stat('Current life', 'currentLife')
+    + stat('Cards in hand', 'handSize')
+    + stat('Draws this turn', 'drawsThisTurn')
+    + yesNo('Monarch', gs.isMonarch, 'toggleMonarch')
+    + yesNo('Initiative', gs.hasInitiative, 'toggleInitiative')
+    + yesNo("City's blessing", gs.hasCityBlessing, 'toggleCityBlessing')
+    + stat('Poison counters', 'poisonCounters')
+    + stat('Experience counters', 'experienceCounters')
+    + row('Starting life', `<input type="number" class="gs-input" inputmode="numeric" value="${gs.startingLife}" min="0" onchange="_setStartingLife(this.value)">`)
+    // (For once-per-turn abilities, while any was fired.)
+    + (Battlefield.triggerCounts.size > 0 ? row('Once-per-turn abilities', '<button class="gs-turn-toggle" onclick="resetTriggerCounts()">New turn</button>') : '')
+    + [...new Set(Object.keys(PLAYER_COUNTER_STATS).map(stopText).filter(Boolean))].map(t => `<div class="counter-stop">${escapeHtml(t)}</div>`).join('');
 }
 
 /* [END: GAME-STATE-UI] */

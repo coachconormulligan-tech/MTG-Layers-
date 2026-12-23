@@ -22,7 +22,8 @@ let _orderShowAll = false;
 function toggleOrderShowAll() {
   _orderShowAll = !_orderShowAll;
   // Only each layer's body is re-rendered: collapsed state and scroll position stay
-  const result = Battlefield.evaluate();
+  const zone = zoneSelection();
+  const result = zone ? zoneCardState(zone) : Battlefield.evaluate();
   if (!result) return;
   const isRulesMode = Battlefield.explanationMode === 'rules';
   const cardName = result.base.name;
@@ -103,6 +104,8 @@ function renderInspector() {
 
 function _renderInspectorBody() {
   const panel = document.getElementById('inspector');
+  const zone = zoneSelection();
+  if (zone) { panel.innerHTML = _zoneInspectorHtml(zone); return; }
 
   const inspPerm = Battlefield.inspectedId ? Battlefield.getPermById(Battlefield.inspectedId) : null;
   // A triggered/activated ability pseudo-perm gets a simplified view, no layer inspector
@@ -171,8 +174,7 @@ function _renderInspectorBody() {
 
   if (!result) {
     panel.innerHTML = `<div class="insp-empty">
-      <div>Select a permanent to inspect</div>
-      <div class="insp-empty-sub">Choose a card on the battlefield</div>
+      <div>Choose a card to see its layers</div>
     </div>`;
     return;
   }
@@ -242,6 +244,12 @@ function _renderInspectorBody() {
     </div>`;
   }
 
+  panel.innerHTML = html + _layerSectionsHtml(result, isRulesMode);
+}
+
+/* The layers, last first and closed, then the printed card. */
+function _layerSectionsHtml(result, isRulesMode) {
+  let html = '';
   const renderLayerSection = (layer) => {
     const hasChanges = layer.applicationLog.some(a => a.changes.length > 0);
     // An effect can apply with no visible delta ("gain control" of a creature you control): still green
@@ -304,7 +312,33 @@ function _renderInspectorBody() {
     </div>
   </div>`;
 
-  panel.innerHTML = html;
+  return html;
+}
+
+/* A card of a zone other than the battlefield (ui-zones.js): what applies to it there, layer by layer. */
+function _zoneInspectorHtml(ref) {
+  if (ref.entry && ref.entry.isFaceDown) return '<div class="insp-header"><div class="insp-title-block"><h2 class="insp-title">Face-down card</h2></div></div>';
+  const result = zoneCardState(ref), { base, final } = result;
+  const isRulesMode = Battlefield.explanationMode === 'rules';
+  const face = (ref.card.card_faces || [])[0] || {};
+  const illustrator = ref.card.artist || face.artist, image = (ref.card.image_uris || face.image_uris || {}).small;
+  return `<div class="insp-header">
+      <div class="insp-title-block">
+        <h2 class="insp-title">${_highlightChanges && final.name !== base.name ? `<span class="state-new">${escapeHtml(final.name)}</span>` : escapeHtml(final.name)}</h2>
+        ${illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(illustrator)}</div>` : ''}
+      </div>
+      ${image ? `<img src="${escapeAttr(image)}" class="insp-thumb" alt="">` : ''}
+    </div>
+    <div class="insp-section insp-final">
+      <div class="insp-section-head insp-section-head-row">
+        <h3>Final Computed State</h3>
+        <span class="insp-head-actions">${_renderHighlightToggleBtn()}</span>
+      </div>
+      <div class="insp-section-body">
+        ${renderStateBlock(final, isRulesMode, final.name, base, true)}
+        ${final.types.includes('Creature') ? `<div class="insp-final-pt">${_finalPtHtml(final, base)}</div>` : ''}
+      </div>
+    </div>` + _layerSectionsHtml(result, isRulesMode);
 }
 
 function _layerTagHtml(hasChanges, applies) {
