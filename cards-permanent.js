@@ -71,6 +71,48 @@ function _cmcFromManaCost(manaCost) {
   return total;
 }
 
+/* A Room's halves (CR 709.5): the two doors of the card, or null for any other card. */
+function _roomFacesOf(card) {
+  const faces = (card && card.card_faces) || [];
+  if (faces.length < 2 || !faces.some(f => (f.type_line || '').includes('Room'))) return null;
+  return faces.map(f => ({ name: f.name || '', mana_cost: f.mana_cost || '', type_line: f.type_line || '', oracle_text: f.oracle_text || '' }));
+}
+
+/* A Room as an object has it: { faces, extra, name, colors }. extra: the lines a copy effect's "except" gave the whole permanent; name /
+   colors: set by one, whatever is locked. The halves and these are copied (CR 709.5), which doors are open is not (709.5c). */
+function _roomOfCard(card) {
+  if (card && card.room) return card.room;
+  const faces = _roomFacesOf(card);
+  return faces && { faces, extra: [] };
+}
+
+/* What a Room has with those doors locked (CR 709.5): the name, mana cost and text of the open halves, and the color and mana value of that
+   cost; with both locked, none. `locked` missing: both are (709.5d). */
+function _roomValues(room, locked) {
+  const open = room.faces.filter((_, i) => locked && !locked[i]);
+  const cost = open.map(f => f.mana_cost).filter(Boolean).join(' // ');
+  return {
+    name: room.name !== undefined ? room.name : open.map(f => f.name).join(' // '),
+    manaCost: cost, manaValue: _cmcFromManaCost(cost),
+    colors: room.colors ? [...room.colors] : ['B', 'G', 'R', 'U', 'W'].filter(c => new RegExp('\\{[^}]*' + c).test(cost)),
+    text: [...open.map(f => f.oracle_text), ...room.extra].filter(Boolean).join('\n'),
+  };
+}
+
+/* The whole card a Room is, as a copy is made of it. */
+function _roomCard(room) {
+  const all = _roomValues(room, room.faces.map(() => false));
+  return { room, name: all.name, mana_cost: all.manaCost, cmc: all.manaValue, colors: all.colors, oracle_text: all.text };
+}
+
+/* The values of a Room on the battlefield, by its open doors, or null for any other permanent. (Off the battlefield both halves count, CR
+   709.4; a face-down one is no Room.) */
+function _roomPermValues(perm) {
+  if (!perm.isRoom || !perm.roomFaces || perm.isFaceDown || perm.isZoneCard) return null;
+  const room = { faces: perm.roomFaces, extra: [] }, v = _roomValues(room, perm.roomLocked);
+  return { name: v.name, colors: v.colors, manaValue: v.manaValue, manaCost: v.manaCost, room, roomLocked: perm.roomLocked.slice() };
+}
+
 /* Resolve card data for the active face of a multi-face card.
    For transform/modal_dfc: returns the active face's data merged with top-level card data.
    For split/adventure: uses the chosen face's data.
@@ -81,8 +123,7 @@ function _resolveCardFace(card, faceIndex) {
   const layout = card.layout || '';
 
   // Room cards share layout:'split' with split cards but both halves coexist on the battlefield
-  const isRoomCard = faces.some(f => (f.type_line || '').includes('Room'));
-  if (isRoomCard) {
+  if (_roomFacesOf(card)) {
     const combinedOracle = faces.map(f => f.oracle_text || '').filter(Boolean).join('\n');
     return {
       ...card,
@@ -243,9 +284,8 @@ function createPermanent(card, timestamp, opts = {}) {
     perm.activeFaceIndex = resolvedCard._activeFace !== undefined ? resolvedCard._activeFace : faceIndex;
     perm.isTransformable = TRANSFORMABLE_LAYOUTS.has(layout) || layout === 'battle' || _isTransformingToken(card)
       || (layout === 'flip' && !_isFlipTokenPair(card));
-    const _isRoomCard = card.card_faces.some(f => (f.type_line || '').includes('Room'));
     perm.isChooseableFace = _hasChooseableFaces(card);
-    perm.isRoom = _isRoomCard;
+    perm.isRoom = !!_roomFacesOf(card);
     // Store face names for display
     perm.faceNames = card.card_faces.map(f => f.name || '');
     // Store face images
@@ -257,12 +297,7 @@ function createPermanent(card, timestamp, opts = {}) {
     // Room cards: store per-face data and start with both doors locked
     if (perm.isRoom) {
       perm.roomLocked = [true, true];
-      perm.roomFaces = card.card_faces.map(f => ({
-        name: f.name || '',
-        mana_cost: f.mana_cost || '',
-        type_line: f.type_line || '',
-        oracle_text: f.oracle_text || '',
-      }));
+      perm.roomFaces = _roomFacesOf(card);
       perm.oracleText = '';
       perm.printedAbilities = [];
     }

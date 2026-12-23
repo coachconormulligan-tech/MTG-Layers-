@@ -5,12 +5,17 @@
     python3 tests/copies.py --only "Name"    # just these cards
 
 Each card is copied by Copy Enchantment on a small two-player board (tests/copies.js). Findings:
+  abilities the copy lists other abilities than the card, or offers others to activate or fire (reminder text
+            taken for one, the mana abilities of its land types missing)
   pickers   the copy shows another picker, player list, exchange, text change or number box
   counters  it did not enter with the counters the card enters with (a planeswalker's loyalty)
   list      its first picker offers other permanents
   result    the same pick does something else
   restore   a saved and reopened board loses what the pick did
   leftover  something of the card is still on it once it is no copy
+For each Room (CR 709.5), with each combination of doors open, both kinds of copy (below):
+  room      the Room itself has another name, cost or text than its open doors, or the copy has a door open
+            from the start, or does something else than the Room with the same doors open
 For each card with a line under a condition ("As long as ...", "During your turn, ..."), both a permanent that
 enters as a copy of it and one that becomes a copy later, on your turn and on the opponent's:
   condition the copy has other such lines than the card, lists one among its abilities, takes one for met
@@ -52,7 +57,7 @@ def main():
             and not re.search(r'\b(Instant|Sorcery|Token|Emblem|Plane|Phenomenon|Scheme|Vanguard|Dungeon|Conspiracy|Card|Stickers)\b', (c.get('type_line') or '').split('//')[0])]
     jobs = max(1, (os.cpu_count() or 4) - 1)
     cmd = [x.replace('tests/harness.js', 'tests/copies.js') for x in run.engine_cmd()]
-    findings, broken, faces, conditional = [], [], 0, 0
+    findings, broken, faces, conditional, rooms = [], [], 0, 0, 0
     with tempfile.TemporaryDirectory() as tmp:
         scripts = os.path.join(tmp, 'scripts.json')
         json.dump(run.app_scripts(), open(scripts, 'w'))
@@ -67,13 +72,14 @@ def main():
                 findings += [json.loads(l[4:]) for l in r.stdout.splitlines() if l.startswith('@@F ')]
                 faces += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@FACES '))
                 conditional += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@CONDITIONS '))
+                rooms += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@ROOMS '))
                 if '@@DONE' not in r.stdout:
                     broken.append((r.stderr or r.stdout)[-600:])
     for code, name, detail in sorted(findings):
         print('%-9s %s  %s' % (code, name, detail[:300] if not args.only else detail))
     for b in broken:
         print('A run stopped early:\n' + b)
-    print('%d cards copied, %d of them with conditional lines, %d with choices or levels, %d findings' % (len(pool), conditional, faces, len(findings)))
+    print('%d cards copied, %d of them with conditional lines, %d with choices or levels, %d Rooms, %d findings' % (len(pool), conditional, faces, rooms, len(findings)))
     sys.exit(1 if findings or broken else 0)
 
 

@@ -1,0 +1,60 @@
+{
+ "name": "A Room that becomes a copy of another Room keeps the door it has open",
+ "notes": "The unlocked designations belong to the permanent (CR 709.5c): Bottomless Pool // Locker Room, its right door open, becomes a copy with the right door open; the Bears have none.",
+ "steps": [
+  {
+   "add": "Dollmaker's Shop // Porcelain Gallery",
+   "as": "o"
+  },
+  {
+   "add": "Bottomless Pool // Locker Room",
+   "as": "r"
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@r",
+    1
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "as": "m",
+   "add": "Mirrorform",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@m",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bottomless Pool // Locker Room",
+   "final": {
+    "name": "Porcelain Gallery",
+    "abilities": [
+     "Creatures you control have base power and toughness each equal to the number of creatures you control."
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "name": "",
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Room"
+    ],
+    "abilities": []
+   }
+  }
+ ]
+}

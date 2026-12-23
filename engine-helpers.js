@@ -142,6 +142,9 @@ function snapshotState(state) {
     oracleTextModified: state.oracleTextModified || false,
     copySource: state.copySource || null,
     copied: state.copied || null,
+    copiableText: state.copiableText ?? null,
+    room: state.room || null,
+    roomLocked: state.roomLocked || null,
     cdaUserValue: state.cdaUserValue ?? null,
     counters: { ...(state.counters || {}) },
     stickers: state.stickers ? state.stickers.slice() : [],
@@ -544,7 +547,9 @@ function _stateHasName(st, name) {
   const key = s => String(s || '').toLowerCase().replace(/\u2019/g, "'").trim();
   const want = key(name);
   if (!want) return false;
-  if (key(st.name) === want) return true;
+  // (A Room with both doors open has two names, "A // B": CR 709.4a.)
+  const names = key(st.name).split(' // ');
+  if (key(st.name) === want || want.split(' // ').some(w => names.includes(w))) return true;
   return !!st.allNames && _isCardNameOfQuality(want, st.allNames);
 }
 

@@ -1,0 +1,79 @@
+{
+ "name": "Copy Land as Breeding Pool, and a copy of that copy, have both mana abilities",
+ "notes": "A copy listed the reminder text '({T}: Add {G} or {U}.)' as one ability and never got the mana abilities of its land types (CR 305.6), so Manascape Refractor gained a third one from it.",
+ "steps": [
+  {
+   "add": "Breeding Pool",
+   "as": "o"
+  },
+  {
+   "add": "Copy Land",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Vesuva",
+   "as": "v"
+  },
+  {
+   "copy": [
+    "@v",
+    "@c"
+   ]
+  },
+  {
+   "add": "Manascape Refractor",
+   "as": "m"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Copy Land A",
+   "final": {
+    "name": "Breeding Pool",
+    "types": [
+     "Land",
+     "Enchantment"
+    ],
+    "abilities": [
+     "As this land enters, you may pay 2 life. If you don't, it enters tapped.",
+     "{T}: Add {G}.",
+     "{T}: Add {U}."
+    ]
+   }
+  },
+  {
+   "activated": "Copy Land A",
+   "are": [
+    "Add {G}.",
+    "Add {U}."
+   ]
+  },
+  {
+   "perm": "Vesuva B",
+   "final": {
+    "name": "Breeding Pool",
+    "abilities": [
+     "As this land enters, you may pay 2 life. If you don't, it enters tapped.",
+     "{T}: Add {G}.",
+     "{T}: Add {U}."
+    ]
+   }
+  },
+  {
+   "perm": "Manascape Refractor",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "({T}: Add {G} or {U}.)"
+     ]
+    }
+   }
+  }
+ ]
+}

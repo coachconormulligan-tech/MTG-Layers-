@@ -166,7 +166,7 @@ function _mergedStackLines(stack, allStates) {
   // (The whole text, for text changes and copies. A Class's, leveler's or station card's goes last: a line after it would be of its last level.)
   const levels = (st) => /^(?:LEVEL \d+[+-]|\d+\+ \||\{[^\n]*: Level \d+$)/m.test(st.stackPart.text) ? 1 : 0;
   for (const st of [...members].sort((a, b) => levels(a) - levels(b))) {
-    for (const line of _textLines(st.stackPart.text)) if (levels(st) || under.has(line)) text.push(line); else addTo(text, line);
+    for (const line of _textLines(st.stackPart.text)) if (levels(st) || under.has(_stripReminderText(line))) text.push(line); else addTo(text, line);
   }
   return { abilities, all, conditions, cda, text: text.join('\n'), top: members[0] };
 }
@@ -254,7 +254,8 @@ function _settleCopies(allStates, currentEffects) {
     if (!perm || perm.isSpell) continue;
     if (state.copySource) {
       state.copied = {
-        name: state.name, supertypes: [...state.supertypes], types: [...state.types], subtypes: [...state.subtypes],
+        name: state.room ? _roomCard(state.room).name : state.name, room: state.room || null,
+        supertypes: [...state.supertypes], types: [...state.types], subtypes: [...state.subtypes],
         oracleText: state.oracleText, colors: [...state.colors], power: state.power, toughness: state.toughness,
         manaValue: state.manaValue, manaCost: state.manaCost || '', by: state.copiedBy, entered: _enteredAsCopy(perm, state.copiedBy),
         loyalty: state.types.includes('Planeswalker') ? parseInt(state.copySource.loyalty, 10) || 0 : 0,
@@ -340,7 +341,7 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
     if (state.copied) {
       const { effects: read, conditions } = _readCopied(perm, state.copied, textOf(state));
       if (textOf(state) !== state.copied.oracleText) _setChangedLines(state, partOf(state), textOf(state), conditions,
-        _copiedLevels({ ...state.copied, oracleText: textOf(state) }, _textLines(textOf(state))), null, false);
+        _copiedLevels({ ...state.copied, oracleText: textOf(state) }, _abilityLines(textOf(state))), null, false);
       const pick = _carryCopyPicks(readBefore(id, true), read) ? null : removedTargetIds.get(id);
       for (const ne of _switchedOnEffects(read, allPermanents)) {
         if (early(ne.layer)) continue;
@@ -362,7 +363,7 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
     // The parser reads the lines and levels of the text off the permanent, and notes on it which lines are conditional or
     // characteristic-defining. Its printed ones are put back: the next evaluation starts from those (Volrath's Shapeshifter lost its
     // printed "{2}: Discard a card." for good once Murasa Behemoth had been on top of the graveyard).
-    const levels = foreign ? _copiedLevels({ ...state, oracleText: text }, _textLines(text)) : perm;
+    const levels = foreign ? _copiedLevels({ ...state, oracleText: text }, _abilityLines(text)) : perm;
     const own = {};
     const during = { printedAbilities: _textLines(text).filter(l => _stripReminderText(l)), _conditionalAbilityIndices: undefined,
       _conditionalAbilityConditions: undefined, _cdaAbilities: undefined, _classLevelThresholds: levels._classLevelThresholds,
@@ -404,7 +405,7 @@ function _setChangedLines(state, part, text, conditions, levels, cda, printed) {
   const foreign = !part && (state.textExchangedTo != null || state.fullTextFromZone);
   const st = part ? { chosenSide: state.stackPart.chosenSide } : state;
   // (Not in the text: the mana abilities of its land types, which layer 3 puts after it.)
-  st.abilities = part ? _textLines(text) : state.abilities;
+  st.abilities = part ? _abilityLines(text) : state.abilities;
   const all = [...st.abilities];
   st.cdaAbilities = cda || _cdaAbilityTexts(all, null);
   st.classLevelThresholds = levels._classLevelThresholds || null;

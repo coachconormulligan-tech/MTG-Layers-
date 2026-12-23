@@ -208,7 +208,7 @@ function _modalShell({ title, closeFn, body, footer, bodyId, footerId }) {
    than perm.id (used by the mutate-stack picker, where one stack maps to many ids). */
 function _renderPermItem(perm, finalStates, { onClick, selectedId, selectedClass = 'modal-target-selected', idForClick } = {}) {
   const fs = finalStates.get(perm.id);
-  const name = fs ? fs.name : perm.name;
+  const name = _stateName(fs, perm);
   let typeLineHtml;
   if (fs && typeof _buildTypeLineHtml === 'function') {
     typeLineHtml = _buildTypeLineHtml(fs);

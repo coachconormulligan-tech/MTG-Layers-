@@ -54,7 +54,7 @@ function openCopyModal(permId) {
     <div class="modal-perm-item ${valid ? '' : 'disabled'}" data-id="${p.id}" ${valid ? `onclick="selectCopyFromBattlefield('${p.id}')"` : ''}>
       ${p.imageUri ? `<img src="${p.imageUri}" alt="">` : ''}
       <div class="perm-info">
-        <div class="perm-name">${escapeHtml(fs ? fs.name : p.name)}</div>
+        <div class="perm-name">${escapeHtml(_stateName(fs, p))}</div>
         <div class="perm-type">${escapeHtml([...(fs ? fs.types : p.printedTypes)].join(' '))}${(fs ? fs.subtypes : p.printedSubtypes).length ? '  \u2014  ' + (fs ? fs.subtypes : p.printedSubtypes).join(' ') : ''}</div>
       </div>
       ${!valid ? '<span class="dim">(invalid target)</span>' : ''}
@@ -135,6 +135,7 @@ function selectCopyFromBattlefield(permId) {
         toughness: l1.toughness != null ? String(l1.toughness) : undefined,
         cmc: l1.manaValue || 0,
         mana_cost: l1.manaCost || '',
+        ...(l1.room ? _roomCard(l1.room) : {}),
       };
     }
   }
@@ -165,6 +166,9 @@ function selectCopyFromBattlefield(permId) {
 
 /* Phase 2: Copy Editor — show editable fields for the selected card */
 function showCopyEditor(card) {
+  // (A Room's two halves, which stay apart unless its name, text or colors are edited: applyCopyFromEditor.)
+  const room = _roomOfCard(card);
+  if (room) card = { ...card, ..._roomCard(room) };
   _copyModalSelectedCard = card;
   const body = document.getElementById('copy-modal-body');
   const footer = document.getElementById('copy-modal-footer');
@@ -289,6 +293,9 @@ function applyCopyFromEditor() {
     mana_cost: _copyModalSelectedCard?.mana_cost || '',
     loyalty: _copyModalSelectedCard?.loyalty,
   };
+
+  const chosen = _copyModalSelectedCard;
+  if (chosen && chosen.room && name === chosen.name && oracle === _stripReminderText(chosen.oracle_text) && [...colors].sort().join() === [...chosen.colors].sort().join()) syntheticCard.room = chosen.room;
 
   Battlefield.setCopySource(_copyModalSourceId, syntheticCard);
 

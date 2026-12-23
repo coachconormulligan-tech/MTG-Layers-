@@ -1,0 +1,40 @@
+{
+ "name": "Callidus Assassin enters tapped as a copy",
+ "notes": "'Enter tapped as a copy of' was not read as a copy effect (Vesuva, Echoing Deeps, Callidus Assassin).",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Callidus Assassin",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Callidus Assassin",
+   "final": {
+    "name": "Grizzly Bears",
+    "power": 2,
+    "toughness": 2,
+    "abilities": [
+     "When this creature enters, destroy up to one other target creature with the same name as this creature."
+    ]
+   }
+  },
+  {
+   "effect": {
+    "source": "Callidus Assassin",
+    "layer": "1",
+    "type": "copy"
+   }
+  }
+ ]
+}

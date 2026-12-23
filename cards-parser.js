@@ -197,6 +197,21 @@ function _anyOrEvery(named, test) {
    comma lists) and the opponent-controls precedence branch stay inline at the top
    of _parseCondition so the table is purely a sequence of independent rules. */
 const CONDITION_PARSERS = [
+  // "there are two or more unlocked doors among Rooms you control" (Rampaging Soulrager)
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^there are (\w+) or more unlocked doors among rooms you control$/i);
+    const n = m && _parseWordNumber(m[1]);
+    if (!n) return null;
+    return (state, allStates) => {
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      let open = 0;
+      for (const [, s] of allStates || []) {
+        if (s.room && s.controller === you && s.subtypes.includes('Room')) open += (s.roomLocked || []).filter(locked => !locked).length;
+      }
+      return open >= n;
+    };
+  },
+
   // --- Cards in exile (Death-Mask Duplicant, Urborg Scavengers, Rayami) ---
   // "a card exiled with this creature has flying", "an exiled creature card with a blood counter on it has flying" (_exiledCardWords).
   (ct, srcId, selfId) => {
@@ -2643,7 +2658,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // abilities like Mindlink Mech). Also detects "except" clauses for copy modifications. copyClauseSpans tracks the matched span(s) so
   // other regex parsers (setTypeRegex, haveAbilityRegex, etc.) don't refire on the same text.
   const copyClauseSpans = [];
-  const copyRegex = /(enters?\s+(?:the battlefield\s+)?as|becomes?)\s+(?:a\s+copy|copies)\s+of\s+(?:any\s+|a\s+|target\s+)?([^.]+?)(?:\s*,?\s*except\s+(.+?))?(?:\.|$)/i;
+  const copyRegex = /(enters?\s+(?:the battlefield\s+)?(?:tapped\s+)?as|becomes?)\s+(?:a\s+copy|copies)\s+of\s+(?:any\s+|a\s+|target\s+)?([^.]+?)(?:\s*,?\s*except\s+(.+?))?(?:\.|$)/i;
   let copyMatch = oracleLower.match(copyRegex);
   // A copy inside a quoted ability is that ability's, on the permanent that gets it: 'Commander creatures you own have "{2}{U}: This
   // creature becomes a copy of another target creature."' (Shameless Charlatan) made a copy effect and lost the grant. The first one
@@ -2964,7 +2979,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (/it (?:has|gains?)\s+this (?:card|token)'s other abilities/i.test(exceptClause)) {
         // Gather all other ability lines from the original card's oracle text, excluding the copy line itself
         const allLines = _stripReminderText(card.oracle_text || '').split('\n').map(l => l.trim()).filter(Boolean);
-        const copyLineRegex = /enters?\s+(?:the battlefield\s+)?as\s+a\s+copy\s+of/i;
+        const copyLineRegex = /enters?\s+(?:the battlefield\s+)?(?:tapped\s+)?as\s+a\s+copy\s+of/i;
         copyParams.addAbilities = allLines.filter(l => !copyLineRegex.test(l));
       }
       // "except it has [ability]" / "except it gains [ability]" / "and it has flying" -> addAbilities

@@ -25,7 +25,8 @@ const _isCopyFlag = (k) => (PARSER_PERM_FLAGS.has(k) && !COPY_LINE_NOTES.has(k))
    rec.made: what was chosen, by what made it a copy ({ by: { key, values } }). A Clone that a Mirrorweave turns into another card has its
    own choice again afterwards, and a choice made for one is never used for the other (607.5a, 707.7).
    A permanent that only becomes a copy never entered as that card: no choice was made, so what refers to it does nothing (607.5a);
-   rec.unchosen names those choices for its row. A Class level is the permanent's own and stays on it whatever it is (717.2b). */
+   rec.unchosen names those choices for its row. A Class level is the permanent's own and stays on it whatever it is (717.2b), and so do
+   the doors it has unlocked (perm.roomLocked, 709.5c), but a permanent that enters as a copy of a Room has none open (709.5d). */
 const COPY_FACE_FIELDS = [...FACE_CHOICE_KEYS.flat(), 'abilityChoiceCount', 'abilityChoices', 'originalOracleText', 'originalCard',
   'chosenPlayerNotYou', 'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData'];
 const CHOICE_WORDS = { chosenCreatureType: 'creature type', chosenCardName: 'card name', chosenColor: 'color', chosenLandType: 'land type',
@@ -76,6 +77,9 @@ function _copiedChoices(copied) {
 function _copiedKey(copied) {
   return JSON.stringify([copied.name, copied.supertypes, copied.types, copied.subtypes, copied.oracleText, copied.colors, copied.power, copied.toughness]);
 }
+
+/* Which Room it is a copy of ('' for any other card): its key also goes by the doors open. */
+function _copiedRoom(copied) { return copied.room ? copied.name : ''; }
 
 /* An attachment noted by the Equip pop-up or a fired "attach it to …", not an effect of the card's text. */
 function _isAttachmentNote(e) { return !!(e._isEquipTargetEff || e._isAttachHolder); }
@@ -251,6 +255,18 @@ Object.assign(Battlefield, {
     }
   },
 
+  /* A Room's own text and effects, by its open doors, while it is a copy of another Room: what comes back when the copying ends. */
+  _setAsideRoom(perm) {
+    const rec = perm._copied, all = this.effects, flags = {};
+    for (const k of Object.keys(perm)) if (_isCopyFlag(k)) { flags[k] = perm[k]; delete perm[k]; }
+    this._onOwnFace(perm, () => this._applyRoomLocks(perm));
+    rec.printed = this._ownEffectsBesideCopy(perm);
+    rec.flags = {};
+    for (const k of Object.keys(perm)) if (_isCopyFlag(k)) { rec.flags[k] = perm[k]; delete perm[k]; }
+    Object.assign(perm, flags);
+    this.effects = all;
+  },
+
   _becomeCopy(perm, copied, { restoring } = {}) {
     const was = perm._copied, key = _copiedKey(copied);
     const inputsOf = () => JSON.stringify([this._choiceValues(perm), perm.chosenColor || null, perm._chosenExileId || null, perm.controller || null, copied.by]);
@@ -276,13 +292,16 @@ Object.assign(Battlefield, {
     }
     // The copied card's choices and levels, in place of its own or of those of the copy it was.
     if (was) {
-      rec.made[was.by] = { key: was.key, values: this._choiceValues(perm) };
+      rec.made[was.by] = { key: was.key, values: this._choiceValues(perm), room: _copiedRoom(was.card) };
       _takeFace(perm);
     } else {
       rec.face = _takeFace(perm);
       for (const c of perm._savedCopyChoices || []) rec.made[c.by] = { key: null, values: c.values };   // (key null: of the board as it was saved)
       delete perm._savedCopyChoices;
     }
+    // (Another Room entered, not the one whose doors are open.)
+    const before = rec.made[copied.by];
+    if (copied.entered && !restoring && !(before && (before.key === null || before.room === _copiedRoom(copied)))) delete perm.roomLocked;
     const mine = rec.made[copied.by] && [key, null].includes(rec.made[copied.by].key) ? rec.made[copied.by].values : null;
     // (Another card entered: its level is its own, CR 717.2d.)
     if (copied.entered && !mine && !restoring) delete perm.classLevel;
@@ -293,7 +312,7 @@ Object.assign(Battlefield, {
     for (const k of ['_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData']) if (levels[k]) perm[k] = levels[k];
     perm.oracleCounterTypes = [...new Set([...rec.face.oracleCounterTypes || [], ..._extractOracleCounterTypes(copied.oracleText, copied.subtypes, copied.types), ...levels.oracleCounterTypes])];
     for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && mine && mine[value]) perm[value] = mine[value];
-    rec.made[copied.by] = { key, values: this._choiceValues(perm) };
+    rec.made[copied.by] = { key, values: this._choiceValues(perm), room: _copiedRoom(copied) };
     perm._copied = Object.assign(rec, { key, card: copied, by: copied.by, entered: copied.entered, unchosen });
     const gone = new Set([...own, ...old]);
     this.effects = this.effects.filter(e => !gone.has(e) && !(e.sourceId === perm.id && was && !sameCard && _isAttachmentNote(e)));
@@ -320,7 +339,7 @@ Object.assign(Battlefield, {
     _takeFace(perm);
     Object.assign(perm, rec.face);
     // (It never was that card: CR 717.2b is of one that was.)
-    if (rec.entered) delete perm.classLevel;
+    if (rec.entered) { delete perm.classLevel; delete perm.roomLocked; }
     if (rec.loyal) this._setLoyalty(perm, 0);
     if (!own.length) {
       for (const k of Object.keys(perm)) if (_isCopyFlag(k)) delete perm[k];

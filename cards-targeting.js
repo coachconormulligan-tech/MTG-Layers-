@@ -178,7 +178,7 @@ function getCopyCandidates(sourceId) {
       if (tCtrl !== srcCtrl && _hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), srcPermForSnap)) continue;
       if (_isProtectedFromSource(fs || tState, finalStates.get(sourceId), srcPermForSnap, t)) continue;
     }
-    candidates.push({ id: t.id, perm: t, state: fs, displayName: (fs ? fs.name : t.name) + (t.label ? ' ' + t.label : '') + (fs?.copySource ? ' (copy)' : '') });
+    candidates.push({ id: t.id, perm: t, state: fs, displayName: _stateName(fs, t) + (t.label ? ' ' + t.label : '') + (fs?.copySource ? ' (copy)' : '') });
   }
   return { candidates, currentTarget: effect.params._copyTargetPermId || '' };
 }
@@ -339,7 +339,7 @@ function _hasKeywordAbility(abilities, keyword) {
 }
 
 function _targetPickerName(t, fs, withPlayer) {
-  let name = (fs?.copySource ? fs.name + ' (copy)' : t.name) + (t.label ? ' ' + t.label : '');
+  let name = (fs?.copySource ? _stateName(fs, t) + ' (copy)' : t.name) + (t.label ? ' ' + t.label : '');
   if (withPlayer && Battlefield.players.length > 1 && t.owner) name += ` [${Battlefield.getPlayerName(t.controller || t.owner)}]`;
   return name;
 }

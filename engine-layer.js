@@ -759,6 +759,8 @@ function computeZoneCardState(card, zone, ownerId) {
     perm.zone = z;
     perm.isManualEffect = false;
     if (ownerId) perm.owner = perm.controller = ownerId;
+    // (A Room has both halves there, whatever doors: CR 709.4.)
+    if (perm.isRoom && perm.roomFaces) perm.printedAbilities = extractAbilities(_stripReminderText(perm.roomFaces.map(f => f.oracle_text).join('\n')));
     // Its stickers (CR 123.5): _evaluateBoard makes their effects, as for a permanent.
     if (card && card.stickers && card.stickers.length) perm.stickers = card.stickers;
     let selfEffects = [];

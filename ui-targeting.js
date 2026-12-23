@@ -129,7 +129,7 @@ function renderChosenExileSelect(permId) {
 function setChosenExileCard(permId, entryId) { Battlefield.setChosenExileCard(permId, entryId || null); renderAll(); }
 function _refPermDisplayName(t, finalStates) {
   const fs = finalStates.get(t.id);
-  let name = (fs && fs.copySource ? fs.name + ' (copy)' : t.name) + (t.label ? ' ' + t.label : '');
+  let name = (fs && fs.copySource ? _stateName(fs, t) + ' (copy)' : t.name) + (t.label ? ' ' + t.label : '');
   if (Battlefield.players.length > 1 && t.owner) name += ` [${Battlefield.getPlayerName(t.controller || t.owner)}]`;
   return name;
 }

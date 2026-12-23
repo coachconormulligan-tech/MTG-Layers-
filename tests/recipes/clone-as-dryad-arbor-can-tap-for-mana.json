@@ -1,0 +1,36 @@
+{
+ "name": "Clone as Dryad Arbor has its mana ability",
+ "notes": "Dryad Arbor's mana ability is printed only inside a sentence of reminder text, so a copy had no mana ability at all.",
+ "steps": [
+  {
+   "add": "Dryad Arbor",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "abilities": [
+     "{T}: Add {G}."
+    ]
+   }
+  },
+  {
+   "activated": "Clone",
+   "are": [
+    "Add {G}."
+   ]
+  }
+ ]
+}

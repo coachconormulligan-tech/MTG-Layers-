@@ -1,0 +1,49 @@
+{
+ "name": "A Room has the name, mana cost and color of its open doors only",
+ "notes": "CR 709.5: a locked half gives no name, mana cost or rules text, and color and mana value come from the mana cost. Smoky Lounge is red, Misty Salon blue. Both kept all of it, whatever was locked.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Smoky Lounge // Misty Salon",
+   "as": "s"
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@s",
+    1
+   ]
+  },
+  {
+   "add": "Bottomless Pool // Locker Room",
+   "as": "p"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Smoky Lounge // Misty Salon",
+   "final": {
+    "name": "Misty Salon",
+    "colors": [
+     "U"
+    ]
+   }
+  },
+  {
+   "perm": "Bottomless Pool // Locker Room",
+   "final": {
+    "name": "",
+    "colors": [],
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Room"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "name": "A copy of a Room opens its own door, and a copy of that copy is locked again",
+ "notes": "The right door of the copy is opened (CR 709.5e): the Bears count two creatures. The original stays locked, and so does a copy of the copy, which still has both halves to open.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Dollmaker's Shop // Porcelain Gallery",
+   "as": "o"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@c",
+    1
+   ]
+  },
+  {
+   "add": "Mirrormade",
+   "as": "d"
+  },
+  {
+   "copy": [
+    "@d",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@d",
+    0
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Copy Enchantment A",
+   "final": {
+    "name": "Porcelain Gallery",
+    "colors": [
+     "W"
+    ],
+    "abilities": [
+     "Creatures you control have base power and toughness each equal to the number of creatures you control."
+    ]
+   }
+  },
+  {
+   "perm": "Mirrormade B",
+   "final": {
+    "name": "Dollmaker's Shop",
+    "abilities": [
+     "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token."
+    ]
+   }
+  },
+  {
+   "perm": "Dollmaker's Shop // Porcelain Gallery",
+   "final": {
+    "name": "",
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

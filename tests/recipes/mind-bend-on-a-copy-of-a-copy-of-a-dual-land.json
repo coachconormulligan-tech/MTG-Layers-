@@ -1,0 +1,78 @@
+{
+ "name": "Mind Bend on a copy of a copy of Breeding Pool replaces the mana ability of the changed type",
+ "notes": "The mana abilities of land types are no part of the copied rules text: written into it, the copy of a copy would keep '{T}: Add {G}.' after its Forest became a Swamp. The first copy is left alone.",
+ "steps": [
+  {
+   "add": "Breeding Pool",
+   "as": "o"
+  },
+  {
+   "add": "Copy Land",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "add": "Vesuva",
+   "as": "v"
+  },
+  {
+   "copy": [
+    "@v",
+    "@c"
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@v",
+    [
+     {
+      "from": "Forest",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Vesuva B",
+   "final": {
+    "subtypes": [
+     "Swamp",
+     "Island"
+    ],
+    "abilities": [
+     "As this land enters, you may pay 2 life. If you don't, it enters tapped.",
+     "{T}: Add {B}.",
+     "{T}: Add {U}."
+    ]
+   }
+  },
+  {
+   "perm": "Copy Land A",
+   "final": {
+    "subtypes": [
+     "Forest",
+     "Island"
+    ],
+    "abilities": [
+     "As this land enters, you may pay 2 life. If you don't, it enters tapped.",
+     "{T}: Add {G}.",
+     "{T}: Add {U}."
+    ]
+   }
+  }
+ ]
+}

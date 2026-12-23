@@ -11,6 +11,8 @@ const BASIC_LAND_MANA = {
 /* [END: LAND-MANA] */
 
 const _textLines = (text) => text.split('\n').map(l => l.trim()).filter(Boolean);
+// The abilities a text gives: its lines without reminder text.
+const _abilityLines = (text) => _textLines(_stripReminderText(text));
 // "You may have this creature enter as a copy of …" (Clone): it does nothing once its permanent is on the battlefield.
 const _isCopyEnablingAbility = (line) => /\benters?\b[^\n]*\bas a copy of\b/i.test(line);
 const _hasChangeling = (abilities) => abilities.some(a => /\bchangeling\b/i.test(a));
@@ -707,32 +709,38 @@ function applyEffect(state, effect, context) {
         src = {
           name: liveSrc.name,
           type_line: [...(liveSrc.supertypes || []), ...(liveSrc.types || [])].join(' ') + _subs,
-          // Abilities, not oracleText: oracleText has any inert "enter as a copy of" line
-          // removed (see below), but that line is still part of the copiable values.
-          oracle_text: (liveSrc.abilities && liveSrc.abilities.length) ? liveSrc.abilities.join('\n') : (liveSrc.oracleText || ''),
+          // (With its "enter as a copy of" line, which oracleText leaves out, and without the mana abilities of its land types.)
+          oracle_text: liveSrc.copiableText || '',
           colors: [...(liveSrc.colors || [])],
           power: liveSrc.power != null ? String(liveSrc.power) : undefined,
           toughness: liveSrc.toughness != null ? String(liveSrc.toughness) : undefined,
           cmc: liveSrc.manaValue || 0,
           mana_cost: liveSrc.manaCost || '',
           loyalty: liveSrc.copySource.loyalty,
+          ...(liveSrc.room ? _roomCard(liveSrc.room) : {}),
         };
       }
       if (!src) break;   // No copy source selected — effect is inactive
       const srcTypes = parseTypeLine(src.type_line || '');
       const oldName = state.name;
+      // A Room is copied with both halves, but the open doors are the copy's own (CR 709.5): none if it was no Room before.
+      const srcRoom = _roomOfCard(src);
+      state.room = srcRoom ? { ...srcRoom, extra: [...srcRoom.extra, ...(P.addAbilities || [])] } : null;
+      if (state.room && P.keepName) state.room.name = oldName;
+      if (state.room && P.setColors) state.room.colors = [...P.setColors];
+      const opened = state.room && _roomValues(state.room, state.roomLocked);
       state.types      = srcTypes.types;
       state.supertypes = srcTypes.supertypes;
       state.subtypes   = srcTypes.subtypes;
-      if (!P.keepName) state.name = src.name;
+      if (!P.keepName) state.name = opened ? opened.name : src.name;
       state.power      = src.power !== undefined ? (parseInt(src.power) || 0) : null;
       state.toughness  = src.toughness !== undefined ? (parseInt(src.toughness) || 0) : null;
-      state.colors     = [...(src.colors || [])]; // (its own list: a colour effect must not write on the copied card)
-      state.manaValue  = src.cmc || 0;
-      state.manaCost   = src.mana_cost || '';
+      state.colors     = opened ? opened.colors : [...(src.colors || [])]; // (its own list: a colour effect must not write on the copied card)
+      state.manaValue  = opened ? opened.manaValue : src.cmc || 0;
+      state.manaCost   = opened ? opened.manaCost : src.mana_cost || '';
       // The copied card's name (or the part before a comma, "Deadpool, Trading Card") reads
       // "this card" in its text, so its self-references work on the copy.
-      let copyOracleText = src.oracle_text || '';
+      let copyOracleText = opened ? opened.text : src.oracle_text || '';
       if (src.name && copyOracleText) {
         const srcName = src.name.replace(/’/g, "'");
         const commaIdx = srcName.indexOf(',');
@@ -740,7 +748,7 @@ function applyEffect(state, effect, context) {
         if (commaIdx > 0) candidates.push(_escapeRegex(srcName.slice(0, commaIdx).trim()));
         copyOracleText = copyOracleText.replace(/’/g, "'");
         for (const cand of candidates) {
-          const nameRe = new RegExp('(?<!\\bnamed )\\b' + cand + '\\b', 'g');   // "named X" is a name to match (CR 201.4)
+          const nameRe = new RegExp('(?<!\\bnamed |\\bnon-)\\b' + cand + '\\b', 'g');   // "named X" is a name to match (CR 201.4), "non-Gideon" a type
           if (nameRe.test(copyOracleText)) {
             copyOracleText = copyOracleText.replace(nameRe, 'this card');
             break;
@@ -751,9 +759,8 @@ function applyEffect(state, effect, context) {
       // Spark Double) is part of its copiable values, so the copy has that text; it does nothing
       // on a permanent already on the battlefield. It is kept out of oracleText only so the
       // post-copy re-parse builds no second COPY effect from it.
-      state.abilities  = _textLines(copyOracleText);
-      state.oracleText = state.abilities.filter(l => !_isCopyEnablingAbility(l)).join('\n');
-      state.hasChangeling = _hasChangeling(state.abilities);
+      // (Its reminder text is no ability, but stays in the text: a Spacecraft's says when it is a creature.)
+      const copyLines = _textLines(copyOracleText);
       state.copySource = src;
       state.copiedBy = effect.sourceId; // the last copy effect: it, or the ability that made it a copy (_settleCopies)
       state.oracleTextModified = true; // signals re-parse needed
@@ -764,12 +771,15 @@ function applyEffect(state, effect, context) {
       if (P.setTypes) state.types = [...P.setTypes];
       if (P.setColors) state.colors = [...P.setColors];
       if (P.setPT) { state.power = P.setPT.power; state.toughness = P.setPT.toughness; }
-      if (P.addAbilities) {
+      if (P.addAbilities && !opened) {
         // (Ahead of a Class's, leveler's or station card's lines: after them it would be a line of the last level.)
-        if (/^(?:LEVEL \d+[+-]|\d+\+ \||\{[^\n]*: Level \d+$)/m.test(state.abilities.join('\n'))) state.abilities.unshift(...P.addAbilities);
-        else state.abilities.push(...P.addAbilities);
-        state.oracleText = state.abilities.filter(l => !_isCopyEnablingAbility(l)).join('\n');
+        if (/^(?:LEVEL \d+[+-]|\d+\+ \||\{[^\n]*: Level \d+$)/m.test(copyLines.join('\n'))) copyLines.unshift(...P.addAbilities);
+        else copyLines.push(...P.addAbilities);
       }
+      state.copiableText = copyLines.join('\n');
+      state.oracleText = copyLines.filter(l => !_isCopyEnablingAbility(l)).join('\n');
+      state.abilities = _abilityLines(state.copiableText);
+      state.hasChangeling = _hasChangeling(state.abilities);
       if (P.notLegendary) {
         const idx = state.supertypes.indexOf('Legendary');
         if (idx >= 0) { state.supertypes.splice(idx, 1); changes.push('Removed Legendary (copy exception)'); }
@@ -782,6 +792,8 @@ function applyEffect(state, effect, context) {
         ri = state.types.indexOf(rt);
         if (ri >= 0) { state.types.splice(ri, 1); changes.push(`Removed type "${rt}" (copy exception)`); }
       }
+      // The mana abilities of its basic land types (CR 305.6), as on the card itself: no part of the text.
+      _addIntrinsicLandMana(state.abilities, state.subtypes);
       // The copied abilities become its printed ones for display, and the metadata indexed into
       // the original's printed abilities goes (else the inspector shows a stale line, such as
       // its own "enter as a copy of …", flagged conditional).
@@ -971,7 +983,7 @@ function applyEffect(state, effect, context) {
       state.oracleText = text;
       // Abilities from the new text, plus the intrinsic mana abilities of its basic land
       // subtypes (CR 305.6), which live in the type line.
-      const tcAbilities = _textLines(text);
+      const tcAbilities = _abilityLines(text);
       // (A copy's "enter as a copy of" line is one of its abilities, though not in the text that is read again: Clone of a Clone.)
       if (state.copySource && !part) (state.allPrintedAbilities || []).forEach((line, i) => { if (_isCopyEnablingAbility(line)) tcAbilities.splice(i, 0, line); });
       for (const subtype of state.subtypes) if (BASIC_LAND_MANA[subtype]) _pushNew(tcAbilities, BASIC_LAND_MANA[subtype]);

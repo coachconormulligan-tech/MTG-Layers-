@@ -1,7 +1,7 @@
 /* cards-helpers.js — small misc helpers used across the cards modules. */
 
 function _parseWordNumber(word) {
-  const map = { once: 1, twice: 2, thrice: 3, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  const map = { one: 1, once: 1, two: 2, twice: 2, three: 3, thrice: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   const n = map[word.toLowerCase()];
   if (n) return n;
   const parsed = parseInt(word, 10);
@@ -195,6 +195,11 @@ function _rolledLandTypesText(types) {
 function getSpentToCast(perm) {
   const hasManaX = /\{[XYZ]\}/.test(perm.manaCost || '');
   return (perm.manaValue || 0) + (hasManaX ? (perm.xValue ?? 0) : 0);
+}
+
+/* What to call a permanent with that final state: its name, or, when it has none (a Room with both doors locked), that of the card. */
+function _stateName(fs, perm) {
+  return (fs && (fs.name || (fs.copySource && fs.copySource.name))) || perm.name;
 }
 
 /* Effective display base-name for a permanent, as shown in dropdowns / pickers.

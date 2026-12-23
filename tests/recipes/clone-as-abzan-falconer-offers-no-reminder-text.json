@@ -1,0 +1,40 @@
+{
+ "name": "Clone as Abzan Falconer offers nothing the card does not",
+ "notes": "A copy kept reminder text in its abilities, so Outlast's '({W}, {T}: Put a +1/+1 counter ...)' was offered as an activated ability the card itself does not offer (501 nonland cards).",
+ "steps": [
+  {
+   "add": "Abzan Falconer",
+   "as": "o"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "activated": "Abzan Falconer",
+   "are": []
+  },
+  {
+   "activated": "Clone",
+   "are": []
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Outlast {W}"
+     ]
+    }
+   }
+  }
+ ]
+}

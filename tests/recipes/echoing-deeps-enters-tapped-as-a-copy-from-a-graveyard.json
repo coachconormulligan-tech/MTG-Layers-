@@ -1,0 +1,41 @@
+{
+ "name": "Echoing Deeps enters tapped as a copy of a land card in a graveyard, and is a Cave",
+ "notes": "'Enter tapped as a copy of' was not read as a copy effect. The copied Breeding Pool keeps its two mana abilities beside the added land type.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Breeding Pool"
+   ]
+  },
+  {
+   "add": "Echoing Deeps",
+   "as": "e"
+  },
+  {
+   "copyFromZone": [
+    "@e",
+    "Breeding Pool"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Echoing Deeps",
+   "final": {
+    "name": "Breeding Pool",
+    "subtypes": [
+     "Forest",
+     "Island",
+     "Cave"
+    ],
+    "abilities": [
+     "As this land enters, you may pay 2 life. If you don't, it enters tapped.",
+     "{T}: Add {G}.",
+     "{T}: Add {U}."
+    ]
+   }
+  }
+ ]
+}

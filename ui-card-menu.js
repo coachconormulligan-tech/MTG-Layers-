@@ -56,7 +56,7 @@ function buildCardMenuItems(permId) {
   if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
   if (p.isFaceDown) items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
   if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
-  if (p.isRoom && p.roomFaces) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
+  if (Battlefield.roomOf(permId)) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
   items.push({ label: 'Counters', hint: _counterTotal(p.counters), run: () => openCounters(permId) });
   if (p._classLevelThresholds) {
     const top = Math.max(...p._classLevelThresholds.values()), at = p.classLevel || 1;

@@ -1031,14 +1031,14 @@ function _renderDualOptionsContent() {
   const overlay = document.getElementById('dual-options-overlay');
   if (!overlay) return;
 
-  const isRoom = perm.isRoom;
+  const room = Battlefield.roomOf(_dualOptionsPermId);
 
   let optionsHtml = '';
   let footerHtml = '';
 
-  if (isRoom && perm.roomFaces) {
-    optionsHtml = perm.roomFaces.map((rf, i) => {
-      const locked = perm.roomLocked[i];
+  if (room) {
+    optionsHtml = room.faces.map((rf, i) => {
+      const locked = room.locked[i];
       return `<div class="dual-opt-entry ${locked ? '' : 'dual-opt-active'}">
         <div class="dual-opt-header">
           <span class="dual-opt-name">${escapeHtml(rf.name)}</span>
@@ -1080,7 +1080,7 @@ function _renderDualOptionsContent() {
     </div>`;
   }
 
-  const title = isRoom ? `${perm.name} — Rooms` : `${perm.scryfallData?.name || perm.name} — Choose Half`;
+  const title = room ? `${room.faces.map(f => f.name).join(' // ')} — Rooms` : `${perm.scryfallData?.name || perm.name} — Choose Half`;
   overlay.innerHTML = `
     <div class="modal modal-dual-options">
       <div class="modal-header">

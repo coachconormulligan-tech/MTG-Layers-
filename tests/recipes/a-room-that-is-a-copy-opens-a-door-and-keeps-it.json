@@ -1,0 +1,64 @@
+{
+ "name": "A Room opens another door while it is a copy, and keeps it when the copying ends",
+ "notes": "The open doors are the permanent's own (CR 709.5c). Its own abilities, set aside during the copying, must be those of the door opened meanwhile.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Bottomless Pool // Locker Room",
+   "as": "o"
+  },
+  {
+   "add": "Dollmaker's Shop // Porcelain Gallery",
+   "as": "r"
+  },
+  {
+   "add": "Mirrorform",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@m",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@r",
+    1
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@m"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Dollmaker's Shop // Porcelain Gallery",
+   "final": {
+    "name": "Porcelain Gallery",
+    "abilities": [
+     "Creatures you control have base power and toughness each equal to the number of creatures you control."
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

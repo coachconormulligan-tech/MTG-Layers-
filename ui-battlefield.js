@@ -384,12 +384,12 @@ function renderBattlefield() {
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       <div class="bf-card-overlay">${_live}</div>
       ${p._isEnchantPlayer && p._enchantedPlayerId ? `<div class="bf-card-spell-badge bf-card-enchant-player-badge">Enchanting: ${escapeHtml(Battlefield.getPlayerName(p._enchantedPlayerId))}</div>` : ''}
-      ${p.isRoom && p.roomFaces ? (() => {
-        const unlockedCount = p.roomFaces.filter((_, i) => !p.roomLocked[i]).length;
+      ${Battlefield.roomOf(p.id) ? (() => {
+        const room = Battlefield.roomOf(p.id), unlockedCount = room.locked.filter(l => !l).length;
         return `<button class="bf-room-btn bf-room-popup-btn"
           onclick="event.stopPropagation(); openDualOptionsPopup('${p.id}')"
-          title="Room options — ${unlockedCount}/${p.roomFaces.length} unlocked"
-        >Rooms ${unlockedCount}/${p.roomFaces.length}</button>`;
+          title="Room options — ${unlockedCount}/${room.faces.length} unlocked"
+        >Rooms ${unlockedCount}/${room.faces.length}</button>`;
       })() : ''}
       ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Attacking') ? renderAttackedPlayerSelect(p) : ''}
       ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Blocking') ? renderBlockedAttackerSelect(p) : ''}
@@ -673,13 +673,15 @@ function _liveTypeLineHtml(p, fs) {
 // The name, when it is not the printed one (a copy, a name set by an effect): over the title bar on the
 // usual frame, where ui-live-bg.js reads it, else on a drawn bar at the top.
 function _liveNameChanged(p, fs) {
-  return !p.isFaceDown && !!fs.name && fs.name !== p.name;
+  // (A Room has the names of its open doors, printed on them; a copy of a locked one has no name.)
+  if (p.isRoom && !fs.copySource && p.name.split(' // ').includes(fs.name)) return false;
+  return !p.isFaceDown && (!!fs.name || !!fs.copySource) && fs.name !== p.name;
 }
 function _liveNameHtml(p, fs) {
   if (!_liveNameChanged(p, fs)) return '';
   const read = _liveKind(p) === 'line' && _liveTypeSpot(p) === 'line';
   const look = read ? (_liveOldFrame(p) ? ' bf-live-light' : '') : ' bf-live-drawn';
-  return `<div class="bf-live-name${look}"><span class="bf-live-new">${escapeHtml(fs.name)}</span></div>`;
+  return `<div class="bf-live-name${look}"><span class="bf-live-new">${escapeHtml(fs.name || 'No name')}</span></div>`;
 }
 // How many mana symbols the title bar prints (where the name ends)
 function _liveCostSymbols(p) {
@@ -717,8 +719,8 @@ function _livePtHtml(p, fs) {
 }
 
 // What one door of a Room prints, read as the card's own abilities are
-function _roomHalfAbilities(p, i) {
-  const f = (p.roomFaces || [])[i];
+function _roomHalfAbilities(p, faces, i) {
+  const f = faces[i];
   if (!f) return [];
   const cardName = (p.scryfallData && p.scryfallData.name) || p.name;
   let t = _replaceProperNounSelfRef(p.name, _stripReminderText(f.oracle_text || ''), p.isToken);
@@ -829,13 +831,16 @@ function _liveTextBoxHtml(p, fs) {
   // A Room has a text box for each door. A locked door has no abilities: its box says so, with what it prints
   // in pale ink under it. What the card has gained is written on its first unlocked door.
   if (kind === 'room') {
-    const gained = abilities.filter(a => !printed.includes(a));
-    const carrier = Math.max(0, p.roomLocked.findIndex(l => !l));
-    return p.roomFaces.map((f, i) => {
-      const own = _roomHalfAbilities(p, i), locked = !!p.roomLocked[i];
+    // (Of a Room that is a copy of another: the doors of that one. Of one that is no Room now, no door is left.)
+    const room = Battlefield.roomOf(p.id) || { faces: p.roomFaces, locked: p.roomFaces.map(() => false) }, copied = !!fs.copySource;
+    const lines = room.faces.map((f, i) => _roomHalfAbilities(p, room.faces, i));
+    const gained = abilities.filter(a => !lines.flat().includes(a) && !(printed.includes(a) && !copied));
+    const carrier = Math.max(0, room.locked.findIndex(l => !l));
+    return room.faces.map((f, i) => {
+      const own = lines[i], locked = !!room.locked[i];
       const kept = locked ? [] : own.filter(a => abilities.includes(a));
       const extra = i === carrier ? gained : [];
-      if (!locked && kept.length === own.length && !extra.length) return '';
+      if (!locked && !copied && kept.length === own.length && !extra.length) return '';
       let body = locked
         ? '<p class="bf-live-none">Locked</p>' + (own.length ? `<div class="bf-live-locked">${bodyOf(parasOf(own), false)}</div>` : '')
         : bodyOf(parasOf(kept), false);

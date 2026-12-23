@@ -1,0 +1,82 @@
+{
+ "name": "Rampaging Soulrager gets +3/+0 only with two unlocked doors",
+ "notes": "The condition was not read, so it always had +3/+0. Player 1 has one open door on a Room and one on a copy of a Room; player 2's Clone of the Soulrager has one Room with one open door.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Rampaging Soulrager",
+   "as": "s"
+  },
+  {
+   "add": "Dollmaker's Shop // Porcelain Gallery",
+   "as": "o"
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@o",
+    0
+   ]
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@c",
+    0
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "t",
+   "controller": "p2"
+  },
+  {
+   "copy": [
+    "@t",
+    "@s"
+   ]
+  },
+  {
+   "add": "Bottomless Pool // Locker Room",
+   "as": "r",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@r",
+    0
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Rampaging Soulrager",
+   "final": {
+    "power": 4
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 1,
+    "toughness": 4
+   }
+  }
+ ]
+}

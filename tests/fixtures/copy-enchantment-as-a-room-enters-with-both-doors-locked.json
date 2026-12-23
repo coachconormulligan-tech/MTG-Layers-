@@ -1,0 +1,1202 @@
+{
+ "name": "Copy Enchantment as a Room enters with both doors locked",
+ "notes": "CR 709.5, 709.5c-d: both halves are copied, the unlocked designations are not. The original has both doors open; its copy had both halves' abilities whatever was locked. The original is player 2's, so only the copy's Porcelain Gallery could reach the Bears.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Opponent"
+    ]
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "b"
+   },
+   {
+    "add": "Dollmaker's Shop // Porcelain Gallery",
+    "as": "o",
+    "controller": "p2"
+   },
+   {
+    "call": [
+     "toggleRoomLock",
+     "@o",
+     0
+    ]
+   },
+   {
+    "call": [
+     "toggleRoomLock",
+     "@o",
+     1
+    ]
+   },
+   {
+    "add": "Copy Enchantment",
+    "as": "c"
+   },
+   {
+    "copy": [
+     "@c",
+     "@o"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Copy Enchantment",
+   "final": {
+    "name": "",
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Room"
+    ],
+    "colors": [],
+    "abilities": []
+   }
+  },
+  {
+   "triggers": "Copy Enchantment",
+   "are": []
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Dollmaker's Shop // Porcelain Gallery",
+   "final": {
+    "name": "Dollmaker's Shop // Porcelain Gallery",
+    "colors": [
+     "W"
+    ],
+    "abilities": [
+     "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.",
+     "Creatures you control have base power and toughness each equal to the number of creatures you control."
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "c5ee6651-9946-4bae-b21e-6cf28fa77b13",
+     "oracle_id": "e633412b-e36b-4ec5-b0d0-7cb24c7503f4",
+     "multiverse_ids": [
+      673409
+     ],
+     "mtgo_id": 130139,
+     "arena_id": 92060,
+     "tcgplayer_id": 575044,
+     "cardmarket_id": 786368,
+     "name": "Dollmaker's Shop // Porcelain Gallery",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/c5ee6651-9946-4bae-b21e-6cf28fa77b13",
+     "scryfall_uri": "https://scryfall.com/card/dsk/4/dollmakers-shop-porcelain-gallery?utm_source=api",
+     "layout": "split",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:25:12Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "normal": "https://cards.scryfall.io/normal/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "large": "https://cards.scryfall.io/large/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "png": "https://cards.scryfall.io/png/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.png?1783909512",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "grid": "https://cards.scryfall.io/grid/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "display": "https://cards.scryfall.io/display/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "art": "https://cards.scryfall.io/art/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "crop": "https://cards.scryfall.io/crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512"
+     },
+     "mana_cost": "{1}{W} // {4}{W}{W}",
+     "cmc": 8,
+     "type_line": "Enchantment — Room // Enchantment — Room",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Dollmaker's Shop",
+       "mana_cost": "{1}{W}",
+       "type_line": "Enchantment — Room",
+       "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+       "artist": "Chris Cold",
+       "artist_id": "2622d22b-3fd8-4831-9b2b-adc5fac01b85",
+       "illustration_id": "c3d576e0-ec36-44a9-8d60-2e0584556610"
+      },
+      {
+       "object": "card_face",
+       "name": "Porcelain Gallery",
+       "mana_cost": "{4}{W}{W}",
+       "type_line": "Enchantment — Room",
+       "oracle_text": "Creatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+       "artist": "Chris Cold",
+       "artist_id": "2622d22b-3fd8-4831-9b2b-adc5fac01b85"
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "5e6d479d-c30d-4048-b250-5233358a174c",
+       "component": "token",
+       "name": "Toy",
+       "type_line": "Token Artifact Creature — Toy",
+       "uri": "https://api.scryfall.com/cards/5e6d479d-c30d-4048-b250-5233358a174c"
+      },
+      {
+       "object": "related_card",
+       "id": "4b9225ce-f29d-4235-8e9d-98a4fd159f73",
+       "component": "combo_piece",
+       "name": "Dollmaker's Shop // Porcelain Gallery",
+       "type_line": "Enchantment — Room // Enchantment — Room",
+       "uri": "https://api.scryfall.com/cards/4b9225ce-f29d-4235-8e9d-98a4fd159f73"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c5ee6651-9946-4bae-b21e-6cf28fa77b13/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae633412b-e36b-4ec5-b0d0-7cb24c7503f4&unique=prints",
+     "collector_number": "4",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chris Cold",
+     "artist_ids": [
+      "2622d22b-3fd8-4831-9b2b-adc5fac01b85"
+     ],
+     "illustration_id": "c3d576e0-ec36-44a9-8d60-2e0584556610",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2602,
+     "prices": {
+      "usd": "5.20",
+      "usd_foil": "5.96",
+      "usd_etched": null,
+      "eur": "4.16",
+      "eur_foil": "3.95",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673409&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDollmaker%2527s%2BShop%2B%252F%252F%2BPorcelain%2BGallery",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDollmaker%2527s%2BShop%2B%252F%252F%2BPorcelain%2BGallery",
+      "edhrec": "https://edhrec.com/route/?cc=Dollmaker%27s+Shop+%2F%2F+Porcelain+Gallery"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F575044%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786368&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130139?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": [
+     false,
+     false
+    ],
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "oracle_id": "87bc0b1f-49ef-4c06-9049-2c148b467882",
+     "multiverse_ids": [
+      643046
+     ],
+     "mtgo_id": 120605,
+     "tcgplayer_id": 531049,
+     "cardmarket_id": 748387,
+     "name": "Copy Enchantment",
+     "lang": "en",
+     "released_at": "2024-01-12",
+     "uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "scryfall_uri": "https://scryfall.com/card/rvr/39/copy-enchantment?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:28:59Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "normal": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "large": "https://cards.scryfall.io/large/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "png": "https://cards.scryfall.io/png/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.png?1783913339",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "grid": "https://cards.scryfall.io/grid/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "display": "https://cards.scryfall.io/display/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "art": "https://cards.scryfall.io/art/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "crop": "https://cards.scryfall.io/crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339"
+     },
+     "mana_cost": "{2}{U}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "You may have this enchantment enter as a copy of any enchantment on the battlefield.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set": "rvr",
+     "set_name": "Ravnica Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Arvr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/rvr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A87bc0b1f-49ef-4c06-9049-2c148b467882&unique=prints",
+     "collector_number": "39",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Simic mages create redundant backups of their experiments to reduce the consequences of catastrophe.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joel Thomas",
+     "artist_ids": [
+      "87723513-8114-4e78-bf30-a2957fb16fd0"
+     ],
+     "illustration_id": "eac3dfda-52e4-48e3-a728-cf413912d6de",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1952,
+     "penny_rank": 8139,
+     "prices": {
+      "usd": "1.80",
+      "usd_foil": "3.25",
+      "usd_etched": null,
+      "eur": "1.06",
+      "eur_foil": "1.25",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=643046&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "edhrec": "https://edhrec.com/route/?cc=Copy+Enchantment"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F531049%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=748387&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/120605?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "c5ee6651-9946-4bae-b21e-6cf28fa77b13",
+     "oracle_id": "e633412b-e36b-4ec5-b0d0-7cb24c7503f4",
+     "multiverse_ids": [
+      673409
+     ],
+     "mtgo_id": 130139,
+     "arena_id": 92060,
+     "tcgplayer_id": 575044,
+     "cardmarket_id": 786368,
+     "name": "Dollmaker's Shop // Porcelain Gallery",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/c5ee6651-9946-4bae-b21e-6cf28fa77b13",
+     "scryfall_uri": "https://scryfall.com/card/dsk/4/dollmakers-shop-porcelain-gallery?utm_source=api",
+     "layout": "split",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:25:12Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "normal": "https://cards.scryfall.io/normal/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "large": "https://cards.scryfall.io/large/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "png": "https://cards.scryfall.io/png/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.png?1783909512",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "grid": "https://cards.scryfall.io/grid/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "display": "https://cards.scryfall.io/display/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "art": "https://cards.scryfall.io/art/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "crop": "https://cards.scryfall.io/crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512"
+     },
+     "mana_cost": "{1}{W} // {4}{W}{W}",
+     "cmc": 8,
+     "type_line": "Enchantment — Room // Enchantment — Room",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Dollmaker's Shop",
+       "mana_cost": "{1}{W}",
+       "type_line": "Enchantment — Room",
+       "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+       "artist": "Chris Cold",
+       "artist_id": "2622d22b-3fd8-4831-9b2b-adc5fac01b85",
+       "illustration_id": "c3d576e0-ec36-44a9-8d60-2e0584556610"
+      },
+      {
+       "object": "card_face",
+       "name": "Porcelain Gallery",
+       "mana_cost": "{4}{W}{W}",
+       "type_line": "Enchantment — Room",
+       "oracle_text": "Creatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+       "artist": "Chris Cold",
+       "artist_id": "2622d22b-3fd8-4831-9b2b-adc5fac01b85"
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "5e6d479d-c30d-4048-b250-5233358a174c",
+       "component": "token",
+       "name": "Toy",
+       "type_line": "Token Artifact Creature — Toy",
+       "uri": "https://api.scryfall.com/cards/5e6d479d-c30d-4048-b250-5233358a174c"
+      },
+      {
+       "object": "related_card",
+       "id": "4b9225ce-f29d-4235-8e9d-98a4fd159f73",
+       "component": "combo_piece",
+       "name": "Dollmaker's Shop // Porcelain Gallery",
+       "type_line": "Enchantment — Room // Enchantment — Room",
+       "uri": "https://api.scryfall.com/cards/4b9225ce-f29d-4235-8e9d-98a4fd159f73"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c5ee6651-9946-4bae-b21e-6cf28fa77b13/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae633412b-e36b-4ec5-b0d0-7cb24c7503f4&unique=prints",
+     "collector_number": "4",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chris Cold",
+     "artist_ids": [
+      "2622d22b-3fd8-4831-9b2b-adc5fac01b85"
+     ],
+     "illustration_id": "c3d576e0-ec36-44a9-8d60-2e0584556610",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2602,
+     "prices": {
+      "usd": "5.20",
+      "usd_foil": "5.96",
+      "usd_etched": null,
+      "eur": "4.16",
+      "eur_foil": "3.95",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673409&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDollmaker%2527s%2BShop%2B%252F%252F%2BPorcelain%2BGallery",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDollmaker%2527s%2BShop%2B%252F%252F%2BPorcelain%2BGallery",
+      "edhrec": "https://edhrec.com/route/?cc=Dollmaker%27s+Shop+%2F%2F+Porcelain+Gallery"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F575044%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786368&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130139?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     },
+     "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)\nCreatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "_isFaceResolved": true
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_2",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Opponent",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Dollmaker's Shop // Porcelain Gallery",
+    "final": {
+     "name": "Dollmaker's Shop // Porcelain Gallery",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Room"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.",
+      "Creatures you control have base power and toughness each equal to the number of creatures you control."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Copy Enchantment",
+    "final": {
+     "name": "",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Room"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Copy Enchantment"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "Copy Enchantment"
+   ],
+   "7b": [
+    "Dollmaker's Shop // Porcelain Gallery"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Dollmaker's Shop // Porcelain Gallery",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "global",
+    "params": {
+     "useCountOf": "creatures you control"
+    }
+   },
+   {
+    "source": "Copy Enchantment",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Dollmaker's Shop // Porcelain Gallery",
+     "copySource": {
+      "_isFaceResolved": true,
+      "all_parts": [
+       {
+        "component": "token",
+        "id": "5e6d479d-c30d-4048-b250-5233358a174c",
+        "name": "Toy",
+        "object": "related_card",
+        "type_line": "Token Artifact Creature — Toy",
+        "uri": "https://api.scryfall.com/cards/5e6d479d-c30d-4048-b250-5233358a174c"
+       },
+       {
+        "component": "combo_piece",
+        "id": "4b9225ce-f29d-4235-8e9d-98a4fd159f73",
+        "name": "Dollmaker's Shop // Porcelain Gallery",
+        "object": "related_card",
+        "type_line": "Enchantment — Room // Enchantment — Room",
+        "uri": "https://api.scryfall.com/cards/4b9225ce-f29d-4235-8e9d-98a4fd159f73"
+       }
+      ],
+      "arena_id": 92060,
+      "artist": "Chris Cold",
+      "artist_ids": [
+       "2622d22b-3fd8-4831-9b2b-adc5fac01b85"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "card_faces": [
+       {
+        "artist": "Chris Cold",
+        "artist_id": "2622d22b-3fd8-4831-9b2b-adc5fac01b85",
+        "illustration_id": "c3d576e0-ec36-44a9-8d60-2e0584556610",
+        "mana_cost": "{1}{W}",
+        "name": "Dollmaker's Shop",
+        "object": "card_face",
+        "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+        "type_line": "Enchantment — Room"
+       },
+       {
+        "artist": "Chris Cold",
+        "artist_id": "2622d22b-3fd8-4831-9b2b-adc5fac01b85",
+        "mana_cost": "{4}{W}{W}",
+        "name": "Porcelain Gallery",
+        "object": "card_face",
+        "oracle_text": "Creatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+        "type_line": "Enchantment — Room"
+       }
+      ],
+      "cardmarket_id": 786368,
+      "cmc": 8,
+      "collector_number": "4",
+      "color_identity": [
+       "W"
+      ],
+      "colors": [
+       "W"
+      ],
+      "digital": false,
+      "edhrec_rank": 2602,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo",
+       "arena"
+      ],
+      "highres_image": true,
+      "id": "c5ee6651-9946-4bae-b21e-6cf28fa77b13",
+      "illustration_id": "c3d576e0-ec36-44a9-8d60-2e0584556610",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T02:25:12Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+       "crop": "https://cards.scryfall.io/crop/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+       "display": "https://cards.scryfall.io/display/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+       "grid": "https://cards.scryfall.io/grid/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512",
+       "jpeg": "https://cards.scryfall.io/normal/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+       "large": "https://cards.scryfall.io/large/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+       "normal": "https://cards.scryfall.io/normal/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+       "png": "https://cards.scryfall.io/png/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.png?1783909512",
+       "small": "https://cards.scryfall.io/small/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.jpg?1783909512",
+       "thumb": "https://cards.scryfall.io/thumb/front/c/5/c5ee6651-9946-4bae-b21e-6cf28fa77b13.webp?1783909512"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "split",
+      "legalities": {
+       "alchemy": "legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "legal",
+       "standardbrawl": "legal",
+       "timeless": "legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{1}{W} // {4}{W}{W}",
+      "mtgo_id": 130139,
+      "multiverse_ids": [
+       673409
+      ],
+      "name": "Dollmaker's Shop // Porcelain Gallery",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "e633412b-e36b-4ec5-b0d0-7cb24c7503f4",
+      "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)\nCreatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+      "oversized": false,
+      "prices": {
+       "eur": "4.16",
+       "eur_foil": "3.95",
+       "tix": "0.02",
+       "usd": "5.20",
+       "usd_etched": null,
+       "usd_foil": "5.96"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae633412b-e36b-4ec5-b0d0-7cb24c7503f4&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/130139?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786368&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F575044%3Fpage%3D1"
+      },
+      "rarity": "mythic",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Dollmaker%27s+Shop+%2F%2F+Porcelain+Gallery",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673409&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDollmaker%2527s%2BShop%2B%252F%252F%2BPorcelain%2BGallery",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDollmaker%2527s%2BShop%2B%252F%252F%2BPorcelain%2BGallery"
+      },
+      "released_at": "2024-09-27",
+      "reprint": false,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/c5ee6651-9946-4bae-b21e-6cf28fa77b13/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/dsk/4/dollmakers-shop-porcelain-gallery?utm_source=api",
+      "security_stamp": "oval",
+      "set": "dsk",
+      "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+      "set_name": "Duskmourn: House of Horror",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+      "story_spotlight": false,
+      "tcgplayer_id": 575044,
+      "textless": false,
+      "type_line": "Enchantment — Room // Enchantment — Room",
+      "uri": "https://api.scryfall.com/cards/c5ee6651-9946-4bae-b21e-6cf28fa77b13",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   }
+  ]
+ }
+}

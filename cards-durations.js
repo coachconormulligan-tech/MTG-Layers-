@@ -176,7 +176,7 @@ Object.assign(Battlefield, {
 for (const name of ['addPermanent', 'removePermanent', 'addSpell', 'addTriggeredAbility', 'addActivatedAbility', 'addCommandZoneAbility',
   'toggleTapped', 'setPhasedOut', 'flipCard', 'setFaceDown', 'addCounter', 'removeCounter', 'setTarget', 'setSlottedTarget', 'setMultiTarget',
   'setModalModeTarget', 'setModalModeSelections', 'setTargetOpponent', 'setTargetPlayer', 'setEnchantedPlayer', 'setExchangeControlTargets',
-  'setAdditionalCostPaid', 'applyEquipAttachment', 'applyMutate', 'removeMutate', 'setCopySource', 'setChosenSide', 'setChosenPlayer', 'setChosenParity']) {
+  'setAdditionalCostPaid', 'applyEquipAttachment', 'applyMutate', 'removeMutate', 'setCopySource', 'setChosenSide', 'setChosenPlayer', 'setChosenParity', 'toggleRoomLock']) {
   const act = Battlefield[name];
   if (typeof act !== 'function') throw new Error('No Battlefield method: ' + name);
   Battlefield[name] = function (...args) {

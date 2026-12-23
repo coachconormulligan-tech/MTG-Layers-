@@ -186,9 +186,10 @@ function _renderInspectorBody() {
   let html = spellPrefix;
 
   if (!spellPrefix) {
+    const title = perm ? _stateName(result.final, perm) : result.final.name;
     html += `<div class="insp-header">
     <div class="insp-title-block">
-      <h2 class="insp-title">${_highlightChanges && result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(result.final.name)}</span>` : escapeHtml(result.final.name)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}${_allNamesChipHtml(result.final, result.base)}</h2>
+      <h2 class="insp-title">${_highlightChanges && result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(title)}</span>` : escapeHtml(title)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}${_allNamesChipHtml(result.final, result.base)}</h2>
       ${perm?.illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(perm.illustrator)}</div>` : ''}
     </div>
     ${perm?.imageUri ? `<img src="${perm.imageUri}" class="insp-thumb" alt="">` : ''}
@@ -209,20 +210,21 @@ function _renderInspectorBody() {
     </div>`;
   }
 
-  if (perm?.isRoom && perm.roomFaces) {
+  const room = perm && Battlefield.roomOf(perm.id);
+  if (room) {
     html += `<div class="insp-section insp-rooms-section">
       <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>Rooms</h3>
       </div>
       <div class="insp-section-body">
-        ${perm.roomFaces.map((rf, i) => `
-          <div class="insp-room-entry ${perm.roomLocked[i] ? 'insp-room-locked' : 'insp-room-unlocked'}">
+        ${room.faces.map((rf, i) => `
+          <div class="insp-room-entry ${room.locked[i] ? 'insp-room-locked' : 'insp-room-unlocked'}">
             <div class="insp-room-header">
               <span class="insp-room-name">${escapeHtml(rf.name)}</span>
               <span class="insp-room-cost">${escapeHtml(rf.mana_cost)}</span>
               <button class="insp-room-toggle" onclick="toggleRoomLock('${perm.id}', ${i})">
-                ${perm.roomLocked[i] ? 'Locked' : 'Unlocked'}
+                ${room.locked[i] ? 'Locked' : 'Unlocked'}
               </button>
             </div>
             ${rf.oracle_text ? `<div class="insp-room-oracle">${escapeHtml(rf.oracle_text).replace(/\n/g, '<br>')}</div>` : ''}

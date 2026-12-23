@@ -25,17 +25,18 @@ function createBaseState(permanent) {
     if (sideData && sideData.lines.has(i) && sideData.lines.get(i) !== own.chosenSide) return false;
     return true;
   });
+  const room = _roomPermValues(permanent);   // (a Room has the name, mana cost and color of its open doors)
   return {
-    name:       permanent.name,
+    name:       room ? room.name : permanent.name,
     types:      [...permanent.printedTypes],
     supertypes: [...(permanent.printedSupertypes || [])],
     subtypes:   [...(permanent.printedSubtypes || [])],
     power:      permanent.printedPower,
     toughness:  permanent.printedToughness,
     abilities:  abilities,
-    colors:     [...(permanent.printedColors || [])],
-    manaValue:  permanent.manaValue || 0,
-    manaCost:   permanent.manaCost || '',
+    colors:     room ? room.colors : [...(permanent.printedColors || [])],
+    manaValue:  room ? room.manaValue : permanent.manaValue || 0,
+    manaCost:   room ? room.manaCost : permanent.manaCost || '',
     isCreature: permanent.printedTypes.includes('Creature'),
     isToken:    permanent.isToken || false,
     isFaceDown: !!permanent.isFaceDown, // "target face-down creature" (Ixidor, Reality Sculptor)
@@ -56,6 +57,9 @@ function createBaseState(permanent) {
     cantUntap: null, // what stops it becoming untapped, [{ by }] (Battlefield.untapStop)
     oracleTextModified: false,
     copySource: null,
+    copiableText: null, // a copy's whole rules text, with the lines oracleText leaves out: what a copy of it copies
+    room: room ? room.room : null, // a Room's halves (_roomOfCard), and which doors are locked: the permanent's own, whatever it is a copy of
+    roomLocked: permanent.roomLocked ? permanent.roomLocked.slice() : null,
     cdaUserValue: null,
     counters: { ...(permanent.counters || {}) },
     // Stickers on it (CR 123): what "stickered", "with a name sticker on it" and the sticker

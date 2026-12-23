@@ -2339,8 +2339,9 @@ const Battlefield = {
       perm.timestamp = opts && opts.timestamp != null ? opts.timestamp : this.nextTimestamp++;
       this.effects = this.effects.filter(e => e.sourceId !== id);
       const card = perm.scryfallData || { name: perm.name, oracle_text: perm.oracleText, type_line: '', colors: perm.printedColors };
-      const newEffects = parseCardEffects(perm, card);
-      this.effects.push(...newEffects);
+      // (A Room has the text of its open doors.)
+      if (perm.isRoom && perm.roomFaces) this._applyRoomLocks(perm);
+      else this.effects.push(...parseCardEffects(perm, card));
       // Its counters stay on it (they were removed with its other effects).
       this._syncCounterEffects(id);
     } else {
@@ -2968,6 +2969,7 @@ const Battlefield = {
       cmc: layer1State.manaValue || 0,
       mana_cost: layer1State.manaCost || '',
       loyalty: (layer1State.copySource || {}).loyalty,
+      ...(layer1State.room ? _roomCard(layer1State.room) : {}),
     };
   },
 
@@ -3583,13 +3585,25 @@ const Battlefield = {
     this.updateLabels();
   },
 
-  /* Toggle the locked/unlocked state of one room on a Room permanent. */
+  /* The doors a permanent has now: { faces, locked }, those of the Room it is a copy of if it is one; null when it is no Room. The unlocked
+     designations are the permanent's own (perm.roomLocked, CR 709.5c), whatever Room it is; one that never had any has both doors locked. */
+  roomOf(permId) {
+    const perm = this.getPermById(permId);
+    if (!perm || perm.isFaceDown) return null;
+    const faces = perm._copied ? (perm._copied.card.room || {}).faces : perm.isRoom && perm.roomFaces;
+    return faces ? { faces, locked: perm.roomLocked || faces.map(() => true) } : null;
+  },
+
+  /* Toggle the locked/unlocked state of one door of a Room, or of a copy of one. */
   toggleRoomLock(permId, faceIndex) {
     this._invalidate();
-    const perm = this.getPermById(permId);
-    if (!perm?.isRoom || !perm.roomFaces) return;
-    perm.roomLocked[faceIndex] = !perm.roomLocked[faceIndex];
-    this._applyRoomLocks(perm);
+    const perm = this.getPermById(permId), room = this.roomOf(permId);
+    if (!room) return;
+    perm.roomLocked = room.locked.map((locked, i) => i === faceIndex ? !locked : locked);
+    // (A copy's effects are read again by syncCopies; a Room that is a copy has its own set aside there.)
+    if (!perm.isRoom) return;
+    if (perm._copied) this._setAsideRoom(perm);
+    else this._applyRoomLocks(perm);
   },
 
   /* Rebuild a Room's rules text and effects from its unlocked doors only (a locked door has no abilities); also run when a Room is added or restored. */
@@ -3639,7 +3653,7 @@ const Battlefield = {
       const _fallback = (p) => ({ name: p.name, types: p.printedTypes, supertypes: p.printedSupertypes,
         subtypes: p.printedSubtypes || [], power: p.printedPower, toughness: p.printedToughness,
         colors: p.printedColors || [], abilities: p.printedAbilities || [], oracleText: p.oracleText || '',
-        owner: p.owner || 'player_0', controller: p.owner || 'player_0', phasedOut: !!p.phasedOut || undefined });
+        owner: p.owner || 'player_0', controller: p.owner || 'player_0', phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
       const map = new Map();
       for (const p of realPerms) map.set(p.id, result.finalStates.get(p.id) || _fallback(p));
       this._cachedFinalStates = map;
@@ -3723,7 +3737,7 @@ const Battlefield = {
       owner: p.owner || 'player_0', controller: p.owner || 'player_0', isToken: !!p.isToken, isFaceDown: !!p.isFaceDown,
       // ("Tap up to one untapped creature you control" — Nihiloor — reads tapped off these.)
       tapped: !!p.tapped, traits: [...(p.traits || [])], counters: { ...(p.counters || {}) },
-      phasedOut: !!p.phasedOut || undefined });
+      phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
     const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0));
     this._playerCounterRules = [];
@@ -4416,7 +4430,8 @@ const Battlefield = {
       if (r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;
       if (Array.isArray(r.rollResults)) np.rollResults = r.rollResults.slice();
       if (r.classLevel != null) np.classLevel = r.classLevel;
-      if (r.roomLocked && np.isRoom && np.roomFaces) { np.roomLocked = r.roomLocked.slice(); this._applyRoomLocks(np); }
+      if (r.roomLocked) np.roomLocked = r.roomLocked.slice();   // (a copy of a Room has them too)
+      if (r.roomLocked && np.isRoom && np.roomFaces) this._applyRoomLocks(np);
       if (r.modalModeCounts) this.setModalModeCounts(np.id, r.modalModeCounts);
       if (r.targetOpponentPlayerId) this.setTargetOpponent(np.id, r.targetOpponentPlayerId);
       if (r.targetPlayerId) this.setTargetPlayer(np.id, r.targetPlayerId);

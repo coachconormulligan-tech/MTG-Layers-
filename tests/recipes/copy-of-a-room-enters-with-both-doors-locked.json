@@ -1,0 +1,85 @@
+{
+ "name": "Copy Enchantment as a Room enters with both doors locked",
+ "notes": "CR 709.5, 709.5c-d: both halves are copied, the unlocked designations are not. The original has both doors open; its copy had both halves' abilities whatever was locked. The original is player 2's, so only the copy's Porcelain Gallery could reach the Bears.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Opponent"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Dollmaker's Shop // Porcelain Gallery",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@o",
+    0
+   ]
+  },
+  {
+   "call": [
+    "toggleRoomLock",
+    "@o",
+    1
+   ]
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Copy Enchantment",
+   "final": {
+    "name": "",
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Room"
+    ],
+    "colors": [],
+    "abilities": []
+   }
+  },
+  {
+   "triggers": "Copy Enchantment",
+   "are": []
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Dollmaker's Shop // Porcelain Gallery",
+   "final": {
+    "name": "Dollmaker's Shop // Porcelain Gallery",
+    "colors": [
+     "W"
+    ],
+    "abilities": [
+     "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.",
+     "Creatures you control have base power and toughness each equal to the number of creatures you control."
+    ]
+   }
+  }
+ ]
+}

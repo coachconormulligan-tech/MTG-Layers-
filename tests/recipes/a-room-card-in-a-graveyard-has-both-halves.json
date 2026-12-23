@@ -1,0 +1,35 @@
+{
+ "name": "A Room card in a graveyard has both halves",
+ "notes": "CR 709.4: off the battlefield a split card has the characteristics of both halves. It was read as a Room with both doors locked and listed no abilities.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Dollmaker's Shop // Porcelain Gallery"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Dollmaker's Shop // Porcelain Gallery",
+    "zone": "graveyard"
+   },
+   "final": {
+    "name": "Dollmaker's Shop // Porcelain Gallery",
+    "colors": [
+     "W"
+    ],
+    "abilities": [
+     "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.",
+     "Creatures you control have base power and toughness each equal to the number of creatures you control."
+    ]
+   }
+  }
+ ]
+}
