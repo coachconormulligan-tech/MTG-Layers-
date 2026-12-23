@@ -2,13 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a20">
+  <meta name="apple-mobile-web-app-title" content="Layer Inspector">
   <title>MTG Layer Inspector - CR 613</title>
   <link rel="icon" type="image/png" href="assets/layer-inspector-tab.png">
   <link rel="apple-touch-icon" href="assets/layer-inspector-tab.png">
-  <link rel="stylesheet" href="styles.css?v=164">
+  <link rel="stylesheet" href="styles.css?v=165">
 </head>
 <body>
+
+  <!-- Icons drawn by uiIcon() (ui-helpers.js) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 16 16"><path d="M3 5.5h10M3 8h10M3 10.5h10"/></symbol>
+    <symbol id="i-tap" viewBox="0 0 16 16"><path d="M12.5 6.5A5 5 0 1 0 13 9M13 3v3.6H9.4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 2.5 14.2 13H1.8L8 2.5ZM8 6.5v3M8 11.2v.1"/></symbol>
+  </svg>
 
   <!-- [KEY: HEADER] -->
   <header class="app-header">
@@ -59,7 +71,7 @@
   <!-- [KEY: LANDING] -->
   <div id="landing-page" class="landing-page" hidden>
     <div class="landing-inner">
-      <h2 class="landing-title">Inspect the <span class="landing-title-accent">layers</span> behind any Magic interaction.</h2>
+      <h2 class="landing-title">Inspect the layers behind any Magic interaction.</h2>
 
       <div class="landing-search-wrap">
         <span class="landing-search-icon" aria-hidden="true">
@@ -73,20 +85,19 @@
         <div id="landing-search-results" class="landing-search-results"></div>
       </div>
 
-      <div class="landing-pills">
-        <button id="landing-examine-btn" class="landing-pill landing-pill-primary" onclick="examineFinalState()">Examine</button>
-        <button id="landing-continue-btn" class="landing-pill" onclick="examineFinalState(true)" hidden>Continue saved board</button>
-        <a class="landing-pill" href="#tutorial">How to use</a>
-        <a class="landing-pill" href="https://scryfall.com/docs/syntax" target="_blank" rel="noopener noreferrer">Search syntax</a>
-        <label class="landing-pill landing-pill-toggle"><input type="checkbox" id="landing-token-toggle"> Search tokens</label>
+      <div class="landing-actions">
+        <button id="landing-examine-btn" class="btn btn-primary btn-lg" onclick="examineFinalState()">Examine</button>
+        <button id="landing-continue-btn" class="btn btn-lg" onclick="examineFinalState(true)" hidden>Continue saved board</button>
+        <label class="landing-toggle"><input type="checkbox" id="landing-token-toggle"> Search tokens</label>
+        <a class="landing-link" href="#tutorial">How to use</a>
       </div>
 
-      <p class="landing-note">Search by card name, or use <a href="https://scryfall.com/docs/syntax" target="_blank" rel="noopener noreferrer">Scryfall's search syntax</a> — try <code>t:goblin</code> or <code>o:trample</code>. Add the cards in your interaction, drag to set timestamp order, then click Examine to see the state of the cards layer by layer.</p>
+      <p class="landing-note">Search by card name, or use <a href="https://scryfall.com/docs/syntax" target="_blank" rel="noopener noreferrer">Scryfall's search syntax</a>, such as <code>t:goblin</code> or <code>o:trample</code>. Add the cards in your interaction, drag them into timestamp order, then choose Examine to go through them layer by layer.</p>
 
       <div id="landing-stage" class="landing-stage" hidden>
         <div class="landing-stage-header">
           <span>Cards to examine</span>
-          <span class="landing-stage-hint">Drag to set timestamp order — earliest at the top</span>
+          <span class="landing-stage-hint">Earliest timestamp at the top. Drag to reorder.</span>
         </div>
         <div id="landing-stage-list" class="landing-stage-list"></div>
       </div>
@@ -102,14 +113,14 @@
       <!-- Card Search -->
       <div class="search-section accordion-section">
         <div class="panel-title accordion-header" onclick="toggleLeftSection(this)">
-          <span>Card Search</span>
-          <span class="accordion-chevron">&#x25BC;</span>
+          <span>Card search</span>
+          <svg class="ui-icon accordion-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
         </div>
         <div class="search-bar" style="margin-top:8px;">
           <input type="text" id="card-search-input" placeholder="Search card name…" autocomplete="off">
         </div>
         <div class="search-toggle-row">
-          <label><input type="checkbox" id="search-token-toggle"> Search Tokens</label>
+          <label><input type="checkbox" id="search-token-toggle"> Search tokens</label>
         </div>
         <div id="search-results"></div>
       </div>
@@ -117,8 +128,8 @@
       <!-- Timestamp Order -->
       <div class="timestamp-section" id="timestamp-section">
         <div class="panel-title ts-panel-header" onclick="toggleTimestampExpand()">
-          <span>Timestamp Order</span>
-          <span class="ts-expand-toggle" id="ts-expand-icon">&#x25BC;</span>
+          <span>Timestamp order</span>
+          <svg class="ui-icon ts-expand-toggle" id="ts-expand-icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
         </div>
         <div class="panel-body" id="timestamp-list"></div>
       </div>
@@ -130,7 +141,7 @@
       <div class="zone-dock accordion-section collapsed" id="zone-dock">
         <div class="panel-title accordion-header" onclick="toggleLeftSection(this)">
           <span>Zones and game state <span class="zone-total" id="zone-total"></span></span>
-          <span class="accordion-chevron">&#x25BC;</span>
+          <svg class="ui-icon accordion-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
         </div>
         <div class="zone-list">
           <button class="zone-row" data-zone="commander" onclick="toggleZonePane('commander')"><span>Command zone</span><span class="zone-row-count"></span></button>
@@ -160,11 +171,12 @@
         <div class="panel-title bf-title-bar">
           <span class="bf-title-main">
             <span>Battlefield</span>
-            <button class="btn btn-clear btn-sm bf-title-clear" onclick="confirmAction('Clear all permanents from the battlefield?', () => { Battlefield.clear(); renderAll(); })">Clear All</button>
+            <button class="btn btn-clear btn-sm bf-title-clear" onclick="confirmAction('Clear all permanents from the battlefield?', () => { Battlefield.clear(); renderAll(); })">Clear all</button>
           </span>
           <span class="bf-title-actions">
             <button id="undo-btn" class="bf-title-toggle" onclick="undoBoard()" disabled title="Undo the last change to the board (Ctrl+Z)">Undo</button>
             <button id="redo-btn" class="bf-title-toggle" onclick="redoBoard()" disabled title="Redo the change that was undone (Ctrl+Shift+Z)">Redo</button>
+            <button id="bf-options-btn" class="bf-title-toggle" onclick="toggleBoardOptions()" aria-expanded="false">Options</button>
             <label class="bf-size-control" title="How large cards are drawn on the battlefield">Card size
               <input type="range" id="bf-card-size" min="100" max="300" step="10" value="130" oninput="setBfCardSize(this.value)" onchange="setBfCardSize(this.value, true)">
             </label>
@@ -199,13 +211,23 @@
     </div>
 
     <!-- RIGHT PANEL: Layer Inspector -->
-    <div class="panel">
-      <div class="panel-title">Layer Inspector</div>
+    <div class="panel right-panel">
+      <div class="panel-title">Layer inspector</div>
       <div class="panel-body" id="inspector"></div>
     </div>
 
   </div>
   <!-- [END: APP-LAYOUT] -->
+
+  <!-- Phones only (ui-phone.js): the selected card's buttons, and the three panels as tabs -->
+  <div class="phone-dock">
+    <div id="phone-card-bar" class="phone-card-bar" hidden></div>
+    <nav class="phone-tabs" aria-label="Panels">
+      <button class="phone-tab" data-view="cards" onclick="showPhoneView('cards')">Cards</button>
+      <button class="phone-tab" data-view="board" onclick="showPhoneView('board')">Battlefield</button>
+      <button class="phone-tab" data-view="layers" onclick="showPhoneView('layers')">Layers</button>
+    </nav>
+  </div>
 
   <footer class="site-legal-notice">
     <div class="site-legal-notice-inner">
@@ -235,39 +257,42 @@
   <script src="cards-text-utils.js?v=102"></script>
   <script src="cards-parser.js?v=302"></script>
   <script src="cards-parser-post.js?v=31"></script>
-  <script src="cards-battlefield.js?v=188"></script>
+  <script src="cards-battlefield.js?v=189"></script>
   <script src="cards-copies.js?v=1"></script>
   <script src="cards-durations.js?v=3"></script>
   <script src="cards-targeting.js?v=46"></script>
 
   <!-- ui -->
-  <script src="ui-helpers.js?v=13"></script>
-  <script src="ui-dom-builders.js?v=2"></script>
-  <script src="ui-core.js?v=51"></script>
-  <script src="ui-pages.js?v=14"></script>
-  <script src="ui-battlefield.js?v=96"></script>
-  <script src="ui-card-menu.js?v=8"></script>
-  <script src="ui-live-bg.js?v=62"></script>
-  <script src="ui-timestamp.js?v=24"></script>
-  <script src="ui-zones.js?v=27"></script>
-  <script src="ui-abilities.js?v=21"></script>
-  <script src="ui-targeting.js?v=34"></script>
-  <script src="ui-effect-inputs.js?v=29"></script>
-  <script src="ui-state-panels.js?v=14"></script>
-  <script src="ui-inspector.js?v=50"></script>
-  <script src="ui-modals.js?v=15"></script>
-  <script src="ui-modal-copy.js?v=8"></script>
-  <script src="ui-modal-text-change.js?v=13"></script>
-  <script src="ui-modal-mutate.js?v=2"></script>
-  <script src="ui-modal-bestow.js?v=2"></script>
-  <script src="ui-modal-equip.js?v=5"></script>
-  <script src="ui-modal-snapshot.js?v=6"></script>
-  <script src="ui-modal-sticker.js?v=7"></script>
-  <script src="ui-modal-analyze.js?v=17"></script>
+  <script src="ui-helpers.js?v=14"></script>
+  <script src="ui-dom-builders.js?v=3"></script>
+  <script src="ui-sticker-sheets.js?v=2"></script>
+  <script src="ui-sticker-art.js?v=2"></script>
+  <script src="ui-phone.js?v=2"></script>
+  <script src="ui-core.js?v=52"></script>
+  <script src="ui-pages.js?v=15"></script>
+  <script src="ui-battlefield.js?v=97"></script>
+  <script src="ui-card-menu.js?v=9"></script>
+  <script src="ui-live-bg.js?v=63"></script>
+  <script src="ui-timestamp.js?v=25"></script>
+  <script src="ui-zones.js?v=28"></script>
+  <script src="ui-abilities.js?v=22"></script>
+  <script src="ui-targeting.js?v=35"></script>
+  <script src="ui-effect-inputs.js?v=31"></script>
+  <script src="ui-state-panels.js?v=15"></script>
+  <script src="ui-inspector.js?v=51"></script>
+  <script src="ui-modals.js?v=16"></script>
+  <script src="ui-modal-copy.js?v=9"></script>
+  <script src="ui-modal-text-change.js?v=15"></script>
+  <script src="ui-modal-mutate.js?v=3"></script>
+  <script src="ui-modal-bestow.js?v=3"></script>
+  <script src="ui-modal-equip.js?v=6"></script>
+  <script src="ui-modal-snapshot.js?v=7"></script>
+  <script src="ui-modal-sticker.js?v=8"></script>
+  <script src="ui-modal-analyze.js?v=18"></script>
 
   <!-- landing page + first-visit tour -->
-  <script src="ui-landing.js?v=5"></script>
-  <script src="ui-tour.js?v=2"></script>
+  <script src="ui-landing.js?v=6"></script>
+  <script src="ui-tour.js?v=3"></script>
 
 </body>
 </html>

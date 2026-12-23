@@ -39,7 +39,7 @@ function renderEquipButton(permId) {
   const targetLabel = targetPerm ? (targetPerm.label ? targetPerm.name + ' ' + targetPerm.label : targetPerm.name) : null;
   const titleText = targetLabel ? label + ': ' + targetLabel : 'Attach to a ' + (isFortify ? 'land' : 'creature');
   return `<button class="ts-action-btn configure ${btnClass}${activeClass}" onclick="event.stopPropagation(); openEquipModal('${escapeAttr(permId)}', null, null)" title="${escapeAttr(titleText)}">${escapeHtml(label)}</button>`
-    + (currentTargetId ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearEquipTarget('${escapeAttr(permId)}')" title="Unattach">✕</button>` : '');
+    + (currentTargetId ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearEquipTarget('${escapeAttr(permId)}')" title="Unattach">${uiIcon('close')}</button>` : '');
 }
 
 /* Imprint button on the timestamp panel: adds cards to exile tagged exiledWithId = this permanent. */
@@ -54,7 +54,7 @@ function renderImprintButton(permId) {
   else { label = 'Imprint (' + n + ')'; title = imprinted.map(e => e.card?.name || 'card').join(', '); }
   const activeClass = n > 0 ? ' imprint-btn-active' : '';
   const removeBtn = n > 0
-    ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearImprintTargets('${escapeAttr(permId)}')" title="Remove imprinted card${n > 1 ? 's' : ''}">✕</button>`
+    ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearImprintTargets('${escapeAttr(permId)}')" title="Remove imprinted card${n > 1 ? 's' : ''}">${uiIcon('close')}</button>`
     : '';
   return `<button class="ts-action-btn configure imprint-btn${activeClass}" onclick="event.stopPropagation(); openImprintModal('${escapeAttr(permId)}')" title="${escapeAttr(title)}">${escapeHtml(label)}</button>${removeBtn}`;
 }
@@ -123,7 +123,7 @@ function _renderImprintCurrentList(permId) {
         <div class="perm-name">${escapeHtml(card.name || '')}</div>
         <div class="perm-type">${escapeHtml(card.type_line || '')}</div>
       </div>
-      <button class="exile-remove-btn" onclick="imprintRemoveEntry('${escapeAttr(entry.id)}')" title="Remove">&times;</button>
+      <button class="exile-remove-btn" onclick="imprintRemoveEntry('${escapeAttr(entry.id)}')" title="Remove">${uiIcon('close')}</button>
     </div>`;
   }).join('');
 }
@@ -167,7 +167,7 @@ function renderLinkedCardButton(permId) {
   const label = cards.length > 1 ? 'Linked cards (' + cards.length + ')' : 'Linked card';
   const title = cards.length ? slot.label + ': ' + cards.map(c => c.name || 'card').join(', ') : slot.label + ': none yet';
   const removeBtn = cards.length
-    ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearLinkedCards('${escapeAttr(permId)}')" title="Remove linked card${cards.length > 1 ? 's' : ''}">✕</button>`
+    ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearLinkedCards('${escapeAttr(permId)}')" title="Remove linked card${cards.length > 1 ? 's' : ''}">${uiIcon('close')}</button>`
     : '';
   return `<button class="ts-action-btn configure imprint-btn${cards.length ? ' imprint-btn-active' : ''}" onclick="event.stopPropagation(); openLinkedCardModal('${escapeAttr(permId)}')" title="${escapeAttr(title)}">${escapeHtml(label)}</button>${removeBtn}`;
 }
@@ -230,7 +230,7 @@ function _renderLinkedCurrentList(permId) {
   const cards = (perm && perm.linkedCards) || [];
   if (!cards.length) return '<div class="exile-empty-msg">No card linked yet.</div>';
   return cards.map((card, i) => _renderLinkedCardItem(card, '',
-    `<button class="exile-remove-btn" onclick="linkedRemoveCard(${i})" title="Remove">&times;</button>`)).join('');
+    `<button class="exile-remove-btn" onclick="linkedRemoveCard(${i})" title="Remove">${uiIcon('close')}</button>`)).join('');
 }
 
 function _refreshLinkedModal() {

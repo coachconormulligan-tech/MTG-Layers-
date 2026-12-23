@@ -46,8 +46,8 @@ function renderCommanderPanel() {
           <span class="commander-name">${escapeHtml(c.name)}</span>
           ${!onBf ? `<button class="btn btn-sm zone-details-btn" onclick="openZoneCardDetails('commander',${i})">Details</button>` : ''}
           <div class="commander-actions">
-            ${!onBf ? `<button class="btn btn-sm btn-commander-add" onclick="putCommanderOnBattlefield(${i})" title="Put onto battlefield">⬇ Battlefield</button>` : '<span class="commander-on-bf">On battlefield</span>'}
-            <button class="btn btn-sm btn-commander-remove" onclick="removeCommander(${i})" title="Remove">✕</button>
+            ${!onBf ? `<button class="btn btn-sm btn-commander-add" onclick="putCommanderOnBattlefield(${i})" title="Put onto battlefield">Put on battlefield</button>` : '<span class="commander-on-bf">On battlefield</span>'}
+            <button class="btn btn-sm btn-commander-remove" onclick="removeCommander(${i})" title="Remove">${uiIcon('close')}</button>
           </div>
           <div class="commander-cast-row">
             <span class="commander-cast-label">Times cast:</span>
@@ -338,7 +338,7 @@ function _zoneModalHtml(cls, title, closeFn, addLabel, prefix, listLabel, listId
     <div class="modal ${cls}">
       <div class="modal-header">
         <h3>${title}</h3>
-        <button class="modal-close" onclick="${closeFn}()">&times;</button>
+        <button class="modal-close" onclick="${closeFn}()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div class="modal-section-title">${addLabel}</div>
@@ -405,10 +405,10 @@ function _libraryTitle(player) { return Battlefield.players.length > 1 ? 'Top of
 
 function _graveyardLabel(player) { return Battlefield.players.length > 1 ? escapeHtml(player.name) + "'s Graveyard" : 'Graveyard'; }
 
-/* "Stickers 2" beside a graveyard or exile card that has stickers (CR 123.5). */
+/* The stickers on a graveyard or exile card, beside its name (CR 123.5). */
 function _zoneStickerTag(card) {
-  const n = (card && card.stickers && card.stickers.length) || 0;
-  return n ? ` <span class="zone-sticker-tag">Stickers ${n}</span>` : '';
+  const stickers = (card && card.stickers) || [];
+  return stickers.length ? ` <span class="zone-stickers">${stickers.map(stickerArtHtml).join('')}</span>` : '';
 }
 
 function _renderGraveyardList(graveyard, playerId) {
@@ -424,12 +424,12 @@ function _renderGraveyardList(graveyard, playerId) {
         ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'" class="graveyard-card-img">`
         : '<div class="graveyard-card-img-placeholder"></div>'}
       <div class="perm-info">
-        <div class="perm-name">${escapeHtml(card.name)}${isTop ? ' <span class="graveyard-top-badge">top</span>' : ''}${_zoneStickerTag(card)}</div>
+        <div class="perm-name">${escapeHtml(card.name)}${isTop ? ' <span class="graveyard-top-badge">Top</span>' : ''}${_zoneStickerTag(card)}</div>
         <div class="perm-type">${escapeHtml(card.type_line || '')}</div>
         <button class="btn btn-sm zone-details-btn" onclick="openZoneCardDetails('graveyard','${escapeAttr(playerId)}',${i})">Details</button>
         <button class="btn btn-sm zone-details-btn" onclick="openZoneStickerModal('graveyard','${escapeAttr(playerId)}',${i})">Stickers</button>
       </div>
-      <button class="graveyard-remove-btn" onclick="graveyardRemoveCard('${escapeAttr(playerId)}', ${i})" title="Remove">&times;</button>
+      <button class="graveyard-remove-btn" onclick="graveyardRemoveCard('${escapeAttr(playerId)}', ${i})" title="Remove">${uiIcon('close')}</button>
     </div>`;
   }
   html += '</div>';
@@ -530,7 +530,7 @@ function _renderLibraryTop(player) {
       <div class="perm-name">${escapeHtml(card.name)}</div>
       <div class="perm-type">${escapeHtml(card.type_line || '')}</div>
     </div>
-    <button class="graveyard-remove-btn" onclick="libraryClearTop()" title="Remove">&times;</button>
+    <button class="graveyard-remove-btn" onclick="libraryClearTop()" title="Remove">${uiIcon('close')}</button>
   </div></div>`;
 }
 
@@ -655,7 +655,7 @@ function _renderExileList() {
         </div>
         ${addCounterRow}
       </div>
-      <button class="exile-remove-btn" onclick="exileRemoveEntry('${id}')" title="Remove">&times;</button>
+      <button class="exile-remove-btn" onclick="exileRemoveEntry('${id}')" title="Remove">${uiIcon('close')}</button>
     </div>`;
   }
   html += '</div>';
@@ -774,7 +774,7 @@ function _renderZoneDetailsModal() {
     const statusClass = !layer.active ? 'layer-inactive' : hasChanges ? 'layer-changed' : 'layer-unchanged';
     body += `<div class="insp-section ${statusClass} collapsed">
       <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-        <span class="insp-section-arrow">▼</span>
+        <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">${layer.id}</span>
           ${escapeHtml(layer.name)}
@@ -791,7 +791,7 @@ function _renderZoneDetailsModal() {
 
   body += `<div class="insp-section collapsed">
     <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-      <span class="insp-section-arrow">▼</span>
+      <span class="insp-section-arrow">${uiIcon('chevron')}</span>
       <h3>Base State (Printed Characteristics)</h3>
     </div>
     <div class="insp-section-body">
@@ -805,7 +805,7 @@ function _renderZoneDetailsModal() {
     document.body.appendChild(overlay);
   }
   overlay.innerHTML = `<div class="modal modal-zone-details">
-    <div class="modal-header"><h3>Card Details</h3><button class="modal-close" onclick="closeZoneDetailsModal()">&times;</button></div>
+    <div class="modal-header"><h3>Card Details</h3><button class="modal-close" onclick="closeZoneDetailsModal()">${uiIcon('close')}</button></div>
     <div class="modal-body">${body}</div>
   </div>`;
 }

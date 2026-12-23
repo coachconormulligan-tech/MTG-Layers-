@@ -4,12 +4,12 @@ function _evalAndRender() {
   renderAll();
 }
 
-/* The "— pick —" dropdown row shared by the land type, colour, card type and abilities inputs. */
+/* The "Choose…" dropdown row shared by the land type, colour, card type and abilities inputs. */
 function _pickSelectRow(label, title, setter, permId, options) {
   return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
     <span class="cda-label" title="${title}">${label}</span>
     <select class="chosen-color-select" onchange="${setter}('${permId}', this.value)">
-      <option value="">— pick —</option>
+      <option value="">Choose…</option>
       ${options}
     </select>
   </div>`;

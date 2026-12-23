@@ -87,7 +87,7 @@ function openXValuePopup(pseudo) {
     <div class="modal ability-popup">
       <div class="modal-header">
         <h3>Choose X</h3>
-        <button class="modal-close" onclick="document.getElementById('x-value-overlay').style.display='none'">&times;</button>
+        <button class="modal-close" onclick="document.getElementById('x-value-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(_replaceYouControl(promptText, pseudo.abilitySourceId || pseudo.id))}</div>
@@ -200,7 +200,7 @@ function openVotePopup(promptText, options, onConfirm) {
     <div class="modal ability-popup">
       <div class="modal-header">
         <h3>Vote result</h3>
-        <button class="modal-close" onclick="document.getElementById('vote-choice-overlay').style.display='none'">&times;</button>
+        <button class="modal-close" onclick="document.getElementById('vote-choice-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(promptText || '')}</div>
@@ -227,7 +227,7 @@ function openColorChoicePopup(promptText, onChoice) {
     <div class="modal ability-popup">
       <div class="modal-header">
         <h3>Choose a color</h3>
-        <button class="modal-close" onclick="document.getElementById('color-choice-overlay').style.display='none'">&times;</button>
+        <button class="modal-close" onclick="document.getElementById('color-choice-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(promptText || '')}</div>
@@ -248,7 +248,7 @@ function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
     <div class="modal ability-popup">
       <div class="modal-header">
         <h3>Choose one</h3>
-        <button class="modal-close" onclick="document.getElementById('activate-options-overlay').style.display='none'">&times;</button>
+        <button class="modal-close" onclick="document.getElementById('activate-options-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(_abilityFullTextShown(a.fullText, permId))}</div>
@@ -380,7 +380,7 @@ function _updateAbilityPopupContent() {
     <div class="modal ability-popup">
       <div class="modal-header">
         <h3>${escapeHtml(perm.name)} — Abilities</h3>
-        <button class="modal-close" onclick="closeAbilityPopup()">&times;</button>
+        <button class="modal-close" onclick="closeAbilityPopup()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div class="ability-popup-rows">${rowsHtml}</div>
@@ -488,7 +488,7 @@ function openModalModePopup(permId) {
       <div class="modal-header">
         <h3 id="modal-mode-title"></h3>
         <span class="modal-popup-count-badge" id="modal-mode-badge"></span>
-        <button class="modal-close" onclick="closeModalModePopup()">&times;</button>
+        <button class="modal-close" onclick="closeModalModePopup()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div class="modal-popup-modes" id="modal-mode-rows"></div>

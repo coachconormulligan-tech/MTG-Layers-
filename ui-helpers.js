@@ -39,22 +39,50 @@ function _openDialog(overlayId, modalClass, html, overlayClass) {
   return { modal, close };
 }
 
+/* An icon from the sprite at the top of index.html (#i-<name>), drawn in the text colour. */
+function uiIcon(name) {
+  return `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
+
+/* The ticket printed beside the stickers on the Unfinity sheets: for a sticker whose sheet is not known. */
+function stickerTicketSvg() {
+  return `<svg class="sticker-ticket" viewBox="-19 -22 38 44" aria-hidden="true">
+    <g transform="rotate(20)">
+      <path class="sticker-ticket-paper" d="M-12-17H-5A5 5 0 0 0 5-17H12V17H5A5 5 0 0 0-5 17H-12Z"/>
+      <path class="sticker-ticket-line" d="M-9.4-14.4H-7.1A7.6 7.6 0 0 0 7.1-14.4H9.4V14.4H7.1A7.6 7.6 0 0 0-7.1 14.4H-9.4Z"/>
+    </g>
+  </svg>`;
+}
+
 /* The card's small image, from the card or its first face. */
 function _smallImageUri(card) {
   return card.image_uris?.small || (card.card_faces && card.card_faces[0]?.image_uris?.small) || '';
 }
 
 /* One row of a Scryfall search result list (the sandbox's and the landing page's). */
+/* A search result: the whole row adds the card (_bindSearchRows), the "+" only shows that it does. */
 function _searchResultCardHtml(card, i, addTitle) {
   return `
-    <div class="search-result-card" data-idx="${i}">
+    <div class="search-result-card" data-idx="${i}" role="button" tabindex="0" title="${addTitle}">
       <img src="${_smallImageUri(card)}" alt="${escapeAttr(card.name)}" loading="lazy" onerror="this.style.display='none'">
       <div class="search-result-info">
-        <strong>${escapeHtml(card.name)}${_isTokenCard(card) ? '<span class="search-result-token-badge">TOKEN</span>' : ''}</strong>
+        <strong>${escapeHtml(card.name)}${_isTokenCard(card) ? '<span class="search-result-token-badge">Token</span>' : ''}</strong>
         <span class="search-result-type">${escapeHtml(card.type_line || '')}</span>
       </div>
-      <button class="btn-add-card" title="${addTitle}">+</button>
+      <span class="btn-add-card" aria-hidden="true">${uiIcon('plus')}</span>
     </div>`;
+}
+
+function _bindSearchRows(root, cards, add) {
+  root.querySelectorAll('.search-result-card').forEach((row) => {
+    const addThis = () => add(cards[parseInt(row.dataset.idx)]);
+    row.addEventListener('click', addThis);
+    row.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      addThis();
+    });
+  });
 }
 
 /* Show / hide the dependency-reason popup attached to a '?' button.
@@ -168,7 +196,7 @@ function _modalShell({ title, closeFn, body, footer, bodyId, footerId }) {
   return `<div class="modal">
     <div class="modal-header">
       <h3>${title}</h3>
-      <button class="modal-close" onclick="${closeFn}()">×</button>
+      <button class="modal-close" onclick="${closeFn}()">${uiIcon('close')}</button>
     </div>
     <div class="modal-body"${bodyIdAttr}>${body}</div>
     ${footerHtml}
@@ -227,7 +255,7 @@ function confirmAction(message, onConfirm) {
   const { modal, close } = _openDialog('confirm-action-overlay', 'modal confirm-modal', `
     <div class="modal-header">
       <h3>Confirm</h3>
-      <button class="modal-close">×</button>
+      <button class="modal-close">${uiIcon('close')}</button>
     </div>
     <div class="modal-body">
       <p class="confirm-message">${escapeHtml(message)}</p>

@@ -68,7 +68,7 @@ function openStandardTextModal(permId, effect) {
       <div class="text-change-target">
         <div class="modal-section-title">Target Permanent</div>
         <select id="text-target-select" onchange="textChangeTargetSelected()">
-          <option value="">\u2014 Select target \u2014</option>
+          <option value="">Select a target</option>
           ${_permOptions(otherPerms, currentTarget)}
         </select>
       </div>
@@ -170,12 +170,12 @@ function openExchangeModal(permId, effect) {
       body: `
         <div class="modal-section-title">Creature A</div>
         <select id="exchange-target-a" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
-          <option value="">\u2014 Select \u2014</option>
+          <option value="">Select a creature</option>
           ${_permOptions(creatures, currentA)}
         </select>
         <div class="modal-section-title" style="margin-top:10px;">Creature B</div>
         <select id="exchange-target-b" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
-          <option value="">\u2014 Select \u2014</option>
+          <option value="">Select a creature</option>
           ${_permOptions(creatures, currentB)}
         </select>
         <div id="exchange-warning" class="dim" style="margin-top:8px;color:var(--red);display:none;">Cannot exchange with itself.</div>`,
@@ -255,7 +255,7 @@ function openExchangeControlModal(permId) {
         <div class="modal-section-title">Exchange with${ctrlB ? ` (${ctrlWords[ctrlB]})` : ''}:</div>
         <input type="hidden" id="exchctrl-target-a" value="${escapeAttr(selfId)}">
         <select id="exchctrl-target-b" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
-          <option value="">${upToOne ? '\u2014 No target \u2014' : '\u2014 Select target \u2014'}</option>
+          <option value="">${upToOne ? 'No target' : 'Select a target'}</option>
           ${targets.map(c => optHtml(c.perm, currentB)).join('') || '<option disabled>No valid targets</option>'}
         </select>
         <div id="exchctrl-warning" class="dim" style="margin-top:8px;color:var(--red);display:none;"></div>`,
@@ -286,12 +286,12 @@ function openExchangeControlModal(permId) {
         ${boundNote}
         <div class="modal-section-title">Permanent A${ctrlA ? ` (${ctrlWords[ctrlA]})` : ''}</div>
         <select id="exchctrl-target-a" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
-          <option value="">\u2014 Select \u2014</option>
+          <option value="">Select a permanent</option>
           ${listA.map(c => optHtml(c.perm, currentA)).join('') || '<option disabled>No valid targets</option>'}
         </select>
         <div class="modal-section-title" style="margin-top:10px;">Permanent B${ctrlB ? ` (${ctrlWords[ctrlB]})` : ''}</div>
         <select id="exchctrl-target-b" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
-          <option value="">\u2014 Select \u2014</option>
+          <option value="">Select a permanent</option>
           ${listB.map(c => optHtml(c.perm, currentB)).join('') || '<option disabled>No valid targets</option>'}
         </select>
         <div id="exchctrl-warning" class="dim" style="margin-top:8px;color:var(--red);display:none;"></div>`,
@@ -375,7 +375,7 @@ function openCreatureTypeModal(permId, effect) {
       <div class="text-change-target">
         <div class="modal-section-title">Target Permanent</div>
         <select id="text-target-select" onchange="creatureTypeTargetSelected()">
-          <option value="">\u2014 Select target \u2014</option>
+          <option value="">Select a target</option>
           ${_permOptions(otherPerms, currentTarget)}
         </select>
       </div>

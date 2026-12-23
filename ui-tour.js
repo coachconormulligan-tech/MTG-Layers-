@@ -22,7 +22,7 @@ function _showWelcomePopup() {
   const { modal, close } = _openDialog('welcome-overlay', 'modal welcome-modal', `
     <div class="modal-header">
       <h3>Welcome to Layer Inspector</h3>
-      <button class="modal-close" aria-label="Close">×</button>
+      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
     </div>
     <div class="modal-body">
       <p>This is the sandbox, where you build a board and watch every continuous effect resolve layer by layer.</p>
@@ -42,11 +42,11 @@ function _showWelcomePopup() {
 /* Each step: a selector for the element to spotlight, the caption, and optional padding (px) around the
    highlight. Missing selectors are skipped at runtime. */
 const TOUR_STEPS = [
-  { sel: '.search-section',  text: 'Search for cards here, then press the + on a result to add it to the battlefield.' },
-  { sel: '#battlefield',     text: 'Your cards live on the battlefield. Click one to inspect how every layer affects it.', pad: 8 },
-  { sel: '.panel:last-child', text: 'Examine the layer-by-layer changes here. Each CR 613 layer is shown in order, ending with the final characteristics.' },
-  { sel: '#timestamp-section', text: 'Drag cards in Timestamp Order to change which effect applies first. The board updates automatically.' },
-  { sel: '.bf-title-actions', text: 'Export, import, or share your board as a link from these buttons.' },
+  { sel: '.search-section', view: 'cards', text: 'Search for cards here, then choose a result to add it to the battlefield.' },
+  { sel: '#battlefield', view: 'board', text: 'Your cards live on the battlefield. Choose one to inspect how every layer affects it.', pad: 8 },
+  { sel: '.right-panel', view: 'layers', text: 'Examine the layer-by-layer changes here. Each CR 613 layer is shown in order, ending with the final characteristics.' },
+  { sel: '#timestamp-section', view: 'cards', text: 'Drag cards in Timestamp Order to change which effect applies first. The board updates automatically.' },
+  { sel: '.bf-title-actions', view: 'board', text: 'Undo a change, or export, import and share your board from these buttons.' },
   { sel: 'a.header-icon-button[href="#tutorial"]', text: 'Open the full written tutorial and practice scenarios any time from here.' },
 ];
 
@@ -64,7 +64,7 @@ function startSandboxTour() {
       <div class="tour-caption-text" id="tour-caption-text"></div>
       <div class="tour-caption-foot">
         <span class="tour-progress" id="tour-progress"></span>
-        <span class="tour-hint">Click or press any key to continue</span>
+        <span class="tour-hint">${isPhoneLayout() ? 'Tap to continue' : 'Click or press any key to continue'}</span>
       </div>
     </div>`;
   document.body.appendChild(overlay);
@@ -73,6 +73,7 @@ function startSandboxTour() {
     overlay.remove();
     window.removeEventListener('resize', position);
     document.removeEventListener('keydown', onKey, true);
+    showPhoneView('board');
   }
 
   function next() {
@@ -94,11 +95,15 @@ function startSandboxTour() {
     if (i >= TOUR_STEPS.length) { cleanup(); return; }
 
     const step = TOUR_STEPS[i];
+    if (isPhoneLayout() && step.view) showPhoneView(step.view);
     const el = document.querySelector(step.sel);
     const pad = step.pad ?? 6;
-    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    el.scrollIntoView({ block: 'nearest' });   // at once: its place is measured next
 
-    const r = el.getBoundingClientRect();
+    // (No taller than the screen: on a phone a panel runs on below it, and the caption needs room.)
+    const box = el.getBoundingClientRect();
+    const height = Math.min(box.height, window.innerHeight * .55);
+    const r = { top: box.top, left: box.left, width: box.width, height, bottom: box.top + height };
     const spot = document.getElementById('tour-spotlight');
     spot.style.top = (r.top - pad) + 'px';
     spot.style.left = (r.left - pad) + 'px';

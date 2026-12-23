@@ -10,7 +10,7 @@
 /* [KEY: LANDING] */
 let _landingStaged = [];        // [{ uid, card }] in timestamp order (earliest first)
 let _landingStageSeq = 0;       // monotonic id source for stable drag identity
-let _landingLastResults = [];   // last Scryfall result set (indexed by the "+" buttons)
+let _landingLastResults = [];   // last Scryfall result set (indexed by the result rows)
 let _landingSearchTokens = false;
 let _landingLastQuery = '';
 
@@ -61,7 +61,7 @@ function showLandingPage() {
 
   renderLandingStage();
   const input = document.getElementById('landing-search-input');
-  if (input) setTimeout(() => input.focus(), 50);
+  if (input && !isPhoneLayout()) setTimeout(() => input.focus(), 50);   // (on a phone the keyboard would cover the page)
 }
 
 function hideLandingPage() {
@@ -94,13 +94,7 @@ function _renderLandingSearchResults(cards) {
 
   results.innerHTML = html;
 
-  results.querySelectorAll('.btn-add-card').forEach((btn) => {
-    const idx = parseInt(btn.closest('.search-result-card').dataset.idx);
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      _landingAddStaged(cards[idx]);
-    });
-  });
+  _bindSearchRows(results, cards, _landingAddStaged);
 
   const loadMoreBtn = document.getElementById('landing-load-more-btn');
   loadMoreBtn?.addEventListener('click', async () => {
@@ -147,14 +141,14 @@ function renderLandingStage() {
     const imgUri = _smallImageUri(card);
     return `
     <div class="landing-stage-item" draggable="true" data-uid="${entry.uid}">
-      <span class="landing-stage-handle" title="Drag to reorder">⠿</span>
+      <span class="landing-stage-handle" title="Drag to reorder">${uiIcon('grip')}</span>
       <span class="landing-stage-number">${i + 1}.</span>
       ${imgUri ? `<img class="landing-stage-thumb" src="${imgUri}" alt="" onerror="this.style.display='none'">` : ''}
       <div class="landing-stage-info">
         <div class="landing-stage-name">${escapeHtml(card.name)}</div>
         <div class="landing-stage-type">${escapeHtml(card.type_line || '')}</div>
       </div>
-      <button class="landing-stage-remove" title="Remove" onclick="removeLandingStaged('${entry.uid}')">×</button>
+      <button class="landing-stage-remove" title="Remove" onclick="removeLandingStaged('${entry.uid}')">${uiIcon('close')}</button>
     </div>`;
   }).join('');
 
@@ -165,6 +159,11 @@ function renderLandingStage() {
 /* HTML5 drag reorder, as initDragDrop() in ui-timestamp.js, but of the local _landingStaged array. */
 function _initLandingStageDrag(container) {
   let draggedEl = null;
+  const commitOrder = () => {
+    const order = [...container.querySelectorAll('.landing-stage-item')].map(el => el.dataset.uid);
+    _landingStaged.sort((a, b) => order.indexOf(a.uid) - order.indexOf(b.uid));
+    renderLandingStage();
+  };
 
   container.querySelectorAll('.landing-stage-item').forEach(item => {
     item.addEventListener('dragstart', (e) => {
@@ -176,9 +175,7 @@ function _initLandingStageDrag(container) {
     item.addEventListener('dragend', () => {
       item.classList.remove('ts-dragging');
       container.querySelectorAll('.landing-stage-item').forEach(el => el.classList.remove('ts-dragover'));
-      const order = [...container.querySelectorAll('.landing-stage-item')].map(el => el.dataset.uid);
-      _landingStaged.sort((a, b) => order.indexOf(a.uid) - order.indexOf(b.uid));
-      renderLandingStage();
+      commitOrder();
     });
 
     item.addEventListener('dragover', (e) => {
@@ -195,6 +192,8 @@ function _initLandingStageDrag(container) {
 
     item.addEventListener('dragleave', () => item.classList.remove('ts-dragover'));
   });
+
+  bindTouchReorder(container, '.landing-stage-item', '.landing-stage-handle', commitOrder);
 }
 
 /* Add one staged card to the battlefield by the sandbox add path. Split / MDFC cards take their first face so

@@ -168,7 +168,7 @@ function tutorialPageHtml() {
     <div class="tutorial-layout">
       <section class="tutorial-section">
         <h3>Build the board</h3>
-        <p>Use Card Search to find a card, then press the plus button to add it to the battlefield. Turn on Search Tokens when you need token cards, and use the player tabs above the battlefield to switch boards or add another player.</p>
+        <p>Use Card Search to find a card, then choose it to add it to the battlefield. Turn on Search Tokens when you need token cards, and use the player tabs above the battlefield to switch boards or add another player.</p>
         <div class="tutorial-videos">${_tutorialVideoButtons([
           ['Build the Board',         'Build the Board.mov'],
           ['Build the Board (Tokens)', 'Build the Board (Tokens).mov'],

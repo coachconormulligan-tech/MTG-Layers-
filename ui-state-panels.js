@@ -245,7 +245,7 @@ function renderGameStatePanel() {
   if (Battlefield.triggerCounts.size > 0) {
     html += `<div class="gs-custom-row">
       <span class="gs-label" style="flex:1">Trigger Counts</span>
-      <button class="gs-add-btn" onclick="resetTriggerCounts()" title="Reset all once-per-turn trigger counts">↻ New Turn</button>
+      <button class="gs-add-btn" onclick="resetTriggerCounts()" title="Reset all once-per-turn trigger counts">New turn</button>
     </div>`;
   }
 

@@ -40,7 +40,7 @@ function openAnalyzeAbilities(permId) {
     closeFn: 'closeAnalyzeAbilities',
     bodyId: 'aa-modal-body',
     body: `
-      <p class="aa-intro">Each part of an ability is grouped by the layer it applies in. Hover either side to link them.</p>
+      <p class="aa-intro">Each part of an ability is grouped by the layer it applies in. ${isPhoneLayout() ? 'Tap a part to link it with its layer.' : 'Hover either side to link them.'}</p>
       <div class="aa-split">
         <div class="aa-pane-left">
           ${perm.imageUri ? `<img src="${escapeAttr(perm.imageUri)}" alt="${escapeAttr(perm.name)}" class="aa-card-img">` : ''}
@@ -481,7 +481,7 @@ function _aaRenderBreakdown() {
       const kind = block.abilityKind === 'triggered' ? 'triggered' : 'activated';
       container.innerHTML = `<div class="aa-empty"><strong>One-shot effect — no layer.</strong><br>This ${kind} ability resolves as a one-time action (drawing cards, gaining life, moving a card between zones, and the like). It doesn't create a continuous effect, so it never enters the CR 613 layer system.</div>`;
     } else {
-      container.innerHTML = `<div class="aa-empty">Select a highlighted ability on the left to see which CR 613 layer each part of it applies in.</div>`;
+      container.innerHTML = `<div class="aa-empty">Select a highlighted ability to see which CR 613 layer each part of it applies in.</div>`;
     }
     return;
   }

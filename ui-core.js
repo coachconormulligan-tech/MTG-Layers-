@@ -110,7 +110,7 @@ function openShortcutsHelp() {
   _openDialog(overlayId, 'modal shortcuts-help-modal', `
     <div class="modal-header">
       <h3>Keyboard shortcuts</h3>
-      <button class="modal-close" aria-label="Close">×</button>
+      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
     </div>
     <div class="modal-body">
       <table class="shortcuts-help-table">
@@ -138,6 +138,7 @@ function _doRenderAll() {
   renderExilePanel();
   renderZoneBar();
   renderInspector();
+  renderPhoneCardBar();
   decorateTargetPicks();   // "Pick" buttons beside the target lists (ui-targeting.js)
 }
 
@@ -162,6 +163,7 @@ function selectInspected(id) {
   renderTimestampPanel();
   renderCounterPanel();
   renderZoneBar();
+  renderPhoneCardBar();
   decorateTargetPicks();
 }
 
@@ -413,7 +415,7 @@ function _restoreFromData(data) {
 /* Download the current board as a JSON file. */
 function exportBoard() {
   const data = Battlefield.serialize();
-  if (!_boardHasContent(data)) { _showSBAToast('The board is empty — nothing to export.'); return; }
+  if (!_boardHasContent(data)) { _showSBAToast('The board is empty, so there is nothing to export.'); return; }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -671,7 +673,7 @@ function _copyToClipboard(text) {
    empty or the link would be too long. */
 async function shareBoard() {
   const data = Battlefield.serialize();
-  if (!_boardHasContent(data)) { _showSBAToast('The board is empty — nothing to share.'); return; }
+  if (!_boardHasContent(data)) { _showSBAToast('The board is empty, so there is nothing to share.'); return; }
 
   const payload = await _encodeBoardToPayload(_boardToLiteRecipe(data));
   const url = window.location.origin + window.location.pathname + '#' + BOARD_HASH_KEY + '=' + payload;
@@ -689,7 +691,7 @@ function _showShareTooLargeDialog() {
   const { modal, close } = _openDialog('share-too-large-overlay', 'modal confirm-modal', `
     <div class="modal-header">
       <h3>Board too large to share as a link</h3>
-      <button class="modal-close" aria-label="Close">×</button>
+      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
     </div>
     <div class="modal-body">
       <p>This board is too big to fit in a shareable link. Links have a practical
@@ -722,7 +724,7 @@ function _showShareLinkFallback(url) {
   const { modal, close } = _openDialog('share-link-fallback-overlay', 'modal confirm-modal', `
     <div class="modal-header">
       <h3>Copy share link</h3>
-      <button class="modal-close" aria-label="Close">×</button>
+      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
     </div>
     <div class="modal-body">
       <p>Your browser blocked automatic copying. Select the link below and copy it
@@ -749,8 +751,8 @@ function renderPlayerTabs() {
   container.innerHTML = Battlefield.players.map(player => `<button class="player-tab${player.id === Battlefield.activePlayerId ? ' active' : ''}" onclick="switchPlayer('${player.id}')">
       <span class="player-tab-name">${escapeHtml(player.name)}</span>
       <span class="player-tab-life">${player.gameState.currentLife}</span>
-      ${player.id !== 'player_0' ? `<span class="player-tab-remove" onclick="event.stopPropagation(); removePlayer('${player.id}')">&times;</span>` : ''}
-    </button>`).join('') + `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()">+</button>`;
+      ${player.id !== 'player_0' ? `<span class="player-tab-remove" onclick="event.stopPropagation(); removePlayer('${player.id}')" title="Remove this player">${uiIcon('close')}</span>` : ''}
+    </button>`).join('') + `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()" title="Add a player" aria-label="Add a player">${uiIcon('plus')}</button>`;
 }
 
 function switchPlayer(playerId) {
@@ -892,20 +894,14 @@ function renderSearchResults(cards) {
     return;
   }
 
-  let html = `<div class="search-results-header"><span class="search-count">${cards.length} result${cards.length !== 1 ? 's' : ''}</span><button class="search-close-btn" onclick="closeSearch()" title="Close search results">&#x2715; Close</button></div>`;
+  let html = `<div class="search-results-header"><span class="search-count">${cards.length} result${cards.length !== 1 ? 's' : ''}</span><button class="search-close-btn" onclick="closeSearch()" title="Close search results">Close</button></div>`;
   html += cards.map((card, i) => _searchResultCardHtml(card, i, 'Add to battlefield')).join('');
 
   if (hasMoreScryfallResults()) html += `<button class="btn-load-more" id="load-more-btn">Load more results…</button>`;
 
   results.innerHTML = html;
 
-  results.querySelectorAll('.btn-add-card').forEach((btn) => {
-    const idx = parseInt(btn.closest('.search-result-card').dataset.idx);
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      addCardToBattlefield(cards[idx]);
-    });
-  });
+  _bindSearchRows(results, cards, addCardToBattlefield);
 
   const loadMoreBtn = document.getElementById('load-more-btn');
   loadMoreBtn?.addEventListener('click', async () => {
@@ -1089,7 +1085,7 @@ function _renderDualOptionsContent() {
     <div class="modal modal-dual-options">
       <div class="modal-header">
         <h3>${escapeHtml(title)}</h3>
-        <button class="modal-close" onclick="closeDualOptionsPopup()">&times;</button>
+        <button class="modal-close" onclick="closeDualOptionsPopup()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div class="dual-opt-list">${optionsHtml}</div>

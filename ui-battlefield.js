@@ -17,9 +17,12 @@ const CARD_SIZE_KEY = 'layer-inspector-card-size';
 const CARD_SIZE_DEFAULT = 130;
 let _liveTextOn = true;
 let _bfCardSize = CARD_SIZE_DEFAULT;
+let _bfCardSizeChosen = false;       // the slider was used in this browser
 try {
   _liveTextOn = localStorage.getItem(LIVE_TEXT_KEY) !== 'off';
-  _bfCardSize = Math.min(300, Math.max(100, parseInt(localStorage.getItem(CARD_SIZE_KEY)) || CARD_SIZE_DEFAULT));
+  const saved = parseInt(localStorage.getItem(CARD_SIZE_KEY));
+  _bfCardSizeChosen = !!saved;
+  _bfCardSize = Math.min(300, Math.max(100, saved || CARD_SIZE_DEFAULT));
 } catch (e) { /* storage blocked: defaults */ }
 
 // The "Silver border" switch is a rule of the game, not a view setting: part of the board and an undo step.
@@ -34,10 +37,17 @@ function toggleLiveText() {
   renderBattlefield();
 }
 
+/* The width cards are drawn at: the slider's, or on a phone where it was never used, two cards to a row. */
+function applyBfCardSize() {
+  if (!_bfCardSizeChosen) _bfCardSize = isPhoneLayout() ? Math.min(180, Math.floor((window.innerWidth - 34) / 2)) : CARD_SIZE_DEFAULT;
+  document.documentElement.style.setProperty('--bf-card-w', _bfCardSize + 'px');
+}
+
 // While the slider moves only the width changes; on release the cards are redrawn (a large card gets the sharper image).
 function setBfCardSize(px, done) {
+  _bfCardSizeChosen = true;
   _bfCardSize = Math.min(300, Math.max(100, parseInt(px) || CARD_SIZE_DEFAULT));
-  document.documentElement.style.setProperty('--bf-card-w', _bfCardSize + 'px');
+  applyBfCardSize();
   if (!done) return;
   try { localStorage.setItem(CARD_SIZE_KEY, String(_bfCardSize)); } catch (e) { /* ignore */ }
   renderBattlefield();
@@ -140,7 +150,7 @@ function renderBattlefield() {
     return ctrl === Battlefield.activePlayerId;
   });
 
-  document.documentElement.style.setProperty('--bf-card-w', _bfCardSize + 'px');
+  applyBfCardSize();
   const markActive = (id, on) => { const btn = document.getElementById(id); if (btn) btn.classList.toggle('active', on); };
   markActive('live-text-btn', _liveTextOn);
   markActive('silver-border-btn', !!Battlefield.silverBorder);
@@ -154,7 +164,6 @@ function renderBattlefield() {
 
   if (perms.length === 0) {
     container.innerHTML = `<div class="bf-empty">
-      <div class="bf-empty-icon">+</div>
       <div>Search and add cards to begin inspection</div>
     </div>`;
     return;
@@ -448,8 +457,8 @@ function renderBattlefield() {
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       <div class="bf-card-overlay">${_live}</div>
       ${p._isEnchantPlayer && p._enchantedPlayerId ? `<div class="bf-card-spell-badge bf-card-enchant-player-badge">Enchanting: ${escapeHtml(Battlefield.getPlayerName(p._enchantedPlayerId))}</div>` : ''}
-      <button class="bf-card-remove" onclick="event.stopPropagation(); removePermanent('${p.id}')" title="Remove"> \u2014 </button>
-      ${!p.isManualEffect && !p.isSpell ? `<button class="bf-card-tap" onclick="event.stopPropagation(); toggleTapped('${p.id}')" ${_untapStop ? `disabled title="${escapeAttr(_untapStopText(_untapStop))}"` : `title="${p.tapped ? 'Untap' : 'Tap'}"`}>\u21BB</button>` : ''}
+      <button class="bf-card-remove" onclick="event.stopPropagation(); removePermanent('${p.id}')" title="Remove" aria-label="Remove">${uiIcon('close')}</button>
+      ${!p.isManualEffect && !p.isSpell ? `<button class="bf-card-tap" onclick="event.stopPropagation(); toggleTapped('${p.id}')" ${_untapStop ? `disabled title="${escapeAttr(_untapStopText(_untapStop))}"` : `title="${p.tapped ? 'Untap' : 'Tap'}"`}>${uiIcon('tap')}</button>` : ''}
       <button class="bf-card-more" onclick="event.stopPropagation(); openCardMenu(event, '${p.id}')" title="More actions (or right-click the card)">More</button>
       ${p.isRoom && p.roomFaces ? (() => {
         const unlockedCount = p.roomFaces.filter((_, i) => !p.roomLocked[i]).length;
@@ -460,17 +469,17 @@ function renderBattlefield() {
       })() : ''}
       ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Attacking') ? renderAttackedPlayerSelect(p) : ''}
       ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Blocking') ? renderBlockedAttackerSelect(p) : ''}
-      ${p.isToken ? '<div class="bf-card-token-badge">TOKEN</div>' : ''}
-      ${_cardFs?.copySource ? '<div class="bf-card-copy-badge">COPY</div>' : ''}
-      ${(p.isSpell || (p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility)) ? '<div class="bf-card-spell-badge">SPELL</div>' : ''}
-      ${p.isTriggeredAbility ? '<div class="bf-card-spell-badge bf-card-trigger-badge">TRIGGER</div>' : ''}
-      ${p._isCrewEffect ? '<div class="bf-card-spell-badge bf-card-crew-badge">CREWED</div>' : p._isSaddleEffect ? '<div class="bf-card-spell-badge bf-card-saddle-badge">SADDLED</div>' : p.isActivatedAbility ? '<div class="bf-card-spell-badge bf-card-activated-badge">ACTIVATED</div>' : ''}
-      ${Battlefield.isCommander(p.id) ? '<div class="bf-card-commander-badge">CMDR</div>' : ''}
-      ${p.classLevel ? `<div class="bf-card-class-badge">LVL ${p.classLevel}</div>` : ''}
-      ${p.isFaceDown ? `<div class="bf-card-facedown-badge">${p.faceDownMode === 'cloak' ? 'CLOAK' : p.faceDownMode === 'manifest' ? 'MANIFEST' : p.faceDownMode === 'plain' ? 'FACE DOWN' : 'MORPH'}</div>` : ''}
-      ${(p.stickers && p.stickers.length) ? `<div class="bf-card-sticker-badge" title="Stickers on this card" onclick="event.stopPropagation();openStickerModal('${p.id}')">STICKERS ${p.stickers.length}</div>` : ''}
-      ${p.phasedOut ? `<div class="bf-card-phased-badge" title="Treated as though it doesn't exist (rule 702.26)${p.phasedOutWith ? '. Phased out with what it is attached to' : ''}">PHASED OUT</div>` : ''}
-      ${hasSBA ? `<div class="bf-card-sba-badge" title="State-based action required">\u26a0</div>` : ''}
+      ${p.isToken ? '<div class="bf-card-token-badge">Token</div>' : ''}
+      ${_cardFs?.copySource ? '<div class="bf-card-copy-badge">Copy</div>' : ''}
+      ${(p.isSpell || (p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility)) ? '<div class="bf-card-spell-badge">Spell</div>' : ''}
+      ${p.isTriggeredAbility ? '<div class="bf-card-spell-badge bf-card-trigger-badge">Trigger</div>' : ''}
+      ${p._isCrewEffect ? '<div class="bf-card-spell-badge bf-card-crew-badge">Crewed</div>' : p._isSaddleEffect ? '<div class="bf-card-spell-badge bf-card-saddle-badge">Saddled</div>' : p.isActivatedAbility ? '<div class="bf-card-spell-badge bf-card-activated-badge">Activated</div>' : ''}
+      ${Battlefield.isCommander(p.id) ? '<div class="bf-card-commander-badge">Commander</div>' : ''}
+      ${p.classLevel ? `<div class="bf-card-class-badge">Level ${p.classLevel}</div>` : ''}
+      ${p.isFaceDown ? `<div class="bf-card-facedown-badge">${p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph'}</div>` : ''}
+      ${cardStickersHtml(p, _cardFs)}
+      ${p.phasedOut ? `<div class="bf-card-phased-badge" title="Treated as though it doesn't exist (rule 702.26)${p.phasedOutWith ? '. Phased out with what it is attached to' : ''}">Phased out</div>` : ''}
+      ${hasSBA ? `<div class="bf-card-sba-badge" title="State-based action required">${uiIcon('alert')}</div>` : ''}
       ${renderBfCounterBadges(p)}
     </div>`;
   }
@@ -523,8 +532,8 @@ function renderBattlefield() {
         <div class="bf-mutate-stack-cards">
           ${item.stackPerms.map((sp, idx) => {
             const isNonTop = idx !== 0;
-            const stackLabel = idx === 0 ? '<div class="bf-mutate-pos-badge">TOP</div>'
-              : (idx === item.stackPerms.length - 1 ? '<div class="bf-mutate-pos-badge bf-mutate-pos-bottom">BTM</div>' : '<div class="bf-mutate-pos-badge bf-mutate-pos-mid">MID</div>');
+            const stackLabel = idx === 0 ? '<div class="bf-mutate-pos-badge">Top</div>'
+              : (idx === item.stackPerms.length - 1 ? '<div class="bf-mutate-pos-badge bf-mutate-pos-bottom">Bottom</div>' : '<div class="bf-mutate-pos-badge bf-mutate-pos-mid">Middle</div>');
             // Non-top cards: add grayed class and block click
             let cardHtml = renderCardDiv(sp).replace('class="bf-card', `class="bf-card bf-card-in-stack${isNonTop ? ' bf-card-stack-non-top' : ''}`);
             // (Remove onclick from the top-level div for non-top cards)
@@ -1024,8 +1033,10 @@ function _showSBAToast(msg, variant) {
     toast = document.createElement('div');
     toast.id = 'sba-toast';
     toast.className = 'sba-toast';
-    document.getElementById('battlefield').parentElement.prepend(toast);
   }
+  // Over the battlefield; on a phone over whichever panel is showing.
+  const host = isPhoneLayout() ? document.body : document.getElementById('battlefield').parentElement;
+  if (toast.parentElement !== host) { host.prepend(toast); toast.offsetHeight; }
   toast.textContent = msg;
   toast.classList.toggle('sba-toast-success', variant === 'success');
   toast.classList.add('sba-toast-visible');

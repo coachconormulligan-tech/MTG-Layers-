@@ -41,7 +41,7 @@ function openSnapshotPopup(permId) {
         This is the state of the board as of the resolution of this ${kindLabel}.
         This is what the ability checks to determine what it applies to.
       </p>
-      <p class="snapshot-hint">Click a card on the left to see its final computed state at this moment on the right.</p>
+      <p class="snapshot-hint">Choose a card to see its final computed state at this moment.</p>
       <div class="snapshot-split">
         <div class="snapshot-board" id="snapshot-board-container"></div>
         <div class="snapshot-detail" id="snapshot-detail-container"></div>
@@ -178,15 +178,15 @@ function renderSnapshotBoard(container, snap) {
 
   function renderSnapBadges(p) {
     const parts = [];
-    if (p.isToken) parts.push('<div class="bf-card-token-badge">TOKEN</div>');
+    if (p.isToken) parts.push('<div class="bf-card-token-badge">Token</div>');
     if (p.isSpell || (p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility))
-      parts.push('<div class="bf-card-spell-badge">SPELL</div>');
-    if (p.isTriggeredAbility) parts.push('<div class="bf-card-spell-badge bf-card-trigger-badge">TRIGGER</div>');
-    if (p.isActivatedAbility) parts.push('<div class="bf-card-spell-badge bf-card-activated-badge">ACTIVATED</div>');
-    if (p._isCrewEffect) parts.push('<div class="bf-card-spell-badge bf-card-crew-badge">CREWED</div>');
-    if (p._isSaddleEffect) parts.push('<div class="bf-card-spell-badge bf-card-saddle-badge">SADDLED</div>');
+      parts.push('<div class="bf-card-spell-badge">Spell</div>');
+    if (p.isTriggeredAbility) parts.push('<div class="bf-card-spell-badge bf-card-trigger-badge">Trigger</div>');
+    if (p.isActivatedAbility) parts.push('<div class="bf-card-spell-badge bf-card-activated-badge">Activated</div>');
+    if (p._isCrewEffect) parts.push('<div class="bf-card-spell-badge bf-card-crew-badge">Crewed</div>');
+    if (p._isSaddleEffect) parts.push('<div class="bf-card-spell-badge bf-card-saddle-badge">Saddled</div>');
     if (p.isFaceDown) {
-      const m = p.faceDownMode === 'cloak' ? 'CLOAK' : p.faceDownMode === 'manifest' ? 'MANIFEST' : p.faceDownMode === 'plain' ? 'FACE DOWN' : 'MORPH';
+      const m = p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph';
       parts.push(`<div class="bf-card-facedown-badge">${m}</div>`);
     }
     return parts.join('');

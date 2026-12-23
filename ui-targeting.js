@@ -20,7 +20,7 @@ function renderCopyTargetSelect(sourceId) {
     const currentVal = effect.params._copyTargetZoneRef
       || (currentCopyName ? (zoneCards.find(zc => zc.name === currentCopyName)?.value || '') : '');
     return `<select class="ts-target-select" onchange="setCopyTargetFromZone('${sourceId}', this.value)" onclick="event.stopPropagation()">
-      <option value="">copy…</option>
+      <option value="">Copy…</option>
       ${zoneCards.map(zc => `<option value="${escapeAttr(zc.value)}" ${zc.value === currentVal ? 'selected' : ''}>${escapeHtml(zc.name)}</option>`).join('')}
     </select>`;
   }
@@ -28,7 +28,7 @@ function renderCopyTargetSelect(sourceId) {
   // The battlefield list: getCopyCandidates (cards-targeting.js), which tests/audit.js reads too.
   const { candidates, currentTarget } = getCopyCandidates(sourceId);
   return `<select class="ts-target-select" onchange="setCopyTargetFromBattlefield('${sourceId}', this.value)" onclick="event.stopPropagation()">
-    <option value="">copy\u2026</option>
+    <option value="">Copy\u2026</option>
     ${candidates.map(c => `<option value="${c.id}" ${c.id === currentTarget ? 'selected' : ''}>${escapeHtml(c.displayName)}</option>`).join('')}
   </select>`;
 }
@@ -117,7 +117,7 @@ function renderTargetSelect(sourceId) {
   const r = getTargetCandidates(sourceId, { kind: 'single' });
   if (r.blocked) return `<div class="ts-equip-blocked" style="color:#c44;font-size:0.85em;padding:2px 6px;">${r.blocked}</div>`;
   return `<select class="ts-target-select" onchange="setEffectTarget('${sourceId}', this.value)" onclick="event.stopPropagation()">
-    <option value="">${r.isAttached ? '\u2192 Unattach' : r.isNonTargeting ? '\u2192 choose\u2026' : '\u2192 target\u2026'}</option>
+    <option value="">${r.isAttached ? 'Unattach' : r.isNonTargeting ? 'Choose\u2026' : 'Target\u2026'}</option>
     ${_candidateOptions(r)}
   </select>`;
 }
@@ -134,7 +134,7 @@ function renderRefPermSelect(sourceId) {
   const finalStates = Battlefield.getAllFinalStates();
   const options = getRefCandidates(sourceId);   // cards-targeting.js, read by tests/harness.js too
   return `<select class="ts-target-select" onchange="setRefPerm('${sourceId}', this.value)" onclick="event.stopPropagation()">
-    <option value="">${pick.isTarget ? '\u2192 target\u2026' : '\u2192 choose\u2026'}</option>
+    <option value="">${pick.isTarget ? 'Target\u2026' : 'Choose\u2026'}</option>
     ${options.map(t => `<option value="${t.id}" ${t.id === current ? 'selected' : ''}>${escapeHtml(_refPermDisplayName(t, finalStates))}</option>`).join('')}
   </select>`;
 }
@@ -147,7 +147,7 @@ function renderChosenExileSelect(permId) {
   const options = Battlefield.exile.filter(e =>
     e.exiledWithId === permId && !e.isFaceDown && e.card && (!need.requireCreature || _isCreatureCardInZone(e.card, 'exile')));
   return `<select class="ts-target-select" onchange="setChosenExileCard('${permId}', this.value)" onclick="event.stopPropagation()">
-    <option value="">\u2192 choose card\u2026</option>
+    <option value="">Choose card\u2026</option>
     ${options.map(e => `<option value="${e.id}" ${e.id === current ? 'selected' : ''}>${escapeHtml(e.card.name)}</option>`).join('')}
   </select>`;
 }
@@ -177,7 +177,7 @@ function _playerPickSelect(sourceId, kind, prop, cls, setFn, label) {
    "each creature target opponent controls..."). */
 function renderTargetOpponentSelect(sourceId) {
   return _playerPickSelect(sourceId, 'opponent', '_targetOpponentPlayerId', 'ts-target-opponent', 'setTargetOpponent',
-    () => '\u2192 target opponent\u2026');
+    () => 'Target opponent\u2026');
 }
 
 function setTargetOpponent(sourceId, playerId) { Battlefield.setTargetOpponent(sourceId, playerId || null); _evaluateAndRender(); }
@@ -185,7 +185,7 @@ function setTargetOpponent(sourceId, playerId) { Battlefield.setTargetOpponent(s
 /* "Target player": any player, you included (Bazaar Trader: "target player gains control of target ... you control"). */
 function renderTargetPlayerSelect(sourceId) {
   return _playerPickSelect(sourceId, 'player', '_targetPlayerId', 'ts-target-player', 'setTargetPlayer',
-    p => `\u2192 ${p._chosenPlayerNotYou || p._playerPickLabel || 'target player'}\u2026`);
+    p => `${capitalizeFirst(p._chosenPlayerNotYou || p._playerPickLabel || 'target player')}\u2026`);
 }
 
 function setTargetPlayer(sourceId, playerId) { Battlefield.setTargetPlayer(sourceId, playerId || null); _evaluateAndRender(); }
@@ -193,7 +193,7 @@ function setTargetPlayer(sourceId, playerId) { Battlefield.setTargetPlayer(sourc
 /* "Enchant player": which player this curse/aura enchants (Curse of Conformity). */
 function renderEnchantedPlayerSelect(sourceId) {
   return _playerPickSelect(sourceId, 'enchanted', '_enchantedPlayerId', 'ts-target-player', 'setEnchantedPlayer',
-    () => '\u2192 enchanted player\u2026');
+    () => 'Enchanted player\u2026');
 }
 
 function setEnchantedPlayer(sourceId, playerId) { Battlefield.setEnchantedPlayer(sourceId, playerId || null); _evaluateAndRender(); }
@@ -204,7 +204,7 @@ function renderMultiTargetSelect(sourceId, maxTargets) {
   for (let i = 0; i < maxTargets; i++) {
     const r = getTargetCandidates(sourceId, { kind: 'multi', slotIndex: i });
     html += `<select class="ts-target-select ts-target-multi" onchange="setMultiTarget('${sourceId}', ${i}, this.value)">
-      <option value="">${r.isNonTargeting ? '\u2192 choose' : '\u2192 target'} ${i + 1}\u2026</option>
+      <option value="">${r.isNonTargeting ? 'Choose' : 'Target'} ${i + 1}\u2026</option>
       ${_candidateOptions(r)}
     </select>`;
   }
@@ -232,7 +232,7 @@ function setSlottedTarget(sourceId, slot, targetId) {
 function renderSlottedTargetSelect(sourceId, slot) {
   const r = getTargetCandidates(sourceId, { kind: 'slotted', slot });
   return `<select class="ts-target-select" onchange="setSlottedTarget('${sourceId}', ${slot}, this.value)" onclick="event.stopPropagation()">
-    <option value="">→ target ${slot + 1}…</option>
+    <option value="">Target ${slot + 1}…</option>
     ${_candidateOptions(r)}
   </select>`;
 }
@@ -255,7 +255,7 @@ function renderModalModeTargets(sourceId, activeModeIndices) {
       const modeLabel = mt ? (mt.length > 40 ? mt.substring(0, 37) + '...' : mt) : `Mode ${modeIdx + 1}`;
       html += `<select class="ts-target-select ts-target-multi" title="${escapeAttr(modeTexts[modeIdx] || '')}"
           onchange="setModalModeTarget('${escapeAttr(sourceId)}', ${modeIdx}, this.value${n > 1 ? ', ' + slot : ''})">
-        <option value="">${r.isNonTargeting ? '\u2192 choose' : '\u2192 target'}${n > 1 ? ' ' + (slot + 1) : ''} (${escapeHtml(modeLabel)})\u2026</option>
+        <option value="">${r.isNonTargeting ? 'Choose' : 'Target'}${n > 1 ? ' ' + (slot + 1) : ''} (${escapeHtml(modeLabel)})\u2026</option>
         ${_candidateOptions(r)}
       </select>`;
     }
@@ -275,6 +275,7 @@ function setModalModeTarget(sourceId, modeIndex, targetId, slotIndex) {
    it lights up the cards the list offers, and a click on one chooses it as the list would (its own
    onchange runs). No rule is decided here: the cards are the list's own options. */
 let _pickSelect = null;
+let _pickReturnView = null;   // the phone view the pick was started from
 
 function decorateTargetPicks() {
   _endTargetPick();
@@ -311,7 +312,13 @@ function _startTargetPick(sel, btn) {
   btn.classList.add('active');
   document.body.classList.add('bf-picking');
   cards.forEach(c => c.classList.add('bf-pick-ok'));
-  _showSBAToast('Click a highlighted card to choose it. Press Escape to cancel.', 'success');
+  if (isPhoneLayout()) {
+    // The list is in another view than the cards: there and back.
+    _pickReturnView = _phoneView;
+    showPhoneView('board');
+    cards[0].scrollIntoView({ block: 'center' });
+    _showSBAToast('Tap a highlighted card to choose it, or anywhere else to cancel.', 'success');
+  } else _showSBAToast('Click a highlighted card to choose it. Press Escape to cancel.', 'success');
 }
 
 /* Leaves pick mode. Returns true if it was on. */
@@ -323,6 +330,8 @@ function _endTargetPick() {
   document.querySelectorAll('.ts-pick-btn.active').forEach(b => b.classList.remove('active'));
   const toast = document.getElementById('sba-toast');
   if (toast) toast.classList.remove('sba-toast-visible');
+  if (_pickReturnView) showPhoneView(_pickReturnView);
+  _pickReturnView = null;
   return true;
 }
 

@@ -94,7 +94,7 @@ function renderTimestampPanel() {
 
     return `
     <div class="ts-item ${p.isManualEffect ? 'ts-item-manual' : ''}${p.isTriggeredAbility ? ' ts-item-trigger' : ''}${p.isActivatedAbility ? ' ts-item-activated' : ''}${p.isEmblem ? ' ts-item-emblem' : ''}${lasted && lasted.over ? ' ts-item-ended' : ''}" draggable="true" data-id="${p.id}">
-      <span class="ts-handle">⠿</span>
+      <span class="ts-handle" title="Drag to reorder">${uiIcon('grip')}</span>
       <span class="ts-number">${i + 1}.</span>
       <span class="ts-name">${escapeHtml(p.name)}${finalStates.get(p.id)?.copySource ? '<span class="ts-copy-label"> (Copy)</span>' : ''}${p.label ? ` <span class="ts-name-label">${escapeHtml(p.label)}</span>` : ''}${Battlefield.players.length > 1 && p.owner ? ` <span class="ts-player-badge">${escapeHtml(Battlefield.getPlayerName(p.owner))}</span>` : ''}</span>
       ${p.isGraveyardSource ? '<span class="ts-badge ts-badge-emblem">In graveyard</span>' : p.isEmblem ? '<span class="ts-badge ts-badge-emblem">Emblem</span>' : ''}
@@ -111,12 +111,12 @@ function renderTimestampPanel() {
         ${effInfo.hasCopyToken ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openCopyModal('${p.id}')" title="Select copy source">Copy</button>` : ''}
         ${pickers ? pickers.buttons : ''}
         ${showMutateBtn ? `<button class="ts-action-btn configure mutate-btn${inStack ? ' mutate-active' : ''}" onclick="event.stopPropagation(); openMutateModal('${p.id}')" title="Mutate">Mutate</button>` : ''}
-        ${inStack ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeMutate('${p.id}')" title="Remove from mutate stack">✕</button>` : ''}
+        ${inStack ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeMutate('${p.id}')" title="Remove from mutate stack">${uiIcon('close')}</button>` : ''}
         ${showBestowBtn ? `<button class="ts-action-btn configure bestow-btn${isBestowActive ? ' bestow-active' : ''}" onclick="event.stopPropagation(); openBestowModal('${p.id}')" title="Bestow">Bestow</button>` : ''}
-        ${isBestowActive ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeBestow('${p.id}')" title="Remove bestow">✕</button>` : ''}
+        ${isBestowActive ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeBestow('${p.id}')" title="Remove bestow">${uiIcon('close')}</button>` : ''}
         ${showImprintBtn ? renderImprintButton(p.id) : ''}
         ${p._linkedCardSlot ? renderLinkedCardButton(p.id) : ''}
-        ${showAbilityRemove ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeAbilityEffect('${p.id}')" title="Remove">✕</button>` : ''}
+        ${showAbilityRemove ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeAbilityEffect('${p.id}')" title="Remove">${uiIcon('close')}</button>` : ''}
       </div>
       ${pickers ? pickers.inputs : ''}
       ${p.hasXValue ? renderXValueInput(p) : ''}
@@ -131,7 +131,7 @@ function renderTimestampPanel() {
       ${_manualTapNoteHtml(p)}
       ${lasted ? lasted.lines.map(t => `<div class="ts-ended-note">${escapeHtml(t)}</div>`).join('') : ''}
       ${abilityButtonsHtml}
-      ${!hasAnyParsableAbility ? '<div class="ts-no-parse-label">no parsable abilities</div>' : ''}
+      ${!hasAnyParsableAbility ? '<div class="ts-no-parse-label">No parsable abilities</div>' : ''}
     </div>`;
   }).join('');
 
@@ -142,6 +142,11 @@ function renderTimestampPanel() {
 /* [KEY: DRAGDROP] */
 function initDragDrop(container) {
   let draggedEl = null;
+  const commitOrder = () => {
+    Battlefield.reorderTimestamps([...container.querySelectorAll('.ts-item')].map(el => el.dataset.id));
+    Battlefield.evaluate();
+    renderAll();
+  };
 
   container.querySelectorAll('.ts-item').forEach(item => {
     item.addEventListener('dragstart', (e) => {
@@ -153,10 +158,7 @@ function initDragDrop(container) {
     item.addEventListener('dragend', () => {
       item.classList.remove('ts-dragging');
       container.querySelectorAll('.ts-item').forEach(el => el.classList.remove('ts-dragover'));
-      const newOrder = [...container.querySelectorAll('.ts-item')].map(el => el.dataset.id);
-      Battlefield.reorderTimestamps(newOrder);
-      Battlefield.evaluate();
-      renderAll();
+      commitOrder();
     });
 
     item.addEventListener('dragover', (e) => {
@@ -174,6 +176,8 @@ function initDragDrop(container) {
 
     item.addEventListener('dragleave', () => item.classList.remove('ts-dragover'));
   });
+
+  bindTouchReorder(container, '.ts-item', '.ts-handle', commitOrder);
 }
 /* [END: DRAGDROP] */
 

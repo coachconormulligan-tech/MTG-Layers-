@@ -45,8 +45,8 @@ function _pseudoHeaderHtml(inspPerm) {
         ${inspPerm.illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(inspPerm.illustrator)}</div>` : ''}
       </div>
       ${inspPerm.imageUri ? `<img src="${inspPerm.imageUri}" class="insp-thumb" alt="">` : ''}
-      ${inspPerm.isTransformable ? `<button class="insp-flip-btn" onclick="flipCard('${inspPerm.id}')" title="Transform / Flip">\u21C4 Flip</button>` : ''}
-      ${inspPerm.isChooseableFace ? `<button class="insp-flip-btn" onclick="switchSplitFace('${inspPerm.id}')" title="Switch to other half">\u21C4 Switch Half</button>` : ''}
+      ${inspPerm.isTransformable ? `<button class="insp-flip-btn" onclick="flipCard('${inspPerm.id}')" title="Transform / Flip">Flip</button>` : ''}
+      ${inspPerm.isChooseableFace ? `<button class="insp-flip-btn" onclick="switchSplitFace('${inspPerm.id}')" title="Switch to other half">Switch half</button>` : ''}
     </div>`;
 }
 
@@ -63,6 +63,18 @@ function _refRowHtml(inspPerm, escape) {
   return `<div class="state-row"><span class="state-label">${escape ? escapeHtml(label) : label}:</span> ${renderRefPermSelect(inspPerm.id)}</div>`;
 }
 
+/* What an effect with no description of its own does, in words ("+3/+3", "Forest Saproling"). */
+function _effectWords(eff) {
+  const p = eff.params || {};
+  const signed = n => typeof n === 'number' && n < 0 ? `${n}` : `+${n}`;
+  if (p.power != null && p.toughness != null) {
+    return eff.type === EFFECT_TYPE.MODIFY_PT ? `${signed(p.power)}/${signed(p.toughness)}` : `${p.power}/${p.toughness}`;
+  }
+  if (typeof p.ability === 'string') return p.ability;
+  const words = [p.supertypes, p.types, p.subtypes, p.colors].filter(Array.isArray).flat();
+  return words.length ? words.join(' ') : eff.type.replace(/_/g, ' ');
+}
+
 /* "Effects Produced" section: pickersHtml (target / reference rows), then one row per effect. */
 function _effectsSectionHtml(spellEffects, inspPerm, pickersHtml) {
   let html = `<div class="insp-section">
@@ -77,7 +89,7 @@ function _effectsSectionHtml(spellEffects, inspPerm, pickersHtml) {
          : '(no target chosen)');
     html += `<div class="state-row">
           <span class="state-label">${escapeHtml(layerName)}:</span>
-          ${escapeHtml(capitalizeFirst(_replaceYouControl(eff.description || eff.type, eff.sourceId || inspPerm.id)))} → <em>${escapeHtml(targetName)}</em>
+          ${escapeHtml(capitalizeFirst(_replaceYouControl(eff.description || _effectWords(eff), eff.sourceId || inspPerm.id)))} → <em>${escapeHtml(targetName)}</em>
         </div>`;
   }
   return html + `</div></div></div>`;
@@ -159,9 +171,8 @@ function _renderInspectorBody() {
 
   if (!result) {
     panel.innerHTML = `<div class="insp-empty">
-      <div class="insp-empty-icon">?</div>
       <div>Select a permanent to inspect</div>
-      <div class="insp-empty-sub">Click a card on the battlefield</div>
+      <div class="insp-empty-sub">Choose a card on the battlefield</div>
     </div>`;
     return;
   }
@@ -179,8 +190,8 @@ function _renderInspectorBody() {
       ${perm?.illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(perm.illustrator)}</div>` : ''}
     </div>
     ${perm?.imageUri ? `<img src="${perm.imageUri}" class="insp-thumb" alt="">` : ''}
-    ${perm?.isTransformable ? `<button class="insp-flip-btn" onclick="flipCard('${perm.id}')" title="Transform / Flip">\u21C4 Flip</button>` : ''}
-    ${perm?.isChooseableFace ? `<button class="insp-flip-btn" onclick="openDualOptionsPopup('${perm.id}')" title="Choose half">\u21C4 Choose Half</button>` : ''}
+    ${perm?.isTransformable ? `<button class="insp-flip-btn" onclick="flipCard('${perm.id}')" title="Transform / Flip">Flip</button>` : ''}
+    ${perm?.isChooseableFace ? `<button class="insp-flip-btn" onclick="openDualOptionsPopup('${perm.id}')" title="Choose half">Choose half</button>` : ''}
   </div>`;
   }
 
@@ -199,7 +210,7 @@ function _renderInspectorBody() {
   if (perm?.isRoom && perm.roomFaces) {
     html += `<div class="insp-section insp-rooms-section">
       <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-        <span class="insp-section-arrow">\u25BC</span>
+        <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>Rooms</h3>
       </div>
       <div class="insp-section-body">
@@ -238,7 +249,7 @@ function _renderInspectorBody() {
     const statusClass = !layer.active ? 'layer-inactive' : appliesToInspected ? 'layer-changed' : 'layer-unchanged';
     return `<div class="insp-section ${statusClass} collapsed">
       <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-        <span class="insp-section-arrow">\u25BC</span>
+        <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">${layer.id}</span>
           ${escapeHtml(layer.name)}
@@ -264,7 +275,7 @@ function _renderInspectorBody() {
     const grpStatus = !grpActive ? 'layer-inactive' : grpApplies ? 'layer-changed' : 'layer-unchanged';
     html += `<div class="insp-section insp-layer-group ${grpStatus} collapsed">
       <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-        <span class="insp-section-arrow">\u25BC</span>
+        <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">7</span>
           Power/Toughness
@@ -285,7 +296,7 @@ function _renderInspectorBody() {
 
   html += `<div class="insp-section collapsed">
     <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
-      <span class="insp-section-arrow">\u25BC</span>
+      <span class="insp-section-arrow">${uiIcon('chevron')}</span>
       <h3>Base State (Printed Characteristics)</h3>
     </div>
     <div class="insp-section-body">
@@ -543,7 +554,7 @@ function openAllNamesPopup(quality) {
     <div class="modal ability-popup all-types-popup">
       <div class="modal-header">
         <h3>${escapeHtml(_allNamesQualityLabel(quality))}</h3>
-        <button class="modal-close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">&times;</button>
+        <button class="modal-close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div class="modal-section-title">Cards seen so far (${shown.length})</div>
@@ -589,7 +600,7 @@ function openAllTypesPopup(kind, subsList, excludedList) {
     <div class="modal ability-popup all-types-popup">
       <div class="modal-header">
         <h3>${escapeHtml(header)}</h3>
-        <button class="modal-close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">&times;</button>
+        <button class="modal-close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         ${subsHtml}

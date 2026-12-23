@@ -12,7 +12,7 @@ let _stkSheet = '';               // the sheet chosen in the pop-up
 let _stkPendingName = null;       // a name sticker waiting for its place: { text, where }
 
 /* A sheet's stickers from its Scryfall card: lines "{TK}{TK} — <ability>" and "{TK}{TK}{TK} — 4/4",
-   three name stickers in its name, and one art sticker. A name sticker may be two words ("Ancestral
+   three name stickers in its name, and three art stickers. A name sticker may be two words ("Ancestral
    Hot Dog Minotaur"): the first and last words are stickers and the words between are one. */
 function _stkParseSheet(card) {
   const name = card.name || '';
@@ -31,7 +31,7 @@ function _stkParseSheet(card) {
   const words = name.split(/\s+/).filter(Boolean);
   const names = words.length > 3 ? [words[0], words.slice(1, -1).join(' '), words[words.length - 1]] : words;
   for (const w of names) stickers.push({ kind: 'name', text: w, label: w });
-  stickers.push({ kind: 'art', text: name, label: name });
+  for (let art = 0; art < 3; art++) stickers.push({ kind: 'art', text: name, art, label: name });
   return { name, stickers };
 }
 
@@ -90,8 +90,8 @@ function _stkRender() {
   const stickers = h.obj.stickers || [];
   const listHtml = stickers.length
     ? stickers.map(s => `<div class="sticker-row">
+          ${stickerArtHtml(s)}
           <span class="sticker-row-label">${escapeHtml(stickerLabel(s))}</span>
-          ${s.sheet ? `<span class="dim sticker-row-meta">${escapeHtml(s.sheet)}</span>` : ''}
           <button class="btn btn-sm" data-sid="${escapeAttr(s.id)}" onclick="_stkRemove(this.dataset.sid)">Remove</button>
         </div>`).join('')
     : '<div class="dim" style="padding:4px 0">No stickers on this card.</div>';
@@ -103,10 +103,10 @@ function _stkRender() {
     sheetHtml = `<select class="sticker-sheet-select" onchange="_stkChooseSheet(this.value)">${opts}</select>`;
     const sheet = _stickerSheets.find(s => s.name === _stkSheet);
     if (sheet) {
-      const groups = [['name', 'Name stickers'], ['ability', 'Ability stickers'], ['pt', 'Power and toughness stickers'], ['art', 'Art sticker']];
+      const groups = [['name', 'Name stickers'], ['ability', 'Ability stickers'], ['pt', 'Power and toughness stickers'], ['art', 'Art stickers']];
       for (const [kind, title] of groups) {
         const btns = sheet.stickers.map((st, i) => st.kind !== kind ? '' :
-          `<button class="btn btn-sm${_stkPendingName && kind === 'name' && _stkPendingName.text === st.text ? ' btn-accent' : ''}" data-i="${i}" onclick="_stkPlace(this.dataset.i)">${escapeHtml(st.label)}</button>`).join('');
+          `<button class="sticker-pick${_stkPendingName && kind === 'name' && _stkPendingName.text === st.text ? ' active' : ''}" data-i="${i}" onclick="_stkPlace(this.dataset.i)">${stickerArtHtml({ ...st, sheet: sheet.name })}</button>`).join('');
         sheetHtml += `<div class="sticker-group-title">${title}</div><div class="sticker-sheet-buttons">${btns}</div>`;
       }
     }
@@ -162,6 +162,7 @@ function _stkPlace(i) {
   const spec = { kind: st.kind, sheet: sheet.name };
   if (st.kind === 'pt') { spec.power = st.power; spec.toughness = st.toughness; }
   else spec.text = st.text;
+  if (st.art) spec.art = st.art;
   _stkApply(() => Battlefield.addSticker(_stkTarget, spec));
 }
 

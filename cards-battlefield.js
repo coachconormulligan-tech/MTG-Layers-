@@ -3255,6 +3255,7 @@ const Battlefield = {
     if (s.kind === 'name') s.afterWords = Math.max(0, sticker.afterWords | 0);
     if (s.kind === 'pt') { s.power = parseInt(sticker.power, 10) || 0; s.toughness = parseInt(sticker.toughness, 10) || 0; }
     if (sticker.sheet) s.sheet = sticker.sheet;
+    if (s.kind === 'art' && sticker.art) s.art = sticker.art | 0;   // which of the sheet's three it is (for its picture only)
     if (!Array.isArray(h.obj.stickers)) h.obj.stickers = [];
     h.obj.stickers.push(s);
     return s;
