@@ -1257,8 +1257,14 @@ function parseCardEffects(permanent, card, opts = {}) {
   const _midAbilityConditions = new Set(); // indices of conditions that gate only part of an ability's effect
 
   let _condBearer = false;
+  // "If a source you control would deal damage …, it deals … instead" (Torbran), "if a triggered ability of … triggers, that ability triggers
+  // an additional time" (Harmonic Prodigy), "if a spell or ability an opponent controls causes you to discard this card" (Loxodon Smiter), "if a
+  // creature you control attacks" (Ekundu Cyclops): something that happens, not a state of the board. Read as a condition by the
+  // "you control" in it, it left a line that is always there out of the card's abilities.
+  const _EVENT_CLAUSE_RE = /\b(?:would|causes|triggers)\b|\bis tapped for mana\b|\battacks$/;
   function _parseCondition(condText) {
     const ct = condText.toLowerCase().trim();
+    if (_EVENT_CLAUSE_RE.test(ct)) return null;
     // "it is not true that [condition]" — the negation _splitConditionalBranches writes for an "Otherwise, …" branch. Unreadable inner
     // condition → null, like any other.
     const notMatch = ct.match(/^it is not true that\s+(.+)$/);
@@ -2364,6 +2370,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // An "if" inside a quoted ability belongs to that ability, not to the grant ("Sliver creatures you control have "When this creature
     // enters, Slivers you control get +1/+1 until end of turn if you're the monarch. …"" — Regal Sliver).
     if (_insideQuote(full, offset)) return match;
+    // "For each 1 damage that would be dealt to this creature, if it has a +1/+1 counter on it, …" (Rock Hydra): part of the replacement.
+    if (/^for each [^.,]*\bwould\b[^.,]*,$/i.test(full.slice(sentStart, offset).trim())) return match;
     // The "if" of a later sentence that changes nothing on the board ("… gets -4/-0 until end of turn. If you control a Wizard, draw a
     // card." — Chilling Trap) is no condition on the sentences before it.
     let gatesNothing = false;

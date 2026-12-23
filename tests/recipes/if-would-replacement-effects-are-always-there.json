@@ -1,0 +1,35 @@
+{
+ "name": "Replacement effects worded \"If … would …\" are always listed",
+ "notes": "CR 614.1, 603.2d: \"If a source you control would deal damage …, it deals … instead\" and \"If a triggered ability of … triggers, that ability triggers an additional time\" name an event, not a state of the board. Their words (\"you control\", \"an opponent controls\", \"has a +1/+1 counter\") were read as a condition, so the line was dimmed and missing from the abilities until the board met it. A real condition (\"If you have 3 or less life, …\", \"as long as you control a Forest\") stays one. Avatar of Hope is dimmed at 20 life.",
+ "steps": [
+  { "call": ["addPlayer", "Opponent"] },
+  { "add": "Torbran, Thane of Red Fell", "as": "t" },
+  { "add": "Harmonic Prodigy", "as": "h" },
+  { "add": "Bloodletter of Aclazotz", "as": "b" },
+  { "add": "Undergrowth Champion", "as": "u" },
+  { "add": "Teysa Karlov", "as": "k" },
+  { "add": "Loxodon Smiter", "as": "l" },
+  { "add": "War's Toll", "as": "w" },
+  { "add": "Rock Hydra", "as": "r" },
+  { "add": "Spiked Corridor // Torture Pit", "as": "s" },
+  { "call": ["toggleRoomLock", "@s", 1] },
+  { "add": "Avatar of Hope", "as": "a" },
+  { "add": "Kird Ape", "as": "e" }
+ ],
+ "asserts": [
+  { "conditional": "Torbran, Thane of Red Fell", "lines": {} },
+  { "perm": "Torbran, Thane of Red Fell", "final": { "abilities": ["If a red source you control would deal damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead."] } },
+  { "conditional": "Harmonic Prodigy", "lines": {} },
+  { "perm": "Harmonic Prodigy", "final": { "abilities": ["Prowess", "If a triggered ability of a Shaman or another Wizard you control triggers, that ability triggers an additional time."] } },
+  { "conditional": "Bloodletter of Aclazotz", "lines": {} },
+  { "conditional": "Undergrowth Champion", "lines": {} },
+  { "conditional": "Teysa Karlov", "lines": {} },
+  { "conditional": "Loxodon Smiter", "lines": {} },
+  { "conditional": "War's Toll", "lines": {} },
+  { "conditional": "Rock Hydra", "lines": {} },
+  { "conditional": "Spiked Corridor // Torture Pit", "lines": {} },
+  { "perm": "Spiked Corridor // Torture Pit", "final": { "abilities": ["If a source you control would deal noncombat damage to an opponent, it deals that much damage plus 2 instead."] } },
+  { "conditional": "Avatar of Hope", "lines": { "If you have 3 or less life": false } },
+  { "conditional": "Kird Ape", "lines": { "This creature gets +1/+2 as long as": false } }
+ ]
+}
