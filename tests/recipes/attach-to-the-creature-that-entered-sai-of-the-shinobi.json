@@ -1,0 +1,108 @@
+{
+ "name": "Sai of the Shinobi - \"attach this Equipment to it\" offers your creatures and attaches to the one picked",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. The ability did nothing when fired. Its first pick (Grizzly Bears) is replaced by a second (Runeclaw Bear); the opponent's Gray Ogre, a land and your creature with protection from artifacts are not offered; Argothian Enchantress's shroud does not matter, as nothing is targeted. It was equipped to Grizzly Bears by hand first, and the saved board keeps it on Runeclaw Bear.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p1"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Forest",
+   "as": "f",
+   "controller": "p1"
+  },
+  {
+   "add": "Tel-Jilad Archers",
+   "as": "t",
+   "controller": "p1"
+  },
+  {
+   "add": "Argothian Enchantress",
+   "as": "e",
+   "controller": "p1"
+  },
+  {
+   "add": "Sai of the Shinobi",
+   "as": "s",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    2,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "t1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Sai of the Shinobi (trigger)"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Runeclaw Bear",
+    "Argothian Enchantress"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "traits": [
+     "Equipped"
+    ]
+   }
+  }
+ ]
+}

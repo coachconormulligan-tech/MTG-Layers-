@@ -1,0 +1,133 @@
+{
+ "name": "Prison Term, Illusory Gains - \"attach this Aura to that creature\" offers the opponent's creatures it can be on",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. Prison Term (white) moves from Gray Ogre to Hill Giant; your Grizzly Bears and the opponent's Black Knight (protection from white) are not offered, the hexproof Gladecover Scout is. Illusory Gains (blue) offers Black Knight too, and takes the one picked, which stays in its list.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Black Knight",
+   "as": "k",
+   "controller": "p2"
+  },
+  {
+   "add": "Gladecover Scout",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Prison Term",
+   "as": "p",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@o"
+   ]
+  },
+  {
+   "fire": "@p",
+   "trigger": 2,
+   "as": "t1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@h"
+   ]
+  },
+  {
+   "add": "Illusory Gains",
+   "as": "i",
+   "controller": "p1"
+  },
+  {
+   "fire": "@i",
+   "trigger": 2,
+   "as": "t2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t2",
+    "@k"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Prison Term (trigger)"
+   },
+   "are": [
+    "Gray Ogre",
+    "Hill Giant",
+    "Gladecover Scout"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Illusory Gains (trigger)"
+   },
+   "are": [
+    "Gray Ogre",
+    "Hill Giant",
+    "Black Knight",
+    "Gladecover Scout"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gray Ogre",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Black Knight",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

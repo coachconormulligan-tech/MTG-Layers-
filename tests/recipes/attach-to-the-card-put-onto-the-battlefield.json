@@ -1,0 +1,139 @@
+{
+ "name": "Deathrender, Nim Deathmantle, Pre-War Formalwear, Sword of the Meek - attached to the card returned or put onto the battlefield",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. The player puts the card there; the pick then offers your nontoken creatures (Pre-War Formalwear: with mana value 3 or less). Sword of the Meek goes on the 1/1 that entered.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Colossal Dreadmaw",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "m",
+   "controller": "p1"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Deathrender",
+   "as": "x",
+   "controller": "p1"
+  },
+  {
+   "fire": "@x",
+   "trigger": 1,
+   "as": "t1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@b"
+   ]
+  },
+  {
+   "add": "Nim Deathmantle",
+   "as": "n",
+   "controller": "p1"
+  },
+  {
+   "fire": "@n",
+   "trigger": 1,
+   "as": "t2"
+  },
+  {
+   "add": "Pre-War Formalwear",
+   "as": "p",
+   "controller": "p1"
+  },
+  {
+   "fire": "@p",
+   "trigger": 0,
+   "as": "t3"
+  },
+  {
+   "add": "Sword of the Meek",
+   "as": "s",
+   "controller": "p1"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "t4"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t4",
+    "@m"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Deathrender (trigger)"
+   },
+   "are": [
+    "Colossal Dreadmaw",
+    "Grizzly Bears",
+    "Elvish Mystic"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Nim Deathmantle (trigger)"
+   },
+   "are": [
+    "Colossal Dreadmaw",
+    "Grizzly Bears",
+    "Elvish Mystic"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Pre-War Formalwear (trigger)"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Elvish Mystic"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Sword of the Meek (trigger)"
+   },
+   "are": [
+    "Elvish Mystic"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  }
+ ]
+}

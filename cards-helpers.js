@@ -354,6 +354,36 @@ function _triggerConditionCommaIndex(text) {
   return end < 0 ? idx : end;
 }
 
+/* What "it" / "that creature" is in a trigger that attaches its own Equipment or Aura: { words, group }, or null when the text does not
+   say so or the site has no such permanent.
+     "Whenever a legendary creature you control enters, you may attach this Equipment to it" (Hero's Blade, Prison Term): one the whole
+     condition describes, picked; so is a card the ability puts onto the battlefield (Deathrender, Nim Deathmantle, Pre-War Formalwear).
+     "Whenever a Samurai or Warrior you control attacks alone, …" (Ancestral Katana): group, as only one creature can be meant.
+   Null after "create", "manifest", "cloak" or "amass", which the site leaves to the player, and for "enchanted creature card" (Animate
+   Dead, _returnGraveyardEnchanted). "It" is the card only after "return this card … to the battlefield" (Sword of the Meek). */
+const _ATTACH_TO_PRONOUN_RE = /\battach (?:this (?:equipment|aura|card|permanent)|it(?= to that creature\b)) to (it|that creature)\b/i;
+function _attachPronounSubject(text, fullText) {
+  const m = text.match(_ATTACH_TO_PRONOUN_RE);
+  if (!m) return null;
+  const before = text.slice(0, m.index);
+  if ((before.match(/"/g) || []).length % 2) return null; // inside a quoted ability
+  if (/^attach it\b/i.test(m[0]) && !/\breturn this (?:card|equipment|aura)\b[^.]*\bto the battlefield\b/i.test(before)) return null;
+  if (/\b(?:creates?|manifests?|cloaks?|amass(?:es)?)\b|\benchanted creature card\b/i.test(before)) return null;
+  const head = String(fullText || '').trim().split('\n')[0].replace(/^[^{\n.;"\u2014]+\u2014\s*/, '');
+  const comma = _triggerConditionCommaIndex(head);
+  const cond = (comma >= 0 ? head.slice(0, comma) : head).replace(/^when(?:ever)?\s+/i, '');
+  const entered = cond.match(/^an?(?:other)?\s+(.+?)\s+enters\b/i);
+  if (entered) return { words: entered[1] };
+  const alone = cond.match(/^an?\s+(.+?\s+you\s+control)\s+attacks\s+alone$/i);
+  if (alone) return { words: `${alone[1]} attacking alone`, group: true };
+  // (A card from your graveyard is your own, so it comes back under your control: Nim Deathmantle.)
+  const yours = _enteredUnderYourControl(before) ||
+    (/\bput into your graveyard\b/i.test(cond) && /\breturn that card to the battlefield\b(?![^.]*\bunder\b)/i.test(before));
+  if (!yours) return null;
+  const named = _abilityTargetBefore(text, m.index);
+  return { words: named ? named.replace(/^target\s+/i, '') : 'nontoken creature you control' };
+}
+
 // "…base power becomes equal to that creature's power" / "… of target creature": the number
 // comes from another object, which the user picks after the ability is fired. The sentence is
 // rewritten to a plain "has base power 0" for the parser, and the returned spec says which of

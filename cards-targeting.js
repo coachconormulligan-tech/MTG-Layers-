@@ -561,10 +561,15 @@ function _singleTargetCandidates(sourceId) {
   const isReconfigure = isEquipment && sourcePerm && (sourcePerm.oracleText || '').toLowerCase().includes('reconfigure');
   const isAttached = isReconfigure && currentTarget;
 
+  // "Attach this Equipment to it" (Sai of the Shinobi): the creature is not targeted, but the Equipment or Aura has to be able to go on it.
+  const attaches = isNonTargeting && Battlefield.effects.some(e => e.sourceId === sourceId && e._attachMarker === 'attach')
+    ? Battlefield.getPermById(sourcePerm.abilitySourceId) : null;
+
   const candidates = [];
   for (const t of targets) {
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t);
+    if (attaches && t.id !== currentTarget && !_canBeAttachedTo(attaches, t, lookupState, snapStates || finalStates)) continue;
     const validAura = !auraRestriction || auraRestriction(tState);
     const tCtrlForEquip = t.controller || t.owner || 'player_0';
     const validEquip = !isEquipment || t.id === currentTarget || (tState.types.includes('Creature') &&
@@ -595,6 +600,40 @@ function _singleTargetCandidates(sourceId) {
     }
   }
   return { candidates, currentTarget, currentTargets: currentTarget ? [currentTarget] : [], isNonTargeting, isAttached };
+}
+
+/* Can an Aura or Equipment be attached to this permanent now (CR 301.5c, 303.4, 702.16c-d, 704.5p)? For an attaching that targets nothing
+   ("attach this Equipment to it"), whose picker lists only what it can be attached to. `lookupState` gives a permanent's state by id. */
+function _canBeAttachedTo(what, t, lookupState, states) {
+  if (!what || !t || what.id === t.id) return false;
+  const whatFs = lookupState(what.id), fs = lookupState(t.id);
+  const tState = _pickerState(fs, t);
+  const ctrl = what.controller || what.owner || 'player_0';
+  const own = _restrictionState(tState, fs, t);
+  const subtypes = whatFs ? (whatFs.subtypes || []) : (what.printedSubtypes || []);
+  if ((whatFs ? (whatFs.types || []) : (what.printedTypes || [])).includes('Creature')
+      && !((whatFs && whatFs.abilities) || []).some(a => /^reconfigure\b/i.test(String(a).trim()))) return false;
+  const enchant = what._auraRestriction || Battlefield.effects.find(e => e.sourceId === what.id && e.auraRestriction)?.auraRestriction;
+  const asAura = subtypes.includes('Aura') && (!enchant || enchant(tState))
+    && (!what._auraTargetRestriction || what._auraTargetRestriction(own, states, ctrl))
+    && (!what._enchantNeedsOtherAura || _hasOtherAuraAttached(t.id, what.id, states));
+  const onlyTo = _attachOnlyToRestriction(what);
+  const asEquipment = subtypes.includes('Equipment') && (tState.types.includes('Creature') || _equipMayBeOnNonCreature(what, tState.types))
+    && (!onlyTo || onlyTo(own, states, ctrl));
+  return (asAura || asEquipment) && !_isProtectedFromSource(fs || tState, whatFs, what, t);
+}
+
+/* The one creature a fired "attach this Equipment to the … attacking alone" (Ancestral Katana) means, as the board was when it was
+   fired, or null. */
+function _attachGroupMember(pseudo, marker) {
+  const states = _castTimeStates(pseudo) || Battlefield.getAllFinalStates();
+  const what = Battlefield.getPermById(pseudo.abilitySourceId);
+  const ctrl = pseudo.controller || pseudo.owner || 'player_0';
+  const found = Battlefield.permanents.filter(p => {
+    const fs = states.get(p.id);
+    return fs && _isPermanent(p) && marker.appliesTo(_restrictionState(_pickerState(fs, p), fs, p), states, ctrl, pseudo.id);
+  });
+  return found.length === 1 && _canBeAttachedTo(what, found[0], id => states.get(id), states) ? found[0].id : null;
 }
 
 /* One of the "up to N target" pickers. A permanent already in this slot stays valid whatever its

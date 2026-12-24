@@ -1838,9 +1838,10 @@ function auditFired(ctx, u, id) {
       if (!interp.test(st, p, ctx)) continue;
       // Shroud and hexproof (CR 702.18, 702.11): not targeting rules of the phrase, but of the game.
       const kws = keywordsOf(st);
-      if (kws.includes('shroud')) continue;
-      if (kws.includes('hexproof') && ctrlOf(st, p) !== sourceCtrl) continue;
-      // (Quoted units only: protection from the source, the permanent with the ability.)
+      // ("Attach this Equipment to it" targets nothing.)
+      if (kws.includes('shroud') && !u.attachTo) continue;
+      if (kws.includes('hexproof') && !u.attachTo && ctrlOf(st, p) !== sourceCtrl) continue;
+      // (Quoted units and "attach … to it" only: protection from the source, the permanent with the ability.)
       if (ctx.judgeProtection) {
         const prot = auditProtectedFrom(st, ctx.preStates.get(ctx.sourceId) || {});
         if (prot === null) { unjudged.push(p.id); continue; }
@@ -2168,6 +2169,7 @@ function auditUnit(ctx, u, fire) {
     // (An attach pair's witnesses are on the board before it is fired: a picker leaves out what
     // arrived after the ability.)
     if (u.attachPair) ctx = addAttachPairWitnesses(ctx);
+    if (u.attachTo) ctx = addAttachToWitnesses(ctx, u);
     // (Not for a mode of a modal spell: it was cast, and its board taken, before them.)
     if ((u.exchange || u.selfCopy) && u.modeIndex === undefined) ctx = addTargetingWitnesses(ctx);
     if (u.textChange && u.modeIndex === undefined) ctx = addTextChangeWitnesses(ctx);
@@ -2573,6 +2575,7 @@ function newUnit(kind, index, label, text, cls) {
     phrase: cls.phrase, excludeSource: cls.excludeSource, targetIndex: cls.targetIndex };
   if (cls.rules && cls.rules.length) u.rules = cls.rules;
   if (cls.attach) u.attach = cls.attach;
+  if (cls.attachTo) u.attachTo = true;
   if (cls.attachPair) Object.assign(u, { attachPair: cls.attachPair, phrase: cls.attachPair.what + ' / ' + cls.attachPair.to, targetIndex: cls.attachPair.whatIdx,
     expectKind: 'slotted', targets: [{ phrase: cls.attachPair.what, targetIndex: cls.attachPair.whatIdx }, { phrase: cls.attachPair.to, targetIndex: cls.attachPair.toIdx }] });
   // Several targets, or "up to N" (classifyTargets): one phrase per target of the text.
@@ -2585,6 +2588,53 @@ function newUnit(kind, index, label, text, cls) {
     phrase: cls.exchange.a ? cls.exchange.a.phrase + ' / ' + cls.exchange.b.phrase : cls.exchange.self + ' / ' + cls.exchange.b.phrase });
   if (cls.playerGroup) Object.assign(u, { playerGroup: cls.playerGroup, phrase: cls.playerGroup.clauses.map(c => c.phrase).join(' / ') });
   return u;
+}
+
+/* ─── "Whenever a creature you control enters, attach this Equipment to it" ───
+   (Sai of the Shinobi; "this Aura to that creature" — Prison Term.) Nothing is targeted: "it" is what the
+   trigger's condition describes, or a card the ability puts onto the battlefield (Deathrender), which can
+   only be a nontoken creature of yours. The site offers a pick, so its list is judged against those words,
+   read here from the text: hexproof and shroud do not count, protection from the card does (CR 702.16c-d),
+   on the board plus the exchange's witnesses, one with protection from artifacts and a creature of the
+   named kind on each side (addAttachToWitnesses). null for any other text, a token or manifest the ability
+   makes, and "attacks alone" (Ancestral Katana: no pick; its recipes assert it). */
+function classifyAttachToPronoun(text, fullText, typeLine) {
+  if (!/\b(?:equipment|aura)\b/i.test(typeLine)) return null;
+  const lower = String(text).replace(/’/g, "'").toLowerCase();
+  const m = lower.match(/\battach (?:this (?:equipment|aura|card)|it) to (?:it|that creature)\b/);
+  if (!m) return null;
+  const before = lower.slice(0, m.index);
+  if (/\bcreate|\bmanifest|\bcloak|\bamass|"|\benchanted creature card\b/.test(before)) return null;
+  if (/\battach it\b/.test(m[0]) && !/\breturn this card\b/.test(before)) return null;
+  const unit = (phrase) => ({ singular: true, phrase, excludeSource: true, targetIndex: m.index, attachTo: true });
+  const cond = String(fullText || '').replace(/’/g, "'").toLowerCase().split('\n')[0];
+  const entered = cond.match(/^whenever an? (.+?) enters(?: from your graveyard)?,/);
+  if (entered) return unit(entered[1]);
+  if (!/\b(?:put|return)\b[^.]*\bcard\b[^.]*\bbattlefield\b/.test(before)) return null;
+  const mv = before.match(/\bcreature card (with mana value \d+ or less)\b/);
+  return unit('nontoken creature you control' + (mv ? ' ' + mv[1] : ''));
+}
+function addAttachToWitnesses(ctx, u) {
+  const c1 = addTargetingWitnesses(ctx);
+  const named = (u.fullText.match(/\b[A-Z][a-z]+\b/g) || []).filter(w => subtypeWords().has(w.toLowerCase()) && !/^(?:Equipment|Aura)$/.test(w));
+  const small = /\b1\/1\b/.test(u.phrase);
+  const mk = (name, sub, text, pt, controller, role) => ({ role, controller, card: { name, layout: 'normal', type_line: 'Creature — ' + sub,
+    oracle_text: text, mana_cost: '{6}', cmc: 6, power: pt, toughness: pt, colors: ['G'], color_identity: ['G'], keywords: [] } });
+  const kind = named[named.length - 1] || 'Elemental', pt = small ? '1' : '2';
+  const added = [];
+  for (const w of [mk('Audit Entrant', kind, '', pt, 'p1', 'your creature of the named kind'),
+    mk('Audit Entrant', kind, '', pt, 'p2', "opponent's creature of the named kind"),
+    mk('Audit Rustproof', kind, 'Protection from artifacts', pt, 'p1', 'your creature with protection from artifacts'),
+    mk('Audit Rustproof', kind, 'Protection from artifacts', pt, 'p2', "opponent's creature with protection from artifacts")]) {
+    const c = w.controller === 'p2' ? Battlefield.players[1].id : 'player_0';
+    Battlefield.activePlayerId = c;
+    const p = Battlefield.addPermanent(w.card, { suppressPrompt: true, controller: c, owner: c });
+    roleOf.set(p.id, w.role);
+    added.push(p);
+  }
+  Battlefield.activePlayerId = 'player_0';
+  Battlefield._invalidate();
+  return Object.assign({}, c1, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard(), universe: c1.universe.concat(added) });
 }
 
 /* ─── "Attach target Equipment you control to target creature you control" ───
@@ -4559,7 +4609,7 @@ function auditFace(card, faceIndex) {
       if (plan.skip) { skip(kind, ab.index, '', stripReminder(ab.effectText), plan.skip); continue; }
       const text = stripReminder(plan.text);
       if (ROUNDTRIP) { run(newUnit(kind, ab.index, plan.label, text, {}), plan.fire); continue; }
-      const cls = classifyUnitText(text);
+      const cls = (kind === 'trigger' && classifyAttachToPronoun(text, stripReminder(ab.fullText || ''), typeLine)) || classifyUnitText(text);
       if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip(kind, ab.index, plan.label, text, cls.skip); continue; }
       if (cls.attach && !attachIsSource(cls.attach, kind, stripReminder(ab.fullText || ''), typeLine, rec.name, text)) { skip(kind, ab.index, plan.label, text, 'attach-not-the-source'); continue; }
       if (!resolveItRules(cls, kind, stripReminder(ab.fullText || ''), rec.name)) { skip(kind, ab.index, plan.label, text, 'requirement-of-another'); continue; }

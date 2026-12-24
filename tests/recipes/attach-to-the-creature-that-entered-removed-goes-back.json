@@ -1,0 +1,66 @@
+{
+ "name": "Ronin Warclub - removing the fired ability puts the Equipment back where it was",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. Equipped to Grizzly Bears by hand; the trigger moves it to Runeclaw Bear; removing the trigger puts it back.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p1"
+  },
+  {
+   "add": "Ronin Warclub",
+   "as": "s",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    2,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "t1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@t1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 3,
+    "traits": [
+     "Equipped"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

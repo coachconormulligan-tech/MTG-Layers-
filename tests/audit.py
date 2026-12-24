@@ -136,6 +136,13 @@ each list against its target's words. Check 1: nothing changes with neither or o
 alone (with what that Aura was on before), and likewise each listed Aura or Equipment with the first of
 slot 2; clearing both must put the board back (attach-not-undone). "Any number of Equipment" is skipped.
 
+"Whenever a creature you control enters, [you may] attach this Equipment / this Aura to it / that creature"
+(Sai of the Shinobi, Prison Term) is a unit too although it targets nothing (classifyAttachToPronoun): the
+site offers a pick, checked against the words of the trigger's condition, or "nontoken creature you
+control" for a card the ability puts onto the battlefield (Deathrender). Hexproof and shroud do not count,
+protection from the card does, judged on the board plus witnesses for these and a creature of the named
+kind on each side; each pick must change that creature alone.
+
 "Exchange control of two target creatures", "... of target X and [another] target Y", "... of this creature
 and [up to one] target Y" (Switcheroo, Oko, Thief of Crowns, Gilded Drake) is a unit too (classifyExchange,
 auditFiredExchange in tests/audit.js): the site's Exchange pop-up, Permanent A and Permanent B

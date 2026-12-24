@@ -1,0 +1,74 @@
+{
+ "name": "Ancestral Katana - removing the fired ability puts it back",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. Equipped to Grizzly Bears before; the Retainer attacks alone.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Devoted Retainer",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Ancestral Katana",
+   "as": "k",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@k",
+    2,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@d"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "t1"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@t1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Devoted Retainer",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

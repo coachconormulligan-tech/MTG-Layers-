@@ -1,0 +1,45 @@
+{
+ "name": "Ancestral Blade, Conductive Machete - a token or manifest the ability makes gets no pick",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. The site makes no tokens (Conor, 2026-12-23: tokens left alone); the Equip ability does it.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Ancestral Blade",
+   "as": "a",
+   "controller": "p1"
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "t1"
+  },
+  {
+   "add": "Conductive Machete",
+   "as": "c",
+   "controller": "p1"
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "t2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  }
+ ]
+}

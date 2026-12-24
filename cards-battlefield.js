@@ -760,6 +760,18 @@ const Battlefield = {
     // A pronoun made the pick that stands for a card put onto the battlefield under your control ("put a commander you own … onto the
     // battlefield. It gains haste" — Hellkite Courser): that card, not the source, even when the trigger is the source's own.
     let pickForPutCard = false;
+    // "Whenever a creature you control enters, you may attach this Equipment to it" (Sai of the Shinobi), "… attach this Aura to that creature"
+    // (Prison Term): picked from what the condition describes, or, attacking alone, the one creature it can be (Ancestral Katana: no pick, and
+    // firing it is paying). The attaching is an _attachMarker's, as for a target (cards-parser.js, _applyFiredAttach).
+    if (kind === 'trigger' && ['Aura', 'Equipment'].some(t => (sourcePerm._copied ? sourcePerm._copied.card.subtypes : sourcePerm.printedSubtypes || []).includes(t))) {
+      const subject = _attachPronounSubject(parsedEffectText, fullText);
+      if (subject) {
+        parsedEffectText = parsedEffectText.replace(_ATTACH_TO_PRONOUN_RE, (whole, pronoun) =>
+          whole.slice(0, -pronoun.length).replace(/^(attach) it\b/i, '$1 this card') + (subject.group ? `the ${subject.words}` : guessTarget(subject.words)));
+        if (subject.group) parsedEffectText = parsedEffectText.replace(/you may pay [^.]+\.\s*When you do,?\s*(?=attach\b)/i, '');
+        else { didItConversion = true; pickForPutCard = true; }
+      }
+    }
     // "… gain control of the other creature" (Charisma), "that creature doesn't untap …" (Neko-Te): not the creature the source is attached
     // to but the one it fought, which the site does not know: picked, and never the attached one.
     if (kind === 'trigger' && _triggerNamesOtherCreature(fullText)) {
@@ -1170,6 +1182,8 @@ const Battlefield = {
     this.updateLabels();
     // "This creature phases out", "All permanents you control phase out": done as it resolves.
     if (newEffects.some(e => e._phaseWho)) this._applyFiredPhase(pseudoPerm.id);
+    // "… attacks alone, … attach this Equipment to it" (Ancestral Katana): likewise. (A restore has the attachment and its record saved.)
+    if (newEffects.some(e => e._attachGroup) && !this._restoringBoard) this._applyFiredAttach(pseudoPerm.id);
     return pseudoPerm;
   },
 
@@ -2573,7 +2587,7 @@ const Battlefield = {
     const toEff = marks.find(e => e._attachMarker === 'attach');
     const what = whatEff ? whatEff.targetId : pseudo.abilitySourceId;
     // ("Attach it to this creature" — Ogre Geargrabber: the source is what it is attached to.)
-    const to = toEff ? toEff.targetId : whatEff && whatEff._attachToSource ? pseudo.abilitySourceId : null;
+    const to = toEff ? (toEff._attachGroup ? _attachGroupMember(pseudo, toEff) : toEff.targetId) : whatEff && whatEff._attachToSource ? pseudo.abilitySourceId : null;
     const made = pseudo._attach;
     if (made && (made.what !== what || made.to !== to)) this._undoFiredAttach(pseudo);
     if (what && to && what !== to && !pseudo._attach && this.getPermById(what)) {

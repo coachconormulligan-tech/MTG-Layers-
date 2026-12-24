@@ -1,0 +1,156 @@
+{
+ "name": "Hero's Blade, Obsidian Battle-Axe, Doc Ock's Tentacles - only what the whole condition describes is offered",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. \"A legendary creature you control enters\": not your other creatures, not an opponent's legend. \"A Warrior creature enters\": an opponent's Warrior too. \"With mana value 5 or greater\". With several commas, \"a Hamster, Mouse, Rat, or Squirrel you control\" (Sword of the Squeak).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "i",
+   "controller": "p1"
+  },
+  {
+   "add": "Colossal Dreadmaw",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Typhoid Rats",
+   "as": "t",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Kytheon, Hero of Akros",
+   "as": "k",
+   "controller": "p2"
+  },
+  {
+   "add": "Hero's Blade",
+   "as": "h",
+   "controller": "p1"
+  },
+  {
+   "fire": "@h",
+   "trigger": 1,
+   "as": "t1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@i"
+   ]
+  },
+  {
+   "add": "Obsidian Battle-Axe",
+   "as": "x",
+   "controller": "p1"
+  },
+  {
+   "fire": "@x",
+   "trigger": 1,
+   "as": "t2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t2",
+    "@g"
+   ]
+  },
+  {
+   "add": "Doc Ock's Tentacles",
+   "as": "y",
+   "controller": "p1"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "as": "t3"
+  },
+  {
+   "add": "Sword of the Squeak",
+   "as": "z",
+   "controller": "p1"
+  },
+  {
+   "fire": "@z",
+   "trigger": 1,
+   "as": "t4"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Hero's Blade (trigger)"
+   },
+   "are": [
+    "Isamaru, Hound of Konda"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Obsidian Battle-Axe (trigger)"
+   },
+   "are": [
+    "Goblin Piker"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Doc Ock's Tentacles (trigger)"
+   },
+   "are": [
+    "Colossal Dreadmaw"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Sword of the Squeak (trigger)"
+   },
+   "are": [
+    "Typhoid Rats"
+   ]
+  },
+  {
+   "perm": "Isamaru, Hound of Konda",
+   "final": {
+    "power": 5,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 4,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

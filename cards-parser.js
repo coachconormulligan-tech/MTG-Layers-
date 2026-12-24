@@ -6987,7 +6987,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // A condition on the line ("if the gift was promised", "When you do") gets no toggle: attaching is done only once a target is picked.
   if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
     const _attSrc = Battlefield.getPermById(permanent.abilitySourceId);
-    const _attSubs = (_attSrc && _attSrc.printedSubtypes) || [];
+    const _attSubs = (_attSrc && (_attSrc._copied ? _attSrc._copied.card.subtypes : _attSrc.printedSubtypes)) || [];
     const _attFull = String(permanent.abilityFullText || '');
     const _becomesAura = /\bbecomes an aura\b/i.test(oracle);
     const _attIsAttachment = _attSubs.includes('Equipment') || _attSubs.includes('Aura') || _becomesAura;
@@ -7028,6 +7028,18 @@ function parseCardEffects(permanent, card, opts = {}) {
       const isSelf = /^it$/i.test(what) ? (_attIsAttachment && (permanent.isActivatedAbility || _attCondIsSelf || _becomesAura)) : (_attIsAttachment && _attSelfRe.test(what));
       if (!isSelf) continue;
       mkMarker(toBuilt, toText, 'attach', attM.index);
+    }
+    // "Attach this Equipment to the Samurai or Warrior you control attacking alone" (Ancestral Katana, as _addAbilityPseudo writes it): no
+    // picker, as there is one such creature or none (_attachGroup; _attachGroupMember finds it).
+    const attachAloneRe = /\battach\s+(this\s+[a-z]+|~)\s+to\s+the\s+([^.;]+?\s+attacking\s+alone)\s*(?=[.;]|$)/gi;
+    while ((attM = attachAloneRe.exec(oracle)) !== null) {
+      if (!_attIsAttachment || !_attSelfRe.test(attM[1])) continue;
+      const built = buildAppliesToFromText('each ' + attM[2]);
+      if (!built.fn) continue;
+      pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 },
+        { appliesTo: built.fn, scope: 'global', selfTarget: false },
+        `Attach ${attM[1]} to the ${attM[2]}.`,
+        { _oraclePos: attM.index, _attachMarker: 'attach', _attachGroup: true });
     }
     // "Gain control of target Equipment an opponent controls until end of turn. Attach it to this creature." (Ogre Geargrabber): the
     // target named before is attached to the ability's source. One marker, the same pick as that target (_pronounTarget: no picker).

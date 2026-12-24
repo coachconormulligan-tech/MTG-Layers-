@@ -1,0 +1,81 @@
+{
+ "name": "An Equipment that is a creature can be attached to nothing; a copy of Sai of the Shinobi attaches itself",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. Sydri, Galvanic Genius makes Stormrider Rig a creature before its trigger is fired: the pick is empty (CR 301.5c). Sculpting Steel as a copy of Sai of the Shinobi has the same ability and goes on the creature itself.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Sai of the Shinobi",
+   "as": "s",
+   "controller": "p1"
+  },
+  {
+   "add": "Sculpting Steel",
+   "as": "c",
+   "controller": "p1"
+  },
+  {
+   "copy": [
+    "@c",
+    "@s"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@b"
+   ]
+  },
+  {
+   "add": "Stormrider Rig",
+   "as": "r",
+   "controller": "p1"
+  },
+  {
+   "add": "Sydri, Galvanic Genius",
+   "as": "y",
+   "controller": "p1"
+  },
+  {
+   "fire": "@y",
+   "activated": 0,
+   "as": "a1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a1",
+    "@r"
+   ]
+  },
+  {
+   "fire": "@r",
+   "trigger": 1,
+   "as": "t2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Stormrider Rig (trigger)"
+   },
+   "are": []
+  }
+ ]
+}

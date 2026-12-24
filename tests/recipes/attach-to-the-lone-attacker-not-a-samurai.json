@@ -1,0 +1,65 @@
+{
+ "name": "Ancestral Katana - a lone attacker that is no Samurai or Warrior does not get it",
+ "notes": "Memory: project_attach_to_the_creature_that_entered_2026-12-23. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Devoted Retainer",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Ancestral Katana",
+   "as": "k",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "t1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Devoted Retainer",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}
