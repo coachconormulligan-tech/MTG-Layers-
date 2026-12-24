@@ -1,0 +1,54 @@
+{
+ "name": "Exalted does nothing for an opponent's lone attacker",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. CR 702.83a: a creature you control.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Aven Squire",
+   "as": "q",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@q",
+   "trigger": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Aven Squire",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

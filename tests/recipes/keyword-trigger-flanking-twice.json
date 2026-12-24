@@ -1,0 +1,85 @@
+{
+ "name": "Cavalry Master: a second flanking triggers separately",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. CR 702.25b. The second instance was dropped as a duplicate (preventDuplicate, engine-apply.js), so Cavalry Master did nothing. The Bears have no flanking and are given none.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Cavalry Master",
+   "as": "m",
+   "controller": "p1"
+  },
+  {
+   "add": "Benalish Cavalry",
+   "as": "f",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "o",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b",
+    "@f"
+   ]
+  },
+  {
+   "fire": "@f",
+   "trigger": 0
+  },
+  {
+   "fire": "@f",
+   "trigger": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "triggers": "Benalish Cavalry",
+   "are": [
+    "Each creature without flanking blocking this creature gets -1/-1 until end of turn.",
+    "Each creature without flanking blocking this creature gets -1/-1 until end of turn."
+   ]
+  },
+  {
+   "triggers": "Grizzly Bears",
+   "are": []
+  }
+ ]
+}

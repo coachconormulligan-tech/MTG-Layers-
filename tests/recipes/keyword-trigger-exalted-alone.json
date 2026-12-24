@@ -1,0 +1,99 @@
+{
+ "name": "Exalted goes to your creature attacking alone, for each instance",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. CR 702.83. The Bears attack alone: Sublime Archangel's own exalted and the one she gives Aven Squire beside its own (three in all, the grant is a second instance) give them +3/+3. Neither source gets anything, and nothing is picked. Hill Giant declared afterwards changes nothing: the group is the one there was as each resolved.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Sublime Archangel",
+   "as": "s",
+   "controller": "p1"
+  },
+  {
+   "add": "Aven Squire",
+   "as": "q",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 1
+  },
+  {
+   "fire": "@q",
+   "trigger": 1
+  },
+  {
+   "fire": "@q",
+   "trigger": 2
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Aven Squire",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Sublime Archangel",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "triggers": "Aven Squire",
+   "are": [
+    "Each creature you control attacking alone gets +1/+1 until end of turn.",
+    "Each creature you control attacking alone gets +1/+1 until end of turn."
+   ]
+  }
+ ]
+}

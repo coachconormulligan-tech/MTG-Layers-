@@ -1,0 +1,66 @@
+{
+ "name": "Bushido N gives its own creature +N/+N",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. CR 702.45. Takeno's bushido 2 is fired: 3/3 to 5/5. Devoted Retainer's bushido 1 is not fired: 1/1, and +1/+1 from Takeno for its one point.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Takeno, Samurai General",
+   "as": "t",
+   "controller": "p1"
+  },
+  {
+   "add": "Devoted Retainer",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "fire": "@t",
+   "trigger": 0
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Takeno, Samurai General",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Devoted Retainer",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "triggers": "Takeno, Samurai General",
+   "are": [
+    "This creature gets +2/+2 until end of turn."
+   ]
+  }
+ ]
+}

@@ -355,19 +355,19 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
           // the anthems already there).
           const board = effect._resolutionBoard;
           const resolvedState = board && board.get(permId);
-          if (!resolvedState || !effect.appliesTo(resolvedState, board, ctrlForFilter)) return false;
+          if (!resolvedState || !effect.appliesTo(resolvedState, board, ctrlForFilter, effect.sourceId)) return false;
         } else if (effect._firedAtStates) {
           // Triggered/activated ability: check appliesTo against the frozen board state
           // captured at the moment the ability fired. That snapshot is authoritative for
           // determining which permanents qualify — live state only governs what happens to
           // them after the target set is locked in.
           const snapState = effect._firedAtStates.get(permId);
-          if (!snapState || !effect.appliesTo(snapState, allStates, ctrlForFilter)) return false;
+          if (!snapState || !effect.appliesTo(snapState, allStates, ctrlForFilter, effect.sourceId)) return false;
         } else if (effect.params && effect.params.massCopy && _massCopyCastStates(effect)) {
           // A spell's mass copy: the group is read off the board the spell was cast into (an
           // animated land is one of Mirrorweave's creatures; Layer 1 alone would miss it).
           const snapState = _massCopyCastStates(effect).get(permId);
-          if (!snapState || !effect.appliesTo(snapState, allStates, ctrlForFilter)) return false;
+          if (!snapState || !effect.appliesTo(snapState, allStates, ctrlForFilter, effect.sourceId)) return false;
         } else {
           const hasPrintedChangeling = (permanent.printedAbilities || []).some(a => /\bchangeling\b/i.test(a));
           const baseState = {
@@ -384,8 +384,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
               if (!baseState.subtypes.includes(ct)) baseState.subtypes.push(ct);
             }
           }
-          const baseMatches = effect.appliesTo(baseState, allStates, ctrlForFilter);
-          const currentMatches = effect.appliesTo(permState, allStates, ctrlForFilter);
+          const baseMatches = effect.appliesTo(baseState, allStates, ctrlForFilter, effect.sourceId);
+          const currentMatches = effect.appliesTo(permState, allStates, ctrlForFilter, effect.sourceId);
           if (!baseMatches && !currentMatches) return false;
           // Only the current state matches, so some effect changed the permanent: allow only if an effect with
           // an earlier timestamp that could change types/subtypes/colors applies to it (earlier spells count
@@ -408,7 +408,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
           }
         }
       } else {
-        if (!effect.appliesTo(permState, allStates, ctrlForFilter)) return false;
+        if (!effect.appliesTo(permState, allStates, ctrlForFilter, effect.sourceId)) return false;
       }
     }
   }
@@ -587,7 +587,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       const bTargetsASource = (B.scope === 'targeted' && !B.selfTarget &&
         (B.targetId === A.sourceId || (B.targetIds && B.targetIds.includes(A.sourceId))));
       const bGloballyAffectsASource = !bTargetsASource && B.appliesTo &&
-        B.appliesTo(aSourceState, allStates, getEffectControllerId(B, allStates));
+        B.appliesTo(aSourceState, allStates, getEffectControllerId(B, allStates), B.sourceId);
       if (bTargetsASource || bGloballyAffectsASource) return true;
     }
   }

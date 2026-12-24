@@ -1,0 +1,69 @@
+{
+ "name": "Fumiko the Lowblood: bushido X is the number of attacking creatures",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. Her sentence gave a bare \"Bushido\" with no number, so there was nothing to fire and Takeno counted 0. Two of the opponent's creatures attack: fired, Fumiko (3/2) is 5/4, and Takeno gives her +2/+2 more. One of the two stops attacking afterwards: what was fired stays +2/+2, Takeno's count follows to +1/+1.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Fumiko the Lowblood",
+   "as": "f",
+   "controller": "p1"
+  },
+  {
+   "add": "Takeno, Samurai General",
+   "as": "t",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@f",
+   "trigger": 2
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Fumiko the Lowblood",
+   "final": {
+    "power": 6,
+    "toughness": 5
+   }
+  }
+ ]
+}

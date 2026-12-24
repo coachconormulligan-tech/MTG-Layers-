@@ -1,0 +1,97 @@
+{
+ "name": "Knight of Valor: each creature without flanking blocking it",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. The activated ability; Mtenda Herder blocks it too and has flanking.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Knight of Valor",
+   "as": "w",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Mtenda Herder",
+   "as": "m",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Giant",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@m"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@m",
+    "@w"
+   ]
+  },
+  {
+   "fire": "@w",
+   "activated": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Mtenda Herder",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Craw Giant",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  }
+ ]
+}

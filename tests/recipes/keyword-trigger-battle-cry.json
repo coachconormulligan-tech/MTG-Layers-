@@ -1,0 +1,90 @@
+{
+ "name": "Battle cry gives each other attacking creature +1/+0",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. CR 702.91. Not Goblin Wardriver itself, nor the Hill Giant that stays home.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Goblin Wardriver",
+   "as": "w",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "o",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@o"
+   ]
+  },
+  {
+   "fire": "@w",
+   "trigger": 0
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Wardriver",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Gray Ogre",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

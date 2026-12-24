@@ -1,0 +1,147 @@
+{
+ "name": "Flanking weakens each creature without flanking that blocks it",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. CR 702.25. Hill Giant, blocking Benalish Cavalry, gets -1/-1. Not Mtenda Herder (it has flanking), nor Gray Ogre (it blocks the Bears), nor Craw Giant (not blocking).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Benalish Cavalry",
+   "as": "f",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "o",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Mtenda Herder",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Giant",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@g",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@h",
+    "@o"
+   ]
+  },
+  {
+   "fire": "@f",
+   "trigger": 0
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Mtenda Herder",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Gray Ogre",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Craw Giant",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Benalish Cavalry",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

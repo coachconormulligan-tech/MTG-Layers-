@@ -161,12 +161,14 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   // "For each creature blocking it [beyond the first]" (Rabid Elephant, Barreling Attack, Gang of
   // Elk): the blockers whose pick is that creature (blockingId, Battlefield.setBlockedAttacker;
   // Conor, 2026-12-05). "It" is the creature the effect is on, "this creature" the source.
+  // (A fired ability's combat counts are read once, as it resolves: CR 608.2h, 702.23b.)
+  const combatStates = (effect && effect._firedAtStates) || allStates;
   const blockersM = rawDesc.match(/^creatures? blocking (it|that creature|this creature)\b/);
   if (blockersM) {
     const on = blockersM[1] === 'this creature' ? sourceState : selfState;
     const id = on && on.permId;
     if (!id) return 0;
-    const n = [...allStates.values()].filter(st => st && (st.traits || []).includes('Blocking') && st.blockingId === id).length;
+    const n = [...combatStates.values()].filter(st => st && (st.traits || []).includes('Blocking') && st.blockingId === id).length;
     // ("… beyond the first" — Jungle Wurm.)
     return /\bbeyond the first\b/.test(rawDesc) ? Math.max(0, n - 1) : n;
   }
@@ -459,8 +461,8 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   if (/^points? of bushido (?:it|that creature) has$/.test(desc)) {
     let total = 0;
     for (const a of (selfState.abilities || [])) {
-      const m = String(a).match(/^bushido (\d+)\b/i);
-      if (m) total += parseInt(m[1], 10);
+      const m = String(a).match(/^bushido (?:(\d+)\b|X, where X is (?:the number of )?(.+?)\.?$)/i);
+      if (m) total += m[1] ? parseInt(m[1], 10) : _computeForEachCount(m[2], allStates, selfState, effect) || 0;
     }
     return total;
   }
@@ -476,6 +478,11 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     for (const [, st] of allStates) attacked.add(_attackedPlayerId(st));
     attacked.delete(null);
     return attacked.size;
+  }
+
+  // Melee, "for each opponent you attacked with a creature this combat": the different players your attackers are attacking.
+  if (/^opponents? you attacked with a creature this combat$/.test(desc)) {
+    return new Set([...combatStates.values()].filter(st => st && st.controller === ctrlId).map(_attackedPlayerId).filter(Boolean)).size;
   }
 
   // "other [type/subtype]" — the permanent being modified doesn't count itself (Rat Colony:

@@ -1369,7 +1369,19 @@ function buildAppliesToFromText(filterText) {
       _tinfo.cleaned = _tinfo.cleaned.slice(0, m.index).trim();
       break;
     }
+  } else {
+    // A group in combat with the source: "each creature blocking it" (Plague Wight), "each creature without flanking blocking this
+    // creature" (Knight of Valor), "each creature blocking or blocked by this creature" (Spitting Slug), "… blocking equipped creature".
+    const m = _tinfo.cleaned.match(/\s+(blocking (or blocked by )?(?:this [\w-]+|it|((?:equipped|enchanted) creature)))$/i);
+    if (m) {
+      _combatKind = m[2] ? 'either' : m[3] ? 'blockingAttached' : 'blocking'; _combatWords = m[1].toLowerCase();
+      _tinfo.cleaned = _tinfo.cleaned.slice(0, m.index).trim();
+    }
   }
+  // "… creature you control [that's] attacking alone" (exalted; Crowd of True Believers): the only creature attacking (CR 506.5), on the
+  // board a fired ability was fired on.
+  const _alone = /\s+(?:that's |that is )?attacking alone$/i.test(_tinfo.cleaned);
+  if (_alone) _tinfo.cleaned = _tinfo.cleaned.replace(/\s+(?:that's |that is )?attacking alone$/i, '').trim();
   // "Each creature you control but don't own" (Don Andres, the Renegade): yours by a control
   // effect, added by another player.
   const _notOwned = /\s+but (?:don't|do not) own(?=[\s,]|$)/i.test(_tinfo.cleaned);
@@ -1382,7 +1394,7 @@ function buildAppliesToFromText(filterText) {
   // Narrows the result's fn by one more test, asked first.
   const gate = (test) => {
     const innerFn = _result.fn;
-    _result.fn = (p, allStates, effectCtrl, sourceId) => test(p, allStates, effectCtrl, sourceId) && innerFn(p, allStates, effectCtrl);
+    _result.fn = (p, allStates, effectCtrl, sourceId) => test(p, allStates, effectCtrl, sourceId) && innerFn(p, allStates, effectCtrl, sourceId);
   };
   if (_namedM && _result.fn && !_result.isSelf) {
     const want = _namedM[2].trim().toLowerCase().replace(/’/g, "'");
@@ -1393,6 +1405,15 @@ function buildAppliesToFromText(filterText) {
     gate((p, allStates, effectCtrl) => !effectCtrl || _defendingPlayerIds(allStates, effectCtrl).has(p.controller));
   }
   if (_notYours && _result.fn && !_result.isSelf) gate((p, allStates, effectCtrl) => p.controller !== (effectCtrl || p.controller));
+  if (_alone && _result.fn && !_result.isSelf) {
+    const attacking = (st) => ((st && st.traits) || []).includes('Attacking');
+    gate((p, allStates, effectCtrl, sourceId) => {
+      const src = sourceId ? Battlefield.getPermById(sourceId) : null;
+      const board = (src && src._firedAtStates) || allStates;
+      return attacking(p) && !!board && [...board.values()].filter(attacking).length === 1;
+    });
+    if (_result.desc) _result.desc += ' attacking alone';
+  }
   if (_combatKind && _result.fn && !_result.isSelf) {
     gate((p, allStates, effectCtrl, sourceId) => _targetInCombatWith(p, _combatKind, sourceId, allStates, effectCtrl));
     _result.combatKind = _combatKind;

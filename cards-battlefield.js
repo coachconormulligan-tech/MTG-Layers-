@@ -172,6 +172,9 @@ const Battlefield = {
   extractTriggeredAbilities(abilities) {
     const result = [];
     for (let i = 0; i < abilities.length; i++) {
+      // Prowess, exalted, bushido, …: a line can have several, each with an index of its own.
+      const keywords = _keywordTriggers(abilities[i]);
+      if (keywords.length) { result.push(...keywords.map((k, n) => ({ index: i + 1000 * n, ...k, triggerLimit: null }))); continue; }
       const ab = _readAsTrigger(abilities[i]);
       // Strip any ability-word prefix ("Eminence — ") before parsing.
       // ("…, choose one and <effect>." and "…, choose one. If …" are modal headers only with "• …" lines below them.)
@@ -524,6 +527,10 @@ const Battlefield = {
     // convenience only: the ability does not target, flagged _nonTargetingSelection. A save replays the text as _THEN_IF_RE left it; a d20
     // result row is fired with its "10—19 | " label, which is not part of the effect.
     let parsedEffectText = effectText.replace(_D20_ROW_RE, '').replace(/\nIf (?:on resolution )?(?=[^,.\n]+,\s*[^.\n]*\b(?:gets?|gains?|has|have|becomes?|loses?)\b)/g, ' Then if ');
+    // "Whenever this creature becomes blocked, each creature blocking it gets -1/-1" (Plague Wight; Bob the Claymore, "equipped creature"):
+    // "it" is the creature the condition names, not the subject of "gets".
+    const blockedM = kind === 'trigger' && String(fullText || '').match(/^when(?:ever)?\s+(this creature|(?:equipped|enchanted) creature)\b[^,]*\bbecomes blocked\b/i);
+    if (blockedM) parsedEffectText = parsedEffectText.replace(/\b(each creature blocking) it(?=\s+(?:gets?|gains?|has|loses?|can't)\b)/i, `$1 ${blockedM[1].toLowerCase()}`);
     // The subject of such a "target <trigger subject>" is a guess ("target Pirate" for the "it" of Coercive Recruiter). Guesses are kept on
     // the pseudo-permanent so the parser restricts every other "target X" and none of these; a save carries them (savedGuesses).
     const guessedSubjects = new Set(savedGuesses || []);

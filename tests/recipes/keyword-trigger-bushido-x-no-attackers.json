@@ -1,0 +1,41 @@
+{
+ "name": "Fumiko the Lowblood: bushido X with nobody attacking is +0/+0",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Fumiko the Lowblood",
+   "as": "f",
+   "controller": "p1"
+  },
+  {
+   "add": "Takeno, Samurai General",
+   "as": "t",
+   "controller": "p1"
+  },
+  {
+   "fire": "@f",
+   "trigger": 2
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Fumiko the Lowblood",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  }
+ ]
+}

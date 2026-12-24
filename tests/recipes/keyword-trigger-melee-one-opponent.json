@@ -1,0 +1,80 @@
+{
+ "name": "Melee: two attackers on the same opponent are +1/+1",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Wings of the Guard",
+   "as": "m",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@m"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@m",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@b",
+    "p3"
+   ]
+  },
+  {
+   "fire": "@m",
+   "trigger": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Wings of the Guard",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

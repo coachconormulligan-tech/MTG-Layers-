@@ -1,0 +1,36 @@
+{
+ "name": "Melee with nobody attacking is +0/+0",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Wings of the Guard",
+   "as": "m",
+   "controller": "p1"
+  },
+  {
+   "fire": "@m",
+   "trigger": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Wings of the Guard",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

@@ -2464,6 +2464,11 @@ function subjectFace(card, faceIndex) {
             const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
             const st = unit.slice(at, s.end), head = noSelf ? null : selfHead(st, itOk, cardOk);
             itOk = !!head && !SELF_OTHER_OBJ.test(st.slice(st.indexOf(head.subj) + head.subj.length));
+            // (The card holding this ability alone: Elusive Otter's prowess, beside "Creatures with power less than this creature's power can't block it".)
+            if (head) head.alone = (t) => {
+              const only = addCard(withOracle(card, faceIndex, full), faceIndex, isSpell); boardOf = null;
+              return fireAbility(only, withText(ab, unit, unit.slice(0, at) + t + unit.slice(s.end)), kind, unit.slice(0, at) + t + unit.slice(s.end), Battlefield.getAllFinalStates(), null, () => boardSig(only.id));
+            };
             const after = noSelf || head ? null : selfAfterGroup(st);
             probe(kind, st, (t, setup) => {
               const u = unit.slice(0, at) + t + unit.slice(s.end);

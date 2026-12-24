@@ -422,9 +422,9 @@ function applyEffect(state, effect, context) {
         break;
       }
       if (ab) {
-        // Granted twice, most abilities stack (activated, triggered, ward); a static keyword
+        // Granted twice, most abilities stack (activated, triggered as exalted, flanking and battle cry are, ward); a static keyword
         // that does nothing more the second time is not added again.
-        const preventDuplicate = /^(?:flying|lifelink|double strike|first strike|trample|vigilance|deathtouch|hexproof|shroud|indestructible|defender|menace|reach|haste|flash|changeling|fear|intimidate|skulk|shadow|horsemanship|plainswalk|islandwalk|swampwalk|mountainwalk|forestwalk|flanking|phasing|undying|persist|infect|wither|battle cry|exalted|affinity|convoke|cascade|rebuke|partner)(?:\s*$|\s*\()/i.test(ab.toLowerCase().trimStart());
+        const preventDuplicate = /^(?:flying|lifelink|double strike|first strike|trample|vigilance|deathtouch|hexproof|shroud|indestructible|defender|menace|reach|haste|flash|changeling|fear|intimidate|skulk|shadow|horsemanship|plainswalk|islandwalk|swampwalk|mountainwalk|forestwalk|phasing|undying|persist|infect|wither|affinity|convoke|cascade|rebuke|partner)(?:\s*$|\s*\()/i.test(ab.toLowerCase().trimStart());
         if (!preventDuplicate || !state.abilities.includes(ab)) {
           if (_grantAbility(state, ab, changes, `Added ability "${ab}"`, effect) && /\bchangeling\b/i.test(ab)) state.hasChangeling = true;
         }

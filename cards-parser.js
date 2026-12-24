@@ -5622,7 +5622,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // A parameterized first ability ("ward {2}", "toxic 1") takes its cost
     let firstAbilityFull = firstAbility;
     if (PARAMETERIZED_KEYWORDS.has(haveMatch[2].toLowerCase())) {
-      const paramCostMatch = remainingText.match(/^\s*((?:\{[^}]+\})+|\d+)/);
+      // ("bushido X, where X is the number of attacking creatures", Fumiko the Lowblood: the number goes with it.)
+      const paramCostMatch = remainingText.match(/^\s*((?:\{[^}]+\})+|\d+|X, where X is [^,;]+)/i);
       if (paramCostMatch) firstAbilityFull = `${firstAbility} ${paramCostMatch[1]}`;
     }
     // "hexproof from [qualifier]" extends the keyword with the colour/quality ("gains hexproof from blue" → "Hexproof from blue").
@@ -7712,6 +7713,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           fullTypeText = fullTypeText.replace(/^(?:all|each|every)\s+/i, '');
           // Remove " until end of turn" and everything after
           fullTypeText = fullTypeText.replace(/\s+until end of turn[\s\S]*$/i, '');
+          // ("… for as long as you control this creature" — The Wretched: the condition is out already, its "for" is left.)
+          fullTypeText = fullTypeText.replace(/\s+for\s*[.,;]?\s*$/i, '');
           // Remove controller qualifiers
           fullTypeText = fullTypeText.replace(/\s+(?:(?:an?|target)\s+)?(?:opponent(?:'?s?)?\s+controls?|you\s+control)$/i, '');
           // Remove trailing punctuation/whitespace

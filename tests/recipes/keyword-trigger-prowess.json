@@ -1,0 +1,93 @@
+{
+ "name": "Prowess is fired, once for each instance",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. CR 702.108. Swiftspear (1/2) has prowess of its own and one from Bria, each offered and fired: 3/4. Hill Giant, given prowess by Bria but not fired, stays 3/3, as does Bria. A sentence that names prowess (Bria's second line) is no trigger, nor is a creature of the opponent given one.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Bria, Riptide Rogue",
+   "as": "c",
+   "controller": "p1"
+  },
+  {
+   "add": "Monastery Swiftspear",
+   "as": "s",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1
+  },
+  {
+   "fire": "@s",
+   "trigger": 2
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Monastery Swiftspear",
+   "final": {
+    "power": 3,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Bria, Riptide Rogue",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "triggers": "Monastery Swiftspear",
+   "are": [
+    "This creature gets +1/+1 until end of turn.",
+    "This creature gets +1/+1 until end of turn."
+   ]
+  },
+  {
+   "triggers": "Hill Giant",
+   "are": [
+    "This creature gets +1/+1 until end of turn."
+   ]
+  },
+  {
+   "triggers": "Grizzly Bears",
+   "are": []
+  },
+  {
+   "triggers": "Bria, Riptide Rogue",
+   "are": [
+    "This creature gets +1/+1 until end of turn.",
+    "Target creature you control can't be blocked this turn."
+   ]
+  }
+ ]
+}

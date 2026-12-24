@@ -265,6 +265,38 @@ function _readAsTrigger(line) {
   const instead = s.match(/^\s*If (enchanted ([\w-]+)) would ([^,.]+), instead sacrifice this (?:aura|card|enchantment) and that \2 (\S.*)$/i);
   return instead ? `When ${instead[1]} would ${instead[3]}, ${instead[1]} ${instead[4]}` : line;
 }
+// Keywords that are triggered abilities, each said as the rule it stands for: [the keyword, its trigger condition, its effect as the
+// parser reads it, and the rule's own words for that effect where they differ]. N is the keyword's number, or "X" with what X is (Fumiko the Lowblood). Exalted and flanking reach whoever is
+// attacking alone or blocking, so nothing is picked; flanking fired once covers every blocker it triggers for (CR 509.3d). Keywords
+// that only put counters somewhere stay the player's.
+const _KEYWORD_TRIGGERS = [
+  [/^prowess$/i, 'Whenever you cast a noncreature spell', () => 'this creature gets +1/+1 until end of turn'],                                  // CR 702.108a
+  [/^exalted$/i, 'Whenever a creature you control attacks alone', () => 'each creature you control attacking alone gets +1/+1 until end of turn',
+    'that creature gets +1/+1 until end of turn'],  // CR 702.83a
+  [/^bushido (\d+|X)$/i, 'Whenever this creature blocks or becomes blocked', n => `this creature gets +${n}/+${n} until end of turn`],           // CR 702.45a
+  [/^flanking$/i, 'Whenever this creature becomes blocked by a creature without flanking',
+    () => 'each creature without flanking blocking this creature gets -1/-1 until end of turn',
+    'the blocking creature gets -1/-1 until end of turn'],  // CR 702.25a
+  [/^battle cry$/i, 'Whenever this creature attacks', () => 'each other attacking creature gets +1/+0 until end of turn'],                       // CR 702.91a
+  [/^melee$/i, 'Whenever this creature attacks',
+    () => 'this creature gets +1/+1 until end of turn for each opponent you attacked with a creature this combat'],                             // CR 702.121a
+  [/^rampage (\d+|X)$/i, 'Whenever this creature becomes blocked',
+    n => `this creature gets +${n}/+${n} until end of turn for each creature blocking it beyond the first`],                                    // CR 702.23a
+];
+/* The triggered abilities the keywords of one line stand for, in order: "Flying; trample; rampage 4" has one, "Prowess, prowess" two, as
+   each instance triggers separately. None for a sentence that only names a keyword ("Creatures you control have prowess"). */
+function _keywordTriggers(line) {
+  const s = _stripReminderText(String(line || '')).trim().replace(/^\d+\+\s*\|\s*/, '').replace(/\.$/, '');
+  if (!s || /[":.\u2022\u2014\n]|\b(?:has|have|gains?|gets?|loses?|choose|counters?)\b/i.test(s)) return [];
+  const amount = s.match(/^(\w+ X)(, where X is [^,;]+)$/i);
+  return (amount ? [amount[1]] : s.split(/\s*[,;]\s*/)).flatMap(word => {
+    const entry = _KEYWORD_TRIGGERS.find(([re]) => re.test(word));
+    if (!entry) return [];
+    const [re, when, does, said] = entry;
+    const effect = does((word.match(re)[1] || '').toUpperCase()) + (amount ? amount[2] : '') + '.';
+    return [{ fullText: `${word.charAt(0).toUpperCase() + word.slice(1)} \u2014 ${when}, ${said ? said + '.' : effect}`, effectText: effect.charAt(0).toUpperCase() + effect.slice(1) }];
+  });
+}
 // "I, II — Choose one —" (Life of Toshiro Umezawa), "I, II, III — Choose one at random —" (Summon: Magus Sisters): a Saga chapter with
 // modes is fired, its mode and target picked then (Conor, 2026-12-23); every other chapter applies by its lore counter. Returns the
 // chapter's numbers, or null.

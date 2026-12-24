@@ -1,0 +1,115 @@
+{
+ "name": "Plague Wight: \"each creature blocking it\" is its blockers",
+ "notes": "Memory: project_keyword_triggers_prowess_exalted_2026-12-23. \"Blocking it\" was read only for a target, so a group of blockers was nobody. Hill Giant blocks the Wight; Gray Ogre blocks the Bears; Craw Giant does not block.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Plague Wight",
+   "as": "w",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Giant",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@o",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@w",
+   "trigger": 0
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Gray Ogre",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Craw Giant",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Plague Wight",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  }
+ ]
+}
