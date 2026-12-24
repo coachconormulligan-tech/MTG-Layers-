@@ -1,0 +1,108 @@
+{
+ "name": "Nogi, Nalia, Heir of the Wilds, Stalwart Pathlighter — an \"if\" the board shows is true",
+ "notes": "A full party, three Dragons, power 4, three different powers.",
+ "steps": [
+  {
+   "add": "Nogi, Draco-Zealot",
+   "as": "n"
+  },
+  {
+   "add": "Nalia de'Arnise",
+   "as": "a"
+  },
+  {
+   "add": "Heir of the Wilds",
+   "as": "h"
+  },
+  {
+   "add": "Stalwart Pathlighter",
+   "as": "p"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d1"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d2"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d3"
+  },
+  {
+   "add": "Prodigal Sorcerer"
+  },
+  {
+   "add": "Soul Warden"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Septic Rats",
+   "as": "r"
+  },
+  {
+   "fire": "@n",
+   "trigger": 1,
+   "as": "v"
+  },
+  {
+   "fire": "@a",
+   "trigger": 2,
+   "as": "w"
+  },
+  {
+   "fire": "@h",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "fire": "@p",
+   "trigger": 1,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Nogi, Draco-Zealot",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "subtypes": [
+     "Dragon"
+    ],
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "Deathtouch",
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Heir of the Wilds",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Septic Rats",
+    "trigger": 1
+   },
+   "is": false
+  }
+ ]
+}

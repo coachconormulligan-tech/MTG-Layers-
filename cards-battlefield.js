@@ -654,7 +654,7 @@ const Battlefield = {
       }
     }
     // Strip a leading "if [condition], ": a resolution condition, not a filter or target (Eminence).
-    parsedEffectText = parsedEffectText.replace(/^if\s+[^,]+,\s*/i, '');
+    parsedEffectText = (_leadingIfClause(parsedEffectText) || { rest: parsedEffectText }).rest;
     // "For each player, choose up to one other target artifact or creature that player controls" (Kitesail Larcenist) becomes "Up to N
     // other target …": each player's permanents, yours included, are offered for one of those picks only (_onePickPerPlayer). Read off the
     // printed text: a saved board replays the text already rewritten.
@@ -1074,6 +1074,12 @@ const Battlefield = {
     // The player its source chose (Guardian Archon), should the source leave.
     pseudoPerm._chosenPlayerAtFire = savedFlags.chosenPlayerAtFire || _chosenPlayerOf(sourcePermId) ||
       (/\bthe active player controls\b/i.test(parsedEffectText) && _activePlayerFor(kind === 'trigger' ? fullText : '', pseudoPerm.controller || pseudoPerm.owner)) || undefined;
+    // "When this creature enters, if it was kicked, …" (CR 603.4): what the board does not show is asked, starting at No (parseCardEffects).
+    if (opts.saved) pseudoPerm._askedIf = savedFlags.askedIf || undefined;
+    else if (kind === 'trigger') {
+      const cond = triggerIf(sourcePermId, fullText, firedAtStates || this.getAllFinalStates());
+      if (cond && cond.holds === null) pseudoPerm._askedIf = cond.words;
+    }
     // Pass pseudoPerm directly (not a spread) so choice flags persist on the stored object.
     pseudoPerm.printedTypes = ['Instant'];
     const newEffects = parseCardEffects(pseudoPerm, fakeCard);
@@ -1912,6 +1918,8 @@ const Battlefield = {
     this._invalidate();
     // (What a phasing marker phases out may hang on it: Galadriel's Dismissal kicked.)
     if (this.effects.some(e => e.sourceId === permId && e._phaseMarker)) this._applyFiredPhase(permId);
+    if (this.effects.some(e => e.sourceId === permId && e._attachMarker)) this._applyFiredAttach(permId);
+    if (this.effects.some(e => e.sourceId === permId && e._faceMarker)) this._applyFiredFace(permId);
   },
 
   /* Update X value and re-parse effects */
@@ -2719,6 +2727,11 @@ const Battlefield = {
     this._invalidate();
   },
 
+  /* Whether what a fired ability's marker waits for has been answered Yes, when it is a toggle. */
+  _askedYes(marker) {
+    const cond = marker.asLongAsCondition;
+    return !cond || !cond._toggle || !!cond(this.getAllFinalStates().get(marker.sourceId) || {}, this.getAllFinalStates());
+  },
   /* A fired "attach … to target …" (the _attachMarker effects of cards-parser.js): once its targets are picked each Aura or Equipment (the
      ability's source, or those picked, in that order) is attached, and what it was attached to before is kept on the ability: pseudo._attach,
      a record { what, to, prev } each. A new pick first undoes the attachments it no longer makes, if they still stand; so does removing the
@@ -2728,7 +2741,9 @@ const Battlefield = {
     if (!pseudo || this._restoringTargets) return;
     const picks = this._firedAttachPicks(pseudo);
     if (!picks) return;
-    const { whats, to, mark } = picks;
+    const { whats, mark } = picks;
+    // ("…, if the gift was promised, attach this Equipment to target creature you control": Starforged Sword.)
+    const to = this.effects.some(e => e.sourceId === pseudoId && e._attachMarker && !e.disabled && !this._askedYes(e)) ? null : picks.to;
     const stat = () => { const fs = pseudo._attachX && this.getAllFinalStates().get(pseudo.abilitySourceId); return (fs && fs[pseudo._attachX.key]) || 0; };
     if (this._undoFiredAttach(pseudo, r => r.to !== to || !whats.includes(r.what)) && pseudo._attachX) this._readAttachX(pseudo, 0);
     if (!to) return;
@@ -2765,7 +2780,7 @@ const Battlefield = {
   _applyFiredFace(pseudoId) {
     const pseudo = this.getPermById(pseudoId);
     if (!pseudo || this._restoringTargets) return;
-    const marks = this.effects.filter(e => e.sourceId === pseudoId && e._faceMarker && !e.disabled);
+    const marks = this.effects.filter(e => e.sourceId === pseudoId && e._faceMarker && !e.disabled && this._askedYes(e));
     const wanted = new Map();
     for (const m of marks) for (const t of [m.targetId, ...(m.targetIds || [])]) if (t && this.getPermById(t) && !wanted.has(t)) wanted.set(t, m);
     const keep = [];
@@ -3960,6 +3975,8 @@ const Battlefield = {
       owner: p.owner || 'player_0', controller: p.owner || 'player_0', isToken: !!p.isToken, isFaceDown: !!p.isFaceDown,
       // ("Tap up to one untapped creature you control" — Nihiloor — reads tapped off these.)
       tapped: !!p.tapped, traits: [...(p.traits || [])], counters: { ...(p.counters || {}) },
+      permId: p.id, attackingPlayerId: p.attackingPlayerId || null, blockingId: p.blockingId || null, pairedWith: p.pairedWith || null,
+      isCommander: this.isCommander(p.id) || (this.getStack(p.id) || []).some(id => this.isCommander(id)),
       phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
     const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0));
@@ -4454,6 +4471,7 @@ const Battlefield = {
         nonTargetingSelection: p._nonTargetingSelection || undefined,
         excludeAbilitySource: p._excludeAbilitySource || undefined,
         selfTriggerPinned: p._selfTriggerPinned || undefined,
+        askedIf: p._askedIf || undefined,
         xValue: p.hasXValue ? (p.xValue ?? null) : null,
         hasXValue: !!p.hasXValue,
         cdaUserValue: p.cdaUserValue ?? null,
@@ -4738,7 +4756,7 @@ const Battlefield = {
       } else {
         if (!srcId) continue;
         pseudo = this._addAbilityPseudo(srcId, f.abilityIndex, f.effectText, f.fullText, f.kind, states, f.guessedTargetSubjects || null,
-          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, chosenPlayerAtFire: f.chosenPlayerAtFire } });
+          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
         // Re-inject exchange-text / exchange-control effects (no-op for other text).
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).

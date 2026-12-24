@@ -72,7 +72,7 @@ function _summarizeState(st) {
   return s;
 }
 
-// What the site's fire-time check (_evaluateTriggerCondition, as fireTriggeredAbility calls it)
+// What the site's fire-time check (triggerIf, as fireTriggeredAbility calls it)
 // says now of each trigger that opens "if [condition],": true, false or null (not read). Kept
 // out of the summary, so no fixture records it; "triggerCondition" asserts read it.
 function triggerConditions() {
@@ -82,9 +82,8 @@ function triggerConditions() {
     const st = finalStates.get(p.id);
     if (p.isManualEffect || !st) continue;
     for (const t of Battlefield.extractTriggeredAbilities(st.abilities || [])) {
-      const m = t.effectText.match(/^if\s+([^,]+),\s*/i);
-      if (m) out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), trigger: t.index, condition: m[1].trim(),
-        result: _evaluateTriggerCondition(m[1].trim(), st) });
+      const cond = triggerIf(p.id, t.fullText, finalStates);
+      if (cond) out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), trigger: t.index, condition: cond.words, result: cond.holds });
     }
   }
   return out;
@@ -377,7 +376,7 @@ function summarizeBoard() {
    "color" is the colour picked in the site's pop-up for "protection from the color of your choice".
    "asEach" names every ability one fire makes, in order: a "for each opponent" ability fires once
    an opponent (Nihiloor), and "as" names only the first.
-   A trigger whose "if [condition]," the site reads as false at fire time (_evaluateTriggerCondition,
+   A trigger whose "if [condition]," the site reads as false at fire time (triggerIf,
    as fireTriggeredAbility does) fires nothing, and "as" names nothing.
    "as" on a call names what the method returns (the pseudo-permanent of a fired ability).
    In call args, "@alias" becomes that permanent's id, "p2" the second player's id, and
@@ -446,8 +445,7 @@ function buildFromRecipe(recipe, cards) {
       const ab = (isTrigger ? Battlefield.triggersOf(id, abilities) : Battlefield.extractActivatedAbilities(abilities))
         .find(a => a.index === index);
       if (!ab) throw new Error('fire step: no ' + (isTrigger ? 'triggered' : 'activated') + ' ability at index ' + index + ' of ' + JSON.stringify(abilities));
-      const ifCond = isTrigger && ab.effectText.match(/^if\s+([^,]+),\s*/i);
-      if (ifCond && _evaluateTriggerCondition(ifCond[1].trim(), states.get(id)) === false) continue;
+      if (isTrigger && (triggerIf(id, ab.fullText, states) || {}).holds === false) continue;
       // "vote": the option(s) picked in the site's vote pop-up as having the most votes.
       let effectText = step.vote ? resolveVoteText(ab.effectText, step.vote) : ab.effectText;
       // "mode": which "• …" mode of a "choose one —" trigger was picked in the site's pop-up (0-based).

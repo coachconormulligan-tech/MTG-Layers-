@@ -1,0 +1,72 @@
+{
+ "name": "Jin Sakai, Ghost of Tsushima — the \"if\" before \"choose one\" is asked",
+ "notes": "The first line of a modal trigger ends in a dash and was taken for an ability word.",
+ "steps": [
+  {
+   "add": "Jin Sakai, Ghost of Tsushima",
+   "as": "j"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@j",
+   "trigger": 1,
+   "as": "z",
+   "mode": 0
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@j",
+   "trigger": 1,
+   "as": "y",
+   "mode": 1
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@y",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Jin Sakai, Ghost of Tsushima",
+    "trigger": 1
+   },
+   "is": null
+  }
+ ]
+}

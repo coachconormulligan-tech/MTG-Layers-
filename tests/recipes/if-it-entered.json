@@ -1,0 +1,81 @@
+{
+ "name": "Chainer — \"it\" is the creature that entered; Trail of Mystery offers creatures",
+ "notes": "Chainer's \"if you didn't cast it from your hand\" is asked; \"if it's a creature\" is what the pick already says.",
+ "steps": [
+  {
+   "add": "Chainer, Nightmare Adept",
+   "as": "c"
+  },
+  {
+   "add": "Trail of Mystery",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@t",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Trail of Mystery",
+    "trigger": 1
+   },
+   "is": true
+  },
+  {
+   "triggerCondition": {
+    "perm": "Chainer, Nightmare Adept",
+    "trigger": 1
+   },
+   "is": null
+  }
+ ]
+}

@@ -32,9 +32,13 @@ function fireTriggeredAbility(permId, abilityIdx) {
   if (t.triggerLimit !== null && Battlefield.getTriggerCount(permId, abilityIdx) >= t.triggerLimit) return;
   // Renown: the Renowned trait, no pseudo-permanent (as Monstrosity below).
   if (t.isRenown) { if (Battlefield.becomeRenowned(permId)) _evaluateAndRender(); return; }
-  // An "if [condition]," prefix that is evaluable and false: do nothing.
-  const ifCondMatch = t.effectText.match(/^if\s+([^,]+),\s*/i);
-  if (ifCondMatch && _evaluateTriggerCondition(ifCondMatch[1].trim(), fState) === false) return;
+  // CR 603.4: an "if …" right after the trigger's condition that the board shows is not true. (One it does not show is asked on the fired
+  // ability's row.)
+  const cond = triggerIf(permId, t.fullText, finalStates);
+  if (cond && cond.holds === false) {
+    _showSBAToast(`This ability triggers only if ${_replaceYouControl(cond.words, permId)}.`);
+    return;
+  }
   // "…, choose one —" with "• …" modes (Bill Ferny): ask which mode, fire that one.
   if (t.options && t.options.length >= 2) {
     openActivateOptionsPopup(permId, abilityIdx, t, '_chooseTriggerMode');

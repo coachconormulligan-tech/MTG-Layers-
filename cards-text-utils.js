@@ -2873,6 +2873,75 @@ function buildAuraRestriction(enchantTarget) {
   return (p) => checks.every(check => check(p));
 }
 
+/* The "if" that follows a trigger's condition (CR 603.4): "At the beginning of combat on your turn, if you control your commander, …". The
+   trigger as printed -> { words: "you control your commander", rest: what the ability then does }, or null. A comma inside the condition
+   ("if you control an artifact, a creature, or a land, …") does not end it. */
+function _triggerHeadLine(fullText) {
+  const head = String(fullText || '').split('\n')[0];   // (A modal one ends "choose one —", which is no ability word's dash.)
+  return _stripAbilityWord(_modalTriggerHeader(head) || head);
+}
+function _triggerIfClause(fullText) {
+  const line = _triggerHeadLine(fullText);
+  const comma = _triggerConditionCommaIndex(line);
+  return comma < 0 ? null : _leadingIfClause(line.slice(comma + 1).trim());
+}
+function _leadingIfClause(text) {
+  if (!/^if\s/i.test(text)) return null;
+  let end = text.indexOf(',');
+  while (end >= 0 && (/\bnon-?\w+$/i.test(text.slice(0, end)) || /^\s+(?:(?:an?|another|two or more) [\w' -]+,|(?:and|or|and\/or)\s|[\w'-]+, (?:and|or) )/i.test(text.slice(end + 1)))) {
+    const next = text.indexOf(',', end + 1);
+    if (next < 0) break;
+    end = next;
+  }
+  return end < 0 ? null : { words: text.slice(3, end).trim(), rest: text.slice(end + 1).trim() };
+}
+/* A condition's words read by the parser's own reader, for the permanent that has the ability: (state, allStates) => bool, or null. */
+function _readBoardCondition(words, sourcePermId) {
+  const src = Battlefield.getPermById(sourcePermId);
+  if (!src) return null;
+  return parseCardEffects({ id: sourcePermId, name: src.name, _conditionWords: words,
+    owner: src.owner, controller: src.controller || src.owner, printedTypes: [], printedSupertypes: [], printedSubtypes: [], printedAbilities: [], printedColors: [],
+    oracleText: '', counters: {} }, { name: src.name, type_line: '', oracle_text: '' });
+}
+/* What a trigger's "if" says now: { words, holds: true | false | null }, null when the board does not show it (the fired ability then asks);
+   or null when the trigger has none. "It" is the permanent the trigger is about: the source, what the source is attached to, or another
+   permanent, which only the player knows. */
+function triggerIf(sourcePermId, fullText, states) {
+  const clause = _triggerIfClause(fullText);
+  if (!clause) return null;
+  const line = _triggerHeadLine(fullText), own = states.get(sourcePermId);
+  // ("a creature named Keeper of Kookus": the card's own name inside another, written "this card" in its text.)
+  const words = clause.words.replace(/\b(named [^,]*?)this card\b/i, (m, a) => a + ((Battlefield.getPermById(sourcePermId) || {}).name || 'this card'));
+  const about = /^when(?:ever)? (?:enchanted|equipped|fortified) /i.test(line) ? 'attached'
+    : /^(?:at |when(?:ever)? (?:this |he |she |it ))/i.test(line) ? 'source' : 'other';
+  // ("Whenever a permanent you control is turned face up, if it's a creature, it gets +2/+2": the pick offers creatures.)
+  if (about === 'other' && /^it(?:'s| is) an? (?:creature|permanent)$/i.test(words)) return { words, holds: true };
+  if (/^(?:it(?:'s| is)|this \w+ is) (?:in the command zone or )?on the battlefield$/i.test(words)) return { words, holds: true };
+  // Another object, or a player named before: only who fires it knows which.
+  if (/\b(?:they|their|them|that (?:player|creature|permanent|land|artifact|spell|card|ability))\b/i.test(words)
+    || (about === 'other' && /\b(?:it|its|it's|he|she|his|her|he's|she's)\b/i.test(words))) return { words, holds: null };
+  if (about !== 'attached') {
+    const v = _evaluateTriggerCondition(words, own);
+    if (v === true || v === false) return { words, holds: v };
+  }
+  // ("When this creature dies, if it wasn't a Demon", "if it had a -1/-1 counter on it": it is still on the board as the ability is fired.)
+  // (Not "it was kicked", "it wasn't cast": what the board shows is only what it is and has.)
+  const now = words.replace(/\b(?:he|she|it)(?:'s| is)\b/gi, 'it is').replace(/\b(?:he|she|it) (?:isn't|is not)\b/gi, "it isn't")
+    .replace(/\b(?:he|she|it) was (?=an? |(?:enchanted|equipped|attacking|blocking|tapped|untapped|modified|suspected)\b)/gi, 'it is ')
+    .replace(/\b(?:he|she|it) wasn't (?=an? |(?:enchanted|equipped|attacking|blocking|tapped|untapped|modified|suspected)\b)/gi, "it isn't ")
+    .replace(/\b(?:he|she|it) had\b/gi, 'it has').replace(/^your team controls\b/i, 'you control').replace(/^you don't control an?\b/i, 'you control no');
+  // (Cast, kicked, crewed: how it came to be there is only known to the player. A Ring-bearer is not kept on the board.)
+  if (/\b(?:kicked|cast|bargained|crewed|ring-bearer)\b/i.test(now)) return { words, holds: null };
+  const readWords = (w) => { try { return _readBoardCondition(w, sourcePermId); } catch (e) { return null; } };
+  let read = readWords(now);
+  const not = !read && /^it isn't (.+)$/i.exec(now), inner = not && readWords('it is ' + not[1]);
+  if (inner) read = (s, all) => !inner(s, all);
+  const subject = about === 'attached' ? states.get(Battlefield._attachedOfSource(sourcePermId)) : own;
+  if (about === 'attached' && !subject) return { words, holds: false };
+  if (!read || !subject) return { words, holds: null };
+  return { words, holds: !!read(subject, _permanentStates(states)) };
+}
+
 /* Evaluate a simple condition from a triggered ability's "if [condition]," prefix at fire time.
    Returns true/false if the condition is known and evaluable, null if unknown (don't block). */
 function _evaluateTriggerCondition(condText, sourceState) {

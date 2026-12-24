@@ -1,0 +1,100 @@
+{
+ "name": "Nogi, Nalia, Heir of the Wilds, Loyal Unicorn — an \"if\" the board shows is not true",
+ "notes": "None of these trigger: no Dragons, no full party, no power 4, no commander.",
+ "steps": [
+  {
+   "add": "Nogi, Draco-Zealot",
+   "as": "n"
+  },
+  {
+   "add": "Nalia de'Arnise",
+   "as": "a"
+  },
+  {
+   "add": "Heir of the Wilds",
+   "as": "h"
+  },
+  {
+   "add": "Loyal Unicorn",
+   "as": "u"
+  },
+  {
+   "add": "Enduring Vitality",
+   "as": "e"
+  },
+  {
+   "fire": "@n",
+   "trigger": 1,
+   "as": "v"
+  },
+  {
+   "fire": "@a",
+   "trigger": 2,
+   "as": "w"
+  },
+  {
+   "fire": "@h",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "fire": "@u",
+   "trigger": 1,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Nogi, Draco-Zealot",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "subtypes": [
+     "Kobold",
+     "Shaman"
+    ],
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Nalia de'Arnise",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Heir of the Wilds",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Enduring Vitality",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Loyal Unicorn",
+    "trigger": 1
+   },
+   "is": false
+  }
+ ]
+}

@@ -1114,21 +1114,17 @@ function triggerPlans(permId, t) {
   const fState = finalStates.get(permId);
   if (!fState) return [{ skip: 'no-final-state' }];
   // (fireTriggeredAbility: the trigger limit check - the count is 0 on a fresh board.)
-  // fireTriggeredAbility: an "if [condition]," prefix that is evaluable and false does nothing.
-  const ifCondMatch = t.effectText.match(/^if\s+([^,]+),\s*/i);
-  if (ifCondMatch) {
-    let condResult = _evaluateTriggerCondition(ifCondMatch[1].trim(), fState);
-    // A graveyard condition (threshold, delirium, descend, "eight or more instant and/or sorcery
-    // cards": Octavia, Living Thesis; Tooth Collector) is false on the board's empty graveyards:
-    // the controller's graveyard is filled as the words ask before the trigger is fired, as a
-    // grant's threshold is (auditQuoted), so its target list is still audited.
-    if (condResult === false && _graveyardCondition(ifCondMatch[1].trim())) {
-      const who = fState.controller || 'player_0';
-      for (const gc of AUDIT_GRAVEYARD) Battlefield.addToGraveyard(who, JSON.parse(JSON.stringify(gc)));
-      Battlefield._invalidate();
-      condResult = _evaluateTriggerCondition(ifCondMatch[1].trim(), Battlefield.getAllFinalStates().get(permId) || fState);
-    }
-    if (condResult === false) return [{ skip: 'trigger-condition-false' }];
+  // fireTriggeredAbility: an "if [condition]," that is false does nothing. It is fired here all the same: the target list is what is judged,
+  // and the sweep judges the "if" (triggerIfFace).
+  const cond = triggerIf(permId, t.fullText, finalStates);
+  // A graveyard condition (threshold, delirium, descend, "eight or more instant and/or sorcery
+  // cards": Octavia, Living Thesis; Tooth Collector) is false on the board's empty graveyards:
+  // the controller's graveyard is filled as the words ask before the trigger is fired, as a
+  // grant's threshold is (auditQuoted).
+  if (cond && cond.holds === false && _graveyardCondition(cond.words)) {
+    const who = fState.controller || 'player_0';
+    for (const gc of AUDIT_GRAVEYARD) Battlefield.addToGraveyard(who, JSON.parse(JSON.stringify(gc)));
+    Battlefield._invalidate();
   }
   // fireTriggeredAbility: "choose one —" modes -> openActivateOptionsPopup -> _chooseTriggerMode, which
   // fires t.options[i] with t.fullText and freshly read final states.

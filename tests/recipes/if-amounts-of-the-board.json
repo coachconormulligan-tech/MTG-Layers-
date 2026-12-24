@@ -1,0 +1,134 @@
+{
+ "name": "Surrak, Might Makes Right, Padeem, Betor, Mine Raider, Thopter Assembly, Jadar — what the board shows of an \"if\"",
+ "notes": "Each of these was read as always false (or true) before, by one word of the condition.",
+ "steps": [
+  {
+   "add": "Surrak, the Hunt Caller",
+   "as": "s"
+  },
+  {
+   "add": "Might Makes Right",
+   "as": "m"
+  },
+  {
+   "add": "Padeem, Consul of Innovation",
+   "as": "p"
+  },
+  {
+   "add": "Betor, Kin to All",
+   "as": "b"
+  },
+  {
+   "add": "Mine Raider",
+   "as": "r"
+  },
+  {
+   "add": "Nalia de'Arnise",
+   "as": "n"
+  },
+  {
+   "add": "Thopter Assembly",
+   "as": "t"
+  },
+  {
+   "add": "Jadar, Ghoulcaller of Nephalia",
+   "as": "j"
+  },
+  {
+   "add": "Loyal Unicorn",
+   "as": "u"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "o"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mine Raider",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Surrak, the Hunt Caller",
+    "trigger": 0
+   },
+   "is": true
+  },
+  {
+   "triggerCondition": {
+    "perm": "Might Makes Right",
+    "trigger": 0
+   },
+   "is": false
+  },
+  {
+   "triggerCondition": {
+    "perm": "Padeem, Consul of Innovation",
+    "trigger": 1
+   },
+   "is": true
+  },
+  {
+   "triggerCondition": {
+    "perm": "Mine Raider",
+    "trigger": 1
+   },
+   "is": true
+  },
+  {
+   "triggerCondition": {
+    "perm": "Thopter Assembly",
+    "trigger": 1
+   },
+   "is": true
+  },
+  {
+   "triggerCondition": {
+    "perm": "Jadar, Ghoulcaller of Nephalia",
+    "trigger": 0
+   },
+   "is": true
+  },
+  {
+   "triggerCondition": {
+    "perm": "Loyal Unicorn",
+    "trigger": 1
+   },
+   "is": false
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "Loyal Unicorn with a commander — on a board with no continuous effect",
+ "notes": "The shortcut for a board with no effects dropped who is a commander, so lieutenant never worked there.",
+ "steps": [
+  {
+   "add": "Loyal Unicorn",
+   "as": "u"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addCommander",
+    "card:Progenitus"
+   ]
+  },
+  {
+   "call": [
+    "putCommanderOnBattlefield",
+    0
+   ]
+  },
+  {
+   "fire": "@u",
+   "trigger": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Loyal Unicorn",
+    "trigger": 1
+   },
+   "is": true
+  }
+ ]
+}

@@ -1318,6 +1318,13 @@ function parseCardEffects(permanent, card, opts = {}) {
       const inner = _parseCondition(notMatch[1]);
       return inner ? (state, allStates) => !inner(state, allStates) : null;
     }
+    // "you control no permanents other than this enchantment and have no cards in hand" (Barren Glory).
+    const andHave = ct.match(/^you (control .+?) and (have .+)$/);
+    if (andHave) {
+      const a = _parseCondition('you ' + andHave[1]), b = _parseCondition('you ' + andHave[2]);
+      if (!a || !b) return null;
+      return Object.assign((state, allStates) => a(state, allStates) && b(state, allStates), a._afterPT || b._afterPT ? { _afterPT: true } : {});
+    }
     // What the board shows, whole (cards-conditions.js), before any reading of a part of it; and what it cannot show, which is asked.
     if (_isUnseenCondition(ct)) return null;
     {
@@ -2082,6 +2089,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   // set _targetsChosenPlayer on the permanent when they produce a target-player effect, and the UI shows a dropdown to select the
   // beneficiary at that point.
 
+  // Only a condition's words are to be read (_readBoardCondition, cards-text-utils.js): the "if" of a triggered ability.
+  if (permanent._conditionWords) return _parseCondition(permanent._conditionWords);
   // A static ability of a permanent whose condition the board cannot show is asked with a toggle on the permanent, as a spell's is. Like
   // every toggle it starts at No. The token for the label's toggle (a label asked before keeps its slot), or null when all are taken.
   const _askStatic = (label) => {
@@ -8944,6 +8953,13 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (hit) e.asLongAsCondition = cond;
       }
     }
+  }
+  // "Whenever this creature attacks, if it was kicked, …": the "if" of a fired trigger that the board does not show (_addAbilityPseudo) is asked,
+  // over everything the ability does.
+  if (permanent._askedIf && effects.length) {
+    const words = permanent._askedIf, token = _askStatic(words.charAt(0).toUpperCase() + words.slice(1));
+    const asked = token && _parseCondition(token);
+    if (asked) for (const eff of effects) _andCond(eff, asked, true);
   }
   return _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text, _getMatchContentPos);
 }

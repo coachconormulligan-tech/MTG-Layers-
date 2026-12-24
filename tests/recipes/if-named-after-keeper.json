@@ -1,0 +1,38 @@
+{
+ "name": "Kookus with Keeper of Kookus",
+ "notes": "The keeper is there, so nothing triggers.",
+ "steps": [
+  {
+   "add": "Kookus",
+   "as": "k"
+  },
+  {
+   "add": "Keeper of Kookus",
+   "as": "e"
+  },
+  {
+   "fire": "@k",
+   "trigger": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Kookus",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Attacks if able"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Kookus",
+    "trigger": 1
+   },
+   "is": false
+  }
+ ]
+}

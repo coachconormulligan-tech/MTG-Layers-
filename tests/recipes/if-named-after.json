@@ -1,0 +1,34 @@
+{
+ "name": "Kookus — \"a creature named Keeper of Kookus\" is another card",
+ "notes": "Its own name inside the other's is not itself.",
+ "steps": [
+  {
+   "add": "Kookus",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "trigger": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Kookus",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Attacks if able"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Kookus",
+    "trigger": 1
+   },
+   "is": true
+  }
+ ]
+}

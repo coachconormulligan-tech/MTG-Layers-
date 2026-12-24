@@ -1,0 +1,1303 @@
+{
+ "name": "Nogi, Nalia, Heir of the Wilds, Loyal Unicorn — an \"if\" the board shows is not true",
+ "notes": "None of these trigger: no Dragons, no full party, no power 4, no commander.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Nogi, Draco-Zealot",
+    "as": "n"
+   },
+   {
+    "add": "Nalia de'Arnise",
+    "as": "a"
+   },
+   {
+    "add": "Heir of the Wilds",
+    "as": "h"
+   },
+   {
+    "add": "Loyal Unicorn",
+    "as": "u"
+   },
+   {
+    "add": "Enduring Vitality",
+    "as": "e"
+   },
+   {
+    "fire": "@n",
+    "trigger": 1,
+    "as": "v"
+   },
+   {
+    "fire": "@a",
+    "trigger": 2,
+    "as": "w"
+   },
+   {
+    "fire": "@h",
+    "trigger": 1,
+    "as": "x"
+   },
+   {
+    "fire": "@u",
+    "trigger": 1,
+    "as": "y"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Nogi, Draco-Zealot",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "subtypes": [
+     "Kobold",
+     "Shaman"
+    ],
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Nalia de'Arnise",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Heir of the Wilds",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Enduring Vitality",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "triggerCondition": {
+    "perm": "Loyal Unicorn",
+    "trigger": 1
+   },
+   "is": false
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "86e576f2-8f9f-4bbf-85c4-b99ecb665412",
+     "oracle_id": "3d04aa8c-7bff-42c6-bed3-0b18d2cb1529",
+     "multiverse_ids": [
+      696382
+     ],
+     "mtgo_id": 138389,
+     "tcgplayer_id": 624938,
+     "cardmarket_id": 819302,
+     "name": "Nogi, Draco-Zealot",
+     "lang": "en",
+     "released_at": "2025-04-11",
+     "uri": "https://api.scryfall.com/cards/86e576f2-8f9f-4bbf-85c4-b99ecb665412",
+     "scryfall_uri": "https://scryfall.com/card/tdc/226/nogi-draco-zealot?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-07-13T01:44:23Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.jpg?1783907063",
+      "normal": "https://cards.scryfall.io/normal/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.jpg?1783907063",
+      "large": "https://cards.scryfall.io/large/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.jpg?1783907063",
+      "png": "https://cards.scryfall.io/png/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.png?1783907063",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.jpg?1783907063",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.jpg?1783907063",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.webp?1783907063",
+      "grid": "https://cards.scryfall.io/grid/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.webp?1783907063",
+      "display": "https://cards.scryfall.io/display/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.webp?1783907063",
+      "art": "https://cards.scryfall.io/art/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.webp?1783907063",
+      "crop": "https://cards.scryfall.io/crop/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.webp?1783907063",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/6/86e576f2-8f9f-4bbf-85c4-b99ecb665412.jpg?1783907063"
+     },
+     "mana_cost": "{1}{R}{R}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Kobold Shaman",
+     "oracle_text": "Dragon spells you cast cost {1} less to cast.\nWhenever Nogi attacks, if you control three or more Dragons, until end of turn, Nogi becomes a Dragon with base power and toughness 5/5 and gains flying.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "bca9779c-0a0b-4ac1-8794-f3fc25549cf4",
+     "set": "tdc",
+     "set_name": "Tarkir: Dragonstorm Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/bca9779c-0a0b-4ac1-8794-f3fc25549cf4",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tdc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/86e576f2-8f9f-4bbf-85c4-b99ecb665412/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3d04aa8c-7bff-42c6-bed3-0b18d2cb1529&unique=prints",
+     "collector_number": "226",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "\"Glory to the Burning Ones! May their mighty fangs devour all foes!\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Dmitry Burmak",
+     "artist_ids": [
+      "9872f5c0-274a-48ce-a9ad-6f0d5654e29c"
+     ],
+     "illustration_id": "ae3466d6-8ce6-4883-90f6-67402cbcb68f",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 4373,
+     "prices": {
+      "usd": "0.50",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.82",
+      "eur_foil": null,
+      "tix": "7.09"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=696382&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNogi%252C%2BDraco-Zealot",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNogi%252C%2BDraco-Zealot",
+      "edhrec": "https://edhrec.com/route/?cc=Nogi%2C+Draco-Zealot"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F624938%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=819302&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/138389?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "7a1294fd-9885-4dfd-8192-0ca074fc83f7",
+     "oracle_id": "1bf6248c-658c-4540-8bee-81af79d349be",
+     "multiverse_ids": [
+      567106
+     ],
+     "resource_id": "513FC501E7E2055CD672838222DA534F2DD3BB21DAA46F9C05ED39F6F4C4949F",
+     "mtgo_id": 100908,
+     "tcgplayer_id": 272631,
+     "cardmarket_id": 659102,
+     "name": "Nalia de'Arnise",
+     "lang": "en",
+     "released_at": "2022-06-10",
+     "uri": "https://api.scryfall.com/cards/7a1294fd-9885-4dfd-8192-0ca074fc83f7",
+     "scryfall_uri": "https://scryfall.com/card/clb/649/nalia-dearnise?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:01:58Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.jpg?1783922518",
+      "normal": "https://cards.scryfall.io/normal/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.jpg?1783922518",
+      "large": "https://cards.scryfall.io/large/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.jpg?1783922518",
+      "png": "https://cards.scryfall.io/png/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.png?1783922518",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.jpg?1783922518",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.jpg?1783922518",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.webp?1783922518",
+      "grid": "https://cards.scryfall.io/grid/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.webp?1783922518",
+      "display": "https://cards.scryfall.io/display/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.webp?1783922518",
+      "art": "https://cards.scryfall.io/art/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.webp?1783922518",
+      "crop": "https://cards.scryfall.io/crop/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.webp?1783922518",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/a/7a1294fd-9885-4dfd-8192-0ca074fc83f7.jpg?1783922518"
+     },
+     "mana_cost": "{1}{W}{B}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Human Rogue",
+     "oracle_text": "You may look at the top card of your library any time.\nYou may cast Cleric, Rogue, Warrior, and Wizard spells from the top of your library.\nAt the beginning of combat on your turn, if you have a full party, put a +1/+1 counter on each creature you control and those creatures gain deathtouch until end of turn.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": false,
+     "finishes": [
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set": "clb",
+     "set_name": "Commander Legends: Battle for Baldur's Gate",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclb&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/clb?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7a1294fd-9885-4dfd-8192-0ca074fc83f7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1bf6248c-658c-4540-8bee-81af79d349be&unique=prints",
+     "collector_number": "649",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "John Stanko",
+     "artist_ids": [
+      "b0f038a0-73b5-4806-918e-9cd11b5f92e1"
+     ],
+     "illustration_id": "90a8bfe4-bc62-42a2-bf44-7f04220a02a4",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 8538,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/videos/1486418408",
+      "previewed_at": "2022-05-17"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": "0.84",
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": "0.49",
+      "tix": "0.58"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=567106&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNalia%2Bde%2527Arnise",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNalia%2Bde%2527Arnise",
+      "edhrec": "https://edhrec.com/route/?cc=Nalia+de%27Arnise"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F272631%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=659102&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/100908?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "0995e041-fe90-4459-8c70-fd9851ecf830",
+     "oracle_id": "35cb88aa-6ed9-4a2d-9bbc-5937e1df4f4a",
+     "multiverse_ids": [
+      386552
+     ],
+     "mtgo_id": 54118,
+     "mtgo_foil_id": 54119,
+     "arena_id": 58205,
+     "tcgplayer_id": 92812,
+     "cardmarket_id": 269185,
+     "name": "Heir of the Wilds",
+     "lang": "en",
+     "released_at": "2014-09-26",
+     "uri": "https://api.scryfall.com/cards/0995e041-fe90-4459-8c70-fd9851ecf830",
+     "scryfall_uri": "https://scryfall.com/card/ktk/134/heir-of-the-wilds?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:37:47Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.jpg?1783939067",
+      "normal": "https://cards.scryfall.io/normal/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.jpg?1783939067",
+      "large": "https://cards.scryfall.io/large/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.jpg?1783939067",
+      "png": "https://cards.scryfall.io/png/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.png?1783939067",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.jpg?1783939067",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.jpg?1783939067",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.webp?1783939067",
+      "grid": "https://cards.scryfall.io/grid/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.webp?1783939067",
+      "display": "https://cards.scryfall.io/display/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.webp?1783939067",
+      "art": "https://cards.scryfall.io/art/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.webp?1783939067",
+      "crop": "https://cards.scryfall.io/crop/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.webp?1783939067",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/9/0995e041-fe90-4459-8c70-fd9851ecf830.jpg?1783939067"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Human Warrior",
+     "oracle_text": "Deathtouch\nFerocious — Whenever this creature attacks, if you control a creature with power 4 or greater, this creature gets +1/+1 until end of turn.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Ferocious",
+      "Deathtouch"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "6c7a715c-ded9-449e-89b0-c665773e9c3c",
+     "set": "ktk",
+     "set_name": "Khans of Tarkir",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/6c7a715c-ded9-449e-89b0-c665773e9c3c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aktk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ktk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/0995e041-fe90-4459-8c70-fd9851ecf830/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A35cb88aa-6ed9-4a2d-9bbc-5937e1df4f4a&unique=prints",
+     "collector_number": "134",
+     "digital": false,
+     "rarity": "uncommon",
+     "watermark": "temur",
+     "flavor_text": "In the high caves of the Qal Sisma mountains, young hunters quest to hear the echoes of their fierce ancestors.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Winona Nelson",
+     "artist_ids": [
+      "e45fe8d3-75d6-42c9-a2df-e945ad81ea27"
+     ],
+     "illustration_id": "ebab5390-a35a-4203-b0bd-3d09acad3b6b",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 17155,
+     "penny_rank": 8385,
+     "prices": {
+      "usd": "0.14",
+      "usd_foil": "0.23",
+      "usd_etched": null,
+      "eur": "0.07",
+      "eur_foil": "0.16",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=386552&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHeir%2Bof%2Bthe%2BWilds",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHeir%2Bof%2Bthe%2BWilds",
+      "edhrec": "https://edhrec.com/route/?cc=Heir+of+the+Wilds"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F92812%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=269185&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/54118?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "c1d7203b-55ed-4d08-ac2e-2c4b4b93c274",
+     "oracle_id": "6cf8191c-acca-4145-86c2-53a138b3fe4a",
+     "multiverse_ids": [
+      622648
+     ],
+     "resource_id": "F3BA927EB526F5607EB3A78B2BA92576773B35E6AB34BEEEE2A1D275F34DA198",
+     "mtgo_id": 115179,
+     "tcgplayer_id": 507517,
+     "cardmarket_id": 723693,
+     "name": "Loyal Unicorn",
+     "lang": "en",
+     "released_at": "2023-08-04",
+     "uri": "https://api.scryfall.com/cards/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274",
+     "scryfall_uri": "https://scryfall.com/card/cmm/40/loyal-unicorn?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:08:37Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.jpg?1783915717",
+      "normal": "https://cards.scryfall.io/normal/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.jpg?1783915717",
+      "large": "https://cards.scryfall.io/large/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.jpg?1783915717",
+      "png": "https://cards.scryfall.io/png/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.png?1783915717",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.jpg?1783915717",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.jpg?1783915717",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.webp?1783915717",
+      "grid": "https://cards.scryfall.io/grid/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.webp?1783915717",
+      "display": "https://cards.scryfall.io/display/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.webp?1783915717",
+      "art": "https://cards.scryfall.io/art/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.webp?1783915717",
+      "crop": "https://cards.scryfall.io/crop/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.webp?1783915717",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/1/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274.jpg?1783915717"
+     },
+     "mana_cost": "{3}{W}",
+     "cmc": 4,
+     "type_line": "Creature — Unicorn",
+     "oracle_text": "Vigilance\nLieutenant — At the beginning of combat on your turn, if you control your commander, prevent all combat damage that would be dealt to creatures you control this turn. Other creatures you control gain vigilance until end of turn.",
+     "power": "3",
+     "toughness": "4",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Vigilance",
+      "Lieutenant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set": "cmm",
+     "set_name": "Commander Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c1d7203b-55ed-4d08-ac2e-2c4b4b93c274/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6cf8191c-acca-4145-86c2-53a138b3fe4a&unique=prints",
+     "collector_number": "40",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Volkan Baǵa",
+     "artist_ids": [
+      "93bec3c0-0260-4d31-8064-5d01efb4153f"
+     ],
+     "illustration_id": "880b560d-b18f-4404-bfe1-098ba1ae326c",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6595,
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "0.49",
+      "usd_etched": null,
+      "eur": "0.20",
+      "eur_foil": "0.32",
+      "tix": "0.05"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=622648&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLoyal%2BUnicorn",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLoyal%2BUnicorn",
+      "edhrec": "https://edhrec.com/route/?cc=Loyal+Unicorn"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F507517%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=723693&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/115179?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "9d76a30c-0431-4334-892a-9822dda9671a",
+     "oracle_id": "3577c47e-76d3-4659-b922-31c4b74be3a0",
+     "multiverse_ids": [
+      673581
+     ],
+     "mtgo_id": 130483,
+     "arena_id": 92264,
+     "tcgplayer_id": 578080,
+     "cardmarket_id": 788259,
+     "name": "Enduring Vitality",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/9d76a30c-0431-4334-892a-9822dda9671a",
+     "scryfall_uri": "https://scryfall.com/card/dsk/176/enduring-vitality?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:24:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.jpg?1783909457",
+      "normal": "https://cards.scryfall.io/normal/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.jpg?1783909457",
+      "large": "https://cards.scryfall.io/large/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.jpg?1783909457",
+      "png": "https://cards.scryfall.io/png/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.png?1783909457",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.jpg?1783909457",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.jpg?1783909457",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.webp?1783909457",
+      "grid": "https://cards.scryfall.io/grid/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.webp?1783909457",
+      "display": "https://cards.scryfall.io/display/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.webp?1783909457",
+      "art": "https://cards.scryfall.io/art/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.webp?1783909457",
+      "crop": "https://cards.scryfall.io/crop/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.webp?1783909457",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/d/9d76a30c-0431-4334-892a-9822dda9671a.jpg?1783909457"
+     },
+     "mana_cost": "{1}{G}{G}",
+     "cmc": 3,
+     "type_line": "Enchantment Creature — Elk Glimmer",
+     "oracle_text": "Vigilance\nCreatures you control have \"{T}: Add one mana of any color.\"\nWhen Enduring Vitality dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment. (It's not a creature.)",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Vigilance"
+     ],
+     "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/9d76a30c-0431-4334-892a-9822dda9671a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3577c47e-76d3-4659-b922-31c4b74be3a0&unique=prints",
+     "collector_number": "176",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Valera Lutfullina",
+     "artist_ids": [
+      "76bc57c7-47c6-40c5-8797-8ffcce430ac7"
+     ],
+     "illustration_id": "01b86c63-9be6-4a83-b4f4-621e1b13bb6f",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 436,
+     "penny_rank": 3792,
+     "preview": {
+      "source": "katiekarlov",
+      "source_uri": "https://twitter.com/katiekarlov/status/1833551010369065171",
+      "previewed_at": "2024-09-10"
+     },
+     "prices": {
+      "usd": "15.20",
+      "usd_foil": "16.50",
+      "usd_etched": null,
+      "eur": "10.13",
+      "eur_foil": "13.06",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673581&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEnduring%2BVitality",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEnduring%2BVitality",
+      "edhrec": "https://edhrec.com/route/?cc=Enduring+Vitality"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F578080%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=788259&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130483?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Nogi, Draco-Zealot",
+    "final": {
+     "name": "Nogi, Draco-Zealot",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Kobold",
+      "Shaman"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Dragon spells you cast cost {1} less to cast.",
+      "Whenever this card attacks, if you control three or more Dragons, until end of turn, this card becomes a Dragon with base power and toughness 5/5 and gains flying.",
+      "{T}: Add one mana of any color."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Enduring Vitality"
+     ]
+    }
+   },
+   {
+    "perm": "Nalia de'Arnise",
+    "final": {
+     "name": "Nalia de'Arnise",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Rogue"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "You may look at the top card of your library any time.",
+      "You may cast Cleric, Rogue, Warrior, and Wizard spells from the top of your library.",
+      "At the beginning of combat on your turn, if you have a full party, put a +1/+1 counter on each creature you control and those creatures gain deathtouch until end of turn.",
+      "{T}: Add one mana of any color."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Enduring Vitality"
+     ]
+    }
+   },
+   {
+    "perm": "Heir of the Wilds",
+    "final": {
+     "name": "Heir of the Wilds",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Warrior"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Deathtouch",
+      "Ferocious — Whenever this creature attacks, if you control a creature with power 4 or greater, this creature gets +1/+1 until end of turn.",
+      "{T}: Add one mana of any color."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Enduring Vitality"
+     ]
+    }
+   },
+   {
+    "perm": "Loyal Unicorn",
+    "final": {
+     "name": "Loyal Unicorn",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Unicorn"
+     ],
+     "power": 3,
+     "toughness": 4,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Lieutenant — At the beginning of combat on your turn, if you control your commander, prevent all combat damage that would be dealt to creatures you control this turn. Other creatures you control gain vigilance until end of turn.",
+      "{T}: Add one mana of any color."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Enduring Vitality"
+     ]
+    }
+   },
+   {
+    "perm": "Enduring Vitality",
+    "final": {
+     "name": "Enduring Vitality",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment",
+      "Creature"
+     ],
+     "subtypes": [
+      "Elk",
+      "Glimmer"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Creatures you control have \"{T}: Add one mana of any color.\"",
+      "When this card dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment.",
+      "{T}: Add one mana of any color."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Enduring Vitality"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Enduring Vitality"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Enduring Vitality",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "{T}: Add one mana of any color."
+    }
+   }
+  ]
+ }
+}

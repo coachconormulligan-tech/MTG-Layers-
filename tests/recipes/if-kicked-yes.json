@@ -1,0 +1,123 @@
+{
+ "name": "Goblin Bushwhacker, Keldon Overseer, Starforged Sword — answered Yes",
+ "notes": "The same board with each toggle at Yes.",
+ "steps": [
+  {
+   "add": "Goblin Bushwhacker",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "fire": "@g",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "add": "Keldon Overseer",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "trigger": 2,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@h"
+   ]
+  },
+  {
+   "add": "Starforged Sword",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@z",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@y",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@x",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Bushwhacker",
+   "final": {
+    "power": 2,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    },
+    "controller": "player_0"
+   }
+  }
+ ]
+}

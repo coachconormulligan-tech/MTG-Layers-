@@ -7,7 +7,8 @@
 function _isUnseenCondition(ct) {
   const rest = ct.replace(/\byou(?:'ve| have| haven't| have not) drawn (?:\w+ or more cards|an? card) this turn\b/g, '');
   return /\bentered the battlefield\b|\ba name you noted\b|\bhas an? rad counter\b/.test(rest)
-    || /^(?:you|an opponent|another|a|it is your turn and)\b.*\bthis turn$/.test(rest);
+    || /^(?:you|an opponent|another|a|it is your turn and)\b.*\bthis turn$/.test(rest)
+    || /\b(?:haven't|didn't|hasn't)\b.*\bthis turn\b|\bthat (?:spell|ability)\b|^it targets\b|\bgreater than its base power\b/.test(rest);
 }
 
 /* A group of permanents in a condition's words: what _countGroupReader reads, and "… named X", "… not named X", "… with N <kind> counters on
@@ -29,13 +30,19 @@ function _conditionGroup(text, srcId) {
   }
   m = t.match(/^commander(?: that is (?:an? )?(.+))?$/);
   if (m) return m[1] ? and(_conditionGroup(m[1], srcId), s => !!s.isCommander) : (s) => !!s.isCommander;
-  const parts = t.split(/ or (?:an? |another )?/);
+  // ("an Employee, a Performer, or a Robot".)
+  const parts = t.split(/,? or (?:an? |another )?|, (?:an? )?/);
   if (parts.length > 1) {
     const groups = parts.map(p => _conditionGroup(p, srcId));
     // ("black or green permanent": a list of qualities, not of groups.)
     if (groups.every(Boolean)) return (s, all, who) => groups.some(g => g(s, all, who));
   }
+  // "outlaw" (CR 700.12).
+  if (/^outlaws?$/.test(t)) return (s) => OUTLAW_CREATURE_TYPES.some(x => (s.subtypes || []).includes(x));
   const g = _countGroupReader(t);
+  // "creatures with decayed" (Jadar): a keyword the counts have no word for.
+  m = !g && t.match(/^(.+?) with ([a-z]+)$/);
+  if (m) return and(_conditionGroup(m[1], srcId), s => (s.abilities || []).some(a => new RegExp('^' + m[2] + '\\b', 'i').test(a)));
   return g ? (s, all, who) => { try { return !!g.fn(s, all, who); } catch (e) { return false; } } : null;
 }
 function _countersOn(s, kind) {
@@ -64,14 +71,18 @@ function _readControls(ct, srcId, selfId, bearer) {
   let group, passes, other = false;
   const most = m[2].match(/^the most ([\w -]+?)( or is tied for the most)?$/);
   const more = m[2].match(/^more ([\w -]+) than you$/);
-  const distinct = m[2].match(/^(\w+ or more) (.+) with different powers$/);
+  const distinct = m[2].match(/^(\w+ or more) (.+) with different (powers|names)$/);
+  // "three or more creatures that share a creature type" (Littjara Kinseekers).
+  const share = m[2].match(/^(\w+ or more) (.+) that share a creature type$/);
   if (most || more) {
     group = _conditionGroup((most || more)[1], srcId);
     passes = (n, countOf, you) => more ? n > countOf(you)
       : (Battlefield.players || []).every(pl => most[2] ? n >= countOf(pl.id) : n > countOf(pl.id) || countOf(pl.id) === undefined);
     if (most && !most[2]) return null;
   } else {
-    const w = (distinct ? `${distinct[1]} ${distinct[2]}` : m[2]).match(/^(no|an?|another|exactly \w+|at least \w+|\w+ or (?:more|fewer)) (other )?(.+)$/);
+    // "no Thopters other than this creature" (Thopter Assembly), "no permanents other than this enchantment" (Barren Glory).
+    const words = distinct ? `${distinct[1]} ${distinct[2]}` : share ? `${share[1]} ${share[2]}` : m[2].replace(/^(\S+) (.+?) other than this [\w-]+$/, '$1 other $2');
+    const w = words.match(/^(no|an?|another|exactly \w+|at least \w+|\w+ or (?:more|fewer)) (other )?(.+)$/);
     if (!w) return null;
     const test = _amountTest(w[1] === 'another' ? 'a' : w[1]);
     if (!test) return null;
@@ -91,7 +102,12 @@ function _readControls(ct, srcId, selfId, bearer) {
     const countOf = (id) => {
       const mine = [...board].filter(([pid, s]) => s.controller === id && _isOnBoard(s)
         && !(other && (who === 'you' ? (bearer ? s === state : pid === srcId || pid === selfId) : s === state)) && group(s, board, id));
-      return distinct ? new Set(mine.map(([, s]) => Number(s.power) || 0)).size : mine.length;
+      if (share) {
+        const all = mine.filter(([, s]) => s.isAllCreatureTypes).length, kinds = new Map();
+        for (const [, s] of mine) if (!s.isAllCreatureTypes) for (const x of new Set(s.subtypes || [])) if (TypeCatalog.isCreatureType(x)) kinds.set(x, (kinds.get(x) || 0) + 1);
+        return all + Math.max(0, ...kinds.values());
+      }
+      return distinct ? new Set(mine.map(([, s]) => distinct[3] === 'names' ? s.name : Number(s.power) || 0)).size : mine.length;
     };
     const holds = (id) => !!id && passes(countOf(id), countOf, you);
     const players = (Battlefield.players || []).map(pl => pl.id), opponents = players.filter(id => id !== you);
@@ -218,6 +234,42 @@ const BOARD_CONDITION_PARSERS = [
   },
 
   // --- The whole board ---
+  // "creatures you control have total power 8 or greater" (Surrak, the Hunt Caller: formidable), "… total toughness 10 or greater" (Betor).
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^creatures you control have total (power|toughness) (\w+ or (?:greater|less))$/), test = m && _amountTest(m[2]);
+    if (!test) return null;
+    const pred = (state, allStates) => {
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      return test([...(allStates || [])].filter(([, s]) => _isOnBoard(s) && s.controller === you && (s.types || []).includes('Creature'))
+        .reduce((n, [, s]) => n + (Number(s[m[1]]) || 0), 0));
+    };
+    pred._afterPT = true;
+    return pred;
+  },
+  // "you control the artifact with the greatest mana value or tied for the greatest mana value" (Padeem), "you control each creature on the
+  // battlefield with the greatest power" (Might Makes Right).
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^you control the (\w+) with the greatest (mana value|power|toughness) or tied for the greatest (?:mana value|power|toughness)$/)
+      || ct.match(/^you control (?:(each) )(\w+) on the battlefield with the greatest (mana value|power|toughness)$/);
+    const each = m && m[1] === 'each', group = m && _conditionGroup(each ? m[2] : m[1], srcId), key = m && ({ 'mana value': 'manaValue' }[m[each ? 3 : 2]] || m[each ? 3 : 2]);
+    if (!group) return null;
+    const pred = (state, allStates) => {
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      const those = [...(allStates || [])].map(([, s]) => s).filter(s => _isOnBoard(s) && group(s, allStates, s.controller));
+      const top = Math.max(...those.map(s => Number(s[key]) || 0)), best = those.filter(s => (Number(s[key]) || 0) === top);
+      return best.length > 0 && best[each ? 'every' : 'some'](s => s.controller === you);
+    };
+    if (key !== 'manaValue') pred._afterPT = true;
+    return pred;
+  },
+  // "all nonland permanents you control are white" (Zealots en-Dal).
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^all (.+) you control are (white|blue|black|red|green)$/), group = m && _conditionGroup(m[1], srcId);
+    return group ? (state, allStates) => {
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      return [...(allStates || [])].every(([, s]) => !_isOnBoard(s) || s.controller !== you || !group(s, allStates, you) || (s.colors || []).includes(COLOR_NAMES[m[2]]));
+    } : null;
+  },
   // "ten or more lands are on the battlefield" (Limited Resources), "all nonartifact creatures share a color" (Common Cause's "they
   // all", written out by the parser).
   (ct, srcId) => {
@@ -257,6 +309,7 @@ const BOARD_CONDITION_PARSERS = [
     if (/^an opponent owns a card in exile$/.test(ct)) {
       return (state, allStates) => { const you = _srcState(srcId, state, allStates, bearer).controller; return (Battlefield.exile || []).some(e => e.owner && e.owner !== you); };
     }
+    if (/^a card is exiled with (?:it|this [\w-]+)$/.test(ct)) return () => (Battlefield.exile || []).some(e => e.exiledWithId === selfId);   // (Redemptor Dreadnought)
     const m = ct.match(/^there are (\w+ or more) (card types among )?cards exiled with this [\w-]+$/), test = m && _amountTest(m[1]);
     if (!test) return null;
     return () => {
@@ -280,6 +333,23 @@ const BOARD_CONDITION_PARSERS = [
       return (Battlefield.players || []).some(pl => (m[1] === 'your') === (pl.id === you) && !!pl.gameState && holds(pl.gameState));
     };
   },
+  // "a player has more life than each other player" (Wild Dogs), "a player has more cards in hand than each other player" (Sokenzan Renegade),
+  // "a player controls more creatures than each other player" (Wild Mammoth).
+  (ct, srcId) => {
+    const m = ct.match(/^a player (?:has more (life|cards in hand)|controls more (.+?)) than each other player$/);
+    const group = m && m[2] && _conditionGroup(m[2], srcId);
+    if (!m || (m[2] && !group)) return null;
+    return (state, allStates) => {
+      const counts = (Battlefield.players || []).map(pl => m[1] ? Number((pl.gameState || {})[m[1] === 'life' ? 'currentLife' : 'handSize']) || 0
+        : [...(allStates || [])].filter(([, s]) => s.controller === pl.id && _isOnBoard(s) && group(s, allStates, pl.id)).length).sort((a, b) => b - a);
+      return counts.length > 1 && counts[0] > counts[1];
+    };
+  },
+  // "defending player is poisoned" (Septic Rats).
+  (ct, srcId, selfId, bearer) => /^defending player is poisoned$/.test(ct) ? (state, allStates) => {
+    const attacked = _attackedPlayerId(state), you = _srcState(srcId, state, allStates, bearer).controller;
+    return (attacked ? [attacked] : [..._defendingPlayerIds(allStates, you)]).some(id => ((Battlefield.getPlayer(id) || {}).gameState || {}).poisonCounters > 0);
+  } : null,
   // "you have more cards in hand than each opponent" (Okina Nightwatch), "you've drawn two or more cards this turn" (Evangel of Synthesis),
   // "you've completed a dungeon" (Nadaar; CR 309.7).
   (ct, srcId, selfId, bearer) => {
@@ -288,6 +358,11 @@ const BOARD_CONDITION_PARSERS = [
       const mine = (Battlefield.players || []).find(pl => pl.id === you);
       return !!mine && test(mine.gameState || {}, Battlefield.players.filter(pl => pl.id !== you).map(pl => pl.gameState || {}));
     };
+    // "you have more life than an opponent" (Glorious Enforcer), "you have less life than each opponent".
+    const life = ct.match(/^you have (more|less) life than (an|each) opponent$/);
+    if (life) {
+      return of((gs, others) => others.length > 0 && others[life[2] === 'an' ? 'some' : 'every'](o => life[1] === 'more' ? gs.currentLife > o.currentLife : gs.currentLife < o.currentLife));
+    }
     if (/^you have more cards in hand than each opponent$/.test(ct)) return of((gs, others) => others.every(o => (gs.handSize || 0) > (o.handSize || 0)));
     const drawn = ct.match(/^you(?:'ve| have) drawn (\w+ or more) cards this turn$/), test = drawn && _amountTest(drawn[1]);
     if (test) return of(gs => test(gs.drawsThisTurn || 0));
