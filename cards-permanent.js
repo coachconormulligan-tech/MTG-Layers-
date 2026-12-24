@@ -692,6 +692,8 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
       // Non-subject contexts: after articles, "is a/an", "becomes a", "colorless/color words"
       // (On the same line: "protection from black" ending the line before is no adjective of the name — Spirit of the Night.)
       if (/\b(?:a|an|the|is\s+a|is\s+an|becomes?\s+a|becomes?\s+an|colorless|white|blue|black|red|green)[ \t]*$/i.test(before)) return match;
+      // Opening an ability word of the card's own: "Midnight Entity — Whenever …" on Midnight Crusader Shuttle read "This card Entity —".
+      if (_isFirstWordOnly && /(?:^|\n)$/.test(before) && /^(?: [\p{L}'-]+){1,4} \u2014 /u.test(result.substring(offset + match.length, offset + match.length + 60))) return match;
       // "creatures you control named Timberpack Wolf", "exactly two permanents named Mothers
       // Yamazaki": a name to match, not the card itself (CR 201.4).
       if (/\bnamed\s+$/i.test(before)) return match;

@@ -10,6 +10,7 @@ Sentences that read like a continuous effect, produced no effect, and whose word
 | Primal Plasma | becomes | static | As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender. |
 | Unglued Pea-Brained Dinosaur | becomes | static | {TK}{TK}{TK}{TK} — At the beginning of combat on your turn, target noncreature artifact you control becomes a 4/4 artifact creature with flying until end of turn. |
 | Werewhat | becomes | static | If you do, that card becomes this creature's back face and that back face has nightbound. |
+| Midnight Crusader Shuttle | gain control | triggered | If you gain control of a creature this way, tap it, and it's attacking that player. |
 | Misunderstood Trapeze Elf | gets +N/+N | static | {TK}{TK} — Whenever you cast a spell, this creature gets +X/+X until end of turn, where X is the amount of generic mana in that spell's mana cost. |
 | Mystic Doom Sandwich | gets +N/+N | static | Whenever this creature becomes blocked, it gets +1/+1 until end of turn for each creature blocking it. |
 | Q, Stacking the Deck | has / gains | triggered | That nonland card gains "Exile a card from your hand: Create a copy of this card. You may cast the copy. Activate only during your turn and only if this card is exiled." |

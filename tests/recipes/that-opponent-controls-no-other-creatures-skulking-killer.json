@@ -1,0 +1,72 @@
+{
+ "name": "Skulking Killer: \"if that opponent controls no other creatures\"",
+ "notes": "The condition was dropped, so any creature got -2/-2.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "r"
+  },
+  {
+   "add": "Elvish Mystic",
+   "controller": "p2",
+   "as": "q"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p3",
+   "as": "m"
+  },
+  {
+   "add": "Skulking Killer",
+   "as": "t"
+  },
+  {
+   "fire": "@t",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@m"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

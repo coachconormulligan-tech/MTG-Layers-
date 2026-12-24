@@ -1071,6 +1071,14 @@ function parseCardEffects(permanent, card, opts = {}) {
   const isTokenCard = permanent.isToken || false;
   let oracleRaw = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard);
 
+  // "Defending player faces a villainous choice — That player sacrifices a creature …, or you gain control of a creature of your choice that
+  // player controls until end of turn. If you gain control of a creature this way, tap it, and it's attacking" (Midnight Crusader Shuttle):
+  // the creature gained is picked, or none is.
+  oracleRaw = oracleRaw.replace(/\bdefending player faces a villainous choice \u2014 [^.\n]*?, or you gain control of an? (\w+) of your choice that player controls( until [^.\n]+)?\.(?: If you gain control of an? \1 this way, [^.\n]*\.)?/i, (_, noun, until) => {
+    if (permanent.abilitySourceId) permanent._nonTargetingSelection = true;
+    return `gain control of up to one target ${noun} defending player controls${until || ''}.`;
+  });
+
   // The result rows of a permanent's d20 table ("10—19 | It gets +1/+0 and gains deathtouch until end of turn" — Lightfoot Rogue) belong to
   // the ability that rolls; they are parsed when it is fired with a result (see _d20Rows). Read as static text they gave every creature
   // deathtouch, and Delina, Wild Mage made everything nonlegendary. (The lines stay, emptied.)
@@ -1131,6 +1139,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         const quality = noun.trim().split(/\s+/).slice(0, -1).join(' ');
         return `${pre}Up to ${n} target ${quality ? quality + ' ' : ''}${nouns} each `;
       });
+    oracleRaw = _nameSpellsPlayer(oracleRaw);
+    // "Each player may put two +1/+1 counters on a creature they control. If a player does, creatures that player controls can't attack you"
+    // (Orzhov Advokist): each opponent may, so each is asked about.
+    oracleRaw = oracleRaw.replace(/\bIf a player does, (creatures) that player controls ([^.\n]+)\./i, (_, group, rule) =>
+      (Battlefield.players || []).filter(p => p.id !== permanent.controller).map((p, k) => `If opponent #${k + 1} does, ${group} opponent #${k + 1} controls ${rule}.`).join(' '));
     // "For each player who chose fame, gain control of a creature that player controls" (Seize the Spotlight): one an opponent, as Mass Mutiny's,
     // but chosen and not targeted; "those creatures" are the ones picked.
     oracleRaw = oracleRaw.replace(/\bFor each player who chose [\w ]+, gain control of an? (\w+) that player controls\b/i, (_, noun) => {
@@ -1395,6 +1408,13 @@ function parseCardEffects(permanent, card, opts = {}) {
         const pl = state && Battlefield.getPlayer(Battlefield._firedController(permanent, state.permId));
         return !!(pl && pl.gameState && pl.gameState.isMonarch);
       };
+    }
+    // "Target creature an opponent controls gets -2/-2 until end of turn if that opponent controls no other creatures" (Skulking Killer).
+    const _alone = /^that (?:opponent|player) controls no other (creature|artifact|enchantment|land|permanent)s$/.exec(ct);
+    if (_alone) {
+      const type = capitalizeFirst(_alone[1]);
+      return (state, allStates) => !!state && ![...(allStates || new Map())].some(([id, st]) => id !== (state.permId || _permIdOfState(allStates, state)) && st.controller === state.controller &&
+        _isPermanent(Battlefield.getPermById(id)) && (type === 'Permanent' || (st.types || []).includes(type)));
     }
     // "… an opponent gain control of it. If you do, it's goaded for as long as they control it" (Vislor Turlough): the player picked.
     if (/^(?:they|that player) controls? it$/.test(ct)) {

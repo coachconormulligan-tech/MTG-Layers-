@@ -3252,6 +3252,76 @@ function xFace(card, faceIndex) {
 function _stepCard(over, who = 'player_0') {
   return Battlefield.addPermanent({ layout: 'normal', oracle_text: '', color_identity: [], keywords: [], ...over }, { suppressPrompt: true, controller: who, owner: who });
 }
+/* "All artifacts that player controls", "creatures that player controls can't block": one player's group, on a board of three players with the same
+   creature, artifact and land each. With each way the site has of saying which player (its player list, its questions one at a time, the target
+   picked, the player attacked) only one player's permanents may change, and some way must change somebody's. The words alone say what is judged. */
+const THAT_GROUP = (() => {
+  const g = String.raw`(?:all|each|every|other|creatures|permanents|lands|artifacts|enchantments|planeswalkers)\b(?:(?!\btarget\b|\battacking a player\b)[^.,;"])*? that (?:player|opponent) controls\b`;
+  return new RegExp(String.raw`\b(?:goad|gain control of) ${g}|(?:^|[^\w'])(?<!\bby )${g}(?= (?:(?:with|without) \w+ )?(?:gets?|gains?|has|have|can't|don't|doesn't|becomes?|attacks?|blocks?|phase)\b)`, 'i');
+})();
+function playerGroupFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  const saysOf = (t) => t.split(/(?<=\.)\s+|\n/).find(x => THAT_GROUP.test(x) && !/"/.test(x));
+  const named = (t) => /\bfor each (?:player|opponent|other player)\b|\b(?:target|chosen|enchanted) (?:player|opponent)\b/i.test(t);
+  if (!saysOf(W)) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  const blank = (name, type, more) => ({ name, type_line: type, oracle_text: '', mana_cost: '{1}', cmc: 1, colors: [], ...more });
+  const kinds = [blank('Group Bear', 'Creature \u2014 Bear', { power: '2', toughness: '2' }), blank('Group Twin', 'Creature \u2014 Bear', { power: '2', toughness: '2' }), blank('Group Relic', 'Artifact'), blank('Group Field', 'Land', { mana_cost: '', cmc: 0 })];
+  let ids = [];
+  const put = (k, who) => { Battlefield.activePlayerId = who; const p = Battlefield.addPermanent(k, { suppressPrompt: true, controller: who, owner: who }); Battlefield.activePlayerId = 'player_0'; return p; };
+  try {
+    const setUp = () => {
+      const c = addCard(card, faceIndex, isSpell), of = new Map();
+      while (Battlefield.players.length < 3) Battlefield.addPlayer('Third');
+      ids = Battlefield.players.slice(0, 3).map(p => p.id);
+      if (isSpell) Battlefield.removePermanent(c.id);
+      for (const who of ids) for (const k of kinds) of.set(put(k, who).id, who);
+      return { c, of };
+    };
+    const says = (st) => JSON.stringify([st.controller, st.power, st.toughness, st.types, st.abilities, (st.traits || []).filter(t => !/^(?:Attacking|Blocking)$/.test(t))]);
+    const units = [];
+    const { c } = setUp();
+    if (isSpell) units.push(['spell', W, null]);
+    else {
+      const abs = (Battlefield.getAllFinalStates().get(c.id) || {}).abilities || [];
+      for (const [kind, list] of [['trigger', Battlefield.extractTriggeredAbilities(abs)], ['activated', Battlefield.extractActivatedAbilities(abs)]]) {
+        for (const ab of list) if (!ab.options && saysOf(ab.effectText || '')) units.push([kind, ab.effectText, ab]);
+      }
+    }
+    for (const [kind, text, ab] of units) {
+      if (named(text)) continue;
+      const reached = [];
+      // One of the site's ways of saying who: the k-th opponent, by `how`.
+      const run = (how, k) => {
+        const { c, of } = setUp(), who = ids[k];
+        if (kind !== 'spell' && how === 'attacked') { Battlefield.toggleAttacking(c.id); Battlefield.setAttackingPlayer(c.id, who); }
+        const st = Battlefield.getAllFinalStates(), was = new Map([...of.keys()].map(id => [id, says(st.get(id))]));
+        const z = kind === 'spell' ? Battlefield.addSpell(card, { suppressPrompt: true, controller: ids[0], owner: ids[0], ...(card.card_faces && card.card_faces.length >= 2 ? { faceIndex } : {}) })
+          : kind === 'trigger' ? Battlefield.addTriggeredAbility(c.id, ab.index, ab.effectText, ab.fullText, st) : Battlefield.addActivatedAbility(c.id, ab.index, ab.effectText, ab.fullText, st);
+        if (!z) return;
+        const toggles = [1, 2, 3, 4, 5, 6].filter(n => z['additionalCostLabel' + (n > 1 ? n : '')]);
+        if (how === 'asked') { if (!toggles[k - 1]) return; Battlefield.setAdditionalCostPaid(z.id, true, toggles[k - 1]); }
+        else for (const n of toggles) Battlefield.setAdditionalCostPaid(z.id, true, n);
+        if (how === 'listed') { if (!z._targetsOpponentPlayer && !z._targetsChosenPlayer) return; z._targetsOpponentPlayer ? Battlefield.setTargetOpponent(z.id, who) : Battlefield.setTargetPlayer(z.id, who); }
+        let picked = null;
+        if (how === 'target') {
+          if (getTargetPickerKind(z.id, Battlefield.getAllFinalStates().get(z.id)).kind !== 'single') return;
+          const to = (getTargetCandidates(z.id, { kind: 'single' }).candidates || []).find(x => of.get(x.id) === who);
+          if (!to) return;
+          Battlefield.setTarget(z.id, picked = to.id);
+        }
+        const now = Battlefield.getAllFinalStates();
+        reached.push({ how, who, hit: new Set([...of].filter(([id]) => id !== picked && says(now.get(id)) !== was.get(id)).map(([, w]) => w)) });
+      };
+      for (const how of ['listed', 'target', 'asked', 'attacked']) { for (const k of [1, 2]) run(how, k); if (reached.some(r => r.how === how && r.hit.size)) break; }
+      const wrong = reached.find(r => r.hit.size > 1 || (r.hit.size && !r.hit.has(r.who))), some = reached.some(r => r.hit.size);
+      out.push({ ctx: kind, text, rows: [{ k: 'that player', what: saysOf(text).match(THAT_GROUP)[0].trim(), verdict: wrong || !some ? 'unread' : 'ok',
+        hit: wrong ? `${wrong.how === 'listed' ? 'with a player picked' : 'with one player meant'} it changes ${wrong.hit.size > 1 ? 'the permanents of several players' : "another player's"}` : some ? '' : 'no way of saying which player reaches anybody' }] });
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'that player', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { resetBoard(); }
+  return out;
+}
 /* What a unit gives on a board, as numbers: every witness's and the card's change of power and toughness, and how many targets it takes. */
 function _amountGiven(ids, before, p) {
   const st = Battlefield.getAllFinalStates(), out = [];
@@ -4512,6 +4582,7 @@ function countsFace(card, faceIndex) {
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
       const kws = keywordFace(card, fi); if (kws.length) rec.subject = (rec.subject || []).concat(kws);
       const inst = insteadFace(card, fi); if (inst.length) rec.subject = (rec.subject || []).concat(inst);
+      const grp = playerGroupFace(card, fi); if (grp.length) rec.subject = (rec.subject || []).concat(grp);
       const amts = amountFace(card, fi).concat(xFace(card, fi)); if (amts.length) rec.subject = (rec.subject || []).concat(amts);
       const named = triggerNamesFace(card, fi); if (named.length) rec.subject = (rec.subject || []).concat(named);
       print('@@SWEEP ' + JSON.stringify(rec));

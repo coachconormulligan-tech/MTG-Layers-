@@ -1,0 +1,144 @@
+{
+ "name": "The Motherlode, Excavator and Midnight Crusader Shuttle: what the defending player controls",
+ "notes": "\"Creatures that player controls without flying can't block\" reached nobody. The Shuttle's villainous choice took control of every creature, even before it attacked.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "r"
+  },
+  {
+   "add": "Birds of Paradise",
+   "controller": "p2",
+   "as": "q"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p3",
+   "as": "m"
+  },
+  {
+   "add": "Slippery Bogle",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "The Motherlode, Excavator",
+   "as": "t"
+  },
+  {
+   "add": "Midnight Crusader Shuttle",
+   "as": "s"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@t"
+   ]
+  },
+  {
+   "fire": "@t",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Midnight Crusader Shuttle (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Birds of Paradise",
+    "Grizzly Bears",
+    "Slippery Bogle"
+   ]
+  },
+  {
+   "perm": "Slippery Bogle",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

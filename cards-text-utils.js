@@ -1398,6 +1398,26 @@ function extractTargetInfo(filterText) {
 /* [END: TARGET-EXTRACT] */
 
 function buildAppliesToFromText(filterText) {
+  // "Creatures opponent #2 controls" (Orzhov Advokist, as the parser writes "that player" of each one asked about).
+  const _nthOpp = /^\s*(.+?)\s+opponent #(\d) controls\b/i.exec(filterText);
+  if (_nthOpp) {
+    const built = buildAppliesToFromText(_nthOpp[1]), inner = built.fn;
+    built.fn = (st, states, ctrl, ...more) => {
+      const who = (Battlefield.players || []).filter(p => p.id !== ctrl)[_nthOpp[2] - 1];
+      return !!who && st.controller === who.id && (!inner || inner(st, states, ctrl, ...more));
+    };
+    return built;
+  }
+  // "Other creatures the picked permanent's controller controls" (Mark for Death, as the parser writes "that player").
+  const _pickedCtrl = /^\s*(other\s+)?(.+?)\s+the picked permanent's controller controls\b/i.exec(filterText);
+  if (_pickedCtrl) {
+    const built = buildAppliesToFromText(_pickedCtrl[2]), inner = built.fn;
+    built.fn = (st, states, ctrl, srcId, ...more) => {
+      const eff = Battlefield.effects.find(e => e.sourceId === srcId && e.scope === 'targeted' && !e.selfTarget && e.targetId), pick = eff && states && states.get(eff.targetId);
+      return !!pick && pick.controller === st.controller && !(_pickedCtrl[1] && _permIdOfState(states, st) === eff.targetId) && (!inner || inner(st, states, ctrl, srcId, ...more));
+    };
+    return built;
+  }
   // "Target Aura attached to a creature" (Autumn-Tail, Crown of the Ages), "… attached to a creature or land" (Enchantment Alteration), "…
   // that's attached to a permanent" (Aura Graft): what it is attached to, read off the board.
   const _on = /\b(aura|equipment)(?:\s+that(?:['\u2019]s|\s+is))?\s+attached\s+to\s+a\s+(creature or land|creature|land|permanent)\b/i.exec(filterText);

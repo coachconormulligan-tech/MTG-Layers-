@@ -1042,3 +1042,38 @@ function _colorsFromOtherObject(text) {
   const plain = text.slice(m[0].length);
   return { text: plain, plain, original: text, pick: { filter, isTarget: true, excludeSource: false, youControl: you, opponentControls: opp, greaterPower: greater, label: 'Colors from' } };
 }
+
+/* "Gain control of all artifacts that player controls", "goad each creature that player controls" (Hellkite Tyrant, Marisi): a group of one
+   player's, named by what happened. An attack names the defending player; combat damage and a clash an opponent, who is picked (and is the one
+   attacked when the board shows it: attackedByDamageDealer). Not a target ("target creature that player controls"), nor Jurin's "each creature
+   you control attacking a player", where it is each creature's own. */
+function _nameThatPlayersGroup(text, trigCond) {
+  if (!/\bthat player controls\b/i.test(text) || /\btarget (?:player|opponent)\b|\battacking a player\b/i.test(text)) return text;
+  const who = /\bcombat damage to (?:a player|an opponent|one or more players)\b|\bclash with an opponent\b/i.test(trigCond) ? 'target opponent controls'
+    : /\battacks?$/i.test(trigCond.trim()) ? 'defending player controls' : null;
+  if (!who) return text;
+  return text.replace(/(^|[^\w'])((?:all|each|every|other|creatures|permanents|lands|artifacts|enchantments)\b[^.,;"]*?) that player controls\b/gi,
+    (m, pre, group) => /\btarget\b/i.test(group) ? m : `${pre}${group} ${who}`);
+}
+/* The same in a spell. "Clash with an opponent. If you win, creatures that player controls don't untap" (Pollen Lullaby). "Destroy target
+   creature an opponent controls. Each other creature that player controls gets -2/-0" (Public Execution): the opponent is picked, as the
+   creature destroyed is not. "Target creature an opponent controls blocks this turn if able. … Other creatures that player controls can't
+   block" (Mark for Death): the controller of the creature picked. */
+function _nameSpellsPlayer(text) {
+  if (!/\bthat player controls\b/i.test(text)) return text;
+  if (/\bclash with an opponent\b/i.test(text)) text = _nameThatPlayersGroup(text, 'clash with an opponent');
+  text = text.replace(/\bDestroy (target [\w-]+) an opponent controls\.\s+Each other (\w+) that player controls\b/i, 'Destroy $1. Each $2 target opponent controls');
+  return text.replace(/(\btarget (creature|permanent) an opponent controls (?!or\b)[^"\n]*?\.\s+)(Other (?:creature|permanent)s) that player controls\b/i,
+    "$1$3 the picked permanent's controller controls");
+}
+/* The player whom the creatures that "deal combat damage to a player" attack, when the board shows one. */
+function _damagedPlayerOf(sourcePermId, trigCond) {
+  const states = Battlefield.getAllFinalStates(), src = states.get(sourcePermId);
+  if (!src) return null;
+  const isHit = (st) => (st.traits || []).includes('Attacking');
+  let hitters = [];
+  if (/\b(?:a|another|one or more) (?:[\w-]+ )*?you control deals?\b/i.test(trigCond)) hitters = [...states.values()].filter(st => isHit(st) && st.controller === src.controller);
+  else if (/^when(?:ever)? this (?!\w+ or )/i.test(trigCond) && isHit(src)) hitters = [src];
+  const players = new Set(hitters.map(st => _attackedPlayerId(st)));
+  return players.size === 1 ? [...players][0] || null : null;
+}

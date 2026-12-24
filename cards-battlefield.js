@@ -773,6 +773,9 @@ const Battlefield = {
         || /\b(?:each|an) opponent\b|\bopponent's\b/i.test(_trigCond))) {
       parsedEffectText = parsedEffectText.replace(/\b(target [\w-]+(?:,? [\w-]+)*?) that player controls\b/gi, '$1 an opponent controls');
     }
+    const _namedPlayer = kind === 'trigger' ? _nameThatPlayersGroup(parsedEffectText, _trigCond) : parsedEffectText;
+    const _pickDamaged = _namedPlayer !== parsedEffectText && /\btarget opponent controls\b/i.test(_namedPlayer);
+    parsedEffectText = _namedPlayer;
     // "another" or "other [thing]" in the effect text also excludes the source ("another target creature", "each other creature you control").
     // Not "in addition to its other types" (Liquimetal Coating), "a creature type other than Wall" (Imagecrafter) nor an "other" in a count
     // ("for each other attacking Goblin" — Goblin Rabblemaster).
@@ -1293,6 +1296,12 @@ const Battlefield = {
       }
     }
     this.updateLabels();
+    // "Whenever this creature deals combat damage to a player, gain control of all artifacts that player controls" (Hellkite Tyrant): the player
+    // it attacks, when it is marked attacking.
+    if (_pickDamaged && !this._restoringBoard && !opts.saved && pseudoPerm._targetsOpponentPlayer) {
+      const hit = _damagedPlayerOf(sourcePermId, _trigCond);
+      if (hit && hit !== pseudoPerm.controller) this.setTargetOpponent(pseudoPerm.id, hit);
+    }
     // "This creature phases out", "All permanents you control phase out": done as it resolves.
     if (metIds.length === 1 && pseudoPerm._refPick) this.setRefPerm(pseudoPerm.id, metIds[0]);   // ("… that creature's power and toughness": Shape Stealer.)
     else if (metIds.length === 1 && newEffects.some(e => e.scope === 'targeted' && !e.targetId && !e.selfTarget)) this.setTarget(pseudoPerm.id, metIds[0]);

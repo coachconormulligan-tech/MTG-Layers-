@@ -1,0 +1,130 @@
+{
+ "name": "Hellkite Tyrant, Komainu Battle Armor, Marisi: the group of the player dealt combat damage",
+ "notes": "\"All artifacts that player controls\" took every player's artifacts, and \"goad each creature that player controls\" goaded nobody or everybody. The player is picked, and is the one attacked when the board shows it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Sol Ring",
+   "controller": "p2",
+   "as": "r"
+  },
+  {
+   "add": "Mox Opal",
+   "controller": "p3",
+   "as": "m"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p3",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Hellkite Tyrant",
+   "as": "t"
+  },
+  {
+   "add": "Marisi, Breaker of the Coil",
+   "as": "k"
+  },
+  {
+   "fire": "@t",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@z",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@k"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@k",
+    "player_2"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 1,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Hellkite Tyrant (trigger)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2",
+    "Player 3"
+   ]
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Mox Opal",
+   "final": {
+    "controller": "player_2"
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Marisi, Breaker of the Coil",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  }
+ ]
+}

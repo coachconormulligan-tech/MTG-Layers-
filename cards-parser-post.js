@@ -299,7 +299,7 @@ function _markCharacteristicDefining(effects, permanent) {
 }
 
 function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, contentPos) {
-  const _oracle = (oracleText || '').toLowerCase();
+  const _oracle = _nameSpellsPlayer(oracleText || '').toLowerCase();
   // 'has "Whenever you cast a noncreature spell, … damage to each opponent," and is a Wizard' (Black Mage's Rod): the comma is the
   // sentence's, not the granted ability's.
   for (const e of effects) {
