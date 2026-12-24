@@ -1,0 +1,80 @@
+{
+ "name": "Whispersilk Cloak — a second equipped creature gets nothing",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. \"Equipped creature can't be blocked and has shroud\": only the one it is attached to.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Whispersilk Cloak",
+   "as": "c"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@c",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Shroud"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Shroud"
+     ]
+    },
+    "traits": {
+     "$excludes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  }
+ ]
+}

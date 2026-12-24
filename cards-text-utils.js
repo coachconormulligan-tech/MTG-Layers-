@@ -1842,6 +1842,12 @@ function _buildAppliesToFromTextInner(filterText) {
     return { fn: () => true, desc: `Applies to: ${f}`, isSelf: false, isTargeted: true };
   }
 
+  // The same with what the sentence said first still on it: "Equipped creature can't be blocked | and has shroud" (Whispersilk Cloak),
+  // "Enchanted creature gets +4/+4, | …, and is an Angel" (Angelic Destiny). Still the one it is attached to, not every equipped creature.
+  if (/^(?:equipped|enchanted|fortified)\s+(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle)\s+(?:gets?|has|gains?|loses?|is|isn't|becomes?|can't|doesn't)\b/.test(f)) {
+    return { fn: () => true, desc: `Applies to: ${f.split(/\s+/).slice(0, /^\w+\s+non/.test(f) ? 3 : 2).join(' ')}`, isSelf: false, isTargeted: true, _pastFirstVerb: true };
+  }
+
   // "enchanted creatures" / "equipped creatures" (plural) = filter for creatures with the Enchanted/Equipped trait
   const enchEquipPluralMatch = f.match(/^(enchanted|equipped)\s+(.+)$/);
   if (enchEquipPluralMatch) {

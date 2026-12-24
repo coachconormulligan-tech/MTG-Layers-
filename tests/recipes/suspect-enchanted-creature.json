@@ -1,0 +1,85 @@
+{
+ "name": "Incriminating Impetus — suspects the enchanted creature alone",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. \"Suspect enchanted creature\" suspected every permanent, lands too.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "Incriminating Impetus",
+   "as": "i"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@i",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@i",
+   "trigger": 1,
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "traits": {
+     "$includes": [
+      "Suspected",
+      "Goaded by Player 1"
+     ]
+    },
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": [],
+    "traits": {
+     "$excludes": [
+      "Suspected"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Suspected"
+     ]
+    }
+   }
+  }
+ ]
+}

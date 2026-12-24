@@ -1,0 +1,64 @@
+{
+ "name": "Colossus Hammer — another equipped flier keeps flying",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24.",
+ "steps": [
+  {
+   "add": "Serra Angel",
+   "as": "b"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Colossus Hammer",
+   "as": "c"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@c",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "power": 14,
+    "toughness": 14,
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 6,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

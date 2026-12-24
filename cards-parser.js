@@ -6639,7 +6639,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     }
 
-    // Layer 6: Specific ability removal from "loses [keyword]" clauses
+    // Layer 6: Specific ability removal from "loses [keyword]" clauses (not one the "loses …" parser gave: "gets +10/+10 and loses flying",
+    // Colossus Hammer)
+    specificAbilityRemovals = specificAbilityRemovals.filter(ab => !effects.some(e => e.type === EFFECT_TYPE.REMOVE_ABILITIES && e.scope === 'targeted' &&
+      !e.selfTarget && (e.params.specificAbilities || []).some(x => x.toLowerCase() === ab.toLowerCase())));
     if (specificAbilityRemovals.length > 0) {
       pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES,
         { specificAbilities: specificAbilityRemovals }, _enchCtx,
@@ -6881,6 +6884,22 @@ function parseCardEffects(permanent, card, opts = {}) {
     // every Equipped creature on the board).
     let filterText = traitStateMatch[1].trim().split(/\.\s+|,\s+/).pop().trim();
     if (/\s+and$/i.test(filterText)) filterText = filterText.replace(/\s+(?:gets?|gains?|has|have|loses?|can't|can|becomes?|is|are)\b.*$/i, '');
+    // "Enchanted creature is a black Dragon with …, has flying and deathtouch, and is goaded" (Eye of Nidhogg): the clause has no subject of
+    // its own but "and"; it is the attached permanent the sentence opened with (it goaded every permanent).
+    if (/^and$/i.test(filterText)) {
+      const opener = traitStateMatch[1].trim().split(/\.\s+/).pop().match(/^(?:enchanted|equipped|fortified)\s+[a-z]+\b(?=\s)/i);
+      if (opener) filterText = opener[0];
+    }
+    // "Enchanted creature gets +2/+2 and can't become suspected" (Airtight Alibi) is no suspecting: a rule kept as the permanent's trait,
+    // which stops a later suspect effect (applyEffect).
+    const traitDenied = traitStateMatch[1].match(/^(.*?)\s+(?:gets? [^.]*? and )?(?:can't|cannot)$/i);
+    if (traitDenied) {
+      const built = buildAppliesToFromText(traitDenied[1].trim().split(/\.\s+/).pop());
+      pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: `Can't become ${traitStateMatch[2].toLowerCase()}`, isTrait: true, traitOnly: true },
+        built.isTargeted ? { appliesTo: null, scope: 'targeted', selfTarget: false } : { appliesTo: built.fn, scope: 'global', selfTarget: !!built.isSelf },
+        `${traitDenied[1].trim()} can't become ${traitStateMatch[2].toLowerCase()}.`, { _oraclePos: traitStateMatch.index });
+      continue;
+    }
     const traitName = TRAIT_KEYWORDS[traitStateMatch[2].toLowerCase()];
     if (!traitName) continue;
     // "if this creature is suspected, …" is a condition, not a grant.
@@ -6945,6 +6964,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const targetText = traitVerbMatch[2].trim();
     const _traitBuilt = buildAppliesToFromText(targetText);
     const { fn, desc: filterDesc, isSpellTarget } = _traitBuilt;
+    // "Suspect enchanted creature" (Incriminating Impetus, fired): the one the Aura is on; the filter holds for every permanent.
+    const attachedObject = _traitBuilt.isTargeted && !isSpellTarget && /^(?:enchanted|equipped|fortified)\s/i.test(targetText);
     // A pronoun or target in a permanent's own triggered or activated ability is goaded when the ability is fired, not statically
     // ("At the beginning of combat …, … Goad that creature." - Kitt Kanto, Mayhem Diva, goaded every creature while on the battlefield;
     // "When this creature enters, suspect it." - Barbed Servitor - fired, suspects its source; any object but a target: "you may suspect
@@ -6954,8 +6975,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         (_isInTriggeredSentence(traitVerbMatch.index) || _isInActivatedEffect(traitVerbMatch.index))) continue;
     const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY,
       { ability: traitName, isTrait: true, traitOnly: true },
-      { appliesTo: fn, scope: fn ? 'global' : 'targeted', selfTarget: false },
-      `${verb} ${targetText}. ${filterDesc}`,
+      { appliesTo: attachedObject ? null : fn, scope: fn && !attachedObject ? 'global' : 'targeted', selfTarget: false },
+      attachedObject ? `${targetText.charAt(0).toUpperCase() + targetText.slice(1)} is ${traitName.toLowerCase()}.` : `${verb} ${targetText}. ${filterDesc}`,
       { _oraclePos: traitVerbMatch.index });
     // ("Goad up to X target creatures your opponents control" — Death Kiss: a picker of X.)
     if (isSpellTarget) _applyTargetInfo(eff, _traitBuilt, fn);

@@ -1,0 +1,67 @@
+{
+ "name": "Black Mage's Rod — a second equipped creature is no Wizard",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. The quoted ability ends with its own full stop, not the sentence's comma.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Black Mage's Rod",
+   "as": "c"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@c",
+    2,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "subtypes": [
+     "Bear",
+     "Wizard"
+    ],
+    "abilities": {
+     "$includes": [
+      "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 3,
+    "subtypes": [
+     "Giant"
+    ],
+    "abilities": []
+   }
+  }
+ ]
+}

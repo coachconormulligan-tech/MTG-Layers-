@@ -1,0 +1,83 @@
+{
+ "name": "Airtight Alibi — can't become suspected",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. It suspected every permanent; now it stops a later suspecting of its own creature.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Airtight Alibi",
+   "as": "i"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@i",
+    "@b"
+   ]
+  },
+  {
+   "add": "Incriminating Impetus",
+   "controller": "p2",
+   "as": "j"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@j",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@j",
+   "trigger": 1,
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 6,
+    "traits": {
+     "$excludes": [
+      "Suspected"
+     ],
+     "$includes": [
+      "Can't become suspected"
+     ]
+    },
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "traits": {
+     "$excludes": [
+      "Suspected",
+      "Can't become suspected"
+     ]
+    }
+   }
+  }
+ ]
+}

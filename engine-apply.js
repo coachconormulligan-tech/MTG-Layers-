@@ -413,6 +413,8 @@ function applyEffect(state, effect, context) {
           state.cantUntap = [...(state.cantUntap || []), { by: _effectCardName(effect, effect._allStates) }];
           if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
         }
+        // "Can't become suspected" (Airtight Alibi): a later suspect effect does nothing; one already suspected stays so.
+        if (ab === 'Suspected' && !state.traits.includes(ab) && state.traits.includes("Can't become suspected")) { changes.push('Not suspected: it can\'t become suspected'); break; }
         const trait = _resolveTraitText(ab, effect, state);
         if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).

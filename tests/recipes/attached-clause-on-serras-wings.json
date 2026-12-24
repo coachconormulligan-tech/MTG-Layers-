@@ -1,0 +1,105 @@
+{
+ "name": "On Serra's Wings and Glamdring — each on its own creature",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "On Serra's Wings",
+   "as": "s"
+  },
+  {
+   "add": "Holy Strength",
+   "as": "h"
+  },
+  {
+   "add": "Glamdring",
+   "as": "d"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "x"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@d",
+    2,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@x",
+    1,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 3,
+    "supertypes": {
+     "$includes": [
+      "Legendary"
+     ]
+    },
+    "abilities": {
+     "$includes": [
+      "First strike",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "supertypes": {
+     "$excludes": [
+      "Legendary"
+     ]
+    },
+    "abilities": {
+     "$excludes": [
+      "First strike",
+      "Lifelink"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -300,6 +300,13 @@ function _markCharacteristicDefining(effects, permanent) {
 
 function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, contentPos) {
   const _oracle = (oracleText || '').toLowerCase();
+  // 'has "Whenever you cast a noncreature spell, … damage to each opponent," and is a Wizard' (Black Mage's Rod): the comma is the
+  // sentence's, not the granted ability's.
+  for (const e of effects) {
+    const p = e.params;
+    if (e.type === EFFECT_TYPE.ADD_ABILITY && /[a-z\d)],$/i.test(p.ability || '')) p.ability = p.ability.replace(/,$/, '.');
+    if (p && p.replaceWith) p.replaceWith = p.replaceWith.map(a => typeof a === 'string' ? a.replace(/([a-z\d)]),$/i, '$1.') : a);
+  }
   // "Equipped creature can't be blocked as long as its power is 3 or less" (Thieves' Tools): power is what layer 7 leaves. (A spell or a fired
   // ability reads the board it was cast or fired on.)
   if (permanent && !permanent.isSpell && !permanent.isManualEffect) {

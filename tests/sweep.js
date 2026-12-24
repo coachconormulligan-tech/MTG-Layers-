@@ -2529,7 +2529,17 @@ function attachedFace(card, faceIndex) {
   const out = [];
   if (!A_IN_CONDITION.test(W)) return out;
   const n = W_N, WC = W_CARDS;
-  const put = (text) => addCard(withOracle(card, faceIndex, text), faceIndex, false);
+  // On each side two creatures (one flies: "… and loses flying") and a land are already enchanted and equipped by something else: a later clause of the card's own
+  // sentence ("… and has shroud", Whispersilk Cloak) read as "every equipped creature" reaches them ("elsewhere").
+  const put = (text) => {
+    const p = addCard(withOracle(card, faceIndex, text), faceIndex, false);
+    for (const nm of ['Zombie', 'Bird', 'Tower']) for (const off of [0, n]) {
+      const w = Battlefield.getPermById(witnessIds[WC.findIndex(x => x[0] === nm) + off]);
+      if (w) w.traits = (w.traits || []).concat('Enchanted', 'Equipped');
+    }
+    Battlefield._invalidate();
+    return p;
+  };
   const attach = (p, idx) => {
     if (idx < 0) return true;
     try {
@@ -2596,6 +2606,14 @@ function attachedFace(card, faceIndex) {
         return rows;
       };
       let rows = under(null, plain(t));
+      // Another clause of the sentence passes a boost by an amount that is 0 on this board ("has first strike and gets +1/+0 for
+      // each instant and sorcery card …", Glamdring): judged with the amount set up too, for whom it reaches.
+      const amt0 = rows.every(r => r.verdict === 'ok') ? amountSetup(t, shortName, null) : null;
+      if (amt0) {
+        let again = [];
+        try { again = under(amt0, false); } catch (e) { /* the amount could not be set up */ }
+        rows = rows.map((r, i) => again[i] && again[i].verdict === 'elsewhere' ? Object.assign({}, again[i], { amount: amt0.what.join('; ') }) : r);
+      }
       // Still nobody under a condition the board does not meet ("as long as you control a Gate",
       // "as long as you have 30 or more life"): judged again with the condition set up as its own
       // words ask (conditionSetup; "it" and "enchanted creature" there are the permanent the card
