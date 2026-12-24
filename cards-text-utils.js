@@ -1380,8 +1380,9 @@ function buildAppliesToFromText(filterText) {
   }
   // "… creature you control [that's] attacking alone" (exalted; Crowd of True Believers): the only creature attacking (CR 506.5), on the
   // board a fired ability was fired on.
-  const _alone = /\s+(?:that's |that is )?attacking alone$/i.test(_tinfo.cleaned);
-  if (_alone) _tinfo.cleaned = _tinfo.cleaned.replace(/\s+(?:that's |that is )?attacking alone$/i, '').trim();
+  // "… attacking a player alone" (Yuriko, Blade of the Mighty): the only one attacking that player, whoever attacks another.
+  const _alone = _tinfo.cleaned.match(/\s+(?:that's |that is )?attacking (a player )?alone$/i);
+  if (_alone) _tinfo.cleaned = _tinfo.cleaned.slice(0, _alone.index).trim();
   // "Each creature you control but don't own" (Don Andres, the Renegade): yours by a control
   // effect, added by another player.
   const _notOwned = /\s+but (?:don't|do not) own(?=[\s,]|$)/i.test(_tinfo.cleaned);
@@ -1410,9 +1411,10 @@ function buildAppliesToFromText(filterText) {
     gate((p, allStates, effectCtrl, sourceId) => {
       const src = sourceId ? Battlefield.getPermById(sourceId) : null;
       const board = (src && src._firedAtStates) || allStates;
-      return attacking(p) && !!board && [...board.values()].filter(attacking).length === 1;
+      return attacking(p) && !!board
+        && [...board.values()].filter(st => attacking(st) && (!_alone[1] || _attackedPlayerId(st) === _attackedPlayerId(p))).length === 1;
     });
-    if (_result.desc) _result.desc += ' attacking alone';
+    if (_result.desc) _result.desc += ` attacking ${_alone[1] ? 'a player ' : ''}alone`;
   }
   if (_combatKind && _result.fn && !_result.isSelf) {
     gate((p, allStates, effectCtrl, sourceId) => _targetInCombatWith(p, _combatKind, sourceId, allStates, effectCtrl));

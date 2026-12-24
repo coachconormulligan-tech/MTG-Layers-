@@ -1,0 +1,113 @@
+{
+ "name": "Two creatures each attacking a player alone both gain Yuriko's double strike",
+ "notes": "Memory: project_attacks_alone_triggers_reach_the_lone_attacker_2026-12-23. Ruling on Jiang Yanggu, Alone (2026-08-21). One attacks Player 2, the other Player 3: each attacks a player alone, and one firing covers both, as with flanking. The Agents' \"attacks alone\" gives nothing with two attackers.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Yuriko, Blade of the Mighty",
+   "as": "y",
+   "controller": "p1"
+  },
+  {
+   "add": "Agents of S.H.I.E.L.D.",
+   "as": "g",
+   "controller": "p1"
+  },
+  {
+   "add": "Devoted Retainer",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@d",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@b",
+    "p3"
+   ]
+  },
+  {
+   "fire": "@y",
+   "trigger": 1
+  },
+  {
+   "fire": "@g",
+   "trigger": 0
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Devoted Retainer",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": [
+     "Double strike"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

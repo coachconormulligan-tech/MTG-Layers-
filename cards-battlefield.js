@@ -659,6 +659,9 @@ const Battlefield = {
     let triggerIsSelf = false; // true when condition starts with "this creature/this permanent/this card"
     // "Whenever equipped creature attacks, it gains deathtouch …" (Reaper's Talisman): a pronoun with no target before it is the attached permanent.
     let triggerAttached = null;
+    // "Whenever a creature you control attacks alone, it gains double strike" (Rafiq of the Many), "a Samurai or Warrior you control" (Selfless
+    // Samurai), "attacks a player alone" (Yuriko, Blade of the Mighty): only one creature can be meant, so nothing is picked, as with exalted.
+    let triggerAlone = null;
     if (fullText && kind === 'trigger') {
       // A modal trigger's full text carries its "• …" mode lines; the condition is in the first.
       const headLine = fullText.trim().split('\n')[0];
@@ -679,6 +682,8 @@ const Battlefield = {
         triggerAttached = _attM[2].toLowerCase();
         triggerIsSelf = false;
       }
+      const _aloneM = condCore.match(/^an?\s+([^,]+?\s+you\s+control)\s+attacks\s+(a\s+player\s+)?alone(?:\s+this\s+turn)?$/i);
+      if (_aloneM) triggerAlone = `each ${_aloneM[1]} attacking ${_aloneM[2] ? 'a player ' : ''}alone`;
       // "another [subtype/type]" — also marks that the source itself is excluded
       const anotherMatch = condText.match(/\banother\s+((?:nontoken\s+)?[A-Za-z]\w*)/i);
       // "Whenever this creature or another creature you control enters, that creature gets +2/+2" (Ambuscade Shaman, Ardoz, Alex Wilder):
@@ -836,6 +841,9 @@ const Battlefield = {
     parsedEffectText = _resolveItToAbilitySource(parsedEffectText);
     // "Target creature …. If it's a Vampire, it also gains lifelink": the rider is about that target.
     parsedEffectText = _resolveRiderSubjectToTarget(parsedEffectText);
+    // "… onto the battlefield. It enters tapped and attacking and gains indestructible" (Nick Fury, Spymaster): the card put there, not every
+    // attacking creature.
+    parsedEffectText = parsedEffectText.replace(/\b(it) (enters (?:tapped and )?attacking) and (?=(?:gains?|gets?|has)\b)/gi, '$1 $2. It ');
     // A pronoun subject becomes the target it stands for, or failing that a guess.
     const pronounSubject = (noun) => (match, verb, offset, whole) => {
       // "Create a 1/1 green Splinter creature token. It has flying …" (Splintering Wind): the token, which the site does not create; left as written.
@@ -843,11 +851,12 @@ const Battlefield = {
       const real = targetFor(whole, offset, noun);
       // (The attached permanent: "Whenever enchanted creature becomes blocked, it gets +4/+0" — Bestial Fury; "… the creature gets +2/+2" — Slab Hammer.)
       if (!real && triggerAttached && (!noun || triggerAttached.endsWith(' ' + noun))) return `${triggerAttached} ${verb}`;
-      if (!real) didItConversion = true;
       // ("You may put a creature card from your hand onto the battlefield. That creature gains haste" — Sneak Attack: one you control.)
       // (Its kind is the pronoun's own, not the trigger's: "Whenever a land you control enters, you may put a creature card … onto the
       // battlefield. That creature gains haste" — U.S.S. Farragut, Bold Explorer.)
       const yours = !real && _enteredUnderYourControl(whole.slice(0, offset)) ? ' you control' : '';
+      if (!real && !yours && triggerAlone) return `${triggerAlone} ${verb}`;
+      if (!real) didItConversion = true;
       if (yours) pickForPutCard = true;
       return `${real || guessTarget(yours && noun ? noun : triggerSubject) + yours} ${verb}`;
     };
@@ -928,7 +937,7 @@ const Battlefield = {
     // Sync oracleText with the fully processed text (X substituted, "if" stripped, …). A "…becomes equal to that creature's power" sentence and
     // "It gains this card's other abilities" keep their own words on display and in a save; only the parser sees the placeholder. A pronoun
     // written out as its target starts its sentence capitalised (Grishnákh), also after a mode's name (The Spear of Leonidas).
-    parsedEffectText = parsedEffectText.replace(/(^|\.\s+|\n|\u2014\s+)(target|equipped|enchanted|fortified)\b/g, (_, lead, w) => lead + w[0].toUpperCase() + w.slice(1));
+    parsedEffectText = parsedEffectText.replace(/(^|\.\s+|\n|\u2014\s+)(target|equipped|enchanted|fortified|each)\b/g, (_, lead, w) => lead + w[0].toUpperCase() + w.slice(1));
     // Its first sentence starts with a capital, as a restore would write it ("you may pay 2 life. If you do, draw a card." fires "Draw a card.").
     parsedEffectText = parsedEffectText.replace(/^[a-z]/, c => c.toUpperCase());
     // A creature type the source chose as it entered is written into the fired text, as _reparseWithChoices writes it into the card's

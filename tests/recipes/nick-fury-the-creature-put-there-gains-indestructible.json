@@ -1,0 +1,92 @@
+{
+ "name": "Nick Fury's indestructible goes to the creature put onto the battlefield",
+ "notes": "Memory: project_attacks_alone_triggers_reach_the_lone_attacker_2026-12-23. \"It enters tapped and attacking and gains indestructible\" was read as every attacking creature, an opponent's too. The creature put there is picked from yours; the lone attacker gets nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Nick Fury, Spymaster",
+   "as": "n",
+   "controller": "p1"
+  },
+  {
+   "add": "Devoted Retainer",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@d"
+   ]
+  },
+  {
+   "fire": "@n",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Nick Fury, Spymaster (trigger)"
+   },
+   "are": [
+    "Nick Fury, Spymaster",
+    "Devoted Retainer",
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Indestructible"
+    ]
+   }
+  },
+  {
+   "perm": "Devoted Retainer",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "name": "\"Attacks alone\" triggers reach nobody with two attackers",
+ "notes": "Memory: project_attacks_alone_triggers_reach_the_lone_attacker_2026-12-23. CR 506.5. Devoted Retainer and Grizzly Bears both attack, so neither attacks alone.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Rafiq of the Many",
+   "as": "r",
+   "controller": "p1"
+  },
+  {
+   "add": "Agents of S.H.I.E.L.D.",
+   "as": "g",
+   "controller": "p1"
+  },
+  {
+   "add": "Selfless Samurai",
+   "as": "s",
+   "controller": "p1"
+  },
+  {
+   "add": "Asari Captain",
+   "as": "a",
+   "controller": "p1"
+  },
+  {
+   "add": "Devoted Retainer",
+   "as": "d",
+   "controller": "p1"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p1"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@r",
+   "trigger": 1
+  },
+  {
+   "fire": "@g",
+   "trigger": 0
+  },
+  {
+   "fire": "@s",
+   "trigger": 0
+  },
+  {
+   "fire": "@a",
+   "trigger": 1
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Devoted Retainer",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": {
+     "$excludes": [
+      "Double strike",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Rafiq of the Many",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Selfless Samurai",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Lifelink"
+     ]
+    }
+   }
+  }
+ ]
+}
