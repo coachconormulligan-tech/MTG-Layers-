@@ -1,0 +1,84 @@
+{
+ "name": "Sokka and Suki — \"this card or another Ally you control\"",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Removing the ability is not needed: a new creature pick moves Bonesplitter from Sokka and Suki to Sokka, Swordmaster.",
+ "steps": [
+  {
+   "add": "Sokka and Suki",
+   "as": "k"
+  },
+  {
+   "add": "Sokka, Swordmaster",
+   "as": "m"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@k"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@m"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Sokka and Suki (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Sokka and Suki",
+    "Sokka, Swordmaster"
+   ]
+  },
+  {
+   "perm": "Sokka, Swordmaster",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sokka and Suki",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  }
+ ]
+}

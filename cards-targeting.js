@@ -96,6 +96,10 @@ function getEffectInfo(permId, finalState) {
    `info` to avoid running it twice. */
 function getTargetPickerKind(sourceId, finalState, info) {
   info = info || getEffectInfo(sourceId, finalState);
+  // "Any number of Equipment" (_attachMany): 'multi', or 'slotted' for the permanent beside it with `many` lists more; those are 'multi' lists.
+  const mark = Battlefield.effects.find(e => e.sourceId === sourceId && e._attachMany);
+  const many = mark ? _attachManyLists(sourceId, mark) : 0;
+  if (many) return { kind: info.targetSlotCount > 0 ? 'slotted' : 'multi', slots: info.targetSlotCount, modes: [], modeMaxTargets: {}, maxTargets: many, many, info };
   const kind = info.targetSlotCount > 0 ? 'slotted'
     : info.hasModalTargets ? 'modal'
     : info.hasTargeted ? (info.maxTargets > 1 ? 'multi' : 'single')
@@ -372,7 +376,8 @@ function _targetPickerName(t, fs, withPlayer) {
 function getTargetCandidates(sourceId, opts) {
   opts = opts || {};
   switch (opts.kind || 'single') {
-    case 'multi': return _multiTargetCandidates(sourceId, opts.slotIndex || 0);
+    case 'multi': return Battlefield.effects.some(e => e.sourceId === sourceId && e._attachMany)
+      ? _attachManyCandidates(sourceId, opts.slotIndex || 0) : _multiTargetCandidates(sourceId, opts.slotIndex || 0);
     case 'slotted': return _slottedTargetCandidates(sourceId, opts.slot || 0);
     case 'modal': return _modalTargetCandidates(sourceId, opts.modeIndex, opts.slotIndex);
     default: return _singleTargetCandidates(sourceId);
@@ -614,13 +619,112 @@ function _canBeAttachedTo(what, t, lookupState, states) {
   if ((whatFs ? (whatFs.types || []) : (what.printedTypes || [])).includes('Creature')
       && !((whatFs && whatFs.abilities) || []).some(a => /^reconfigure\b/i.test(String(a).trim()))) return false;
   const enchant = what._auraRestriction || Battlefield.effects.find(e => e.sourceId === what.id && e.auraRestriction)?.auraRestriction;
-  const asAura = subtypes.includes('Aura') && (!enchant || enchant(tState))
+  // (An Aura that enchants a player or a card in a graveyard goes on no permanent; one cast bestowed enchants a creature.)
+  const offBoard = what._isEnchantPlayer || ((whatFs && whatFs.abilities) || []).some(a => _ENCHANT_GRAVEYARD_CARD_RE.test(String(a).trim()));
+  const asAura = subtypes.includes('Aura') && !offBoard && (!enchant || enchant(tState))
+    && (!Battlefield.getBestowTarget(what.id) || tState.types.includes('Creature'))
     && (!what._auraTargetRestriction || what._auraTargetRestriction(own, states, ctrl))
     && (!what._enchantNeedsOtherAura || _hasOtherAuraAttached(t.id, what.id, states));
   const onlyTo = _attachOnlyToRestriction(what);
   const asEquipment = subtypes.includes('Equipment') && (tState.types.includes('Creature') || _equipMayBeOnNonCreature(what, tState.types))
     && (!onlyTo || onlyTo(own, states, ctrl));
   return (asAura || asEquipment) && !_isProtectedFromSource(fs || tState, whatFs, what, t);
+}
+
+/* Why a fired ability or spell does not attach the Aura or Equipment picked for it to where it would go (picks: Battlefield.
+   _firedAttachPicks), in words for its row, or null when it does. Read off the board as it is, but "if it's a Warrior" (Resolute Strike) as
+   the target was when the spell was cast. */
+function _whyNotAttached(pseudo, picks, whatId = picks.what) {
+  const what = Battlefield.getPermById(whatId), to = Battlefield.getPermById(picks.to);
+  if (!what || !to) return null;
+  const states = Battlefield.getAllFinalStates();
+  const whatFs = states.get(what.id), fs = states.get(to.id);
+  const whatName = _stateName(whatFs, what), toName = _stateName(fs, to);
+  const only = picks.mark && picks.mark._attachIf;
+  if (only && !_attachIfMet(pseudo, picks)) return _attachIfUnmet(picks);
+  if (_canBeAttachedTo(what, to, id => states.get(id), states)) return null;
+  const isAura = ((whatFs && whatFs.subtypes) || what.printedSubtypes || []).includes('Aura');
+  if (!isAura && whatFs && (whatFs.types || []).includes('Creature') && !(whatFs.abilities || []).some(a => /^reconfigure\b/i.test(String(a).trim()))) return `${whatName} is a creature`;
+  const protection = _isProtectedFromSource(fs || _pickerState(fs, to), whatFs, what, to);
+  if (protection) return `${toName} has protection from ${String(protection.raw || protection.value).replace(/ until .*$/i, '')}`;
+  if (!isAura && fs && !(fs.types || []).includes('Creature')) return `${toName} is not a creature`;
+  return `${whatName} can't be attached to ${toName}`;
+}
+function _attachIfUnmet(picks) {
+  const only = picks.mark._attachIf, to = Battlefield.getPermById(picks.to);
+  return `${_stateName(Battlefield.getAllFinalStates().get(to.id), to)} is not ${only.state ? '' : /^[aeiou]/i.test(only.words) ? 'an ' : 'a '}${only.words}`;
+}
+function _attachIfMet(pseudo, picks) {
+  const to = Battlefield.getPermById(picks.to), states = _castTimeStates(pseudo) || Battlefield.getAllFinalStates();
+  const fs = states.get(picks.to) || Battlefield.getAllFinalStates().get(picks.to);
+  return !!picks.mark._attachIf.fn(_restrictionState(_pickerState(fs, to), fs, to), states, pseudo.controller || pseudo.owner || 'player_0', pseudo.id);
+}
+
+/* A slot that is picked but not targeted (_notTargeted), so hexproof and shroud do not count: the creature that entered (Kemba, Kha
+   Enduring), or "an Equipment you control" (Resolute Strike), which is chosen as the ability resolves, so off the board as it is now
+   (Yuffie, Materia Hunter: the Equipment she just took). Once the other half is picked, only what can be attached. */
+function _attachSlotAllows(pseudo, slotEff, t) {
+  const picks = Battlefield._firedAttachPicks(pseudo);
+  const states = Battlefield.getAllFinalStates(), lookup = id => states.get(id);
+  if (slotEff._attachMarker === 'attach') {
+    const fs = lookup(t.id);
+    return fs && (fs.types || []).includes('Creature') && picks.whats.every(id => (picks.mark && picks.mark._attachMany) || _canBeAttachedTo(Battlefield.getPermById(id), t, lookup, states));
+  }
+  if (!picks.to) return true;
+  if (slotEff._attachIf && !_attachIfMet(pseudo, picks)) return false;
+  return _canBeAttachedTo(t, Battlefield.getPermById(picks.to), lookup, states);
+}
+
+/* What a fired "attach all Equipment you control to this card" (Balan; Vulshok Battlemaster: anyone's) attaches: those on the battlefield
+   as it resolves, each by its own rules. */
+function _attachAllMembers(pseudo, marker) {
+  const states = Battlefield.getAllFinalStates(), ctrl = pseudo.controller || pseudo.owner || 'player_0';
+  return Battlefield.permanents.filter(p => {
+    const fs = states.get(p.id);
+    return fs && _isPermanent(p) && p.timestamp < pseudo.timestamp && marker.appliesTo(_restrictionState(_pickerState(fs, p), fs, p), states, ctrl, pseudo.id);
+  }).map(p => p.id);
+}
+
+/* "Any number of [target] Equipment" (_attachMany): the list for the slotIndex-th pick. One picked in another list is not in this one.
+   Targets are judged as the ability was fired, hexproof and all, and stay listed where they can't be attached (attachNote says why); a
+   choice that targets nothing is made as it resolves, off the board as it is, among what can go on the permanent once that is known. */
+function _attachManyCandidates(sourceId, slotIndex) {
+  const pseudo = Battlefield.getPermById(sourceId);
+  const picks = Battlefield._firedAttachPicks(pseudo), mark = picks.mark;
+  const chosen = (mark.targetIds || []).filter(Boolean), currentTarget = chosen[slotIndex] || '';
+  const ctrl = pseudo.controller || pseudo.owner || 'player_0';
+  const finalStates = Battlefield.getAllFinalStates();
+  const snapStates = mark._notTargeted ? null : _castTimeStates(pseudo);
+  const lookup = (id) => (snapStates && snapStates.has(id)) ? snapStates.get(id) : finalStates.get(id);
+  const to = picks.to && Battlefield.getPermById(picks.to);
+  const allowed = !to || !mark._attachIf || _attachIfMet(pseudo, picks);
+  const candidates = [];
+  for (const t of Battlefield.permanents) {
+    const current = t.id === currentTarget;
+    if (!_isPermanent(t, sourceId) || (chosen.includes(t.id) && !current)) continue;
+    const stack = Battlefield.getStack(t.id);
+    if (stack && stack.length >= 2 && stack[0] !== t.id) continue;
+    if (t.timestamp >= pseudo.timestamp && !current) continue;
+    const fs = lookup(t.id), tState = _pickerState(fs, t);
+    if (!current) {
+      if (mark.targetRestriction && !mark.targetRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, ctrl, sourceId)) continue;
+      if (mark._notTargeted) {
+        if (!allowed || (to && !_canBeAttachedTo(t, to, id => finalStates.get(id), finalStates))) continue;
+      } else {
+        const abilities = fs ? (fs.abilities || []) : [];
+        if (_hasKeywordAbility(abilities, 'shroud')) continue;
+        if ((t.controller || t.owner || 'player_0') !== ctrl && _hexproofFromSource(abilities, fs || tState, finalStates.get(sourceId), pseudo)) continue;
+        if (_isProtectedFromSource(fs || tState, finalStates.get(sourceId), pseudo, t)) continue;
+      }
+    }
+    candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
+  }
+  return { candidates, currentTarget, currentTargets: chosen.slice(), isNonTargeting: !!mark._notTargeted, isAttached: false, pickLabel: mark._pickLabel };
+}
+/* How many lists to show for it: one for each pick and one more, while there is something left to pick. */
+function _attachManyLists(sourceId, mark) {
+  const n = (mark.targetIds || []).filter(Boolean).length;
+  return n && !_attachManyCandidates(sourceId, n).candidates.length ? n : n + 1;
 }
 
 /* The one creature a fired "attach this Equipment to the … attacking alone" (Ancestral Katana) means, as the board was when it was
@@ -725,14 +829,20 @@ function _slottedTargetCandidates(sourceId, slot) {
 
   const spellRestriction = slotEff?.targetRestriction || null;
   const finalStates = Battlefield.getAllFinalStates();
-  const snapStates = _castTimeStates(sourcePerm);
+  const notTargeted = !!(slotEff && slotEff._notTargeted);
+  const snapStates = notTargeted && (slotEff._attachMarker === 'attachment' || slotEff._pickNow) ? null : _castTimeStates(sourcePerm);
   const lookupState = (id) => (snapStates && snapStates.has(id)) ? snapStates.get(id) : finalStates.get(id);
 
   const candidates = [];
   for (const t of targets) {
+    if (slotEff && slotEff._excludeSourceTarget && t.id === sourcePerm.abilitySourceId) continue;
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t);
     const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
+    if (notTargeted) {
+      if (t.id === currentTarget || (validSpell && _attachSlotAllows(sourcePerm, slotEff, t))) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
+      continue;
+    }
     const tAbilities = fs ? (fs.abilities || []) : [];
     const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
     const tCtrl = t.controller || t.owner || 'player_0';
@@ -741,7 +851,8 @@ function _slottedTargetCandidates(sourceId, slot) {
     const isProtected = !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t);
     if (validSpell && !hasShroud && !hasHexproof && !isProtected) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
   }
-  return { candidates, currentTarget, currentTargets: currentTarget ? [currentTarget] : [], isNonTargeting: false, isAttached: false };
+  return { candidates, currentTarget, currentTargets: currentTarget ? [currentTarget] : [], isNonTargeting: notTargeted, isAttached: false,
+    pickLabel: notTargeted ? (slotEff._pickLabel || (slotEff._attachMarker === 'attach' ? 'Creature' : 'Equipment')) : null };
 }
 
 /* One active targeted mode of a modal spell (Twisted Reflection with Entwine). No timestamp rule,

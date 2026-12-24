@@ -1797,13 +1797,13 @@ function _buildAppliesToFromTextInner(filterText) {
       return { ...inner, fn: (p, allStates, effectCtrl) => ((p.manaValue || 0) % 2 === 1) === odd && inner.fn(p, allStates, effectCtrl), desc: `${inner.desc} with an ${odd ? 'odd' : 'even'} mana value` };
     }
   }
-  // "Target creature with mana value X" (Entrancing Melody, X already a number), "with power 2".
-  const statExact = f.match(/^(.+?)\s+with\s+(power|toughness|mana\s+value)\s+(\d+)$/);
+  // "Target creature with mana value X" (Entrancing Melody, X already a number), "with power 2", "with mana value 2 or 3" (Frodo, Determined Hero).
+  const statExact = f.match(/^(.+?)\s+with\s+(power|toughness|mana\s+value)\s+(\d+)(?:\s+or\s+(\d+))?$/);
   if (statExact) {
     const inner = _buildAppliesToFromTextInner(statExact[1]);
-    const key = /^mana/.test(statExact[2]) ? 'manaValue' : statExact[2], n = +statExact[3];
+    const key = /^mana/.test(statExact[2]) ? 'manaValue' : statExact[2], ns = [+statExact[3], +(statExact[4] ?? statExact[3])];
     if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
-      return { ...inner, fn: (p, allStates, effectCtrl) => (key === 'manaValue' ? (p.manaValue || 0) : p[key]) === n && inner.fn(p, allStates, effectCtrl), desc: `${inner.desc} with ${statExact[2]} ${n}` };
+      return { ...inner, fn: (p, allStates, effectCtrl) => ns.includes(key === 'manaValue' ? (p.manaValue || 0) : p[key]) && inner.fn(p, allStates, effectCtrl), desc: `${inner.desc} with ${statExact[2]} ${[...new Set(ns)].join(' or ')}` };
     }
   }
   // "Another target creature attacking the same player or planeswalker" (Kitesail Skirmisher, an

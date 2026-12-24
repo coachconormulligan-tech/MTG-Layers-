@@ -1,0 +1,1584 @@
+{
+ "name": "Yuffie, Materia Hunter — attaches the Equipment she just took",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Slot 1 the noncreature artifact, slot 2 any Equipment you control as the ability resolves, the one taken included.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Yuffie, Materia Hunter",
+    "as": "y"
+   },
+   {
+    "add": "Bonesplitter",
+    "as": "s"
+   },
+   {
+    "add": "Loxodon Warhammer",
+    "as": "o",
+    "controller": "p2"
+   },
+   {
+    "add": "Short Sword",
+    "as": "n",
+    "controller": "p2"
+   },
+   {
+    "fire": "@y",
+    "trigger": 1,
+    "as": "t"
+   },
+   {
+    "call": [
+     "setSlottedTarget",
+     "@t",
+     0,
+     "@o"
+    ]
+   },
+   {
+    "call": [
+     "setSlottedTarget",
+     "@t",
+     1,
+     "@o"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Yuffie, Materia Hunter (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Bonesplitter",
+    "Loxodon Warhammer"
+   ]
+  },
+  {
+   "perm": "Yuffie, Materia Hunter",
+   "final": {
+    "power": 6
+   }
+  },
+  {
+   "perm": "Loxodon Warhammer",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "117bb5db-4a1c-4704-b0b5-c67b45ac2f52",
+     "oracle_id": "acdcbb49-9d71-4c36-8ccb-650fb11c3a58",
+     "multiverse_ids": [],
+     "resource_id": "121507A072F899B5092D9BF9CB372A2C359A21C09C63A7B31CAD67FDA17B1397",
+     "mtgo_id": 140121,
+     "arena_id": 98113,
+     "tcgplayer_id": 631111,
+     "cardmarket_id": 824629,
+     "name": "Yuffie, Materia Hunter",
+     "lang": "en",
+     "released_at": "2025-06-13",
+     "uri": "https://api.scryfall.com/cards/117bb5db-4a1c-4704-b0b5-c67b45ac2f52",
+     "scryfall_uri": "https://scryfall.com/card/fic/65/yuffie-materia-hunter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:32:33Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.jpg?1783906353",
+      "normal": "https://cards.scryfall.io/normal/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.jpg?1783906353",
+      "large": "https://cards.scryfall.io/large/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.jpg?1783906353",
+      "png": "https://cards.scryfall.io/png/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.png?1783906353",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.jpg?1783906353",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.jpg?1783906353",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.webp?1783906353",
+      "grid": "https://cards.scryfall.io/grid/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.webp?1783906353",
+      "display": "https://cards.scryfall.io/display/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.webp?1783906353",
+      "art": "https://cards.scryfall.io/art/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.webp?1783906353",
+      "crop": "https://cards.scryfall.io/crop/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.webp?1783906353",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.jpg?1783906353"
+     },
+     "mana_cost": "{2}{R}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Human Ninja",
+     "oracle_text": "Ninjutsu {1}{R} ({1}{R}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhen Yuffie enters, gain control of target noncreature artifact for as long as you control Yuffie. Then you may attach an Equipment you control to Yuffie.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Ninjutsu"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "30659956-4558-4cbf-a65f-34cd00c89579",
+     "set": "fic",
+     "set_name": "Final Fantasy Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/30659956-4558-4cbf-a65f-34cd00c89579",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afic&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fic?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/117bb5db-4a1c-4704-b0b5-c67b45ac2f52/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aacdcbb49-9d71-4c36-8ccb-650fb11c3a58&unique=prints",
+     "collector_number": "65",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Touge369",
+     "artist_ids": [
+      "effc7357-d8ff-45b4-9c24-5a694e4aedc7"
+     ],
+     "illustration_id": "6de8bd46-0158-473a-b7c1-23753b2c9c23",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond",
+      "ffvii"
+     ],
+     "edhrec_rank": 5786,
+     "prices": {
+      "usd": "0.30",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": null,
+      "tix": "1.39"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DYuffie%252C%2BMateria%2BHunter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DYuffie%252C%2BMateria%2BHunter",
+      "edhrec": "https://edhrec.com/route/?cc=Yuffie%2C+Materia+Hunter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F631111%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=824629&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/140121?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "690972a8-72df-4050-a353-16e45589167c",
+     "oracle_id": "452e3f5f-ce17-4682-966b-5cc100210aee",
+     "multiverse_ids": [
+      500938
+     ],
+     "mtgo_id": 85734,
+     "tcgplayer_id": 227385,
+     "cardmarket_id": 514804,
+     "name": "Bonesplitter",
+     "lang": "en",
+     "released_at": "2020-11-20",
+     "uri": "https://api.scryfall.com/cards/690972a8-72df-4050-a353-16e45589167c",
+     "scryfall_uri": "https://scryfall.com/card/cmr/458/bonesplitter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:44:53Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "large": "https://cards.scryfall.io/large/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "png": "https://cards.scryfall.io/png/front/6/9/690972a8-72df-4050-a353-16e45589167c.png?1783928693",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "display": "https://cards.scryfall.io/display/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "art": "https://cards.scryfall.io/art/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693"
+     },
+     "mana_cost": "{1}",
+     "cmc": 1,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +2/+0.\nEquip {1}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "39de6fbf-1f11-48d0-8f04-f0407f6a0732",
+     "set": "cmr",
+     "set_name": "Commander Legends",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/39de6fbf-1f11-48d0-8f04-f0407f6a0732",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/690972a8-72df-4050-a353-16e45589167c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A452e3f5f-ce17-4682-966b-5cc100210aee&unique=prints",
+     "collector_number": "458",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"It puts an end to what ails you.\"\n—Jeorg, Valla battlemaster",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Darrell Riche",
+     "artist_ids": [
+      "262c8e55-4efc-467b-a042-6f734b9d2e01"
+     ],
+     "illustration_id": "e75cfefc-d113-4380-a29c-589358438155",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 11024,
+     "penny_rank": 2943,
+     "prices": {
+      "usd": "0.25",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": null,
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=500938&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBonesplitter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBonesplitter",
+      "edhrec": "https://edhrec.com/route/?cc=Bonesplitter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F227385%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=514804&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/85734?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "13eeff85-9e4a-46c9-841f-f3b1c556ef18",
+     "oracle_id": "dba35ac5-7ad3-488a-a006-6b9a1d54eea5",
+     "multiverse_ids": [
+      519284
+     ],
+     "mtgo_id": 89603,
+     "tcgplayer_id": 236586,
+     "cardmarket_id": 559708,
+     "name": "Loxodon Warhammer",
+     "lang": "en",
+     "released_at": "2021-04-23",
+     "uri": "https://api.scryfall.com/cards/13eeff85-9e4a-46c9-841f-f3b1c556ef18",
+     "scryfall_uri": "https://scryfall.com/card/c21/249/loxodon-warhammer?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:25:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "normal": "https://cards.scryfall.io/normal/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "large": "https://cards.scryfall.io/large/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "png": "https://cards.scryfall.io/png/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.png?1783927510",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "grid": "https://cards.scryfall.io/grid/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "display": "https://cards.scryfall.io/display/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "art": "https://cards.scryfall.io/art/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "crop": "https://cards.scryfall.io/crop/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "27bf6dbd-a9e1-4904-afa7-d28fc7745c4f",
+     "set": "c21",
+     "set_name": "Commander 2021",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/27bf6dbd-a9e1-4904-afa7-d28fc7745c4f",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac21&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c21?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/13eeff85-9e4a-46c9-841f-f3b1c556ef18/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Adba35ac5-7ad3-488a-a006-6b9a1d54eea5&unique=prints",
+     "collector_number": "249",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"A crafter must imbue her weapon with part of her soul—something the Phyrexians are incapable of doing.\"\n—Melira",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jeremy Jarvis",
+     "artist_ids": [
+      "b40ac320-89b4-4c51-a85f-4a4b63ae614e"
+     ],
+     "illustration_id": "2f48fb3d-ea2f-4c4d-aa7d-b457a9afb8c2",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1016,
+     "penny_rank": 2702,
+     "prices": {
+      "usd": "2.57",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.66",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=519284&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLoxodon%2BWarhammer",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLoxodon%2BWarhammer",
+      "edhrec": "https://edhrec.com/route/?cc=Loxodon+Warhammer"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F236586%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=559708&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/89603?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 8,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "973c166e-3e93-4ed5-b4c5-84dc158a8e4f",
+     "oracle_id": "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a",
+     "multiverse_ids": [
+      485559
+     ],
+     "mtgo_id": 81699,
+     "arena_id": 72018,
+     "tcgplayer_id": 215910,
+     "cardmarket_id": 471899,
+     "name": "Short Sword",
+     "lang": "en",
+     "released_at": "2020-07-03",
+     "uri": "https://api.scryfall.com/cards/973c166e-3e93-4ed5-b4c5-84dc158a8e4f",
+     "scryfall_uri": "https://scryfall.com/card/m21/236/short-sword?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:17:36Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.jpg?1783930656",
+      "normal": "https://cards.scryfall.io/normal/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.jpg?1783930656",
+      "large": "https://cards.scryfall.io/large/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.jpg?1783930656",
+      "png": "https://cards.scryfall.io/png/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.png?1783930656",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.jpg?1783930656",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.jpg?1783930656",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.webp?1783930656",
+      "grid": "https://cards.scryfall.io/grid/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.webp?1783930656",
+      "display": "https://cards.scryfall.io/display/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.webp?1783930656",
+      "art": "https://cards.scryfall.io/art/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.webp?1783930656",
+      "crop": "https://cards.scryfall.io/crop/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.webp?1783930656",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.jpg?1783930656"
+     },
+     "mana_cost": "{1}",
+     "cmc": 1,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +1/+1.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "bc94aba1-7376-4e02-a12d-3a2efb66ab0f",
+     "set": "m21",
+     "set_name": "Core Set 2021",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/bc94aba1-7376-4e02-a12d-3a2efb66ab0f",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am21&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m21?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/973c166e-3e93-4ed5-b4c5-84dc158a8e4f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a&unique=prints",
+     "collector_number": "236",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"Sometimes the only difference between a martyr and a hero is a sword.\"\n—Captain Sisay, *Memoirs*",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "John Severin Brassell",
+     "artist_ids": [
+      "a4f50310-4b01-4cd3-8ab8-85b31e6876db"
+     ],
+     "illustration_id": "e7189ece-131d-4932-9baa-d9ac70e0d759",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16645,
+     "penny_rank": 12411,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2020-06-16"
+     },
+     "prices": {
+      "usd": "0.22",
+      "usd_foil": "0.32",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.13",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=485559&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DShort%2BSword",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DShort%2BSword",
+      "edhrec": "https://edhrec.com/route/?cc=Short+Sword"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F215910%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=471899&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/81699?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_1_5",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 5,
+    "effectText": "Gain control of target noncreature artifact for as long as you control this card. Then you may attach an Equipment you control to this card.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "When this card enters, gain control of target noncreature artifact for as long as you control this card. Then you may attach an Equipment you control to this card.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": {
+     "what": "perm_3",
+     "to": "perm_1",
+     "prev": null
+    },
+    "face": null,
+    "durations": [
+     {
+      "key": "you control this card",
+      "target": null,
+      "on": true
+     }
+    ],
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Yuffie, Materia Hunter",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Human",
+        "Ninja"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Ninjutsu {1}{R}",
+        "When this card enters, gain control of target noncreature artifact for as long as you control this card. Then you may attach an Equipment you control to this card."
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Ninjutsu {1}{R}\nWhen this card enters, gain control of target noncreature artifact for as long as you control this card. Then you may attach an Equipment you control to this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Ninjutsu {1}{R}",
+        "When this card enters, gain control of target noncreature artifact for as long as you control this card. Then you may attach an Equipment you control to this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Bonesplitter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Loxodon Warhammer",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Short Sword",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +1/+1.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +1/+1.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +1/+1.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Yuffie, Materia Hunter",
+       "imageUri": "https://cards.scryfall.io/small/front/1/1/117bb5db-4a1c-4704-b0b5-c67b45ac2f52.jpg?1783906353",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Human",
+        "Ninja"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Bonesplitter",
+       "imageUri": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Loxodon Warhammer",
+       "imageUri": "https://cards.scryfall.io/small/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Short Sword",
+       "imageUri": "https://cards.scryfall.io/small/front/9/7/973c166e-3e93-4ed5-b4c5-84dc158a8e4f.jpg?1783930656",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_1",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {
+     "0": "perm_3",
+     "1": "perm_3"
+    },
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {
+     "0": 6,
+     "1": 7
+    },
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Yuffie, Materia Hunter",
+    "final": {
+     "name": "Yuffie, Materia Hunter",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Ninja"
+     ],
+     "power": 6,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Ninjutsu {1}{R}",
+      "When this card enters, gain control of target noncreature artifact for as long as you control this card. Then you may attach an Equipment you control to this card.",
+      "Trample",
+      "Lifelink"
+     ],
+     "traits": [
+      "Equipped"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Loxodon Warhammer",
+      "Loxodon Warhammer"
+     ],
+     "7c": [
+      "Loxodon Warhammer"
+     ]
+    }
+   },
+   {
+    "perm": "Bonesplitter",
+    "final": {
+     "name": "Bonesplitter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature gets +2/+0.",
+      "Equip {1}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Loxodon Warhammer",
+    "final": {
+     "name": "Loxodon Warhammer",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature gets +3/+0 and has trample and lifelink.",
+      "Equip {3}"
+     ]
+    },
+    "changedBy": {
+     "2": [
+      "Yuffie, Materia Hunter (trigger)"
+     ]
+    }
+   },
+   {
+    "perm": "Short Sword",
+    "final": {
+     "name": "Short Sword",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature gets +1/+1.",
+      "Equip {1}"
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "2": [
+    "Yuffie, Materia Hunter (trigger)"
+   ],
+   "6": [
+    "Loxodon Warhammer",
+    "Loxodon Warhammer"
+   ],
+   "7c": [
+    "Bonesplitter",
+    "Short Sword",
+    "Yuffie, Materia Hunter (trigger)",
+    "Loxodon Warhammer"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Bonesplitter",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Loxodon Warhammer",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Yuffie, Materia Hunter",
+    "params": {
+     "power": 3,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Loxodon Warhammer",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Yuffie, Materia Hunter",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Loxodon Warhammer",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Yuffie, Materia Hunter",
+    "params": {
+     "ability": "Lifelink"
+    }
+   },
+   {
+    "source": "Short Sword",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Yuffie, Materia Hunter (trigger)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Loxodon Warhammer",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Yuffie, Materia Hunter (trigger)",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "target": "Loxodon Warhammer",
+    "params": {
+     "newController": "player_0",
+     "untilEndOfTurn": false
+    }
+   }
+  ]
+ }
+}

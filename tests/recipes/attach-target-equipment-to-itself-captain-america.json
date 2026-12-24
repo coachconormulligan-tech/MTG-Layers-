@@ -1,0 +1,34 @@
+{
+ "name": "Captain America, First Avenger — the \"... Catch —\" trigger is offered and attaches",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. The ability-word strip stopped at the dots (_stripAbilityWord).",
+ "steps": [
+  {
+   "add": "Captain America, First Avenger",
+   "as": "c"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Captain America, First Avenger",
+   "final": {
+    "power": 6
+   }
+  }
+ ]
+}

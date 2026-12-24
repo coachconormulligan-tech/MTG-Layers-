@@ -1,0 +1,122 @@
+{
+ "name": "Thorin, Mountain-king — the Equipment picked before the creature go on it in the order picked",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Two pickers of targets; his damage is not kept, so it has no picker.",
+ "steps": [
+  {
+   "add": "Thorin, Mountain-king",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    1,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 8,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Thorin, Mountain-king (trigger)",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant",
+    "Thorin, Mountain-king"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Thorin, Mountain-king (trigger)",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Loxodon Warhammer"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Thorin, Mountain-king (trigger)",
+    "kind": "multi",
+    "pick": 1
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  }
+ ]
+}

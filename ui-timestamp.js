@@ -142,6 +142,7 @@ function renderTimestampPanel() {
       ${holder ? _choiceInputsHtml(p) + (holder !== p ? _choiceInputsHtml(holder) : '') : ''}
       ${p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length > 0 ? renderModalModeToggles(p.id) : ''}
       ${_manualTapNoteHtml(p)}
+      ${(note => note ? `<div class="ts-manual-note">${escapeHtml(note)}</div>` : '')(Battlefield.attachNote(p.id))}
       ${lasted ? lasted.lines.map(t => `<div class="ts-ended-note">${escapeHtml(t)}</div>`).join('') : ''}
       ${abilityButtonsHtml}
       ${!hasAnyParsableAbility ? '<div class="ts-no-parse-label">No parsable abilities</div>' : ''}
@@ -209,7 +210,7 @@ function _manualTapNoteHtml(p) {
   else {
     const plain = (t) => String(t || '').replace(/"[^"]*"|\u201C[^\u201D]*\u201D/g, '""').replace(/\([^)]*\)/g, '');
     const what = p.isActivatedAbility || p.isTriggeredAbility ? 'ability' : 'spell';
-    const line = plain(String(p.abilityFullText || '').split('\n')[0]).replace(/^[^{\n.;"\u2014]+\u2014\s*/, '');
+    const line = _stripAbilityWord(plain(String(p.abilityFullText || '').split('\n')[0]));
     const colon = p.isActivatedAbility ? line.indexOf(':') : -1;
     // ("Untap a tapped creature you control" as a cost: Halo Fountain, Benthic Explorers.)
     const cost = colon > 0 ? line.slice(0, colon) : '';

@@ -134,7 +134,7 @@ spell is cast again after they are added, as a picker leaves out what arrived af
 each list against its target's words. Check 1: nothing changes with neither or only the first picked
 (changes-with-one-target); with the first listed Aura or Equipment, each permanent of slot 2 must change
 alone (with what that Aura was on before), and likewise each listed Aura or Equipment with the first of
-slot 2; clearing both must put the board back (attach-not-undone). "Any number of Equipment" is skipped.
+slot 2; clearing both must put the board back (attach-not-undone).
 
 "Whenever a creature you control enters, [you may] attach this Equipment / this Aura to it / that creature"
 (Sai of the Shinobi, Prison Term) is a unit too although it targets nothing (classifyAttachToPronoun): the
@@ -142,6 +142,23 @@ site offers a pick, checked against the words of the trigger's condition, or "no
 control" for a card the ability puts onto the battlefield (Deathrender). Hexproof and shroud do not count,
 protection from the card does, judged on the board plus witnesses for these and a creature of the named
 kind on each side; each pick must change that creature alone.
+
+"Attach up to one target Equipment you control to it / to her / to this card" (Cloud, Ex-SOLDIER; Amy Rose), "... to that
+creature", the one that entered (Kemba, Kha Enduring), and "you may attach an Equipment you control to it" (Resolute Strike,
+Yuffie, Materia Hunter; not a target) are units too (classifyAttachOther, auditFiredAttachOther): the Equipment's picker, and
+beside it one for the creature that entered or the ability's other target. Judged on the board plus Equipment with shroud,
+hexproof and mana value 3, and a creature of the named kind and one with protection from artifacts on each side. Check 2: each
+list against its words, again with the other half picked (protection from artifacts, "if it's a Warrior", the Equipment Yuffie
+just took). Check 1: each Equipment changes only where it goes, and clearing the pick puts the board back. Amy Rose's X is her
+recipes' to check.
+
+"Attach any number of [target] Equipment you control to it / to target creature you control" (Armory Automaton, Beatrix, Loyal
+General; with Auras: Ardenn, Heavenly Blademaster, Bruna) and "attach all Equipment you control to this card" (Balan, Vulshok
+Battlemaster; no picker) are units too (classifyAttachMany, auditFiredAttachMany): a list per pick and one more, beside a picker for
+a target or chosen permanent they go on. Check 2: the first list for each permanent they can go on (a target that can't be attached
+is listed, stays where it is and the row says so: not-attached-unsaid; a choice that targets nothing is not listed), and the second
+list without the first pick. Check 1: two picks leave the board as attaching the two by hand does, the first taken back leaves the
+second alone, and removing the ability puts the board back.
 
 "Exchange control of two target creatures", "... of target X and [another] target Y", "... of this creature
 and [up to one] target Y" (Switcheroo, Oko, Thief of Crowns, Gilded Drake) is a unit too (classifyExchange,
@@ -344,6 +361,7 @@ CODES = [
     ('remove-leaves-change', 'After the crewed / saddled pseudo-permanent is removed, the board is not as before.'),
     ('changes-with-one-target', 'An "attach target Equipment to target creature" changes the board with only the Equipment picked.'),
     ('attach-not-undone', 'After an "attach target Equipment to target creature" has both its targets cleared, the board is not as before.'),
+    ('not-attached-unsaid', 'A targeted Equipment that can not go on the permanent is not attached, and the row does not say why.'),
     ('no-exchange-picker', 'An "exchange control of ..." gets no Exchange pop-up.'),
     ('exchange-mode-mismatch', 'The Exchange pop-up is of the other kind ("two targets" against "this ... and target ...").'),
     ('exchange-self-not-the-card', 'In "exchange control of this creature and target ...", Permanent A is not the card itself (CR 113.7).'),

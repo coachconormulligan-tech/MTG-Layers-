@@ -1,0 +1,4241 @@
+{
+ "name": "Frodo (\"mana value 2 or 3\"), Sokka, Swordmaster, Kazuul's Toll Collector (activated) — each its own Equipment picker",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Frodo's list leaves out Bonesplitter (mana value 1).",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Frodo, Determined Hero",
+    "as": "f"
+   },
+   {
+    "add": "Sokka, Swordmaster",
+    "as": "k"
+   },
+   {
+    "add": "Kazuul's Toll Collector",
+    "as": "c"
+   },
+   {
+    "add": "Bonesplitter",
+    "as": "bone"
+   },
+   {
+    "add": "Loxodon Warhammer",
+    "as": "hammer"
+   },
+   {
+    "add": "Whispersilk Cloak",
+    "as": "cloak"
+   },
+   {
+    "add": "Bonesplitter",
+    "as": "theirs",
+    "controller": "p2"
+   },
+   {
+    "fire": "@f",
+    "trigger": 0,
+    "as": "tf"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@tf",
+     "@hammer"
+    ]
+   },
+   {
+    "fire": "@k",
+    "trigger": 2,
+    "as": "tk"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@tk",
+     "@bone"
+    ]
+   },
+   {
+    "fire": "@c",
+    "activated": 0,
+    "as": "tc"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@tc",
+     "@cloak"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Frodo, Determined Hero (trigger)"
+   },
+   "are": [
+    "Loxodon Warhammer",
+    "Whispersilk Cloak"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Kazuul's Toll Collector (activated)"
+   },
+   "are": [
+    "Bonesplitter",
+    "Loxodon Warhammer",
+    "Whispersilk Cloak"
+   ]
+  },
+  {
+   "perm": "Frodo, Determined Hero",
+   "final": {
+    "power": 5
+   }
+  },
+  {
+   "perm": "Kazuul's Toll Collector",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Shroud"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "83d1b37c-a8c6-4690-8701-3395397711e7",
+     "oracle_id": "ae50be07-c8bc-45db-b47d-701c5d9ee633",
+     "multiverse_ids": [
+      620102
+     ],
+     "mtgo_id": 111490,
+     "arena_id": 84980,
+     "tcgplayer_id": 499938,
+     "cardmarket_id": 717722,
+     "name": "Frodo, Determined Hero",
+     "lang": "en",
+     "released_at": "2023-06-23",
+     "uri": "https://api.scryfall.com/cards/83d1b37c-a8c6-4690-8701-3395397711e7",
+     "scryfall_uri": "https://scryfall.com/card/ltr/289/frodo-determined-hero?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:16:59Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+      "normal": "https://cards.scryfall.io/normal/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+      "large": "https://cards.scryfall.io/large/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+      "png": "https://cards.scryfall.io/png/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.png?1783916219",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.webp?1783916219",
+      "grid": "https://cards.scryfall.io/grid/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.webp?1783916219",
+      "display": "https://cards.scryfall.io/display/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.webp?1783916219",
+      "art": "https://cards.scryfall.io/art/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.webp?1783916219",
+      "crop": "https://cards.scryfall.io/crop/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.webp?1783916219",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Legendary Creature — Halfling Warrior",
+     "oracle_text": "Whenever Frodo enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to Frodo.\nDuring your turn, prevent all damage that would be dealt to Frodo.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "08078706-ac5d-439b-8f01-894d38751367",
+     "set": "ltr",
+     "set_name": "The Lord of the Rings: Tales of Middle-earth",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/08078706-ac5d-439b-8f01-894d38751367",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Altr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ltr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/83d1b37c-a8c6-4690-8701-3395397711e7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aae50be07-c8bc-45db-b47d-701c5d9ee633&unique=prints",
+     "collector_number": "289",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Frodo's heart flamed within him. He drew his sword and advanced.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Magali Villeneuve",
+     "artist_ids": [
+      "9e6a55ae-be4d-4c23-a2a5-135737ffd879"
+     ],
+     "illustration_id": "182635f8-1486-444b-9afa-8aa9c9dbaa54",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "starterdeck",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 14847,
+     "penny_rank": 4301,
+     "prices": {
+      "usd": "0.71",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.00",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=620102&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrodo%252C%2BDetermined%2BHero",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrodo%252C%2BDetermined%2BHero",
+      "edhrec": "https://edhrec.com/route/?cc=Frodo%2C+Determined+Hero"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F499938%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=717722&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/111490?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0",
+     "oracle_id": "90b4d288-e950-4182-af62-516549a8712c",
+     "multiverse_ids": [],
+     "resource_id": "3C125710BF052CAFCC776E3255ED360A00DDC28B4B7BEBD5E60C5EDBC496D7E8",
+     "mtgo_id": 145564,
+     "arena_id": 98228,
+     "tcgplayer_id": 660502,
+     "cardmarket_id": 855791,
+     "name": "Sokka, Swordmaster",
+     "lang": "en",
+     "released_at": "2025-11-21",
+     "uri": "https://api.scryfall.com/cards/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0",
+     "scryfall_uri": "https://scryfall.com/card/tle/83/sokka-swordmaster?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:07:13Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+      "normal": "https://cards.scryfall.io/normal/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+      "large": "https://cards.scryfall.io/large/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+      "png": "https://cards.scryfall.io/png/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.png?1783904833",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.webp?1783904833",
+      "grid": "https://cards.scryfall.io/grid/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.webp?1783904833",
+      "display": "https://cards.scryfall.io/display/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.webp?1783904833",
+      "art": "https://cards.scryfall.io/art/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.webp?1783904833",
+      "crop": "https://cards.scryfall.io/crop/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.webp?1783904833",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Human Warrior Ally",
+     "oracle_text": "Vigilance\nEquipment spells you cast cost {1} less to cast for each Ally you control.\nAt the beginning of combat on your turn, attach up to one target Equipment you control to Sokka.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Vigilance"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a75e6ceb-d62c-4063-8e96-f269e3a0b025",
+     "set": "tle",
+     "set_name": "Avatar: The Last Airbender Eternal",
+     "set_type": "eternal",
+     "set_uri": "https://api.scryfall.com/sets/a75e6ceb-d62c-4063-8e96-f269e3a0b025",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atle&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tle?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A90b4d288-e950-4182-af62-516549a8712c&unique=prints",
+     "collector_number": "83",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "Sokka mastered the sword like his friends mastered the elements.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jason Kiantoro",
+     "artist_ids": [
+      "8ddebac0-5a4f-493c-acdd-edf7b234fa1e"
+     ],
+     "illustration_id": "24838c8a-3d72-4373-9cec-ab86d1613230",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 13743,
+     "prices": {
+      "usd": "1.02",
+      "usd_foil": "3.14",
+      "usd_etched": null,
+      "eur": "2.23",
+      "eur_foil": "2.14",
+      "tix": "1.21"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSokka%252C%2BSwordmaster",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSokka%252C%2BSwordmaster",
+      "edhrec": "https://edhrec.com/route/?cc=Sokka%2C+Swordmaster"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F660502%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=855791&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/145564?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "7377e5a7-b479-48cc-8fbb-01af87c62566",
+     "oracle_id": "3b0694ff-aa92-4a2e-a366-69fdf5a57c4b",
+     "multiverse_ids": [
+      489806
+     ],
+     "mtgo_id": 82300,
+     "tcgplayer_id": 219550,
+     "cardmarket_id": 486529,
+     "name": "Kazuul's Toll Collector",
+     "lang": "en",
+     "released_at": "2020-08-07",
+     "uri": "https://api.scryfall.com/cards/7377e5a7-b479-48cc-8fbb-01af87c62566",
+     "scryfall_uri": "https://scryfall.com/card/2xm/133/kazuuls-toll-collector?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:09:23Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+      "normal": "https://cards.scryfall.io/normal/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+      "large": "https://cards.scryfall.io/large/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+      "png": "https://cards.scryfall.io/png/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.png?1783930163",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.webp?1783930163",
+      "grid": "https://cards.scryfall.io/grid/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.webp?1783930163",
+      "display": "https://cards.scryfall.io/display/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.webp?1783930163",
+      "art": "https://cards.scryfall.io/art/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.webp?1783930163",
+      "crop": "https://cards.scryfall.io/crop/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.webp?1783930163",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163"
+     },
+     "mana_cost": "{2}{R}",
+     "cmc": 3,
+     "type_line": "Creature — Ogre Warrior",
+     "oracle_text": "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery.",
+     "power": "3",
+     "toughness": "2",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set": "2xm",
+     "set_name": "Double Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2xm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2xm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7377e5a7-b479-48cc-8fbb-01af87c62566/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3b0694ff-aa92-4a2e-a366-69fdf5a57c4b&unique=prints",
+     "collector_number": "133",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Travelers are advised to bring extra swords, preferably shiny ones.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Greg Staples",
+     "artist_ids": [
+      "93d65564-bf00-447b-8406-e2031f03b6b1"
+     ],
+     "illustration_id": "796ad19a-8504-4c5e-8f35-b202eedf498d",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 14697,
+     "penny_rank": 9338,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "0.33",
+      "usd_etched": null,
+      "eur": "0.09",
+      "eur_foil": "0.12",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489806&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKazuul%2527s%2BToll%2BCollector",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKazuul%2527s%2BToll%2BCollector",
+      "edhrec": "https://edhrec.com/route/?cc=Kazuul%27s+Toll+Collector"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F219550%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=486529&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/82300?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "690972a8-72df-4050-a353-16e45589167c",
+     "oracle_id": "452e3f5f-ce17-4682-966b-5cc100210aee",
+     "multiverse_ids": [
+      500938
+     ],
+     "mtgo_id": 85734,
+     "tcgplayer_id": 227385,
+     "cardmarket_id": 514804,
+     "name": "Bonesplitter",
+     "lang": "en",
+     "released_at": "2020-11-20",
+     "uri": "https://api.scryfall.com/cards/690972a8-72df-4050-a353-16e45589167c",
+     "scryfall_uri": "https://scryfall.com/card/cmr/458/bonesplitter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:44:53Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "large": "https://cards.scryfall.io/large/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "png": "https://cards.scryfall.io/png/front/6/9/690972a8-72df-4050-a353-16e45589167c.png?1783928693",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "display": "https://cards.scryfall.io/display/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "art": "https://cards.scryfall.io/art/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693"
+     },
+     "mana_cost": "{1}",
+     "cmc": 1,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +2/+0.\nEquip {1}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "39de6fbf-1f11-48d0-8f04-f0407f6a0732",
+     "set": "cmr",
+     "set_name": "Commander Legends",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/39de6fbf-1f11-48d0-8f04-f0407f6a0732",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/690972a8-72df-4050-a353-16e45589167c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A452e3f5f-ce17-4682-966b-5cc100210aee&unique=prints",
+     "collector_number": "458",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"It puts an end to what ails you.\"\n—Jeorg, Valla battlemaster",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Darrell Riche",
+     "artist_ids": [
+      "262c8e55-4efc-467b-a042-6f734b9d2e01"
+     ],
+     "illustration_id": "e75cfefc-d113-4380-a29c-589358438155",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 11024,
+     "penny_rank": 2943,
+     "prices": {
+      "usd": "0.25",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": null,
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=500938&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBonesplitter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBonesplitter",
+      "edhrec": "https://edhrec.com/route/?cc=Bonesplitter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F227385%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=514804&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/85734?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 13,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "13eeff85-9e4a-46c9-841f-f3b1c556ef18",
+     "oracle_id": "dba35ac5-7ad3-488a-a006-6b9a1d54eea5",
+     "multiverse_ids": [
+      519284
+     ],
+     "mtgo_id": 89603,
+     "tcgplayer_id": 236586,
+     "cardmarket_id": 559708,
+     "name": "Loxodon Warhammer",
+     "lang": "en",
+     "released_at": "2021-04-23",
+     "uri": "https://api.scryfall.com/cards/13eeff85-9e4a-46c9-841f-f3b1c556ef18",
+     "scryfall_uri": "https://scryfall.com/card/c21/249/loxodon-warhammer?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:25:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "normal": "https://cards.scryfall.io/normal/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "large": "https://cards.scryfall.io/large/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "png": "https://cards.scryfall.io/png/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.png?1783927510",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "grid": "https://cards.scryfall.io/grid/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "display": "https://cards.scryfall.io/display/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "art": "https://cards.scryfall.io/art/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "crop": "https://cards.scryfall.io/crop/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.webp?1783927510",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "27bf6dbd-a9e1-4904-afa7-d28fc7745c4f",
+     "set": "c21",
+     "set_name": "Commander 2021",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/27bf6dbd-a9e1-4904-afa7-d28fc7745c4f",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac21&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c21?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/13eeff85-9e4a-46c9-841f-f3b1c556ef18/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Adba35ac5-7ad3-488a-a006-6b9a1d54eea5&unique=prints",
+     "collector_number": "249",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"A crafter must imbue her weapon with part of her soul—something the Phyrexians are incapable of doing.\"\n—Melira",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jeremy Jarvis",
+     "artist_ids": [
+      "b40ac320-89b4-4c51-a85f-4a4b63ae614e"
+     ],
+     "illustration_id": "2f48fb3d-ea2f-4c4d-aa7d-b457a9afb8c2",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1016,
+     "penny_rank": 2702,
+     "prices": {
+      "usd": "2.57",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.66",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=519284&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLoxodon%2BWarhammer",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLoxodon%2BWarhammer",
+      "edhrec": "https://edhrec.com/route/?cc=Loxodon+Warhammer"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F236586%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=559708&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/89603?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 10,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "a3f31ac4-09ca-4712-a311-50d28824bfad",
+     "oracle_id": "9ad4f730-a18e-4a7c-a468-a926c718c741",
+     "multiverse_ids": [],
+     "resource_id": "7169AB3647FF5D14DBD00470967A970758464781CA9997D6EBD3C8E92F5646D2",
+     "mtgo_id": 150919,
+     "tcgplayer_id": 698219,
+     "cardmarket_id": 892727,
+     "name": "Whispersilk Cloak",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/a3f31ac4-09ca-4712-a311-50d28824bfad",
+     "scryfall_uri": "https://scryfall.com/card/msc/225/whispersilk-cloak?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:40:08Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+      "normal": "https://cards.scryfall.io/normal/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+      "large": "https://cards.scryfall.io/large/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+      "png": "https://cards.scryfall.io/png/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.png?1783903208",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.webp?1783903208",
+      "grid": "https://cards.scryfall.io/grid/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.webp?1783903208",
+      "display": "https://cards.scryfall.io/display/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.webp?1783903208",
+      "art": "https://cards.scryfall.io/art/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.webp?1783903208",
+      "crop": "https://cards.scryfall.io/crop/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.webp?1783903208",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature can't be blocked and has shroud. (It can't be the target of spells or abilities.)\nEquip {2}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set": "msc",
+     "set_name": "Marvel Super Heroes Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a3f31ac4-09ca-4712-a311-50d28824bfad/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9ad4f730-a18e-4a7c-a468-a926c718c741&unique=prints",
+     "collector_number": "225",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "A panther does not announce its presence. It stalks its prey unseen.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Josu Hernaiz",
+     "artist_ids": [
+      "74246024-92b4-43d0-a5af-a3f9f2a35d5f"
+     ],
+     "illustration_id": "4ed27504-3ebd-4f1d-8cf8-79d6853606b8",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 336,
+     "penny_rank": 7976,
+     "prices": {
+      "usd": "1.78",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.50",
+      "eur_foil": null,
+      "tix": "0.05"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWhispersilk%2BCloak",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWhispersilk%2BCloak",
+      "edhrec": "https://edhrec.com/route/?cc=Whispersilk+Cloak"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F698219%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=892727&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/150919?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_3",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 16,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_7",
+    "scryfallData": {
+     "object": "card",
+     "id": "690972a8-72df-4050-a353-16e45589167c",
+     "oracle_id": "452e3f5f-ce17-4682-966b-5cc100210aee",
+     "multiverse_ids": [
+      500938
+     ],
+     "mtgo_id": 85734,
+     "tcgplayer_id": 227385,
+     "cardmarket_id": 514804,
+     "name": "Bonesplitter",
+     "lang": "en",
+     "released_at": "2020-11-20",
+     "uri": "https://api.scryfall.com/cards/690972a8-72df-4050-a353-16e45589167c",
+     "scryfall_uri": "https://scryfall.com/card/cmr/458/bonesplitter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:44:53Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "large": "https://cards.scryfall.io/large/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "png": "https://cards.scryfall.io/png/front/6/9/690972a8-72df-4050-a353-16e45589167c.png?1783928693",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "display": "https://cards.scryfall.io/display/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "art": "https://cards.scryfall.io/art/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/690972a8-72df-4050-a353-16e45589167c.webp?1783928693",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693"
+     },
+     "mana_cost": "{1}",
+     "cmc": 1,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +2/+0.\nEquip {1}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "39de6fbf-1f11-48d0-8f04-f0407f6a0732",
+     "set": "cmr",
+     "set_name": "Commander Legends",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/39de6fbf-1f11-48d0-8f04-f0407f6a0732",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/690972a8-72df-4050-a353-16e45589167c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A452e3f5f-ce17-4682-966b-5cc100210aee&unique=prints",
+     "collector_number": "458",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"It puts an end to what ails you.\"\n—Jeorg, Valla battlemaster",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Darrell Riche",
+     "artist_ids": [
+      "262c8e55-4efc-467b-a042-6f734b9d2e01"
+     ],
+     "illustration_id": "e75cfefc-d113-4380-a29c-589358438155",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 11024,
+     "penny_rank": 2943,
+     "prices": {
+      "usd": "0.25",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": null,
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=500938&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBonesplitter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBonesplitter",
+      "edhrec": "https://edhrec.com/route/?cc=Bonesplitter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F227385%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=514804&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/85734?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_0_8",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 8,
+    "effectText": "You may attach target Equipment you control with mana value 2 or 3 to this card.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": {
+     "what": "perm_5",
+     "to": "perm_1",
+     "prev": null
+    },
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Frodo, Determined Hero",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Halfling",
+        "Warrior"
+       ],
+       "power": 2,
+       "toughness": 2,
+       "basePower": 2,
+       "baseToughness": 2,
+       "abilities": [
+        "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card."
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.\nDuring your turn, prevent all damage that would be dealt to this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.",
+        "During your turn, prevent all damage that would be dealt to this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": {},
+       "conditionalAbilityConditions": {},
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Sokka, Swordmaster",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Human",
+        "Warrior",
+        "Ally"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Vigilance",
+        "Equipment spells you cast cost {1} less to cast for each Ally you control.",
+        "At the beginning of combat on your turn, attach up to one target Equipment you control to this card."
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Vigilance\nEquipment spells you cast cost {1} less to cast for each Ally you control.\nAt the beginning of combat on your turn, attach up to one target Equipment you control to this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Vigilance",
+        "Equipment spells you cast cost {1} less to cast for each Ally you control.",
+        "At the beginning of combat on your turn, attach up to one target Equipment you control to this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Kazuul's Toll Collector",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Ogre",
+        "Warrior"
+       ],
+       "power": 3,
+       "toughness": 2,
+       "basePower": 3,
+       "baseToughness": 2,
+       "abilities": [
+        "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery."
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Bonesplitter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Loxodon Warhammer",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_6",
+      {
+       "name": "Whispersilk Cloak",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature can't be blocked and has shroud.",
+        "Equip {2}"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature can't be blocked and has shroud.\nEquip {2}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_6",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature can't be blocked and has shroud.",
+        "Equip {2}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_7",
+      {
+       "name": "Bonesplitter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_7",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Frodo, Determined Hero",
+       "imageUri": "https://cards.scryfall.io/small/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Halfling",
+        "Warrior"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Sokka, Swordmaster",
+       "imageUri": "https://cards.scryfall.io/small/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Human",
+        "Warrior",
+        "Ally"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Kazuul's Toll Collector",
+       "imageUri": "https://cards.scryfall.io/small/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Ogre",
+        "Warrior"
+       ],
+       "printedPower": 3,
+       "printedToughness": 2,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Bonesplitter",
+       "imageUri": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Loxodon Warhammer",
+       "imageUri": "https://cards.scryfall.io/small/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Whispersilk Cloak",
+       "imageUri": "https://cards.scryfall.io/small/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 6
+      },
+      {
+       "id": "perm_7",
+       "name": "Bonesplitter",
+       "imageUri": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 7
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_1",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_5",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 9,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "trig_perm_2_2_11",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 11,
+    "effectText": "Attach up to one target Equipment you control to this card.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "At the beginning of combat on your turn, attach up to one target Equipment you control to this card.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": {
+     "what": "perm_4",
+     "to": "perm_2",
+     "prev": null
+    },
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Frodo, Determined Hero",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Halfling",
+        "Warrior"
+       ],
+       "power": 5,
+       "toughness": 2,
+       "basePower": 2,
+       "baseToughness": 2,
+       "abilities": [
+        "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.",
+        "Shroud",
+        "Trample",
+        "Lifelink"
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.\nDuring your turn, prevent all damage that would be dealt to this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Equipped"
+       ],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.",
+        "During your turn, prevent all damage that would be dealt to this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": {},
+       "conditionalAbilityConditions": {},
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Sokka, Swordmaster",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Human",
+        "Warrior",
+        "Ally"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Vigilance",
+        "Equipment spells you cast cost {1} less to cast for each Ally you control.",
+        "At the beginning of combat on your turn, attach up to one target Equipment you control to this card."
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Vigilance\nEquipment spells you cast cost {1} less to cast for each Ally you control.\nAt the beginning of combat on your turn, attach up to one target Equipment you control to this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Vigilance",
+        "Equipment spells you cast cost {1} less to cast for each Ally you control.",
+        "At the beginning of combat on your turn, attach up to one target Equipment you control to this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Kazuul's Toll Collector",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Ogre",
+        "Warrior"
+       ],
+       "power": 3,
+       "toughness": 2,
+       "basePower": 3,
+       "baseToughness": 2,
+       "abilities": [
+        "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery."
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Bonesplitter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Loxodon Warhammer",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_6",
+      {
+       "name": "Whispersilk Cloak",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature can't be blocked and has shroud.",
+        "Equip {2}"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature can't be blocked and has shroud.\nEquip {2}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_6",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature can't be blocked and has shroud.",
+        "Equip {2}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_7",
+      {
+       "name": "Bonesplitter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_7",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Frodo, Determined Hero",
+       "imageUri": "https://cards.scryfall.io/small/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Halfling",
+        "Warrior"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Sokka, Swordmaster",
+       "imageUri": "https://cards.scryfall.io/small/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Human",
+        "Warrior",
+        "Ally"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Kazuul's Toll Collector",
+       "imageUri": "https://cards.scryfall.io/small/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Ogre",
+        "Warrior"
+       ],
+       "printedPower": 3,
+       "printedToughness": 2,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Bonesplitter",
+       "imageUri": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Loxodon Warhammer",
+       "imageUri": "https://cards.scryfall.io/small/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Whispersilk Cloak",
+       "imageUri": "https://cards.scryfall.io/small/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 6
+      },
+      {
+       "id": "perm_7",
+       "name": "Bonesplitter",
+       "imageUri": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 7
+      },
+      {
+       "id": "trig_perm_1_0_8",
+       "name": "Frodo, Determined Hero (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 8
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_1",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_4",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 12,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "act_perm_3_0_14",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 14,
+    "effectText": "Attach target Equipment you control to this creature",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery.",
+    "chosenColor": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": {
+     "what": "perm_6",
+     "to": "perm_3",
+     "prev": null
+    },
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Frodo, Determined Hero",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Halfling",
+        "Warrior"
+       ],
+       "power": 5,
+       "toughness": 2,
+       "basePower": 2,
+       "baseToughness": 2,
+       "abilities": [
+        "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.",
+        "Shroud",
+        "Trample",
+        "Lifelink"
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.\nDuring your turn, prevent all damage that would be dealt to this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Equipped"
+       ],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.",
+        "During your turn, prevent all damage that would be dealt to this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": {},
+       "conditionalAbilityConditions": {},
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Sokka, Swordmaster",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Human",
+        "Warrior",
+        "Ally"
+       ],
+       "power": 5,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Vigilance",
+        "Equipment spells you cast cost {1} less to cast for each Ally you control.",
+        "At the beginning of combat on your turn, attach up to one target Equipment you control to this card.",
+        "Shroud"
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Vigilance\nEquipment spells you cast cost {1} less to cast for each Ally you control.\nAt the beginning of combat on your turn, attach up to one target Equipment you control to this card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Equipped"
+       ],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Vigilance",
+        "Equipment spells you cast cost {1} less to cast for each Ally you control.",
+        "At the beginning of combat on your turn, attach up to one target Equipment you control to this card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Kazuul's Toll Collector",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Ogre",
+        "Warrior"
+       ],
+       "power": 3,
+       "toughness": 2,
+       "basePower": 3,
+       "baseToughness": 2,
+       "abilities": [
+        "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery."
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 3,
+       "manaCost": "{2}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Bonesplitter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Loxodon Warhammer",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +3/+0 and has trample and lifelink.",
+        "Equip {3}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_6",
+      {
+       "name": "Whispersilk Cloak",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature can't be blocked and has shroud.",
+        "Equip {2}"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature can't be blocked and has shroud.\nEquip {2}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_6",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature can't be blocked and has shroud.",
+        "Equip {2}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_7",
+      {
+       "name": "Bonesplitter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +2/+0.\nEquip {1}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_7",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +2/+0.",
+        "Equip {1}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Frodo, Determined Hero",
+       "imageUri": "https://cards.scryfall.io/small/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Halfling",
+        "Warrior"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Sokka, Swordmaster",
+       "imageUri": "https://cards.scryfall.io/small/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Human",
+        "Warrior",
+        "Ally"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Kazuul's Toll Collector",
+       "imageUri": "https://cards.scryfall.io/small/front/7/3/7377e5a7-b479-48cc-8fbb-01af87c62566.jpg?1783930163",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Ogre",
+        "Warrior"
+       ],
+       "printedPower": 3,
+       "printedToughness": 2,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Bonesplitter",
+       "imageUri": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Loxodon Warhammer",
+       "imageUri": "https://cards.scryfall.io/small/front/1/3/13eeff85-9e4a-46c9-841f-f3b1c556ef18.jpg?1783927510",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Whispersilk Cloak",
+       "imageUri": "https://cards.scryfall.io/small/front/a/3/a3f31ac4-09ca-4712-a311-50d28824bfad.jpg?1783903208",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 6
+      },
+      {
+       "id": "perm_7",
+       "name": "Bonesplitter",
+       "imageUri": "https://cards.scryfall.io/small/front/6/9/690972a8-72df-4050-a353-16e45589167c.jpg?1783928693",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 7
+      },
+      {
+       "id": "trig_perm_1_0_8",
+       "name": "Frodo, Determined Hero (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/8/3/83d1b37c-a8c6-4690-8701-3395397711e7.jpg?1783916219",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 8
+      },
+      {
+       "id": "trig_perm_2_2_11",
+       "name": "Sokka, Swordmaster (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/2/f/2fcfb238-121c-46b8-a4a9-1b45b4dbb4a0.jpg?1783904833",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_2",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 11
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_1",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_6",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 15,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Frodo, Determined Hero",
+    "final": {
+     "name": "Frodo, Determined Hero",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Halfling",
+      "Warrior"
+     ],
+     "power": 5,
+     "toughness": 2,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Whenever this card enters or attacks, you may attach target Equipment you control with mana value 2 or 3 to this card.",
+      "Shroud",
+      "Trample",
+      "Lifelink"
+     ],
+     "traits": [
+      "Equipped"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Whispersilk Cloak",
+      "Loxodon Warhammer",
+      "Loxodon Warhammer"
+     ],
+     "7c": [
+      "Loxodon Warhammer"
+     ]
+    }
+   },
+   {
+    "perm": "Sokka, Swordmaster",
+    "final": {
+     "name": "Sokka, Swordmaster",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Warrior",
+      "Ally"
+     ],
+     "power": 5,
+     "toughness": 3,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Equipment spells you cast cost {1} less to cast for each Ally you control.",
+      "At the beginning of combat on your turn, attach up to one target Equipment you control to this card.",
+      "Shroud"
+     ],
+     "traits": [
+      "Equipped"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Whispersilk Cloak"
+     ],
+     "7c": [
+      "Bonesplitter"
+     ]
+    }
+   },
+   {
+    "perm": "Kazuul's Toll Collector",
+    "final": {
+     "name": "Kazuul's Toll Collector",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Ogre",
+      "Warrior"
+     ],
+     "power": 3,
+     "toughness": 2,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "{0}: Attach target Equipment you control to this creature. Activate only as a sorcery.",
+      "Shroud"
+     ],
+     "traits": [
+      "Equipped",
+      "Can't be blocked"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Whispersilk Cloak",
+      "Whispersilk Cloak"
+     ]
+    }
+   },
+   {
+    "perm": "Bonesplitter",
+    "final": {
+     "name": "Bonesplitter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature gets +2/+0.",
+      "Equip {1}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Loxodon Warhammer",
+    "final": {
+     "name": "Loxodon Warhammer",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature gets +3/+0 and has trample and lifelink.",
+      "Equip {3}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Whispersilk Cloak",
+    "final": {
+     "name": "Whispersilk Cloak",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature can't be blocked and has shroud.",
+      "Equip {2}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Bonesplitter",
+    "final": {
+     "name": "Bonesplitter",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature gets +2/+0.",
+      "Equip {1}"
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Whispersilk Cloak",
+    "Loxodon Warhammer",
+    "Loxodon Warhammer",
+    "Whispersilk Cloak",
+    "Whispersilk Cloak"
+   ],
+   "7c": [
+    "Bonesplitter",
+    "Frodo, Determined Hero (trigger)",
+    "Loxodon Warhammer",
+    "Sokka, Swordmaster (trigger)",
+    "Bonesplitter",
+    "Kazuul's Toll Collector (activated)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Bonesplitter",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Sokka, Swordmaster",
+    "params": {
+     "power": 2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Loxodon Warhammer",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Frodo, Determined Hero",
+    "params": {
+     "power": 3,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Loxodon Warhammer",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Frodo, Determined Hero",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Loxodon Warhammer",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Frodo, Determined Hero",
+    "params": {
+     "ability": "Lifelink"
+    }
+   },
+   {
+    "source": "Whispersilk Cloak",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Shroud"
+    }
+   },
+   {
+    "source": "Whispersilk Cloak",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Kazuul's Toll Collector",
+    "params": {
+     "ability": "Shroud"
+    }
+   },
+   {
+    "source": "Whispersilk Cloak",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Kazuul's Toll Collector",
+    "params": {
+     "ability": "Can't be blocked",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Bonesplitter",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Frodo, Determined Hero (trigger)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Loxodon Warhammer",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Sokka, Swordmaster (trigger)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Bonesplitter",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Kazuul's Toll Collector (activated)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Whispersilk Cloak",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

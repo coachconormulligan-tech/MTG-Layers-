@@ -10,7 +10,7 @@ A saved board replays a fired ability's text as the fire-time rewrites left it (
 is lost on restore unless it is read off the printed fullText (Kitesail Larcenist's
 _onePickPerPlayer, fixed in daf8fa7). tests/audit.js --roundtrip fires each audit unit exactly as
 the audit does (spells, triggered and activated abilities, their options, quoted abilities from
-the permanent that gets them), gives its first picker its first candidate, records the
+the permanent that gets them), gives its first picker its first candidate (an "attach any number of Equipment" up to three), records the
 pseudo-permanent's fields, its effects and every list the site's pickers offer (target pickers of
 each kind, player, copy, reference, text-change and exchange lists), then serializes the board,
 restores it and records the same of the restored pseudo-permanent. Each record also holds the

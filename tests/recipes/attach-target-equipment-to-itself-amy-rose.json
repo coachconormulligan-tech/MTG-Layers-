@@ -1,0 +1,110 @@
+{
+ "name": "Amy Rose — X is her power with the Equipment on, and later changes do not count",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Two pickers. Amy is 3/3; with Bonesplitter 5, so Grizzly Bears gets +5/+0. A +1/+1 counter put on her later changes nothing for the Bears.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Amy Rose",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@a",
+    "+1/+1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Amy Rose (trigger)",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Bonesplitter",
+    "Short Sword"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Amy Rose (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "perm": "Amy Rose",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 7,
+    "toughness": 2
+   }
+  }
+ ]
+}

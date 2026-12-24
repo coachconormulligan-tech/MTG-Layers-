@@ -822,6 +822,8 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
             attachedSourceIds.add(eff.sourceId);
           }
         }
+        // (A creature cast bestowed is an Aura too, its attachment kept apart: Heavenly Blademaster with Boon Satyr.)
+        for (const [bestowId, on] of Battlefield.bestowTargets || []) if (on === creatureId) attachedSourceIds.add(bestowId);
         // Split "aura and equipment" into parts to match by subtype or type.
         const parts = thingDesc.split(/\s+and\s+|\s+or\s+/).map(s => s.trim()).filter(Boolean);
         count = 0;

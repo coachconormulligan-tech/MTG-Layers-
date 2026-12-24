@@ -179,7 +179,7 @@ const Battlefield = {
       // Strip any ability-word prefix ("Eminence — ") before parsing.
       // ("…, choose one and <effect>." and "…, choose one. If …" are modal headers only with "• …" lines below them.)
       const modalHead = _modalHeadNeedsLines(ab) && !/^\s*•/.test(abilities[i + 1] || '') ? null : _modalTriggerHeader(ab);
-      const stripped = (modalHead || ab.trim()).replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '')
+      const stripped = _stripAbilityWord(modalHead || ab.trim())
         // A Spacecraft station line ("2+ | At the beginning of combat …", Synthesizer Labship) is the ability after its label.
         .replace(/^\d+\+\s*\|\s*/, '');
       // "Whenever this card becomes blocked, choose one —" plus "• …" lines (Bill Ferny, Bree Swindler): one trigger, each mode fired on its own.
@@ -292,7 +292,7 @@ const Battlefield = {
     for (let i = 0; i < abilities.length; i++) {
       const ab = abilities[i];
       const modalHead = _modalActivatedHeader(ab);
-      const stripped = (modalHead || ab.trim()).replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '');
+      const stripped = _stripAbilityWord(modalHead || ab.trim());
       // A keyword line (no colon) as an entry; Crew / Saddle / Equip / Reconfigure / Fortify share its key order.
       const keyword = (costText, activateLimit, extra) => ({ index: i, fullText: ab, effectText: stripped, costText, activateLimit,
         isMonstrosity: false, monstrosityN: 0, ...extra, options: null });
@@ -555,6 +555,10 @@ const Battlefield = {
                                  [/,?\s*where\s+X\s+is\s+(?:this\s+(?:card|permanent|creature)'?s?\s+)?mana\s+value\b/i, 'manaValue']]) {
           const m = parsedEffectText.match(re);
           if (!m) continue;
+          // "Attach up to one target Equipment to her. Then … gets +X/+0 …, where X is Amy Rose's power": her power with that Equipment on
+          // (_readAttachX), until one is picked the power she had as it was fired.
+          const boost = /\battach (?:up to one )?target equipment\b[^.]*\.[^\n]*?([+]X|[+]0)\/([+]X|[+]0)/i.exec(parsedEffectText.slice(0, m.index));
+          if (boost && key !== 'manaValue') pseudoPerm._attachX = { key, p: boost[1] === '+X', t: boost[2] === '+X', fired: sourceFinalState[key] || 0, now: sourceFinalState[key] || 0 };
           parsedEffectText = parsedEffectText.replace(m[0], '').replace(/\bX\b/g, String(sourceFinalState[key] || 0));
           break;
         }
@@ -665,7 +669,7 @@ const Battlefield = {
     if (fullText && kind === 'trigger') {
       // A modal trigger's full text carries its "• …" mode lines; the condition is in the first.
       const headLine = fullText.trim().split('\n')[0];
-      const stripped = (_modalTriggerHeader(headLine) || headLine).replace(/^[^{\n.;"—\u2014]+[\u2014—]\s*/g, '');
+      const stripped = _stripAbilityWord(_modalTriggerHeader(headLine) || headLine);
       const commaIdx = _triggerConditionCommaIndex(stripped);
       const condText = commaIdx >= 0 ? stripped.substring(0, commaIdx) : stripped;
       // Self-referential trigger ("this creature/permanent/card/token …"): "it" is the source. The leading When/Whenever/At is stripped first.
@@ -772,6 +776,10 @@ const Battlefield = {
         else { didItConversion = true; pickForPutCard = true; }
       }
     }
+    // "Whenever this card or another Cat you control enters, attach up to one target Equipment you control to that creature" (Kemba, Kha
+    // Enduring): the creature is picked beside the Equipment. Only the Equipment is a target, so the ability is not flagged as targeting nothing.
+    const entrant = kind === 'trigger' ? _attachEntrantWords(parsedEffectText, fullText) : null;
+    if (entrant) parsedEffectText = parsedEffectText.replace(_ATTACH_TARGET_TO_ENTRANT_RE, (_, lead) => lead + guessTarget(entrant));
     // "… gain control of the other creature" (Charisma), "that creature doesn't untap …" (Neko-Te): not the creature the source is attached
     // to but the one it fought, which the site does not know: picked, and never the attached one.
     if (kind === 'trigger' && _triggerNamesOtherCreature(fullText)) {
@@ -1134,6 +1142,8 @@ const Battlefield = {
       for (const eff of newEffects) {
         // Never the effect that makes something else a copy of the source (Permeating Mass).
         if (eff.params && eff.params.copiesAbilitySource) continue;
+        // Nor what "attach any number of Equipment you control to it" picks (Heavenly Blademaster).
+        if (eff._attachMany) continue;
         if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) {
           eff.targetId = sourcePermId;
           eff._autoTargetSource = true;
@@ -1165,6 +1175,7 @@ const Battlefield = {
       this._pinAboutAttached(newEffects, sourcePermId, null);
     }
     this.effects.push(...newEffects);
+    if (newEffects.some(e => e._attachToHost)) pseudoPerm._attachHost = this.getBestowTarget(sourcePermId) || this._attachedOfSource(sourcePermId);
     // A source the ability attaches ("… becomes an Aura enchantment … Attach it to target creature" — a Licid) with no targeted effect of its
     // own (Nurturing Licid's ability is an activated one) gets a holder, as an Equipment gets its tracker. Made now, so a restore has it first.
     if (newEffects.some(e => e._attachMarker === 'attach') && !newEffects.some(e => e._attachMarker === 'attachment')) {
@@ -1183,7 +1194,7 @@ const Battlefield = {
     // "This creature phases out", "All permanents you control phase out": done as it resolves.
     if (newEffects.some(e => e._phaseWho)) this._applyFiredPhase(pseudoPerm.id);
     // "… attacks alone, … attach this Equipment to it" (Ancestral Katana): likewise. (A restore has the attachment and its record saved.)
-    if (newEffects.some(e => e._attachGroup) && !this._restoringBoard) this._applyFiredAttach(pseudoPerm.id);
+    if (newEffects.some(e => e._attachGroup || e._attachAll) && !this._restoringBoard) this._applyFiredAttach(pseudoPerm.id);
     return pseudoPerm;
   },
 
@@ -1241,7 +1252,7 @@ const Battlefield = {
   /* 'tap' for an activated ability whose cost has {T}, 'untap' for {Q}, else null. Only the
      cost before the first colon is read, so a quoted "{T}: …" in the effect is not one. */
   _tapCostOf(fullText) {
-    const line = String(fullText || '').split('\n')[0].trim().replace(/^[^{\n.;"——]+[——]\s*/, '');
+    const line = _stripAbilityWord(String(fullText || '').split('\n')[0].trim());
     const i = line.indexOf(':');
     if (i < 0) return null;
     const cost = line.slice(0, i);
@@ -2179,6 +2190,7 @@ const Battlefield = {
     this._durationRegistry.delete(id);
     // Clear targetId on effects that targeted the removed one (e.g. a reconfigure card attached to a creature that leaves the battlefield)
     for (const e of this.effects) if (e.targetId === id) e.targetId = null;
+    for (const e of this.effects) if (e._attachMany) e.targetIds = e.targetIds.filter(t => t !== id);
     for (const p of this.permanents) if (p.pairedWith === id) delete p.pairedWith;
     this._removeFromStack(id);
     // Clean up bestow: remove if this was a bestow creature or a bestow target
@@ -2550,6 +2562,7 @@ const Battlefield = {
 
   /* What an Aura or Equipment is attached to: the target of its own targeted effects. */
   _attachedTargetOf(permId) {
+    if (this.getBestowTarget(permId)) return this.getBestowTarget(permId);
     const own = this.effects.filter(e => e.sourceId === permId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect);
     const e = own.find(x => x.targetId && !x._isEquipTargetEff) || own.find(x => x.targetId);
     return e ? e.targetId : null;
@@ -2566,6 +2579,8 @@ const Battlefield = {
   /* Attach an Aura or Equipment to a permanent (or, with null, unattach it), as its own attach picker or the Equip pop-up does;
      setTarget turns away a target it cannot be attached to. */
   _attachPermTo(permId, targetId) {
+    // (A creature cast bestowed is an Aura on what it is bestowed on: applyBestow.)
+    if (targetId && this.getBestowTarget(permId)) { this.applyBestow(permId, targetId); return; }
     // (An Equipment with no targeted effect of its own is attached through its tracker.)
     const perm = this.getPermById(permId);
     if (targetId && perm && (perm._copied ? perm._copied.card.subtypes : perm.printedSubtypes || []).includes('Equipment') &&
@@ -2575,35 +2590,104 @@ const Battlefield = {
     this.setTarget(permId, targetId || null);
   },
 
-  /* A fired "attach … to target …" (the _attachMarker effects of cards-parser.js): once its targets are picked the Aura or Equipment (the
-     ability's source, or the first target) is attached, and what it was attached to before is kept on the ability. A new pick first undoes
-     the attachment it made, if it still stands; so does removing the ability (removePermanent). */
+  /* What a fired ability's or spell's _attachMarker effects attach, and to what, as picked now: { whats, what, to, mark } (what: the first of
+     whats, the only one unless "any number of" or "all"; mark: the marker that picks the Auras and Equipment, if one does), or null. */
+  _firedAttachPicks(pseudo) {
+    const marks = this.effects.filter(e => e.sourceId === pseudo.id && e._attachMarker);
+    if (!marks.length) return null;
+    const mark = marks.find(e => e._attachMarker === 'attachment') || null;
+    const toEff = marks.find(e => e._attachMarker === 'attach');
+    let to = null;
+    if (toEff) to = toEff._attachGroup ? _attachGroupMember(pseudo, toEff) : toEff.targetId;
+    // ("Attach it to this creature" — Ogre Geargrabber: the source is what it is attached to.)
+    else if (mark && mark._attachToSource) to = pseudo.abilitySourceId;
+    // ("Whenever enchanted creature attacks or blocks, attach … to it" — Super-Soldier Serum: noted as it was fired.)
+    else if (mark && mark._attachToHost) to = pseudo._attachHost;
+    // ("Target creature gets +2/+2 …. You may attach an Equipment you control to it" — Resolute Strike: the target named before.)
+    else if (mark && mark._attachToPick) {
+      const named = this.effects.filter(e => e.sourceId === pseudo.id && e.scope === 'targeted' && !e.selfTarget && !e._attachMarker && e.targetId && !(e._oraclePos > mark._oraclePos));
+      to = named.length ? named[named.length - 1].targetId : null;
+    }
+    const whats = !mark ? [pseudo.abilitySourceId] : mark._attachAll ? _attachAllMembers(pseudo, mark)
+      : mark._attachMany ? (mark.targetIds || []).filter(id => id && this.getPermById(id)) : [mark.targetId].filter(Boolean);
+    return { whats, what: whats[0] || null, to: to || null, mark };
+  },
+
+  /* For the ability's row: why an Aura or Equipment picked was not attached, or null. Of several, each reason with those it is about. */
+  attachNote(permId) {
+    const pseudo = this.getPermById(permId);
+    const picks = pseudo && (pseudo.isManualEffect || pseudo.isSpell) ? this._firedAttachPicks(pseudo) : null;
+    if (!picks || !picks.mark || !picks.to) return null;
+    // ("If that creature is attacking" — Battlefield Improvisation: said before anything is picked, as nothing is offered.)
+    if (picks.mark._attachMany && picks.mark._attachIf && !_attachIfMet(pseudo, picks)) return `Not attached: ${_attachIfUnmet(picks)}.`;
+    const made = pseudo._attach || [];
+    const left = picks.whats.filter(id => id !== picks.to && !made.some(r => r.what === id) && this._attachedTargetOf(id) !== picks.to);
+    const reasons = new Map();
+    const states = this.getAllFinalStates();
+    for (const id of left) {
+      const why = _whyNotAttached(pseudo, picks, id);
+      if (why) reasons.set(why, [...(reasons.get(why) || []), _stateName(states.get(id), this.getPermById(id))]);
+    }
+    if (!reasons.size) return null;
+    if (picks.whats.length === 1) return `Not attached: ${[...reasons.keys()][0]}.`;
+    return `Not attached: ${[...reasons].map(([why, names]) => why.startsWith(names[0] + ' ') ? why : `${names.join(', ')} (${why})`).join('; ')}.`;
+  },
+
+  /* "Attach up to one target Equipment to her. Then … gets +X/+0 …, where X is Amy Rose's power" (_attachX, noted as it is fired): X is read
+     once, after the Equipment goes on. What attaching it changed is added to the power as it was fired, so what happens to her later does
+     not count. Written into the effect and the text, as X was when fired, so a save has it. */
+  _readAttachX(pseudo, change) {
+    const x = pseudo._attachX, now = Math.max(0, x.fired + change);
+    if (now === x.now) return;
+    const words = (n) => `+${x.p ? n : 0}/+${x.t ? n : 0}`;
+    const swap = (s) => typeof s === 'string' ? s.replace(words(x.now), words(now)) : s;
+    for (const e of this.effects) {
+      if (e.sourceId !== pseudo.id || e.type !== EFFECT_TYPE.MODIFY_PT || e._attachMarker) continue;
+      if (x.p) e.params.power = now;
+      if (x.t) e.params.toughness = now;
+      e.desc = swap(e.desc);
+    }
+    pseudo.oracleText = swap(pseudo.oracleText);
+    x.now = now;
+    this._invalidate();
+  },
+
+  /* A fired "attach … to target …" (the _attachMarker effects of cards-parser.js): once its targets are picked each Aura or Equipment (the
+     ability's source, or those picked, in that order) is attached, and what it was attached to before is kept on the ability: pseudo._attach,
+     a record { what, to, prev } each. A new pick first undoes the attachments it no longer makes, if they still stand; so does removing the
+     ability (removePermanent). */
   _applyFiredAttach(pseudoId) {
     const pseudo = this.getPermById(pseudoId);
     if (!pseudo || this._restoringTargets) return;
-    const marks = this.effects.filter(e => e.sourceId === pseudoId && e._attachMarker);
-    if (!marks.length) return;
-    const whatEff = marks.find(e => e._attachMarker === 'attachment');
-    const toEff = marks.find(e => e._attachMarker === 'attach');
-    const what = whatEff ? whatEff.targetId : pseudo.abilitySourceId;
-    // ("Attach it to this creature" — Ogre Geargrabber: the source is what it is attached to.)
-    const to = toEff ? (toEff._attachGroup ? _attachGroupMember(pseudo, toEff) : toEff.targetId) : whatEff && whatEff._attachToSource ? pseudo.abilitySourceId : null;
-    const made = pseudo._attach;
-    if (made && (made.what !== what || made.to !== to)) this._undoFiredAttach(pseudo);
-    if (what && to && what !== to && !pseudo._attach && this.getPermById(what)) {
+    const picks = this._firedAttachPicks(pseudo);
+    if (!picks) return;
+    const { whats, to, mark } = picks;
+    const stat = () => { const fs = pseudo._attachX && this.getAllFinalStates().get(pseudo.abilitySourceId); return (fs && fs[pseudo._attachX.key]) || 0; };
+    if (this._undoFiredAttach(pseudo, r => r.to !== to || !whats.includes(r.what)) && pseudo._attachX) this._readAttachX(pseudo, 0);
+    if (!to) return;
+    for (const what of whats) {
+      if (what === to || (pseudo._attach || []).some(r => r.what === what) || !this.getPermById(what)) continue;
       const prev = this._attachedTargetOf(what);
-      if (prev === to) return;
+      if (prev === to) continue;
+      // A picked Aura or Equipment that can't go there stays where it is (CR 701.3b): attachNote says why.
+      if (mark && _whyNotAttached(pseudo, picks, what)) continue;
+      const was = stat();
       this._attachPermTo(what, to);
-      if (this._attachedTargetOf(what) === to) pseudo._attach = { what, to, prev: prev || null };
+      if (this._attachedTargetOf(what) !== to) continue;
+      pseudo._attach = [...(pseudo._attach || []), { what, to, prev: prev || null }];
+      if (pseudo._attachX) this._readAttachX(pseudo, stat() - was);
     }
   },
-  _undoFiredAttach(pseudo) {
-    const made = pseudo && pseudo._attach;
-    if (!made) return;
-    pseudo._attach = null;
-    if (this.getPermById(made.what) && this._attachedTargetOf(made.what) === made.to) {
-      this._attachPermTo(made.what, made.prev && this.getPermById(made.prev) ? made.prev : null);
+  /* Take back the attachments a fired ability made (those `which` picks, or all), the last first. Returns whether there were any. */
+  _undoFiredAttach(pseudo, which) {
+    const undo = ((pseudo && pseudo._attach) || []).filter(r => !which || which(r));
+    if (!undo.length) return false;
+    const kept = pseudo._attach.filter(r => !undo.includes(r));
+    pseudo._attach = kept.length ? kept : null;
+    for (const r of undo.reverse()) {
+      if (this.getPermById(r.what) && this._attachedTargetOf(r.what) === r.to) this._attachPermTo(r.what, r.prev && this.getPermById(r.prev) ? r.prev : null);
     }
+    return true;
   },
 
   /* A fired "turn target … face down / up" (the _faceMarker effects of cards-parser.js): each picked target is turned, and what was done is
@@ -2925,9 +3009,11 @@ const Battlefield = {
         e.targetIds[slotIndex] = targetPermId;
         // Clean trailing nulls
         while (e.targetIds.length > 0 && !e.targetIds[e.targetIds.length - 1]) e.targetIds.pop();
+        // ("Any number of Equipment": the list has no gaps, as its pickers are as many as its picks and one more.)
+        if (e._attachMany) e.targetIds = e.targetIds.filter(Boolean);
       }
     }
-    this._applyFiredMarkers(effectSourceId);
+    this._applyFiredMarkers(effectSourceId, true);
     this.evaluate();
   },
 
@@ -4205,6 +4291,8 @@ const Battlefield = {
         phasedOut: p.phasedOut || undefined,
         phasedOutBy: (p.phasedOut && p.phasedOutBy) || undefined,
         phasedOutWith: (p.phasedOut && p.phasedOutWith) || undefined,
+        // What a spell's "attach … to …" attached (_applyFiredAttach).
+        attach: p._attach ? p._attach.map(r => ({ ...r })) : undefined,
         // What a spell's "turn target … face down / up" turned (_applyFiredFace).
         face: p._face ? p._face.map(r => Object.assign({}, r)) : null,
         // Who a "this creature / all … phase out" phased out as it resolved (_applyFiredPhase).
@@ -4311,7 +4399,11 @@ const Battlefield = {
         controller: p.controller || p.owner || 'player_0',
         equipTargetId: p._equipTargetId || null,
         // What a fired "attach … to target …" attached, to what, and what it was attached to before (_applyFiredAttach), so removing it puts it back.
-        attach: p._attach ? { what: p._attach.what, to: p._attach.to, prev: p._attach.prev || null } : null,
+        attach: p._attach ? p._attach.map(r => ({ ...r })) : null,
+        // What its Aura or Equipment was attached to as it was fired ("attach … to it": Super-Soldier Serum).
+        attachHost: p._attachHost || undefined,
+        // Its X, read once the Equipment is on (_readAttachX).
+        attachX: p._attachX ? { ...p._attachX } : undefined,
         // What a fired "turn target … face down / up" turned (_applyFiredFace).
         face: p._face ? p._face.map(r => Object.assign({}, r)) : null,
         // Who a "this creature / all … phase out" phased out as it resolved (_applyFiredPhase).
@@ -4680,6 +4772,11 @@ const Battlefield = {
       // (An Equipment with no targeted effect of its own is attached through its tracker, which only an Equip ability replayed above makes: a
       // fired "Attach The Aetherspark to target creature" left it attached by the tracker alone, which a restore lost.)
       if (r.primaryTarget && idMap[r.primaryTarget]) this._attachPermTo(nsId, idMap[r.primaryTarget]);
+      // (Saved before 2026-12-23, when the Equipment to attach had no picker beside the target: Vow to Erebor, Amy Rose.)
+      if (r.primaryTarget && idMap[r.primaryTarget] && !Object.keys(r.slotTargets || {}).length && this.effects.some(e => e.sourceId === nsId && e._attachMarker === 'attachment')) {
+        const old = this.effects.find(e => e.sourceId === nsId && e.scope === 'targeted' && !e.selfTarget && !e._attachMarker && e._targetSlot !== undefined);
+        if (old) this.setSlottedTarget(nsId, old._targetSlot, idMap[r.primaryTarget]);
+      }
       if (r.returnedPermId && idMap[r.returnedPermId]) { const rp = this.getPermById(nsId); if (rp) rp._returnedPermId = idMap[r.returnedPermId]; }
       if (r.refPermId && idMap[r.refPermId]) this.setRefPerm(nsId, idMap[r.refPermId]);
       if (r.multiTarget) r.multiTarget.forEach((tid, i) => { if (idMap[tid]) this.setMultiTarget(nsId, i, idMap[tid]); });
@@ -4756,9 +4853,16 @@ const Battlefield = {
       }
     } finally { this._restoringTargets = false; }
     for (const f of data.firedAbilities || []) {
-      const pseudo = f.attach && idMap[f.id] && this.getPermById(idMap[f.id]);
+      const pseudo = f.attachX && idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (pseudo) pseudo._attachX = { ...f.attachX };
+    }
+    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
+      const pseudo = idMap[f.id] && this.getPermById(idMap[f.id]);
       const tr = (id) => id ? (idMap[id] || null) : null;
-      if (pseudo && tr(f.attach.what) && tr(f.attach.to)) pseudo._attach = { what: tr(f.attach.what), to: tr(f.attach.to), prev: tr(f.attach.prev) };
+      if (pseudo && f.attachHost !== undefined) pseudo._attachHost = tr(f.attachHost);
+      // (One record, not a list, on a board saved before 2026-12-24.)
+      const made = f.attach ? [].concat(f.attach).filter(r => tr(r.what) && tr(r.to)).map(r => ({ what: tr(r.what), to: tr(r.to), prev: tr(r.prev) })) : [];
+      if (pseudo && made.length) pseudo._attach = made;
     }
     for (const f of data.firedAbilities || []) {
       const pseudo = f.costTap && idMap[f.id] && this.getPermById(idMap[f.id]);

@@ -1,0 +1,76 @@
+{
+ "name": "Yuffie, Materia Hunter — attaches the Equipment she just took",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Slot 1 the noncreature artifact, slot 2 any Equipment you control as the ability resolves, the one taken included.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Yuffie, Materia Hunter",
+   "as": "y"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Short Sword",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Yuffie, Materia Hunter (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Bonesplitter",
+    "Loxodon Warhammer"
+   ]
+  },
+  {
+   "perm": "Yuffie, Materia Hunter",
+   "final": {
+    "power": 6
+   }
+  },
+  {
+   "perm": "Loxodon Warhammer",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

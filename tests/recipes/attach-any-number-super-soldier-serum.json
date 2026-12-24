@@ -1,0 +1,116 @@
+{
+ "name": "Super-Soldier Serum — any number of target Equipment you control to the enchanted creature",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. The creature it was on as it was fired: moving the Aura to Grizzly Bears afterwards changes nothing about the Equipment picked then.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Super-Soldier Serum",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 2,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    1,
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 8,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Super-Soldier Serum (trigger)",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Super-Soldier Serum (trigger)",
+    "kind": "multi",
+    "pick": 1
+   },
+   "are": [
+    "Loxodon Warhammer"
+   ]
+  }
+ ]
+}

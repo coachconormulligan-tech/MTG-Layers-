@@ -1,0 +1,58 @@
+{
+ "name": "Shagrat, Loot Bearer — any player's Equipment, but not one with hexproof",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Leonin Abunas gives the opponent's artifacts hexproof: Short Sword is no target. Yours are.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Shagrat, Loot Bearer",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "add": "Leonin Abunas",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "fire": "@g",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Shagrat, Loot Bearer (trigger)"
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "perm": "Shagrat, Loot Bearer",
+   "final": {
+    "power": 6
+   }
+  }
+ ]
+}

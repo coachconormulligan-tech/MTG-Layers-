@@ -1,0 +1,118 @@
+{
+ "name": "Armory Automaton — any number of target Equipment, anyone's",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Bonesplitter leaves Grizzly Bears, the opponent's Short Sword keeps its controller. One list per pick and one more; a picked Equipment is in no other list.",
+ "steps": [
+  {
+   "add": "Armory Automaton",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    1,
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Armory Automaton",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Armory Automaton (trigger)",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Bonesplitter",
+    "Loxodon Warhammer"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Armory Automaton (trigger)",
+    "kind": "multi",
+    "pick": 1
+   },
+   "are": [
+    "Loxodon Warhammer",
+    "Short Sword"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Armory Automaton (trigger)",
+    "kind": "multi",
+    "pick": 2
+   },
+   "are": [
+    "Loxodon Warhammer"
+   ]
+  },
+  {
+   "notAttached": "Armory Automaton (trigger)",
+   "says": null
+  }
+ ]
+}

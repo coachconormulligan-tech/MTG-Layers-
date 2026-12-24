@@ -56,6 +56,8 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
     { "costUnpaid": "Pili-Pala (activated)", "by": "Blossombind" }
         (a fired ability whose {Q} cost could not be paid, and what stopped it; "by": null when it was)
     { "ended": "Seasinger (activated)", "says": ["Ended: Seasinger became untapped."], "over": true }
+  the row's note on an Aura or Equipment that was picked but not attached (null: no note):
+    { "notAttached": "Cloud, Ex-SOLDIER (trigger)", "says": "Not attached: Cloud, Ex-SOLDIER has protection from artifacts." }
         (what its row says of a "for as long as …" effect that is over; "over": the row is dimmed)
     { "choices": "Clone", "chosen": { "creature type": "Elf" }, "note": "", "level": null }
         (the choice boxes on a permanent's row with what is chosen, null when nothing is; what the row
@@ -340,7 +342,7 @@ def record_changed_types(changed):
         if diff(without(fx.get('expected')), without(r['actual'])):
             continue
         if check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'),
-                         r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows')):
+                         r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes')):
             continue
         fx['expected'] = r['actual']
         write_fixture(p, fx)
@@ -409,7 +411,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -464,6 +466,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = next((c['by'] for c in unpaid_costs or [] if c['perm'] == a['costUnpaid']), None)
             if got != a.get('by'):
                 out.append('assert on unpaid cost of %s: expected %s, got %s' % (a['costUnpaid'], short(a.get('by')), short(got)))
+            continue
+        if 'notAttached' in a:
+            got = next((n['note'] for n in attach_notes or [] if n['perm'] == a['notAttached']), None)
+            if got != a.get('says'):
+                out.append('assert on the not-attached note of %s: expected %s, got %s' % (a['notAttached'], short(a.get('says')), short(got)))
             continue
         if 'ended' in a:
             got = next((c for c in ended_durations or [] if c['perm'] == a['ended']), None) or {'lines': [], 'over': False}
@@ -545,7 +552,7 @@ def cmd_build(recipe_paths):
             failed += 1
             print('ERROR  %s\n       %s' % (name, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(recipe.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'))
+        problems = check_asserts(recipe.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'))
         fx = {'name': name, 'notes': recipe.get('notes', ''), 'recipe': {'steps': recipe.get('steps', [])},
               'asserts': recipe.get('asserts', []), 'board': r['board'], 'expected': r['actual']}
         if recipe.get('knownFailure'):
@@ -623,7 +630,7 @@ def main():
             failed += 1
             print('ERROR  %s\n       %s' % (label, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'))
+        problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'))
         if fx.get('knownFailure'):
             # An open bug with its fixture already written. Reported, but does not fail the
             # run, so the suite stays usable as a gate while the bug is waiting to be fixed.

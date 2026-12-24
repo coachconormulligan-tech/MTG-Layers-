@@ -1,0 +1,71 @@
+{
+ "name": "Unexpected Request — \"You may attach an Equipment you control to that creature\"",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. The creature taken gets your Bonesplitter; unattaching it at end of turn is the player's.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Short Sword",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Unexpected Request",
+   "as": "u",
+   "spell": true
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@u",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@u",
+    1,
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Unexpected Request",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_0",
+    "power": 5,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  }
+ ]
+}

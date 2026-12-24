@@ -1,0 +1,73 @@
+{
+ "name": "Kor Outfitter — an Equipment is not attached to a creature with protection from artifacts",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Both are legal targets, as the ability's source is a creature; the Equipment is what the protection stops.",
+ "steps": [
+  {
+   "add": "Kor Outfitter",
+   "as": "k"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Tel-Jilad Defiance",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Kor Outfitter (trigger)",
+    "slot": 1
+   },
+   "are": [
+    "Grizzly Bears",
+    "Kor Outfitter"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  },
+  {
+   "notAttached": "Kor Outfitter (trigger)",
+   "says": "Not attached: Grizzly Bears has protection from artifacts."
+  }
+ ]
+}

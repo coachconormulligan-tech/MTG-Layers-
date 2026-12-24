@@ -426,6 +426,26 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
       for (const eff of _slottable) eff._targetSlot = _distinctPos.indexOf(_slotPosOf(eff));
     }
   }
+  // An Equipment to attach and one other target (Amy Rose, Yuffie, Resolute Strike): a picker each, in the order of the text, whatever else is
+  // about that target ("It gains haste", Unexpected Request). (A change of control has no _oraclePos, and "Then up to one other target …"
+  // shares the one of the sentence before it.)
+  const _toAttach = effects.find(e => e._attachMarker === 'attachment' && (e._attachToPick || e._attachToSource) && !e._pronounTarget && !e._attachMany && !e._attachAll);
+  const _besideIt = _toAttach ? effects.filter(e => e !== _toAttach && e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined) : [];
+  if (_besideIt.length && !_isAttachment && new Set(_besideIt.map(e => e._targetSlot).filter(n => n !== undefined)).size <= 1) {
+    const first = _besideIt.every(e => e._oraclePos >= _toAttach._oraclePos);
+    _toAttach._targetSlot = first ? 0 : 1;
+    for (const e of _besideIt) {
+      e._targetSlot = first ? 1 : 0;
+      // ("Up to one other target attacking creature": not Amy Rose herself.)
+      if (permanent && permanent._excludeAbilitySource) e._excludeSourceTarget = true;
+    }
+  }
+  // "Any number of Equipment" (Beatrix, Battlefield Improvisation): the list of picks is no slot; the one permanent beside it, if any, is.
+  const _many = effects.find(e => e._attachMany);
+  if (_many) {
+    delete _many._targetSlot;
+    for (const e of effects) if (e !== _many && e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined) e._targetSlot = 0;
+  }
   _markCharacteristicDefining(effects, permanent);
   return effects;
 }

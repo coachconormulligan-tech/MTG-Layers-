@@ -1,0 +1,74 @@
+{
+ "name": "Cloud, Ex-SOLDIER — a new pick, then removing the trigger, puts each Equipment back",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Bonesplitter was picked first (unattached before), then Loxodon Warhammer (on Grizzly Bears before), then the trigger was removed.",
+ "steps": [
+  {
+   "add": "Cloud, Ex-SOLDIER",
+   "as": "c"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@t"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Cloud, Ex-SOLDIER",
+   "final": {
+    "power": 4,
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5
+   }
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "name": "Armed and Armored — a Dwarf you control is chosen, not targeted",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Dwarven Grunt has shroud from Whispersilk Cloak, which does not matter. The opponent's Dwarf is not offered.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Dwarven Grunt",
+   "as": "d"
+  },
+  {
+   "add": "Dwarven Trader",
+   "as": "e",
+   "controller": "p2"
+  },
+  {
+   "add": "Whispersilk Cloak",
+   "as": "k"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@k",
+    1,
+    "@d"
+   ]
+  },
+  {
+   "add": "Smuggler's Copter",
+   "as": "v"
+  },
+  {
+   "add": "Armed and Armored",
+   "as": "t",
+   "spell": true
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    1,
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Dwarven Grunt",
+   "final": {
+    "power": 6,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Smuggler's Copter",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Armed and Armored",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Dwarven Grunt"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Armed and Armored",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Bonesplitter",
+    "Whispersilk Cloak"
+   ]
+  }
+ ]
+}

@@ -80,7 +80,8 @@ function setCopyTargetFromZone(sourceId, value) {
 /* The target picker(s) the timestamp panel shows for a source, given getTargetPickerKind's answer. */
 function renderTargetPickers(sourceId, picker) {
   switch (picker.kind) {
-    case 'slotted': return Array.from({length: picker.slots}, (_, i) => renderSlottedTargetSelect(sourceId, i)).join('');
+    case 'slotted': return Array.from({length: picker.slots}, (_, i) => renderSlottedTargetSelect(sourceId, i, picker.slots)).join('')
+      + (picker.many ? renderMultiTargetSelect(sourceId, picker.many) : '');
     case 'modal': return renderModalModeTargets(sourceId, picker.modes);
     case 'multi': return renderMultiTargetSelect(sourceId, picker.maxTargets);
     case 'single': return renderTargetSelect(sourceId);
@@ -191,7 +192,7 @@ function renderMultiTargetSelect(sourceId, maxTargets) {
   for (let i = 0; i < maxTargets; i++) {
     const r = getTargetCandidates(sourceId, { kind: 'multi', slotIndex: i });
     html += `<select class="ts-target-select ts-target-multi" onchange="setMultiTarget('${sourceId}', ${i}, this.value)">
-      <option value="">${r.isNonTargeting ? 'Choose' : 'Target'} ${i + 1}\u2026</option>
+      <option value="">${r.pickLabel || `${r.isNonTargeting ? 'Choose' : 'Target'} ${i + 1}`}\u2026</option>
       ${_candidateOptions(r)}
     </select>`;
   }
@@ -216,10 +217,10 @@ function setSlottedTarget(sourceId, slot, targetId) {
 }
 
 /* A target dropdown for one slot of a multi-sentence spell (each slot has its own targetId and restriction). */
-function renderSlottedTargetSelect(sourceId, slot) {
+function renderSlottedTargetSelect(sourceId, slot, slots) {
   const r = getTargetCandidates(sourceId, { kind: 'slotted', slot });
   return `<select class="ts-target-select" onchange="setSlottedTarget('${sourceId}', ${slot}, this.value)" onclick="event.stopPropagation()">
-    <option value="">Target ${slot + 1}…</option>
+    <option value="">${r.pickLabel || (slots === 1 ? 'Target' : `Target ${slot + 1}`)}…</option>
     ${_candidateOptions(r)}
   </select>`;
 }

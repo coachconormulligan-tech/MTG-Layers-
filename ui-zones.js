@@ -324,7 +324,7 @@ function _eminenceItems(ref) {
   const sourceId = 'cmdzone_' + ref.index;
   return extractAbilities(face.oracle_text || ref.card.oracle_text || '').map((text, ai) => {
     if (!/in the command zone or on the battlefield/i.test(text)) return null;
-    const plain = [text.replace(/^[^{\n.;"—]+[—]\s*/g, '')];
+    const plain = [_stripAbilityWord(text)];
     const [t] = Battlefield.extractTriggeredAbilities(plain), [a] = Battlefield.extractActivatedAbilities(plain);
     if (!t && !a) return null;   // (a static one just applies)
     const count = t ? Battlefield.getTriggerCount(sourceId, ai) : Battlefield.getActivateCount(sourceId, ai);
@@ -342,7 +342,7 @@ function fireCommandZoneAbility(commanderIdx, abilityIdx, kind) {
   const abilityText = extractAbilities(face.oracle_text || commander.card.oracle_text || '')[abilityIdx];
   if (!abilityText) return;
   // Strip ability word prefix (e.g. "Eminence — ") so extract functions see "Whenever..."
-  const strippedText = abilityText.replace(/^[^{\n.;"—]+[—]\s*/g, '');
+  const strippedText = _stripAbilityWord(abilityText);
   const extractFn = kind === 'trigger' ? Battlefield.extractTriggeredAbilities : Battlefield.extractActivatedAbilities;
   const extracted = extractFn([strippedText]);
   if (extracted.length === 0) return;

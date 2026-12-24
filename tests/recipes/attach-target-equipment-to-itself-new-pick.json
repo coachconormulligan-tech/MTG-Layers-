@@ -1,0 +1,63 @@
+{
+ "name": "Cloud, Ex-SOLDIER — a new pick puts the first Equipment back",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. ",
+ "steps": [
+  {
+   "add": "Cloud, Ex-SOLDIER",
+   "as": "c"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Cloud, Ex-SOLDIER",
+   "final": {
+    "power": 6
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5
+   }
+  }
+ ]
+}

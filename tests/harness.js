@@ -174,6 +174,11 @@ function changeLogs() {
   return out;
 }
 
+// The "Not attached: …" note on the row of a spell or fired ability (Battlefield.attachNote). "notAttached" asserts read it.
+function attachNotes() {
+  return Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''), note: Battlefield.attachNote(p.id) })).filter(n => n.note);
+}
+
 // What the site's target picker lists now for each spell or fired ability with a single,
 // multi-target or per-slot picker (cards-targeting.js, which ui-targeting.js renders from): the permanents'
 // names, sorted. Kept out of the summary like triggerConditions; "targetCandidates" asserts read it.
@@ -213,6 +218,10 @@ function targetCandidateLists() {
     if (pk && pk.kind === 'slotted') {
       for (let slot = 0; slot < pk.slots; slot++) {
         out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), kind: 'slotted', slot, candidates: listNames(getTargetCandidates(p.id, { kind: 'slotted', slot })) });
+      }
+      // ("Any number of Equipment" beside it, Beatrix: a list per pick and one more, as for a 'multi' picker.)
+      for (let pick = 0; pick < (pk.many || 0); pick++) {
+        out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), kind: 'multi', pick, candidates: listNames(getTargetCandidates(p.id, { kind: 'multi', slotIndex: pick })) });
       }
       continue;
     }
@@ -509,6 +518,7 @@ function buildFromRecipe(recipe, cards) {
       out.changeLogs = changeLogs();
       out.playerCounterStops = playerCounterStops();
       out.unpaidCosts = unpaidCosts();
+      out.attachNotes = attachNotes();
       out.endedDurations = endedDurations();
       out.choiceRows = choiceRows();
     } catch (e) {

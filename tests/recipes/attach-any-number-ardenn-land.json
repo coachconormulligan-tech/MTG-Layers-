@@ -1,0 +1,97 @@
+{
+ "name": "Ardenn, Intrepid Archaeologist — a land: only the Auras that can enchant it",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Wild Growth enchants a land; Rancor and the Equipment can't go there. A Curse enchants a player.",
+ "steps": [
+  {
+   "add": "Ardenn, Intrepid Archaeologist",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Rancor",
+   "as": "r"
+  },
+  {
+   "add": "Wild Growth",
+   "as": "w2"
+  },
+  {
+   "add": "Curse of Death's Hold",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@w2",
+    "@f"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@i"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Ardenn, Intrepid Archaeologist (trigger)",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Wild Growth"
+   ]
+  }
+ ]
+}

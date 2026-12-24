@@ -1,0 +1,144 @@
+{
+ "name": "Heavenly Blademaster — Auras and Equipment you control to it, a bestowed creature included",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Rancor, Loxodon Warhammer and Boon Satyr bestowed on Hill Giant: 3/6 becomes 12/8, and others you control get +3/+3. A Curse is on a player and not offered.",
+ "steps": [
+  {
+   "add": "Heavenly Blademaster",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Rancor",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "add": "Boon Satyr",
+   "as": "y"
+  },
+  {
+   "call": [
+    "applyBestow",
+    "@y",
+    "@g"
+   ]
+  },
+  {
+   "add": "Curse of Death's Hold",
+   "as": "c"
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    1,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    2,
+    "@y"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Heavenly Blademaster",
+   "final": {
+    "power": 12,
+    "toughness": 8
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 7,
+    "toughness": 5
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Heavenly Blademaster (trigger)",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Bonesplitter",
+    "Rancor"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Heavenly Blademaster (trigger)",
+    "kind": "multi",
+    "pick": 3
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  }
+ ]
+}

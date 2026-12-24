@@ -8,6 +8,14 @@ function _parseWordNumber(word) {
   return isNaN(parsed) ? 1 : parsed;
 }
 
+/* An ability word or flavor word and its dash at the start of a line ("Landfall — "). A period ends a sentence, so "… you may
+   sacrifice it. When you do, choose one —" has none, but these are part of one: an ellipsis ("... Catch —", Captain America, First
+   Avenger) and a period after a word in capitals ("I. AM. TALKING! —", The Eleventh Doctor). */
+const _ABILITY_WORD = '^(?:[^{\\n.;"\\u2014]|\\.{3}|\\b[A-Z]+\\.(?=[^\\S\\n]+[A-Z]))+\\u2014';
+const _ABILITY_WORD_RE = new RegExp(_ABILITY_WORD + '\\s*');
+const _ABILITY_WORD_LINES_RE = new RegExp(_ABILITY_WORD + '[^\\S\\n]*', 'gm');
+function _stripAbilityWord(text) { return String(text || '').replace(_ABILITY_WORD_RE, ''); }
+
 /* For triggered/activated abilities, "this creature"/"it" parsed as selfTarget
    gets converted to an untargeted targeted effect by the spell post-processor.
    Pin those effects back to the source permanent so they auto-apply without a dropdown. */
@@ -369,7 +377,7 @@ function _attachPronounSubject(text, fullText) {
   if ((before.match(/"/g) || []).length % 2) return null; // inside a quoted ability
   if (/^attach it\b/i.test(m[0]) && !/\breturn this (?:card|equipment|aura)\b[^.]*\bto the battlefield\b/i.test(before)) return null;
   if (/\b(?:creates?|manifests?|cloaks?|amass(?:es)?)\b|\benchanted creature card\b/i.test(before)) return null;
-  const head = String(fullText || '').trim().split('\n')[0].replace(/^[^{\n.;"\u2014]+\u2014\s*/, '');
+  const head = _stripAbilityWord(String(fullText || '').trim().split('\n')[0]);
   const comma = _triggerConditionCommaIndex(head);
   const cond = (comma >= 0 ? head.slice(0, comma) : head).replace(/^when(?:ever)?\s+/i, '');
   const entered = cond.match(/^an?(?:other)?\s+(.+?)\s+enters\b/i);
@@ -382,6 +390,18 @@ function _attachPronounSubject(text, fullText) {
   if (!yours) return null;
   const named = _abilityTargetBefore(text, m.index);
   return { words: named ? named.replace(/^target\s+/i, '') : 'nontoken creature you control' };
+}
+
+/* "Whenever Kemba or another Cat you control enters, attach up to one target Equipment you control to that creature" (Kemba, Kha Enduring;
+   Sokka and Suki): what the creature that entered is ("Cat you control"; it may be the card itself), or null. It is picked but not targeted,
+   beside the Equipment, which is (the marker's _notTargeted, cards-parser.js). */
+const _ATTACH_TARGET_TO_ENTRANT_RE = /(\battach (?:up to one )?target (?:aura|equipment)\b[^.;"]*? to )that creature\b/i;
+function _attachEntrantWords(text, fullText) {
+  const m = text.match(_ATTACH_TARGET_TO_ENTRANT_RE);
+  if (!m || (text.slice(0, m.index).match(/"/g) || []).length % 2 || /\btarget\b/i.test(text.slice(0, m.index))) return null;
+  const cond = _stripAbilityWord(String(fullText || '').trim().split('\n')[0]);
+  const entered = cond.match(/^whenever (?:this [\w-]+ or another|an?(?:other)?) ([^,]+?) enters\b/i);
+  return entered ? entered[1] : null;
 }
 
 // "…base power becomes equal to that creature's power" / "… of target creature": the number
@@ -565,7 +585,7 @@ function _exchangeControlTargeted(text) {
 // exiles the card itself from the graveyard: "Renew — {1}{G}, Exile this card from your
 // graveyard: …". Such an ability is used while the card is in the graveyard.
 function _exilesThisCardFromGraveyardAsCost(fullText) {
-  const line = String(fullText || '').split('\n')[0].replace(/^[^{\n.;"——]+[——]\s*/, '');
+  const line = _stripAbilityWord(String(fullText || '').split('\n')[0]);
   const colon = line.indexOf(':');
   if (colon < 0) return false;
   return /\bexile this (?:card|creature) from your graveyard\b/i.test(line.slice(0, colon));
@@ -585,12 +605,12 @@ function _exilesThisCardFromGraveyardAsCost(fullText) {
 function _abilityUsedOffTheBattlefield(fullText, kind) {
   const line = String(fullText || '').split('\n')[0].trim();
   if (kind === 'activated') {
-    const ab = (_modalActivatedHeader(line) || line).replace(/^[^{\n.;"——]+[——]\s*/, '');
+    const ab = _stripAbilityWord(_modalActivatedHeader(line) || line);
     const colon = ab.indexOf(':');
     return colon >= 0 && /\b(?:discard this (?:card|creature|permanent)|reveal this (?:card|creature|permanent) from your hand)\b/i.test(ab.slice(0, colon));
   }
   if (kind !== 'trigger') return false;
-  const head = (_modalTriggerHeader(line) || line).replace(/^[^{\n.;"——]+[——]\s*/, '');
+  const head = _stripAbilityWord(_modalTriggerHeader(line) || line);
   const comma = _triggerConditionCommaIndex(head);
   if (comma < 0) return false;
   const cond = head.slice(0, comma).replace(/^when(?:ever)?\s+/i, '');

@@ -1,0 +1,66 @@
+{
+ "name": "Vulshok Battlemaster — attach all Equipment on the battlefield",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Anyone's.",
+ "steps": [
+  {
+   "add": "Vulshok Battlemaster",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Vulshok Battlemaster",
+   "final": {
+    "power": 8,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

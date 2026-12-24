@@ -1,0 +1,66 @@
+{
+ "name": "Heavenly Blademaster — attached in the order picked, which is their timestamp order",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Belt of Giant Strength (10/10) picked before Frogify (1/1), though it came later: 1/1 (CR 613.7e).",
+ "steps": [
+  {
+   "add": "Heavenly Blademaster",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Frogify",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "add": "Belt of Giant Strength",
+   "as": "s"
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    1,
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Heavenly Blademaster",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

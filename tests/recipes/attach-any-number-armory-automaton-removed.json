@@ -1,0 +1,111 @@
+{
+ "name": "Armory Automaton — removing the trigger puts every Equipment back",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. Bonesplitter on Grizzly Bears, Loxodon Warhammer on Hill Giant, Short Sword on nothing.",
+ "steps": [
+  {
+   "add": "Armory Automaton",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    1,
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    2,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@t"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Armory Automaton",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 6,
+    "toughness": 3
+   }
+  }
+ ]
+}

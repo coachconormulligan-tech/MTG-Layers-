@@ -1,0 +1,68 @@
+{
+ "name": "Cloud, Ex-SOLDIER — protection from artifacts: the Equipment is a legal target but is not attached",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. CR 702.16d, 701.3b. The row says why. Brass Squire's target creature likewise.",
+ "steps": [
+  {
+   "add": "Cloud, Ex-SOLDIER",
+   "as": "c"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Brass Squire",
+   "as": "q"
+  },
+  {
+   "add": "Tel-Jilad Defiance",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@c"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Cloud, Ex-SOLDIER (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "perm": "Cloud, Ex-SOLDIER",
+   "final": {
+    "power": 4,
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "notAttached": "Cloud, Ex-SOLDIER (trigger)",
+   "says": "Not attached: Cloud, Ex-SOLDIER has protection from artifacts."
+  }
+ ]
+}

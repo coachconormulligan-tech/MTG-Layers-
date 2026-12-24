@@ -1,0 +1,88 @@
+{
+ "name": "Cloud, Ex-SOLDIER — \"attach up to one target Equipment you control to it\"",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. The trigger's own picker lists your Equipment, not the opponent's Short Sword. Loxodon Warhammer moves off Grizzly Bears onto Cloud.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Cloud, Ex-SOLDIER",
+   "as": "c"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "s",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Cloud, Ex-SOLDIER (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Loxodon Warhammer"
+   ]
+  },
+  {
+   "perm": "Cloud, Ex-SOLDIER",
+   "final": {
+    "power": 7,
+    "abilities": {
+     "$includes": [
+      "Trample",
+      "Lifelink"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "abilities": []
+   }
+  },
+  {
+   "notAttached": "Cloud, Ex-SOLDIER (trigger)",
+   "says": null
+  }
+ ]
+}

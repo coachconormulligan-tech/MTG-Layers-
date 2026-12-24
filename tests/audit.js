@@ -1983,6 +1983,7 @@ function expectedForTarget(ctx, u, t) {
     const st = ctx.preStates.get(p.id);
     if (!st || !interp.test(st, p, ctx)) continue;
     const kws = keywordsOf(st);
+    if (t.untargeted) { ids.push(p.id); continue; }
     if (kws.includes('shroud')) continue;
     if (kws.includes('hexproof') && ctrlOf(st, p) !== ctx.sourceCtrl) continue;
     if (ctx.judgeProtection) {
@@ -2170,6 +2171,8 @@ function auditUnit(ctx, u, fire) {
     // arrived after the ability.)
     if (u.attachPair) ctx = addAttachPairWitnesses(ctx);
     if (u.attachTo) ctx = addAttachToWitnesses(ctx, u);
+    if (u.attachOther) ctx = addAttachOtherWitnesses(ctx, u);
+    if (u.attachMany) ctx = addAttachManyWitnesses(ctx, u);
     // (Not for a mode of a modal spell: it was cast, and its board taken, before them.)
     if ((u.exchange || u.selfCopy) && u.modeIndex === undefined) ctx = addTargetingWitnesses(ctx);
     if (u.textChange && u.modeIndex === undefined) ctx = addTextChangeWitnesses(ctx);
@@ -2186,7 +2189,7 @@ function auditUnit(ctx, u, fire) {
       return { audited: true };
     }
     if (ROUNDTRIP) { roundTripUnit(u, id); return { audited: true }; }
-    try { return u.textChange ? auditFiredTextChange(ctx, u, id) : u.selfCopy ? auditFiredSelfCopy(ctx, u, id) : u.exchange ? auditFiredExchange(ctx, u, id) : u.attachPair ? auditFiredAttachPair(ctx, u, id) : u.modePair ? auditFiredModePair(ctx, u, id) : u.playerGroup ? auditFiredPlayerGroup(ctx, u, id) : u.targets ? auditFiredTargets(ctx, u, id) : auditFired(ctx, u, id); }
+    try { return u.textChange ? auditFiredTextChange(ctx, u, id) : u.selfCopy ? auditFiredSelfCopy(ctx, u, id) : u.exchange ? auditFiredExchange(ctx, u, id) : u.attachPair ? auditFiredAttachPair(ctx, u, id) : u.attachOther ? auditFiredAttachOther(ctx, u, id) : u.attachMany ? auditFiredAttachMany(ctx, u, id) : u.modePair ? auditFiredModePair(ctx, u, id) : u.playerGroup ? auditFiredPlayerGroup(ctx, u, id) : u.targets ? auditFiredTargets(ctx, u, id) : auditFired(ctx, u, id); }
     catch (e) { u.findings.push({ check: 'check2', code: 'crash', error: errInfo('audit', e) }); return { audited: true }; }
   });
 }
@@ -2272,6 +2275,7 @@ function rtRecord(id) {
   if (typeof pk === 'object') {
     lists.kind = pk.kind; lists.info = rtValue(pk.info);
     for (const [label, opts] of rtPickerOpts(pk)) lists[label] = rtTry(() => rtCands(getTargetCandidates(id, opts)));
+    if (pk.many) for (let i = 0; i < pk.many; i++) lists['any number ' + i] = rtTry(() => rtCands(getTargetCandidates(id, { kind: 'multi', slotIndex: i })));
   } else lists.kind = pk;
   for (const w of ['opponent', 'player', 'enchanted']) lists['players ' + w] = rtTry(() => getPlayerCandidates(id, w).map(pl => pl.id));
   lists.copy = rtTry(() => rtCands(getCopyCandidates(id)));
@@ -2296,7 +2300,16 @@ function rtPickFirst(id) {
   else if (o.kind === 'modal') Battlefield.setModalModeTarget(id, o.modeIndex, c.id, o.slotIndex);
   else Battlefield.setTarget(id, c.id);
   Battlefield._invalidate();
-  return first[0] + ' = ' + rtName(c.id);
+  let said = first[0] + ' = ' + rtName(c.id);
+  // ("Attach any number of Equipment": filled up to three, beside the target it goes on when it has one.)
+  if (pk.many) for (let i = o.kind === 'multi' ? 1 : 0; i < 3; i++) {
+    const w = ((getTargetCandidates(id, { kind: 'multi', slotIndex: i }) || {}).candidates || [])[0];
+    if (!w) break;
+    Battlefield.setMultiTarget(id, i, w.id);
+    Battlefield._invalidate();
+    said += ', ' + rtName(w.id);
+  }
+  return said;
 }
 function rtDiff(a, b, path, out) {
   if (out.length >= 12) return out;
@@ -2576,6 +2589,8 @@ function newUnit(kind, index, label, text, cls) {
   if (cls.rules && cls.rules.length) u.rules = cls.rules;
   if (cls.attach) u.attach = cls.attach;
   if (cls.attachTo) u.attachTo = true;
+  if (cls.attachOther) Object.assign(u, { attachOther: cls.attachOther, phrase: cls.attachOther.what.phrase, targetIndex: cls.attachOther.what.targetIndex });
+  if (cls.attachMany) Object.assign(u, { attachMany: cls.attachMany, phrase: cls.attachMany.what.phrase, targetIndex: cls.attachMany.what.targetIndex });
   if (cls.attachPair) Object.assign(u, { attachPair: cls.attachPair, phrase: cls.attachPair.what + ' / ' + cls.attachPair.to, targetIndex: cls.attachPair.whatIdx,
     expectKind: 'slotted', targets: [{ phrase: cls.attachPair.what, targetIndex: cls.attachPair.whatIdx }, { phrase: cls.attachPair.to, targetIndex: cls.attachPair.toIdx }] });
   // Several targets, or "up to N" (classifyTargets): one phrase per target of the text.
@@ -2737,6 +2752,329 @@ function auditFiredAttachPair(c2, u, id) {
   if (notUndone.length) finding('check1', 'attach-not-undone', { examples: notUndone.slice(0, 3), count: notUndone.length });
   return { audited: true };
 }
+
+/* ─── "Attach up to one target Equipment you control to it" ───
+   What is attached is picked and where it goes is not a target of its own:
+     to the card ("to it", "to her", "to this card": Cloud, Ex-SOLDIER; Amy Rose; Kazuul's Toll Collector);
+     to the creature that entered ("Whenever this card or another Cat you control enters, … to that creature": Kemba), a second pick;
+     to the target named before ("You may attach an Equipment you control to it": Resolute Strike, only "if it's a Warrior").
+   "An Equipment you control" is no target: hexproof and shroud do not count, nor for the creature that entered. Judged on the board plus an
+   unattached Equipment and an Aura of each player's, Equipment with shroud (yours), hexproof (the opponent's) and mana value 3 (yours), and
+   for the creature that entered or a named kind, creatures of that kind, one with protection from artifacts. Check 2: the picker kind and
+   each list; with an Equipment picked, the entrant's list loses the creature with protection; "if it's a Warrior", the list is empty for a
+   target that is none; Yuffie's list has the Equipment she just took. Check 1: nothing changes with only one half picked; each Equipment
+   changes where it goes and what it was on, nothing else; clearing the pick undoes it.
+   null for any other text ("any number of": classifyAttachMany; a token the ability makes, a card it returns: Winter Soldier). */
+const ATTACH_OTHER_RE = /\battach (?:up to one )?(target|an) ((?:equipment|aura)\b[^.;]*?) to (it|her|him|that creature|this (?:card|creature|permanent))(?=[.;]|$)/;
+function classifyAttachOther(text, fullText, kind) {
+  const lower = String(text || '').replace(/’/g, "'").toLowerCase();
+  const m = lower.match(ATTACH_OTHER_RE);
+  if (!m || /["“]|\bcreate|\breturn this card\b/.test(lower.slice(0, m.index))) return null;
+  if (m[1] === 'an' && !/^(?:equipment|aura) you control$/.test(m[2])) return null;
+  const before = lower.slice(0, m.index), after = lower.slice(m.index + m[0].length);
+  const spec = { what: { phrase: m[2], targetIndex: m.index, untargeted: m[1] === 'an' } };
+  const t = before.lastIndexOf('target ');
+  if (t >= 0) {
+    const phrase = extractPhrase(before.slice(t + 'target'.length).trim().replace(/^(.*?) until\b.*$/, '$1').replace(/^(.*?) for as long as\b.*$/, '$1'));
+    if (!phrase) return null;
+    spec.first = { phrase, targetIndex: t };
+  }
+  const cond = String(fullText || '').toLowerCase().split('\n')[0].replace(/^[^"“{]*? — (?=when|at )/, '');
+  if (/^this /.test(m[3])) { if (kind === 'spell') return null; spec.to = 'card'; }
+  else if (spec.first) {
+    spec.to = 'first';
+    const only = before.match(/\bif (?:it's|that creature is) an? ([a-z]+), (?:you may )?$/);
+    if (only) spec.onlyIf = only[1];
+  } else if (m[3] === 'that creature') {
+    const entered = cond.match(/^whenever this card or another (.+?) enters,/);
+    if (!entered) return null;
+    spec.to = 'entrant'; spec.entrant = entered[1];
+  } else if (/^when(?:ever)? this card (?!or )/.test(cond)) spec.to = 'card';
+  else return null;
+  const boost = after.match(/\btarget ([^.]+?) gets \+(?:x|\d+)\/\+0\b/);
+  if (boost) spec.boost = { phrase: boost[1], targetIndex: m.index + m[0].length + boost.index, excludeSource: /\bother $/.test(after.slice(0, boost.index)) };
+  return { attachOther: spec };
+}
+function addAttachOtherWitnesses(ctx, u) {
+  const text = u.fullText || u.text;
+  let c = addAttachToWitnesses(ctx, { fullText: text, phrase: '' });
+  c = addAttachPairWitnesses(c);
+  const added = [];
+  for (const [name, words, cmc, who, role] of [['Audit Veiled Blade', 'Shroud\n', 1, 0, 'your equipment with shroud'],
+    ['Audit Warded Blade', 'Hexproof\n', 1, 1, "opponent's equipment with hexproof"], ['Audit Greatblade', '', 3, 0, 'your equipment of mana value 3']]) {
+    const pl = Battlefield.players[who].id;
+    Battlefield.activePlayerId = pl;
+    const p = Battlefield.addPermanent({ name, layout: 'normal', type_line: 'Artifact — Equipment', oracle_text: words + 'Equipped creature gets +1/+0.\nEquip {1}',
+      mana_cost: '{' + cmc + '}', cmc, colors: [], color_identity: [], keywords: [] }, { suppressPrompt: true, controller: pl, owner: pl });
+    roleOf.set(p.id, role);
+    added.push(p);
+  }
+  Battlefield.activePlayerId = 'player_0';
+  // An attacker for "up to one other target attacking creature".
+  if (u.attachOther && u.attachOther.boost && /\battacking\b/.test(u.attachOther.boost.phrase)) {
+    for (const p of c.universe.filter(x => roleOf.get(x.id) === 'your bear' || x.id === ctx.sourceId)) if (!(p.traits || []).includes('Attacking')) Battlefield.toggleAttacking(p.id);
+  }
+  Battlefield._invalidate();
+  return Object.assign({}, c, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard(), universe: c.universe.concat(added) });
+}
+function auditFiredAttachOther(c2, u, id) {
+  const finding = (check, code, extra) => u.findings.push(Object.assign({ check, code }, extra || {}));
+  const s = u.attachOther, slotted = !!(s.first || s.entrant || s.boost);
+  const kind = getTargetPickerKind(id, Battlefield.getAllFinalStates().get(id));
+  u.pickerKind = kind.kind;
+  if (slotted ? kind.kind !== 'slotted' || kind.slots !== 2 : kind.kind !== 'single') {
+    finding('check2', 'wrong-picker-kind', { expected: slotted ? 'slotted 2' : 'single', actual: kind.kind + (kind.slots ? ' ' + kind.slots : '') });
+    return { audited: true };
+  }
+  const slot = (n) => ({ kind: 'slotted', slot: n });
+  const whatPick = !slotted ? { kind: 'single' } : slot(s.first ? 1 : 0), otherPick = slotted ? slot(s.first ? 0 : 1) : null;
+  const listOf = (pick) => ((candidatesForPick(id, pick).candidates) || []).map(c => c.id);
+  u.picks = [];
+  const judge = (label, pick, exp) => {
+    const list = listOf(pick), rec = { pick: label, phrase: u.phrase, expected: null, actual: rolesOf(list), perTarget: [] };
+    u.picks.push(rec);
+    if (exp.unknown) { rec.phraseUnknown = exp.unknown; u.phraseUnknown = (u.phraseUnknown || []).concat(exp.unknown); return list; }
+    rec.expected = rolesOf(exp.ids);
+    const missing = exp.ids.filter(x => !list.includes(x)), extra = list.filter(x => !(exp.unjudged || []).includes(x) && !exp.ids.includes(x));
+    if (!list.length && exp.ids.length) finding('check2', 'empty-list', { slot: label, missing: rolesOf(missing), extra: [] });
+    else if (missing.length || extra.length) finding('check2', 'list-mismatch', { slot: label, missing: rolesOf(missing), extra: rolesOf(extra) });
+    return list;
+  };
+  const stateOf = (x) => c2.preStates.get(x) || {};
+  const rustproof = (x) => keywordsOf(stateOf(x)).some(k => /^protection from artifacts/i.test(k)) || (stateOf(x).abilities || []).some(a => /^protection from artifacts/i.test(a));
+  const isCreature = (x) => (stateOf(x).types || []).includes('Creature');
+  const whatExp = expectedForTarget(c2, u, s.what);
+  const whats = judge('the Equipment', whatPick, whatExp);
+  let others = [];
+  if (s.entrant) {
+    const e = expectedForTarget(c2, u, { phrase: s.entrant, targetIndex: 0, untargeted: true });
+    if (e.ids) e.ids = e.ids.filter(isCreature);
+    others = judge('the creature that entered', otherPick, e);
+    if (whats.length && e.ids) {
+      applyPick(id, whatPick, whats[0]);
+      judge('the creature that entered, an Equipment picked', otherPick, { ids: e.ids.filter(x => !rustproof(x)) });
+      applyPick(id, whatPick, null);
+      others = others.filter(x => !rustproof(x));
+    }
+  } else if (otherPick) others = judge('the other target', otherPick, expectedForTarget(c2, u, s.first || s.boost));
+  const kindOk = (x) => !s.onlyIf || (stateOf(x).subtypes || []).some(t => t.toLowerCase() === s.onlyIf) || stateOf(x).isAllCreatureTypes;
+  if (s.to === 'first' && whatExp.ids) {
+    for (const x of others.slice(0, 14)) {
+      applyPick(id, otherPick, x);
+      judge('the Equipment, for ' + roleName(x), whatPick, { ids: kindOk(x) && !rustproof(x) ? whatExp.ids : [] });
+      applyPick(id, otherPick, null);
+    }
+  }
+  if (s.to === 'card' && s.first && whatExp.ids) {
+    const taken = others.find(x => roleOf.get(x) === "opponent's equipment");
+    if (taken) { applyPick(id, otherPick, taken); judge('the Equipment, with one just taken', whatPick, { ids: whatExp.ids.concat(taken) }); applyPick(id, otherPick, null); }
+  }
+  /* Check 1 */
+  const attachedOf = (x) => Battlefield._attachedTargetOf(x);
+  const names = (l) => l.map(c => ({ role: c.role, what: c.what }));
+  u.check1 = { noTarget: names(diffSummaries(c2.before, summarizeBoard())), perTarget: [] };
+  if (u.check1.noTarget.length) finding('check1', 'changes-with-no-target', { changed: u.check1.noTarget });
+  const wrong = [], noOp = [], notUndone = [];
+  const tryOne = (what, to) => {
+    if (otherPick && s.to !== 'card') {
+      if (s.entrant) { applyPick(id, whatPick, what); const half = diffSummaries(c2.before, summarizeBoard()); if (half.length) finding('check1', 'changes-with-one-target', { changed: names(half) }); applyPick(id, whatPick, null); }
+      applyPick(id, otherPick, to);
+    }
+    const base = summarizeBoard(), prev = attachedOf(what), label = roleName(what) + ' to ' + roleName(to);
+    applyPick(id, whatPick, what);
+    const changed = diffSummaries(base, summarizeBoard());
+    u.check1.perTarget.push({ target: label, changed: names(changed) });
+    if (attachedOf(what) !== to || (to !== prev && !changed.some(c => c.id === to))) noOp.push(label);
+    const bad = changed.filter(c => c.id !== to && c.id !== prev);
+    if (bad.length) wrong.push({ target: label, others: names(bad) });
+    applyPick(id, whatPick, null);
+    const left = diffSummaries(base, summarizeBoard());
+    if (left.length) notUndone.push({ target: label, left: names(left) });
+    if (otherPick && s.to !== 'card') applyPick(id, otherPick, null);
+  };
+  const tos = s.to === 'card' ? [c2.sourceId] : others.filter(x => kindOk(x) && !rustproof(x)).slice(0, 8);
+  if (whats.length) for (const to of tos) tryOne(whats[0], to);
+  if (tos.length) for (const what of whats.slice(1, 6)) tryOne(what, tos[0]);
+  // (Amy Rose's other target gets its boost alone. How much is her recipes' to say: the audit reads every card with X = 2.)
+  if (s.boost && others.length) {
+    applyPick(id, otherPick, others[0]);
+    const changed = diffSummaries(c2.before, summarizeBoard());
+    if (changed.length !== 1 || changed[0].id !== others[0]) wrong.push({ target: roleName(others[0]), others: names(changed) });
+    applyPick(id, otherPick, null);
+  }
+  if (wrong.length) finding('check1', 'target-changes-others', { examples: wrong.slice(0, 3), count: wrong.length });
+  if (noOp.length) finding('check1', 'target-changes-nothing', { tried: noOp.length, roles: noOp });
+  if (notUndone.length) finding('check1', 'attach-not-undone', { examples: notUndone.slice(0, 3), count: notUndone.length });
+  return { audited: true };
+}
+
+/* ─── "Attach any number of [target] Equipment you control to …", "attach all Equipment you control to this card" ───
+   (Armory Automaton, Super-Soldier Serum, Thorin, Beatrix, Ardenn, Heavenly Blademaster, Battlefield Improvisation, Armed and Armored; Bruna's
+   "attach to it any number of Auras on the battlefield"; all: Balan, Vulshok Battlemaster.) A list per pick and one more for the Auras and
+   Equipment, beside a picker for what they go on when that is a target or chosen; "all" has no picker. Same witnesses as above; an Aura's or
+   Equipment's trigger about "enchanted creature" is fired with the card on your bear; "if that creature is attacking" with your bear attacking.
+   Check 2: the picker kind, and the first list for each permanent they can go on: untargeted, only what can be attached there by the audit's
+   own reading (protection, "Enchant creature"; another Enchant line is not judged); targeted, all of them, and one that can't be attached is
+   left alone and the row says so. The second list has what the first has less its pick. Check 1: nothing changes until both halves are picked;
+   what they go on, picked alone, changes only by its own "gets +2/+2"; two picks leave the board as attaching the two by hand does; the first taken back leaves the second alone; removing the ability restores it. */
+const ATTACH_MANY_RE = /\battach (?:(any number of|all) (target )?((?:auras?|equipment)(?: and (?:auras?|equipment))?(?: you control| on the battlefield)?) to (it|him|her|that creature|this (?:card|creature|permanent)|target [^.;]+?)(?=[.;]|$)|to it (any number of) (auras|equipment) on the battlefield\b)/;
+function classifyAttachMany(text, fullText, kind) {
+  const lower = String(text || '').replace(/’/g, "'").toLowerCase();
+  const m = lower.match(ATTACH_MANY_RE);
+  if (!m || /["“]/.test(lower.slice(0, m.index))) return null;
+  const words = (m[3] || m[6]).replace(/ on the battlefield$/, '').replace(/auras/g, 'aura').replace(' and ', ' or ');
+  const spec = { all: m[1] === 'all', what: { phrase: words, targetIndex: m.index, untargeted: !m[2] } };
+  const before = lower.slice(0, m.index), to = m[4] || 'it';
+  const cond = String(fullText || '').toLowerCase().split('\n')[0];
+  const chosen = before.match(/\bchoose an? ([^.]+ you control)\. $/), t = before.lastIndexOf('target ');
+  if (/^target /.test(to)) spec.dest = { phrase: to.slice(7).replace(/ or player$/, ''), targetIndex: m.index + m[0].indexOf(to) };
+  else if (/^this /.test(to)) spec.to = 'card';
+  else if (chosen) spec.dest = { phrase: chosen[1], targetIndex: chosen.index, untargeted: true, creature: true };
+  else if (t >= 0) {
+    spec.dest = { phrase: extractPhrase(before.slice(t + 7)), targetIndex: t };
+    spec.attacking = /\bif (?:it's|that creature is) attacking, (?:you may )?$/.test(before);
+    spec.boost = /^ gets \+/.test(before.slice(t + 7 + (spec.dest.phrase || '').length));
+    if (!spec.dest.phrase) return null;
+  } else if (/^when(?:ever)? (?:enchanted|equipped) creature /.test(cond)) spec.to = 'host';
+  else if (/^when(?:ever)? this (?:card|creature) (?!or )/.test(cond) || (kind === 'trigger' && /^when(?:ever)? [^,]+ (?:enters|attacks)\b/.test(cond) && !/^when(?:ever)? (?:an?|another|one or more|target)\b/.test(cond))) spec.to = 'card';
+  else return null;
+  return { attachMany: spec };
+}
+function addAttachManyWitnesses(ctx, u) {
+  const c = addAttachOtherWitnesses(ctx, u);
+  const bear = c.universe.find(p => roleOf.get(p.id) === 'your bear');
+  if (u.attachMany.attacking && !(bear.traits || []).includes('Attacking')) Battlefield.toggleAttacking(bear.id);
+  if (u.attachMany.to === 'host') { Battlefield.setTarget(ctx.sourceId, bear.id); c.hostId = bear.id; }
+  Battlefield._invalidate();
+  return Object.assign(c, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard() });
+}
+function auditFiredAttachMany(c2, u, id) {
+  const finding = (check, code, extra) => u.findings.push(Object.assign({ check, code }, extra || {}));
+  const s = u.attachMany, targeted = !s.what.untargeted;
+  const kind = getTargetPickerKind(id, Battlefield.getAllFinalStates().get(id));
+  u.pickerKind = kind.kind;
+  const expectKind = s.all ? 'none' : s.dest ? 'slotted' : 'multi';
+  if (kind.kind !== expectKind || (s.dest && (kind.slots !== 1 || !kind.many))) {
+    finding('check2', 'wrong-picker-kind', { expected: expectKind, actual: kind.kind + (kind.slots ? ' ' + kind.slots : '') });
+    return { audited: true };
+  }
+  const destPick = { kind: 'slotted', slot: 0 }, pick = (i) => ({ kind: 'multi', slotIndex: i });
+  const listOf = (p) => ((candidatesForPick(id, p).candidates) || []).map(c => c.id);
+  u.picks = [];
+  const judge = (label, list, exp) => {
+    const rec = { pick: label, phrase: u.phrase, expected: null, actual: rolesOf(list), perTarget: [] };
+    u.picks.push(rec);
+    if (exp.unknown) { rec.phraseUnknown = exp.unknown; u.phraseUnknown = (u.phraseUnknown || []).concat(exp.unknown); return list; }
+    rec.expected = rolesOf(exp.ids);
+    const missing = exp.ids.filter(x => !list.includes(x)), extra = list.filter(x => !(exp.unjudged || []).includes(x) && !exp.ids.includes(x));
+    if (!list.length && exp.ids.length) finding('check2', 'empty-list', { slot: label, missing: rolesOf(missing), extra: [] });
+    else if (missing.length || extra.length) finding('check2', 'list-mismatch', { slot: label, missing: rolesOf(missing), extra: rolesOf(extra) });
+    return list;
+  };
+  const stateOf = (x) => c2.preStates.get(x) || {};
+  // Can it go there? null: not judged.
+  const fits = (what, to) => {
+    const w = stateOf(what), t = stateOf(to);
+    if (what === to || (w.types || []).includes('Creature')) return false;
+    if (!(w.subtypes || []).includes('Equipment')) {
+      const line = (w.abilities || []).map(a => String(a).match(/^enchant (.+?)\.?$/i)).find(Boolean);
+      if (!line || !/^creature$/i.test(line[1])) return null;
+    }
+    if (!(t.types || []).includes('Creature')) return false;
+    const prot = auditProtectedFrom(t, w);
+    return prot === null ? null : !prot;
+  };
+  const attachedOf = (x) => Battlefield._attachedTargetOf(x);
+  const names = (l) => l.map(c => ({ role: c.role, what: c.what }));
+  const whatExp = expectedForTarget(c2, u, s.what);
+  if (whatExp.unknown) { judge('the Equipment', [], whatExp); return { audited: true }; }
+  const byHand = (whats, to) => {
+    const prevs = whats.map(attachedOf);
+    whats.forEach(w => Battlefield._attachPermTo(w, to));
+    const board = summarizeBoard();
+    whats.forEach((w, i) => Battlefield._attachPermTo(w, prevs[i]));
+    return board;
+  };
+  u.check1 = { noTarget: [], perTarget: [] };
+  const wrong = [], noOp = [], notUndone = [];
+  const same = (label, a, b, into) => { const d = diffSummaries(a, b); if (d.length) into.push({ target: label, others: names(d), left: names(d) }); };
+  const report = () => {
+    if (wrong.length) finding('check1', 'target-changes-others', { examples: wrong.slice(0, 3), count: wrong.length });
+    if (noOp.length) finding('check1', 'target-changes-nothing', { tried: noOp.length, roles: noOp });
+    if (notUndone.length) finding('check1', 'attach-not-undone', { examples: notUndone.slice(0, 3), count: notUndone.length });
+    return { audited: true };
+  };
+  if (s.all) {
+    const to = c2.sourceId, now = whatExp.ids.filter(x => attachedOf(x) === to), fired = summarizeBoard();
+    judge('what it attached', c2.universe.map(p => p.id).filter(x => attachedOf(x) === to), { ids: whatExp.ids.filter(x => fits(x, to)), unjudged: whatExp.ids.filter(x => fits(x, to) === null) });
+    Battlefield.removePermanent(id);
+    same('the ability removed', c2.before, summarizeBoard(), notUndone);
+    same('all to ' + roleName(to), byHand(now, to), fired, wrong);
+    u.check1.perTarget.push({ target: rolesOf(now).join(' + ') + ' to ' + roleName(to), changed: names(diffSummaries(c2.before, fired)) });
+    return report();
+  }
+  u.check1.noTarget = names(diffSummaries(c2.before, summarizeBoard()));
+  if (u.check1.noTarget.length) finding('check1', 'changes-with-no-target', { changed: u.check1.noTarget });
+  let dests = [s.to === 'host' ? c2.hostId : c2.sourceId];
+  if (s.dest) {
+    judge('the Equipment, nothing to go on picked', listOf(pick(0)), whatExp);
+    const e = expectedForTarget(c2, u, s.dest);
+    if (e.ids && s.dest.creature) e.ids = e.ids.filter(x => (stateOf(x).types || []).includes('Creature'));
+    dests = judge('what they go on', listOf(destPick), e);
+  }
+  for (const to of dests.slice(0, 14)) {
+    if (s.dest) applyPick(id, destPick, to);
+    const base = summarizeBoard(), label = 'for ' + roleName(to);
+    // Picking what they go on changes it alone when it "gets +2/+2" (Battlefield Improvisation), else nothing.
+    if (s.dest) {
+      const moved = diffSummaries(c2.before, base), others = moved.filter(c => !s.boost || c.id !== to);
+      if (others.length) wrong.push({ target: roleName(to) + ' alone', others: names(others) });
+      if (s.boost && !moved.some(c => c.id === to)) noOp.push(roleName(to) + ' alone');
+    }
+    const allowed = !s.attacking || (stateOf(to).traits || []).includes('Attacking');
+    const can = whatExp.ids.filter(x => allowed && fits(x, to));
+    const list = judge('the Equipment, ' + label, listOf(pick(0)), targeted ? whatExp : { ids: can, unjudged: (whatExp.unjudged || []).concat(allowed ? whatExp.ids.filter(x => fits(x, to) === null) : []) });
+    const cannot = targeted && list.find(x => allowed && fits(x, to) === false);
+    if (cannot) {
+      applyPick(id, pick(0), cannot);
+      same(roleName(cannot) + ' to ' + roleName(to) + ', which it can\'t be attached to', base, summarizeBoard(), wrong);
+      if (attachedOf(cannot) !== to && !Battlefield.attachNote(id)) finding('check1', 'not-attached-unsaid', { target: roleName(cannot) + ' to ' + roleName(to) });
+      applyPick(id, pick(0), null);
+    }
+    const two = list.filter(x => can.includes(x) && attachedOf(x) !== to).slice(0, 2);
+    if (!two.length) { if (s.dest) applyPick(id, destPick, null); continue; }
+    const hand2 = byHand(two, to), hand1 = byHand(two.slice(1), to), pair = rolesOf(two).join(' + ') + ' to ' + roleName(to);
+    applyPick(id, pick(0), two[0]);
+    if (two[1]) {
+      judge('the second Equipment, ' + label, listOf(pick(1)), { ids: list.filter(x => x !== two[0]) });
+      applyPick(id, pick(1), two[1]);
+    }
+    const after = summarizeBoard();
+    u.check1.perTarget.push({ target: pair, changed: names(diffSummaries(base, after)) });
+    if (two.some(x => attachedOf(x) !== to)) noOp.push(pair);
+    else same(pair, hand2, after, wrong);
+    applyPick(id, pick(0), null);
+    same(pair + ', the first taken back', hand1, summarizeBoard(), notUndone);
+    if (s.dest) {
+      applyPick(id, destPick, null);
+      if (!s.attacking) same(pair + ', what they go on taken back', c2.before, summarizeBoard(), notUndone);
+    }
+    applyPick(id, pick(0), null);
+    if (s.dest) applyPick(id, destPick, to);
+    same(pair + ', all taken back', base, summarizeBoard(), notUndone);
+    if (s.dest) applyPick(id, destPick, null);
+  }
+  // Removed with two picks made (the last thing done here).
+  const to = dests.find(x => whatExp.ids.filter(y => fits(y, x)).length > 1 && (!s.attacking || (stateOf(x).traits || []).includes('Attacking')));
+  if (to) {
+    if (s.dest) applyPick(id, destPick, to);
+    whatExp.ids.filter(y => fits(y, to)).slice(0, 2).forEach((x, i) => applyPick(id, pick(i), x));
+    Battlefield.removePermanent(id);
+    same('the ability removed', c2.before, summarizeBoard(), notUndone);
+  }
+  return report();
+}
+
 
 /* ─── Exchange control ───
    "Exchange control of two target creatures" (Switcheroo), "… of target artifact or creature you
@@ -4581,15 +4919,16 @@ function auditFace(card, faceIndex) {
   if (isSpell) {
     const text = stripReminder(face.oracle_text || '');
     if (perm.isModalSpell) { auditModes(rec, perm, ctx, run, skip, text); quotedLater(); return rec; }
-    if (ROUNDTRIP) { run(newUnit('spell', undefined, '', text, {}), () => perm); quotedLater(); return rec; }
-    const cls = classifyUnitText(text);
-    if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip('spell', undefined, '', text, cls.skip); quotedLater(); return rec; }
+    // ("Attach any number of Equipment …" goes on: its Auras and Equipment to pick are the audit's witnesses.)
+    if (ROUNDTRIP && !classifyAttachMany(text, '', 'spell')) { run(newUnit('spell', undefined, '', text, {}), () => perm); quotedLater(); return rec; }
+    const cls = classifyAttachMany(text, '', 'spell') || classifyAttachOther(text, '', 'spell') || classifyUnitText(text);
+    if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.attachOther && !cls.attachMany && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip('spell', undefined, '', text, cls.skip); quotedLater(); return rec; }
     if (!resolveItRules(cls, 'spell', '', rec.name)) { skip('spell', undefined, '', text, 'requirement-of-another'); quotedLater(); return rec; }
     const u = newUnit('spell', undefined, '', text, cls);
     // Casting happened in addAuditedCard; the spell's own effects are the unit's.
     // (An attach pair's witnesses come before the spell: it is cast again once they are there.)
     // (So do the face-down and morph witnesses of "turn target … face down / up": FACE_TURN_RE.)
-    if (cls.attachPair || cls.exchange || cls.selfCopy || cls.textChange || FACE_TURN_RE.test(text) || STICKER_ON_RE.test(text) || BLOCKED_BY_RE.test(text)) run(u, () => { Battlefield.removePermanent(perm.id); return addAuditedCard(card, faceIndex, true); });
+    if (cls.attachPair || cls.attachOther || cls.attachMany || cls.exchange || cls.selfCopy || cls.textChange || FACE_TURN_RE.test(text) || STICKER_ON_RE.test(text) || BLOCKED_BY_RE.test(text)) run(u, () => { Battlefield.removePermanent(perm.id); return addAuditedCard(card, faceIndex, true); });
     else run(u, () => perm);
     quotedLater();
     return rec;
@@ -4608,9 +4947,10 @@ function auditFace(card, faceIndex) {
     for (const plan of plans) {
       if (plan.skip) { skip(kind, ab.index, '', stripReminder(ab.effectText), plan.skip); continue; }
       const text = stripReminder(plan.text);
-      if (ROUNDTRIP) { run(newUnit(kind, ab.index, plan.label, text, {}), plan.fire); continue; }
-      const cls = (kind === 'trigger' && classifyAttachToPronoun(text, stripReminder(ab.fullText || ''), typeLine)) || classifyUnitText(text);
-      if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip(kind, ab.index, plan.label, text, cls.skip); continue; }
+      if (ROUNDTRIP && !classifyAttachMany(text, stripReminder(ab.fullText || ''), kind)) { run(newUnit(kind, ab.index, plan.label, text, {}), plan.fire); continue; }
+      const cls = (kind === 'trigger' && classifyAttachToPronoun(text, stripReminder(ab.fullText || ''), typeLine))
+        || classifyAttachMany(text, stripReminder(ab.fullText || ''), kind) || classifyAttachOther(text, stripReminder(ab.fullText || ''), kind) || classifyUnitText(text);
+      if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.attachOther && !cls.attachMany && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip(kind, ab.index, plan.label, text, cls.skip); continue; }
       if (cls.attach && !attachIsSource(cls.attach, kind, stripReminder(ab.fullText || ''), typeLine, rec.name, text)) { skip(kind, ab.index, plan.label, text, 'attach-not-the-source'); continue; }
       if (!resolveItRules(cls, kind, stripReminder(ab.fullText || ''), rec.name)) { skip(kind, ab.index, plan.label, text, 'requirement-of-another'); continue; }
       const u = newUnit(kind, ab.index, plan.label, text, cls);

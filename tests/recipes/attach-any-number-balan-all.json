@@ -1,0 +1,75 @@
+{
+ "name": "Balan, Wandering Knight — attach all Equipment you control",
+ "notes": "Memory: project_attach_any_number_of_equipment_2026-12-23. No picker. The opponent's Short Sword stays; an Equipment that enters afterwards is not attached.",
+ "steps": [
+  {
+   "add": "Balan, Wandering Knight",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "h"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@a",
+   "activated": 1,
+   "as": "t"
+  },
+  {
+   "add": "Bone Saw",
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Balan, Wandering Knight",
+   "final": {
+    "power": 8,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

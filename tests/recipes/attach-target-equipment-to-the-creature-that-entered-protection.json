@@ -1,0 +1,76 @@
+{
+ "name": "Kemba, Kha Enduring — a Cat with protection from artifacts leaves the list once an Equipment is picked",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Kemba herself can be the creature that entered.",
+ "steps": [
+  {
+   "add": "Kemba, Kha Enduring",
+   "as": "k"
+  },
+  {
+   "add": "Savannah Lions",
+   "as": "l"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Tel-Jilad Defiance",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@l"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@k"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Kemba, Kha Enduring (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Kemba, Kha Enduring"
+   ]
+  },
+  {
+   "perm": "Kemba, Kha Enduring",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "power": 2
+   }
+  }
+ ]
+}

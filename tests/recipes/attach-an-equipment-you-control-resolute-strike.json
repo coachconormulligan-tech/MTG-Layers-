@@ -1,0 +1,111 @@
+{
+ "name": "Resolute Strike — \"If it's a Warrior, you may attach an Equipment you control to it\"",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. The Equipment is no target and may only go on a Warrior. Grizzly Bears (cast B) gets +2/+2 alone: its list is empty.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Kazuul's Toll Collector",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Short Sword",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Resolute Strike",
+   "as": "r1",
+   "spell": true
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@r1",
+    0,
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@r1",
+    1,
+    "@s"
+   ]
+  },
+  {
+   "add": "Vow to Erebor",
+   "as": "v",
+   "spell": true
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@v",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@v",
+    1,
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Resolute Strike",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Vow to Erebor",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "perm": "Kazuul's Toll Collector",
+   "final": {
+    "power": 7,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "notAttached": "Vow to Erebor",
+   "says": "Not attached: Grizzly Bears is not a Dwarf."
+  }
+ ]
+}

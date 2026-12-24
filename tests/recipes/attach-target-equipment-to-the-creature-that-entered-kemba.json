@@ -1,0 +1,108 @@
+{
+ "name": "Kemba, Kha Enduring — the Equipment (a target) and the Cat that entered (not one)",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. Two pickers. Whispersilk Cloak on Savannah Lions gives it shroud, which does not matter to a pick that is no target. Grizzly Bears is no Cat, the opponent's Leonin Abunas not yours. Kemba gives each equipped creature +1/+1.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Kemba, Kha Enduring",
+   "as": "k"
+  },
+  {
+   "add": "Savannah Lions",
+   "as": "l"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Leonin Abunas",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Whispersilk Cloak",
+   "as": "c"
+  },
+  {
+   "add": "Short Sword",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@c",
+    1,
+    "@l"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@l"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Kemba, Kha Enduring (trigger)",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Bonesplitter",
+    "Whispersilk Cloak"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Kemba, Kha Enduring (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Kemba, Kha Enduring",
+    "Savannah Lions"
+   ]
+  },
+  {
+   "perm": "Savannah Lions",
+   "final": {
+    "power": 5,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Kemba, Kha Enduring",
+   "final": {
+    "power": 2
+   }
+  }
+ ]
+}

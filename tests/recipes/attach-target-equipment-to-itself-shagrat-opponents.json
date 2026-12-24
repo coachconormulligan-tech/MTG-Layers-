@@ -1,0 +1,66 @@
+{
+ "name": "Shagrat, Loot Bearer — attaches an opponent's Equipment, whose control does not change",
+ "notes": "Memory: project_attach_target_equipment_to_the_card_itself_2026-12-23. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Shagrat, Loot Bearer",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Loxodon Warhammer",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@w",
+    1,
+    "@h"
+   ]
+  },
+  {
+   "fire": "@g",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Shagrat, Loot Bearer",
+   "final": {
+    "power": 7
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3
+   }
+  },
+  {
+   "perm": "Loxodon Warhammer",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

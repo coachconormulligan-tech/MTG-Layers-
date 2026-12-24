@@ -3142,12 +3142,14 @@ function _readPicks(h, picks, held, ask, pick) {
   if (kind === 'plain' || (kind === 'mode' && pick.with === undefined) || (kind === 'slot' && pick.only && (pk.kind === 'single' || pk.kind === 'multi'))) {
     // (A baseline with no picker, "Draw a card.", is still read pick by pick when each pick has a
     // setup of its own: Sewers of Estark's "If it's attacking" makes each pick attack in turn.)
-    if (pk.kind !== 'single' && pk.kind !== 'multi') {
+    // (The one target beside a list of Equipment to attach to it, Battlefield Improvisation: the only slot.)
+    const lone = pk.kind === 'slotted' && pk.slots === 1 && pk.many;
+    if (pk.kind !== 'single' && pk.kind !== 'multi' && !lone) {
       if (picks && held) for (const i of picks) { held(witnessIds[i]); res.at.set(i, sig()); }
       return res;
     }
-    opts = pk.kind === 'multi' ? { kind: 'multi', slotIndex: 0 } : { kind: 'single' };
-    set = (wid) => { if (pk.kind === 'multi') Battlefield.setMultiTarget(h.id, 0, wid); else Battlefield.setTarget(h.id, wid); };
+    opts = lone ? { kind: 'slotted', slot: 0 } : pk.kind === 'multi' ? { kind: 'multi', slotIndex: 0 } : { kind: 'single' };
+    set = (wid) => { if (lone) Battlefield.setSlottedTarget(h.id, 0, wid); else if (pk.kind === 'multi') Battlefield.setMultiTarget(h.id, 0, wid); else Battlefield.setTarget(h.id, wid); };
   } else if (kind === 'slot') {
     if (pk.kind !== 'slotted') return res;
     // (Slot k stands for the k-th target only when the site has a slot for each.)
