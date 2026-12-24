@@ -1707,6 +1707,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   oracle = oracle.replace(/(^|\n)Choose (target [^.\n"]+)\.\s+([^.\n"]*?\bgain control of )that (?:permanent|creature|artifact|land)\b/gi,
     (_, pre, chosen, lead) => pre + lead.charAt(0).toUpperCase() + lead.slice(1) + chosen);
 
+  oracle = _dropJoinedAction(oracle);
   // "Untap all attacking creatures. They gain trample …" → "All attacking creatures gain trample …"
   oracle = _resolveTheyPronoun(oracle);
   // Text read as a Saga's: the card's own, or a Saga's it now has as a copy (Thespian's Stage copying Urza's Saga, opts.isSaga from
@@ -6882,7 +6883,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // it. It is goaded …" - Vislor Turlough - goaded every permanent the opponents control). "Equipped creature gets +2/+0 and is
     // goaded" (Bloodthirsty Blade): the subject ends at its first verb (read as a filter, "equipped creature gets +2/+0 and" goaded
     // every Equipped creature on the board).
-    let filterText = traitStateMatch[1].trim().split(/\.\s+|,\s+/).pop().trim();
+    let filterText = traitStateMatch[1].trim().split(/\."?\s+|,\s+/).pop().trim();
     if (/\s+and$/i.test(filterText)) filterText = filterText.replace(/\s+(?:gets?|gains?|has|have|loses?|can't|can|becomes?|is|are)\b.*$/i, '');
     // "Enchanted creature is a black Dragon with …, has flying and deathtouch, and is goaded" (Eye of Nidhogg): the clause has no subject of
     // its own but "and"; it is the attached permanent the sentence opened with (it goaded every permanent).
@@ -6905,6 +6906,27 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "if this creature is suspected, …" is a condition, not a grant.
     if (/^(?:if|as long as|unless|while|when|whenever)\b/i.test(filterText)) continue;
     const traitStatePos = traitStateMatch.index + traitStateMatch[0].lastIndexOf(filterText);
+    // 'That token has enchant creature and "Enchanted creature gets +2/+2 and is goaded."' (The Rani): the token's ability, not the card's.
+    const _traitLineStart = oracle.lastIndexOf('\n', traitStatePos) + 1;
+    if ((oracle.slice(_traitLineStart, traitStateMatch.index + traitStateMatch[0].length).split('"').length - 1) % 2) continue;
+    // "… each opponent creates a token that's a copy of it. The tokens are goaded for the rest of the game" (Life of the Party, Rendmaw, The
+    // War Games): the tokens just created, which the site does not make, never every token.
+    if (/^(?:the|those) tokens?$/i.test(filterText) && /\bcreates?\b/i.test(oracle.slice(_traitLineStart, traitStatePos))) continue;
+    // Said in a triggered or activated ability, it waits for the ability to be fired, as "goad …" does.
+    if (!permanent.isSpell && !permanent.isManualEffect && (_isInTriggeredSentence(traitStatePos) || _isInActivatedEffect(traitStatePos))) continue;
+    // "Kang and that creature are goaded" (Kang, Suspicious Captain, fired): the card itself, and the target chosen before.
+    const selfAndTarget = filterText.match(/^this (?:card|creature|permanent) and ((?:that|(?:another )?target) .+)$/i);
+    if (selfAndTarget) {
+      const cond = _getConditionForPos(traitStatePos), info = (_pronounAntecedentInfo(traitStatePos, true) || {}).fn;
+      const both = [[{ appliesTo: null, scope: 'targeted', selfTarget: false }, { _sourceHalf: true }],
+        [{ appliesTo: null, scope: 'targeted', selfTarget: false }, { targetRestriction: info || null }]];
+      for (const [ctx, extra] of both) {
+        const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: traitName, isTrait: true, traitOnly: true }, ctx, `${filterText} are ${traitName.toLowerCase()}.`,
+          { _oraclePos: traitStatePos, ...extra });
+        if (cond) eff.asLongAsCondition = cond;
+      }
+      continue;
+    }
     const traitStateCond = _getConditionForPos(traitStatePos);
     const traitStateDesc = `${filterText} ${traitStateMatch[0].includes('are') ? 'are' : 'is'} ${traitName.toLowerCase()}.`;
     // "Suspect target creature an opponent controls. As long as this enchantment remains on the battlefield, that creature is also

@@ -1,0 +1,66 @@
+{
+ "name": "Life of the Party, Rendmaw, The Rani — the tokens they create are goaded, not every token",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. The site makes no tokens, so nothing on the board is goaded, fired or not.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Life of the Party",
+   "as": "k"
+  },
+  {
+   "add": "Rendmaw, Creaking Nest",
+   "as": "r"
+  },
+  {
+   "add": "The Rani",
+   "as": "n"
+  },
+  {
+   "add": "Treasure",
+   "controller": "p2",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "fire": "@n",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@k",
+   "trigger": 2,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Treasure",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  }
+ ]
+}

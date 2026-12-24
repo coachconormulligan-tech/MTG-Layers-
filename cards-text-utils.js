@@ -355,6 +355,27 @@ function _separateTargets(sentence) {
   const found = [...sentence.matchAll(_SEPARATE_TARGET_RE)].map(x => ({ phrase: x[1], index: x.index }));
   return found.length > 1 && found.length === (sentence.match(/\btarget\b/gi) || []).length ? found : null;
 }
+/* One thing done to a permanent and, joined to it, something that permanent becomes, gets or gains: "put a deathtouch counter on it and it becomes
+   a Phyrexian Human Cleric …" (Evolved Sleeper), "untap it and it gets +1/+1" (Lattice-Blade Mantis), "deals 2 damage to target creature with
+   flying and that creature loses flying" (Burning Palm Efreet). The first is the player's to do; left in front, its words were read as the
+   subject of the second, which then reached every permanent. The object takes the pronoun's place, so a condition or a target before it still
+   holds: "If this creature is a Cleric, it becomes …", "Target creature with flying loses flying …". */
+const _JOINED_ACTION_RE = new RegExp('(^|[.:,\u2014\u2022]\\s+|: )(?:you may )?(?:' +
+  '(?:put|remove) (?:an?|one|two|three|four|five|x|\\d+|another) [^.,"\\n]*?\\bcounters? (?:on|from)|(?:un)?tap|this (?:card|creature|permanent) deals \\d+ damage to' +
+  ') (it|this \\w+|that \\w+|enchanted \\w+|equipped \\w+|(?:up to one |another |up to one other )?target [^.,"\\n]+?),? and (it|this \\w+|that \\w+|target [^.,"\\n]+?) ' +
+  "(?=(?:gets?|gains?|loses?|becomes?|has|is|can't)\\b)", 'gim');
+function _dropJoinedAction(text) {
+  return String(text).replace(_JOINED_ACTION_RE, (whole, lead, object, pronoun, offset, str) => {
+    // (Not inside a quoted ability, whose words are granted as written; and "this creature" is not the target.)
+    if ((str.slice(str.lastIndexOf('\n', offset) + 1, offset).split('"').length - 1) % 2) return whole;
+    if (/^this\b/i.test(pronoun) && !/^(?:this\b|it$)/i.test(object)) return whole;
+    // (A fired ability's text has "target creature with flying" written where "that creature" stood: the same one.)
+    if (/^target\b/i.test(pronoun) && pronoun.toLowerCase() !== object.toLowerCase().replace(/^.*?(?=target\b)/, '')) return whole;
+    const subject = /^it$/i.test(object) ? pronoun : object;
+    return lead + (/^,/.test(lead) ? subject : subject.charAt(0).toUpperCase() + subject.slice(1)) + ' ';
+  });
+}
+
 /* Sentences that say something more about targets an earlier sentence on the same line named
    one by one, as _resolveTheyPronoun writes "Those creatures gain vigilance" out for Arm the
    Cathars: "Target creature gains vigilance. Up to one other target creature gains vigilance. …"

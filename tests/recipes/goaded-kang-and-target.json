@@ -1,0 +1,75 @@
+{
+ "name": "Kang, Suspicious Captain — goads itself and the target, not everybody",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. It goaded every permanent as soon as it was on the battlefield.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Kang, Suspicious Captain",
+   "as": "k"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Kang, Suspicious Captain (trigger)"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant"
+   ]
+  },
+  {
+   "perm": "Kang, Suspicious Captain",
+   "final": {
+    "traits": [
+     "Goaded by Player 1"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Goaded by Player 1"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  }
+ ]
+}

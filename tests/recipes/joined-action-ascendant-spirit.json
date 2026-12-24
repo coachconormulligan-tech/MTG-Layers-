@@ -1,0 +1,59 @@
+{
+ "name": "Ascendant Spirit — \"put a counter on it and it becomes\" is about the card alone",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. Every creature became a 4/4 Spirit Warrior Angel. The counters stay the player's.",
+ "steps": [
+  {
+   "add": "Ascendant Spirit",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@a",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "fire": "@a",
+   "activated": 2,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ascendant Spirit",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "subtypes": [
+     "Spirit",
+     "Warrior",
+     "Angel"
+    ],
+    "abilities": {
+     "$includes": [
+      "Whenever this creature deals combat damage to a player, draw a card."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Bear"
+    ],
+    "abilities": []
+   }
+  }
+ ]
+}

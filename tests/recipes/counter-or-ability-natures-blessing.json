@@ -1,0 +1,79 @@
+{
+ "name": "Nature's Blessing and Flowstone Sculpture — a counter or one of three abilities",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. Each outcome is an option as the ability is fired; the target alone gains it.",
+ "steps": [
+  {
+   "add": "Nature's Blessing",
+   "as": "a"
+  },
+  {
+   "add": "Flowstone Sculpture",
+   "as": "s"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "c"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "d"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "mode": 2,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@c"
+   ]
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "mode": 3,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "activated": "Nature's Blessing",
+   "are": [
+    "Put a +1/+1 counter on target creature.",
+    "Target creature gains banding.",
+    "Target creature gains first strike.",
+    "Target creature gains trample."
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "First strike"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Flowstone Sculpture",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ],
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

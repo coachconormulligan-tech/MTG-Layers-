@@ -395,6 +395,13 @@ const Battlefield = {
           }
         }
       }
+      // "Put a +1/+1 counter on target creature or that creature gains banding, first strike, or trample." (Nature's Blessing, Flowstone
+      // Sculpture): one option per outcome, the abilities with the object written out.
+      const counterOr = effectForSplit.match(/^(Put [^.,]*? counters? on ((?:another )?target [^.,]+?|this \w+)) or (?:that|this) \w+ gains ([^."]+?)\.?$/i);
+      if (counterOr) {
+        const subject = counterOr[2].charAt(0).toUpperCase() + counterOr[2].slice(1);
+        options = [counterOr[1] + '.', ...counterOr[3].split(/\s*,\s*(?:or\s+)?|\s+or\s+/i).filter(Boolean).map(k => `${subject} gains ${k}.`)];
+      }
       // "Choose left or right. Each player gains control of … the next player in the chosen direction." (Aminatou, the Fateshifter)
       if (!isMonstrosity && /your choice of/i.test(effectForSplit)) options = _yourChoiceOfOptions(effectForSplit);
       const directionM = effectForSplit.match(/^Choose left or right\.\s+(.*\bin the chosen direction\b.*)$/i);
@@ -613,7 +620,10 @@ const Battlefield = {
     parsedEffectText = _writeOutDurations(parsedEffectText);
     // "If this land isn't a creature, it becomes a 2/4 Wizard creature …" (Great Hall of the Biblioplex, Veiled Serpent): "it" is the permanent named.
     parsedEffectText = _ownTypeAsSelf(parsedEffectText, sourcePerm);
-    parsedEffectText = parsedEffectText.replace(/^if\s+this\s+(land|permanent|creature|artifact|enchantment|card|token|vehicle|equipment)\s+[^,]+,\s*it\s+(?=becomes?\b)/i, 'This $1 ');
+    // "If this creature is a Warrior, put a flying counter on it and it becomes a Spirit Warrior Angel …" (Ascendant Spirit): the counter is
+    // the player's to place, and its words are no part of the subject of "becomes".
+    parsedEffectText = _dropJoinedAction(parsedEffectText);
+    parsedEffectText = parsedEffectText.replace(/^if\s+this\s+(land|permanent|creature|artifact|enchantment|card|token|vehicle|equipment)\s+[^,]+,\s*it\s+(?=(?:becomes?|gets?|gains?|loses?|has)\b)/i, 'This $1 ');
     // A target named only in that condition is still what "it" means afterwards (A Killer Among Us).
     {
       const _ifClause = parsedEffectText.match(/^if\s+[^,]+,\s*/i);

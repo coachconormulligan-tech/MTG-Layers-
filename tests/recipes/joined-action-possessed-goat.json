@@ -1,0 +1,66 @@
+{
+ "name": "Possessed Goat — a black Demon once activated, and nobody else",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24. It made every creature a black Demon without being activated.",
+ "steps": [
+  {
+   "add": "Possessed Goat",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Possessed Goat",
+   "as": "c"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Possessed Goat A",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "subtypes": [
+     "Goat",
+     "Demon"
+    ],
+    "colors": [
+     "W",
+     "B"
+    ]
+   }
+  },
+  {
+   "perm": "Possessed Goat B",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "subtypes": [
+     "Goat"
+    ],
+    "colors": [
+     "W"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Bear"
+    ],
+    "colors": [
+     "G"
+    ]
+   }
+  }
+ ]
+}

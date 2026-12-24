@@ -27,7 +27,9 @@
        targets on its slot's picker; a mode's on the picker the Modes pop-up leaves) is judged on
        each pick (see targetFace); its checks go in rec.subject.
    (9) The card as printed, and each ability as fired in full, is checked for printed lines the
-       parser joined or lost (see lineJoins); rec.lines = [{ ctx, k, line, into, printed, working, events }]. */
+       parser joined or lost (see lineJoins); rec.lines = [{ ctx, k, line, into, printed, working, events }].
+   (11) A text that names no group of permanents, with nothing picked and nothing attached, must
+       leave every witness as it was (see nobodyElseFace); its checks go in rec.subject. */
 
 /* ─── Engine shims (same as tests/harness.js) ─── */
 var _args;
@@ -2726,6 +2728,59 @@ function attachedFace(card, faceIndex) {
   return out;
 }
 
+/* ─── Nobody else is reached ───
+   A text that names no group of permanents can change only what is picked, what the card is attached to and the card itself. With
+   nothing picked and nothing attached, no witness may change: "put a flying counter on it and it becomes a Spirit Warrior Angel"
+   (Ascendant Spirit) once made every creature one, as the words before "it becomes" were read as its subject. The probes above
+   judge a sentence by its subject and pass over one whose subject they do not recognise; this one needs no subject. A text
+   with any word for more than one permanent (a plural noun, each, all, every, other, they, those) is not judged. */
+const NG_PLURAL = /\b(?:each|all|every|both|others?|they|them|those|their|everything)\b|\b(?:creatures|permanents|artifacts|enchantments|lands|planeswalkers|tokens|battles|vehicles|spells|cards|players|opponents)\b|\b[\w'-]+s\s+(?:(?:you|your|an|that|target|defending|attacking|blocking|of|with|without|in)\b|(?:get|have|gain|are|become|lose|can't|don't|attack|block)\b)|\byou control\s+(?:get|have|gain|are|become|lose|can't)\b/i;
+function namesNoGroup(text) {
+  const t = _stripReminderText(String(text || ''))
+    // (What a trigger's condition or a count names is not what the effect reaches.)
+    .replace(/\b(?:for each|where x is|equal to|as long as|if|unless|activate|spend|this ability costs|except|instead of|rather than|in addition to)\b[^.,]*/gi, ' ')
+    .replace(/\b(?:its|his|her|the|their) others?\b/gi, 'its').replace(/\bcounters? on\b/gi, 'on')
+    .replace(/\bcreate[^."]*/gi, ' ');
+  return !NG_PLURAL.test(t) && !/\bperpetually\b/i.test(t);   // (digital-only words, about cards in other zones)
+}
+function nobodyElseFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex);
+  const typeLine = face.type_line || card.type_line || '', W = _stripReminderText(face.oracle_text || '');
+  if (!W.trim()) return [];
+  const isSpell = /\b(instant|sorcery)\b/i.test(typeLine), out = [];
+  const names = (a, b) => a.slice(0, 2 * W_N).map((s, i) => s !== b[i] ? (i < W_N ? 'my ' : 'their ') + W_CARDS[i % W_N][0] : null).filter(Boolean).join(', ');
+  const put = (text) => addCard(withOracle(card, faceIndex, text), faceIndex, isSpell);
+  witnessBoard = true;
+  try {
+    const abLines = new Set();
+    try {
+      for (const a of Battlefield.extractTriggeredAbilities(W.split('\n'))) abLines.add(a.index);
+      for (const a of Battlefield.extractActivatedAbilities(W.split('\n'))) abLines.add(a.index);
+    } catch (e) { /* classification only */ }
+    const own = W.split('\n').filter((_, i) => !abLines.has(i)).join('\n');
+    if (namesNoGroup(own)) {
+      const p = put(W);
+      const hit = names(boardSig(p.id), boardSig(put('').id));
+      if (hit) out.push({ ctx: isSpell ? 'spell' : 'static', text: own || W, rows: [{ k: 'nobody else', what: 'no group named', verdict: 'elsewhere', hit }] });
+    }
+    if (isSpell) return out;
+    const base = put(W), states = Battlefield.getAllFinalStates(), before = boardSig(base.id);
+    const abilities = ((states.get(base.id) || {}).abilities || []).concat(otherSideLines(base));
+    const jobs = [...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
+      ...Battlefield.extractActivatedAbilities(abilities).filter(a => !(a.isMonstrosity || a.isCrew || a.isSaddle || a.isEquip || a.isReconfigure || a.isFortify)).map(a => ['activated', a])];
+    for (const [kind, ab] of jobs) for (const unit of ab.options || [ab.effectText]) {
+      if (!unit || !namesNoGroup(unit)) continue;
+      let hit = names(fireAbility(base, ab, kind, unit, states, null, () => boardSig(base.id)), before);
+      // (Another line of the card may read what this one changes, "Creatures with power less than this creature's power can't block it":
+      // Elusive Otter. The ability is judged on a card that has no other.)
+      if (hit) { const only = put(ab.fullText), at0 = Battlefield.getAllFinalStates(), b0 = boardSig(only.id); hit = names(fireAbility(only, ab, kind, unit, at0, null, () => boardSig(only.id)), b0); put(W); }
+      if (hit) out.push({ ctx: kind, text: unit, rows: [{ k: 'nobody else', what: 'no group named', verdict: 'elsewhere', hit }] });
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'nobody else', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
 /* ─── A target the site lets you pick, as a sentence's subject ───
    "Choose up to one target creature you control. Until end of turn, that creature gets +2/+0, gains
    trample if it's red, and gains vigilance if it's white." (Aurelia, Exemplar of Justice), "Put a
@@ -3813,6 +3868,7 @@ function countsFace(card, faceIndex) {
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: '', verdict: 'error', msg: String(e && e.message) }] }]); }
       try { const tgt = targetFace(card, fi); if (tgt.length) rec.subject = (rec.subject || []).concat(tgt); }
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
+      const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       print('@@SWEEP ' + JSON.stringify(rec));
     }
   }

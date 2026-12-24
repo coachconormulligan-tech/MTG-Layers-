@@ -1,0 +1,48 @@
+{
+ "name": "Evolved Sleeper — \"put a deathtouch counter on it and it becomes\"",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24.",
+ "steps": [
+  {
+   "add": "Evolved Sleeper",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@a",
+   "activated": 1,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Evolved Sleeper",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "subtypes": [
+     "Phyrexian",
+     "Human",
+     "Cleric"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  }
+ ]
+}

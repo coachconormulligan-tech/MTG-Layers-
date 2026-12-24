@@ -1,0 +1,48 @@
+{
+ "name": "Life Matrix — the target gains the ability",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24.",
+ "steps": [
+  {
+   "add": "Life Matrix",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "c"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "d"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Remove a matrix counter from this creature: Regenerate this creature."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

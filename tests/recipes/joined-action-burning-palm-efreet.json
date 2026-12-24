@@ -1,0 +1,65 @@
+{
+ "name": "Burning Palm Efreet — the target loses flying, not every flier",
+ "notes": "Memory: project_attached_later_clauses_and_one_permanent_2026-12-24.",
+ "steps": [
+  {
+   "add": "Burning Palm Efreet",
+   "as": "a"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "c"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "d"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Burning Palm Efreet (activated)"
+   },
+   "are": [
+    "Air Elemental",
+    "Serra Angel"
+   ]
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}
