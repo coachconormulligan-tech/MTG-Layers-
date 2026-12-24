@@ -394,9 +394,20 @@ const _JOINED_ACTION_RE = new RegExp('(^|[.:,\u2014\u2022]\\s+|: )(?:you may )?(
   '(?:put|remove) (?:an?|one|two|three|four|five|x|\\d+|another) [^.,"\\n]*?\\bcounters? (?:on|from)|(?:un)?tap|this (?:card|creature|permanent) deals \\d+ damage to' +
   ') (it|this \\w+|that \\w+|enchanted \\w+|equipped \\w+|(?:up to one |another |up to one other )?target [^.,"\\n]+?),? and (it|he|she|this \\w+|that \\w+|target [^.,"\\n]+?) ' +
   "(?=(?:gets?|gains?|loses?|becomes?|has|is|can't)\\b)", 'gim');
+const _JOINED_GROUP_ACTION_RE = new RegExp('(^|[.:,\u2014\u2022]\\s+)(?:you may )?(?:' +
+  '(?:put|remove) (?:an?|one|two|three|four|five|x|\\d+|another) [^.,"\\n]*?\\bcounters? (?:on|from)|(?:un)?tap' +
+  ') ((?:each|all) [^.,"\\n]+?|those \\w+),? and (?:they|those \\w+) (gain|get|have|become|lose|can\'t|don\'t)\\b', 'gim');
 function _dropJoinedAction(text) {
   // ("Untap target creature and each other creature that shares a color with it. Those creatures get +2/+0": Rally the Righteous.)
   if (text) text = String(text).replace(/\b(target creature and each other creature that shares a color with it)\. Those creatures /gi, '$1. $1 ');
+  // "Put a +1/+1 counter on each creature you control and those creatures gain trample" (Lisette), "… and they gain vigilance" (Overseer of
+  // Vault 76, Unbreakable Formation), "untap those creatures and they get an additional +2/+2" (Motivated Pony): likewise of a group.
+  if (/ and (?:they|those \w+) /i.test(text || '')) text = text.replace(_JOINED_GROUP_ACTION_RE, (whole, lead, group, verb, offset, str) => {
+    if ((str.slice(str.lastIndexOf('\n', offset) + 1, offset).split('"').length - 1) % 2) return whole;
+    group = group.replace(/^each of (?=those\b)/i, '');   // (Unbreakable Formation: the creatures the line before it named.)
+    const v = /^each\b/i.test(group) ? _JOINED_SUBJECT_VERBS[verb.toLowerCase()] || verb : verb;
+    return lead + (/^(?:,|)$/.test(lead.trim()) && lead ? group : group.charAt(0).toUpperCase() + group.slice(1)) + ' ' + v;
+  });
   return String(text).replace(_JOINED_ACTION_RE, (whole, lead, object, pronoun, offset, str) => {
     // (Not inside a quoted ability, whose words are granted as written; and "this creature" is not the target.)
     if ((str.slice(str.lastIndexOf('\n', offset) + 1, offset).split('"').length - 1) % 2) return whole;
@@ -1444,7 +1455,7 @@ function buildAppliesToFromText(filterText) {
   // Replicator": a test of the name (CR 201.4), the rest read as usual.
   const _namedM = _tinfo.cleaned.match(/\s+(not\s+)?named\s+(?!the chosen\b)(.+)$/i);
   if (_namedM) _tinfo.cleaned = _tinfo.cleaned.slice(0, _namedM.index).trim();
-  const _result = _buildAppliesToFromTextInner(_tinfo.cleaned);
+  const _result = _buildAppliesToFromTextInner(_tinfo.cleaned.replace(/\s+the active player controls\b/i, ''));
   // Narrows the result's fn by one more test, asked first.
   const gate = (test) => {
     const innerFn = _result.fn;
@@ -1505,6 +1516,12 @@ function buildAppliesToFromText(filterText) {
       /\btarget player controls?\b/.test(rawLower) && _result.fn) {
     gate((p, allStates, effectCtrl) => !(effectCtrl && p.controller !== effectCtrl));
     _result.isTargetPlayerControl = true;
+  }
+  // "Creatures the active player controls attack this turn if able" (Siren's Call): the player whose turn it was as the spell or ability was
+  // cast or fired, kept on it (_chosenPlayerAtFire) and passed as the chosen player is.
+  if (!_result.isSelf && !_result.isTargeted && /\bthe active player controls\b/.test(rawLower) && _result.fn) {
+    gate((p, allStates, effectCtrl) => !!effectCtrl && p.controller === effectCtrl);
+    _result.isChosenPlayer = true;
   }
   return _result;
 }

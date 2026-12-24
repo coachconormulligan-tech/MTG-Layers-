@@ -2381,6 +2381,8 @@ function subjectFace(card, faceIndex) {
       : r.plain ? Object.assign({}, r, { verdict: 'nobody' })
       : r.k !== 'self' ? r
       : amt && amt.what.length && r.creature && !head.cond && /^\S+(?:\s+\S+)*?\s+gets? [+-](?:\d+|X)\/[+-](?:\d+|X)\b/i.test(text) ? Object.assign({}, r, { verdict: 'nobody', amount: amt.what.join('; ') }) : r);
+    const half = rows.length ? halfReached(text, (t) => sigOf(t, null)) : null;
+    if (half) rows.push(half);
     if (rows.length) out.push({ ctx, text, rows });
   };
   // A sentence with a condition per part: each part judged alone as a sentence (marked "part i of
@@ -2786,6 +2788,70 @@ function nobodyElseFace(card, faceIndex) {
     }
   } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'nobody else', verdict: 'error', msg: String(e && e.message) }] }); }
   finally { witnessBoard = false; }
+  return out;
+}
+
+/* ─── Both halves of one sentence ───
+   "Until your next turn, creatures you control get +1/+0 and gain lifelink" (Sorin, Solemn Visitor) gave the lifelink and not the +1/+0: a
+   sentence that reaches somebody passed. With +0/+0 written for the number, everyone the sentence reaches must change. */
+function halfReached(text, sigOf) {
+  const m = /^((?:(?!\b(?:gets?|gains?|have|has)\b)[^."])*?\bgets? )([+-]\d+\/[+-]\d+)(?=(?: until (?:end of turn|your next turn))?,? and (?:gains?|have|has)\b)/i.exec(text);
+  if (!m || /^[+-]0\/[+-]0$/.test(m[2]) || /\btarget\b/i.test(m[1])) return null;
+  let whole, zero, none;
+  try { whole = sigOf(text); zero = sigOf(m[1] + '+0/+0' + text.slice(m[0].length)); none = sigOf('Draw a card.'); } catch (e) { return null; }
+  const left = whole.slice(0, 2 * W_N).map((s, i) => s !== none[i] && s === zero[i] ? (i < W_N ? 'my ' : 'their ') + W_CARDS[i % W_N][0] : null).filter(Boolean);
+  return left.length ? { k: 'both halves', what: m[2], verdict: 'nobody', hit: 'not ' + left.join(', ') } : null;
+}
+
+/* ─── The creatures a trigger names ───
+   "Whenever one or more creatures attack one of your opponents, those creatures gain menace" (Frontier Warmonger) once gave it to every
+   creature; "Whenever this creature blocks a creature, that creature can't attack …" (Wall of Dust) to itself, and Wall of Frost did
+   nothing. No probe above judges "those creatures" or "that creature", as they are no words for a group. Read from the trigger's own words:
+   attackers named: some of them attack, on both sides in turn, and only those may change (and, for a plain effect, some must);
+   another creature named: nobody changes before it is picked, the card least of all, and something must be there to pick. */
+const TN_THOSE = /^(?:until (?:end of turn|your next turn), )?(?:they|those (?:attacking )?creatures|those \w+) (?:each )?(gets?|gain|have|become|lose|can't|don't|attack|block)\b/i;
+const TN_THAT = /(?:^|[.,] )(?:the other|that|the blocking) creature (gets?|gains?|has|loses?|becomes?|can't|doesn't)\b/i;
+function triggerNamesFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), typeLine = face.type_line || card.type_line || '', W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (/\b(?:instant|sorcery)\b/i.test(typeLine) || !/\b(?:they|those|that creature|the other creature|the blocking creature)\b/i.test(W)) return out;
+  const nameOf = (i) => i >= 2 * W_N ? 'the card' : (i < W_N ? 'my ' : 'their ') + W_CARDS[i % W_N][0];
+  const put = () => addCard(withOracle(card, faceIndex, W), faceIndex, false);
+  witnessBoard = true;
+  try {
+    let base = put();
+    const jobs = Battlefield.extractTriggeredAbilities((Battlefield.getAllFinalStates().get(base.id) || {}).abilities || []);
+    for (const ab of jobs) {
+      const full = String(ab.fullText || '').split('\n')[0], cond = full.slice(0, Math.max(0, full.length - String(ab.effectText || '').length));
+      for (const unit of ab.options || [ab.effectText]) {
+        if (!unit || /"/.test(unit)) continue;
+        if (/\b(?:one or more|two or more|three or more|exactly \w+)\b[^,]*\battacks?\b|\byou attack with\b/i.test(cond) && TN_THOSE.test(unit) && !/\bintervening\b/.test(unit)) {
+          let some = false, wrong = '';
+          for (const side of [0, 1]) {
+            base = put();
+            Battlefield.setTurnPlayer(Battlefield.players[side].id);
+            const on = [];
+            witnessIds.forEach((id, i) => { if (i < 2 * W_N && Math.floor(i / W_N) === side && i % 2 === 0 && /creature/i.test(W_CARDS[i % W_N][1] || '') && Battlefield.toggleAttacking(id) !== false) on.push(i); });
+            const states = Battlefield.getAllFinalStates(), before = boardSig(base.id), isOn = (i) => i < 2 * W_N && ((states.get(witnessIds[i]) || {}).traits || []).includes('Attacking');
+            const hit = fireAbility(base, ab, 'trigger', unit, states, null, () => boardSig(base.id)).map((s, i) => s !== before[i] ? i : -1).filter(i => i >= 0);
+            if (hit.some(isOn)) some = true;
+            const off = hit.filter(i => !isOn(i));
+            if (off.length) wrong = off.map(nameOf).join(', ');
+          }
+          const plain = /^(?:they|those creatures) (?:each )?(?:get [+-]\d+\/[+-]\d+|gain [\w ]+)(?: and gain [\w ,]+)? until end of turn\.?$/i.test(unit) && /\b(?:one or more creatures|creatures you control)\b/i.test(cond);
+          out.push({ ctx: 'trigger', text: full, rows: [{ k: 'attackers named', what: 'those creatures', verdict: wrong ? 'elsewhere' : some ? 'ok' : plain ? 'nobody' : 'inert', hit: wrong || (some ? 'attackers alone' : 'nothing') }] });
+        } else if (/\b(?:blocks|blocked by) (?:an? |one or more )?[^,]*\bcreatures?\b|\bcounters? on a creature\b/i.test(cond) && TN_THAT.test(unit) && !/\btarget\b/i.test(unit)) {
+          base = put();
+          const states = Battlefield.getAllFinalStates(), before = boardSig(base.id), alone = !/\b(?:this (?:creature|card)|it|he|she)\b/i.test(unit.replace(/\b(?:its (?:controller|untap)|blocks it)\b/gi, ''));
+          let picks = 0;
+          const after = fireAbility(base, ab, 'trigger', unit, states, null, (ps) => { picks = ps ? Battlefield.effects.filter(e => e.sourceId === ps.id && e.scope === 'targeted' && !e.selfTarget && !e._autoTargetSource).length : 0; return boardSig(base.id); });
+          const hit = after.map((s, i) => s !== before[i] && (alone || i < 2 * W_N) ? nameOf(i) : null).filter(Boolean).join(', ');
+          const kept = !/regenerated/i.test(unit);
+          out.push({ ctx: 'trigger', text: full, rows: [{ k: 'creature named', what: 'that creature', verdict: hit ? 'elsewhere' : picks || !kept ? 'ok' : 'nobody', hit: hit || (picks ? 'only what is picked' : 'nothing to pick') }] });
+        }
+      }
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'creatures a trigger names', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; if (Battlefield.players[0]) try { Battlefield.setTurnPlayer(Battlefield.players[0].id); } catch (e) { /* the next board is made anew */ } }
   return out;
 }
 
@@ -3968,6 +4034,7 @@ function countsFace(card, faceIndex) {
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
+      const named = triggerNamesFace(card, fi); if (named.length) rec.subject = (rec.subject || []).concat(named);
       print('@@SWEEP ' + JSON.stringify(rec));
     }
   }

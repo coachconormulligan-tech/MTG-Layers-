@@ -1,0 +1,138 @@
+{
+ "name": "Flailing Drake and Witherscale Wurm — two blockers, one picked; Tolarian Entrancer takes its blocker",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Flailing Drake",
+   "as": "f"
+  },
+  {
+   "add": "Tolarian Entrancer",
+   "as": "e"
+  },
+  {
+   "add": "Goblin Piker",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@e"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@g",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@h",
+    "@e"
+   ]
+  },
+  {
+   "fire": "@f",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "fire": "@e",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Flailing Drake",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

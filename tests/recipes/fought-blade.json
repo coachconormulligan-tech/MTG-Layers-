@@ -1,0 +1,123 @@
+{
+ "name": "Barrow-Blade and Shape Stealer — the creature met is already chosen",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Barrow-Blade",
+   "as": "e"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "add": "Shape Stealer",
+   "as": "s"
+  },
+  {
+   "add": "Serra Angel",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@e",
+    2,
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@g",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@h",
+    "@s"
+   ]
+  },
+  {
+   "fire": "@e",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Shape Stealer",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "of": "player_1",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "of": "player_0",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

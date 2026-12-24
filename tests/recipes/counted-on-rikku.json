@@ -1,0 +1,98 @@
+{
+ "name": "Rikku and Storm, Windrider — the creature the counters or the spell went to, picked",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Rikku, Resourceful Guardian",
+   "as": "r"
+  },
+  {
+   "add": "Storm, Windrider",
+   "as": "s"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "fire": "@r",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@y",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't be blocked by creatures Player 1's opponents control"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Rikku, Resourceful Guardian",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't be blocked by creatures Player 1's opponents control"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Storm, Windrider (trigger)",
+    "kind": "multi"
+   },
+   "are": [
+    "Goblin Piker",
+    "Grizzly Bears",
+    "Rikku, Resourceful Guardian",
+    "Storm, Windrider"
+   ]
+  }
+ ]
+}

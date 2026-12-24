@@ -1,0 +1,113 @@
+{
+ "name": "Overseer of Vault 76, Lisette, Motivated Pony — the group the counters went on",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Overseer of Vault 76",
+   "as": "o"
+  },
+  {
+   "add": "Motivated Pony",
+   "as": "m"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@o",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@x",
+    true,
+    1
+   ]
+  },
+  {
+   "fire": "@m",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@y",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 5,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Overseer of Vault 76",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

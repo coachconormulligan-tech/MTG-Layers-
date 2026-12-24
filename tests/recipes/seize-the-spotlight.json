@@ -1,0 +1,81 @@
+{
+ "name": "Seize the Spotlight — haste only for the creature taken",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24. Every creature had haste and nothing could be taken.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Goblin Piker",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Seize the Spotlight",
+   "spell": true,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    },
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    },
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Seize the Spotlight"
+   },
+   "are": [
+    "Goblin Piker",
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

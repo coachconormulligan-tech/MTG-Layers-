@@ -1,0 +1,80 @@
+{
+ "name": "Siren's Call and Maddening Imp — creatures the active player controls",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Wall of Stone",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Maddening Imp",
+   "as": "i"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Siren's Call",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "fire": "@i",
+   "activated": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Attacks if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Attacks if able"
+    ]
+   }
+  },
+  {
+   "perm": "Wall of Stone",
+   "final": {
+    "traits": [
+     "Attacks if able"
+    ]
+   }
+  }
+ ]
+}

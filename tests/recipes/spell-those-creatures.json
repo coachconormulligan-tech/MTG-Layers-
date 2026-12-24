@@ -1,0 +1,63 @@
+{
+ "name": "Taunt from the Rampart, Unbreakable Formation — the group the line before named",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24. Taunt offered one pick among all creatures.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Goblin Piker",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Taunt from the Rampart",
+   "spell": true,
+   "as": "t"
+  },
+  {
+   "add": "Unbreakable Formation",
+   "spell": true,
+   "as": "u"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block",
+      "Goaded by Player 1"
+     ]
+    },
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    },
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ],
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  }
+ ]
+}

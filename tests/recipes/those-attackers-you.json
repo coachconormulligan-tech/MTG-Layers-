@@ -1,0 +1,85 @@
+{
+ "name": "Champions from Beyond, Love on the Battlefield — the creatures you attacked with",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Champions from Beyond",
+   "as": "c"
+  },
+  {
+   "add": "Love on the Battlefield",
+   "as": "l"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 2,
+   "as": "x"
+  },
+  {
+   "fire": "@l",
+   "trigger": 0,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "name": "Garruk, Curse Breaker and Frenzied Gorespawn — the creatures attacking an opponent, once each",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Garruk, Curse Breaker",
+   "as": "k"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Serra Angel",
+   "controller": "p2",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@k",
+   "activated": 3,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "abilities": [
+     "Trample"
+    ]
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 2,
+    "toughness": 1,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

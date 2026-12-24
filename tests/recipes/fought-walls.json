@@ -1,0 +1,130 @@
+{
+ "name": "Wall of Frost and Wall of Dust — the creature each one blocks, already picked",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24. Wall of Dust gave it to itself; Wall of Frost did nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Wall of Frost",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Wall of Dust",
+   "controller": "p2",
+   "as": "d"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@w",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@d",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@w",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "fire": "@d",
+   "trigger": 1,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Doesn't untap during Player 1's next untap step"
+     ],
+     "$excludes": [
+      "Can't attack during Player 1's next turn"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't attack during Player 1's next turn"
+     ],
+     "$excludes": [
+      "Doesn't untap during Player 1's next untap step"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Wall of Dust",
+   "final": {
+    "traits": [
+     "Blocking"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Wall of Frost (trigger)"
+   },
+   "are": [
+    "Goblin Piker",
+    "Grizzly Bears",
+    "Wall of Dust"
+   ]
+  }
+ ]
+}

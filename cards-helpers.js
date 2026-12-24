@@ -29,6 +29,23 @@ function _pinAbilityEffectsToSource(effects, sourcePermId) {
   }
 }
 
+/* The attackers a trigger's condition names, as the subject of a sentence ("they", "those creatures"), or null: "Whenever one or more
+   creatures attack one of your opponents or a planeswalker they control" → "creatures attacking your opponents", "Whenever one or more
+   creatures attack you" → "creatures attacking you", "Whenever one or more Elves you control attack" → "attacking Elves you control",
+   "Whenever you attack with exactly two creatures" → "attacking creatures you control". */
+function _attackersNamedBy(fullText) {
+  const cond = _stripAbilityWord(String(fullText || '').split('\n')[0]);
+  let m = cond.match(/^when(?:ever)?\s+one or more\s+(?:other\s+)?([^,]+?)\s+attacks?\b([^,]*)/i);
+  if (m) {
+    const whom = m[2].trim();
+    if (/^(?:one of )?your opponents\b|^an opponent\b/i.test(whom)) return `${m[1]} attacking your opponents`;
+    if (/^you\b/i.test(whom)) return `${m[1]} attacking you`;
+    return /^attacking\b/i.test(m[1]) ? m[1] : 'attacking ' + m[1];
+  }
+  m = cond.match(/^when(?:ever)?\s+you attack with (?:one or more|(?:exactly |at least )?\w+(?: or more)?) ([^,]*?\b\w+s)(?: you control)?,/i);
+  return m ? `attacking ${m[1]} you control` : null;
+}
+
 /* In a fired ability's effect text, "it gains/gets/…" means the source when the effect has
    already named the source and nothing else it could stand for:
      "untap this creature. It gains protection from the color of your choice …" (Pristine Skywise)
@@ -352,6 +369,12 @@ function _d20Rows(abilities, i) {
 function _triggerConditionCommaIndex(text) {
   let idx = text.indexOf(',');
   if (idx < 0) return -1;
+  // ("… becomes blocked by a nonartifact, non-Dragon creature, that creature gets …": Catacomb Dragon.)
+  while (/\bnon-?\w+$/i.test(text.slice(0, idx)) && /^\s+non-?\w+/i.test(text.slice(idx + 1))) {
+    const next = text.indexOf(',', idx + 1);
+    if (next < 0) return idx;
+    idx = next;
+  }
   const before = text.slice(0, idx);
   const after = text.slice(idx + 1);
   if (!/\b(?:an?|another|each|one or more|two or more)\s+(?:non-?\w+\s+)?[\w'-]+$/i.test(before)) return idx;
@@ -968,11 +991,29 @@ function _writeOutDurations(text) {
       (_, pre, dur, what) => `${pre}${cap(what)} for as long as ${dur}.`);
 }
 
-/* The object a trigger is about beside the permanent its source is attached to: "Whenever enchanted creature deals damage to a creature,
-   gain control of the other creature …" (Charisma), "Whenever enchanted creature blocks or becomes blocked by a creature, the other
-   creature gains first strike" (Mammoth Harness), "Whenever equipped creature blocks or becomes blocked by a creature, that creature loses
-   all abilities" (Barrow-Blade). fullText: the trigger as printed. */
-function _triggerNamesOtherCreature(fullText) {
-  const m = /^[^\n]*?\bwhenever (?:equipped|enchanted) creature (?:deals (?:combat )?damage to|blocks|becomes blocked by|blocks or becomes blocked by) an? (?:[\w-]+ )?creature\b[^,\n]*,([^\n]*)/i.exec(fullText || '');
-  return !!m && /\b(?:the other|that) creature\b/i.test(m[1]) && !/\btarget\b/i.test(m[1]);
+/* The creature a trigger is about beside its own source, or beside what the source is attached to: "Whenever this creature blocks or becomes
+   blocked by a creature, that creature gets +1/+1" (Flailing Drake), "Whenever enchanted creature deals damage to a creature, gain control
+   of the other creature" (Charisma). fullText: the trigger as printed. Null, or { words: "nonartifact non-Dragon creature", attached (the
+   subject is what the source is attached to), fights: 'blockedBy' | 'blocking' | 'either' (how it met the subject, _foughtBy), or null }. */
+const _OTHER_CREATURE = '(?:the other|that|the blocking|the) creature';
+function _otherCreatureOfTrigger(fullText) {
+  const line = _stripAbilityWord(String(fullText || '').split('\n')[0]);
+  let m = /\bwhen(?:ever)? (this (?:creature|card)|equipped creature|enchanted creature) (deals (?:combat )?damage to|blocks or becomes blocked by|becomes blocked by|blocks) (?:an? |one or more )?((?:(?:non-?)?[\w-]+,? )*?)creature\b[^,\n]*,([^\n]*)/i.exec(line);
+  let [subject, verb, kind, rest] = m ? m.slice(1) : [];
+  if (!m) {
+    m = /^when(?:ever)? an? ((?:[\w-]+ )*?)creature blocks this creature,([^\n]*)/i.exec(line);
+    if (!m) return null;
+    [subject, verb, kind, rest] = ['this creature', 'becomes blocked by', m[1], m[2]];
+  }
+  if (!new RegExp('\\b' + _OTHER_CREATURE + '\\b', 'i').test(rest) || /\btarget\b/i.test(rest)) return null;
+  verb = verb.toLowerCase();
+  return { words: kind.replace(/,/g, '').toLowerCase().replace(/\bnon-(\w)/g, (_, c) => 'non-' + c.toUpperCase()) + 'creature', attached: !/^this/i.test(subject),
+    fights: verb === 'blocks' ? 'blockedBy' : verb === 'becomes blocked by' ? 'blocking' : /^blocks/.test(verb) ? 'either' : null };
+}
+// The creatures that block it (kind 'blocking'), that it blocks ('blockedBy'), or 'either', on these states. Ids.
+function _foughtBy(permId, kind, states) {
+  const out = [], own = states && states.get(permId), blocks = (s) => (s && (s.traits || []).includes('Blocking') && s.blockingId) || null;
+  if (kind !== 'blocking' && blocks(own)) out.push(own.blockingId);
+  if (kind !== 'blockedBy' && states) for (const [id, st] of states) if (id !== permId && blocks(st) === permId) out.push(id);
+  return out;
 }

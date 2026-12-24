@@ -1,0 +1,75 @@
+{
+ "name": "Peace in Our Time — the player whose turn it is, once they drew",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Peace in Our Time",
+   "as": "c"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@x",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "traits": [
+     "Can't attack"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack"
+     ]
+    }
+   }
+  }
+ ]
+}

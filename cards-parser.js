@@ -1092,6 +1092,12 @@ function parseCardEffects(permanent, card, opts = {}) {
         const quality = noun.trim().split(/\s+/).slice(0, -1).join(' ');
         return `${pre}Up to ${n} target ${quality ? quality + ' ' : ''}${nouns} each `;
       });
+    // "For each player who chose fame, gain control of a creature that player controls" (Seize the Spotlight): one an opponent, as Mass Mutiny's,
+    // but chosen and not targeted; "those creatures" are the ones picked.
+    oracleRaw = oracleRaw.replace(/\bFor each player who chose [\w ]+, gain control of an? (\w+) that player controls\b/i, (_, noun) => {
+      permanent._nonTargetingSelection = true;
+      return `For each opponent, gain control of up to one target ${noun} that player controls`;
+    });
     // "Choose one. Until end of turn, target creature you control has that base power and toughness, becomes that creature type, and gains
     // that ability. • 1/3 Turtle with hexproof.
     // • …" (Wild Shape): each mode written out as the whole effect.
@@ -4401,6 +4407,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "Animal May-Ham —" bleeds into the first subtype. Guarded to title-case words only so it never strips saga chapters ("I — ") or
     // "Choose one —".
     filterText = filterText.replace(/^[A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*\s+[—–]\s+/, '').trim();
+    // "Until your next turn, creatures you control get +1/+0 and gain lifelink" (Sorin, Solemn Visitor).
+    filterText = stripDurationPrefix(filterText);
     // Fix: Strip trailing "gains [ability] and" artifact from "[filter] gains [ability] and gets [PT]" patterns.
     // The boostRegex captures everything before "gets", so "gains trample and" bleeds into the filter.
     filterText = filterText.replace(/\s+gains?\s+[\w\s]+?\s+and\s*$/i, '').trim();
@@ -7320,8 +7328,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       subj = subj.replace(/^[,\s]+/, '');
       // "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step" (Sleep): "those" is the group
       // just tapped, not a target.
-      if (hit.kind === 'untap' && /^(?:they|those (?:creatures|permanents|lands|artifacts))$/i.test(subj)) {
-        const tapped = oracle.slice(0, contentStart).match(/\btap all ([^.;\n]+?)\.\s*$/i);
+      // "Goad all creatures your opponents control. Until your next turn, those creatures can't block" (Taunt from the Rampart): likewise.
+      if (/^(?:they|those (?:creatures|permanents|lands|artifacts))$/i.test(stripDurationPrefix(subj).replace(/^until your next turn,\s*/i, ''))) {
+        const tapped = oracle.slice(0, contentStart).match(hit.kind === 'untap' ? /\btap all ([^.;\n]+?)\.\s*$/i : /\bgoad all ([^.;\n]+?)\.\s*$/i);
         if (tapped) subj = tapped[1].trim();
       }
       // "You may have target creature block it this turn if able" (Giant Ambush Beetle).

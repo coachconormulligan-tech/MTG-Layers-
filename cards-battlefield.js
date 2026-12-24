@@ -752,12 +752,36 @@ const Battlefield = {
     // a self-referential trigger must not pin it to the source (The Wondrous Wasp). "Choose any number of creatures …" (Sigarda's Vanguard) counts.
     const _effectTextHadExplicitTarget = /\btarget\b|\bchoose (?:any number of|up to \w+|two|three|four|five|six) (?:creatures|lands|artifacts|enchantments|permanents)\b/i.test(parsedEffectText);
 
-    // "Whenever one or more Elves you control attack, they gain deathtouch …": "they" are the attackers the trigger condition names.
-    if (fullText && kind === 'trigger' && /^they\s+(?:each\s+)?(?:gain|get|have|become)\b/i.test(parsedEffectText)) {
-      const _attackers = fullText.match(/\bone or more\s+(?:other\s+)?([^,]+?)\s+attacks?\b/i);
-      if (_attackers) {
-        parsedEffectText = parsedEffectText.replace(/^they\b/i,
-          /^attacking\b/i.test(_attackers[1]) ? _attackers[1] : 'Attacking ' + _attackers[1]);
+    // "At the beginning of combat on each opponent's turn, … If they don't, they can't attack you this combat" (Champions of Minas Tirith),
+    // "… creatures they control can't attack Jaces you control" (Jace, Multiverse Architect): "they" are the player whose turn it is.
+    if (kind === 'trigger' && /^(?:at the beginning of [^,]*\b(?:each|that) (?:other )?(?:player|opponent)'s (?!hand)|whenever an opponent casts a spell during their turn)/i.test(fullText || '')) {
+      parsedEffectText = parsedEffectText
+        .replace(/\bcreatures (?:they|that player) controls? (?=(?:can't|attack|don't)\b)/gi, 'creatures the active player controls ')
+        .replace(/(^|[.,]\s+)(they|that player|that opponent) (?=can't attack\b)/gi, (_, lead, who) => `${lead}${/^[A-Z]/.test(who) ? 'C' : 'c'}reatures the active player controls `)
+        // ("… they can't attack this turn and you put a peace counter on this enchantment", Peace in Our Time: the counter is put on by hand.)
+        .replace(/(\bthe active player controls can't attack\b[^.]*?) and you put an? [\w+/-]+ counter on this \w+(?=\.)/gi, '$1');
+    }
+    // "It deals damage … to target opponent. They gain control of this artifact" (Pumpkin Bombs), "If the player does, they gain control of
+    // this creature" (Emberwilde Djinn).
+    parsedEffectText = parsedEffectText.replace(/(^|[.,]\s+)(they) gain (?=control of this \w+)/gi,
+      (_, lead, who) => `${lead}${/^T/.test(who) ? 'T' : 't'}hat player gains `);
+    let spellTargetsPicked = false;
+    // "Whenever one or more Elves you control attack, they gain deathtouch", "Whenever one or more creatures attack one of your opponents, those
+    // creatures gain menace" (Frontier Warmonger), "Whenever you attack with exactly two creatures, those creatures …" (Love on the
+    // Battlefield): the attackers the condition names, on the board it was fired on. (Garruk, Curse Breaker's own is in its -4.)
+    {
+      const nested = parsedEffectText.match(/^(until your next turn, )(whenever one or more [^,]*?\battacks?\b[^,]*),\s*/i);
+      const group = nested ? _attackersNamedBy(nested[2]) : kind === 'trigger' ? _attackersNamedBy(fullText) : null;
+      if (group) {
+        const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+        if (nested) parsedEffectText = nested[1] + parsedEffectText.slice(nested[0].length);
+        parsedEffectText = parsedEffectText.replace(/(^|[.,]\s+)(they|those creatures) (?=(?:each )?(?:gain|get|have|become|lose|can't|attack|don't)\b)/i,
+          (whole, lead, _, at, all) => /\btarget\b|\b(?:each|all)\b/i.test(all.slice(0, at)) ? whole : lead + (/,/.test(lead) ? group : cap(group)) + ' ');
+      }
+      // "Whenever you cast a spell that targets one or more creatures, those creatures gain flying" (Storm, Windrider): picked.
+      if (kind === 'trigger' && /^whenever you cast a spell that targets one or more creatures,/i.test(fullText || '')) {
+        parsedEffectText = parsedEffectText.replace(/^those creatures (?=(?:gain|get)\b)/i, 'Any number of target creatures ');
+        spellTargetsPicked = true;
       }
     }
 
@@ -778,7 +802,7 @@ const Battlefield = {
       const built = buildAppliesToFromText(phrase);
       return built && built.isSpellTarget && built.fn ? phrase : null;
     };
-    let didItConversion = false;
+    let didItConversion = spellTargetsPicked;
     // A pronoun made the pick that stands for a card put onto the battlefield under your control ("put a commander you own … onto the
     // battlefield. It gains haste" — Hellkite Courser): that card, not the source, even when the trigger is the source's own.
     let pickForPutCard = false;
@@ -798,14 +822,36 @@ const Battlefield = {
     // Enduring): the creature is picked beside the Equipment. Only the Equipment is a target, so the ability is not flagged as targeting nothing.
     const entrant = kind === 'trigger' ? _attachEntrantWords(parsedEffectText, fullText) : null;
     if (entrant) parsedEffectText = parsedEffectText.replace(_ATTACH_TARGET_TO_ENTRANT_RE, (_, lead) => lead + guessTarget(entrant));
-    // "… gain control of the other creature" (Charisma), "that creature doesn't untap …" (Neko-Te): not the creature the source is attached
-    // to but the one it fought, which the site does not know: picked, and never the attached one.
-    if (kind === 'trigger' && _triggerNamesOtherCreature(fullText)) {
-      pseudoPerm._excludeAttachedOfSource = true;
-      const picked = parsedEffectText.replace(
-        /\b(?:the other|that) creature(?=\s+(?:gets?|gains?|has|loses?|becomes?|is|can't|doesn't)\b)|(?<=\bgain control of )(?:the other|that) creature\b/gi,
-        () => guessTarget('creature'));
+    // "… gain control of the other creature" (Charisma), "Whenever this creature blocks a creature, that creature doesn't untap …" (Wall of
+    // Frost), "… becomes blocked by a creature, that creature gets …": neither the source nor the creature it is attached to but the one it
+    // met. Picked, and already picked when the blocks on the board leave one it can be.
+    const otherCreature = kind === 'trigger' ? _otherCreatureOfTrigger(fullText) : null;
+    let metIds = [];
+    if (otherCreature) {
+      if (otherCreature.attached) pseudoPerm._excludeAttachedOfSource = true;
+      const picked = parsedEffectText
+        // ("At the beginning of each combat, unless you pay {R}, whenever this creature blocks …, that creature gains first strike": Goblin Flotilla.)
+        .replace(/^unless you pay [^,]+, whenever [^,]+, (?=that creature\b)/i, '')
+        .replace(new RegExp(`\\b${_OTHER_CREATURE}(?=\\s+(?:gets?|gains?|has|loses?|becomes?|is|can't|doesn't)\\b)|(?<=\\bgain control of )${_OTHER_CREATURE}\\b`, 'gi'),
+          () => otherCreature.words === 'creature' ? guessTarget('creature') : `target ${otherCreature.words}`)
+        .replace(/(\bgain control of target [^.]*?) at end of combat\b/i, '$1');   // (Tolarian Entrancer: when the player fires it.)
+      if (picked !== parsedEffectText) {
+        parsedEffectText = picked; didItConversion = true; pickForPutCard = true;
+        if (!otherCreature.attached) pseudoPerm._excludeAbilitySource = true;
+      }
+      const met = otherCreature.fights && !this._restoringBoard && (otherCreature.attached ? this._attachedTargetOf(sourcePermId) : sourcePermId);
+      if (met) metIds = _foughtBy(met, otherCreature.fights, firedAtStates || this.getAllFinalStates());
+    }
+    // "Whenever a creature blocks a black or red creature, the blocking creature gets +1/+1" (Righteous Indignation), "Whenever a creature
+    // attacking one of your opponents becomes blocked …, that attacking creature gains …" (Seifer): one of them, picked.
+    else if (kind === 'trigger' && /^when(?:ever)? an? [^,]*\b(?:blocks|becomes blocked)\b/i.test(fullText || '')) {
+      const picked = parsedEffectText.replace(/^(?:the|that) (blocking|attacking) creature (?=gets?\b|gains?\b|has\b)/i, (_, w) => `target ${w.toLowerCase()} creature `);
       if (picked !== parsedEffectText) { parsedEffectText = picked; didItConversion = true; }
+    }
+    // "Whenever you put one or more counters on a creature, until end of turn, that creature can't be blocked by …" (Rikku): picked too.
+    else if (kind === 'trigger' && !triggerIsSelf && !triggerAttached) {
+      parsedEffectText = parsedEffectText.replace(/\bthat creature (?=(?:can't|doesn't|must)\b)/gi, (m, at, whole) =>
+        targetFor(whole, at, 'creature') || /\b(?:creates?|target)\b/i.test(whole.slice(0, at)) ? m : (didItConversion = true, guessTarget(triggerSubject) + ' '));
     }
     // "Whenever an Aura you control becomes attached to a nonland permanent an opponent controls with mana value less than or equal to that
     // Aura's mana value, gain control of that permanent …" (Eriette, the Beguiler): picked from the permanents such an Aura is on.
@@ -1026,7 +1072,8 @@ const Battlefield = {
       pseudoPerm.originalCard = fakeCard;
     }
     // The player its source chose (Guardian Archon), should the source leave.
-    pseudoPerm._chosenPlayerAtFire = savedFlags.chosenPlayerAtFire || _chosenPlayerOf(sourcePermId) || undefined;
+    pseudoPerm._chosenPlayerAtFire = savedFlags.chosenPlayerAtFire || _chosenPlayerOf(sourcePermId) ||
+      (/\bthe active player controls\b/i.test(parsedEffectText) && _activePlayerFor(kind === 'trigger' ? fullText : '', pseudoPerm.controller || pseudoPerm.owner)) || undefined;
     // Pass pseudoPerm directly (not a spread) so choice flags persist on the stored object.
     pseudoPerm.printedTypes = ['Instant'];
     const newEffects = parseCardEffects(pseudoPerm, fakeCard);
@@ -1210,6 +1257,8 @@ const Battlefield = {
     }
     this.updateLabels();
     // "This creature phases out", "All permanents you control phase out": done as it resolves.
+    if (metIds.length === 1 && pseudoPerm._refPick) this.setRefPerm(pseudoPerm.id, metIds[0]);   // ("… that creature's power and toughness": Shape Stealer.)
+    else if (metIds.length === 1 && newEffects.some(e => e.scope === 'targeted' && !e.targetId && !e.selfTarget)) this.setTarget(pseudoPerm.id, metIds[0]);
     if (newEffects.some(e => e._phaseWho)) this._applyFiredPhase(pseudoPerm.id);
     // "… attacks alone, … attach this Equipment to it" (Ancestral Katana): likewise. (A restore has the attachment and its record saved.)
     if (newEffects.some(e => e._attachGroup || e._attachAll) && !this._restoringBoard) this._applyFiredAttach(pseudoPerm.id);
@@ -3965,6 +4014,8 @@ const Battlefield = {
     perm._castStates = firedAtSnapshot.states;
     // The graveyards as the spell resolves (cast), for its graveyard counts and conditions.
     if (/\bgraveyards?\b/i.test(perm.oracleText || '')) perm._firedAtGraveyards = _snapshotGraveyards();
+    // "Creatures the active player controls attack this turn if able" (Siren's Call): whose turn it is as the spell is cast.
+    if (/\bthe active player controls\b/i.test(perm.oracleText || '')) perm._chosenPlayerAtFire = opts.activePlayerAtCast || _activePlayerFor('', perm.controller) || undefined;
     this.permanents.push(perm);
     // Parse spell effects so the inspector can show a target picker (e.g. Viridescent Wisps, Oracle's Restoration)
     const resolvedForParse = _resolveCardFace(card, opts.faceIndex || 0);
@@ -4352,6 +4403,7 @@ const Battlefield = {
         primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, targetTs, slotTs, copyTargetPermId, refPermId,
         choices: captureChoices(p.id),
         // A spell's graveyards as it was cast (_firedAtGraveyards): what its counts read.
+        activePlayerAtCast: p.isSpell && p._chosenPlayerAtFire ? p._chosenPlayerAtFire : undefined,
         firedAtGraveyards: p.isSpell && p._firedAtGraveyards ? p._firedAtGraveyards : undefined,
         // Which of its "for as long as …" durations have begun or ended (cards-durations.js).
         durations: p._durations && p._durations.length ? p._durations.map(d => ({ ...d })) : undefined,
@@ -4576,7 +4628,7 @@ const Battlefield = {
       this.activePlayerId = r.owner;   // createPermanent reads activePlayerId for owner/controller
       let np;
       if (r.isSpell) {
-        np = this.addSpell(r.scryfallData, { faceIndex: r.faceIndex, controller: r.owner, owner: r.owner,
+        np = this.addSpell(r.scryfallData, { faceIndex: r.faceIndex, controller: r.owner, owner: r.owner, activePlayerAtCast: r.activePlayerAtCast,
                                              suppressPrompt: true, xValue: r.xValue });
       } else {
         np = this.addPermanent(r.scryfallData, {

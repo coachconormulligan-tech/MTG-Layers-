@@ -1,0 +1,125 @@
+{
+ "name": "Frontier Warmonger, Sabotage Strategist, Tyvar the Bellicose — only the attackers the trigger names",
+ "notes": "Memory: project_those_creatures_after_a_trigger_2026-12-24. Every creature got it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Frontier Warmonger",
+   "as": "f"
+  },
+  {
+   "add": "Tyvar the Bellicose",
+   "as": "t"
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "e"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Sabotage Strategist",
+   "controller": "p2",
+   "as": "s"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@e"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@f",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@t",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "power": 0,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Menace",
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ],
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}
