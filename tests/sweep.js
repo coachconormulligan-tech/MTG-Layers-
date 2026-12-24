@@ -2859,6 +2859,88 @@ function takenFace(card, faceIndex) {
   finally { witnessBoard = false; }
   return out;
 }
+/* ─── A requirement leaves its rule on somebody ───
+   "Target creature blocks target creature this turn if able" (Hunt Down), "This creature attacks that player this combat if able" (Ruhan),
+   "That land doesn't untap …" (Vorinclex): a spell or fired ability with such a sentence must, once the site's own pickers have each been
+   given something they list, leave some permanent with the rule, in words that name everyone ("Blocks Hill Giant if able"). The kind of
+   rule is read off the sentence's own verb. */
+const RULE_SENTENCE = /\b(attacks? or blocks?|attacks?|blocks?|must be blocked)\b([^.\n"]*?) if able\b|\b(doesn't|don't) untap during\b/i;
+// (Dread Wight's lasts "for as long as it has a paralyzation counter on it", which is put on by hand.)
+const RULE_NOT_ONE = /\btokens?\b|^if [^,]*\battacks?,|\bchosen creatures\b|\bthis way\b|\bfor as long as it has an? [\w-]+ counter on it\b/i;
+function requirementFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (!RULE_SENTENCE.test(W)) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  witnessBoard = true;
+  try {
+    const read = (p, wanted) => {
+      if (!p) return [];
+      let missed = false;
+      for (let i = 1; i <= 6; i++) if (p['additionalCostLabel' + (i > 1 ? i : '')]) Battlefield.setAdditionalCostPaid(p.id, true, i);
+      if (p._targetsOpponentPlayer) Battlefield.setTargetOpponent(p.id, Battlefield.players[1].id);
+      if (p._targetsChosenPlayer) Battlefield.setTargetPlayer(p.id, Battlefield.players[1].id);
+      Battlefield._invalidate();
+      const { kind, slots, maxTargets } = getTargetPickerKind(p.id, Battlefield.getAllFinalStates().get(p.id));
+      // (Each picker another permanent, of the opponent's where it lists one: nobody is made to attack themselves.)
+      const used = new Set(), mine = (id) => (Battlefield.getPermById(id) || {}).controller === 'player_0';
+      const pick = (o) => { const l = (getTargetCandidates(p.id, o).candidates || []).map(c => c.id).filter(id => !used.has(id)); const id = l.find(i => mine(i)) || l[0]; if (id) used.add(id); else missed = true; return id; };
+      const n = Array.isArray(slots) ? slots.length : slots;
+      // (The picker with the shortest list first, or another takes the one creature it can have.)
+      const count = (slot) => (getTargetCandidates(p.id, { kind, slot }).candidates || []).length;
+      if (kind === 'slotted') for (const slot of [...Array(n).keys()].sort((x, y) => count(x) - count(y))) { const id = pick({ kind, slot }); if (id) Battlefield.setSlottedTarget(p.id, slot, id); }
+      else if (kind === 'multi') { const id = pick({ kind, slot: 0 }); if (id) Battlefield.setMultiTarget(p.id, 0, id); }
+      else if (kind === 'single') { const id = pick({ kind }); if (id) Battlefield.setTarget(p.id, id); }
+      Battlefield._invalidate();
+      const all = [];
+      for (const [, st] of Battlefield.getAllFinalStates()) all.push(...(st.traits || []));
+      return { rules: all, empty: missed };
+    };
+    // What the words ask of the board: attackers and blockers, the card tapped, attacking or attached, five life, cards in the graveyard.
+    const setUp = (text, c) => {
+      const mark = (id, t) => { const p = Battlefield.getPermById(id); if (p) p.traits = [...new Set([...(p.traits || []), t])]; };
+      if (/\battacking creatures?\b/i.test(text)) witnessIds.slice(W_N, W_N + 3).forEach(id => mark(id, 'Attacking'));
+      else if (/^when(?:ever)? [^,]*\battacks\b/im.test(text)) mark(witnessIds[0], 'Attacking');
+      if (c && !isSpell) {
+        if (/\bremains tapped\b/i.test(text)) c.tapped = true;
+        if (/\b(?:enchanted|equipped) creature\b/i.test(text)) { try { (c.printedSubtypes || []).includes('Aura') ? Battlefield.setTarget(c.id, witnessIds[0]) : Battlefield.applyEquipAttachment(c.id, Battlefield.extractActivatedAbilities(c.printedAbilities || []).find(x => x.isEquip || /^equip/i.test(x.fullText || '')).index, witnessIds[0]); } catch (e) { /* It stays off. */ } }
+        if (/\bblocked this creature\b/i.test(text)) { mark(c.id, 'Attacking'); mark(witnessIds[W_N], 'Blocking'); Battlefield.getPermById(witnessIds[W_N]).blockingId = c.id; }
+      }
+      if (/\b5 or less life\b/i.test(text)) Battlefield.players[0].gameState.currentLife = 5;
+      if (/\bin your graveyard\b/i.test(text)) Battlefield.players[0].graveyard.push(..._condGraveyardCards('two or more instant and/or sorcery cards') || []);
+      for (const p of Battlefield.permanents) if (p._firedAtGraveyards) p._firedAtGraveyards = _snapshotGraveyards();
+      if (/\bwith a counter on it\b/i.test(text)) Battlefield.addCounter(witnessIds[0], '+1/+1', 1);
+      Battlefield._invalidate();
+    };
+    const judge = (ctx, text, got) => {
+      for (const sent of text.split(/(?<=\.)\s+|\n/)) {
+        const m = !/"/.test(sent) && sent.match(RULE_SENTENCE);
+        if (!m || RULE_NOT_ONE.test(sent)) continue;
+        const kind = m[3] ? /^doesn't untap\b/i : /^must/i.test(m[1]) ? /^must be blocked\b/i : /\bor\b/.test(m[1]) ? /^attacks or blocks\b/i : /^a/i.test(m[1]) ? /^attacks\b/i : /^blocks\b/i;
+        const hit = (got.rules || []).filter(t => kind.test(t));
+        const bad = hit.find(t => /\b(?:target|that|chosen|picked)\b/i.test(t));
+        out.push({ ctx, text: sent, rows: [{ k: 'requirement', what: m[0], verdict: bad ? 'elsewhere' : hit.length ? 'ok' : got.empty ? 'inert' : 'nobody', hit: bad || (hit.length ? hit[0] : got.empty ? 'no permanent here can be picked' : 'nobody has the rule') }] });
+      }
+    };
+    if (isSpell) {
+      const base = addCard(withOracle(card, faceIndex, W), faceIndex, true), modes = base.modalModeTexts || [];
+      setUp(W, null);
+      if (!modes.length) judge('spell', W, read(base));
+      modes.forEach((t, i) => {
+        if (!RULE_SENTENCE.test(t)) return;
+        const c = addCard(withOracle(card, faceIndex, W), faceIndex, true); Battlefield.setModalModeSelections(c.id, [i]); judge('spell', t, read(c));
+      });
+    } else {
+      const base = addCard(withOracle(card, faceIndex, W), faceIndex, false);
+      setUp(W, base);
+      const states = Battlefield.getAllFinalStates(), abs = (states.get(base.id) || {}).abilities || [];
+      for (const [kind, ab] of [...Battlefield.extractTriggeredAbilities(abs).map(a => ['trigger', a]), ...Battlefield.extractActivatedAbilities(abs).map(a => ['activated', a])]) {
+        for (const unit of ab.options || [ab.effectText]) if (unit && RULE_SENTENCE.test(unit)) judge(kind, unit, fireAbility(base, ab, kind, unit, states, null, read));
+      }
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'requirement', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
 function nobodyElseFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex);
   const typeLine = face.type_line || card.type_line || '', W = _stripReminderText(face.oracle_text || '');
@@ -4648,6 +4730,7 @@ function countsFace(card, faceIndex) {
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
+      const req = requirementFace(card, fi); if (req.length) rec.subject = (rec.subject || []).concat(req);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
       const kws = keywordFace(card, fi); if (kws.length) rec.subject = (rec.subject || []).concat(kws);

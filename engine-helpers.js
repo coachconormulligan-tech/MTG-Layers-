@@ -221,6 +221,22 @@ function _resolveTraitText(ab, effect, state) {
   // Detained until the detaining player's next turn (CR 701.35a).
   if (ab === 'Detained') return `Detained by ${name(srcCtrl)}`;
   if (!effect.params.traitPlayers) return ab;
+  // "Target creature blocks target creature this turn if able" (Hunt Down), "… attacks target opponent this turn if able" (Dulcet Sirens): whom
+  // is picked beside it, and until it is there is no rule.
+  if (effect.params.aboutPicked) {
+    const object = Battlefield.effects.find(e => e.sourceId === effect.sourceId && e._ruleObject), id = object && object.targetId;
+    const met = id && ((effect._allStates && effect._allStates.get(id)) || Battlefield.getPermById(id));
+    if (!met) return null;
+    ab = ab.replace('the picked creature', _stateName(met, Battlefield.getPermById(id)));
+  } else if (/^Attacks target opponent\b/.test(ab)) {
+    const foe = (Battlefield.getPermById(effect.sourceId) || {})._targetOpponentPlayerId;
+    if (!foe || foe === state.controller) return null;
+    return ab.replace('target opponent', name(foe));
+  } else if (/^Blocks equipped creature\b/.test(ab)) {
+    const src = Battlefield.getPermById(effect.sourceId), on = _attachedPermIdOf((src && src.abilitySourceId) || effect.sourceId, null), onPerm = on && Battlefield.getPermById(on);
+    if (!onPerm) return null;
+    ab = ab.replace('equipped creature', _stateName((effect._allStates && effect._allStates.get(on)) || onPerm, onPerm));
+  }
   // (Nor is a creature made to attack its own controller: "Attacks you if able".)
   if (/^(?:can't attack|attacks?) (?:you|planeswalkers you control)\b/i.test(ab) && state.controller === srcCtrl) return null;
   // "enchanted / equipped creature's controller" is the player whose permanent the source is on

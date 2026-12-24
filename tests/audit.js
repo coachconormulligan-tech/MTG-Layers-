@@ -408,8 +408,8 @@ function classifyAt(lower, idx, end, opts) {
   const lure = /\ball creatures able to block $/.test(clauseBefore) && /^(?:this turn |this combat )?do so\b/.test(verbAfter);
   let reqRules = lure ? ['all creatures able to block it do so'] : requirementRulesOf(verbAfter);
   // ("Up to one other target creature blocks it this turn if able" — Monstrous Step: "it" is the
-  // first target, which the site cannot name in a trait; this target stays a one-shot.)
-  if (reqRules.some(r => r.includes('@it')) && /\btarget\b/.test(before)) reqRules = [];
+  // first target, whose name the site writes in once it is picked.)
+  if (/\btarget\b/.test(before)) reqRules = reqRules.map(r => r.replace(' @it if able', '…if able'));
   // ("Tap target creature. It doesn't untap during its controller's next untap step": a rule the
   // site keeps as a trait, the tap staying the player's.)
   // "Target creature phases out", "any number of target … phase out", and through a pronoun after
@@ -1285,6 +1285,10 @@ function boardAdjustments(ctx, u, unitId, pseudo, tryIds) {
   const out = [];
   const src = Battlefield.getPermById(ctx.sourceId);
   const others = tryIds.filter(x => x !== ctx.sourceId);
+  // "Target creature gets +7/+7 …. Up to one other target creature blocks it" (Monstrous Step): the first picked, or there is nobody to block.
+  if (/\btarget\b[^\n]*\btarget [^.\n]*\bblocks it\b[^.\n]*\bif able\b/i.test(u.text) && others.length > 1 && getTargetPickerKind(unitId, Battlefield.getAllFinalStates().get(unitId)).kind === 'slotted') {
+    out.push({ what: 'first target picked', only: others.slice(1), apply: () => { Battlefield.setSlottedTarget(unitId, 0, others[0]); return () => Battlefield.setSlottedTarget(unitId, 0, null); } });
+  }
   // "… for as long as this creature remains tapped": the cost tapped it.
   if (/\bremains tapped\b/i.test(u.text) && src && !src.tapped) {
     out.push({ what: 'source tapped', apply: () => { Battlefield.toggleTapped(src.id); return () => Battlefield.toggleTapped(src.id); } });

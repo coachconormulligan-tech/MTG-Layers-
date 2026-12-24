@@ -1729,6 +1729,11 @@ const GROUP_QUALITIES = [
     const id = st.permId || _permIdOfState(all, st);
     return !!id && [...Battlefield._attachedTo(id)].some(a => { const aura = (all || Battlefield.getAllFinalStates()).get(a); return !!aura && aura.controller === ctrl && (aura.subtypes || []).includes('Aura'); });
   }, 1],
+  // "Creatures you control blocking an attacking creature without flying" (Tidal Flats).
+  [/^(.+?) blocking (an? (?!creature you control$).+)$/, (m) => {
+    const met = buildAppliesToFromText(m[2]).fn;
+    return (st, all, ctrl, srcId) => { const at = st.blockingId && (all || Battlefield.getAllFinalStates()).get(st.blockingId); return !!at && (!met || met(at, all, ctrl, srcId)); };
+  }, 1],
   // "Target permanent you own but don't control" (Coveted Falcon).
   [/^(.+?) you own but don't control$/, () => (st, all, ctrl) => (st.owner || st.controller) === ctrl && st.controller !== ctrl, 1],
   // "Other creatures you control attacking that player" (Namor), "target creature that's attacking that player" (Ordruun Mentor): the player
@@ -3129,6 +3134,7 @@ function _evaluateTriggerCondition(condText, sourceState) {
   })();
   // A graveyard condition ("if there are seven or more cards in your graveyard": Crypt Feaster),
   // as the ability resolves, now: "your" is the source's controller.
+  if (/^this [\w-]+ attacked this combat$/.test(ct) && sourceState) return traits.includes('Attacking');   // (Tolsimir, Midnight's Light)
   const gy = _graveyardCondition(ct);
   if (gy) return gy((sourceState && sourceState.controller) || Battlefield.activePlayerId, sourceState, null);
   if (/\bis monstrous\b/.test(ct)) return traits.includes('Monstrous');

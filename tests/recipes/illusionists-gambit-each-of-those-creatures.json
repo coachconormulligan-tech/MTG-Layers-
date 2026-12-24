@@ -1,0 +1,130 @@
+{
+ "name": "Illusionist's Gambit / Suicidal Charge / Blinding Beam — \"those creatures\" are the group before",
+ "notes": "B7 (2026-12-24). The attackers stay the Gambit's after they leave combat.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Birds of Paradise",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "a"
+  },
+  {
+   "add": "Illusionist's Gambit",
+   "spell": true,
+   "as": "z"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "add": "Suicidal Charge",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "as": "y"
+  },
+  {
+   "add": "Blinding Beam",
+   "spell": true,
+   "as": "b"
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@b",
+    [
+     1
+    ]
+   ]
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@b",
+    "player_1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "traits": {
+     "$includes": [
+      "Can't attack Player 1 or planeswalkers Player 1 controls",
+      "Attacks if able",
+      "Doesn't untap during Player 2's next untap step"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": -1,
+    "toughness": 0,
+    "traits": {
+     "$excludes": [
+      "Can't attack Player 1 or planeswalkers Player 1 controls"
+     ],
+     "$includes": [
+      "Attacks if able",
+      "Doesn't untap during Player 2's next untap step"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "traits": {
+     "$excludes": [
+      "Attacks if able",
+      "Doesn't untap during Player 1's next untap step"
+     ]
+    }
+   }
+  }
+ ]
+}

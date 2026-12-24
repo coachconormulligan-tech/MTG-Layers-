@@ -1100,6 +1100,14 @@ function _nameTheGroupMeant(text, perm) {
     // "Each opponent chooses a creature they control. Tap and goad the chosen creatures" (Fell Beast's Shriek).
     .replace(/\bEach opponent chooses a creature they control\. (?:Tap and )?goad the chosen creatures\b/i,
       () => { const n = picks('opponent'); return n === 1 ? 'Goad up to one target creature an opponent controls' : `Goad up to ${n} target creatures your opponents control`; })
+    // "For each attacking creature without flying, its controller may pay {1}. If that player doesn't, creatures you control blocking that
+    // creature gain first strike" (Tidal Flats): asked once for all of them.
+    .replace(/\bFor each (attacking creature[^,.]*), its controller may (pay [^.]+)\. If that player doesn't, (creatures you control blocking )that creature\b/i,
+      'A player may $2. If that player doesn\'t, $3an $1')
+    // "Creatures don't untap during target player's next untap step" (Blinding Beam): only that player's untap then.
+    .replace(/\b(Creatures|Lands|Permanents) don't untap during target player's next untap step\b/i, "$1 target player controls don't untap during their controller's next untap step")
+    // "Choose target creature you don't control and tap it. If …, the chosen creature doesn't untap" (Celestial Regulator).
+    .replace(/\bchoose (target [^.]*?creature[^.]*?) and tap it\. (If [^.,]+, )the chosen creature (?=doesn't untap\b)/i, (_, t, cond) => `tap ${t}. ${cond}${t} `)
     // "Put a double strike counter on target creature, then goad each creature that had a double strike counter put on it this way" (Spectacular Showdown).
     .replace(/\b(on target creature), then goad each creature that had an? [\w ]+ counter put on it this way\b/i, '$1. Goad it')
     // "Destroy target blocking creature. Creatures that were blocked by that creature this combat gain trample" (Ride Down): the attacker is picked.
@@ -1127,6 +1135,25 @@ function _nameTheGroupMeant(text, perm) {
     // "If you have the city's blessing, instead only creatures your opponents control get …" (Golden Demise).
     .replace(/(\bIf [^.,"]+, instead) only\b/i, '$1');
 }
+/* Whom a fired trigger's "blocks it / attacks that player … if able" is about, named from the trigger's own words.
+     "Whenever a creature you control attacks, up to one target creature blocks it" (Fighter Class, Tolsimir): one of the attackers, picked beside
+     the target but no target itself ("the chosen …", cards-parser.js). "Whenever equipped creature attacks" (Grappling Hook): that one.
+     "Defending player chooses an untapped creature they control. That creature blocks this creature" (Crashing Boars): picked too.
+     "Choose an opponent at random. This creature attacks that player" (Ruhan, Raving Dead), "Whenever … deals combat damage to a player, …
+     target creature attacks that player" (Silver Surfer): the player is asked for. */
+function _nameWhomItMeets(text, fullText) {
+  const cond = _stripAbilityWord(String(fullText || '')).split(',')[0];
+  const attacker = (cond.match(/^whenever an? ([^,]+?) attacks\b/i) || [])[1];
+  let out = text;
+  if (attacker) out = out.replace(/\b(blocks? )(?:it|that [\w-]+)(?= (?:this|that) (?:turn|combat) if able\b)/i, `$1the chosen attacking ${attacker}`);
+  else if (/^whenever equipped creature attacks\b/i.test(cond)) out = out.replace(/\b(blocks? )it(?= (?:this|that) (?:turn|combat) if able\b)/i, '$1equipped creature');
+  out = out.replace(/^defending player chooses an? ([^.]*?creature) they control\. That creature (?=blocks\b)/i, 'Target $1 defending player controls ');
+  if (/\bchoose an opponent at random\b/i.test(out) || /\bdeals combat damage to (?:a player|an opponent)$/i.test(cond)) {
+    out = out.replace(/\b(attacks) that player\b(?=[^.]*\bif able\b)/i, '$1 target opponent');
+  }
+  return out;
+}
+
 /* What a spell does when cast for its awaken or overload cost, written out; whether that was paid is asked.
      "Awaken 4\u2014{5}{U}" (CR 702.113a): the land is one more target, and the counters are the player's to put on.
      "Overload {4}{C}" (CR 702.96a): "target" is "each" throughout. Only where the board shows what the sentence does. */

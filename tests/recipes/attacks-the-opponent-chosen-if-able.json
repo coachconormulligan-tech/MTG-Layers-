@@ -1,0 +1,201 @@
+{
+ "name": "Ruhan / Knight Rampager / Territorial Hellkite / Silver Surfer / Dulcet Sirens — attacks that player if able",
+ "notes": "B7 (2026-12-24). The opponent is picked; Raving Dead has no pick yet, so no rule.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Birds of Paradise",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "Ruhan of the Fomori",
+   "as": "r"
+  },
+  {
+   "fire": "@r",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@z",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Knight Rampager",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@y",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Territorial Hellkite",
+   "as": "t"
+  },
+  {
+   "fire": "@t",
+   "trigger": 1,
+   "as": "w"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@w",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Silver Surfer, Galactus's Herald",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "v"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@v",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@v",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Dulcet Sirens",
+   "as": "d"
+  },
+  {
+   "fire": "@d",
+   "activated": 0,
+   "as": "u"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@u",
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@u",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Raving Dead",
+   "as": "q"
+  },
+  {
+   "fire": "@q",
+   "trigger": 1,
+   "as": "o"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ruhan of the Fomori",
+   "final": {
+    "power": 7,
+    "toughness": 7,
+    "traits": {
+     "$includes": [
+      "Attacks Player 2 if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Knight Rampager",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "traits": {
+     "$includes": [
+      "Attacks Player 2 if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Territorial Hellkite",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "traits": {
+     "$includes": [
+      "Attacks Player 2 if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Silver Surfer, Galactus's Herald",
+   "final": {
+    "power": 4,
+    "toughness": 5,
+    "traits": {
+     "$includes": [
+      "Attacks Player 2 each combat if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Dulcet Sirens",
+   "final": {
+    "power": 1,
+    "toughness": 3,
+    "traits": {
+     "$includes": [
+      "Attacks Player 2 if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Raving Dead",
+   "final": {
+    "power": 2,
+    "toughness": 6,
+    "traits": {
+     "$excludes": [
+      "Attacks Player 2 if able",
+      "Attacks target opponent if able"
+     ]
+    }
+   }
+  }
+ ]
+}

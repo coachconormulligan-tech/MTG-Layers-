@@ -1,0 +1,85 @@
+{
+ "name": "Crashing Boars — \"defending player chooses an untapped creature\"",
+ "notes": "B7 (2026-12-24).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Birds of Paradise",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Silhana Ledgewalker",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "a"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "Crashing Boars",
+   "as": "f"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@f"
+   ]
+  },
+  {
+   "fire": "@f",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Silhana Ledgewalker",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "traits": {
+     "$includes": [
+      "Blocks Crashing Boars if able"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Crashing Boars (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Birds of Paradise",
+    "Silhana Ledgewalker"
+   ]
+  }
+ ]
+}

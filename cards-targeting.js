@@ -869,7 +869,7 @@ function _slottedTargetCandidates(sourceId, slot) {
     const tState = _pickerState(fs, t);
     const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     if (notTargeted) {
-      if (t.id === currentTarget || (validSpell && _attachSlotAllows(sourcePerm, slotEff, t))) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
+      if (t.id === currentTarget || (validSpell && (slotEff._ruleObject || _attachSlotAllows(sourcePerm, slotEff, t)))) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
       continue;
     }
     const tAbilities = fs ? (fs.abilities || []) : [];

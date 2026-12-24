@@ -7501,10 +7501,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       if ((before.match(/"/g) || []).length % 2) continue;
       if (!_cantFired && (_isInTriggeredSentence(cantMatch.index) || _isInActivatedEffect(cantMatch.index))) continue;
       if (hit.kind === 'must' && /\bcan't\s+$/i.test(before)) continue;
-      const _cantStop = before.lastIndexOf('. ');
+      // (A condition taken out of the text leaves "., ": Celestial Regulator.)
+      const _cantStop = Math.max(before.lastIndexOf('. '), before.lastIndexOf('., '));
       const sentStart = Math.max(before.lastIndexOf('\n') + 1, _cantStop < 0 ? 0 : _cantStop + 2, before.lastIndexOf(';') + 1);
       const contentStart = sentStart + (oracle.slice(sentStart).match(/^\s*/)[0].length);
-      let rule;
+      let rule, about = null, _asItResolved = false;
       if (hit.kind === 'cant') {
         const after = oracle.slice(cantMatch.index + cantMatch[0].length);
         const sentEnd = after.search(/[.;\n"]/);
@@ -7525,7 +7526,20 @@ function parseCardEffects(permanent, card, opts = {}) {
           .replace(/\s+/g, ' ').trim();
         // Whom it attacks or blocks must be known: not another target ("Target creature blocks target creature this turn if able" -
         // Hunt Down; "attacks target opponent" - Dulcet Sirens) nor "that Wolf" / "that player".
-        if (/\b(?:target|that|those|chosen)\b/i.test(mid)) continue;
+        // unless it is picked beside the first ("the chosen …": picked, but no target of the ability), or is the player picked.
+        const second = _cantFired && mid.match(/^(?:(?:up to one )?(?:an?other |other )?target|the chosen) (?!opponent\b|player\b)(.+)$/i);
+        if (second) {
+          const at = cantMatch.index + cantMatch[0].toLowerCase().indexOf(mid.toLowerCase());
+          about = { at, words: mid.replace(/^the chosen /i, 'target '), chosen: /^the chosen /i.test(mid) };
+          mid = 'the picked creature';
+        } else if (/^it$/i.test(mid) && permanent.isSpell) {
+          // "Another target creature blocks it" (Feral Contest): the target named before.
+          const named = before.slice(0, sentStart).match(/^(?:[^]*[^a-z])?((?:up to one )?target [^.;,]*?)(?=\s+(?:gets?|gains?|has)\b|[.,;])/i);
+          if (!named) continue;
+          about = { at: before.indexOf(named[1]), words: named[1] };
+          mid = 'the picked creature';
+        } else if (_cantFired && /^target opponent(?: each combat)?$/i.test(mid)) permanent._targetsOpponentPlayer = true;
+        else if (/\b(?:target|that|those|chosen)\b/i.test(mid)) continue;
         if (/^(?:it|them)$/i.test(mid)) {
           if (!_itIsTheCard()) continue;
           mid = 'this creature';
@@ -7566,9 +7580,16 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step" (Sleep): "those" is the group
       // just tapped, not a target.
       // "Goad all creatures your opponents control. Until your next turn, those creatures can't block" (Taunt from the Rampart): likewise.
-      if (/^(?:they|those (?:creatures|permanents|lands|artifacts))$/i.test(stripDurationPrefix(subj).replace(/^until your next turn,\s*/i, ''))) {
-        const tapped = oracle.slice(0, contentStart).match(hit.kind === 'untap' ? /\btap all ([^.;\n]+?)\.\s*$/i : /\bgoad all ([^.;\n]+?)\.\s*$/i);
-        if (tapped) subj = tapped[1].trim();
+      // So are the creatures a spell takes out of combat ("Each of those creatures attacks that combat if able. They can't attack you": Illusionist's
+      // Gambit) and those of the sentence before ("Creatures your opponents control get -1/-1 …. Those creatures attack": Suicidal Charge).
+      if (/^(?:they|(?:each of )?those (?:creatures|permanents|lands|artifacts))$/i.test(stripDurationPrefix(subj).replace(/^until your next turn,\s*/i, ''))) {
+        const said = oracle.slice(0, contentStart);
+        const tapped = said.match(hit.kind === 'untap' ? /\btap all ([^.;\n]+?)\.\s*$/i : /\bgoad all ([^.;\n]+?)\.\s*$/i)
+          || (_cantFired && (said.match(/\bremove all (attacking creatures) from combat\b/i)
+            || said.match(/(?:^|[.:\n]\s*)((?:all |each |other )?(?:[a-z-]+ )?creatures (?:you control|your opponents control|an opponent controls|you don't control)) (?:gets?|gains?|have|loses?) [^.\n]*\.\s*$/i)));
+        // (Joven's Ferrets taps "all creatures that blocked this creature this turn": those still marked as blocking it.)
+        if (tapped && /^attacking creatures$/i.test(tapped[1])) _asItResolved = true;
+        if (tapped) subj = tapped[1].trim().replace(/ that blocked (this creature|it) this turn$/i, ' blocking $1');
       }
       // "You may have target creature block it this turn if able" (Giant Ambush Beetle).
       if (hit.kind === 'must') subj = subj.replace(/^(?:you may\s+)?have\s+/i, '');
@@ -7657,6 +7678,15 @@ function parseCardEffects(permanent, card, opts = {}) {
       const params = { ability: rule, isTrait: true, traitOnly: true, traitPlayers: true };
       if (hit.kind === 'counters') params.cantHaveCounters = [hit.counterKind ? hit.counterKind.toLowerCase() : 'all'];
       if (hit.kind === 'cantUntap') params.cantUntap = true;
+      if (about) {
+        params.aboutPicked = true;
+        if (!effects.some(e => e._ruleObject)) {
+          const whom = buildAppliesToFromText(about.words);
+          pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 }, { appliesTo: null, scope: 'targeted', selfTarget: false },
+            `${capitalizeFirst(about.words.replace(/^(?:up to one )?(?:another |other )?target /i, ''))} to be blocked.`,
+            { _oraclePos: about.at, _tapMarker: true, _ruleObject: true, targetRestriction: whom.fn || null, _notTargeted: about.chosen || undefined });
+        }
+      }
       const ruleDesc = hit.kind === 'activate' ? `${/^(?:it|they)$/i.test(subj) ? (/^it$/i.test(subj) ? 'Its' : 'Their') : subj.charAt(0).toUpperCase() + subj.slice(1) + (/s$/i.test(subj) ? "'" : "'s")} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`
         : hit.kind === 'lure' ? `All creatures able to block ${subj} do so.`
         : hit.kind === 'counters' ? `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1).replace(/\bit$/, hit.on || /\bthem$/i.test(cantMatch[0]) ? 'them' : 'it')}.`
@@ -7738,6 +7768,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           }
           if (b.judgedAfterPT) eff._judgedAfterPT = true;
           if (cantCond) eff.asLongAsCondition = cantCond;
+          if (_asItResolved) eff._groupAtCast = true;
         }
         continue;
       }

@@ -1,0 +1,138 @@
+{
+ "name": "Tidal Flats — blockers of an attacker without flying whose player did not pay",
+ "notes": "B6 (2026-12-24).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Birds of Paradise",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "Tidal Flats",
+   "as": "f"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "a"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "b"
+  },
+  {
+   "add": "Trained Armodon",
+   "as": "e"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@a",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@b",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@f",
+   "activated": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@z",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gray Ogre",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Trained Armodon",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

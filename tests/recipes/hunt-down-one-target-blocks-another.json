@@ -1,0 +1,111 @@
+{
+ "name": "Hunt Down / Monstrous Step / Feral Contest — one target blocks another if able",
+ "notes": "B7 (2026-12-24). Whom it blocks is picked beside it.",
+ "steps": [
+  {
+   "add": "Birds of Paradise",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "a"
+  },
+  {
+   "add": "Hunt Down",
+   "spell": true,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "add": "Monstrous Step",
+   "spell": true,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    1,
+    "@a"
+   ]
+  },
+  {
+   "add": "Feral Contest",
+   "spell": true,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@x",
+    0,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": 7,
+    "toughness": 8,
+    "traits": {
+     "$includes": [
+      "Blocks Grizzly Bears if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "traits": {
+     "$excludes": [
+      "Blocks Birds of Paradise if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "traits": {
+     "$includes": [
+      "Blocks Birds of Paradise if able"
+     ]
+    }
+   }
+  }
+ ]
+}

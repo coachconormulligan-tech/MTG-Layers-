@@ -779,8 +779,10 @@ const Battlefield = {
       parsedEffectText = parsedEffectText.replace(/\b(target [\w-]+(?:,? [\w-]+)*?) that player controls\b/gi, '$1 an opponent controls');
     }
     const _namedPlayer = kind === 'trigger' ? _nameThatPlayersGroup(parsedEffectText, _trigCond) : parsedEffectText;
-    const _pickDamaged = _namedPlayer !== parsedEffectText && /\btarget opponent controls\b/i.test(_namedPlayer);
-    parsedEffectText = _namedPlayer;
+    const _fought = kind === 'trigger' ? _nameWhomItMeets(_namedPlayer, fullText) : _namedPlayer;
+    const _pickDamaged = (_namedPlayer !== parsedEffectText && /\btarget opponent controls\b/i.test(_namedPlayer)) || (_fought !== _namedPlayer && /\bdeals combat damage\b/i.test(_trigCond));
+    if (_fought !== _namedPlayer && /^defending player chooses\b/i.test(_namedPlayer)) pseudoPerm._nonTargetingSelection = true;
+    parsedEffectText = _fought;
     // "another" or "other [thing]" in the effect text also excludes the source ("another target creature", "each other creature you control").
     // Not "in addition to its other types" (Liquimetal Coating), "a creature type other than Wall" (Imagecrafter) nor an "other" in a count
     // ("for each other attacking Goblin" — Goblin Rabblemaster).
@@ -895,6 +897,13 @@ const Battlefield = {
     // attacking one of your opponents becomes blocked …, that attacking creature gains …" (Seifer): one of them, picked.
     else if (kind === 'trigger' && /^when(?:ever)? an? [^,]*\b(?:blocks|becomes blocked)\b/i.test(fullText || '')) {
       const picked = parsedEffectText.replace(/^(?:the|that) (blocking|attacking) creature (?=gets?\b|gains?\b|has\b)/i, (_, w) => `target ${w.toLowerCase()} creature `);
+      if (picked !== parsedEffectText) { parsedEffectText = picked; didItConversion = true; }
+    }
+    // "Whenever an opponent taps a land for mana, that land doesn't untap during its controller's next untap step" (Vorinclex): one of them, picked.
+    else if (kind === 'trigger' && /^whenever (?:an opponent|a player|you) taps? an? (?:[\w-]+ )*?(?:land|permanent) for mana,/i.test(fullText || '')) {
+      const [, who, what] = fullText.match(/^whenever (an opponent|a player|you) taps? an? ((?:[\w-]+ )*?(?:land|permanent)) for mana,/i);
+      const owner = { 'an opponent': ' an opponent controls', you: ' you control' }[who.toLowerCase()] || '';
+      const picked = parsedEffectText.replace(/\bthat (?:land|permanent) (?=(?:doesn't|can't|gets?|gains?|has|loses?|becomes?|is)\b)/i, `target ${what}${owner} `);
       if (picked !== parsedEffectText) { parsedEffectText = picked; didItConversion = true; }
     }
     // "Whenever you put one or more counters on a creature, until end of turn, that creature can't be blocked by …" (Rikku): picked too.
