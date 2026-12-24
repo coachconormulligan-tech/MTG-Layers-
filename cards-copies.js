@@ -133,23 +133,36 @@ function _parseCopied(perm, copied, text) {
 /* Give a second reading of the same text the picks made on the first: its effects come in the same order. Returns whether they did, so that
    every pick was carried over. */
 function _carryCopyPicks(from, to) {
-  if (from.length !== to.length || !from.every((e, i) => e.type === to[i].type && e.scope === to[i].scope)) {
-    // (A choice made after it was attached can give it other effects: what it is attached to stays, Phantasmal Terrain.)
-    const on = from.find(e => e.scope === 'targeted' && e.targetId && !e.selfTarget && !_isAttachmentNote(e));
-    if (on) for (const n of to) if (n.scope === 'targeted' && !n.selfTarget && n._targetSlot === undefined && n.modalModeIndex === undefined) Object.assign(n, { targetId: on.targetId, timestamp: on.timestamp });
-    Battlefield._carryModalModes(from, to);
-    return false;
-  }
-  from.forEach((e, i) => {
-    const n = to[i];
-    n.timestamp = e.timestamp;
-    for (const k of ['targetId', 'disabled', '_targetOpponentPlayerId', '_targetPlayerId', '_enchantedPlayerId']) if (e[k] !== undefined) n[k] = e[k];
-    if (e.targetIds) n.targetIds = e.targetIds.slice();
+  const PLAYERS = ['_targetOpponentPlayerId', '_targetPlayerId', '_enchantedPlayerId'];
+  const give = (e, n) => {
+    for (const k of ['targetId', 'disabled', ...PLAYERS]) if (e[k] !== undefined) n[k] = e[k];
+    // ("Up to X target creatures" with a smaller X: no more picks than that.)
+    if (e.targetIds) n.targetIds = e.targetIds.slice(0, n.maxTargets > 1 ? n.maxTargets : undefined);
     for (const k of ['newController', 'refPermId', 'exchangeTargetA', 'exchangeTargetB', 'exchangeTargetId', 'chosenColor', 'graveyardCard', 'replacements', 'attachedIds']) {
       if (e.params && n.params && e.params[k] != null) n.params[k] = e.params[k];
     }
-  });
-  return true;
+    n.timestamp = e.timestamp;
+  };
+  if (from.length === to.length && from.every((e, i) => e.type === to[i].type && e.scope === to[i].scope)) {
+    from.forEach((e, i) => give(e, to[i]));
+    return true;
+  }
+  // Not the same effects: "gets +X/+X and gains hexproof" has one more once X is a number (Tyvar's Stand), and a choice made after an Aura was
+  // attached can give it others (Phantasmal Terrain). Those of a kind are paired in order; any other effect on a target gets the pick of the
+  // same target.
+  const choice = (e) => (e._targetSlot === undefined ? '' : e._targetSlot) + '|' + (e.modalModeIndex === undefined ? '' : e.modalModeIndex);
+  const kind = (e) => e.type + '|' + e.scope + '|' + !!e.selfTarget + '|' + choice(e), left = from.slice();
+  const picked = from.filter(e => e.scope === 'targeted' && !e.selfTarget && !_isAttachmentNote(e) && (e.targetId || (e.targetIds || []).length));
+  for (const n of to) {
+    const at = left.findIndex(e => kind(e) === kind(n));
+    if (at >= 0) give(left.splice(at, 1)[0], n);
+    else if (n.scope === 'targeted' && !n.selfTarget) {
+      const e = picked.find(o => choice(o) === choice(n));
+      if (e) { n.targetId = e.targetId; if (e.targetIds) n.targetIds = e.targetIds.slice(0, n.maxTargets > 1 ? n.maxTargets : undefined); n.timestamp = e.timestamp; }
+    }
+  }
+  Battlefield._carryModalModes(from, to);
+  return false;
 }
 
 Object.assign(Battlefield, {

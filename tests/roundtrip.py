@@ -39,6 +39,7 @@ restored. A difference is a finding:
   rt-board    another permanent's final state or a zone differs
   rt-field    some other field differs
   rt-lost     the object is not on the restored board
+  rt-pick-dropped  a target or other pick is gone, or other, after X was typed again or a choice was made again
   rt-not-applied  Crew, Saddle or an eminence ability made no pseudo-permanent
   rt-crash    serialize or restore threw
 

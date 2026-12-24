@@ -601,7 +601,7 @@ const Battlefield = {
 
     // "where X is the number of [desc]": the count is frozen at fire time, in the text and in the boost.
     if (/\bX\b/.test(parsedEffectText) && firedAtStates) {
-      const _whereXMatch = /,?\s*where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/i.exec(parsedEffectText);
+      const _whereXMatch = /,?\s*where\s+X\s+is\s+(?:the\s+number\s+of\s+|(?=your devotion to ))([^.;\n]+)/i.exec(parsedEffectText);
       if (_whereXMatch) {
         let _descRaw = _whereXMatch[1].trim().replace(/\.$/, '').replace(/,\s*then\b.*$/i, '');
         // "… where X is the number of colors among those creatures" (General Tazri): the creatures the sentence's subject names.
@@ -1926,7 +1926,8 @@ const Battlefield = {
   setXValue(permId, newX) {
     this._invalidate();
     const perm = this.getPermById(permId);
-    if (!perm || !perm.hasXValue) return;
+    // (Face down it has no text to write X into: Bane of the Living, Crowd-Control Warden. Its X is typed once it is turned up.)
+    if (!perm || !perm.hasXValue || perm.isFaceDown) return;
     perm.xValue = newX;
     // A fired ability keeps its fire-time snapshot and its pin to the source.
     if (perm.abilitySourceId) {
@@ -1978,17 +1979,12 @@ const Battlefield = {
       for (const k of Object.keys(newPerm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) perm[k] = newPerm[k];
     }
     if (perm.isSpell) for (const eff of newEffects) eff.isSpellEffect = true;
-    // Changing X must not drop chosen targets: carry them over when the re-parse produced the same effects in the same order.
-    if (oldEffects.length === newEffects.length && oldEffects.every((o, i) => o.type === newEffects[i].type && o.scope === newEffects[i].scope)) {
-      oldEffects.forEach((o, i) => {
-        if (o.targetId) newEffects[i].targetId = o.targetId;
-        if (o.targetIds && o.targetIds.length) newEffects[i].targetIds = o.targetIds.slice();
-      });
-    }
+    // Changing X must not drop chosen targets.
+    _carryCopyPicks(oldEffects, newEffects);
     this._carryModalModes(oldEffects, newEffects);
     this.effects.push(...newEffects);
     // A choice already made is written into the new text again ("of the chosen color": Psychic Allergy, Riptide Replicator), as a restore does.
-    if (rebuilt && FACE_CHOICE_KEYS.some(([needs, value]) => perm[needs] && perm[value])) this._reparseWithChoices(perm);
+    if ((rebuilt || perm.isSpell) && FACE_CHOICE_KEYS.some(([needs, value]) => perm[needs] && perm[value])) this._reparseWithChoices(perm);
   },
 
   /* A modal spell re-parsed for a new X or a choice keeps the modes the player picked (the parse switches on the first modes again: picking
@@ -2002,7 +1998,7 @@ const Battlefield = {
   /* Set chosen creature type for a permanent and re-parse effects */
   _setChoice(permId, needsKey, valueKey, value) {
     const perm = this.getPermById(permId);
-    if (!perm || !perm[needsKey]) return;
+    if (!perm || !perm[needsKey] || perm.isFaceDown) return;
     perm[valueKey] = value || null;
     this._reparseWithChoices(perm);
   },
@@ -2043,7 +2039,7 @@ const Battlefield = {
   /* A choice the effects read as the board is evaluated, so the text is not read again. */
   _setLiveChoice(permId, needsKey, valueKey, value) {
     const perm = this.getPermById(permId);
-    if (!perm || !perm[needsKey]) return;
+    if (!perm || !perm[needsKey] || perm.isFaceDown) return;
     perm[valueKey] = value || null;
     this._invalidate();
   },
@@ -2198,13 +2194,11 @@ const Battlefield = {
     const fakeCard = { ...processedCard, name: perm.name };
     const newPerm = { ...perm, oracleText };
     const newEffects = parseCardEffects(newPerm, fakeCard);
-    // A fired ability keeps what _addAbilityPseudo gave its effects: the fire-time snapshot, the pin to its source, and any target already picked.
+    // A fired ability keeps what _addAbilityPseudo gave its effects: the fire-time snapshot and the pin to its source (the targets already picked: below).
     if (perm.abilitySourceId) {
-      const pickedTarget = priorEffects.find(e => e.scope === 'targeted' && e.targetId && !e._autoTargetSource);
       for (const eff of newEffects) {
         eff.isSpellEffect = true;
         if (perm._firedAtStates) eff._firedAtStates = perm._firedAtStates;
-        if (pickedTarget && eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) eff.targetId = pickedTarget.targetId;
       }
       _pinAbilityEffectsToSource(newEffects, perm.abilitySourceId);
       this._pinToAttached(newEffects, perm.abilitySourceId, oracleText);
@@ -2219,7 +2213,11 @@ const Battlefield = {
       if (priorMassCopy.params._copyTargetPermId) newMassCopy.params._copyTargetPermId = priorMassCopy.params._copyTargetPermId;
     }
     newEffects.push(...this._chosenNameEffects(perm));
-    this._carryModalModes(priorEffects, newEffects);
+    // (What it is attached to and every other pick stays: Phantasmal Terrain's land type chosen once it is on a land. What
+    // _pinAbilityEffectsToSource set is the ability's own.)
+    const pinned = newEffects.map(e => e.targetId);
+    _carryCopyPicks(priorEffects, newEffects);
+    newEffects.forEach((e, i) => { if (e._autoTargetSource && pinned[i]) e.targetId = pinned[i]; });
     this.effects.push(...newEffects);
   },
 
@@ -3971,7 +3969,7 @@ const Battlefield = {
     const _fallback = (p) => ({ name: p.name, types: p.printedTypes, supertypes: p.printedSupertypes,
       subtypes: p.printedSubtypes || [], power: p.printedPower, toughness: p.printedToughness,
       colors: p.printedColors || [], abilities: p.printedAbilities || [], oracleText: p.oracleText || '',
-      manaValue: p.manaValue || 0, manaCost: p.manaCost || '', timesAttackedThisTurn: p.timesAttackedThisTurn || 0,
+      manaValue: p.isFaceDown ? 0 : p.manaValue || 0, manaCost: p.isFaceDown ? '' : p.manaCost || '', timesAttackedThisTurn: p.timesAttackedThisTurn || 0,
       owner: p.owner || 'player_0', controller: p.owner || 'player_0', isToken: !!p.isToken, isFaceDown: !!p.isFaceDown,
       // ("Tap up to one untapped creature you control" — Nihiloor — reads tapped off these.)
       tapped: !!p.tapped, traits: [...(p.traits || [])], counters: { ...(p.counters || {}) },

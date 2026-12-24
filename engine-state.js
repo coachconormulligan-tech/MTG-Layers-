@@ -35,8 +35,9 @@ function createBaseState(permanent) {
     toughness:  permanent.printedToughness,
     abilities:  abilities,
     colors:     room ? room.colors : [...(permanent.printedColors || [])],
-    manaValue:  room ? room.manaValue : permanent.manaValue || 0,
-    manaCost:   room ? room.manaCost : permanent.manaCost || '',
+    // (A face-down permanent has no mana cost: CR 708.2a.)
+    manaValue:  permanent.isFaceDown ? 0 : room ? room.manaValue : permanent.manaValue || 0,
+    manaCost:   permanent.isFaceDown ? '' : room ? room.manaCost : permanent.manaCost || '',
     isCreature: permanent.printedTypes.includes('Creature'),
     isToken:    permanent.isToken || false,
     isFaceDown: !!permanent.isFaceDown, // "target face-down creature" (Ixidor, Reality Sculptor)

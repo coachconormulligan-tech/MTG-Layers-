@@ -1,0 +1,53 @@
+{
+ "name": "Prismatic Boon — X typed after the color is chosen",
+ "notes": "The color was dropped when the text was read again with the new X.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Prismatic Boon",
+   "opts": {
+    "xValue": 1
+   },
+   "spell": true,
+   "as": "p"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@p",
+    "red"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setXValue",
+    "@p",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Protection from red"
+     ]
+    }
+   }
+  }
+ ]
+}

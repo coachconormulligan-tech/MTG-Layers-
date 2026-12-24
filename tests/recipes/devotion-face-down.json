@@ -1,0 +1,37 @@
+{
+ "name": "Daxos with a face-down Leatherback Baloth — a face-down permanent has no mana cost",
+ "notes": "CR 708.2a.",
+ "steps": [
+  {
+   "add": "Renata, Called to the Hunt",
+   "as": "r"
+  },
+  {
+   "add": "Leatherback Baloth",
+   "as": "l"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@l",
+    "manifest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Renata, Called to the Hunt",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Leatherback Baloth",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

@@ -2932,6 +2932,94 @@ function triggerIfFace(card, faceIndex) {
   return out;
 }
 
+/* ─── An amount follows the board ───
+   The sweep types X = 2 wherever the site asks for X, so "where X is your devotion to green" passes every probe above though nobody counted
+   anything, and a power of "*" shown as the printed 0 is no change of its own. Here the board is given n more of what the amount's words
+   count (AMOUNT_STEPS, read from the words, never asked of the parser): the power, the toughness, the bonus or the number of targets the
+   sentence gives must move by n. */
+const AMOUNT_STEPS = [
+  // "your devotion to green": a permanent of yours with three such symbols in its cost.
+  [/\byour devotion to (white|blue|black|red|green)\b(?! and )/i, 3, (m) => {
+    const c = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }[m[1].toLowerCase()];
+    _stepCard({ name: 'Step Banner', type_line: 'Artifact', mana_cost: `{${c}}{${c}}{${c}}`, cmc: 3, colors: [c] });
+  }],
+];
+function _stepCard(over, who = 'player_0') {
+  return Battlefield.addPermanent({ layout: 'normal', oracle_text: '', color_identity: [], keywords: [], ...over }, { suppressPrompt: true, controller: who, owner: who });
+}
+/* What a unit gives on a board, as numbers: every witness's and the card's change of power and toughness, and how many targets it takes. */
+function _amountGiven(ids, before, p) {
+  const st = Battlefield.getAllFinalStates(), out = [];
+  for (const id of ids) {
+    const s = st.get(id) || {}, b = (before && before.get(id)) || {};
+    out.push((s.power || 0) - (b.power || 0), (s.toughness || 0) - (b.toughness || 0));
+  }
+  if (p) out.push(getTargetPickerKind(p.id, st.get(p.id)).maxTargets || 0);
+  return out;
+}
+function amountFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  const said = /(?:\bwhere X is|\b(?:power|toughness|power and toughness) (?:is|are)(?: each)? equal to|\bbecomes? equal to) [^."\n]*/i;
+  if (!said.test(W) || !AMOUNT_STEPS.some(([re]) => re.test(W))) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  // Only a sentence whose number shows on the board: a size, a bonus, or how many targets.
+  const shows = (s) => said.test(s) && /[+-]X\/|\/[+-]X|\bX\/X\b|\bup to X\b|\b(?:power|toughness) (?:is|are)(?: each)? equal to/i.test(s);
+  const put = (step) => {
+    const c = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
+    if (/^Aura\b|\bAura\b/.test(face.type_line || '') && !isSpell) Battlefield.setTarget(c.id, witnessIds[0]);
+    if (step) step();
+    if (isSpell) { Battlefield.removePermanent(c.id); return Battlefield.addSpell(withOracle(card, faceIndex, W), { suppressPrompt: true, controller: 'player_0', owner: 'player_0', xValue: X_VALUE }); }
+    Battlefield._invalidate();
+    return c;
+  };
+  const pick = (p) => {
+    const st = Battlefield.getAllFinalStates().get(p.id), kind = getTargetPickerKind(p.id, st).kind;
+    if (kind !== 'single' && kind !== 'multi') return;
+    const c = getTargetCandidates(p.id, { kind }).candidates || [];
+    const to = c.find(x => witnessIds.includes(x.id) && (x.state.types || []).includes('Creature'));
+    if (to) kind === 'single' ? Battlefield.setTarget(p.id, to.id) : Battlefield.setMultiTarget(p.id, 0, to.id);
+    Battlefield._invalidate();
+  };
+  // An X the board shows is not asked for as the card is added.
+  for (const line of W.split('\n')) {
+    const words = (line.match(said) || [''])[0], stepOf = AMOUNT_STEPS.find(([re]) => re.test(words));
+    if (stepOf && /\bX\b/.test(line) && !/\{X\}/.test(line) && Battlefield._faceHasX({ mana_cost: '', oracle_text: line })) {
+      out.push({ ctx: 'card', text: line, rows: [{ k: 'amount', what: words.match(stepOf[0])[0], verdict: 'unread', hit: 'the site asks for X' }] });
+    }
+  }
+  witnessBoard = true;
+  try {
+    const units = [];
+    if (isSpell) { if (shows(W)) units.push(['spell', W, null]); }
+    else {
+      const base = put(null), abs = (Battlefield.getAllFinalStates().get(base.id) || {}).abilities || [];
+      for (const [kind, list] of [['trigger', Battlefield.extractTriggeredAbilities(abs)], ['activated', Battlefield.extractActivatedAbilities(abs)]]) {
+        for (const ab of list) if (!ab.options && shows(ab.effectText)) units.push([kind, ab.effectText, ab]);
+      }
+      const fired = units.map(u => u[2].fullText).join('\n');
+      for (const s of W.split(/\n|(?<=\.)\s+/)) if (shows(s) && !/"/.test(s) && !fired.includes(s) && !/^(?:when|whenever|at|if)\b|^[^"]*:/i.test(s)) units.push(['static', s, null]);
+    }
+    for (const [kind, text, ab] of units) {
+      const words = (text.match(said) || [''])[0], stepOf = AMOUNT_STEPS.find(([re]) => re.test(words));
+      if (!stepOf) continue;
+      const [re, n, add] = stepOf, m = words.match(re);
+      const run = (step) => {
+        const c = put(step);
+        if (kind === 'static') return _amountGiven([...witnessIds, c.id], null, null);
+        if (kind === 'spell') { const b = new Map([...Battlefield.getAllFinalStates()].map(([id, s]) => [id, { power: (Battlefield.getPermById(id) || {}).printedPower, toughness: (Battlefield.getPermById(id) || {}).printedToughness }])); pick(c); return _amountGiven(witnessIds, b, c); }
+        const states = Battlefield.getAllFinalStates(), was = new Map([...states].map(([id, s]) => [id, { power: s.power, toughness: s.toughness }]));
+        return fireAbility(c, ab, kind, ab.effectText, states, null, (p) => { if (!p) return []; pick(p); return _amountGiven([...witnessIds, c.id], was, p); });
+      };
+      const without = run(null), withMore = run(() => add(m));
+      const moved = withMore.map((v, i) => Math.abs(v - (without[i] || 0)));
+      const row = { k: 'amount', what: m[0], verdict: moved.includes(n) ? 'ok' : 'unread', hit: moved.includes(n) ? '' : `with ${n} more the number stays (moved by ${Math.max(0, ...moved)})` };
+      out.push({ ctx: kind, text, rows: [row] });
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'an amount', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; extraW = []; }
+  return out;
+}
+
 /* ─── Two subjects joined by "and" ───
    "Alandra and Drakes you control each get +X/+X" is "Alandra gets +X/+X" and "Drakes you control get +X/+X": the sentence must leave
    the board as the two written apart do. The probes above judge the group of such a sentence only when its words stand alone, and its
@@ -4112,6 +4200,7 @@ function countsFace(card, faceIndex) {
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
+      const amts = amountFace(card, fi); if (amts.length) rec.subject = (rec.subject || []).concat(amts);
       const named = triggerNamesFace(card, fi); if (named.length) rec.subject = (rec.subject || []).concat(named);
       print('@@SWEEP ' + JSON.stringify(rec));
     }

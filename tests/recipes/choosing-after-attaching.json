@@ -1,0 +1,38 @@
+{
+ "name": "Phantasmal Terrain — the land type chosen once it is on a land",
+ "notes": "The Aura came off the land.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Phantasmal Terrain",
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "setChosenLandType",
+    "@t",
+    "Island"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  }
+ ]
+}

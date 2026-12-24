@@ -19,6 +19,7 @@ function _cardPickersHtml(p, info, finalState) {
 
 /* The boxes for what a card chooses, and what a copy never chose (copyChoiceNote, cards-copies.js). */
 function _choiceInputsHtml(p) {
+  if (p.isFaceDown) return '';
   const note = Battlefield.copyChoiceNote(p.id);
   return `${p.needsChosenCardName ? renderChosenCardNameInput(p) : ''}
       ${p.needsChosenCreatureType ? renderChosenCreatureTypeInput(p) : ''}
@@ -137,7 +138,7 @@ function renderTimestampPanel() {
         ${showAbilityRemove ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeAbilityEffect('${p.id}')" title="Remove">${uiIcon('close')}</button>` : ''}
       </div>
       ${pickers ? pickers.inputs : ''}
-      ${p.hasXValue ? renderXValueInput(p) : ''}
+      ${p.hasXValue && !p.isFaceDown ? renderXValueInput(p) : ''}
       ${p.additionalCostLabel ? renderAdditionalCostToggle(p) : ''}
       ${holder ? _choiceInputsHtml(p) + (holder !== p ? _choiceInputsHtml(holder) : '') : ''}
       ${p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length > 0 ? renderModalModeToggles(p.id) : ''}

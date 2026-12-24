@@ -1,0 +1,95 @@
+{
+ "name": "Aspect of Hydra, Klothys's Design, Thunderous Might, Blight-Breath Catoblepas, Mogis's Marauder — \"where X is your devotion\"",
+ "notes": "X was asked for as if it were typed.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Aspect of Hydra",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "add": "Thunderous Might",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@c"
+   ]
+  },
+  {
+   "fire": "@m",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "add": "Blight-Breath Catoblepas",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "colors": [
+     "G"
+    ]
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 7,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

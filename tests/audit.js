@@ -2024,12 +2024,20 @@ function auditFiredTargets(ctx, u, id) {
   /* ── Check 2: the picker kind ── */
   const picker = getTargetPickerKind(id, finalStates.get(id));
   u.pickerKind = picker.kind + (picker.kind === 'multi' ? ' of ' + picker.maxTargets : picker.kind === 'slotted' ? ' of ' + picker.slots : '');
+  // "up to X target creatures …, where X is your devotion to black" (Mogis's Marauder): X counted here, off the printed costs of your side.
+  const dev = u.text.match(/\bup to X target\b.*\bwhere X is your devotion to (white|blue|black|red|green)\b/i);
+  if (dev) {
+    const c = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }[dev[1].toLowerCase()];
+    u.maxTargets = Battlefield.permanents.filter(p => _isPermanent(p) && p.controller === 'player_0' && !p.isFaceDown)
+      .reduce((n, p) => n + (String(p.manaCost || '').match(/\{[^}]*\}/g) || []).filter(s => s.includes(c)).length, 0);
+  }
   const want = u.expectKind;
   let picks = [];
   if (picker.kind === 'none') finding('check2', 'no-picker');
   else if (picker.kind === 'modal') finding('check2', 'picker-not-' + want, { actual: 'modal' });
   else if (want === 'multi') {
-    if (picker.kind !== 'multi') finding('check2', 'picker-not-multi', { actual: picker.kind, expectedCount: u.maxTargets === ANY_NUMBER ? 'any number' : u.maxTargets });
+    if (dev && u.maxTargets === 1 && picker.kind === 'single') { /* X is 1: one target. */ }
+    else if (picker.kind !== 'multi') finding('check2', 'picker-not-multi', { actual: picker.kind, expectedCount: u.maxTargets === ANY_NUMBER ? 'any number' : u.maxTargets });
     else if (u.maxTargets === ANY_NUMBER ? picker.maxTargets < 2 : picker.maxTargets !== u.maxTargets) finding('check2', 'max-targets-mismatch', { actual: picker.maxTargets, expectedCount: u.maxTargets === ANY_NUMBER ? 'any number' : u.maxTargets });
     // The one target of the text, whatever picker shows it.
     picks = [picker.kind === 'multi' ? { kind: 'multi', slotIndex: 0, textSlot: 0 } : picker.kind === 'slotted' ? { kind: 'slotted', slot: 0, textSlot: null } : { kind: 'single', textSlot: 0 }];
@@ -2412,6 +2420,41 @@ function rtFull(id) {
 }
 // (opts.pick false: the object's picks were made already. The restored object is found by its
 // timestamp and by being a pseudo-permanent or spell, or not; its source by the source's timestamp.)
+/* What a player types or chooses again after picking: X as 0, as the letter and as it was, and each "choose a …" unmade and made again. The
+   text is read anew each time, with other effects for some values ("gets +X/+X and gains hexproof", Tyvar's Stand), and every pick must
+   stand. Returns the differences. */
+function rtChooseAgain(id) {
+  const me = Battlefield.getPermById(id), out = [];
+  if (me._copied) return out;
+  // (The targets the text has now, by slot and mode: a value with fewer of them leaves nothing to keep a pick on.)
+  const slots = () => [...new Set(Battlefield.effects.filter(e => e.sourceId === id && e.scope === 'targeted' && !e.selfTarget && !e._autoTargetSource).map(e => e._targetSlot + '|' + e.modalModeIndex))].sort().join();
+  const same = (what, was) => { Battlefield._invalidate(); const now = rtRecord(id); rtDiff({ effects: was.effects, lists: was.lists }, { effects: now.effects, lists: now.lists }, '', out); if (out.length) out[0].path = what + ': ' + out[0].path; };
+  if (me.hasXValue && !me.isRoom) {
+    const was = rtRecord(id), x = me.xValue;
+    Battlefield.setXValue(id, 0); Battlefield.setXValue(id, x); same('X typed as 0', was);
+    if (!out.length) {
+      const had = slots();
+      Battlefield.setXValue(id, null);
+      const letter = slots() === had;
+      Battlefield.setXValue(id, x);
+      if (!letter) return out;
+      same('X as a letter', was);
+    }
+  }
+  const SET = { chosenCreatureType: 'setChosenCreatureType', chosenCardName: 'setChosenCardName', chosenColor: 'setChosenColor', chosenLandType: 'setChosenLandType',
+    chosenAbilities: 'setChosenAbilities', chosenCardType: 'setChosenCardType', chosenSide: 'setChosenSide', chosenParity: 'setChosenParity', chosenPlayerId: 'setChosenPlayer' };
+  if (!out.length) for (const [needs, value] of FACE_CHOICE_KEYS) {
+    if (!me[needs] || me[value] == null) continue;
+    const was = rtRecord(id), v = me[value], had = slots();
+    Battlefield[SET[value]](id, null);
+    const kept = slots() === had;
+    Battlefield[SET[value]](id, v);
+    if (!kept) return out;
+    same('chosen again (' + value + ')', was);
+    if (out.length) break;
+  }
+  return out;
+}
 function roundTripUnit(u, id, opts) {
   opts = opts || {};
   const picks = [];
@@ -2423,6 +2466,8 @@ function roundTripUnit(u, id, opts) {
   if (picks.length) u.infos.push({ code: 'rt-picked', pick: picks.join('; ') });
   const isPseudo = (p) => !!(p.isTriggeredAbility || p.isActivatedAbility || p.isSpell);
   const me = Battlefield.getPermById(id);
+  try { const again = rtChooseAgain(id); if (again.length) u.findings.push({ check: 'roundtrip', code: 'rt-pick-dropped', diffs: again }); }
+  catch (e) { u.findings.push({ check: 'roundtrip', code: 'rt-crash', error: errInfo('choose again', e) }); }
   const wantPseudo = isPseudo(me);
   const saved = {};
   // The site drops combat that no longer holds as it draws the board (_doRenderAll), before a player can save it; put back below.

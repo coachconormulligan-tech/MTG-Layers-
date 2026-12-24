@@ -128,10 +128,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       if (effect.params && effect.params.devotionCondition && allStates) {
         const sourceState = allStates.get(effect.sourceId);
         const sourceController = sourceState ? sourceState.controller : null;
-        const dev = _computeDevotionCounts(allStates, sourceController);
         const { colors, threshold } = effect.params.devotionCondition;
-        const total = colors.reduce((sum, c) => sum + (dev[c] || 0), 0);
-        if (total >= threshold) return false;
+        if (_devotionTo(colors, allStates, sourceController) >= threshold) return false;
       }
       return true;
     }

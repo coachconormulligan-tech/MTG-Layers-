@@ -296,6 +296,11 @@ const BOARD_CONDITION_PARSERS = [
       return Object.values(COLOR_NAMES).every(c => c === color || (m[4] === 'or is' ? count(color) >= count(c) : count(color) > count(c)));
     };
   },
+  // "your devotion to white and black is seven or greater" (March of the Canonized).
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^your devotion to .+ is (\w+ or (?:greater|more|less))$/), test = m && _amountTest(m[1]), letters = m && _devotionColors(ct);
+    return test && letters ? (state, allStates) => test(_devotionTo(letters, allStates || new Map(), _srcState(srcId, state, allStates, bearer).controller)) : null;
+  },
   // "you have a full party" (Multiclass Baldric; CR 700.8).
   (ct, srcId, selfId, bearer) => /^you have a full party$/.test(ct) ? (state, allStates) => {
     const you = _srcState(srcId, state, allStates, bearer).controller;

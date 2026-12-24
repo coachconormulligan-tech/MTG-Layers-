@@ -1,0 +1,44 @@
+{
+ "name": "Mogis's Marauder and Klothys's Design — X is your devotion",
+ "notes": "X was asked for. Craw Wurm's two green symbols give +2/+2; the spell is no permanent.",
+ "steps": [
+  {
+   "add": "Mogis's Marauder",
+   "as": "m"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "fire": "@m",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "add": "Klothys's Design",
+   "spell": true,
+   "as": "k"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 8,
+    "toughness": 6
+   }
+  }
+ ]
+}

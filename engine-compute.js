@@ -2,7 +2,7 @@
 
    Public functions:
      _computeForEachCount(forEachDesc, allStates, selfState, effect) → number|null
-     _computeDevotionCounts(allStates, controller) → { W, U, B, R, G }
+     _devotionTo(letters, allStates, controller) → a player's devotion to those colors
 
    Extracted from engine-helpers.js. */
 
@@ -442,6 +442,13 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   // "for each of its colors" (Knight of New Alara, Might of the Nephilim, Civic Saber): the
   // colours of the permanent being modified.
   if (/^(?:of\s+)?its\s+colou?rs$/.test(desc)) return (selfState.colors || []).length;
+
+  // "X is your devotion to green" (Aspect of Hydra), "power is equal to your devotion to green" (Renata): read as a count of mana symbols
+  // (_writeDevotionCounts, cards-parser.js).
+  if (/^(?:mana symbols? (?:in|of) )?your devotion to /.test(rawDesc)) {
+    const letters = _devotionColors(rawDesc);
+    return letters ? _devotionTo(letters, allStates, ctrlId) : null;
+  }
 
   // Chroma: "[colour] mana symbol in its mana cost" (Light from Within) reads the permanent
   // being modified; "… in the mana costs of permanents you control" (Heartlash Cinder) adds up
@@ -1613,15 +1620,22 @@ function _computeCountClause(clause, allStates, selfState, you) {
   return n;
 }
 
-/* [KEY: DEVOTION-COMPUTE]  —  Compute devotion from mana costs of permanents on battlefield */
-function _computeDevotionCounts(allStates, controller) {
-  const devotion = { W: 0, U: 0, B: 0, R: 0, G: 0 };
+/* [KEY: DEVOTION-COMPUTE]  —  A player's devotion to these colors (CR 700.5): the mana symbols of any of them in the mana costs of the
+   permanents they control; a {W/B} is one symbol for devotion to white and black. Altar of the Pantheon adds one, once each. */
+function _devotionTo(letters, allStates, controller) {
+  let n = 0;
   // A mutated permanent's mana cost is its top card's (CR 702.140e): cards under it add nothing.
   for (const [, st] of _permanentStates(allStates)) {
     if (controller && st.controller !== controller) continue;
-    for (const ch of st.manaCost || '') if (devotion[ch] !== undefined) devotion[ch]++;
+    n += ((st.manaCost || '').match(/\{[^}]*\}/g) || []).filter(s => letters.some(c => s.includes(c))).length;
+    n += (st.abilities || []).filter(a => /^your devotion to each color and each combination of colors is increased by one\b/i.test(a)).length;
   }
-  return devotion;
+  return n;
+}
+/* "your devotion to green", "… to white and black" as color letters, or null. */
+function _devotionColors(words) {
+  const m = String(words).toLowerCase().match(/\byour devotion to (white|blue|black|red|green)(?: and (white|blue|black|red|green))?\b/);
+  return m ? [m[1], m[2]].filter(Boolean).map(w => COLOR_NAMES[w]) : null;
 }
 /* Number of cards in the hand(s) a count names, each player's "Cards in Hand" from their own
    game state. `ctrlId` is the effect's controller, `selfState` the permanent being modified.

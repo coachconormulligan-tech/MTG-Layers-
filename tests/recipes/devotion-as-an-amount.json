@@ -1,0 +1,56 @@
+{
+ "name": "Daxos, Renata, Anax, Altar of the Pantheon — devotion as power or toughness",
+ "notes": "Devotion was never counted as an amount (CR 700.5): each showed the printed 0. The Altar adds one.",
+ "steps": [
+  {
+   "add": "Daxos, Blessed by the Sun",
+   "as": "d"
+  },
+  {
+   "add": "Renata, Called to the Hunt",
+   "as": "r"
+  },
+  {
+   "add": "Anax, Hardened in the Forge",
+   "as": "a"
+  },
+  {
+   "add": "Altar of the Pantheon",
+   "as": "l"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Daxos, Blessed by the Sun",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Renata, Called to the Hunt",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Anax, Hardened in the Forge",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

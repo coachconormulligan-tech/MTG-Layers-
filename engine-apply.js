@@ -227,9 +227,8 @@ function applyEffect(state, effect, context) {
       // gates this first; this is a fallback).
       if (P.devotionCondition && effect._allStates) {
         const sourceState = effect._allStates.get(effect.sourceId);
-        const dev = _computeDevotionCounts(effect._allStates, sourceState ? sourceState.controller : null);
         const { colors, threshold } = P.devotionCondition;
-        const total = colors.reduce((sum, c) => sum + (dev[c] || 0), 0);
+        const total = _devotionTo(colors, effect._allStates, sourceState ? sourceState.controller : null);
         if (total >= threshold) break;
         changes.push(`Devotion ${total} < ${threshold}: not a creature.`);
       }

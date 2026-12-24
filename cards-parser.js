@@ -495,6 +495,8 @@ const CONDITION_PARSERS = [
   // 702.179): the Enduring Story and Max Speed toggles in Game State.
   (ct, srcId) => /\byou have an enduring story\b/.test(ct) ? _gsTest(srcId, gs => !!gs.hasEnduringStory, false) : null,
   (ct, srcId) => /\byou have max speed\b/.test(ct) ? _gsTest(srcId, gs => !!gs.hasMaxSpeed, false) : null,
+  // "there is no monarch" (Crown of Gondor, M'Baku): nobody's Monarch toggle is on.
+  (ct) => /^there is no monarch$/.test(ct) ? () => !(Battlefield.players || []).some(pl => pl.gameState && pl.gameState.isMonarch) : null,
   // "you're the monarch" (Dawnglade Regent), "you're not the monarch": the Monarch toggle in Game State; "an opponent is the monarch": any
   // opponent's.
   (ct, srcId) => {
@@ -861,7 +863,13 @@ const CONDITION_PARSERS = [
    Returns the transformed text and also a boolean indicating whether any trackable
    "where X is…" clause covered ALL remaining \bX\b occurrences (used to suppress the
    add-time X prompt in cards-battlefield.js). */
+/* "where X is your devotion to green", "power is equal to your devotion to green": the number of mana symbols of it, a count like any other
+   (_computeForEachCount). */
+function _writeDevotionCounts(text) {
+  return text.replace(/\b(X is|(?:power|toughness) is equal to) (your devotion to (?:white|blue|black|red|green)\b)/gi, '$1 the number of mana symbols in $2');
+}
 function _normalizeWhereXIs(text) {
+  text = _writeDevotionCounts(text);
   // "where X is 3 plus the number of cards named Muscle Burst in all graveyards": the count with that many more, ", plus 3" after it (the
   // boost parser keeps it as forEachOffset).
   text = text.replace(/([+-])(X|0)\/([+-])(X|0)((?:\s+until\s+[^,;]+)?),?\s+where\s+X\s+is\s+(\w+)\s+plus\s+the\s+number\s+of\s+([^.;\n]+)/gi,
@@ -937,6 +945,9 @@ function _allXAreAutoComputable(oracleText) {
   text = text.split('\n').map(line => (/^(?:[^\u2014\n"]*\u2014\s*)?(?:when|whenever|at)\b/i.test(line.trim()) || /^[^."]*:\s/.test(line))
       ? line.replace(/[^.\n]*\bwhere\s+X\s+is\s+(?:that\s+(?:card|spell)|the\s+(?:discarded|exiled|revealed)\s+card)['’]s\s+mana\s+value/gi, '')
       : line).join('\n');
+  // "… up to X target creatures each gain intimidate and haste until end of turn, where X is your devotion to black" (Mogis's Marauder):
+  // counted as the ability is fired; and an X nothing on the board uses is not asked for either (Sanguimancy, Thassa's Oracle).
+  text = text.replace(/[^\n]*\bwhere\s+X\s+is\s+the number of mana symbols in your devotion to [^\n]*/gi, '');
   // Strip "+4/-X until end of turn, where X is its toughness minus 1" (Blood Lust): read off the target as the spell resolves.
   text = text.replace(/[+-]\d+\/-X(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+its\s+toughness\s+minus\s+\d+/gi, '');
   // Strip "where X is the exiled (creature) card's power/toughness/mana value, and Y is …" — Phyrexian Ingester pattern
