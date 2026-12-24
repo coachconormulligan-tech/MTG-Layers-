@@ -1,0 +1,149 @@
+{
+ "name": "Guul Draz Overseer, Chani, Guardian of Tazeem — the land that entered is asked about",
+ "notes": "\"If that land is a Swamp\" is about the land that entered, which the site is not told: a toggle starting at No, not a test of the creature.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Guul Draz Overseer",
+   "as": "g"
+  },
+  {
+   "add": "Chani, Blade of Sietch Tabr",
+   "as": "c"
+  },
+  {
+   "add": "Guardian of Tazeem",
+   "as": "t"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Goblin Piker",
+   "controller": "p2",
+   "as": "p"
+  },
+  {
+   "fire": "@g",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "fire": "@g",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@y",
+    true,
+    1
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@z",
+    true,
+    1
+   ]
+  },
+  {
+   "fire": "@t",
+   "trigger": 1,
+   "as": "i"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@i",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@i",
+    true,
+    1
+   ]
+  },
+  {
+   "fire": "@t",
+   "trigger": 1,
+   "as": "j"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@j",
+    "@p"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 6,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Hexproof",
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Guul Draz Overseer",
+   "final": {
+    "power": 3,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "of": "player_1",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's next untap step"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Guardian of Tazeem (trigger) A"
+   },
+   "are": [
+    "Craw Wurm",
+    "Goblin Piker"
+   ]
+  }
+ ]
+}

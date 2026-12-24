@@ -252,8 +252,9 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
         && abilityGroupAffectedPerms.get(effect.abilityGroupId).has(permId);
       // A rider checked once as the ability resolves ("If it's a Vampire, it also gains
       // lifelink") reads the fire-time snapshot, not the board as it is now.
-      let snapState = effect.asLongAsCondition._onResolution && effect._firedAtStates
-        ? effect._firedAtStates.get(permId) : null;
+      // (A spell's: the board it was cast into.)
+      const resolvedAt = effect.asLongAsCondition._onResolution ? _resolutionStates(effect) : null;
+      let snapState = resolvedAt ? resolvedAt.get(permId) : null;
       // A power/toughness test ("if its toughness is 2 or less") reads the object as the spell
       // or ability resolved: a spell's cast-time states, plus what this same spell or ability
       // gave the object earlier in its text ("gets +1/+1. Then if it has power 4 or greater, …").
@@ -264,7 +265,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
         snapState = _stateAsResolved(snapState, permId, effect);
       }
       if (snapState) {
-        if (!effect.asLongAsCondition(snapState, _permanentStates(effect._firedAtStates))) return false;
+        if (!effect.asLongAsCondition(snapState, _permanentStates(resolvedAt || effect._firedAtStates))) return false;
       } else if (!groupAlreadyAppliedTargeted) {
         if (!effect.asLongAsCondition(permState, _permanentStates(allStates))) return false;
       }
@@ -419,10 +420,10 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   if (effect.asLongAsCondition) {
     // A condition checked once as the ability resolves ("each other creature you control gets
     // +1/+1 if it has flying" — Akroma, Vision of Ixidor) reads the fire-time snapshot.
-    const snapState = effect.asLongAsCondition._onResolution && !effect.asLongAsCondition._finalPT && effect._firedAtStates
-      ? effect._firedAtStates.get(permId) : null;
+    const resolvedAt = effect.asLongAsCondition._onResolution && !effect.asLongAsCondition._finalPT ? _resolutionStates(effect) : null;
+    const snapState = resolvedAt ? resolvedAt.get(permId) : null;
     if (snapState) {
-      if (!effect.asLongAsCondition(snapState, _permanentStates(effect._firedAtStates))) return false;
+      if (!effect.asLongAsCondition(snapState, _permanentStates(resolvedAt))) return false;
     } else if (!effect.asLongAsCondition(permState, _permanentStates(allStates))) return false;
   }
 

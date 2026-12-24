@@ -1,0 +1,35 @@
+{
+ "name": "Ritual of Hope — one bonus or the other for your creatures",
+ "notes": "+1/+1, or +2/+1 instead with three or more creatures of different powers; before, both.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "b"
+  },
+  {
+   "add": "Ritual of Hope",
+   "spell": true,
+   "as": "s"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

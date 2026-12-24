@@ -899,9 +899,11 @@ const Battlefield = {
       // "that land becomes …", "the creature gains …"
       parsedEffectText = parsedEffectText.replace(
         /\b(?:that\s+(land|artifact|enchantment|planeswalker)|the\s+(creature))\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi,
-        (_, n1, n2, verb, offset, whole) => {
+        (match, n1, n2, verb, offset, whole) => {
           const noun = (n1 || n2).toLowerCase();
           const real = targetFor(whole, offset, noun);
+          // ("Landfall — … If that land is a Desert, that creature gains …": the land that entered is no pick — Chani, Blade of Sietch Tabr.)
+          if (!real && /\bif $/i.test(whole.slice(0, offset))) return match;
           if (!real && triggerAttached && triggerAttached.endsWith(' ' + noun)) return `${triggerAttached} ${verb}`;
           if (!real) didItConversion = true;
           const yours = !real && _enteredUnderYourControl(whole.slice(0, offset)) ? ' you control' : '';
@@ -959,8 +961,9 @@ const Battlefield = {
       }
     }
     if (/\bit\b/i.test(parsedEffectText)) {
-      // "it gets/gains/has/is/becomes/loses" → "target [subject] gets/…" (not "Target opponent whose turn it is puts …" — The Beamtown Bullies)
-      parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s)\bit\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, pronounSubject(null));
+      // "it gets/gains/has/is/becomes/loses" → "target [subject] gets/…" (not "Target opponent whose turn it is puts …" — The Beamtown Bullies,
+      // nor "target attacking creature with a +1/+1 counter on it gains …": Urdnan, Dromoka Warrior)
+      parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s|\bcounters? on\s)\bit\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, pronounSubject(null));
       // "Whenever enchanted creature attacks, … it can't be blocked this turn" (Writ of Passage), "… it doesn't untap …" (Stitcher's Graft): the attached one.
       if (triggerAttached) parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s)\bit\s+(can't|doesn't|must)\b/gi,
         (m, verb, offset, whole) => targetFor(whole, offset, null) ? m : `${triggerAttached} ${verb}`);

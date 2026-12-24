@@ -1,0 +1,58 @@
+{
+ "name": "Take the Fall and For the Family — the condition is read as the spell resolves",
+ "notes": "An outlaw that comes later changes nothing, nor do creatures added after For the Family.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Take the Fall",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@h"
+   ]
+  },
+  {
+   "add": "Nalia de'Arnise",
+   "as": "n"
+  },
+  {
+   "add": "Take the Fall",
+   "spell": true,
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": -2,
+    "toughness": 1
+   }
+  }
+ ]
+}

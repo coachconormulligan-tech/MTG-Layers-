@@ -1,0 +1,67 @@
+{
+ "name": "Icy Blast and Berg Strider — \"doesn't untap\" waits for its condition",
+ "notes": "Icy Blast needs a creature with power 4 or greater as it is cast, Berg Strider asks whether {S} was spent.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Goblin Piker",
+   "controller": "p2",
+   "as": "p"
+  },
+  {
+   "add": "Icy Blast",
+   "opts": {
+    "xValue": 1
+   },
+   "spell": true,
+   "as": "i"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@i",
+    "@h"
+   ]
+  },
+  {
+   "add": "Berg Strider",
+   "as": "b"
+  },
+  {
+   "add": "Icy Blast",
+   "opts": {
+    "xValue": 1
+   },
+   "spell": true,
+   "as": "k"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@p"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "of": "player_1",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's next untap step"
+    ]
+   }
+  }
+ ]
+}

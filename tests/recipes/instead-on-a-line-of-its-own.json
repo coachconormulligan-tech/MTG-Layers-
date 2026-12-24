@@ -1,0 +1,156 @@
+{
+ "name": "Tragic Slip, Groundswell, Mirran Mettle, Join the Dead — the later line replaces the first",
+ "notes": "\"Target creature gets -1/-1. / Morbid — That creature gets -13/-13 instead if a creature died this turn.\": one of the two, on the target, asked or read off the board as the spell is cast; before, both reached the target or the second none.",
+ "steps": [
+  {
+   "add": "Siege Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "c"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Tragic Slip",
+   "spell": true,
+   "as": "s1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s1",
+    "@w"
+   ]
+  },
+  {
+   "add": "Tragic Slip",
+   "spell": true,
+   "as": "s2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s2",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@s2",
+    true,
+    1
+   ]
+  },
+  {
+   "add": "Groundswell",
+   "spell": true,
+   "as": "s3"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s3",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@s3",
+    true,
+    1
+   ]
+  },
+  {
+   "add": "Mirran Mettle",
+   "spell": true,
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@g"
+   ]
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o1"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o2"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o3"
+  },
+  {
+   "add": "Mirran Mettle",
+   "spell": true,
+   "as": "n"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@n",
+    "@b"
+   ]
+  },
+  {
+   "add": "Join the Dead",
+   "spell": true,
+   "as": "j"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Siege Wurm",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": -7,
+    "toughness": -9
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 7,
+    "toughness": 7
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  }
+ ]
+}

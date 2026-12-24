@@ -1,0 +1,117 @@
+{
+ "name": "Urdnan, Dromoka Warrior — first strike, or double strike with two counters",
+ "notes": "\"Target attacking creature with a +1/+1 counter on it gains …\": the \"it\" with the counter is no subject; the picker was empty.",
+ "steps": [
+  {
+   "add": "Urdnan, Dromoka Warrior",
+   "as": "u"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@w",
+    "+1/+1",
+    2
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@u",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@u",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ],
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "First strike"
+     ],
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Urdnan, Dromoka Warrior (trigger) A"
+   },
+   "are": [
+    "Craw Wurm",
+    "Hill Giant"
+   ]
+  }
+ ]
+}

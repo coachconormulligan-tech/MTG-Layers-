@@ -715,7 +715,7 @@ function _resolveItPronoun(text) {
 // ("phases out" too: it is done once the spell resolves, but its toggle decides whether, as
 // for a continuous effect — "If this spell was kicked, each creature target player controls
 // phases out instead", Galadriel's Dismissal.)
-const _BRANCH_CONTINUOUS_VERB_RE = /^[^,]+?\s(?:gets?|gains?|ha(?:s|ve)|becomes?|loses?|can't (?:attack|block|be blocked|be the targets?)|phases? out)\b/i;
+const _BRANCH_CONTINUOUS_VERB_RE = /^[^,]+?\s(?:gets?|gains?|ha(?:s|ve)|becomes?|loses?|can't (?:attack|block|be blocked|be the targets?)|(?:doesn't|don't) untap|phases? out)\b/i;
 const _BRANCH_PRONOUN_RE = /^(?:it|that (?:creature|permanent)|those (?:creatures|permanents)|they)\b/i;
 // "If it's a Vehicle, it becomes …", "As long as it's red, it has …", "If it doesn't have
 // rampage, that creature gains …": [1] If / As long as, [2] the condition, [3] the effect.
@@ -782,7 +782,10 @@ function _branchIsContinuous(body) {
   body = body.replace(/^until end of turn,\s+/i, '')
     // (The commas of a target list — "up to one target artifact, creature, or planeswalker an
     // opponent controls has …", Azure Beastbinder — do not end the first clause.)
-    .replace(/\btarget (?:[\w-]+, )+(?:or |and )?[\w-]+/i, (list) => list.replace(/,/g, ''));
+    .replace(/\btarget (?:[\w-]+, )+(?:or |and )?[\w-]+/i, (list) => list.replace(/,/g, ''))
+    // (Nor is a counter in the subject's own words one that is put on: "target attacking creature with a +1/+1 counter on it gains first
+    // strike" — Urdnan, Dromoka Warrior.)
+    .replace(/\bwith(?:out)? (?:an?|one or more|two or more|\w+ or more) (?:[\w+/-]+ )?counters? on (?:it|them)\b/gi, '');
   // ("If the gift was promised, all permanents you control phase out, and until your next turn,
   // your life total can't change …" — Perch Protection: the life clause comes after.)
   if (/^[^,]+?\sphases? out\b/i.test(body) && !/^you\b/i.test(body)) return true;
@@ -895,12 +898,35 @@ function _resolveTheChosenTarget(text) {
 // How many toggles one spell or fired ability may carry (slot 1 is "additionalCostPaid", slot n
 // is "additionalCostPaid<n>"). A card with more askable conditions than this keeps the rest as text.
 const MAX_BRANCH_TOGGLES = 6;
+/* A spell's line that replaces the line before it ("Target creature gets -1/-1 until end of turn. / Morbid — That creature gets -13/-13 until
+   end of turn instead if a creature died this turn." — Tragic Slip; "Landfall — If you had a land enter …, that creature gets +4/+4 until end of
+   turn instead." — Groundswell) goes after the sentence it replaces, as "If …, … instead.", where the two are read as one or the other. Its
+   own line stays, with what is left of it. Returns whether any did. */
+function _joinInsteadLines(lines) {
+  let joined = false;
+  for (let li = 1; li < lines.length; li++) {
+    const own = lines[li].trim().replace(/^[A-Z][\w']*(?: [\w']+)* \u2014 /, ''), end = own.search(/\.(?:\s|$)/);
+    const s = end < 0 ? own : own.slice(0, end), to = lines.slice(0, li).map(l => !!l.trim()).lastIndexOf(true);
+    if (to < 0 || !/\binstead\b/i.test(s) || /"|^[\u2022+]/.test(own) || _isTriggeredSentence(lines[to].trim())) continue;
+    const trail = s.match(/^(.+?\binstead) if (.+)$/i), lead = !trail && s.match(/^If ([^,]+), (.+)$/i);
+    const cond = trail ? trail[2] : lead && lead[1], body = trail ? trail[1] : lead && lead[2];
+    const before = lines[to].trim().split(/(?<=\.)\s+/).pop();
+    if (!cond || /\bwould\b/i.test(cond) || /"/.test(lines[to]) || !_branchIsContinuous(before) ||
+      !_branchIsContinuous(body.replace(/^instead\s+|\s+instead$/i, ''))) continue;
+    lines[to] = `${lines[to].trim()} If ${cond}, ${body.charAt(0).toLowerCase() + body.slice(1)}.`;
+    lines[li] = end < 0 ? '' : own.slice(end + 1).trim();
+    joined = true;
+  }
+  return joined;
+}
 function _splitConditionalBranches(text, isSpell, canParse) {
   const lines = text.split('\n');
+  const joined = isSpell && _joinInsteadLines(lines);
   const origLines = lines.slice();
   const out = { text, baseLineCount: lines.length, branchLines: new Map(), alwaysOnLines: new Set(), ownSlotLines: new Set(),
                 costLabel: null, costLabel2: null, costLabels: [] };
-  if (!/\botherwise,|\bif (?:x|\d+) is \d+ or\b|\bif this spell(?:'s \w+ cost)? was\b|\bto cast (?:this|that) spell[,.]|\bif you cast this spell during\b|\bif evidence was collected\b|\bgets more votes,|\b(?:if|as long as) it(?:'s| is| isn't| doesn't have| has)\b|\.[ ]+[^.\n]*\bif\b|\n(?:[A-Z][\w']*(?: [\w']+)* — )?if\b|\bwhen you do,|\.[ ]+(?:then |until end of turn, )?you may\b|,[ ]+then you may have\b|\binstead as long as\b/i.test(text)) return out;
+  if (joined) text = out.text = lines.join('\n');
+  if (!joined && !/\botherwise,|\bif (?:x|\d+) is \d+ or\b|\bif this spell(?:'s \w+ cost)? was\b|\bto cast (?:this|that) spell[,.]|\bif you cast this spell during\b|\bif evidence was collected\b|\bgets more votes,|\b(?:if|as long as) it(?:'s| is| isn't| doesn't have| has)\b|\.[ ]+[^.\n]*\bif\b|\n(?:[A-Z][\w']*(?: [\w']+)* — )?if\b|\bwhen you do,|\.[ ]+(?:then |until end of turn, )?you may\b|,[ ]+then you may have\b|\binstead as long as\b/i.test(text)) return out;
   // A spell has at most two toggles (Cankerous Thirst's {B} and {G}): with more cast conditions
   // than that, its branches are left where they are.
   const castLabels = new Set();
@@ -1047,7 +1073,10 @@ function _splitConditionalBranches(text, isSpell, canParse) {
       // "If that creature is an Ally, it also gains flying" (Yip Yip!) and, in a fired ability
       // whose "it" has been spelled out, "If target creature is equipped, target creature gains …"
       // (Éowyn, Lady of Rohan) are riders about "it".
-      const riderText = sentences[i].replace(/^(If|As long as)\s+(?:that (?:creature|permanent|artifact|land)|target (?:creature|permanent)|this (?:creature|permanent))\s+(is|isn't|has|doesn't have)\b/i, '$1 it $2');
+      // (Not "Landfall — … If that land is a Swamp, those creatures get +2/+0 …": the land that entered, which no sentence before names, is
+      // no "it" of the effect — Guul Draz Overseer, Chani, Guardian of Tazeem.)
+      const enteredLand = /^If that land\b/i.test(sentences[i]) && !sentences.slice(0, i).some(x => /\blands?\b/i.test(x));
+      const riderText = enteredLand ? '' : sentences[i].replace(/^(If|As long as)\s+(?:that (?:creature|permanent|artifact|land)|target (?:creature|permanent)|this (?:creature|permanent))\s+(is|isn't|has|doesn't have)\b/i, '$1 it $2');
       const rider = !quoted && i > 0 && riderText.match(_BRANCH_RIDER_RE);
       // Not "If it's not your turn, …" (that "it" is no object), nor a rider about a card just
       // revealed or exiled ("If it's a land card, …").
@@ -1159,7 +1188,7 @@ function _splitConditionalBranches(text, isSpell, canParse) {
           body = body.replace(/^put [^,.]*?\bcounters? on [^,.]*? and\s+(?=(?:it|that|this|those|they|target|another)\b)/i, '');
         }
         if (instead && !_branchIsContinuous(body) && insteadOfNothing(cond)) continue;
-        const readable = canParse(cond);
+        const readable = !enteredLand && canParse(cond);
         if (opensLaterLine && readable) continue;
         // What follows "If you do, …" / "When you do, …" on the line is part of the same outcome
         // ("…, put a +1/+1 counter on this card. This card gains menace …" — Mukotai Soulripper;

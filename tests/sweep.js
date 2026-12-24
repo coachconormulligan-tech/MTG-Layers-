@@ -1919,6 +1919,9 @@ function _condPermanent(np) {
   np = np.replace(/^(?:other|more)\s+/i, '');
   const named = np.match(/^permanents? named (.+)$/i);
   if (named) return { name: named[1].trim(), line: 'Artifact', colors: [] };
+  const mate = np.match(/^creatures? named (.+)$/i);
+  if (mate) return { name: mate[1].trim(), line: 'Creature — Shapeshifter', colors: ['B'] };
+  if (/^outlaws?$/i.test(np)) np = 'Rogue';   // (CR 700.12)
   const pw = np.match(/^([A-Z][\w'\-]*) planeswalkers?$/);
   if (pw) return { name: pw[1], line: 'Legendary Planeswalker — ' + pw[1], colors: [] };
   const words = np.split(/\s+/);
@@ -2192,6 +2195,17 @@ function conditionSetup(text, shortName, ownCard, att, member) {
     Battlefield._invalidate();
   };
   setup.late = () => {};
+  // A spell already cast is cast into the board the steps make: its one-time condition is read off the states it was cast into (_castStates).
+  const early = setup.early;
+  setup.early = (card) => {
+    early(card);
+    const spells = Battlefield.permanents.filter(p => p.isSpell && p._castStates);
+    if (!spells.length) return;
+    Battlefield._invalidate();
+    const now = Battlefield.getAllFinalStates();
+    for (const p of spells) p._castStates = now;
+    Battlefield._invalidate();
+  };
   setup.what = what;
   // Witnesses the condition asks for on each side (extraW while the sentence is judged), and
   // which witness the card is attached to.
@@ -2284,7 +2298,9 @@ function subjectFace(card, faceIndex) {
   // the card answered Yes (kicked, "{G} was spent", "if you do"), one at a time and then all at
   // once; the first answer under which it reaches somebody is the one its checks are made under.
   const toggles = (p) => [1, 2, 3, 4, 5, 6].map(n => [n, p && p['additionalCostLabel' + (n > 1 ? n : '')]]).filter(l => l[1]);
-  const notOwnName = (rows) => rows.filter(r => !(r.k === 'subtype' && String(r.what || '').toLowerCase() === shortName));
+  // (Nor "nobody" for a sentence a later line replaces on this board, "Coven — If …, … instead" of Ritual of Hope: insteadFace judges that one.)
+  const replaced = (insteadParts(W) || {}).first;
+  const notOwnName = (rows, text) => rows.filter(r => !(r.k === 'subtype' && String(r.what || '').toLowerCase() === shortName) && !(r.k === 'reach' && text && text === replaced));
   const isSelf = (r) => /^self/.test(r.k);
   const probe = (ctx, text, sigOf, labelsOf, head, after) => {
     const settled = (r) => r.verdict !== 'inert' && r.verdict !== 'error';
@@ -2292,7 +2308,7 @@ function subjectFace(card, faceIndex) {
     // group's) the self check.
     const sh = head || after;
     const judge = (t, sg) => sh ? probeSubject(t, sg).concat(judgeSelf(t, sg, sh)) : probeSubject(t, sg);
-    let rows = notOwnName(judge(text, (t) => sigOf(t, null)));
+    let rows = notOwnName(judge(text, (t) => sigOf(t, null)), text);
     if (rows.length && !rows.every(settled)) {
       let labels = [];
       try { labels = [...new Set(labelsOf().map(l => l[1]))]; } catch (e) { /* nothing is asked */ }
@@ -2928,6 +2944,119 @@ function triggerIfFace(card, faceIndex) {
       out.push({ ctx: 'trigger', text: full, rows: [row] });
     }
   } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'the "if" of a trigger', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; extraW = []; }
+  return out;
+}
+
+/* ─── "A. If …, B instead." ───
+   The sentence is one of two: A while the condition is false, B while it is true, never both and never B on another object. Each is written
+   out alone (B with A's subject for its "that creature") and the card must leave the board as one of them does: as A or B on the plain
+   board, as B once everything asked is answered Yes or the condition is set up. */
+function insteadParts(text) {
+  // (Sentences across lines: "Target creature gets -1/-1 until end of turn. / Morbid — That creature gets -13/-13 … instead if …".)
+  const ss = text.split(/\n|(?<=\.)\s+/).map(s => s.trim()).filter(Boolean);
+  for (let k = 1; k < ss.length; k++) {
+    const s = ss[k].replace(/^[A-Z][\w']*(?: [\w']+)* — /, ''), prev = ss[k - 1].replace(/^[A-Z][\w']*(?: [\w']+)* — /, '');
+    if (!/\binstead\b/i.test(s) || /"|\bwould\b/i.test(s + prev) || /\b(?:if|unless)\b/i.test(prev)) continue;
+    const m = s.match(/^If (.+?), (.+)\.$/i), n = !m && s.match(/^(.+?) if ([^.]+)\.$/i);
+    if (!m && !n) continue;
+    const cond = m ? m[1] : n[2], body = (m ? m[2] : n[1]).replace(/^instead\s+|\s+instead\b/i, '');
+    const V = /^((?:until end of turn, )?.+?) (?=(?:each )?(?:gets?|gains?|has|have|becomes?) )/i, a = prev.match(V), b = body.match(V);
+    if (!a || !b || /^(?:you|its controller|put|create|draw)\b/i.test(b[1]) || /^(?:you|create)\b/i.test(a[1]) || /\blife\b/i.test(body) || /,/.test(m ? m[1] : '')) continue;
+    const pronoun = /^(?:that (?:creature|permanent)|it|those (?:creatures|permanents)|they)$/i.test(b[1]);
+    let B = pronoun ? a[1] + body.slice(b[1].length) : body;
+    // ("… becomes an artifact creature with base power and toughness 4/3. If …, it has base power and toughness 1/1 instead": the numbers only.)
+    const pt = /\bhas base power and toughness (\d+\/\d+)/i.exec(body);
+    if (pt && /\bbecomes?\b.*\bbase power and toughness \d+\/\d+/i.test(prev)) B = prev.replace(/\bbase power and toughness \d+\/\d+/i, 'base power and toughness ' + pt[1]).replace(/\.$/, '');
+    B = B.charAt(0).toUpperCase() + B.slice(1);
+    if (!/\buntil\b/i.test(B) && /\buntil end of turn\b/i.test(prev)) B += ' until end of turn';
+    return { cond, first: ss[k - 1], A: [...ss.slice(0, k), ...ss.slice(k + 1)].join('\n'), B: [...ss.slice(0, k - 1), B + '.', ...ss.slice(k + 1)].join('\n') };
+  }
+  return null;
+}
+function insteadFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (!/\binstead\b/i.test(W) || /^[•+]/m.test(W)) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || ''), shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
+  witnessBoard = true;
+  try {
+    const units = [], put = (text) => addCard(withOracle(card, faceIndex, text), faceIndex, isSpell);
+    if (isSpell) { put(W); units.push(['spell', W, null]); }   // (The witnesses are on the board from here on.)
+    else {
+      const base = put(W), abs = (Battlefield.getAllFinalStates().get(base.id) || {}).abilities || [];
+      for (const ab of Battlefield.extractTriggeredAbilities(abs)) if (!ab.options) units.push(['trigger', ab.effectText, ab]);
+      for (const ab of Battlefield.extractActivatedAbilities(abs)) if (!ab.options) units.push(['activated', ab.effectText, ab]);
+    }
+    for (const [kind, text, ab] of units) {
+      const two = insteadParts(text);
+      if (!two) continue;
+      let told = false;   // (whether the site judges or asks anything)
+      // Every board the text leaves, one per witness its picker offers (or one with no picker).
+      const boards = (t, yes, setup) => {
+        const read = (c, pick) => {
+          const use = (p) => {
+            if (!p) return null;
+            // (The spell's or ability's own questions, then the pick: "target creature" is the same witness in every wording.)
+            if (yes) for (let i = 1; i <= 6; i++) if (p['additionalCostLabel' + (i > 1 ? i : '')]) Battlefield.setAdditionalCostPaid(p.id, true, i);
+            Battlefield._invalidate();
+            if (t === text) told = told || !!p.additionalCostLabel || Battlefield.effects.some(e => e.sourceId === p.id && e.asLongAsCondition);
+            const kindOf = getTargetPickerKind(p.id, Battlefield.getAllFinalStates().get(p.id)).kind;
+            if (kindOf === 'none' && pick != null) return null;
+            if (pick != null) {
+              const ids = ((getTargetCandidates(p.id, { kind: kindOf, slot: 0, slotIndex: 0 }) || {}).candidates || []).map(x => x.id);
+              if (!ids.includes(witnessIds[pick])) return null;
+              kindOf === 'multi' ? Battlefield.setMultiTarget(p.id, 0, witnessIds[pick]) : kindOf === 'slotted' ? Battlefield.setSlottedTarget(p.id, 0, witnessIds[pick]) : Battlefield.setTarget(p.id, witnessIds[pick]);
+              Battlefield._invalidate();
+            }
+            return JSON.stringify(boardSig(kind === 'spell' ? null : c.id));
+          };
+          if (kind === 'spell') return use(c);
+          return fireAbility(c, ab, kind, t, Battlefield.getAllFinalStates(), null, use);
+        };
+        const fresh = (pick) => {
+          let c;
+          if (kind === 'spell' && setup) {
+            c = put(t); const sp = c; if (setup.held && pick != null) setup.held(witnessIds[pick]); setup(sp);
+            Battlefield.removePermanent(sp.id);
+            c = Battlefield.addSpell(withOracle(card, faceIndex, t), { suppressPrompt: true, controller: 'player_0', owner: 'player_0', xValue: X_VALUE });
+          } else { c = put(kind === 'spell' ? t : W); if (setup) { if (setup.held && pick != null) setup.held(witnessIds[pick]); setup(c); } }
+          Battlefield._invalidate();
+          return read(c, pick);
+        };
+        const list = [];
+        if (/\btarget\b/i.test(text)) for (const i of picks) list.push(fresh(i));
+        else list.push(fresh(null));
+        return list;
+      };
+      // (Four witnesses of each side; all of them when the condition is about the one picked.)
+      const half = witnessIds.length / 2, own = /^(?:it|that (?:creature|permanent))\b/i.test(two.cond);
+      const picks = witnessIds.map((_, i) => i).filter(i => own ? i % 2 === 0 || i % half < 12 : i % half < 4);
+      const row = { k: 'instead', what: two.cond, verdict: 'ok', hit: '' };
+      const judge = (yes, setup) => {
+        const U = boards(text, yes, setup), A = boards(two.A, false, setup), B = boards(two.B, false, setup);
+        let neither = 0, asA = 0, asB = 0;
+        U.forEach((u, i) => {
+          if (u == null && A[i] == null) return;
+          if (u === A[i] && u === B[i]) return;
+          if (u === B[i]) asB++; else if (u === A[i]) asA++; else neither++;
+        });
+        return { neither, asA, asB };
+      };
+      const plain = judge(false, null);
+      if (plain.neither) Object.assign(row, { verdict: 'unread', hit: 'as neither sentence alone' });
+      else if (!plain.asB) {
+        let now = judge(true, null);
+        if (!now.neither && !now.asB) {
+          const su = conditionSetup('This creature gets +1/+1 as long as ' + two.cond + '.', shortName, card);
+          if (su) { su.failed = false; now = judge(true, su); row.condition = su.what.join('; '); if (su.failed && !now.asB) now = null; } else now = null;
+        }
+        if (!now) { if (told) row.verdict = 'inert'; else Object.assign(row, { verdict: 'unread', hit: 'neither judged nor asked' }); }
+        else if (now.neither) Object.assign(row, { verdict: 'unread', hit: 'as neither sentence alone, once the condition is true' });
+        else if (!now.asB) Object.assign(row, { verdict: 'nobody', hit: 'never replaced' });
+      }
+      out.push({ ctx: kind, text, rows: [row] });
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: '"instead"', verdict: 'error', msg: String(e && e.message) }] }); }
   finally { witnessBoard = false; extraW = []; }
   return out;
 }
@@ -4200,6 +4329,7 @@ function countsFace(card, faceIndex) {
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
+      const inst = insteadFace(card, fi); if (inst.length) rec.subject = (rec.subject || []).concat(inst);
       const amts = amountFace(card, fi); if (amts.length) rec.subject = (rec.subject || []).concat(amts);
       const named = triggerNamesFace(card, fi); if (named.length) rec.subject = (rec.subject || []).concat(named);
       print('@@SWEEP ' + JSON.stringify(rec));
