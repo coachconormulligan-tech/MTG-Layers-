@@ -1,0 +1,94 @@
+{
+ "name": "The Ring tempts you — the emblem gains an ability each time, and the creature chosen is legendary",
+ "notes": "Two spells, two abilities; the opponent's creatures are not offered.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Birthday Escape",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  },
+  {
+   "add": "Claim the Precious",
+   "spell": true,
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "traits": {
+     "$includes": [
+      "Ring-bearer",
+      "Can't be blocked by creatures with greater power"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "supertypes": [
+     "Legendary"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "supertypes": []
+   }
+  },
+  {
+   "perm": "The Ring",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+     ],
+     "$excludes": [
+      "Whenever your Ring-bearer deals combat damage to a player, each opponent loses 3 life."
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Claim the Precious",
+    "kind": "ring"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Runeclaw Bear"
+   ]
+  }
+ ]
+}

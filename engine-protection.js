@@ -40,6 +40,8 @@ function _parseOneProtectionClause(clauseRaw) {
   // "each mana value other than 3" (Haktos the Unscarred once chosen).
   const notValue = x.match(/^each mana value other than (\d+)$/);
   if (notValue) return { kind: 'notManaValue', value: parseInt(notValue[1], 10), raw: clauseRaw };
+  // "Wraiths you control have protection from Ring-bearers" (Lord of the Nazgûl).
+  if (/^ring-bearers?$/.test(x)) return { kind: 'ringBearer', value: null, raw: clauseRaw };
   // Multi-word phrases first
   if (x === 'everything') return { kind: 'everything', value: null, raw: clauseRaw };
   if (x === 'all colors' || x === 'each color')
@@ -212,6 +214,7 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
     case 'all_colors': return sColors.length > 0;
     case 'monocolored': return sColors.length === 1;
     case 'multicolored': return sColors.length >= 2;
+    case 'ringBearer': return _isRingBearer(realSourceState);
     case 'color': return sColors.includes(p.value);
     case 'cardType': return sTypes.includes(p.value);
     case 'subtype':
@@ -318,6 +321,7 @@ function _formatProtectionEntry(p) {
     case 'multicolored': return 'protection from multicolored';
     case 'colorless': return 'protection from colorless';
     case 'notSubtype': return `protection from non-${p.value} creatures`;
+    case 'ringBearer': return 'protection from Ring-bearers';
     case 'everything': return 'protection from everything';
     case 'parity': return `protection from ${p.value} mana values`;
     case 'notManaValue': return `protection from each mana value other than ${p.value}`;

@@ -1,0 +1,59 @@
+{
+ "name": "Terisiare's Devastation — \"each artifact you control\" is counted for the opponent's creatures too",
+ "notes": "It counted the opponent's own artifacts for them.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Sol Ring",
+   "controller": "p2",
+   "as": "q"
+  },
+  {
+   "add": "Mox Opal",
+   "controller": "p2",
+   "as": "q2"
+  },
+  {
+   "add": "Terisiare's Devastation",
+   "opts": {
+    "xValue": 0
+   },
+   "spell": true,
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  }
+ ]
+}

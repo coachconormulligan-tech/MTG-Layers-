@@ -1,0 +1,41 @@
+{
+ "name": "Gandalf, Friend of the Shire — the condition is read off the board",
+ "notes": "Another creature was chosen.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Gandalf, Friend of the Shire",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Birthday Escape",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "triggerCondition": {
+    "perm": "Gandalf, Friend of the Shire",
+    "trigger": 2
+   },
+   "is": true
+  }
+ ]
+}

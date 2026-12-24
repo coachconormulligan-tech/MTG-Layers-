@@ -1075,6 +1075,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   let oracleRaw = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard);
   // (There are no teams on this board: your team is you — Sylvia Brightspear, Dwarven Lightsmith.)
   oracleRaw = oracleRaw.replace(/\byour team controls\b/gi, 'you control');
+  // "Your Ring-bearer is legendary and can't be blocked by …" (The Ring): a group of one, or of none.
+  oracleRaw = oracleRaw.replace(/^your ring-bearer is legendary and can't\b/gim, "Ring-bearing permanents you control are legendary and can't");
 
   // "Defending player faces a villainous choice — That player sacrifices a creature …, or you gain control of a creature of your choice that
   // player controls until end of turn. If you gain control of a creature this way, tap it, and it's attacking" (Midnight Crusader Shuttle):
@@ -8543,6 +8545,21 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Masked Inquisitor; "at end of combat"). How long it stays out ("until this enchantment leaves the battlefield" - Oubliette) is
   // the player's: removing the fired ability phases it back in.
   const _phaseFired = permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell;
+  // --- "The Ring tempts you" (CR 701.54) ---
+  // Done, not kept: a marker that applies to nothing and says that this spell, fired ability or Saga's chapter tempts its controller (cards-ring.js).
+  if (/\bthe ring tempts you\b/i.test(oracle)) {
+    const unquoted = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));
+    for (const tm of unquoted.matchAll(/\bthe ring tempts you\b/gi)) {
+      const before = unquoted.slice(0, tm.index), onSaga = _onSagaChapterLine(tm.index);
+      if ((!_phaseFired && !onSaga) || /\b(?:when|whenever)\s+$/i.test(before)) continue;
+      // ("That player loses the game if the Ring has tempted you four or more times this game. Otherwise, the Ring tempts you.")
+      const unless = /\bif the ring has tempted you (\w+) or more times this game\.\s+otherwise,\s+$/i.exec(before);
+      const cond = !unless && _getConditionForSentence(tm.index);
+      pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 }, { appliesTo: null, scope: 'targeted', selfTarget: true }, 'The Ring tempts you.',
+        { _oraclePos: tm.index, _ringMarker: true, ...(unless ? { _ringUnless: WORD_TO_NUM[unless[1].toLowerCase()] || 4 } : {}), ...(cond ? { asLongAsCondition: cond } : {}),
+          ...(onSaga ? { _ringChapters: _sagaLineChapters.get(oracle.slice(0, tm.index).split('\n').length - 1) || [1] } : {}) });
+    }
+  }
   if (_phaseFired || (_sagaLineThresholds.size && !permanent.isManualEffect)) {
     const masked = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));
     // (Commas inside the subject - "Target artifact, creature, or land phases out" (Reality Ripple) - but not ", then it phases out", which is the

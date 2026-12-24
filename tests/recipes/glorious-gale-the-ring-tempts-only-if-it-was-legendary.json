@@ -1,0 +1,46 @@
+{
+ "name": "Glorious Gale — \"if it was a legendary spell\" is asked, and at No nobody is tempted",
+ "notes": "No emblem, so the creature is not legendary.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Glorious Gale",
+   "spell": true,
+   "as": "g"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Ring-bearer"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "supertypes": []
+   }
+  }
+ ]
+}

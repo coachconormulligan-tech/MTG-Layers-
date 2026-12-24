@@ -17,6 +17,7 @@ const DEFAULT_GAME_STATE = {
   hasEnduringStory: false,
   hasMaxSpeed: false,
   hasCompletedDungeon: false,
+  ringTempts: 0,
   poisonCounters: 0,
   experienceCounters: 0,
   customCounters: {},
@@ -3923,7 +3924,7 @@ const Battlefield = {
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); }
+    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
     return true;
   },
 
@@ -3931,13 +3932,14 @@ const Battlefield = {
     this._invalidate();
     const perm = this.getPermById(permId);
     if (!perm || !perm.counters) return;
-    perm.counters[counterType] = Math.max(0, (perm.counters[counterType] || 0) - count);
+    const had = perm.counters[counterType] || 0;
+    perm.counters[counterType] = Math.max(0, had - count);
     if (perm.counters[counterType] === 0) {
       delete perm.counters[counterType];
       if (perm.counterTimestamps) delete perm.counterTimestamps[counterType];
     }
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); }
+    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); this._applyChapterRing(perm, had); }
   },
 
   _syncCounterEffects(permId) {
@@ -4222,7 +4224,7 @@ const Battlefield = {
       owner: p.owner || 'player_0', controller: p.owner || 'player_0', isToken: !!p.isToken, isFaceDown: !!p.isFaceDown,
       // ("Tap up to one untapped creature you control" — Nihiloor — reads tapped off these.)
       tapped: !!p.tapped, traits: [...(p.traits || [])], counters: { ...(p.counters || {}) },
-      permId: p.id, attackingPlayerId: p.attackingPlayerId || null, blockingId: p.blockingId || null, pairedWith: p.pairedWith || null,
+      permId: p.id, attackingPlayerId: p.attackingPlayerId || null, blockingId: p.blockingId || null, pairedWith: p.pairedWith || null, ringBearerOf: p.ringBearerOf || null,
       isCommander: this.isCommander(p.id) || (this.getStack(p.id) || []).some(id => this.isCommander(id)),
       phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
@@ -4474,6 +4476,11 @@ const Battlefield = {
 
   addEmblem(card) {
     this._invalidate();
+    // (The Ring found by a search: its player is tempted once more, as nobody has a second such emblem.)
+    if (_isRingEmblem(card) && !this._restoringBoard && card.oracle_text !== RING_ABILITIES[0]) {
+      this.temptWithRing(this.activePlayerId);
+      return this.getPermById((this.emblems.find(em => _isRingEmblem(em.card)) || {}).permId);
+    }
     const face = card.card_faces ? card.card_faces[0] : card;
     const imageUri = face.image_uris?.normal || card.image_uris?.normal || '';
     const name = card.name || face.name || '';
@@ -4504,6 +4511,8 @@ const Battlefield = {
     this._invalidate();
     const emblem = this.emblems[index];
     if (emblem) {
+      // (Without The Ring, its player was never tempted.)
+      if (_isRingEmblem(emblem.card)) this.gameState.ringTempts = (this.gameState.ringTempts || 0) - this.ringTempted(this.activePlayerId);
       this.permanents = this.permanents.filter(p => p.id !== emblem.permId);
       this.effects = this.effects.filter(e => e.sourceId !== emblem.permId);
     }
@@ -4616,6 +4625,7 @@ const Battlefield = {
         attackingPlayerId: p.attackingPlayerId || undefined,
         blockingId: p.blockingId || undefined,
         pairedWith: p.pairedWith || undefined,
+        ringBearerOf: p.ringBearerOf || undefined,
         enteredWith: p.enteredWith ? { ...p.enteredWith } : undefined,
         timesAttackedThisTurn: p.timesAttackedThisTurn || undefined,
         counters: { ...(p.counters || {}) },
@@ -4831,6 +4841,7 @@ const Battlefield = {
     // (A board saved before the combat rules, Conor 2026-12-05, may have an attacker on another player's turn or a blocker nothing attacks: dropped as it is opened.)
     // (A duration saved as begun may be over on the board as it reads now; an ended one stays ended.)
     this.syncDurations();
+    this.syncRing();
     this.syncCombat();
     return out;
   },
@@ -4964,8 +4975,9 @@ const Battlefield = {
       for (const e of this.effects) if (e.sourceId === np.id && !e._isCounterEffect) e.timestamp = r.timestamp;
     }
 
-    // Which attacker each blocker blocks and which creatures are paired, once every permanent has its new id.
+    // Which attacker each blocker blocks, which creatures are paired and whose Ring-bearer one is, once every permanent has its new id.
     for (const r of data.perms || []) {
+      if (r.ringBearerOf && this.getPermById(idMap[r.id])) this.getPermById(idMap[r.id]).ringBearerOf = r.ringBearerOf;
       const paired = r.pairedWith && this.getPermById(idMap[r.id]);
       if (paired && idMap[r.pairedWith]) paired.pairedWith = idMap[r.pairedWith];
       const np = r.blockingId && this.getPermById(idMap[r.id]);

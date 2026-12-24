@@ -14,69 +14,6 @@
   "error": null
  },
  {
-  "name": "Creepy Puppeteer",
-  "face": 0,
-  "unit": "trigger 1",
-  "code": "rt-picker",
-  "diffs": [
-   {
-    "path": "effects",
-    "before": "{\"_autoTargetSource\":true,\"_pronounTarget\":true,\"affectsSelf\":true,\"desc\":\"that creature have base P/T 4/3. Applies to: this permanent (self)\",\"isSpellEffect\":true,\"layer\":\"7b\",\"ownerId\":\"player_0\",\"params\":{\"power\":4,\"toughness\":3},\"scope\":\"targeted\",\"sourceName\":\"Creepy Puppeteer (trigger)\",\"targetId\":\"<Creepy Puppeteer @player_0>\",\"type\":\"set_pt\"}",
-    "after": null
-   },
-   {
-    "path": "effects",
-    "before": null,
-    "after": "{\"_nonTargetingSelection\":true,\"affectsSelf\":true,\"desc\":\"Another target attacking creature have base P/T 4/3. Applies to: Creature attacking\",\"isSpellEffect\":true,\"layer\":\"7b\",\"ownerId\":\"player_0\",\"params\":{\"power\":4,\"toughness\":3},\"scope\":\"targeted\",\"sourceName\":\"Creepy Puppeteer (trigger)\",\"targetId\":\"<Creepy Puppeteer @player_0>\",\"type\":\"set_pt\"}"
-   },
-   {
-    "path": "fields._excludeAbilitySource",
-    "before": null,
-    "after": "true"
-   },
-   {
-    "path": "fields._nonTargetingSelection",
-    "before": null,
-    "after": "true"
-   },
-   {
-    "path": "fields.oracleText",
-    "before": "\"You may have that creature's base power and toughness become 4/3 until end of turn.\"",
-    "after": "\"Another target attacking creature you control has base power and toughness 4/3 until end of turn.\""
-   },
-   {
-    "path": "lists.info.hasTargeted",
-    "before": null,
-    "after": "true"
-   },
-   {
-    "path": "lists.kind",
-    "before": "\"none\"",
-    "after": "\"single\""
-   },
-   {
-    "path": "lists.single",
-    "before": null,
-    "after": "[\"Audit Captain @player_0\"]"
-   }
-  ],
-  "error": null
- },
- {
-  "name": "Galadriel, Elven-Queen",
-  "face": 0,
-  "unit": "trigger 0 (vote dominion)",
-  "code": "rt-field",
-  "diffs": [
-   {
-    "path": "fields.oracleText",
-    "before": "\"If dominion gets more votes, the Ring tempts you, then you put a +1/+1 counter on your Ring-bearer.\"",
-    "after": "\"The Ring tempts you, then you put a +1/+1 counter on your Ring-bearer.\""
-   }
-  ],
-  "error": null
- },
- {
   "name": "Sunfrill Imitator",
   "face": 0,
   "unit": "trigger 0",

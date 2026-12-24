@@ -1,0 +1,59 @@
+{
+ "name": "Frodo, Sauron's Bane — the fourth time the Ring no longer tempts",
+ "notes": "Tempted three times before: the fired ability is the fourth.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Frodo, Sauron's Bane",
+   "as": "f"
+  },
+  {
+   "call": [
+    "temptWithRing",
+    "player_0",
+    3
+   ]
+  },
+  {
+   "fire": "@f",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@f",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "fire": "@f",
+   "trigger": 2,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "The Ring",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever your Ring-bearer deals combat damage to a player, each opponent loses 3 life."
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Frodo, Sauron's Bane (trigger)",
+    "kind": "ring"
+   },
+   "are": [
+    "Frodo, Sauron's Bane"
+   ]
+  }
+ ]
+}

@@ -105,10 +105,11 @@ function _sigVal(v) {
 }
 // What the layer probe compares: the effects without the inert ones that only carry a picker or
 // track an attachment (never applied, engine-deps.js).
-const _isInertEffect = (e) => !!(e._isAttachTracker || e._isAttachHolder || e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._playerRule);
+const _isInertEffect = (e) => !!(e._isAttachTracker || e._isAttachHolder || e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._ringMarker || e._playerRule);
 function layerSigs(effs) { return effectSigs(effs.filter(e => !_isInertEffect(e))); }
 function effectSigs(effs) {
-  return effs.map(e => [e.layer, e.type, e.scope, e.selfTarget ? 'self' : '', e.asLongAsCondition ? 'cond' : '',
+  // (What the emblem The Ring gives is the emblem's, not the sentence's that tempts: ringFace.)
+  return effs.filter(e => !/^emblem_/.test(e.sourceId || '')).map(e => [e.layer, e.type, e.scope, e.selfTarget ? 'self' : '', e.asLongAsCondition ? 'cond' : '',
     e.duration || '', _sigVal(e.params || {})].join('|')).sort().join('\n');
 }
 
@@ -2936,6 +2937,50 @@ function laterFace(card, faceIndex) {
   return out;
 }
 
+/* ─── "The Ring tempts you" tempts ───
+   Every spell, ability as fired and Saga's chapter with these words must tempt its controller, once for each time they are there, when all the site
+   asks about it is answered Yes; then the creature chosen is legendary, and removing the spell or ability takes the temptation back. One said under an
+   "if …" of its own ("If it was a legendary spell, the Ring tempts you") tempts nobody while that is answered No. */
+function ringFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  const plain = (t) => t.replace(/"[^"]*"/g, '""'), said = (t) => (plain(t).match(/(?<!\b(?:when|whenever) )\bthe Ring tempts you\b/gi) || []).length;
+  // (Not the emblem's own card, nor the marker card on its back.)
+  if (!said(W) || /^The Ring(?: \/\/ |$)/.test(card.name || '')) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || ''), isSaga = /\bSaga\b/.test(face.type_line || '');
+  const row = (ctx, text, bad) => out.push({ ctx, text, rows: [{ k: 'the Ring', what: 'the Ring tempts you', verdict: bad ? 'nobody' : 'ok', hit: bad || '' }] });
+  const judge = (p, times, asks) => {
+    const me = 'player_0', toggles = [1, 2, 3, 4, 5, 6].filter(n => p['additionalCostLabel' + (n > 1 ? n : '')]);
+    if (asks && Battlefield.ringTempted(me)) return 'it tempts before its question is answered';
+    for (const n of toggles) Battlefield.setAdditionalCostPaid(p.id, true, n);
+    if (Battlefield.ringTempted(me) !== times) return `it tempts ${Battlefield.ringTempted(me)} times, not ${times}`;
+    const c = getRingCandidates(ringTemptedBy(p.id) || '?')[0];
+    if (!c) return 'its row lists no creature';
+    Battlefield.setRingBearer(me, c.id);
+    if (!(Battlefield.getAllFinalStates().get(c.id).supertypes || []).includes('Legendary')) return 'the creature chosen is not legendary';
+    if (!isSaga) { Battlefield.removePermanent(p.id); if (Battlefield.ringTempted(me)) return 'removed, it still tempts'; }
+    return '';
+  };
+  // ("If you don't control a Ring-bearer" is read off the board, which has none: it is not asked.)
+  const ownIf = (t) => /\bif (?!you don't control a Ring-bearer)[^.]*, the Ring tempts you\b/i.test(plain(t));
+  witnessBoard = true;
+  try {
+    const c = addCard(card, faceIndex, isSpell);
+    if (isSpell) row('spell', W, judge(c, said(W), ownIf(W)));
+    else if (isSaga) {
+      const each = W.split('\n').filter(l => said(l)).reduce((n, l) => n + (l.split('\u2014')[0].match(/[IVX]+/g) || []).length, 0);
+      for (let i = 0; i < 6; i++) Battlefield.addCounter(c.id, 'lore');
+      row('static', W, judge(c, each, false));
+    } else {
+      const states = Battlefield.getAllFinalStates(), abs = states.get(c.id).abilities;
+      for (const [kind, list] of [['trigger', Battlefield.extractTriggeredAbilities(abs)], ['activated', Battlefield.extractActivatedAbilities(abs)]])
+        for (const ab of list) for (const text of ab.options || [ab.effectText]) if (said(text)) fireAbility(c, ab, kind, text, states, null, (p) => { if (p) row(kind, text, judge(p, said(text), ownIf(text))); });
+      if (!out.length && !/^(?:[^:]*\bgraveyard: )/im.test(W)) row('card', W, 'no ability with these words is fired');
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'the Ring', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
 /* ─── What a card chooses as it enters is asked for, and does nothing before it is chosen ───
    "As this creature enters, choose another creature you control. … The chosen creature gets +3/+3" (Tyrannical Pitlord): the static lines
    about what was chosen reach no witness before the choice is made (CR 607.5a), and once it is made some choice the site offers must change
@@ -3517,7 +3562,7 @@ const UNREAD_ELSEWHERE = /\bcards?\b(?! named)|^(?:[a-z ]*\b)?(?:players?|spells
 function unreadWordFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex), out = [];
   const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
-  const heard = new Map(), marker = (e) => e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._playerRule;
+  const heard = new Map(), marker = (e) => e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._ringMarker || e._playerRule;
   let ctx = 'card';
   const listen = (read) => { globalThis._unreadWordHook = (w, t) => { if (!heard.has(ctx + '|' + t)) heard.set(ctx + '|' + t, { ctx, w, t }); }; try { read(); } finally { globalThis._unreadWordHook = null; } };
   const ask = (effs, holder) => {
@@ -3649,7 +3694,8 @@ function amountFace(card, faceIndex) {
   if (!said.test(W) || !AMOUNT_STEPS.some(([re]) => re.test(W))) return out;
   const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
   // Only a sentence whose number shows on the board: a size, a bonus, or how many targets.
-  const shows = (s) => said.test(s) && /[+-]X\/|\/[+-]X|\bX\/X\b|\bup to X\b|\b(?:power|toughness) (?:is|are)(?: each)? equal to|[+-]\d+\/[+-]\d+(?: until end of turn)? for each\b/i.test(s);
+  // (Not a number inside a quote, which is a token's or what another permanent gets: Urza's Command.)
+  const shows = (q) => { const s = q.replace(/"[^"]*"/g, '""'); return said.test(s) && /[+-]X\/|\/[+-]X|\bX\/X\b|\bup to X\b|\b(?:power|toughness) (?:is|are)(?: each)? equal to|[+-]\d+\/[+-]\d+(?: until end of turn)? for each\b/i.test(s); };
   const put = (step) => {
     const c = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
     if (/\bAura\b/.test(face.type_line || '') && !isSpell) Battlefield.setTarget(c.id, witnessIds[0]);
@@ -3685,7 +3731,7 @@ function amountFace(card, faceIndex) {
         for (const ab of list) if (!ab.options && shows(ab.effectText)) units.push([kind, ab.effectText, ab]);
       }
       const fired = units.map(u => u[2].fullText).join('\n');
-      for (const s of W.split(/\n|(?<=\.)\s+/)) if (shows(s) && !/"/.test(s) && !fired.includes(s) && !/^(?:when|whenever|at|if)\b|^[^"]*:/i.test(s)) units.push(['static', s, null]);
+      for (const s of W.split(/\n|(?<=\.)\s+/)) if (shows(s) && !/"/.test(s) && !fired.includes(s) && !/^(?:when|whenever|at|if)\b|^[^"]*:/i.test(_stripAbilityWord(s))) units.push(['static', s, null]);
     }
     for (const [kind, text, ab] of units) {
       const words = (text.match(said) || [''])[0], stepOf = AMOUNT_STEPS.find(([re]) => re.test(words));
@@ -4900,6 +4946,7 @@ function countsFace(card, faceIndex) {
       const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
       const though = asThoughFace(card, fi); if (though.length) rec.subject = (rec.subject || []).concat(though);
       const after = laterFace(card, fi); if (after.length) rec.subject = (rec.subject || []).concat(after);
+      const ring = ringFace(card, fi); if (ring.length) rec.subject = (rec.subject || []).concat(ring);
       const chosen = choiceFace(card, fi); if (chosen.length) rec.subject = (rec.subject || []).concat(chosen);
       const req = requirementFace(card, fi); if (req.length) rec.subject = (rec.subject || []).concat(req);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);

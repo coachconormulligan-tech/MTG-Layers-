@@ -126,6 +126,18 @@ function renderPairSelect(permId) {
 }
 function setPaired(permId, otherId) { Battlefield.setPaired(permId, otherId || null); _evaluateAndRender(); }
 
+/* The Ring: whom the player a spell or ability tempted chooses as their Ring-bearer (cards-ring.js). */
+function renderRingSelect(playerId, labelled) {
+  const options = playerId ? getRingCandidates(playerId) : [];
+  if (!options.length) return '';
+  const states = Battlefield.getAllFinalStates();
+  return `<select class="ts-target-select" ${labelled ? 'data-no-pick' : ''} onchange="setRingBearer('${playerId}', this.value)" onclick="event.stopPropagation()">
+    <option value="">${labelled ? 'None' : 'Ring-bearer\u2026'}</option>
+    ${options.map(t => `<option value="${t.id}" ${t.ringBearerOf === playerId ? 'selected' : ''}>${t.ringBearerOf === playerId && !labelled ? 'Ring-bearer: ' : ''}${escapeHtml(_refPermDisplayName(t, states))}</option>`).join('')}
+  </select>`;
+}
+function setRingBearer(playerId, permId) { Battlefield.setRingBearer(playerId, permId || null); _evaluateAndRender(); }
+
 /* The card "last chosen" among those exiled with a permanent (Koh, the Face Stealer). */
 function renderChosenExileSelect(permId) {
   const perm = Battlefield.getPermById(permId);
@@ -276,7 +288,7 @@ function _pickList() {
 }
 
 function decorateTargetPicks() {
-  document.querySelectorAll('select.ts-target-select').forEach(sel => {
+  document.querySelectorAll('select.ts-target-select:not([data-no-pick])').forEach(sel => {
     if (sel.nextElementSibling && sel.nextElementSibling.classList.contains('ts-pick-btn')) return;
     if (!_pickKeys(sel).length) return;
     const btn = document.createElement('button');

@@ -304,6 +304,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   // sentence's, not the granted ability's.
   for (const e of effects) {
     const p = e.params;
+    if (/ring-bearing/i.test(e.desc || '')) e.desc = e.desc.replace(/ring-bearing permanents you control/gi, 'Your Ring-bearer');
     if (e.type === EFFECT_TYPE.ADD_ABILITY && /[a-z\d)],$/i.test(p.ability || '')) p.ability = p.ability.replace(/,$/, '.');
     // ("Protection From White", where every word of a keyword was given a capital.)
     if (e.type === EFFECT_TYPE.ADD_ABILITY && /^(?:Protection|Hexproof) From /.test(p.ability || '')) p.ability = p.ability.charAt(0) + p.ability.slice(1).toLowerCase();

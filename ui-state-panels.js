@@ -138,6 +138,12 @@ function _adjustGameStat(key, delta) {
   _gsCommit();
 }
 
+// How often the Ring has tempted the open player (cards-ring.js).
+function _adjustRing(delta) {
+  Battlefield.temptWithRing(Battlefield.activePlayerId, delta);
+  _gsCommit();
+}
+
 function _setStartingLife(value) {
   Battlefield.gameState.startingLife = parseInt(value) || 0;
   _gsCommit();
@@ -222,6 +228,8 @@ function renderGameStatePanel() {
     + yesNo('Enduring story', gs.hasEnduringStory, 'toggleEnduringStory')
     + yesNo('Max speed', gs.hasMaxSpeed, 'toggleMaxSpeed')
     + yesNo('Completed a dungeon', gs.hasCompletedDungeon, 'toggleCompletedDungeon')
+    + row('Tempted by the Ring', _stepHtml(Battlefield.ringTempted(Battlefield.activePlayerId), '_adjustRing(-1)', '_adjustRing(1)'))
+    + (Battlefield.ringTempted(Battlefield.activePlayerId) ? row('Ring-bearer', renderRingSelect(Battlefield.activePlayerId, true) || '<span class="gs-label">No creature</span>') : '')
     + stat('Poison counters', 'poisonCounters')
     + stat('Experience counters', 'experienceCounters')
     + row('Starting life', `<input type="number" class="gs-input" inputmode="numeric" value="${gs.startingLife}" min="0" onchange="_setStartingLife(this.value)">`)

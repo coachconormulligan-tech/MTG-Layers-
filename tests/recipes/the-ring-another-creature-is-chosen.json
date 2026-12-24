@@ -1,0 +1,70 @@
+{
+ "name": "The Ring — another creature chosen is the only Ring-bearer",
+ "notes": "Relentless Rohirrim and Uruk-hai Berserker each tempt as they enter.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Uruk-hai Berserker",
+   "as": "u"
+  },
+  {
+   "fire": "@u",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  },
+  {
+   "add": "Relentless Rohirrim",
+   "as": "r"
+  },
+  {
+   "fire": "@r",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Ring-bearer"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Relentless Rohirrim",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Ring-bearer"
+     ]
+    }
+   }
+  }
+ ]
+}

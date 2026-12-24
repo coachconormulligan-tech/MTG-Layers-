@@ -1,0 +1,728 @@
+{
+ "name": "Frodo, Adventurous Hobbit — \"if you gained 3 or more life this turn\" is asked, and at No the Ring does not tempt you",
+ "notes": "Tempted twice before.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Frodo, Adventurous Hobbit",
+    "as": "f"
+   },
+   {
+    "call": [
+     "temptWithRing",
+     "player_0",
+     2
+    ]
+   },
+   {
+    "fire": "@f",
+    "trigger": 2,
+    "as": "x"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "The Ring",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+     ],
+     "$excludes": [
+      "Whenever your Ring-bearer becomes blocked by a creature, that creature's controller sacrifices it at end of combat."
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "328df403-7428-4b17-bdd1-9759fc0f32d8",
+     "oracle_id": "58ee8c10-7be8-4889-944d-13cae0a4166d",
+     "multiverse_ids": [
+      620632
+     ],
+     "mtgo_id": 113204,
+     "arena_id": 103609,
+     "tcgplayer_id": 498470,
+     "cardmarket_id": 716202,
+     "name": "Frodo, Adventurous Hobbit",
+     "lang": "en",
+     "released_at": "2023-06-23",
+     "uri": "https://api.scryfall.com/cards/328df403-7428-4b17-bdd1-9759fc0f32d8",
+     "scryfall_uri": "https://scryfall.com/card/ltc/2/frodo-adventurous-hobbit?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:14:01Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.jpg?1783916041",
+      "normal": "https://cards.scryfall.io/normal/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.jpg?1783916041",
+      "large": "https://cards.scryfall.io/large/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.jpg?1783916041",
+      "png": "https://cards.scryfall.io/png/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.png?1783916041",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.jpg?1783916041",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.jpg?1783916041",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.webp?1783916041",
+      "grid": "https://cards.scryfall.io/grid/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.webp?1783916041",
+      "display": "https://cards.scryfall.io/display/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.webp?1783916041",
+      "art": "https://cards.scryfall.io/art/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.webp?1783916041",
+      "crop": "https://cards.scryfall.io/crop/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.webp?1783916041",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.jpg?1783916041"
+     },
+     "mana_cost": "{W}{B}",
+     "cmc": 2,
+     "type_line": "Legendary Creature — Halfling Scout",
+     "oracle_text": "Partner with Sam, Loyal Attendant\nVigilance\nWhenever Frodo attacks, if you gained 3 or more life this turn, the Ring tempts you. Then if Frodo is your Ring-bearer and the Ring has tempted you two or more times this game, draw a card.",
+     "power": "1",
+     "toughness": "3",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [
+      "Partner with",
+      "Vigilance",
+      "Partner"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "cfdfa303-2578-455b-929c-a217a0261bb3",
+       "component": "combo_piece",
+       "name": "Sam, Loyal Attendant",
+       "type_line": "Legendary Creature — Halfling Peasant",
+       "uri": "https://api.scryfall.com/cards/cfdfa303-2578-455b-929c-a217a0261bb3"
+      },
+      {
+       "object": "related_card",
+       "id": "a223c85f-3952-40d0-88d4-d5c3e8cd864d",
+       "component": "combo_piece",
+       "name": "Frodo, Adventurous Hobbit",
+       "type_line": "Legendary Creature — Halfling Scout",
+       "uri": "https://api.scryfall.com/cards/a223c85f-3952-40d0-88d4-d5c3e8cd864d"
+      },
+      {
+       "object": "related_card",
+       "id": "7215460e-8c06-47d0-94e5-d1832d0218af",
+       "component": "combo_piece",
+       "name": "The Ring // The Ring Tempts You",
+       "type_line": "Emblem // Card",
+       "uri": "https://api.scryfall.com/cards/7215460e-8c06-47d0-94e5-d1832d0218af"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e567c19c-0fe4-446e-a7bf-fce8a150cd2e",
+     "set": "ltc",
+     "set_name": "Tales of Middle-earth Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/e567c19c-0fe4-446e-a7bf-fce8a150cd2e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Altc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ltc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/328df403-7428-4b17-bdd1-9759fc0f32d8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A58ee8c10-7be8-4889-944d-13cae0a4166d&unique=prints",
+     "collector_number": "2",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Axel Sauerwald",
+     "artist_ids": [
+      "ce5cbff7-7a24-4125-b485-f835185a9fec"
+     ],
+     "illustration_id": "3df5c428-a8e8-4d05-b5b6-b227f7c66eaf",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 4824,
+     "prices": {
+      "usd": "0.33",
+      "usd_foil": "0.39",
+      "usd_etched": null,
+      "eur": "0.57",
+      "eur_foil": "0.51",
+      "tix": "2.00"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=620632&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrodo%252C%2BAdventurous%2BHobbit",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrodo%252C%2BAdventurous%2BHobbit",
+      "edhrec": "https://edhrec.com/route/?cc=Frodo%2C+Adventurous+Hobbit"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F498470%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=716202&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/113204?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_2_3",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 3,
+    "effectText": "The Ring tempts you. Then if this card is your Ring-bearer and the Ring has tempted you two or more times this game, draw a card.",
+    "askedIf": "you gained 3 or more life this turn",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Whenever this card attacks, if you gained 3 or more life this turn, the Ring tempts you. Then if this card is your Ring-bearer and the Ring has tempted you two or more times this game, draw a card.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Frodo, Adventurous Hobbit",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Halfling",
+        "Scout"
+       ],
+       "power": 1,
+       "toughness": 3,
+       "basePower": 1,
+       "baseToughness": 3,
+       "abilities": [
+        "Partner with Sam, Loyal Attendant",
+        "Vigilance",
+        "Whenever this card attacks, if you gained 3 or more life this turn, the Ring tempts you. Then if this card is your Ring-bearer and the Ring has tempted you two or more times this game, draw a card."
+       ],
+       "colors": [
+        "B",
+        "W"
+       ],
+       "manaValue": 2,
+       "manaCost": "{W}{B}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Partner with Sam, Loyal Attendant\nVigilance\nWhenever this card attacks, if you gained 3 or more life this turn, the Ring tempts you. Then if this card is your Ring-bearer and the Ring has tempted you two or more times this game, draw a card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Partner with Sam, Loyal Attendant",
+        "Vigilance",
+        "Whenever this card attacks, if you gained 3 or more life this turn, the Ring tempts you. Then if this card is your Ring-bearer and the Ring has tempted you two or more times this game, draw a card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "emblem_player_0_2",
+      {
+       "name": "The Ring",
+       "types": [
+        "Emblem"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Your Ring-bearer is legendary and can't be blocked by creatures with greater power.",
+        "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": true,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Your Ring-bearer is legendary and can't be blocked by creatures with greater power.\nWhenever your Ring-bearer attacks, draw a card, then discard a card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "permId": "emblem_player_0_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Your Ring-bearer is legendary and can't be blocked by creatures with greater power.",
+        "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Frodo, Adventurous Hobbit",
+       "imageUri": "https://cards.scryfall.io/small/front/3/2/328df403-7428-4b17-bdd1-9759fc0f32d8.jpg?1783916041",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Halfling",
+        "Scout"
+       ],
+       "printedPower": 1,
+       "printedToughness": 3,
+       "timestamp": 1
+      },
+      {
+       "id": "emblem_player_0_2",
+       "name": "The Ring",
+       "imageUri": "https://cards.scryfall.io/normal/front/7/2/7215460e-8c06-47d0-94e5-d1832d0218af.jpg",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isEmblem": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Emblem"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 2,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": [
+     {
+      "card": {
+       "name": "The Ring",
+       "layout": "emblem",
+       "type_line": "Emblem",
+       "oracle_text": "Your Ring-bearer is legendary and can't be blocked by creatures with greater power.\nWhenever your Ring-bearer attacks, draw a card, then discard a card.",
+       "colors": [],
+       "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/7/2/7215460e-8c06-47d0-94e5-d1832d0218af.jpg"
+       }
+      },
+      "id": "emblem_player_0_2",
+      "timestamp": 2
+     }
+    ]
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Frodo, Adventurous Hobbit",
+    "final": {
+     "name": "Frodo, Adventurous Hobbit",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Halfling",
+      "Scout"
+     ],
+     "power": 1,
+     "toughness": 3,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "Partner with Sam, Loyal Attendant",
+      "Vigilance",
+      "Whenever this card attacks, if you gained 3 or more life this turn, the Ring tempts you. Then if this card is your Ring-bearer and the Ring has tempted you two or more times this game, draw a card."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "The Ring",
+    "final": {
+     "name": "The Ring",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Emblem"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Your Ring-bearer is legendary and can't be blocked by creatures with greater power.",
+      "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "The Ring"
+   ],
+   "6": [
+    "The Ring"
+   ],
+   "7c": [
+    "Frodo, Adventurous Hobbit (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "The Ring",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "supertypes": [
+      "Legendary"
+     ]
+    }
+   },
+   {
+    "source": "The Ring",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can't be blocked by creatures with greater power",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Frodo, Adventurous Hobbit (trigger)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

@@ -569,13 +569,17 @@ function resolveVoteText(text, winners) {
   let out = text.replace(_VOTE_SENTENCE_RE, '')
     .replace(/\b(from\s+)?each \w+ with the most votes or tied for most votes/gi,
       (_, from) => list(winners, from ? 'from ' : ''));
+  // ("If another Elf entered …, starting with you, each player votes for …. If dominion gets more votes, …" (Galadriel, Elven-Queen): the
+  // trigger's own "if" stays in front of the outcome.)
+  const own = (out.match(/^if [^,.]+,\s+(?=If \w+ gets more votes\b)/i) || [''])[0];
+  out = out.slice(own.length);
   out = _splitSentencesOutsideQuotes(out).map(sentence => {
     const b = sentence.match(/^If (\w+) gets more votes( or the vote is tied)?,\s+([\s\S]+)$/i);
     if (!b) return sentence;
     const applies = winners.length === 1 ? winners[0] === b[1].toLowerCase() : !!b[2];
     return applies ? cap(b[3]) : '';
   }).filter(Boolean).join(' ');
-  return cap(out.trim());
+  return cap((own && out ? own + out.charAt(0).toLowerCase() + out.slice(1) : out).trim());
 }
 
 /* In a spell, give a pronoun-subject sentence an explicit target subject where the generic
@@ -789,6 +793,7 @@ function _branchIsContinuous(body) {
   // ("If the gift was promised, all permanents you control phase out, and until your next turn,
   // your life total can't change …" — Perch Protection: the life clause comes after.)
   if (/^[^,]+?\sphases? out\b/i.test(body) && !/^you\b/i.test(body)) return true;
+  if (/^the ring tempts you\b/i.test(body)) return true;
   return _BRANCH_CONTINUOUS_VERB_RE.test(body) && !/^you\b/i.test(body) && !/\blife\b|\bcounters?\b/i.test(body);
 }
 // The optional action a toggle is named after — "You may gain control of target permanent until
@@ -1719,6 +1724,8 @@ const _isBlocked = (st, all) => {
 };
 const _realSourceId = (srcId) => { const src = srcId && Battlefield.getPermById(srcId); return src ? src.abilitySourceId || src.id : srcId; };
 const GROUP_QUALITIES = [
+  // "Your Ring-bearer", as parseCardEffects writes it.
+  [/^ring-bearing (.+)$/, () => (st) => _isRingBearer(st), 1],
   // "Each creature that's a Barbarian, a Warrior, or a Berserker" (Lovisa Coldeyes).
   [/^(.+?) (?:that's|that is|that are) an? ([a-z'-]+(?:, an? [a-z'-]+)+,? or an? [a-z'-]+)$/, (m) => {
     const alts = m[2].split(/,? or an? |, an? /).map(a => buildAppliesToFromText(a).fn);
@@ -3157,8 +3164,8 @@ function triggerIf(sourcePermId, fullText, states) {
   // "If you attacked with exactly one other creature this combat" (Creepy Puppeteer): the creatures its controller attacks with now.
   const others = /^you attacked with exactly (one|two|three) other creatures? this combat$/i.exec(now);
   if (others && own) return { words, holds: [...states].filter(([id, st]) => id !== sourcePermId && st.controller === own.controller && (st.traits || []).includes('Attacking')).length === WORD_TO_NUM[others[1].toLowerCase()] };
-  // (Cast, kicked, crewed: how it came to be there is only known to the player. A Ring-bearer is not kept on the board.)
-  if (/\b(?:kicked|cast|bargained|crewed|ring-bearer)\b/i.test(now)) return { words, holds: null };
+  // (Cast, kicked, crewed: how it came to be there is only known to the player.)
+  if (/\b(?:kicked|cast|bargained|crewed)\b/i.test(now)) return { words, holds: null };
   const readWords = (w) => { try { return _readBoardCondition(w, sourcePermId); } catch (e) { return null; } };
   let read = readWords(now);
   const not = !read && /^it isn't (.+)$/i.exec(now), inner = not && readWords('it is ' + not[1]);

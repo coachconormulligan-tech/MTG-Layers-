@@ -1,0 +1,43 @@
+{
+ "name": "Frodo, Adventurous Hobbit — \"if you gained 3 or more life this turn\" is asked, and at No the Ring does not tempt you",
+ "notes": "Tempted twice before.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Frodo, Adventurous Hobbit",
+   "as": "f"
+  },
+  {
+   "call": [
+    "temptWithRing",
+    "player_0",
+    2
+   ]
+  },
+  {
+   "fire": "@f",
+   "trigger": 2,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "The Ring",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+     ],
+     "$excludes": [
+      "Whenever your Ring-bearer becomes blocked by a creature, that creature's controller sacrifices it at end of combat."
+     ]
+    }
+   }
+  }
+ ]
+}

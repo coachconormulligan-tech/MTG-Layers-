@@ -1,0 +1,51 @@
+{
+ "name": "Elrond, Lord of Rivendell — \"if this is the second time\" is asked",
+ "notes": "Answered Yes here.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Elrond, Lord of Rivendell",
+   "as": "e"
+  },
+  {
+   "fire": "@e",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@x",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Ring-bearer"
+     ]
+    }
+   }
+  }
+ ]
+}

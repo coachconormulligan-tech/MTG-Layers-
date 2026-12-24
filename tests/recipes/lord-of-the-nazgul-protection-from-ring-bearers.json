@@ -1,0 +1,64 @@
+{
+ "name": "Lord of the Nazgûl — a Ring-bearer's ability can't target your Wraiths",
+ "notes": "Timberwatch Elf is the Ring-bearer; the same creature could before.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Lord of the Nazgûl",
+   "as": "l"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Timberwatch Elf",
+   "as": "k"
+  },
+  {
+   "call": [
+    "temptWithRing",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@k"
+   ]
+  },
+  {
+   "fire": "@k",
+   "activated": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Lord of the Nazgûl",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from Ring-bearers"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Timberwatch Elf (activated)",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Timberwatch Elf"
+   ]
+  }
+ ]
+}

@@ -128,6 +128,7 @@ function renderTimestampPanel() {
       ${effInfo.hasCopyCard ? renderCopyTargetSelect(p.id) : ''}
       ${pickers ? pickers.lists : ''}
       ${p.isManualEffect || p.isSpell ? '' : renderPairSelect(p.id)}
+      ${renderRingSelect(ringTemptedBy(p.id))}
       <div class="ts-actions">
         ${effInfo.hasCopyToken ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openCopyModal('${p.id}')" title="Select copy source">Copy</button>` : ''}
         ${pickers ? pickers.buttons : ''}

@@ -1,0 +1,40 @@
+{
+ "name": "Frodo Baggins — nothing while another creature is the Ring-bearer",
+ "notes": "The rule waits for Frodo.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Frodo Baggins",
+   "as": "f"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@f",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Frodo Baggins",
+   "lines": {
+    "As long as this card is your Ring-bearer, it must be blocked if able.": false
+   }
+  }
+ ]
+}

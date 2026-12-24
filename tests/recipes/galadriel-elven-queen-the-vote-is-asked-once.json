@@ -1,0 +1,15 @@
+{
+ "name": "Galadriel, Elven-Queen — dominion wins the vote, so the Ring tempts you and only the other Elf is asked",
+ "notes": "The trigger's own \"if another Elf entered\" hid the result of the vote, which was then asked again as a toggle.",
+ "steps": [
+  { "add": "Grizzly Bears", "as": "b" },
+  { "add": "Galadriel, Elven-Queen", "as": "g" },
+  { "fire": "@g", "trigger": 0, "vote": ["dominion"], "as": "x" },
+  { "call": ["setAdditionalCostPaid", "@x", true] },
+  { "call": ["setRingBearer", "player_0", "@b"] }
+ ],
+ "asserts": [
+  { "perm": "Grizzly Bears", "final": { "supertypes": ["Legendary"] } },
+  { "targetCandidates": { "perm": "Galadriel, Elven-Queen (trigger)", "kind": "ring" }, "are": ["Galadriel, Elven-Queen", "Grizzly Bears"] }
+ ]
+}

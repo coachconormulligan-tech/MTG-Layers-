@@ -232,6 +232,8 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
       sourceState = (allStates && allStates.get(cardId)) || (pseudo._firedAtStates && pseudo._firedAtStates.get(cardId)) || null;
       abilityCtrl = pseudo.controller || null;
     }
+    // (Nor is a spell on the board it was cast on: Terisiare's Devastation counted the opponent's artifacts for the opponent's creatures.)
+    else if (pseudo && pseudo.isSpell) abilityCtrl = pseudo.controller || pseudo.owner || null;
   }
   sourceState = sourceState || selfState;
 

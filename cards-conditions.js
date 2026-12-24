@@ -142,6 +142,21 @@ const BOARD_CONDITION_PARSERS = [
     };
   },
 
+  // --- The Ring (cards-ring.js) ---
+  // "It is your Ring-bearer" (Frodo Baggins), "you control no Ring-bearer" (Dúnedain Rangers), "you chose a creature other than this card as your
+  // Ring-bearer" (Gandalf, Friend of the Shire), "the Ring has tempted you two or more times this game" (Frodo, Adventurous Hobbit).
+  (ct, srcId, selfId) => {
+    const you = (state) => (Battlefield.getPermById(srcId) || state || {}).controller || (state && state.controller);
+    const bearers = (state, all) => [...(all || [])].filter(([, s]) => _isRingBearer(s) && s.controller === you(state));
+    if (/^(?:it|this card|this creature) is your ring-bearer$/.test(ct)) return (state) => _isRingBearer(state);
+    if (/^(?:it|this card|this creature) (?:isn't|is not) your ring-bearer$/.test(ct)) return (state) => !_isRingBearer(state);
+    const some = ct.match(/^you (?:control (an?|no)|(don't) control an?) ring-bearer$/);
+    if (some) return (state, all) => !!bearers(state, all).length === /^an?$/.test(some[1] || '');
+    if (/^you chose a creature other than (?:it|this \w+) as your ring-bearer$/.test(ct)) return (state, all) => bearers(state, all).some(([id]) => id !== srcId && id !== selfId);
+    const times = ct.match(/^the ring has tempted you (\w+ or more) times this game$/), test = times && _amountTest(times[1]);
+    return test ? (state) => test(Battlefield._ringCounts[you(state)] || 0) : null;
+  },
+
   // --- The permanent itself ("it") ---
   // "it is attacking alone" (Dream Prowler, Security Bypass; CR 506.5), "it is not attacking or blocking" (The Muckslinger Gang).
   (ct) => /^it is attacking alone$/.test(ct) ? (state, allStates) => {

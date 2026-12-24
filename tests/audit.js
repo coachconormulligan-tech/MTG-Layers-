@@ -2436,6 +2436,9 @@ function rtPickPlayers(id) {
     const c = r && !r.blocked && Array.isArray(r.candidates) ? r.candidates[0] : (Array.isArray(r) ? r[0] : null);
     if (c) { Battlefield.setRefPerm(id, c.id); out.push('ref = ' + rtName(c.id)); }
   }
+  // The Ring-bearer, on the row of what tempts its player (ringTemptedBy, cards-ring.js).
+  const tempted = ringTemptedBy(id), bearer = tempted && getRingCandidates(tempted)[0];
+  if (bearer) { Battlefield.setRingBearer(tempted, bearer.id); out.push('Ring-bearer = ' + rtName(bearer.id)); }
   Battlefield._invalidate();
   return out;
 }
@@ -2522,6 +2525,7 @@ function roundTripUnit(u, id, opts) {
   for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function') saved[k] = Battlefield[k];
   try {
     Battlefield.syncDurations();
+    Battlefield.syncRing();
     Battlefield.syncPairs();
     Battlefield.syncCombat();
     const before = rtFull(id);

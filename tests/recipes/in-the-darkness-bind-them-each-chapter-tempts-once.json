@@ -1,0 +1,79 @@
+{
+ "name": "In the Darkness Bind Them — each chapter tempts once, as its lore counter goes on",
+ "notes": "Two chapters done, so the emblem has two abilities.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "In the Darkness Bind Them",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "removeCounter",
+    "@s",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "The Ring",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+     ],
+     "$excludes": [
+      "Whenever your Ring-bearer becomes blocked by a creature, that creature's controller sacrifices it at end of combat."
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "In the Darkness Bind Them",
+    "kind": "ring"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

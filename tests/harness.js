@@ -265,6 +265,9 @@ function targetCandidateLists() {
     // Soulbond's "Paired with" list (getPairCandidates): "kind": "pair", by name.
     const pairs = _isPermanent(p) ? getPairCandidates(p.id) : [];
     if (pairs.length) out.push({ perm: label, kind: 'pair', candidates: pairs.map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
+    // The Ring-bearer list of a row that tempts (ringTemptedBy): "kind": "ring", by name.
+    const tempted = ringTemptedBy(p.id);
+    if (tempted) out.push({ perm: label, kind: 'ring', candidates: getRingCandidates(tempted).map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
     // (Or the "target opponent" picker, _targetsOpponentPlayer, or an Aura's enchanted-player one.)
     const playerKind = p._targetsChosenPlayer ? 'player' : p._targetsOpponentPlayer ? 'opponent' : p._isEnchantPlayer ? 'enchanted' : p.needsChosenPlayer ? 'chosen' : null;
     if (playerKind) {

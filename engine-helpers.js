@@ -153,6 +153,7 @@ function snapshotState(state) {
     attackingPlayerId: state.attackingPlayerId || null,
     blockingId: state.blockingId || null,
     pairedWith: state.pairedWith || null,
+    ringBearerOf: state.ringBearerOf || null,
     permId: state.permId,
     timesAttackedThisTurn: state.timesAttackedThisTurn || 0,
     allPrintedAbilities: state.allPrintedAbilities ? [...state.allPrintedAbilities] : null,

@@ -1,0 +1,64 @@
+{
+ "name": "The Ring — each player has an emblem and a Ring-bearer of their own",
+ "notes": "Nobody else's is legendary by yours.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Birthday Escape",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "temptWithRing",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_1",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "supertypes": [
+     "Legendary"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "supertypes": [
+     "Legendary"
+    ]
+   }
+  }
+ ]
+}

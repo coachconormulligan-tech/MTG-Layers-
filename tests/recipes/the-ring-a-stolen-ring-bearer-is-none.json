@@ -1,0 +1,59 @@
+{
+ "name": "The Ring — a Ring-bearer another player gains control of is none any more",
+ "notes": "Act of Treason, cast by the other player.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Birthday Escape",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  },
+  {
+   "add": "Control Magic",
+   "controller": "p2",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1",
+    "traits": {
+     "$excludes": [
+      "Ring-bearer"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "supertypes": []
+   }
+  }
+ ]
+}
