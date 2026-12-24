@@ -133,6 +133,15 @@ function _readControls(ct, srcId, selfId, bearer) {
 const BOARD_CONDITION_PARSERS = [
   _readControls,
 
+  // "the number of permanents is odd" (Chaos Moon).
+  (ct) => {
+    const m = ct.match(/^the number of (\w+) is (odd|even)$/), group = m && _conditionGroup(m[1].replace(/s$/, ''), null);
+    return !m ? null : (state, allStates) => {
+      const n = [...(allStates || [])].filter(([, s]) => m[1] === 'permanents' || (group && group(s, allStates, state && state.controller))).length;
+      return n % 2 === (m[2] === 'odd' ? 1 : 0);
+    };
+  },
+
   // --- The permanent itself ("it") ---
   // "it is attacking alone" (Dream Prowler, Security Bypass; CR 506.5), "it is not attacking or blocking" (The Muckslinger Gang).
   (ct) => /^it is attacking alone$/.test(ct) ? (state, allStates) => {

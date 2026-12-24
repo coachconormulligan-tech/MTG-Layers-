@@ -1,0 +1,65 @@
+{
+ "name": "Creepy Puppeteer — the one other attacking creature becomes 4/3",
+ "notes": "The Puppeteer itself does not change and is not offered.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Creepy Puppeteer",
+   "as": "p"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@p"
+   ]
+  },
+  {
+   "fire": "@p",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Creepy Puppeteer (trigger)"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

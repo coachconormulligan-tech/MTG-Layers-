@@ -899,6 +899,9 @@ function _normalizeWhereXIs(text) {
   // amount goes to the boost it is said of.
   text = text.replace(/([+-](?:X|0)\/[+-](?:X|0))((?:\s+until\s+end\s+of\s+turn)?)((?:,?\s+and|,)\s+(?:gains?|ha(?:s|ve))\s+(?:[a-z]+(?:,|\s)\s*(?:and\s+)?)*?[a-z]+)((?:\s+until\s+end\s+of\s+turn)?),\s+(where\s+X\s+is\s+(?:[^.,;"\n]|,\s+rounded\b)+)/gi,
     (m, pt, dur, grant, dur2, where, offset, whole) => !/X/i.test(pt) || _insideQuote(whole, offset) ? m : `${pt}${dur || dur2}, ${where}${grant.replace(/^,?\s+and/, ', and')}${dur2 || dur}`);
+  // "+X/+Y, where X is half the number of Forests you control, rounded down, and Y is half …, rounded up" (Aspect of Wolf): one boost for each.
+  text = text.replace(/^([^\n."]+? gets?) \+X\/\+Y, where X is ([^\n."]+?), and Y is ([^\n."]+?)\.?$/gim,
+    (m, who, x, y) => (_isAmount(x) && _isAmount(y) ? `${who} +X/+0, where X is ${x}. ${who} +0/+X, where X is ${y}.` : m));
   // Any other amount the board gives (_computeAmount): "the greatest power among creatures you control" (Overwhelming Stampede), "your life
   // total" (Death's Shadow), "twice the number of Gates you control", "its mana value" (Kry Shield); not "its power" and "this creature's
   // power" (charBoostRegex). In a quote only for "This creature gets …", which its bearer's state is read for.
@@ -1070,6 +1073,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Generic oracle text parsing Apply name replacement so self-references like "CardName has X" become "this card has X"
   const isTokenCard = permanent.isToken || false;
   let oracleRaw = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard);
+  // (There are no teams on this board: your team is you — Sylvia Brightspear, Dwarven Lightsmith.)
+  oracleRaw = oracleRaw.replace(/\byour team controls\b/gi, 'you control');
 
   // "Defending player faces a villainous choice — That player sacrifices a creature …, or you gain control of a creature of your choice that
   // player controls until end of turn. If you gain control of a creature this way, tap it, and it's attacking" (Midnight Crusader Shuttle):
@@ -9188,6 +9193,18 @@ function parseCardEffects(permanent, card, opts = {}) {
         { power: 0, toughness: 0, fromExiledCardPT: true },
         { appliesTo: null, scope: 'targeted', selfTarget: isSelf || undefined, affectsSelf: isSelf || false },
         `Gets +X/+Y, where X is the exiled card's power and Y is its toughness.`);
+    }
+  }
+
+  // "This creature gets +X/+Y until end of turn, where X and Y are the exiled card's power and toughness" (Bioplasm, _nameTheGroupMeant): typed on
+  // the ability's row, or the known top card's.
+  if (/^[^\n]*\bthis \w+ gets \+X\/\+Y until end of turn, where X and Y are the exiled card's power and toughness/im.test(oracleRaw)) {
+    pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0, fromRollResults: true, rollLabels: ["Exiled card's power", "Exiled card's toughness"] },
+      { appliesTo: null, scope: 'targeted' }, "Gets +X/+Y, where X is the exiled card's power and Y is its toughness.");
+    const top = ((Battlefield.getPlayer(permanent.controller) || {}).libraryTop) || null;
+    if (top && !permanent.rollResults && /\bCreature\b/.test(String(top.type_line || '').split('//')[0])) {
+      const face = _resolveCardFace(top, 0);
+      permanent.rollResults = [parseInt(face.power, 10) || 0, parseInt(face.toughness, 10) || 0];
     }
   }
 

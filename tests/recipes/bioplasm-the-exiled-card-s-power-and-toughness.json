@@ -1,0 +1,46 @@
+{
+ "name": "Bioplasm — the exiled card's power and toughness are typed on the ability's row",
+ "notes": "Nothing before they are.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Bioplasm",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setRollResult",
+    "@x",
+    0,
+    5
+   ]
+  },
+  {
+   "call": [
+    "setRollResult",
+    "@x",
+    1,
+    2
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bioplasm",
+   "final": {
+    "power": 9,
+    "toughness": 6
+   }
+  }
+ ]
+}

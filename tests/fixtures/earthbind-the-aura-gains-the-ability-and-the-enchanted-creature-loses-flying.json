@@ -1,0 +1,1209 @@
+{
+ "name": "Earthbind — the Aura gains the ability, and the enchanted creature loses flying",
+ "notes": "Another creature with flying keeps it.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Air Elemental",
+    "controller": "p2",
+    "as": "a"
+   },
+   {
+    "add": "Storm Crow",
+    "controller": "p2",
+    "as": "s"
+   },
+   {
+    "add": "Earthbind",
+    "as": "e"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@e",
+     "@a"
+    ]
+   },
+   {
+    "fire": "@e",
+    "trigger": 1,
+    "as": "x"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying",
+      "Enchanted creature loses flying."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Storm Crow",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Earthbind",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Enchanted creature loses flying."
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "81ac7bdf-a722-4bed-b480-a1c2f80c5d64",
+     "oracle_id": "7744bae4-a8b7-44a5-9b4c-0048ad4cc448",
+     "multiverse_ids": [
+      682571
+     ],
+     "arena_id": 93067,
+     "tcgplayer_id": 590371,
+     "cardmarket_id": 796354,
+     "name": "Air Elemental",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/81ac7bdf-a722-4bed-b480-a1c2f80c5d64",
+     "scryfall_uri": "https://scryfall.com/card/j25/284/air-elemental?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:13:00Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "normal": "https://cards.scryfall.io/normal/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "large": "https://cards.scryfall.io/large/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "png": "https://cards.scryfall.io/png/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.png?1783908780",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "grid": "https://cards.scryfall.io/grid/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "display": "https://cards.scryfall.io/display/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "art": "https://cards.scryfall.io/art/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "crop": "https://cards.scryfall.io/crop/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780"
+     },
+     "mana_cost": "{3}{U}{U}",
+     "cmc": 5,
+     "type_line": "Creature — Elemental",
+     "oracle_text": "Flying",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+     "set": "j25",
+     "set_name": "Foundations Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/81ac7bdf-a722-4bed-b480-a1c2f80c5d64/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A7744bae4-a8b7-44a5-9b4c-0048ad4cc448&unique=prints",
+     "collector_number": "284",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Pray that it doesn't seek the safety of your lungs.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "75263648-0dd8-4b7f-a508-317e7db284ce",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 24590,
+     "penny_rank": 14829,
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.14",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=682571&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAir%2BElemental",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAir%2BElemental",
+      "edhrec": "https://edhrec.com/route/?cc=Air+Elemental"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590371%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796354&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Air+Elemental&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "036ef8c9-72ac-46ce-af07-83b79d736538",
+     "oracle_id": "000d5588-5a4c-434e-988d-396632ade42c",
+     "multiverse_ids": [
+      83282
+     ],
+     "mtgo_id": 22609,
+     "mtgo_foil_id": 22610,
+     "tcgplayer_id": 12835,
+     "cardmarket_id": 12551,
+     "name": "Storm Crow",
+     "lang": "en",
+     "released_at": "2005-07-29",
+     "uri": "https://api.scryfall.com/cards/036ef8c9-72ac-46ce-af07-83b79d736538",
+     "scryfall_uri": "https://scryfall.com/card/9ed/100/storm-crow?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:00:28Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.jpg?1783944028",
+      "normal": "https://cards.scryfall.io/normal/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.jpg?1783944028",
+      "large": "https://cards.scryfall.io/large/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.jpg?1783944028",
+      "png": "https://cards.scryfall.io/png/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.png?1783944028",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.jpg?1783944028",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.jpg?1783944028",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.webp?1783944028",
+      "grid": "https://cards.scryfall.io/grid/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.webp?1783944028",
+      "display": "https://cards.scryfall.io/display/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.webp?1783944028",
+      "art": "https://cards.scryfall.io/art/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.webp?1783944028",
+      "crop": "https://cards.scryfall.io/crop/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.webp?1783944028",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.jpg?1783944028"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Creature — Bird",
+     "oracle_text": "Flying (This creature can't be blocked except by creatures with flying or reach.)",
+     "power": "1",
+     "toughness": "2",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "90c7841a-360c-4094-84e4-3b5bf17c5c1c",
+       "component": "combo_piece",
+       "name": "Storm Crow",
+       "type_line": "Creature — Bird",
+       "uri": "https://api.scryfall.com/cards/90c7841a-360c-4094-84e4-3b5bf17c5c1c"
+      },
+      {
+       "object": "related_card",
+       "id": "03e88790-ac95-44a2-9886-153a7576c5ba",
+       "component": "combo_piece",
+       "name": "Galathul Galecaller // Corvid Squall",
+       "type_line": "Creature — Bird Wizard // Sorcery",
+       "uri": "https://api.scryfall.com/cards/03e88790-ac95-44a2-9886-153a7576c5ba"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e70c8572-4732-4e92-a140-b4e3c1c84c93",
+     "set": "9ed",
+     "set_name": "Ninth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e70c8572-4732-4e92-a140-b4e3c1c84c93",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A9ed&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/9ed?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/036ef8c9-72ac-46ce-af07-83b79d736538/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A000d5588-5a4c-434e-988d-396632ade42c&unique=prints",
+     "collector_number": "100",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Storm crow descending, winter unending. Storm crow departing, summer is starting.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "John Matson",
+     "artist_ids": [
+      "a1685587-4b55-446b-b420-c37b202ed3f1"
+     ],
+     "illustration_id": "d01aa92b-0582-4e1e-a7b0-737b2ad4e462",
+     "border_color": "white",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 21637,
+     "penny_rank": 14706,
+     "prices": {
+      "usd": "0.13",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.07",
+      "eur_foil": null,
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=83282&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DStorm%2BCrow",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DStorm%2BCrow",
+      "edhrec": "https://edhrec.com/route/?cc=Storm+Crow"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F12835%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=12551&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/22609?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "784cc686-e5a2-4835-8ff2-820461868ffa",
+     "oracle_id": "e8e35b49-8cfb-4fb5-89aa-8050f15b11bf",
+     "multiverse_ids": [],
+     "tcgplayer_id": 211892,
+     "cardmarket_id": 16656,
+     "name": "Earthbind",
+     "lang": "en",
+     "released_at": "1994-06-21",
+     "uri": "https://api.scryfall.com/cards/784cc686-e5a2-4835-8ff2-820461868ffa",
+     "scryfall_uri": "https://scryfall.com/card/sum/147/earthbind?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T13:06:28Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.jpg?1783947988",
+      "normal": "https://cards.scryfall.io/normal/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.jpg?1783947988",
+      "large": "https://cards.scryfall.io/large/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.jpg?1783947988",
+      "png": "https://cards.scryfall.io/png/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.png?1783947988",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.jpg?1783947988",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.jpg?1783947988",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.webp?1783947988",
+      "grid": "https://cards.scryfall.io/grid/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.webp?1783947988",
+      "display": "https://cards.scryfall.io/display/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.webp?1783947988",
+      "art": "https://cards.scryfall.io/art/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.webp?1783947988",
+      "crop": "https://cards.scryfall.io/crop/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.webp?1783947988",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.jpg?1783947988"
+     },
+     "mana_cost": "{R}",
+     "cmc": 1,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nWhen this Aura enters, if enchanted creature has flying, this Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\"",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "7993c591-1361-4dcb-b2af-ac94dd8e86e8",
+     "set": "sum",
+     "set_name": "Summer Magic / Edgar",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/7993c591-1361-4dcb-b2af-ac94dd8e86e8",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asum&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/sum?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/784cc686-e5a2-4835-8ff2-820461868ffa/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae8e35b49-8cfb-4fb5-89aa-8050f15b11bf&unique=prints",
+     "collector_number": "147",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Quinton Hoover",
+     "artist_ids": [
+      "1a2db619-92a5-431a-822b-101cdcc5bd5d"
+     ],
+     "illustration_id": "bc83c494-945b-4d13-92b9-203a78ae5ef1",
+     "border_color": "white",
+     "frame": "1993",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 22890,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "200.00",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEarthbind",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEarthbind",
+      "edhrec": "https://edhrec.com/route/?cc=Earthbind"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F211892%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16656&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Earthbind&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 4,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_3_1_5",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 5,
+    "effectText": "This Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\". Enchanted creature loses flying.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "When this Aura enters, if enchanted creature has flying, this Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\"",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Air Elemental",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Elemental"
+       ],
+       "power": 4,
+       "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 4,
+       "abilities": [
+        "Flying"
+       ],
+       "colors": [
+        "U"
+       ],
+       "manaValue": 5,
+       "manaCost": "{3}{U}{U}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Enchanted"
+       ],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Storm Crow",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Bird"
+       ],
+       "power": 1,
+       "toughness": 2,
+       "basePower": 1,
+       "baseToughness": 2,
+       "abilities": [
+        "Flying"
+       ],
+       "colors": [
+        "U"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{U}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Earthbind",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Aura"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Enchant creature",
+        "When this Aura enters, if enchanted creature has flying, this Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\""
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 1,
+       "manaCost": "{R}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Enchant creature\nWhen this Aura enters, if enchanted creature has flying, this Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\"",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Enchant creature",
+        "When this Aura enters, if enchanted creature has flying, this Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\""
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Air Elemental",
+       "imageUri": "https://cards.scryfall.io/small/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elemental"
+       ],
+       "printedPower": 4,
+       "printedToughness": 4,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Storm Crow",
+       "imageUri": "https://cards.scryfall.io/small/front/0/3/036ef8c9-72ac-46ce-af07-83b79d736538.jpg?1783944028",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bird"
+       ],
+       "printedPower": 1,
+       "printedToughness": 2,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Earthbind",
+       "imageUri": "https://cards.scryfall.io/small/front/7/8/784cc686-e5a2-4835-8ff2-820461868ffa.jpg?1783947988",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Aura"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 5,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Air Elemental",
+    "final": {
+     "name": "Air Elemental",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "U"
+     ],
+     "abilities": [],
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Earthbind (trigger)"
+     ]
+    }
+   },
+   {
+    "perm": "Storm Crow",
+    "final": {
+     "name": "Storm Crow",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bird"
+     ],
+     "power": 1,
+     "toughness": 2,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Flying"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Earthbind",
+    "final": {
+     "name": "Earthbind",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "When this Aura enters, if enchanted creature has flying, this Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\"",
+      "Enchanted creature loses flying."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Earthbind (trigger)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Earthbind (trigger)",
+    "Earthbind (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Earthbind",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Air Elemental",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Earthbind (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Earthbind",
+    "params": {
+     "ability": "Enchanted creature loses flying."
+    }
+   },
+   {
+    "source": "Earthbind (trigger)",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "target": "Air Elemental",
+    "params": {
+     "specificAbilities": [
+      "Flying"
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "Wellspring — each upkeep the enchanted land, \"that land\", is yours",
+ "notes": "The second trigger's \"that land\" is the enchanted land.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Forest",
+   "controller": "p2",
+   "as": "f"
+  },
+  {
+   "add": "Wellspring",
+   "as": "w"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@w",
+    "@f"
+   ]
+  },
+  {
+   "fire": "@w",
+   "trigger": 2,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

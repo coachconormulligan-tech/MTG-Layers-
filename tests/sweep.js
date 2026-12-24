@@ -1261,7 +1261,7 @@ function subjectParts(text, m, a, v) {
   const lower = text.toLowerCase(), parts = [];
   let x;
   const each = (re, fn) => { re.lastIndex = 0; while ((x = re.exec(S))) fn(x); };
-  each(/\byou control\b/gi, x => parts.push({ k: 'controller', what: x[0], a: x.index, b: x.index + x[0].length, to: ['your opponents control'] }));
+  each(/\byou control\b|\byour team controls\b/gi, x => parts.push({ k: 'controller', what: x[0], a: x.index, b: x.index + x[0].length, to: ['your opponents control'] }));
   each(/\byour opponents control\b|\ban opponent controls\b|\byou don't control\b/gi, x => parts.push({ k: 'controller', what: x[0], a: x.index, b: x.index + x[0].length, to: ['you control'] }));
   // ("Henry Wu and other Human creatures you control": the card is named beside the others.)
   each(/\bother\s+/gi, x => /\band\s+$/i.test(S.slice(0, x.index)) || parts.push({ k: 'other', what: 'other', a: x.index, b: x.index + x[0].length, to: [''], cap: x.index === lead }));
@@ -1311,7 +1311,7 @@ function subjectParts(text, m, a, v) {
   });
   if (!parts.length) return null;
   // Whose permanents the subject can reach, when its words settle that.
-  const mine = /\byou control\b/i.test(S), theirs = /\byour opponents control\b|\ban opponent controls\b|\byou don't control\b/i.test(S);
+  const mine = /\byou control\b|\byour team controls\b/i.test(S), theirs = /\byour opponents control\b|\ban opponent controls\b|\byou don't control\b/i.test(S);
   const side = mine && !theirs ? 'mine' : theirs && !mine ? 'theirs' : (!mine && !theirs && !/\b(?:you|your|opponents?|players?|controller|owner)\b/i.test(S)) ? 'both' : null;
   return { parts, side, S };
 }
@@ -1508,7 +1508,7 @@ function amountSetup(text, shortName, ownCard) {
 // is built from, and what it does is a plain +N/+N or a list of keywords, with no amount,
 // condition or choice that could be zero or unmet on the board.
 const S_PLAIN_SUBJECT = new RegExp("^(?:\\s|,|\\b(?:all|each|other|and|or|non|nontoken|tokens?|legendary|snow|multicolored|creatures?|artifacts?|enchantments?|lands?|permanents?|planeswalkers?|"
-  + "you control|your opponents control|an opponent controls|you don't control|attacking|blocking|tapped|modified|commanders?|with|" + P_KW + "|" + P_COLORS.join('|') + ")\\b|-|\u0002)*$", 'i');
+  + "you control|your team controls|your opponents control|an opponent controls|you don't control|attacking|blocking|tapped|modified|commanders?|with|" + P_KW + "|" + P_COLORS.join('|') + ")\\b|-|\u0002)*$", 'i');
 const S_PLAIN_GRANT = "(?:gets? [+-]\\d+\\/[+-]\\d+|(?:ha(?:s|ve)|gains?) " + P_KW + "(?:(?:,| and|, and) " + P_KW + ")*)";
 const S_PLAIN_EFFECT = new RegExp("^" + S_PLAIN_GRANT + "(?: and " + S_PLAIN_GRANT + ")?(?: until end of turn)?\\.?$", 'i');
 function plainSentence(text, c) {
@@ -3436,21 +3436,30 @@ function keywordFace(card, faceIndex) {
    sentence gives must move by n. */
 const AMOUNT_STEPS = [
   // "your devotion to green": a permanent of yours with three such symbols in its cost.
-  [/\byour devotion to (white|blue|black|red|green)\b(?! and )/i, 3, (m) => {
+  [/\byour devotion to (white|blue|black|red|green)\b(?! and )/i, 3, (m, who) => {
     const c = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }[m[1].toLowerCase()];
-    _stepCard({ name: 'Step Banner', type_line: 'Artifact', mana_cost: `{${c}}{${c}}{${c}}`, cmc: 3, colors: [c] });
+    _stepCard({ name: 'Step Banner', type_line: 'Artifact', mana_cost: `{${c}}{${c}}{${c}}`, cmc: 3, colors: [c] }, who);
   }],
   // The whole amount must be these words, as "the greatest power among other Dragons you control and …" is another.
-  [/\bis (?:twice )?the greatest (power|toughness|mana value) among creatures you control(?=$|[.\n]| until )/i, 3, (m) => {
+  [/\bis (?:twice )?the greatest (power|toughness|mana value) among creatures you control(?=$|[.\n]| until )/i, 3, (m, who) => {
     const at = m[1].toLowerCase(), most = Math.max(0, ...[...Battlefield.getAllFinalStates().values()].filter(s => s.controller === 'player_0' && (s.types || []).includes('Creature')).map(s => (at === 'mana value' ? s.manaValue : s[at]) || 0));
     const big = most + 3;
-    _stepCard({ name: 'Step Beast', type_line: 'Creature — Goblin Elf Human', mana_cost: `{${at === 'mana value' ? big : 1}}`, cmc: at === 'mana value' ? big : 1, colors: ['R'], power: String(at === 'power' ? big : 1), toughness: String(at === 'toughness' ? big : 1) });
+    _stepCard({ name: 'Step Beast', type_line: 'Creature — Goblin Elf Human', mana_cost: `{${at === 'mana value' ? big : 1}}`, cmc: at === 'mana value' ? big : 1, colors: ['R'], power: String(at === 'power' ? big : 1), toughness: String(at === 'toughness' ? big : 1) }, who);
   }],
-  [/\bis (?:twice )?(?:the total power of|the number of) creatures you control(?=$|[.\n]| until )/i, 3, () => {
-    for (let i = 0; i < 3; i++) _stepCard({ name: 'Step Beast', type_line: 'Creature — Goblin', mana_cost: '{1}', cmc: 1, colors: ['R'], power: '1', toughness: '1' });
+  [/\bis (?:twice )?(?:the total power of|the number of) creatures you control(?=$|[.\n]| until )/i, 3, (m, who) => {
+    for (let i = 0; i < 3; i++) _stepCard({ name: 'Step Beast', type_line: 'Creature — Goblin', mana_cost: '{1}', cmc: 1, colors: ['R'], power: '1', toughness: '1' }, who);
   }],
-  [/\bis your life total(?=$|[.\n]| until )/i, 3, () => { Battlefield.players[0].gameState.currentLife = (Battlefield.players[0].gameState.currentLife || 0) + 3; Battlefield._invalidate(); }],
-  [/\bis (?:twice )?the number of cards in your hand(?=$|[.\n]| until )/i, 3, () => { Battlefield.players[0].gameState.handSize = (Battlefield.players[0].gameState.handSize || 0) + 3; Battlefield._invalidate(); }],
+  [/\bis your life total(?=$|[.\n]| until )/i, 3, (m, who) => { const g = Battlefield.getPlayer(who).gameState; g.currentLife = (g.currentLife || 0) + 3; Battlefield._invalidate(); }],
+  [/\bis (?:twice )?the number of cards in your hand(?=$|[.\n]| until )/i, 3, (m, who) => { const g = Battlefield.getPlayer(who).gameState; g.handSize = (g.handSize || 0) + 3; Battlefield._invalidate(); }],
+  // "for each artifact you control", "for each +1/+1 counter on other creatures you control" (Gleam of Authority), "the number of +1/+1 counters on
+  // lands you control" (Toph, which counted the opponent's until 2026-12-24).
+  [/\bfor each (?:other )?(artifact|creature|enchantment|land) you control(?=$|[.\n]| until )/i, 3, (m, who) => {
+    for (let i = 0; i < 3; i++) _stepCard(_stepOfType(m[1]), who);
+  }],
+  [/\b(?:is the number of|equal to the number of|for each) (?:([+-]1\/[+-]1|[a-z]+) )?counters? on (?:other )?(artifact|creature|enchantment|land|permanent)s you control(?=$|[.\n]| until )/i, 3, (m, who) => {
+    const c = _stepCard(_stepOfType(m[2]), who);
+    for (let i = 0; i < 3; i++) Battlefield.addCounter(c.id, m[1] || 'charge');
+  }],
 ];
 /* An amount no board shows (what was paid, revealed, rolled, sacrificed, gained, spent; another card's number): the site has to ask for it. Any
    other "where X is …" names something on the board, so it must be counted. Written from the words alone. */
@@ -3492,8 +3501,12 @@ function xFace(card, faceIndex) {
   } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'who says X', verdict: 'error', msg: String(e && e.message) }] }); }
   return out;
 }
+const _stepOfType = (t) => ({ name: 'Step ' + t, type_line: { artifact: 'Artifact', enchantment: 'Enchantment', land: 'Land' }[t.toLowerCase()] || 'Creature \u2014 Goblin', mana_cost: '{1}', cmc: 1, colors: [],
+  ...(/creature|permanent/i.test(t) ? { power: '1', toughness: '1' } : {}) });
 function _stepCard(over, who = 'player_0') {
-  return Battlefield.addPermanent({ layout: 'normal', oracle_text: '', color_identity: [], keywords: [], ...over }, { suppressPrompt: true, controller: who, owner: who });
+  Battlefield.activePlayerId = who;   // (whose board it is added to)
+  try { return Battlefield.addPermanent({ layout: 'normal', oracle_text: '', color_identity: [], keywords: [], ...over }, { suppressPrompt: true, controller: who, owner: who }); }
+  finally { Battlefield.activePlayerId = 'player_0'; }
 }
 // Words that are no group on the battlefield: cards in other zones, players, spells, a line with its cost (its ability is asked as fired), a
 // rule that sets no trait ("creatures with plainswalk can be blocked as though they didn't have plainswalk"), and digital-only words.
@@ -3632,11 +3645,11 @@ function _amountGiven(ids, before, p) {
 }
 function amountFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
-  const said = /(?:\bwhere X is|\b(?:power|toughness|power and toughness) (?:is|are)(?: each)? equal to|\bbecomes? equal to) [^."\n]*/i;
+  const said = /(?:\bwhere X is|\b(?:power|toughness|power and toughness) (?:is|are)(?: each)? equal to|\bbecomes? equal to|[+-]\d+\/[+-]\d+(?: until end of turn)?(?= for each\b)) [^."\n]*/i;
   if (!said.test(W) || !AMOUNT_STEPS.some(([re]) => re.test(W))) return out;
   const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
   // Only a sentence whose number shows on the board: a size, a bonus, or how many targets.
-  const shows = (s) => said.test(s) && /[+-]X\/|\/[+-]X|\bX\/X\b|\bup to X\b|\b(?:power|toughness) (?:is|are)(?: each)? equal to/i.test(s);
+  const shows = (s) => said.test(s) && /[+-]X\/|\/[+-]X|\bX\/X\b|\bup to X\b|\b(?:power|toughness) (?:is|are)(?: each)? equal to|[+-]\d+\/[+-]\d+(?: until end of turn)? for each\b/i.test(s);
   const put = (step) => {
     const c = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
     if (/\bAura\b/.test(face.type_line || '') && !isSpell) Battlefield.setTarget(c.id, witnessIds[0]);
@@ -3685,11 +3698,20 @@ function amountFace(card, faceIndex) {
         const states = Battlefield.getAllFinalStates(), was = new Map([...states].map(([id, s]) => [id, { power: s.power, toughness: s.toughness }]));
         return fireAbility(c, ab, kind, ab.effectText, states, null, (p) => { if (!p) return []; pick(p); return _amountGiven([...witnessIds, c.id], was, p); });
       };
-      const without = run(null), withMore = run(() => add(m));
-      const moved = withMore.map((v, i) => Math.abs(v - (without[i] || 0)));
+      const without = run(null), withMore = run(() => add(m, 'player_0'));
+      const by = (now) => now.map((v, i) => Math.abs(v - (without[i] || 0))), moved = by(withMore);
+      // ("+2/+2 for each": twice as much.)
+      const each = (text.match(/[+-](\d+)\/[+-](\d+)(?: until end of turn)? for each\b/i) || []).slice(1).map(Number), size = Math.max(1, ...each) * n;
+      // The same more on the opponent's side is none of yours, and on the permanent the card is attached to it is not "other".
+      const theirs = Math.max(0, ...by(run(() => add(m, 'player_1'))));
+      const bearer = /\+1\/\+1 counters? on other\b/i.test(words) && /\b(?:Aura|Equipment)\b/.test(face.type_line || '')
+        && Math.max(0, ...by(run(() => { for (let i = 0; i < 3; i++) Battlefield.addCounter(witnessIds[0], '+1/+1'); }))) > 3;
       // (Nothing given either way: nobody to pick, or no such permanent here.)
       const sizes = (l) => l.slice(0, l.length - l.length % 2), none = ![...sizes(without), ...sizes(withMore)].some(Boolean) && !/\bup to X (?:other )?target\b/i.test(text);
-      const row = { k: 'amount', what: m[0], verdict: moved.includes(n) ? 'ok' : none ? 'inert' : 'unread', hit: moved.includes(n) ? '' : `with ${n} more the number stays (moved by ${Math.max(0, ...moved)})` };
+      const row = { k: 'amount', what: m[0], verdict: 'ok', hit: '' };
+      if (theirs) Object.assign(row, { verdict: 'elsewhere', hit: `it moves by ${theirs} with ${n} more on the opponent's side` });
+      else if (bearer) Object.assign(row, { verdict: 'elsewhere', hit: 'it counts the counters of the permanent it is attached to' });
+      else if (!moved.includes(size)) Object.assign(row, { verdict: none ? 'inert' : 'unread', hit: `with ${n} more the number stays (moved by ${Math.max(0, ...moved)})` });
       out.push({ ctx: kind, text, rows: [row] });
     }
   } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'an amount', verdict: 'error', msg: String(e && e.message) }] }); }

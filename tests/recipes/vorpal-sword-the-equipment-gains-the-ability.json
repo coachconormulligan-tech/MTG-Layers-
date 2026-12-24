@@ -1,0 +1,60 @@
+{
+ "name": "Vorpal Sword — the Equipment gains the ability, not the equipped creature",
+ "notes": "The equipped creature keeps +2/+0 and deathtouch.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Vorpal Sword",
+   "as": "v"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@v",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@v",
+   "activated": 1,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ],
+     "$excludes": [
+      "Whenever equipped creature deals combat damage to a player, that player loses the game."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Vorpal Sword",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever equipped creature deals combat damage to a player, that player loses the game."
+     ]
+    }
+   }
+  }
+ ]
+}

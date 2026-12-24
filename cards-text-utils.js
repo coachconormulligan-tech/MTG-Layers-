@@ -3154,6 +3154,9 @@ function triggerIf(sourcePermId, fullText, states) {
     .replace(/\b(?:he|she|it) was (?=an? |(?:enchanted|equipped|attacking|blocking|tapped|untapped|modified|suspected)\b)/gi, 'it is ')
     .replace(/\b(?:he|she|it) wasn't (?=an? |(?:enchanted|equipped|attacking|blocking|tapped|untapped|modified|suspected)\b)/gi, "it isn't ")
     .replace(/\b(?:he|she|it) had\b/gi, 'it has').replace(/^your team controls\b/i, 'you control').replace(/^you don't control an?\b/i, 'you control no');
+  // "If you attacked with exactly one other creature this combat" (Creepy Puppeteer): the creatures its controller attacks with now.
+  const others = /^you attacked with exactly (one|two|three) other creatures? this combat$/i.exec(now);
+  if (others && own) return { words, holds: [...states].filter(([id, st]) => id !== sourcePermId && st.controller === own.controller && (st.traits || []).includes('Attacking')).length === WORD_TO_NUM[others[1].toLowerCase()] };
   // (Cast, kicked, crewed: how it came to be there is only known to the player. A Ring-bearer is not kept on the board.)
   if (/\b(?:kicked|cast|bargained|crewed|ring-bearer)\b/i.test(now)) return { words, holds: null };
   const readWords = (w) => { try { return _readBoardCondition(w, sourcePermId); } catch (e) { return null; } };

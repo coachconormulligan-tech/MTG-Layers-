@@ -383,6 +383,28 @@ function _d20Rows(abilities, i) {
   return rows;
 }
 
+/* "Roll two six-sided dice. For each result of 1, this creature gets +1/+1 until end of turn. For each other result, it gains the indicated
+   ability until end of turn. If you rolled doubles, it also gains double strike until end of turn." with "• 2 — menace" lines below
+   (Celebr-8000): what each of the 21 rolls gives, picked as the ability is fired. */
+function _twoDiceOutcomes(text, abilities, i) {
+  const m = /^roll two six-sided dice\. For each result of 1, (this \w+) gets \+(\d+)\/\+(\d+) until end of turn\. For each other result, it gains the indicated ability until end of turn\. If you rolled doubles, it also gains ([^.]+?) until end of turn\.?$/i.exec(text.trim());
+  if (!m) return null;
+  const gives = {};
+  for (let j = i + 1; j < abilities.length; j++) {
+    const row = /^\u2022 ([2-6]) \u2014 (.+?)\.?$/.exec(String(abilities[j]).trim());
+    if (!row) break;
+    gives[row[1]] = row[2];
+  }
+  const options = [], labels = [];
+  for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) {
+    const ones = (a === 1) + (b === 1), kws = [...new Set([a, b].filter(n => n > 1).map(n => gives[n]).filter(Boolean)), ...(a === b ? [m[4]] : [])];
+    const does = [ones ? `gets +${m[2] * ones}/+${m[3] * ones}` : '', kws.length ? `gains ${kws.length > 1 ? kws.slice(0, -1).join(', ') + ' and ' : ''}${kws[kws.length - 1]}` : ''].filter(Boolean);
+    options.push(`${capitalizeFirst(m[1])} ${does.join(' and ')} until end of turn.`);
+    labels.push(`${a} and ${b}: ${does.join(' and ')}`);
+  }
+  return { options, labels };
+}
+
 /* Index of the comma that ends a trigger condition ("Whenever X, <effect>"), or -1.
    Usually the first comma, but a condition can hold a comma list of its own:
      "Whenever you cast an instant, sorcery, or Wizard spell, this creature gets +2/+0 …"
@@ -1085,6 +1107,8 @@ function _nameThatPlayersGroup(text, trigCond) {
    creature destroyed is not. "Target creature an opponent controls blocks this turn if able. … Other creatures that player controls can't
    block" (Mark for Death): the controller of the creature picked. */
 function _nameSpellsPlayer(text) {
+  // (There are no teams on this board: your team is you — Sylvia Brightspear, Dwarven Lightsmith.)
+  text = text.replace(/\byour team controls\b/gi, 'you control');
   if (!/\bthat player controls\b/i.test(text)) return text;
   if (/\bclash with an opponent\b/i.test(text)) text = _nameThatPlayersGroup(text, 'clash with an opponent');
   text = text.replace(/\bDestroy (target [\w-]+) an opponent controls\.\s+Each other (\w+) that player controls\b/i, 'Destroy $1. Each $2 target opponent controls');
@@ -1162,6 +1186,23 @@ function _nameTheGroupMeant(text, perm) {
     // of their choice and untaps it" (Turf War): the player and the land are picked, neither of them a target.
     .replace(/\bif that player controls one or more (land|creature|permanent)s with ([\w-]+) counters on them, that creature's controller gains control of one of those \1s of their choice and untaps it\b/i,
       (_, noun, kind) => { perm._nonTargetingSelection = true; return `Target player gains control of target ${noun} with ${/^[aeiou]/i.test(kind) ? 'an' : 'a'} ${kind} counter on it`; })
+    // "… this Aura gains "Enchanted creature loses flying."" (Earthbind): what the Aura then does, beside the ability it shows.
+    .replace(/\b(this Aura gains "(Enchanted \w+ [^"]+?)\.?")\.?(?!\.? Enchanted )/i, (_, all, does) => `${all}. ${does}.`)
+    // "Untap enchanted land. You gain control of that land" (Wellspring).
+    .replace(/\b((?:un)?tap enchanted (\w+)\. You gain control of )that \2\b/i, '$1enchanted $2')
+    // "You may have that creature's base power and toughness become 4/3" (Creepy Puppeteer), of the one other creature that attacks.
+    .replace(/^((?:if [^,.]+, )?)you may have that creature's base power and toughness become (\d+\/\d+) until end of turn\b/i,
+      (_, lead, pt) => { perm._nonTargetingSelection = true; return `${lead}Another target attacking creature you control has base power and toughness ${pt} until end of turn`; })
+    // "… that player may draw a card. If they do, that player can't attack you or permanents you control during their next turn" (Willie Lumpkin),
+    // "each player may draw a card. Each opponent who does can't attack you …" (The Second Doctor), "Whenever an opponent casts a spell during
+    // their turn, they can't attack you …" (Sandswirl Wanderglyph): none of that player's creatures can. The player is no target.
+    .replace(/(^|If they do, )(?:that player|they) (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, lead, rule) => { perm._nonTargetingSelection = true; return `${lead}creatures target opponent controls ${rule}`; })
+    .replace(/\bEach opponent who does (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, rule) => { perm._nonTargetingSelection = true; return `If an opponent does, creatures target opponent controls ${rule}`; })
+    // "Count the number of permanents. If the number is odd, … If the number is even, …" (Chaos Moon): counted once, now.
+    .replace(/\bcount (the number of permanents)\. If the number is (odd|even)\b([^\n]*?)\bIf the number is (odd|even)\b/i, (_, what, a, mid, b) => `count them. If ${what} is ${a}${mid}If ${what} is ${b}`)
+    // "Exile the top card of your library. If it's a creature card, this creature gets +X/+Y …, where X is the exiled creature card's power and
+    // Y is its toughness" (Bioplasm): the two numbers are asked for on the ability's row.
+    .replace(/\bIf it's a creature card, (this \w+ gets) (\+X\/\+Y until end of turn), where X is the exiled creature card's power and Y is its toughness/i, '$1 $2, where X and Y are the exiled card\'s power and toughness')
     // "Bolster 2. The chosen creature gains trample until end of turn" (Optimus Prime; CR 701.39a): one with the least toughness, no target.
     .replace(/(\bbolster \w+\. )The chosen creature\b/i, (_, b) => { perm._nonTargetingSelection = true; return b + 'Target creature you control with the least toughness'; })
     // "Choose creatures you control one at a time until each creature you control has been chosen. Each of those creatures gets +1/+1 until end

@@ -1,0 +1,71 @@
+{
+ "name": "Earthbind — the Aura gains the ability, and the enchanted creature loses flying",
+ "notes": "Another creature with flying keeps it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Air Elemental",
+   "controller": "p2",
+   "as": "a"
+  },
+  {
+   "add": "Storm Crow",
+   "controller": "p2",
+   "as": "s"
+  },
+  {
+   "add": "Earthbind",
+   "as": "e"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@a"
+   ]
+  },
+  {
+   "fire": "@e",
+   "trigger": 1,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying",
+      "Enchanted creature loses flying."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Storm Crow",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Earthbind",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Enchanted creature loses flying."
+     ]
+    }
+   }
+  }
+ ]
+}

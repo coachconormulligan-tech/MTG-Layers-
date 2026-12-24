@@ -1,0 +1,45 @@
+{
+ "name": "The Second Doctor — until \"Each opponent who does\" is answered nobody is kept from attacking",
+ "notes": "The player is picked; the question starts at No.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "The Second Doctor",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@y",
+    "player_1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack Player 1 or permanents Player 1 controls"
+     ]
+    }
+   }
+  }
+ ]
+}

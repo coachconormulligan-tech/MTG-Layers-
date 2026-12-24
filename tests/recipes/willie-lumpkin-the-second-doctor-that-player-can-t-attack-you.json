@@ -1,0 +1,66 @@
+{
+ "name": "Willie Lumpkin, The Second Doctor — none of the creatures of the player who drew can attack you",
+ "notes": "The player is picked, and \"if they do\" is asked, starting at No.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Willie Lumpkin, Postman",
+   "as": "w"
+  },
+  {
+   "fire": "@w",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@x",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@x",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't attack Player 1 or permanents Player 1 controls"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack Player 1 or permanents Player 1 controls"
+     ]
+    }
+   }
+  }
+ ]
+}

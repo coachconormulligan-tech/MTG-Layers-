@@ -1,0 +1,48 @@
+{
+ "name": "Celebr-8000 — two dice: the roll is picked as the ability is fired",
+ "notes": "3 and 3: vigilance and, for the doubles, double strike.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Celebr-8000",
+   "as": "c"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "x",
+   "mode": 11
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Celebr-8000",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

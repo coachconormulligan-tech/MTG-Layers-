@@ -1,0 +1,53 @@
+{
+ "name": "Aspect of Wolf — half your Forests rounded down, and rounded up",
+ "notes": "Three Forests of yours; the opponent's does not count.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Forest",
+   "as": "f2"
+  },
+  {
+   "add": "Forest",
+   "as": "f3"
+  },
+  {
+   "add": "Forest",
+   "controller": "p2",
+   "as": "f4"
+  },
+  {
+   "add": "Aspect of Wolf",
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 4
+   }
+  }
+ ]
+}

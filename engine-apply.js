@@ -682,6 +682,7 @@ function applyEffect(state, effect, context) {
           modPow = (last && last.card && parseInt(last.card.power, 10)) || 0;
           modTou = (last && last.card && parseInt(last.card.toughness, 10)) || 0;
         }
+        if (P.fromRollResults) [modPow, modTou] = [0, 1].map(i => ((Battlefield.getPermById(effect.sourceId) || {}).rollResults || [])[i] || 0);
         if (P.fromExiledCardMV) {
           const last = _lastImprinted(effect.sourceId);
           modPow = modTou = last && last.card ? (_cmcFromManaCost(last.card.mana_cost) || last.card.cmc || 0) : 0;

@@ -1,0 +1,73 @@
+{
+ "name": "Gleam of Authority — counters on creatures other than the enchanted one",
+ "notes": "Its own counter counts as a counter and nothing more.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Gleam of Authority",
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@r",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@r",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "+1/+1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ]
+}

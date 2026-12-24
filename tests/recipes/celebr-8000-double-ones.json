@@ -1,0 +1,36 @@
+{
+ "name": "Celebr-8000 — double ones: +2/+2 and double strike",
+ "notes": "The first of the 21 rolls.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Celebr-8000",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "x",
+   "mode": 0
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Celebr-8000",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  }
+ ]
+}

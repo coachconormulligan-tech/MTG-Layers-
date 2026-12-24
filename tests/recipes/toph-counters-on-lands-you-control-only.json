@@ -1,0 +1,69 @@
+{
+ "name": "Toph, the Blind Bandit — counters on lands you control, not on the opponent's",
+ "notes": "The opponent's land has three.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "controller": "p2",
+   "as": "i"
+  },
+  {
+   "add": "Toph, the Blind Bandit",
+   "as": "t"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@f",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@f",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@i",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@i",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@i",
+    "+1/+1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Toph, the Blind Bandit",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  }
+ ]
+}

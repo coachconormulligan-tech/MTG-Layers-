@@ -99,13 +99,15 @@ function renderCDAInput(perm) {
 function renderRollResultInputs(perm, effect) {
   const results = perm.rollResults || [];
   const max = (effect.params && effect.params.dieSides) || 99;
-  const box = (i, label) => `<label class="times-attacked-row" title="${escapeAttr(label + ' (base ' + (i ? 'toughness' : 'power') + ')')}">
-      <input type="number" class="cda-counter-input" value="${results[i] ?? ''}" min="1" max="${max}"
+  // ("Exiled card's power", "… toughness": Bioplasm.)
+  const own = effect.params && effect.params.rollLabels, labels = own || ['First result', 'Second result'];
+  const box = (i, label) => `<label class="times-attacked-row" title="${escapeAttr(own ? label : label + ' (base ' + (i ? 'toughness' : 'power') + ')')}">
+      <input type="number" class="cda-counter-input" value="${results[i] ?? ''}" min="${own ? 0 : 1}" max="${max}"
              onchange="setRollResult('${perm.id}', ${i}, this.value === '' ? null : parseInt(this.value, 10))">
       <span class="cda-label">${escapeHtml(label)}</span>
     </label>`;
   return `<div class="cda-counter-row times-attacked-rows" onclick="event.stopPropagation()">
-    ${box(0, 'First result')}${box(1, 'Second result')}
+    ${labels.map((l, i) => box(i, l)).join('')}
   </div>`;
 }
 

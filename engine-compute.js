@@ -845,12 +845,16 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     }
     // "counters on permanents you control" (Hydra Trainer), "+1/+1 counters on creatures you
     // control": every counter of that kind on the group.
-    const holders = _countGroupReader(holderText);
+    const holders = _countGroupReader(holderText.replace(/^other /, ''));
     if (holders) {
       const kind = onCounterMatch[1];
       let total = 0;
+      // (Other than the permanent said to get it: "Enchanted creature gets +1/+1 for each +1/+1 counter on other creatures you control", Gleam of
+      // Authority; a creature's own "other creatures", than itself.)
+      const notIt = !/^other /.test(holderText) ? null : (sourceState.subtypes || []).some(s => s === 'Aura' || s === 'Equipment') ? selfState : sourceState;
       for (const [, st] of allStates) {
-        const inGroup = _groupFnSafe(holders, st, allStates, ctrlId);
+        if (notIt && (st === notIt || (st.permId && st.permId === notIt.permId))) continue;
+        const inGroup = ctrlOk(st) && _groupFnSafe(holders, st, allStates, ctrlId);
         if (inGroup) for (const [k, n] of Object.entries(st.counters || {})) if (!kind || k === kind) total += n;
       }
       return total;

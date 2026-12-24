@@ -255,6 +255,11 @@ const Battlefield = {
                         .replace(/^you may have\s+/i, '').replace(/^./, c => c.toUpperCase())) });
         continue;
       }
+      const dice = _twoDiceOutcomes(effectText, abilities, i);
+      if (dice) {
+        result.push({ index: i, fullText: abilities[i], effectText, triggerLimit, options: dice.options, optionLabels: dice.labels });
+        continue;
+      }
       // "…, roll a d20." with its result rows below (Lightfoot Rogue): the rows are the outcomes.
       const d20Rows = /\broll a d20\b/i.test(effectText) ? _d20Rows(abilities, i) : [];
       if (d20Rows.length >= 2) {
@@ -1348,7 +1353,7 @@ const Battlefield = {
     const attachedId = this._attachedOfSource(sourcePermId);
     this._pinAboutAttached(effects, sourcePermId, attachedId);
     if (!attachedId || !/\b(?:enchanted|equipped|fortified)\s+\w+/i.test(text || '')) return;
-    for (const eff of effects) if (eff._autoTargetSource && eff.targetId === sourcePermId) eff.targetId = attachedId;
+    for (const eff of effects) if (eff._autoTargetSource && !eff._sourceHalf && eff.targetId === sourcePermId) eff.targetId = attachedId;
   },
 
   /* An effect whose own subject is "Enchanted / Equipped / Fortified <perm>" (its desc, as the parser wrote it), pinned to the source by
@@ -1357,6 +1362,8 @@ const Battlefield = {
      the unbestowed card both, and the bestowed one the "this creature" half on the enchanted creature too. attachedId: what an
      Aura, Equipment or Fortification source is attached to, as the caller found it (a bestow creature's target is looked up here). */
   _pinAboutAttached(effects, sourcePermId, attachedId) {
+    // (What the Aura or Equipment itself gains stays on it: Earthbind, Vorpal Sword.)
+    for (const e of effects) if (e._autoTargetSource && e.targetId === sourcePermId && /\bthis (?:aura|equipment) (?:have|has|gains?)\b/i.test(e.desc || '')) e._sourceHalf = true;
     const about = (e) => e._autoTargetSource && e.targetId === sourcePermId && /^(?:enchanted|equipped|fortified)\s+\w+/i.test(e.desc || '');
     if (!effects.some(about)) return;
     const on = this.getBestowTarget(sourcePermId) || attachedId || null;
@@ -4723,6 +4730,7 @@ const Battlefield = {
         xValue: p.hasXValue ? (p.xValue ?? null) : null,
         hasXValue: !!p.hasXValue,
         cdaUserValue: p.cdaUserValue ?? null,
+        rollResults: p.rollResults ? p.rollResults.slice() : undefined,
         linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
         fullText: p.abilityFullText || '',
         chosenColor: p.chosenColor || null,
@@ -5039,6 +5047,7 @@ const Battlefield = {
       }
       if (f.xValue != null && pseudo.hasXValue) this.setXValue(pseudo.id, f.xValue);
       if (f.cdaUserValue != null) pseudo.cdaUserValue = f.cdaUserValue;
+      if (Array.isArray(f.rollResults)) pseudo.rollResults = f.rollResults.slice();
       for (const lc of f.linkedCards || []) this.addLinkedCard(pseudo.id, lc);
       if (f.additionalCostPaid) this.setAdditionalCostPaid(pseudo.id, true);
       if (f.additionalCostPaid2) this.setAdditionalCostPaid(pseudo.id, true, 2);
