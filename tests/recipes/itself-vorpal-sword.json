@@ -1,0 +1,27 @@
+{
+ "name": "Vorpal Sword — the Equipment itself gains the quoted ability",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Vorpal Sword",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "activated": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Vorpal Sword",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever equipped creature deals combat damage to a player, that player loses the game."
+     ]
+    }
+   }
+  }
+ ]
+}

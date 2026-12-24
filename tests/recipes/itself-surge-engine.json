@@ -1,0 +1,32 @@
+{
+ "name": "Surge Engine — loses defender and gains the quoted ability",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Surge Engine",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "activated": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Surge Engine",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Defender"
+     ],
+     "$includes": [
+      "This creature can't be blocked."
+     ]
+    }
+   }
+  }
+ ]
+}

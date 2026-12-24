@@ -1140,6 +1140,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         return `${pre}Up to ${n} target ${quality ? quality + ' ' : ''}${nouns} each `;
       });
     oracleRaw = _nameSpellsPlayer(oracleRaw);
+    if (permanent.isSpell) oracleRaw = _nameTheGroupMeant(oracleRaw, permanent);
     // "Each player may put two +1/+1 counters on a creature they control. If a player does, creatures that player controls can't attack you"
     // (Orzhov Advokist): each opponent may, so each is asked about.
     oracleRaw = oracleRaw.replace(/\bIf a player does, (creatures) that player controls ([^.\n]+)\./i, (_, group, rule) =>
@@ -1178,6 +1179,14 @@ function parseCardEffects(permanent, card, opts = {}) {
         `If on resolution ${target} has toughness ${parseInt(n) - 1} or less, ${target} gets ${power}/-X until end of turn, where X is its toughness minus ${less}.`);
   }
 
+  // "… noncreature artifacts you control can't be enchanted, they have indestructible, and other players can't gain control of them." (Guardian
+  // Beast): the site shows the ability they have.
+  oracleRaw = oracleRaw.replace(/\b(artifacts you control) can't be enchanted, they have (indestructible), and other players can't gain control of them\b/i, '$1 have $2');
+  // "This creature has base power and toughness 4/2 until end of turn and gains first strike until end of turn" (the Mimics): one duration.
+  oracleRaw = oracleRaw.replace(/(\bhas base power and toughness \d+\/\d+) until end of turn(?= and gains [^.]* until end of turn\b)/gi, '$1');
+  // "Enchanted creature is a Citizen with base power and toughness 1/1. It has defender and loses all other abilities." (Spider-Man No More,
+  // Retro-Mutation): one sentence, or "it" was the Aura.
+  oracleRaw = oracleRaw.replace(/^(Enchanted \w+ is an? [^.\n"]+ with base power and toughness \d+\/\d+)\. It ((?:has|can't) [^.\n"]+? and loses all [^.\n"]*abilities)\./gim, '$1, $2.');
   // "For each opponent, up to one target noncreature artifact they control becomes …" (Welcome to . . .): one pick an opponent, written as
   // that many targets among their permanents. Each opponent's permanents are offered for one pick only (_onePickPerPlayer).
   oracleRaw = oracleRaw.replace(/\bfor each opponent, up to one target ([^.,]+?) they control\b/gi, (_, kind) => {
@@ -5039,7 +5048,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       .replace(/^([^,."]+?)\s+becomes?\s+(?:colorless|(?:white|blue|black|red|green)(?:(?:,\s*|\s+and\s+)(?:white|blue|black|red|green))*)\s+and$/i, '$1')
       // ("That creature can't be blocked this turn and has base power and toughness 1/1" - Atomic Microsizer: the can't-rule block's.)
       .replace(/^([^,."]+?)\s+can't\s+[^,."]+?\s+and$/i, '$1');
-    const gbpFLower = gbpFilterText.toLowerCase();
+    // ("Other creatures you control that are enchanted by Auras you control have base power …" - Archon of the Wild Rose: read by the subject.)
+    const gbpFLower = gbpFilterText.toLowerCase().replace(/ that are enchanted by auras$/, '');
     const gbpIsTargetPhrase = /^(?:up to \w+ (?:other )?|another )?target\b/.test(gbpFLower);
     // Skip enchanted/equipped (handled above) and non-permanent references
     if (/enchanted|equipped/i.test(gbpFLower)) continue;
@@ -5061,7 +5071,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _gbpPTPos = generalBasePTMatch.index + generalBasePTMatch[0].search(/base\s+power/i);
     if (addTypeMatchRanges.some(r => r.setPT && _gbpPTPos >= r.start && _gbpPTPos < r.end)) continue;
     // Multiplayer: restore "you control" stripped by optional regex group
-    const gbpSubjectText = _withYouControl(generalBasePTMatch, gbpFilterText);
+    const gbpSubjectText = _withYouControl(generalBasePTMatch, gbpFilterText).replace(/ enchanted by auras$/i, '$& you control');
     const gbpApplies = buildAppliesToFromText(gbpSubjectText);
     const gbpSelf = gbpApplies.isSelf ? true : detectSelfAffect(gbpFilterText);
     const gbpCond = _getConditionForPos(generalBasePTMatch.index);
@@ -5582,7 +5592,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // (Or the subject is a pronoun for a target of the sentence before: "Put a +1/+1 counter on target creature you control.
       // It gains indestructible …" - Origin of Metalbending's second mode. Placed where the match began, a line earlier, the
       // pronoun took the words of the target before that line, and in a modal spell that is another mode's.)
-      _haveCrossed = !!permanent.isSpell && (/\btarget\b/i.test(filterText) || /^(?:it|they|that (?:creature|permanent|land|artifact|enchantment)|those (?:creatures|permanents))$/i.test(filterText));
+      // (Of a fired ability, only a second target: "Another target creature gains flying", Phyrexian Splicer.)
+      _haveCrossed = !!permanent.abilitySourceId && /^another target\b/i.test(filterText) || !!permanent.isSpell && (/\btarget\b/i.test(filterText) || /^(?:it|they|that (?:creature|permanent|land|artifact|enchantment)|those (?:creatures|permanents))$/i.test(filterText));
       // "Choose a creature you control. It gains indestructible": the split leaves "It" as the last segment; resolve it to a
       // targeted effect on the chosen type. "Create a token that's a copy of target creature you control. It gains haste"
       // (Cabaretti Confluence's first mode): "it" is the token, which its own card carries.
@@ -6200,6 +6211,20 @@ function parseCardEffects(permanent, card, opts = {}) {
       const eff = pushEff('6', EFFECT_TYPE.REMOVE_ABILITIES, cantHave.length ? { specificAbilities: abilities, cantHave } : { specificAbilities: abilities },
         { isSelf, isTargeted, fn, selfAffect },
         `${filterText} loses ${abilities.join(', ')}${cantHave.length ? ` and can't have or gain ${cantHave.join(' or ')}` : ''}. ${desc}`);
+      // ("Target creature loses flying. Another target creature gains flying": a target of its own, or that of its sentence's other effects.)
+      if (isTargeted) {
+        const from = losesSpecificMatch.index, to = losesSpecificRegex.lastIndex;
+        const beside = effects.find(e => e !== eff && e.scope === 'targeted' && !e.selfTarget && e._oraclePos !== undefined && e._oraclePos >= from && e._oraclePos < to - 1);
+        eff._oraclePos = beside ? beside._oraclePos : from;
+        if (beside && beside._slotPos !== undefined) eff._slotPos = beside._slotPos;
+        if (beside && beside._pronounTarget) eff._pronounTarget = beside._pronounTarget;
+      }
+      // "Attacking creatures with flying get -2/-2 and lose flying" (Wind Shear): one effect, so a creature that has lost flying still gets -2/-2 (CR 613.6).
+      else if (!isSelf) {
+        const from = losesSpecificMatch.index, to = losesSpecificRegex.lastIndex;
+        const beside = effects.filter(e => e !== eff && e.scope === 'global' && !e.abilityGroupId && e._oraclePos !== undefined && e._oraclePos >= from && e._oraclePos < to - 1);
+        if (beside.length) for (const e of [eff, ...beside]) e.abilityGroupId = `${permanent.id}_losesAnd_${from}`;
+      }
       if (matchCond) eff.asLongAsCondition = matchCond;
       _applyTargetInfo(eff, _lsBResult, fn);
     }

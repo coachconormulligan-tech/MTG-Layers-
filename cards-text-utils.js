@@ -1346,6 +1346,9 @@ function _splitConditionalBranches(text, isSpell, canParse) {
 }
 
 function extractTargetInfo(filterText) {
+  // "Target creature that dealt damage this turn" (Executioner's Swing), "… you cast this turn" (Cycle of Life): the board keeps neither, so
+  // which creature it was is the player's to know.
+  filterText = filterText.replace(/^((?:up to one )?target .+?) (?:that dealt (?:combat )?damage|you cast) this turn$/i, '$1');
   const raw = filterText.toLowerCase().trim();
   let needsTargetSelection = false;
   let maxTargets = 1;
@@ -1397,7 +1400,18 @@ function extractTargetInfo(filterText) {
 }
 /* [END: TARGET-EXTRACT] */
 
+// "This creature gets -2/+2 and" (Leering Gargoyle, "… loses flying"), "this creature gets +1/+1," (Possessed Barbarian, "… is black"),
+// "attacking creatures with flying get -2/-2 and" (Wind Shear): a clause of the same subject was taken in with it.
+function _subjectBeforeClause(text) {
+  // ("This creature loses defender" before "and gains "…"", Surge Engine; "this creature has base power 4", Turtle-Duck.)
+  const own = /^\s*(this [\w-]+)\s+(?:gets|gains|has|becomes|loses|is|deals)\s/i.exec(text);
+  if (own) return own[1];
+  const m = /^\s*([^"]+?)\s+(?<!\b(?:that|which|who|it|they|you|player|opponent)\s+)(?:gets?|gains?|has|have|becomes?|loses?|is|are|deals)\s+[^"]*(?:\s+and|,)\s*$/i.exec(text);
+  return m && filterReferencesPermanents(m[1]) ? m[1] : text;
+}
+
 function buildAppliesToFromText(filterText) {
+  filterText = _subjectBeforeClause(filterText);
   // "Creatures opponent #2 controls" (Orzhov Advokist, as the parser writes "that player" of each one asked about).
   const _nthOpp = /^\s*(.+?)\s+opponent #(\d) controls\b/i.exec(filterText);
   if (_nthOpp) {
@@ -1522,6 +1536,7 @@ function buildAppliesToFromText(filterText) {
   const gate = (test) => {
     const innerFn = _result.fn;
     _result.fn = (p, allStates, effectCtrl, sourceId) => test(p, allStates, effectCtrl, sourceId) && innerFn(p, allStates, effectCtrl, sourceId);
+    if (innerFn._byPT) _result.fn._byPT = true;
     if (innerFn._shareWith) _result.fn._shareWith = innerFn._shareWith;   // (who it shares a type or color with: engine-deps.js)
   };
   if (_namedM && _result.fn && !_result.isSelf) {
@@ -1567,7 +1582,7 @@ function buildAppliesToFromText(filterText) {
   // (Not "blocking a creature you control": the creature it blocks is yours, not the target.)
   // (Not "enchanted by an Aura you control": the Aura is yours, not the creature — Eriette.)
   if (!_result.isOpponentsControl && !_result.isSelf && !_result.combatKind &&
-      /\byou (?:control|own)\b/.test(rawLower.replace(/\benchanted by (?:an|one or more) auras? you control\b/g, 'enchanted')) && _result.fn) {
+      /\byou (?:control|own)\b/.test(rawLower.replace(/\benchanted by (?:(?:an|one or more) )?auras? you control\b/g, 'enchanted').replace(/ you own but don't control\b/, '')) && _result.fn) {
     gate((p, allStates, effectCtrl) => !(effectCtrl && p.controller !== effectCtrl));
     if (!_result.isTargeted) _result.isYouControl = true;
   }
@@ -1684,7 +1699,99 @@ function _parseBasePTQualifier(text) {
   return { test: (p) => stat(p) === n, words: `base ${m[4]} ${n}` };
 }
 
+function _isUnknownTypeWord(s) {
+  return !TypeCatalog.isCreatureType(s) && TypeCatalog.classifySubtype(s) === 'unknown' && !Object.values(LAND_SUBTYPE_WORDS).includes(s);
+}
+
+/* Qualities of a group read off the whole board, each a word before the group or a phrase after it: [words, (match) => test(state, allStates,
+   controller, sourceId)]. The words are taken off and the rest is read as usual, so any of them goes with any group, count or target. `srcId` is
+   the permanent whose text it is. A test of power or toughness is marked _byPT (judged after layer 7: _finalizeEffects). */
+const _KEYWORD_WORDS = 'flying|first strike|double strike|deathtouch|haste|hexproof|indestructible|lifelink|menace|reach|trample|vigilance|flash|defender|fear|intimidate|shroud|wither|infect|prowess|shadow|horsemanship|flanking|(?:snow )?[a-z]+walk';
+const _hasKeyword = (st, kw) => (st.abilities || []).some(a => { const line = String(a).toLowerCase().trim().replace(/\s+until\b.*$/, ''); return line === kw || line.split(/,\s*/).includes(kw); });
+const _isManaAbilityLine = (l) => /^(?:[^"]*?)\S:\s[^"]*\badds?\b[^."]*(?:\{[^}]+\}|\bmana\b)/i.test(l) && !/\btarget\b/i.test(l) && !_isLoyaltyLine(l);
+const _isLoyaltyLine = (l) => /^[+\-\u2212\u2013]?(?:\d+|X)\s*:/.test(String(l).trim());
+const _isActivatedLine = (l) => /^(?:[^"]*?)\S:\s/.test(l) || /^(?:equip|crew|saddle|cycling|[a-z]+cycling|level up|reconfigure|fortify|outlast|boast|ninjutsu|unearth|adapt|monstrosity|embalm|eternalize|scavenge|transfigure|transmute|reinforce)\b[^.]*(?:\{|\d)/i.test(l);
+const _hasStat = (st, stat) => stat === 'mana value' ? (st.manaValue || 0) : st[stat];
+const _isBlocked = (st, all) => {
+  const id = st.permId || _permIdOfState(all, st);
+  return !!id && [...(all || Battlefield.getAllFinalStates()).values()].some(b => (b.traits || []).includes('Blocking') && b.blockingId === id);
+};
+const _realSourceId = (srcId) => { const src = srcId && Battlefield.getPermById(srcId); return src ? src.abilitySourceId || src.id : srcId; };
+const GROUP_QUALITIES = [
+  // "Each creature that's a Barbarian, a Warrior, or a Berserker" (Lovisa Coldeyes).
+  [/^(.+?) (?:that's|that is|that are) an? ([a-z'-]+(?:, an? [a-z'-]+)+,? or an? [a-z'-]+)$/, (m) => {
+    const alts = m[2].split(/,? or an? |, an? /).map(a => buildAppliesToFromText(a).fn);
+    return (...args) => alts.some(fn => fn && fn(...args));
+  }, 1],
+  [/^goaded and\/or suspected (.+)$/, () => (st) => (st.traits || []).some(t => /^(?:goaded|suspected)\b/i.test(t)), 1],
+  // "… that are enchanted by Auras you control" (Archon of the Wild Rose).
+  [/^(.+?) that are enchanted by auras you control$/, () => (st, all, ctrl) => {
+    const id = st.permId || _permIdOfState(all, st);
+    return !!id && [...Battlefield._attachedTo(id)].some(a => { const aura = (all || Battlefield.getAllFinalStates()).get(a); return !!aura && aura.controller === ctrl && (aura.subtypes || []).includes('Aura'); });
+  }, 1],
+  // "Target permanent you own but don't control" (Coveted Falcon).
+  [/^(.+?) you own but don't control$/, () => (st, all, ctrl) => (st.owner || st.controller) === ctrl && st.controller !== ctrl, 1],
+  // "Other creatures you control attacking that player" (Namor), "target creature that's attacking that player" (Ordruun Mentor): the player
+  // the source attacks, or any while it does not attack.
+  [/^(.+?) (?:that's |that is |that are )?attacking that player$/, () => (st, all, ctrl, srcId) => {
+    const at = _attackedPlayerId(st), src = (all || Battlefield.getAllFinalStates()).get(_realSourceId(srcId)), its = src && _attackedPlayerId(src);
+    return (st.traits || []).includes('Attacking') && (!at || (its ? at === its : at !== ctrl));
+  }, 1],
+  [/^(goaded|suspected) (.+)$/, (m) => (st) => (st.traits || []).some(t => String(t).toLowerCase().startsWith(m[1])), 2],
+  [/^(blocked|unblocked) (.+)$/, (m) => (st, all) => (st.traits || []).includes('Attacking') && _isBlocked(st, all) === (m[1] === 'blocked'), 2],
+  // "Creatures with power or toughness 1 or less" (Tetsuko).
+  [/^(.+?) with power or toughness (\d+) or (less|greater)$/, (m) => Object.assign((st) => [st.power, st.toughness].some(v => v != null && (m[3] === 'less' ? v <= +m[2] : v >= +m[2])), { _byPT: true }), 1],
+  // "Each creature with one or more counters on it" (Nils), "Creatures you control with three or more +1/+1 counters on them" (Runadi).
+  [/^(.+?) with (one|two|three|four|five|\d+) or (more|fewer) (?:([\w+/-]+) )?counters on (?:it|them)$/, (m) => {
+    const n = _parseWordNumber(m[2]);
+    return (st) => { const c = st.counters || {}, has = m[4] ? c[m[4]] || 0 : Object.values(c).reduce((a, v) => a + (v > 0 ? v : 0), 0); return m[3] === 'more' ? has >= n : has <= n; };
+  }, 1],
+  // "Each creature you control with a mana ability" (Raggadragga), "Each land with an activated ability that isn't a mana ability" (Tsabo's Web).
+  [/^(.+?) with (?:a )?mana abilit(?:y|ies)$/, () => (st) => (st.abilities || []).some(_isManaAbilityLine), 1],
+  [/^(.+?) with (?:an )?activated abilit(?:y|ies)( that (?:isn't a|aren't) mana abilit(?:y|ies))?$/, (m) => (st) => (st.abilities || []).some(l => _isActivatedLine(l) && !(m[1 + 1] && _isManaAbilityLine(l))), 1],
+  // "… with flying, deathtouch, and/or lifelink" (Henrika), "… with flying or reach", "… without flying or reach" (Sidar Kondo).
+  [new RegExp(`^(.+?) (with|without) ((?:${_KEYWORD_WORDS})(?:, (?:${_KEYWORD_WORDS}))*,? (?:and/or|or) (?:${_KEYWORD_WORDS}))$`), (m) => {
+    const kws = m[3].split(/,? and\/or |,? or |, /).filter(Boolean);
+    return (st) => kws.some(k => _hasKeyword(st, k)) === (m[2] === 'with');
+  }, 1],
+  [/^(.+?) (with|without) ((?:snow )?[a-z]+walk)$/, (m) => (st) => _hasKeyword(st, m[3]) === (m[2] === 'with'), 1],
+  // "Each creature with the greatest mana value" (Favor of the Mighty): among those of the group.
+  [/^(.+?) with the (greatest|highest|least|lowest) (power|toughness|mana value)(?: among (.+))?$/, (m, inner) => {
+    const among = m[4] && m[4] !== m[1] ? buildAppliesToFromText(m[4]).fn : inner, most = /^(?:greatest|highest)$/.test(m[2]);
+    return Object.assign((st, all, ctrl, srcId) => {
+      const vals = [...(all || Battlefield.getAllFinalStates()).values()].filter(o => among(o, all, ctrl, srcId)).map(o => _hasStat(o, m[3])).filter(v => v != null), v = _hasStat(st, m[3]);
+      return vals.length > 0 && v != null && v === (most ? Math.max(...vals) : Math.min(...vals));
+    }, m[3] === 'mana value' ? {} : { _byPT: true });
+  }, 1],
+  // "Each creature you control of the chosen type other than this Vehicle" (Lifecraft Engine).
+  [/^(.+?) other than this [\w-]+$/, () => (st, all, ctrl, srcId) => (st.permId || _permIdOfState(all, st)) !== _realSourceId(srcId), 1],
+  // "Each other creature with the same name as this creature" (Cylian Sunsinger).
+  [/^(.+?) with the same name as this [\w-]+$/, () => (st, all, ctrl, srcId) => { const src = (all || Battlefield.getAllFinalStates()).get(_realSourceId(srcId)); return !!src && !!src.name && _stateHasName(st, src.name); }, 1],
+];
+
+function _groupQuality(raw) {
+  raw = raw.replace(/^(?:each|all) /, '');
+  for (const [re, make, at] of GROUP_QUALITIES) {
+    const m = re.exec(raw);
+    if (!m) continue;
+    const inner = _buildAppliesToFromTextInner(m[at]);
+    if (!inner || !inner.fn || inner.isSelf || inner.isTargeted || inner.isFallback) return null;
+    const test = make(m, inner.fn);
+    const words = raw.replace(m[at], '').trim();
+    const fn = (...args) => inner.fn(...args) && test(...args);
+    if (test._byPT || inner.fn._byPT) fn._byPT = true;
+    if (inner.fn._shareWith) fn._shareWith = inner.fn._shareWith;
+    return { ...inner, fn, desc: at === 1 ? `${inner.desc} ${words}` : inner.desc.replace('Applies to: ', `Applies to: ${words} `) };
+  }
+  return null;
+}
+
 function _buildAppliesToFromTextInner(filterText) {
+  // "Creatures your team controls" (Sylvia Brightspear): the site has no teams. "Lands on the battlefield and land cards in graveyards" (Tomik):
+  // the cards have no traits.
+  filterText = filterText.replace(/\byour team controls\b/gi, 'you control').replace(/ on the battlefield(?: and [\w ]+ cards in graveyards)?$/i, '');
+  const _quality = _groupQuality(filterText.toLowerCase().trim());
+  if (_quality) return _quality;
   // "Target creature that attacked you this turn" (Jabari's Influence), "… that attacked / blocked
   // this turn" (Besieged Viking Village, Sizzling Barrage): the board keeps combat as the player
   // marks it, so a creature still marked attacking (attacking you) or blocking. Unread, "attacked"
@@ -1718,7 +1825,7 @@ function _buildAppliesToFromTextInner(filterText) {
     // any creature. (Once chosen, _reparseWithChoices writes the type in: "that isn't Goblin".)
     .replace(/\s+that\s+(?:isn't|is not)\s+of the chosen (?:creature )?type$/, '')
     // "attacking Vampire that isn't a Demon" (Clavileño) reads as "non-demon attacking vampire".
-    .replace(/^(.+?)\s+that\s+(?:isn't|is not)\s+(?:an?\s+)?([a-z-]+)$/, 'non-$2 $1');
+    .replace(/^(.+?)\s+that\s+(?:isn't|is not|aren't|are not)\s+(?:an?\s+)?([a-z-]+)$/, 'non-$2 $1');
 
   // "green, white, or blue creature" (Bant), "red, green, or white creature you control" (Naya): the noun belongs to every colour.
   const _threeColors = f.match(/^(white|blue|black|red|green), (white|blue|black|red|green),? or ((?:white|blue|black|red|green)) (\S.*)$/);
@@ -1966,7 +2073,7 @@ function _buildAppliesToFromTextInner(filterText) {
   }
 
   // --- "this creature" / "this permanent" / "it" — selfTarget ---
-  if (/^(this creature|this permanent|this card|this token|it|itself|that creature|that permanent)$/.test(f)) {
+  if (/^(this (?!way|turn|combat|game|phase|step|ability|spell|time)[\w-]+|it|itself|that creature|that permanent)$/.test(f)) {
     return { fn: () => true, desc: 'Applies to: this permanent (self)', isSelf: true };
   }
   // "enchanted creature" and "equipped creature" are targeted (apply to attached permanent, not self)
@@ -2081,7 +2188,7 @@ function _buildAppliesToFromTextInner(filterText) {
       const b = buildAppliesToFromText(parts[1]);
       if (!a.isFallback && !b.isFallback) {
         return {
-          fn: (p) => a.fn(p) || b.fn(p),
+          fn: (...args) => a.fn(...args) || b.fn(...args),
           desc: `Applies to: ${a.desc.replace('Applies to: ', '')} OR ${b.desc.replace('Applies to: ', '')}`,
         };
       }
@@ -2160,7 +2267,7 @@ function _buildAppliesToFromTextInner(filterText) {
       const a = buildAppliesToFromText(parts[0]);
       const b = buildAppliesToFromText(parts[1]);
       if (!a.isFallback && !b.isFallback) {
-        let combinedFn = (p) => a.fn(p) || b.fn(p);
+        let combinedFn = (...args) => a.fn(...args) || b.fn(...args);
         let combinedDesc = `${a.desc.replace('Applies to: ', '')} OR ${b.desc.replace('Applies to: ', '')}`;
         // If there was a trailing qualifier, wrap the combined filter with it
         if (trailingQualifier) {
@@ -2172,17 +2279,17 @@ function _buildAppliesToFromTextInner(filterText) {
           if (mvMatch) {
             const val = parseInt(mvMatch[1]);
             const isGreater = /greater|more/.test(mvMatch[2]);
-            combinedFn = (p) => innerFn(p) && (isGreater ? (p.manaValue || 0) >= val : (p.manaValue || 0) <= val);
+            combinedFn = (p, ...more) => innerFn(p, ...more) && (isGreater ? (p.manaValue || 0) >= val : (p.manaValue || 0) <= val);
             combinedDesc += ` with mana value ${isGreater ? val + '+' : val + '-'}`;
           } else if (pwMatch) {
             const val = parseInt(pwMatch[1]);
             const isGreater = /greater|more/.test(pwMatch[2]);
-            combinedFn = (p) => innerFn(p) && p.power != null && (isGreater ? p.power >= val : p.power <= val);
+            combinedFn = (p, ...more) => innerFn(p, ...more) && p.power != null && (isGreater ? p.power >= val : p.power <= val);
             combinedDesc += ` with power ${isGreater ? val + '+' : val + '-'}`;
           } else if (thMatch) {
             const val = parseInt(thMatch[1]);
             const isGreater = /greater|more/.test(thMatch[2]);
-            combinedFn = (p) => innerFn(p) && p.toughness != null && (isGreater ? p.toughness >= val : p.toughness <= val);
+            combinedFn = (p, ...more) => innerFn(p, ...more) && p.toughness != null && (isGreater ? p.toughness >= val : p.toughness <= val);
             combinedDesc += ` with toughness ${isGreater ? val + '+' : val + '-'}`;
           }
         }
@@ -2232,7 +2339,7 @@ function _buildAppliesToFromTextInner(filterText) {
   // The filter `text` reads, narrowed by test(p) and described as "<its description> <tail>".
   const narrowed = (text, test, tail) => {
     const baseFilter = buildAppliesToFromText(text);
-    return { fn: (p) => baseFilter.fn(p) && test(p), desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} ${tail}` };
+    return { ...(baseFilter.isOpponentsControl ? { isOpponentsControl: true } : {}), fn: Object.assign((p, ...more) => baseFilter.fn(p, ...more) && test(p), /power|toughness/.test(tail) || baseFilter.fn._byPT ? { _byPT: true } : {}), desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} ${tail}` };
   };
   const ptLessFilter = f.match(/^(.+?)\s+with\s+(power|toughness)\s+(-?\d+)\s+or\s+(?:less|fewer)$/);
   if (ptLessFilter) {
@@ -2318,7 +2425,7 @@ function _buildAppliesToFromTextInner(filterText) {
   if (colorlessFilter) {
     const baseFilter = buildAppliesToFromText(colorlessFilter[1]);
     return {
-      fn: (p) => baseFilter.fn(p) && (p.colors || []).length === 0,
+      fn: (p, ...more) => baseFilter.fn(p, ...more) && (p.colors || []).length === 0,
       desc: `Applies to: colorless ${baseFilter.desc.replace('Applies to: ', '')}`,
     };
   }
@@ -2328,7 +2435,7 @@ function _buildAppliesToFromTextInner(filterText) {
     const baseFilter = buildAppliesToFromText(colorCountFilter[2]);
     const multi = colorCountFilter[1] === 'multicolored';
     return {
-      fn: (p) => baseFilter.fn(p) && (multi ? (p.colors || []).length > 1 : (p.colors || []).length === 1),
+      fn: (p, ...more) => baseFilter.fn(p, ...more) && (multi ? (p.colors || []).length > 1 : (p.colors || []).length === 1),
       desc: `Applies to: ${colorCountFilter[1]} ${baseFilter.desc.replace('Applies to: ', '')}`,
     };
   }
@@ -2541,7 +2648,11 @@ function _buildAppliesToFromTextInner(filterText) {
     for (const s of requiredSubtypes) {
       // All subtypes are checked uniformly: Changeling-granted creature types are
       // materialized into p.subtypes by the engine, so no flag check is needed.
-      checks.push((p) => p.subtypes.includes(s));
+      // (A word that is no type is one this reader does not know, and nothing has it. The sweep listens: _unreadWordHook, never set on the site.)
+      checks.push((p) => {
+        if (globalThis._unreadWordHook && _isUnknownTypeWord(s)) globalThis._unreadWordHook(s, f);
+        return p.subtypes.includes(s);
+      });
       descParts.push(s);
     }
     for (const t of negatedTypes) {
@@ -3024,6 +3135,7 @@ function _evaluateTriggerCondition(condText, sourceState) {
   if (/\bisn'?t monstrous\b|\bis not monstrous\b/.test(ct)) return !traits.includes('Monstrous');
   if (/\b(?:is|it's) renowned\b/.test(ct)) return traits.includes('Renowned');
   if (/\bisn'?t renowned\b|\bis not renowned\b/.test(ct)) return !traits.includes('Renowned');
+  if (/^(?:this creature|it)(?: is|'s) suspected$/.test(ct)) return traits.includes('Suspected');
   if (/\bis saddled\b/.test(ct)) return traits.includes('Saddled');
   if (/\bisn'?t saddled\b|\bis not saddled\b/.test(ct)) return !traits.includes('Saddled');
   if (/\bis crewed\b/.test(ct)) return traits.includes('Crewed');

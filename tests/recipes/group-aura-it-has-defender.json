@@ -1,0 +1,46 @@
+{
+ "name": "Spider-Man No More — \"It has defender\" is the enchanted creature, not the Aura",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Llanowar Elves",
+   "as": "e"
+  },
+  {
+   "add": "Spider-Man No More",
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@e"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": [
+     "Defender"
+    ],
+    "subtypes": [
+     "Citizen"
+    ]
+   }
+  },
+  {
+   "perm": "Spider-Man No More",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Defender"
+     ]
+    }
+   }
+  }
+ ]
+}

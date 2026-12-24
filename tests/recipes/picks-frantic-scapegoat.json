@@ -1,0 +1,54 @@
+{
+ "name": "Frantic Scapegoat — suspected itself, it may suspect another creature",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Frantic Scapegoat",
+   "as": "b"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "c"
+  },
+  {
+   "fire": "@b",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "fire": "@b",
+   "trigger": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@z",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": [
+     "Menace"
+    ],
+    "traits": [
+     "Suspected"
+    ]
+   }
+  }
+ ]
+}

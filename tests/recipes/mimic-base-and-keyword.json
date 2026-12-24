@@ -1,0 +1,29 @@
+{
+ "name": "Battlegate Mimic — base 4/2 and first strike, each until end of turn",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Battlegate Mimic",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "trigger": 0,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Battlegate Mimic",
+   "final": {
+    "power": 4,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

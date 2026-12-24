@@ -1,0 +1,66 @@
+{
+ "name": "Wind Shear — an attacker that loses flying still gets -2/-2",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "add": "Birds of Paradise",
+   "as": "b"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@w"
+   ]
+  },
+  {
+   "add": "Wind Shear",
+   "spell": true,
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": [
+     "Vigilance"
+    ]
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": 0,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

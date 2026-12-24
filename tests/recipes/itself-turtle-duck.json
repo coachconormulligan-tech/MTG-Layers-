@@ -1,0 +1,29 @@
+{
+ "name": "Turtle-Duck — base power 4 and trample",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Turtle-Duck",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "activated": 0,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Turtle-Duck",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

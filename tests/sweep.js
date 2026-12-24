@@ -3252,6 +3252,61 @@ function xFace(card, faceIndex) {
 function _stepCard(over, who = 'player_0') {
   return Battlefield.addPermanent({ layout: 'normal', oracle_text: '', color_identity: [], keywords: [], ...over }, { suppressPrompt: true, controller: who, owner: who });
 }
+// Words that are no group on the battlefield: cards in other zones, players, spells, a line with its cost (its ability is asked as fired), a
+// rule that sets no trait ("creatures with plainswalk can be blocked as though they didn't have plainswalk"), and digital-only words.
+const UNREAD_ELSEWHERE = /\bcards?\b(?! named)|^(?:[a-z ]*\b)?(?:players?|spells?)$|\bspells? (?:you cast|that)\b|^[+\u2212-]?\d*x?:|^(?:\{[^}]+\})+[^a-z]|\bas though they didn't\b|\bperpetually\b|\btoken\b|\bthe other controls\b|^an? [a-z ]+ you don't control$|\blife total\b|\bequal to the greatest\b|\byou get an emblem\b|\bcan't attack unless there$|\bhas been chosen$|\bthis way\b|^(?:destroy|exile|return|tap|untap|put|sacrifice|if|whenever) /i;
+/* A group or target whose words hold one the site's reader does not know ("creatures with power or toughness 1 or less", "each blocked creature"
+   before 2026-12-24): nothing has such a "type", so nobody is reached and nothing says so. The reader says which word it tested
+   (_unreadWordHook, never set on the site); here it is asked of each effect the card, or an ability of it as fired, really has. */
+function unreadWordFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), out = [];
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  const heard = new Map(), marker = (e) => e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._playerRule;
+  let ctx = 'card';
+  const listen = (read) => { globalThis._unreadWordHook = (w, t) => { if (!heard.has(ctx + '|' + t)) heard.set(ctx + '|' + t, { ctx, w, t }); }; try { read(); } finally { globalThis._unreadWordHook = null; } };
+  const ask = (effs, holder) => {
+    const st = Battlefield.getAllFinalStates();
+    listen(() => {
+      for (const e of effs) if (e.appliesTo && e.scope === 'global' && !marker(e)) {
+        const ctrl = (Battlefield.getPermById(e.sourceId) || {}).controller || 'player_0';
+        for (const [id, s] of st) if (id !== e.sourceId) e.appliesTo(s, e._firedAtStates || st, ctrl, e.sourceId);
+      }
+      if (!holder) return;
+      const kind = getTargetPickerKind(holder.id, st.get(holder.id));
+      if (kind.kind === 'single' || kind.kind === 'multi') getTargetCandidates(holder.id, { kind: kind.kind });
+      if (kind.kind === 'slotted') for (let s = 0; s < (kind.slots || 0); s++) getTargetCandidates(holder.id, { kind: 'slotted', slot: s });
+    });
+  };
+  try {
+    const c = addCard(card, faceIndex, isSpell);
+    if (Battlefield.players.length < 2) Battlefield.addPlayer('Two');
+    const blank = (name, type, more) => ({ name, type_line: type, oracle_text: '', mana_cost: '{1}', cmc: 1, colors: ['G'], ...more });
+    for (const who of ['player_0', 'player_1']) {
+      Battlefield.activePlayerId = who;
+      for (const k of [blank('Heard Bear', 'Legendary Creature \u2014 Bear', { power: '2', toughness: '2' }), blank('Heard Relic', 'Artifact Creature \u2014 Golem', { power: '1', toughness: '1' }), blank('Heard Field', 'Land \u2014 Forest', { mana_cost: '' }), blank('Heard Seal', 'Enchantment')]) {
+        const p = Battlefield.addPermanent(k, { suppressPrompt: true, controller: who, owner: who });
+        if (/Bear/.test(p.name)) p.traits = ['Attacking'];
+      }
+      Battlefield.activePlayerId = 'player_0';
+    }
+    Battlefield._invalidate();
+    ask(ownEffects(c), c);
+    if (!isSpell) {
+      const st = Battlefield.getAllFinalStates(), abs = (st.get(c.id) || {}).abilities || [];
+      for (const [kind, list] of [['trigger', Battlefield.triggersOf ? Battlefield.triggersOf(c.id, abs) : Battlefield.extractTriggeredAbilities(abs)], ['activated', Battlefield.extractActivatedAbilities(abs)]]) {
+        for (const ab of list) for (const text of ab.options || [ab.effectText]) {
+          if (!text) continue;
+          ctx = kind;
+          fireAbility(c, ab, kind, text, st, null, (pseudo) => { if (pseudo) ask(ownEffects(pseudo), pseudo); return []; });
+        }
+      }
+    }
+    for (const h of heard.values()) if (!UNREAD_ELSEWHERE.test(h.t)) out.push({ ctx: h.ctx, text: h.t, rows: [{ k: 'unread word', what: h.t, verdict: 'unread', hit: `"${h.w}" is no word the reader knows, so nobody is reached` }] });
+  } catch (e) { out.push({ ctx: 'card', text: '', rows: [{ k: 'error', what: 'unread word', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { globalThis._unreadWordHook = null; resetBoard(); }
+  return out;
+}
+
 /* "All artifacts that player controls", "creatures that player controls can't block": one player's group, on a board of three players with the same
    creature, artifact and land each. With each way the site has of saying which player (its player list, its questions one at a time, the target
    picked, the player attacked) only one player's permanents may change, and some way must change somebody's. The words alone say what is judged. */
@@ -4583,6 +4638,7 @@ function countsFace(card, faceIndex) {
       const kws = keywordFace(card, fi); if (kws.length) rec.subject = (rec.subject || []).concat(kws);
       const inst = insteadFace(card, fi); if (inst.length) rec.subject = (rec.subject || []).concat(inst);
       const grp = playerGroupFace(card, fi); if (grp.length) rec.subject = (rec.subject || []).concat(grp);
+      const unread = unreadWordFace(card, fi); if (unread.length) rec.subject = (rec.subject || []).concat(unread);
       const amts = amountFace(card, fi).concat(xFace(card, fi)); if (amts.length) rec.subject = (rec.subject || []).concat(amts);
       const named = triggerNamesFace(card, fi); if (named.length) rec.subject = (rec.subject || []).concat(named);
       print('@@SWEEP ' + JSON.stringify(rec));

@@ -322,6 +322,8 @@ function _restrictionState(tState, fs, t) {
   return {
     ...tState,
     controller: src.controller || t.controller || t.owner || 'player_0',
+    // ("Target permanent you own but don't control" - Coveted Falcon.)
+    owner: src.owner || t.owner || 'player_0',
     power: src.power ?? t.printedPower ?? null,
     toughness: src.toughness ?? t.printedToughness ?? null,
     abilities: src.abilities || t.printedAbilities || [],

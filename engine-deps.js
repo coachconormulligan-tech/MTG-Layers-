@@ -369,7 +369,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
           // determining which permanents qualify — live state only governs what happens to
           // them after the target set is locked in.
           const snapState = effect._firedAtStates.get(permId);
-          if (!snapState || !effect.appliesTo(snapState, allStates, ctrlForFilter, effect.sourceId)) return false;
+          if (!snapState || !effect.appliesTo(snapState, effect._firedAtStates, ctrlForFilter, effect.sourceId)) return false;
         } else if (effect.params && effect.params.massCopy && _massCopyCastStates(effect)) {
           // A spell's mass copy: the group is read off the board the spell was cast into (an
           // animated land is one of Mirrorweave's creatures; Layer 1 alone would miss it).

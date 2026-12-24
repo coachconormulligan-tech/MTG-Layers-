@@ -1,0 +1,66 @@
+{
+ "name": "Archon of the Wild Rose — other creatures enchanted by Auras you control are 4/4 fliers",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "b"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "d"
+  },
+  {
+   "add": "Pacifism",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@b"
+   ]
+  },
+  {
+   "add": "Archon of the Wild Rose",
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": [
+     "Flying"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -331,6 +331,8 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   // ability reads the board it was cast or fired on.)
   if (permanent && !permanent.isSpell && !permanent.isManualEffect) {
     for (const e of effects) if (e.layer === '6' && e.asLongAsCondition && e.asLongAsCondition._afterPT) e._judgedAfterPT = true;
+    // "Creatures with power 3 or greater don't untap" (Meekstone): by the power layer 7 leaves them.
+    for (const e of effects) if (e.layer === '6' && e.scope === 'global' && e.appliesTo && e.appliesTo._byPT) e._judgedAfterPT = true;
   }
   // "…, loses all abilities, and gains flying" (Dance of the Skywise, Dragonshift): effects of
   // one source apply in list order, so the loss must stand before the grant it leaves alone.

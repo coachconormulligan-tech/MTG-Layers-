@@ -55,6 +55,12 @@ function _computeAmount(words, allStates, modified, effect, probe) {
     const st = /^this/.test(m[1]) ? (cardState || modified) : modified;
     return st ? Math.max(0, stat(st, m[2])) : null;
   }
+  // "The difference between the chosen creatures' powers" (Spry and Mighty): the two picked for the same spell.
+  if (w === "difference between the chosen creatures' powers") {
+    if (probe) return 0;
+    const picks = ((Battlefield.effects.find(e => effect && e.sourceId === effect.sourceId && (e.targetIds || []).filter(Boolean).length > 1) || {}).targetIds || []).filter(Boolean).map(id => allStates.get(id));
+    return picks.length > 1 && picks[0] && picks[1] ? Math.abs(stat(picks[0], 'power') - stat(picks[1], 'power')) : 0;
+  }
   if (/^difference between (?:its|that creature's) power and (?:its )?toughness$/.test(w)) return probe ? 0 : Math.abs(stat(modified, 'power') - stat(modified, 'toughness'));
   m = w.match(/^(?:(power|toughness|mana value) of the (?:exiled|imprinted) card|(?:exiled|imprinted) (?:creature )?card's (power|toughness|mana value))$/);
   if (m) {

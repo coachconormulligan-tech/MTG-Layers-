@@ -287,6 +287,9 @@ function _readAsTrigger(line) {
   const s = String(line || '');
   const visit = s.match(/^\s*Visit\s*\u2014\s*(\S.*)$/i);
   if (visit) return 'Whenever you roll to visit this Attraction, ' + visit[1].charAt(0).toLowerCase() + visit[1].slice(1);
+  // "As a historic permanent you control enters, it becomes a 7/7 Dinosaur creature …" (Displaced Dinosaurs): fired for the one that enters.
+  const entering = s.match(/^\s*As (an? [^,."]*?(?:permanent|creature|artifact|land|enchantment)[^,."]*? enters, it becomes [^"]+)$/i);
+  if (entering) return 'Whenever ' + entering[1];
   const instead = s.match(/^\s*If (enchanted ([\w-]+)) would ([^,.]+), instead sacrifice this (?:aura|card|enchantment) and that \2 (\S.*)$/i);
   return instead ? `When ${instead[1]} would ${instead[3]}, ${instead[1]} ${instead[4]}` : line;
 }
@@ -812,6 +815,8 @@ function _fireTimeCardValueAsX(text) {
   // graveyard ("target creature card with mana value …": Vhal).
   text = text.replace(/\b(target (?:(?!\bcards?\b)[^.;])*?)\bwith (power|toughness|mana value) less than or equal to the number of [\w+\/-]+ counters removed this way\b/gi,
     (_, pre, stat) => `${pre}with ${stat.toLowerCase()} X or less`);
+  // "… target creature with that spell's mana value" (Skyfire Kirin).
+  text = text.replace(/\b(target (?:(?!\bcards?\b)[^.;])*?)\bwith that (?:spell|card)'s mana value\b/gi, '$1with mana value X');
   if (text === before) return null;
   // "When you exile a card this way, target creature …" / "When you cast that spell, this
   // creature …" (Cait Sith, Ogre Battlecaster): the next thing that happens.
@@ -1065,6 +1070,42 @@ function _nameSpellsPlayer(text) {
   text = text.replace(/\bDestroy (target [\w-]+) an opponent controls\.\s+Each other (\w+) that player controls\b/i, 'Destroy $1. Each $2 target opponent controls');
   return text.replace(/(\btarget (creature|permanent) an opponent controls (?!or\b)[^"\n]*?\.\s+)(Other (?:creature|permanent)s) that player controls\b/i,
     "$1$3 the picked permanent's controller controls");
+}
+/* A group or target the text tells by something it did itself, named by what the board shows. `perm` is the spell or fired ability. */
+function _nameTheGroupMeant(text, perm) {
+  const picks = (who) => { perm._nonTargetingSelection = perm._onePickPerPlayer = true; return Math.max(1, (Battlefield.players || []).length - (who === 'opponent' ? 1 : 0)); };
+  // "Each player may put two +1/+1 counters on a creature they control. Goad each creature that had counters put on it this way" (Agitator Ant).
+  return text.replace(/\bEach player (?:may put|puts) [\w ]+? (?:[+\w\/-]+ )?counters? on a creature they control\. Goad each creature that had counters put on it this way\b/i,
+    () => `Goad up to ${picks()} target creatures`)
+    // "Each opponent chooses a creature they control. Tap and goad the chosen creatures" (Fell Beast's Shriek).
+    .replace(/\bEach opponent chooses a creature they control\. (?:Tap and )?goad the chosen creatures\b/i,
+      () => { const n = picks('opponent'); return n === 1 ? 'Goad up to one target creature an opponent controls' : `Goad up to ${n} target creatures your opponents control`; })
+    // "Put a double strike counter on target creature, then goad each creature that had a double strike counter put on it this way" (Spectacular Showdown).
+    .replace(/\b(on target creature), then goad each creature that had an? [\w ]+ counter put on it this way\b/i, '$1. Goad it')
+    // "Destroy target blocking creature. Creatures that were blocked by that creature this combat gain trample" (Ride Down): the attacker is picked.
+    .replace(/\bDestroy target blocking creature\. Creatures that were blocked by that creature this combat gain\b/i,
+      () => { perm._nonTargetingSelection = true; return 'Destroy a blocking creature. Up to one target blocked creature gains'; })
+    // "Put three +1/+1 counters on a Cave you control. It becomes …" (Cosmium Confluence): the Cave is picked and is no target.
+    .replace(/\bPut (\w+ [+\w\/-]+ counters?) on an? (\w+) you control\. It becomes\b/i,
+      (_, what, noun) => { perm._nonTargetingSelection = true; return `Target ${noun} you control becomes`; })
+    // "Creatures controlled by that player or by that planeswalker's controller can't block" (Concussive Bolt).
+    .replace(/\b(creatures) controlled by that player or by that planeswalker's controller\b/i, '$1 target player controls')
+    // "Target creature other than the creature tapped this way" (Veteran's Voice), the enchanted creature its cost tapped.
+    .replace(/\bother than the creature tapped this way\b/i, 'other than enchanted creature')
+    // "Count the number of +1/+1 counters on creatures you control. Creatures … with power less than or equal to that number can't block this
+    // turn" (Rumbling Ruin).
+    .replace(/\bcount (the number of [^.]+)\.\s+([^."]+? with (?:power|toughness|mana value)) less than or equal to that number ([^."]+)/i, '$2 X or less $3, where X is $1')
+    // "One or more target creatures become black" (Touch of Darkness), "up to one hundred target creatures each" (Baldin): the site's any number.
+    .replace(/\b(o)ne or more (?=target \w+ (?:becomes?|gets?|gains?|have)\b)|\b(u)p to one hundred (?=target )/gi, (_, a, b) => (a || b) === (a || b).toLowerCase() ? 'any number of ' : 'Any number of ')
+    // "Choose exactly two creatures you control. You draw X cards and the chosen creatures get +X/+X and gain trample" (Spry and Mighty).
+    .replace(/\bChoose exactly two creatures you control\. You draw X cards and the chosen creatures get\b/i,
+      () => { perm._nonTargetingSelection = true; return 'You draw X cards. Two target creatures you control each get'; })
+    // "You may suspect one of the other creatures" (Frantic Scapegoat): one of those that entered, which is no target.
+    .replace(/\bsuspect one of the other creatures\b/i, () => { perm._nonTargetingSelection = true; return 'suspect another target creature you control'; })
+    // "Gain control of that creature until end of turn. If it's your turn, untap that creature and it gains haste" (Loki, God of Lies).
+    .replace(/\bIf it's your turn, untap that creature and it gains (\w+) until end of turn\b/i, "That creature gains $1 until end of turn if it's your turn")
+    // "If you have the city's blessing, instead only creatures your opponents control get …" (Golden Demise).
+    .replace(/(\bIf [^.,"]+, instead) only\b/i, '$1');
 }
 /* The player whom the creatures that "deal combat damage to a player" attack, when the board shows one. */
 function _damagedPlayerOf(sourcePermId, trigCond) {

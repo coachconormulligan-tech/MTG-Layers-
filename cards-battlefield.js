@@ -408,6 +408,10 @@ const Battlefield = {
         const subject = counterOr[2].charAt(0).toUpperCase() + counterOr[2].slice(1);
         options = [counterOr[1] + '.', ...counterOr[3].split(/\s*,\s*(?:or\s+)?|\s+or\s+/i).filter(Boolean).map(k => `${subject} gains ${k}.`)];
       }
+      // "Choose flying, first strike, trample, or shadow: … target creature with the chosen ability loses it and another target creature gains it"
+      // (Phyrexian Splicer): chosen as the cost is paid, one option each.
+      const chosenAbility = /\bwith the chosen ability loses it and another target creature gains it\b/i.test(effectForSplit) && costText.match(/\bchoose ([a-z ,]+?,? or [a-z ]+)$/i);
+      if (chosenAbility) options = chosenAbility[1].split(/,\s*(?:or\s+)?|\s+or\s+/).filter(Boolean).map(k => `Target creature with ${k} loses ${k} until end of turn. Another target creature gains ${k} until end of turn.`);
       // "Choose left or right. Each player gains control of … the next player in the chosen direction." (Aminatou, the Fateshifter)
       if (!isMonstrosity && /your choice of/i.test(effectForSplit)) options = _yourChoiceOfOptions(effectForSplit);
       const directionM = effectForSplit.match(/^Choose left or right\.\s+(.*\bin the chosen direction\b.*)$/i);
@@ -643,6 +647,7 @@ const Battlefield = {
     const otherAb = _otherAbilitiesOfThisCard(parsedEffectText, sourcePerm.printedAbilities, fullText);
     if (otherAb) parsedEffectText = otherAb.text;
 
+    parsedEffectText = _nameTheGroupMeant(parsedEffectText, pseudoPerm);
     // "where X is the number of [desc]": the count is frozen at fire time, in the text and in the boost.
     if (/\bX\b/.test(parsedEffectText) && firedAtStates) {
       // ("… as you activate this ability": when it is counted, Agility Bobblehead, and no part of what is. A rule's own words end before it.)
@@ -759,7 +764,7 @@ const Battlefield = {
         triggerSubject = anotherMatch[1];
       } else {
         // "a/an [subtype/type] [action]" — e.g. "a creature attacks you"
-        const aMatch = condText.match(/\ban?\s+((?:nontoken\s+)?[A-Za-z]\w*)\s+(?:you\s+(?:control|own)\s+)?(?:attacks?|dies|enters|leaves|is\s+dealt|gains?|loses?)/i);
+        const aMatch = condText.match(/\ban?\s+((?:(?:nontoken|historic)\s+)?[A-Za-z]\w*)\s+(?:you\s+(?:control|own)\s+)?(?:attacks?|dies|enters|leaves|is\s+dealt|gains?|loses?)/i);
         if (aMatch) triggerSubject = aMatch[1];
       }
       // "Whenever a player attacks, … that player chooses an attacking creature. It gets +2/+0" (Mirkwood Trapper): never a player.
@@ -1063,6 +1068,7 @@ const Battlefield = {
     if (/\bchosen this way,?\s+and they\b/i.test(effectText) ||
         /\bthe voter chooses an? \w+ they control\.\s+Gain control of any number of target\b/i.test(effectText)) didItConversion = true;
     if (savedFlags.nonTargetingSelection) didItConversion = true;
+    if (savedFlags.onePickPerPlayer) pseudoPerm._onePickPerPlayer = true;
     if (didItConversion) pseudoPerm._nonTargetingSelection = true;
     pseudoPerm._guessedTargetSubjects = savedGuesses === null ? null : [...guessedSubjects];
     // Sync oracleText with the fully processed text (X substituted, "if" stripped, …). A "…becomes equal to that creature's power" sentence and
@@ -1092,7 +1098,7 @@ const Battlefield = {
       pseudoPerm.originalCard = fakeCard;
     }
     // Likewise a creature type chosen as the ability resolves: "becomes the creature type of your choice" (Mistform), "Choose a creature type" (Imagecrafter).
-    if (/\bcreature type of your choice\b|\bchoose a creature type\b[^.]*\.[^\n]*\bbecomes? that type\b/i.test(parsedEffectText)) {
+    if (/\bcreature type of your choice\b|\bchoose a creature type\b[^.]*\.[^\n]*\b(?:becomes?|of) that type\b/i.test(parsedEffectText)) {
       pseudoPerm.needsChosenCreatureType = true;
       pseudoPerm.chosenCreatureType = null;
       pseudoPerm.originalOracleText = parsedEffectText;
@@ -2177,6 +2183,12 @@ const Battlefield = {
     if (perm.chosenCreatureType) {
       const ct = perm.chosenCreatureType;
       const ctPlural = ct.endsWith('s') ? ct : ct + 's';
+      // "Creatures of the creature type of your choice" (Tribal Unity).
+      oracleText = oracleText.replace(/\bof the creature type of your choice\b/gi, 'of the chosen type');
+      // "Choose a creature type. Other permanents you control of that type gain …" (Selfless Safewright, Outbreak).
+      if (/\bchoose a creature type\b/i.test(oracleText)) oracleText = oracleText.replace(/\bof that type\b/gi, 'of the chosen type');
+      // "Creatures that aren't of the chosen type" (Crippling Fear).
+      oracleText = oracleText.replace(/\b(that (?:aren't|isn't)) of the chosen (?:creature )?type\b/gi, `$1 ${ct}`);
       // "Creatures you control of the chosen type" → "[Type] creatures you control"
       oracleText = oracleText.replace(/\b(creatures?\b[^.]*?\byou control)\s+of the chosen (?:creature )?type\b/gi, `${ct} $1`);
       // "the number of creatures of the chosen type on the battlefield" (Caller of the Hunt) →
@@ -4629,6 +4641,7 @@ const Battlefield = {
         chosenPlayerAtFire: p._chosenPlayerAtFire || undefined,
         // Readings of the text as fired that the rewritten text no longer shows (_addAbilityPseudo, opts.saved).
         nonTargetingSelection: p._nonTargetingSelection || undefined,
+        onePickPerPlayer: p._onePickPerPlayer || undefined,
         excludeAbilitySource: p._excludeAbilitySource || undefined,
         selfTriggerPinned: p._selfTriggerPinned || undefined,
         askedIf: p._askedIf || undefined,
@@ -4918,7 +4931,7 @@ const Battlefield = {
       } else {
         if (!srcId) continue;
         pseudo = this._addAbilityPseudo(srcId, f.abilityIndex, f.effectText, f.fullText, f.kind, states, f.guessedTargetSubjects || null,
-          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
+          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, onePickPerPlayer: !!f.onePickPerPlayer, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
         // Re-inject exchange-text / exchange-control effects (no-op for other text).
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).

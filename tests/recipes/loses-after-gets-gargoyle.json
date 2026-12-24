@@ -1,0 +1,29 @@
+{
+ "name": "Leering Gargoyle — gets -2/+2 and loses flying",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Leering Gargoyle",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "activated": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Leering Gargoyle",
+   "final": {
+    "power": 0,
+    "toughness": 4,
+    "abilities": {
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

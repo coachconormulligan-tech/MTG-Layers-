@@ -1,0 +1,54 @@
+{
+ "name": "Baldin — up to one hundred target creatures each get +0/+X",
+ "notes": "Memory: project_b4_groups_by_quality_2026-12-24.",
+ "steps": [
+  {
+   "add": "Baldin, Century Herdmaster",
+   "as": "b"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    3
+   ]
+  },
+  {
+   "fire": "@b",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@z",
+    0,
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 7
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}
