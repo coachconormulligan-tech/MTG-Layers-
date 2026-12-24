@@ -179,7 +179,7 @@ const Battlefield = {
     const result = [];
     for (let i = 0; i < abilities.length; i++) {
       // Prowess, exalted, bushido, …: a line can have several, each with an index of its own.
-      const keywords = _keywordTriggers(abilities[i]);
+      const keywords = _keywordTriggers(abilities[i], abilities.slice(i + 1));
       if (keywords.length) { result.push(...keywords.map((k, n) => ({ index: i + 1000 * n, ...k, triggerLimit: null }))); continue; }
       const ab = _readAsTrigger(abilities[i]);
       // Strip any ability-word prefix ("Eminence — ") before parsing.
@@ -1184,6 +1184,12 @@ const Battlefield = {
         // The source is never what becomes the copy; keep it out of the picker.
         pseudoPerm._excludeAbilitySource = true;
       }
+    }
+    // "Where X is the enlisted creature's power" (enlist, CR 702.154a): the creature tapped for it, picked once it is fired.
+    const enlistEff = newEffects.find(e => e.params && /\benlisted creature's power\b/i.test(e.params.forEachDesc || ''));
+    if (enlistEff) {
+      Object.assign(enlistEff.params, { amountFromRef: true, refPermId: null });
+      pseudoPerm._refPick = { filter: 'nonattacking creature', isTarget: false, excludeSource: true, youControl: true, label: 'Enlisted creature' };
     }
     if (refPT) {
       const ptEff = newEffects.find(e => e.type === EFFECT_TYPE.SET_PT);
@@ -2467,6 +2473,35 @@ const Battlefield = {
     if (other) { perm.pairedWith = other.id; other.pairedWith = id; }
   },
 
+  /* What a creature entered with under riot (CR 702.136a) or was cast for under blitz (702.152a) or unearth (702.84a) that another permanent gives ("Nontoken
+     creatures you control have riot", Rhythm of the Wild; "Each creature spell you cast with mana value 4 or greater has blitz", Henzie): it
+     keeps that when the other permanent is gone. A printed one is asked on the card's own row. Returns the choices there are to make,
+     [{ key, label, on }]. */
+  entryChoicesOf(permId) {
+    const perm = this.getPermById(permId), states = this.getAllFinalStates(), st = states.get(permId);
+    if (!perm || !st || !(st.types || []).includes('Creature')) return [];
+    const on = perm.enteredWith || {}, own = perm.printedAbilities || [], out = [];
+    const offer = (key, label, there) => { if (on[key] || (there && !own.some(a => _isAbilityNamed(a, key)))) out.push({ key, label, on: !!on[key] }); };
+    offer('riot', 'Haste from riot', (st.abilities || []).some(a => _isAbilityNamed(a, 'riot')));
+    offer('blitz', 'Cast for its blitz cost', !perm.isToken && [...states.values()].some(s => s.controller === st.controller && (s.abilities || []).some(a => {
+      const m = a.match(/^Each creature spell you cast(?: with mana value (\d+) or greater)? has blitz\b/i);
+      return m && (st.manaValue || 0) >= Number(m[1] || 0);
+    })));
+    // ("Each Sliver creature card in your graveyard has unearth {2}", Dregscape Sliver; "… in your graveyard that's a Cleric, …", Solemn Doomguide.)
+    offer('unearth', 'Returned with unearth', !perm.isToken && [...states.values()].some(s => s.controller === st.controller && (s.abilities || []).some(a => {
+      const m = a.match(/^Each (.+?) card in your graveyard( that's an? .+?)? has unearth\b/i), group = m && buildAppliesToFromText(m[1] + (m[2] || ''));
+      return group && (!group.fn || group.fn(st, states, st.controller));
+    })));
+    return out;
+  },
+  setEntryChoice(permId, key, on) {
+    const perm = this.getPermById(permId);
+    if (!perm) return;
+    this._invalidate();
+    perm.enteredWith = { ...perm.enteredWith, [key]: !!on };
+    if (!Object.values(perm.enteredWith).some(Boolean)) delete perm.enteredWith;
+  },
+
   /* Two creatures stay paired only while both are creatures on the battlefield under one player's control; once they are not, the pair is
      over (CR 702.95e). Run as the board is drawn, as syncCombat is. */
   syncPairs() {
@@ -2603,7 +2638,7 @@ const Battlefield = {
     return true;
   },
 
-  /* Turn a card face down as a 2/2 creature. mode: 'morph' (no abilities) | 'cloak' (Ward 2) | 'manifest' (no abilities) | 'plain' (turned
+  /* Turn a card face down as a 2/2 creature. mode: 'morph' (no abilities) | 'cloak' or 'disguise' (Ward 2) | 'manifest' (no abilities) | 'plain' (turned
      face down by a spell or ability, CR 701.34; `as` the characteristics it says the permanent has face down, { power, toughness, types,
      subtypes }, CR 708.2a). opts.timestamp: turned back up by undoing what turned it down, it keeps the one it had. */
   setFaceDown(id, mode, as, opts) {
@@ -2667,7 +2702,7 @@ const Battlefield = {
         perm.printedPower = as.power;
         perm.printedToughness = as.toughness;
       }
-      if (mode === 'cloak') {
+      if (mode === 'cloak' || mode === 'disguise') {   // (CR 701.58a, 702.168a)
         perm.printedAbilities = ['Ward {2}'];
         perm.oracleText = 'Ward {2}';
       } else {
@@ -4149,7 +4184,7 @@ const Battlefield = {
       isCommander: this.isCommander(p.id) || (this.getStack(p.id) || []).some(id => this.isCommander(id)),
       phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
-    const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0) || _chosenFormOf(rp));
+    const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0) || rp.enteredWith || _chosenFormOf(rp));
     this._playerCounterRules = [];
     this._chapterPhases = [];
     const cache = (map) => { this._cachedFinalStates = map; this._cachedFinalStatesVersion = this._cacheVersion; return map; };
@@ -4536,6 +4571,7 @@ const Battlefield = {
         attackingPlayerId: p.attackingPlayerId || undefined,
         blockingId: p.blockingId || undefined,
         pairedWith: p.pairedWith || undefined,
+        enteredWith: p.enteredWith ? { ...p.enteredWith } : undefined,
         timesAttackedThisTurn: p.timesAttackedThisTurn || undefined,
         counters: { ...(p.counters || {}) },
         counterTimestamps: { ...(p.counterTimestamps || {}) },
@@ -4861,6 +4897,7 @@ const Battlefield = {
       np.counterTimestamps = { ...(r.counterTimestamps || {}) };
       // Stickers come back as they were.
       if (Array.isArray(r.stickers) && r.stickers.length) np.stickers = r.stickers.map(s => Object.assign({}, s));
+      if (r.enteredWith) np.enteredWith = { ...r.enteredWith };
       // Counters drive P/T and keyword grants through synthetic effects — rebuild them.
       this._syncCounterEffects(np.id);
       if (r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;

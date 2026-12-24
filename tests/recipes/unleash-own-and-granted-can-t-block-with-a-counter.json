@@ -1,0 +1,115 @@
+{
+ "name": "Gore-House Chainwalker / Tesak, Judith's Hellhound — unleash: can't block with a +1/+1 counter on it",
+ "notes": "B5 (2026-12-24).",
+ "steps": [
+  {
+   "add": "Gore-House Chainwalker",
+   "as": "b"
+  },
+  {
+   "add": "Rakdos Cackler",
+   "as": "d"
+  },
+  {
+   "add": "Tesak, Judith's Hellhound",
+   "as": "t"
+  },
+  {
+   "add": "Alpine Watchdog",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@w",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@g",
+    "+1/+1",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gore-House Chainwalker",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Rakdos Cackler",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Alpine Watchdog",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Unleash"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Tesak, Judith's Hellhound",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1832,7 +1832,14 @@
    }
   ],
   "order": {
+   "4": [
+    "Ondu Rising"
+   ],
    "6": [
+    "Ondu Rising",
+    "Ondu Rising"
+   ],
+   "7b": [
     "Ondu Rising"
    ],
    "7c": [
@@ -1840,6 +1847,49 @@
    ]
   },
   "effects": [
+   {
+    "source": "Ondu Rising",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "targets": [
+     "Grizzly Bears"
+    ],
+    "params": {
+     "subtypes": [
+      "Elemental"
+     ],
+     "types": [
+      "Creature",
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "Ondu Rising",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "targets": [
+     "Grizzly Bears"
+    ],
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Ondu Rising",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "targets": [
+     "Grizzly Bears"
+    ],
+    "params": {
+     "ability": "Haste"
+    }
+   },
    {
     "source": "Ondu Rising",
     "layer": "6",

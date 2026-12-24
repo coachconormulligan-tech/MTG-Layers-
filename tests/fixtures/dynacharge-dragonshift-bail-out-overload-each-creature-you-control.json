@@ -1,0 +1,2269 @@
+{
+ "name": "Dynacharge / Dragonshift / Bail Out — overload: each creature you control",
+ "notes": "B5 (2026-12-24). Dynacharge is not overloaded here.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Grizzly Bears",
+    "as": "g"
+   },
+   {
+    "add": "Birds of Paradise",
+    "as": "h"
+   },
+   {
+    "add": "Dynacharge",
+    "spell": true,
+    "as": "t"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@t",
+     "@g"
+    ]
+   },
+   {
+    "add": "Dragonshift",
+    "spell": true,
+    "as": "d"
+   },
+   {
+    "call": [
+     "setAdditionalCostPaid",
+     "@d",
+     true,
+     1
+    ]
+   },
+   {
+    "add": "Bail Out",
+    "spell": true,
+    "as": "o"
+   },
+   {
+    "call": [
+     "setAdditionalCostPaid",
+     "@o",
+     true,
+     1
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 4,
+    "colors": [
+     "U",
+     "R"
+    ],
+    "subtypes": [
+     "Dragon"
+    ],
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "colors": [
+     "U",
+     "R"
+    ],
+    "subtypes": [
+     "Dragon"
+    ],
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ],
+     "$excludes": [
+      "{T}: Add one mana of any color."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent."
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "492c2f9a-51e7-4e0f-9899-23bf43ea988b",
+     "oracle_id": "d3a0b660-358c-41bd-9cd2-41fbf3491b1a",
+     "multiverse_ids": [],
+     "resource_id": "03497AB30469815E10E1F0E0F9CDA09D242D1A54ED52B4D1F14C4F8C8F8E4E8B",
+     "mtgo_id": 150809,
+     "tcgplayer_id": 698193,
+     "cardmarket_id": 892700,
+     "name": "Birds of Paradise",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/492c2f9a-51e7-4e0f-9899-23bf43ea988b",
+     "scryfall_uri": "https://scryfall.com/card/msc/170/birds-of-paradise?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:40:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+      "normal": "https://cards.scryfall.io/normal/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+      "large": "https://cards.scryfall.io/large/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+      "png": "https://cards.scryfall.io/png/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.png?1783903230",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.webp?1783903230",
+      "grid": "https://cards.scryfall.io/grid/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.webp?1783903230",
+      "display": "https://cards.scryfall.io/display/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.webp?1783903230",
+      "art": "https://cards.scryfall.io/art/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.webp?1783903230",
+      "crop": "https://cards.scryfall.io/crop/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.webp?1783903230",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Creature — Bird",
+     "oracle_text": "Flying\n{T}: Add one mana of any color.",
+     "power": "0",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set": "msc",
+     "set_name": "Marvel Super Heroes Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/492c2f9a-51e7-4e0f-9899-23bf43ea988b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad3a0b660-358c-41bd-9cd2-41fbf3491b1a&unique=prints",
+     "collector_number": "170",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "The migration of the cranes is believed to be a portent of coming abundance in Wakanda.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kevin Sidharta",
+     "artist_ids": [
+      "e0bcff21-4a2b-4151-86a2-a462da7b5aaa"
+     ],
+     "illustration_id": "2415fae1-9658-4501-aaec-4991e7f70ea6",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 35,
+     "penny_rank": 68,
+     "prices": {
+      "usd": "9.31",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "8.45",
+      "eur_foil": null,
+      "tix": "0.87"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBirds%2Bof%2BParadise",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBirds%2Bof%2BParadise",
+      "edhrec": "https://edhrec.com/route/?cc=Birds+of+Paradise"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F698193%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=892700&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/150809?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd",
+     "oracle_id": "61869f52-51a8-4126-af06-5f5c3d80c28c",
+     "multiverse_ids": [
+      425919
+     ],
+     "mtgo_id": 63365,
+     "mtgo_foil_id": 63366,
+     "tcgplayer_id": 128866,
+     "cardmarket_id": 295961,
+     "name": "Dynacharge",
+     "lang": "en",
+     "released_at": "2017-03-17",
+     "uri": "https://api.scryfall.com/cards/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd",
+     "scryfall_uri": "https://scryfall.com/card/mm3/94/dynacharge?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:57:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650",
+      "normal": "https://cards.scryfall.io/normal/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650",
+      "large": "https://cards.scryfall.io/large/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650",
+      "png": "https://cards.scryfall.io/png/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.png?1783936650",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.webp?1783936650",
+      "grid": "https://cards.scryfall.io/grid/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.webp?1783936650",
+      "display": "https://cards.scryfall.io/display/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.webp?1783936650",
+      "art": "https://cards.scryfall.io/art/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.webp?1783936650",
+      "crop": "https://cards.scryfall.io/crop/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.webp?1783936650",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650"
+     },
+     "mana_cost": "{R}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Target creature you control gets +2/+0 until end of turn.\nOverload {2}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Overload"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "02624962-f727-4c31-bbf2-a94fa6c5b653",
+     "set": "mm3",
+     "set_name": "Modern Masters 2017",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/02624962-f727-4c31-bbf2-a94fa6c5b653",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amm3&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mm3?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A61869f52-51a8-4126-af06-5f5c3d80c28c&unique=prints",
+     "collector_number": "94",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Nothing evens the odds like a little lightning.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Matt Stewart",
+     "artist_ids": [
+      "20871267-2d8a-41d5-b03a-be3d557c5734"
+     ],
+     "illustration_id": "d6f18b4b-26f4-4f95-aea3-e97d0ae76998",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16514,
+     "penny_rank": 7686,
+     "prices": {
+      "usd": "0.09",
+      "usd_foil": "0.19",
+      "usd_etched": null,
+      "eur": "0.06",
+      "eur_foil": "0.14",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=425919&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDynacharge",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDynacharge",
+      "edhrec": "https://edhrec.com/route/?cc=Dynacharge"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F128866%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=295961&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/63365?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 4,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "colors": [
+         "G"
+        ],
+        "abilities": [],
+        "oracleText": "",
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "timesAttackedThisTurn": 0,
+        "owner": "player_0",
+        "controller": "player_0",
+        "isToken": false,
+        "isFaceDown": false,
+        "tapped": false,
+        "traits": [],
+        "counters": {},
+        "permId": "perm_1",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Birds of Paradise",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bird"
+        ],
+        "power": 0,
+        "toughness": 1,
+        "colors": [
+         "G"
+        ],
+        "abilities": [
+         "Flying",
+         "{T}: Add one mana of any color."
+        ],
+        "oracleText": "Flying\n{T}: Add one mana of any color.",
+        "manaValue": 1,
+        "manaCost": "{G}",
+        "timesAttackedThisTurn": 0,
+        "owner": "player_0",
+        "controller": "player_0",
+        "isToken": false,
+        "isFaceDown": false,
+        "tapped": false,
+        "traits": [],
+        "counters": {},
+        "permId": "perm_2",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Birds of Paradise",
+       "imageUri": "https://cards.scryfall.io/small/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bird"
+       ],
+       "printedPower": 0,
+       "printedToughness": 1,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "6c046e4e-810c-4123-bb1a-4f97e0cd43d1",
+     "oracle_id": "b02d24fd-62b4-4f78-96af-57f88c98c5c8",
+     "multiverse_ids": [
+      369061
+     ],
+     "mtgo_id": 48422,
+     "mtgo_foil_id": 48423,
+     "tcgplayer_id": 67954,
+     "cardmarket_id": 261497,
+     "name": "Dragonshift",
+     "lang": "en",
+     "released_at": "2013-05-03",
+     "uri": "https://api.scryfall.com/cards/6c046e4e-810c-4123-bb1a-4f97e0cd43d1",
+     "scryfall_uri": "https://scryfall.com/card/dgm/66/dragonshift?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:53:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.jpg?1783940029",
+      "normal": "https://cards.scryfall.io/normal/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.jpg?1783940029",
+      "large": "https://cards.scryfall.io/large/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.jpg?1783940029",
+      "png": "https://cards.scryfall.io/png/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.png?1783940029",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.jpg?1783940029",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.jpg?1783940029",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.webp?1783940029",
+      "grid": "https://cards.scryfall.io/grid/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.webp?1783940029",
+      "display": "https://cards.scryfall.io/display/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.webp?1783940029",
+      "art": "https://cards.scryfall.io/art/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.webp?1783940029",
+      "crop": "https://cards.scryfall.io/crop/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.webp?1783940029",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.jpg?1783940029"
+     },
+     "mana_cost": "{1}{U}{R}",
+     "cmc": 3,
+     "type_line": "Instant",
+     "oracle_text": "Until end of turn, target creature you control becomes a blue and red Dragon with base power and toughness 4/4, loses all abilities, and gains flying.\nOverload {3}{U}{U}{R}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+     "colors": [
+      "R",
+      "U"
+     ],
+     "color_identity": [
+      "R",
+      "U"
+     ],
+     "keywords": [
+      "Overload"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c8bd8520-cd98-45cd-b533-8d40c2087426",
+     "set": "dgm",
+     "set_name": "Dragon's Maze",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/c8bd8520-cd98-45cd-b533-8d40c2087426",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adgm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dgm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6c046e4e-810c-4123-bb1a-4f97e0cd43d1/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab02d24fd-62b4-4f78-96af-57f88c98c5c8&unique=prints",
+     "collector_number": "66",
+     "digital": false,
+     "rarity": "rare",
+     "watermark": "izzet",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Svetlin Velinov",
+     "artist_ids": [
+      "ffd063ae-c097-4f26-b2e6-b1e2137708bc"
+     ],
+     "illustration_id": "d45e3625-8756-4447-86cf-c482f26f63cc",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 21851,
+     "penny_rank": 12571,
+     "prices": {
+      "usd": "0.18",
+      "usd_foil": "0.38",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "0.55",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=369061&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDragonshift",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDragonshift",
+      "edhrec": "https://edhrec.com/route/?cc=Dragonshift"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F67954%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=261497&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/48422?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": true,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 4,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Birds of Paradise",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bird"
+        ],
+        "power": 0,
+        "toughness": 1,
+        "basePower": 0,
+        "baseToughness": 1,
+        "abilities": [
+         "Flying",
+         "{T}: Add one mana of any color."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 1,
+        "manaCost": "{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Flying\n{T}: Add one mana of any color.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Flying",
+         "{T}: Add one mana of any color."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Dynacharge",
+        "types": [
+         "Instant"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Target creature you control gets +2/+0 until end of turn.",
+         "Overload {2}{R}"
+        ],
+        "colors": [
+         "R"
+        ],
+        "manaValue": 1,
+        "manaCost": "{R}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Target creature you control gets +2/+0 until end of turn.\nOverload {2}{R}",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Target creature you control gets +2/+0 until end of turn.",
+         "Overload {2}{R}"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Birds of Paradise",
+       "imageUri": "https://cards.scryfall.io/small/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bird"
+       ],
+       "printedPower": 0,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Dynacharge",
+       "imageUri": "https://cards.scryfall.io/small/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "ae7f5d31-bc72-4f95-b94b-2bb38553621a",
+     "oracle_id": "37e4b9fe-e90a-4c65-8ad7-8db603230a89",
+     "multiverse_ids": [],
+     "name": "Bail Out",
+     "lang": "en",
+     "released_at": "2025-03-04",
+     "uri": "https://api.scryfall.com/cards/ae7f5d31-bc72-4f95-b94b-2bb38553621a",
+     "scryfall_uri": "https://scryfall.com/card/ydft/7/bail-out?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:51:44Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.jpg?1783907504",
+      "normal": "https://cards.scryfall.io/normal/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.jpg?1783907504",
+      "large": "https://cards.scryfall.io/large/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.jpg?1783907504",
+      "png": "https://cards.scryfall.io/png/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.png?1783907504",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.jpg?1783907504",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.jpg?1783907504",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.webp?1783907504",
+      "grid": "https://cards.scryfall.io/grid/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.webp?1783907504",
+      "display": "https://cards.scryfall.io/display/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.webp?1783907504",
+      "art": "https://cards.scryfall.io/art/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.webp?1783907504",
+      "crop": "https://cards.scryfall.io/crop/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.webp?1783907504",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/e/ae7f5d31-bc72-4f95-b94b-2bb38553621a.jpg?1783907504"
+     },
+     "mana_cost": "{B}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Until end of turn, target creature you control gains \"When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent.\"\nOverload {2}{B}{B}",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Overload"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "b8dfdf6c-a559-4ca6-9e21-32a132b818bb",
+     "set": "ydft",
+     "set_name": "Alchemy: Aetherdrift",
+     "set_type": "alchemy",
+     "set_uri": "https://api.scryfall.com/sets/b8dfdf6c-a559-4ca6-9e21-32a132b818bb",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aydft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ydft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ae7f5d31-bc72-4f95-b94b-2bb38553621a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A37e4b9fe-e90a-4c65-8ad7-8db603230a89&unique=prints",
+     "collector_number": "7",
+     "digital": true,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Daren Bader",
+     "artist_ids": [
+      "7da1a585-c875-45e4-b322-5da9e8e1f651"
+     ],
+     "illustration_id": "f09f38b8-cc72-4f06-a534-8b345c46872f",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "arena",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBail%2BOut",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBail%2BOut",
+      "edhrec": "https://edhrec.com/route/?cc=Bail+Out"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": true,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Dragon"
+        ],
+        "power": 6,
+        "toughness": 4,
+        "basePower": 4,
+        "baseToughness": 4,
+        "abilities": [
+         "Flying"
+        ],
+        "colors": [
+         "U",
+         "R"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": true,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Birds of Paradise",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Dragon"
+        ],
+        "power": 4,
+        "toughness": 4,
+        "basePower": 4,
+        "baseToughness": 4,
+        "abilities": [
+         "Flying"
+        ],
+        "colors": [
+         "U",
+         "R"
+        ],
+        "manaValue": 1,
+        "manaCost": "{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Flying\n{T}: Add one mana of any color.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": true,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Flying",
+         "{T}: Add one mana of any color."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Dynacharge",
+        "types": [
+         "Instant"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Target creature you control gets +2/+0 until end of turn.",
+         "Overload {2}{R}"
+        ],
+        "colors": [
+         "R"
+        ],
+        "manaValue": 1,
+        "manaCost": "{R}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Target creature you control gets +2/+0 until end of turn.\nOverload {2}{R}",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Target creature you control gets +2/+0 until end of turn.",
+         "Overload {2}{R}"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_4",
+       {
+        "name": "Dragonshift",
+        "types": [
+         "Instant"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Until end of turn, target creature you control becomes a blue and red Dragon with base power and toughness 4/4, loses all abilities, and gains flying.",
+         "Overload {3}{U}{U}{R}{R}"
+        ],
+        "colors": [
+         "R",
+         "U"
+        ],
+        "manaValue": 3,
+        "manaCost": "{1}{U}{R}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Until end of turn, target creature you control becomes a blue and red Dragon with base power and toughness 4/4, loses all abilities, and gains flying.\nOverload {3}{U}{U}{R}{R}",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_4",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Until end of turn, target creature you control becomes a blue and red Dragon with base power and toughness 4/4, loses all abilities, and gains flying.",
+         "Overload {3}{U}{U}{R}{R}"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Birds of Paradise",
+       "imageUri": "https://cards.scryfall.io/small/front/4/9/492c2f9a-51e7-4e0f-9899-23bf43ea988b.jpg?1783903230",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bird"
+       ],
+       "printedPower": 0,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Dynacharge",
+       "imageUri": "https://cards.scryfall.io/small/front/a/9/a9e530cc-21b9-43c2-a6a9-f1d96e06c2cd.jpg?1783936650",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Dragonshift",
+       "imageUri": "https://cards.scryfall.io/small/front/6/c/6c046e4e-810c-4123-bb1a-4f97e0cd43d1.jpg?1783940029",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dragon"
+     ],
+     "power": 6,
+     "toughness": 4,
+     "colors": [
+      "U",
+      "R"
+     ],
+     "abilities": [
+      "Flying",
+      "When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent."
+     ],
+     "allAbilitiesRemoved": true
+    },
+    "changedBy": {
+     "4": [
+      "Dragonshift"
+     ],
+     "5": [
+      "Dragonshift"
+     ],
+     "6": [
+      "Dragonshift",
+      "Bail Out"
+     ],
+     "7b": [
+      "Dragonshift"
+     ],
+     "7c": [
+      "Dynacharge"
+     ]
+    }
+   },
+   {
+    "perm": "Birds of Paradise",
+    "final": {
+     "name": "Birds of Paradise",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dragon"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "U",
+      "R"
+     ],
+     "abilities": [
+      "Flying",
+      "When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent."
+     ],
+     "allAbilitiesRemoved": true
+    },
+    "changedBy": {
+     "4": [
+      "Dragonshift"
+     ],
+     "5": [
+      "Dragonshift"
+     ],
+     "6": [
+      "Dragonshift",
+      "Dragonshift",
+      "Bail Out"
+     ],
+     "7b": [
+      "Dragonshift"
+     ]
+    }
+   },
+   {
+    "perm": "Dynacharge",
+    "final": {
+     "name": "Dynacharge",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Target creature you control gets +2/+0 until end of turn.",
+      "Overload {2}{R}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Dragonshift",
+    "final": {
+     "name": "Dragonshift",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R",
+      "U"
+     ],
+     "abilities": [
+      "Until end of turn, target creature you control becomes a blue and red Dragon with base power and toughness 4/4, loses all abilities, and gains flying.",
+      "Overload {3}{U}{U}{R}{R}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Bail Out",
+    "final": {
+     "name": "Bail Out",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Until end of turn, target creature you control gains \"When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent.\"",
+      "Overload {2}{B}{B}"
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Dragonshift",
+    "Dragonshift"
+   ],
+   "5": [
+    "Dragonshift",
+    "Dragonshift"
+   ],
+   "6": [
+    "Dragonshift",
+    "Dragonshift",
+    "Dragonshift",
+    "Dragonshift",
+    "Bail Out",
+    "Bail Out"
+   ],
+   "7b": [
+    "Dragonshift",
+    "Dragonshift"
+   ],
+   "7c": [
+    "Dynacharge",
+    "Dynacharge"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Dynacharge",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "power": 2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Dynacharge",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "params": {
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
+     "subtypes": [
+      "Dragon"
+     ]
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 4,
+     "toughness": 4
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "targeted",
+    "params": {
+     "colors": [
+      "U",
+      "R"
+     ]
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "global",
+    "params": {
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
+     "subtypes": [
+      "Dragon"
+     ]
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "global",
+    "params": {
+     "power": 4,
+     "toughness": 4
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "global",
+    "params": {
+     "colors": [
+      "U",
+      "R"
+     ]
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "params": {}
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "global",
+    "params": {}
+   },
+   {
+    "source": "Dragonshift",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Bail Out",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent."
+    }
+   },
+   {
+    "source": "Bail Out",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent."
+    }
+   }
+  ]
+ }
+}

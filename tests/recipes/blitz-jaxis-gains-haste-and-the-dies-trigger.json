@@ -1,0 +1,33 @@
+{
+ "name": "Jaxis, the Troublemaker — haste and \"When this creature dies, draw a card\" if its blitz cost was paid",
+ "notes": "B5 (2026-12-24).",
+ "steps": [
+  {
+   "add": "Jaxis, the Troublemaker",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@b",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Jaxis, the Troublemaker",
+   "final": {
+    "power": 2,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Haste",
+      "When this creature dies, draw a card"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -5636,11 +5636,13 @@
     "Boros Battleshaper (trigger)",
     "Provoke",
     "Chemister's Trick",
+    "Chemister's Trick",
     "King Harald's Revenge",
     "King Harald's Revenge",
     "Domineering Will"
    ],
    "7c": [
+    "Chemister's Trick",
     "Chemister's Trick",
     "King Harald's Revenge"
    ]
@@ -5670,9 +5672,31 @@
    },
    {
     "source": "Chemister's Trick",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": -2,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Chemister's Trick",
     "layer": "6",
     "type": "add_ability",
     "scope": "targeted",
+    "params": {
+     "ability": "Attacks if able",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Chemister's Trick",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
     "params": {
      "ability": "Attacks if able",
      "isTrait": true,

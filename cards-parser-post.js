@@ -342,9 +342,12 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
       (/\bloses? all (?:other )?abilities,? and (?:gains?|ha(?:s|ve))\b/.test(_oracle) ||
        /\b(?:gains?|ha(?:s|ve))\b[^.\n]*\band loses? all other abilities\b/.test(_oracle))) {
     const isLoss = (e) => e.type === EFFECT_TYPE.REMOVE_ABILITIES && e.layer === '6' && !(e.params && e.params.specificAbilities);
-    const firstGrant = effects.findIndex(e => e.type === EFFECT_TYPE.ADD_ABILITY && e.layer === '6' && e.scope === 'targeted');
-    const loss = effects.findIndex(isLoss);
-    if (firstGrant >= 0 && loss > firstGrant && effects[loss].scope === 'targeted') effects.splice(firstGrant, 0, effects.splice(loss, 1)[0]);
+    // (Overloaded, for each creature as well: Dragonshift.)
+    for (const scope of ['targeted', 'global']) {
+      const firstGrant = effects.findIndex(e => e.type === EFFECT_TYPE.ADD_ABILITY && e.layer === '6' && e.scope === scope);
+      const loss = effects.findIndex(e => isLoss(e) && (scope === 'targeted' || e.scope === scope));
+      if (firstGrant >= 0 && loss > firstGrant && effects[loss].scope === scope) effects.splice(firstGrant, 0, effects.splice(loss, 1)[0]);
+    }
   }
   // "Gain control of all creatures target opponent controls until end of turn. Untap those creatures. They gain haste" (Call for Aid, Broadcast
   // Takeover, Reins of Power): the ones taken, which that opponent controls no more when haste is given.
@@ -444,9 +447,10 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   // Multi-target-slot detection: if this spell has multiple targeted effects originating
   // from distinct oracle positions, each position is its own independently selectable target.
   // Example: Seeds of Strength — "Target creature gets +1/+1." repeated 3 times.
-  const _slottable = effects.filter(e =>
-    e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined && e._oraclePos !== undefined && !e._pronounTarget
-  );
+  const _mayHaveSlot = effects.filter(e => e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined && e._oraclePos !== undefined);
+  const _named = _mayHaveSlot.filter(e => !e._pronounTarget), _firstNamed = Math.min(..._named.map(e => e._oraclePos));
+  // (A pronoun before every target that has an effect stands for one of its own: "Tap target creature. It doesn't untap …", then awaken's land.)
+  const _slottable = _mayHaveSlot.filter(e => !e._pronounTarget || (_named.some(n => n._ownSlot) && e._oraclePos < _firstNamed));
   // An Aura or Equipment has exactly one attached object, however many of its lines refer
   // to it (Edge of the Divinity: two "it gets" lines), so it never gets separate slots.
   const _isAttachment = isEquipmentSource || !!permanent?._auraRestriction

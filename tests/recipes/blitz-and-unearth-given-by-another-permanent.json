@@ -1,0 +1,90 @@
+{
+ "name": "Henzie \"Toolbox\" Torre / Sedris, the Traitor King — a creature cast for blitz, one returned with unearth",
+ "notes": "B5 (2026-12-24). Chosen on the creature.",
+ "steps": [
+  {
+   "add": "Henzie \"Toolbox\" Torre",
+   "as": "r"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "g"
+  },
+  {
+   "add": "Sedris, the Traitor King",
+   "as": "s"
+  },
+  {
+   "add": "Birds of Paradise",
+   "as": "h"
+  },
+  {
+   "add": "Molten Gatekeeper",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setEntryChoice",
+    "@g",
+    "blitz",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setEntryChoice",
+    "@h",
+    "unearth",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@m",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Haste",
+      "When this creature dies, draw a card."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": 0,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ],
+     "$excludes": [
+      "When this creature dies, draw a card."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Molten Gatekeeper",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  }
+ ]
+}

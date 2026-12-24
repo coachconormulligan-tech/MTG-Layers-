@@ -49,7 +49,7 @@ else {
   const PICK = [{ chosenCreatureType: 'Bear', chosenCardName: 'Grizzly Bears', chosenColor: 'Green', chosenLandType: 'Forest', chosenCardType: 'creature', chosenAbilities: 'first strike and vigilance', chosenParity: 'odd' },
     { chosenCreatureType: 'Elf', chosenCardName: 'Hill Giant', chosenColor: 'Blue', chosenLandType: 'Island', chosenCardType: 'artifact', chosenAbilities: 'vigilance and lifelink', chosenParity: 'even' }];
   // (A side is the card's own first or second word; the player is the second or third, so an opponent whatever the card says.)
-  const pickOf = (p, v, n) => v === 'chosenSide' ? p._sideData.words[n] : v === 'chosenPlayerId' ? Battlefield.players[n + 1].id : v === 'chosenForm' ? p.formChoices[n].words : PICK[n][v];
+  const pickOf = (p, v, n) => v === 'chosenSide' ? p._sideData.words[n] : v === 'chosenPlayerId' ? Battlefield.players[n + 1].id : v === 'chosenForm' ? (p.formChoices[n] || p.formChoices[0]).words : PICK[n][v];
   const FACE = ['_classLevelThresholds', '_levelerData', '_spacecraftData'], LEFT = [...FACE, '_sideData'];
   const RE = { chosenCreatureType: /choose (?:a creature card name and )?a (?:\w+ )?creature type/i, chosenCardName: /choose an? (?:[\w-]+,? )*card name/i, chosenColor: /choose (?:a|one or more) (?:\w+ )?colors?/i,
     chosenLandType: /choose a (?:\w+ )*land type/i, chosenCardType: /choose a (?:\w+ )?card type/i, chosenAbilities: /choose (?:two|three) abilities/i,
@@ -77,7 +77,8 @@ else {
       Battlefield.setActivePlayer(p1);
       for (const [w, at] of [[0, 1], [3, 2]]) { Battlefield.toggleAttacking(witnesses[w]); Battlefield.setAttackingPlayer(witnesses[w], pl[at]); }
     };
-    const asked = (p) => FACE_CHOICE_KEYS.filter(([needs]) => p[needs]).map(([, value]) => value);
+    // (What a card was cast as, prototype, is copied with it and never asked of a copy.)
+    const asked = (p) => FACE_CHOICE_KEYS.filter(([needs]) => p[needs] && !(needs === 'needsChosenForm' && p.formChoices[0].cast)).map(([, value]) => value);
     const values = (p) => JSON.stringify(asked(p).map(v => [v, p[v] || null]));
     const levelled = (p) => FACE.find(k => p[k]);
     const choose = (p, n) => { for (const v of asked(p)) Battlefield['set' + v[0].toUpperCase() + v.slice(1).replace(/Id$/, '')](p.id, pickOf(p, v, n)); };

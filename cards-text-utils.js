@@ -715,7 +715,7 @@ function _resolveItPronoun(text) {
 // ("phases out" too: it is done once the spell resolves, but its toggle decides whether, as
 // for a continuous effect — "If this spell was kicked, each creature target player controls
 // phases out instead", Galadriel's Dismissal.)
-const _BRANCH_CONTINUOUS_VERB_RE = /^[^,]+?\s(?:gets?|gains?|ha(?:s|ve)|becomes?|loses?|can't (?:attack|block|be blocked|be the targets?)|(?:doesn't|don't) untap|phases? out)\b/i;
+const _BRANCH_CONTINUOUS_VERB_RE = /^[^,]+?\s(?:gets?|gains?|ha(?:s|ve)|becomes?|loses?|can't (?:attack|block|be blocked|be the targets?)|(?:doesn't|don't) untap|phases? out|(?:is|are) (?:goaded|suspected))\b/i;
 const _BRANCH_PRONOUN_RE = /^(?:it|that (?:creature|permanent)|those (?:creatures|permanents)|they)\b/i;
 // "If it's a Vehicle, it becomes …", "As long as it's red, it has …", "If it doesn't have
 // rampage, that creature gains …": [1] If / As long as, [2] the condition, [3] the effect.
@@ -1326,9 +1326,9 @@ function _splitConditionalBranches(text, isSpell, canParse) {
           costLines.push([`If ${costToken(cost.label, false)}, ${replaced}`, li]);
           moved.add(i - 1);
         }
-        // With two cast conditions, a branch that names its own target ("If {G} was spent …,
-        // you may have target creature get +3/+3") is a target of its own, not the other's.
-        const ownSlot = castLabels.size >= 2 && !replaced && body === unresolved && /\btarget\b/i.test(body);
+        // A branch that names its own target ("If {G} was spent …, you may have target creature get +3/+3"; awaken's "target land you
+        // control becomes …") is a target of its own, not the sentence's before it, unless it stands instead of that one.
+        const ownSlot = !instead && !replaced && body === unresolved && /\btarget\b/i.test(body);
         costLines.push([`If ${costToken(cost.label, true)}, ${body.charAt(0).toUpperCase() + body.slice(1)}.`, baseLi, ownSlot]);
       }
       for (const [lineText, baseLi, ownSlot] of costLines) {

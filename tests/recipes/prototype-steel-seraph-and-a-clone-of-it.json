@@ -1,0 +1,63 @@
+{
+ "name": "Steel Seraph — cast as its prototype: 3/3, white, and so is a copy of it",
+ "notes": "B5 (2026-12-24), CR 718.3b, 718.3c.",
+ "steps": [
+  {
+   "add": "Steel Seraph",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@b",
+    "Prototype 3/3"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@b"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Steel Seraph",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "colors": [
+     "W"
+    ],
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "colors": [
+     "W"
+    ],
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

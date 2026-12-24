@@ -732,7 +732,7 @@ function addCard(card, faceIndex, isSpell) {
   if (perm.needsChosenAbilities) Battlefield.setChosenAbilities(perm.id, perm.abilityChoices.slice(0, perm.abilityChoiceCount).join(' and '));
   // The last side (Frostcliff Siege's static one); the other's lines are fired all the same (otherSideLines).
   if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
-  if (perm.needsChosenForm) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
+  if (perm.needsChosenForm && !perm.formChoices[0].cast) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
   if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
   if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   // An "Enchant player" Aura reaches nobody until it is attached to a player: you, as the site
@@ -3138,33 +3138,48 @@ function insteadFace(card, faceIndex) {
 /* ─── A keyword does what its reminder says ───
    A keyword on a line of its own is no sentence to any probe above, so one the site does nothing with passed them all. Its reminder text is
    printed on the card: when that says the card is or is not a creature, or gets, gains or has something, the line must make a difference to
-   the card on some board: as it is, on the opponent's turn, with everything asked answered Yes, or with a counter of the kind it names.
+   the card on some board: as it is, on the opponent's turn, with everything asked answered Yes, cast as the smaller card, or with a counter
+   of the kind it names; or it gives the card something to fire.
    And what a Case has "Solved —" must make none before that is answered. */
-const KEYWORD_SAYS = /\b(?:is also a creature|isn't a creature|is an artifact creature)\b/i;
+const KEYWORD_SAYS = new RegExp([/\b(?:is also a creature|isn't a creature|is an artifact creature)\b/, /\b(?:it|this [a-z]+|that creature) (?:also )?(?:gains?|gets|becomes an?|has haste)\b/,
+  /\bcan't block as long as\b/, /\ba \+1\/\+1 counter or haste\b/, /\bblock it if able\b/, /\badd its power to\b/, /\bdifferent mana cost\b/, /\bchange "target" in its text\b/].map(r => r.source).join('|'), 'i');
+// (Overload shows only on a spell whose target gets something: Cyclonic Rift.)
+const OVERLOAD_SHOWS = /\btarget\b[^.\n"]*\b(?:gets|gains|becomes|can't|attacks)\b|\bgoad\b/i;
 // (Keywords with a button or menu item of their own, which the audit fires.)
 const KEYWORD_BUTTONS = /^(?:bestow|crew|equip|fortify|level up|mutate|reconfigure|saddle|station)\b/i;
 function keywordFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex), full = face.oracle_text || '', out = [];
-  if (/\b(?:instant|sorcery)\b/i.test(face.type_line || '')) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || '');
+  if (isSpell && !/^(?:Awaken\b|Overload\b(?![^]*\bdealt\b))/m.test(full)) return out;
   const lines = full.split('\n');
   witnessBoard = true;
   try {
     lines.forEach((line, li) => {
+      if (isSpell && !(/^Awaken\b/.test(line) || (/^Overload\b/.test(line) && OVERLOAD_SHOWS.test(_stripReminderText(full))))) return;
       const kw = line.match(/^([^("]*?)\s*\(([^)]+)\)\s*$/), solved = /^Solved [\u2014-] /.test(line);
-      if (!solved && !(kw && !/[.:]/.test(kw[1]) && !KEYWORD_BUTTONS.test(kw[1]) && KEYWORD_SAYS.test(kw[2]))) return;
-      const kinds = kw ? [...new Set((kw[2].match(/\b([\w+/-]+) counters?\b/gi) || []).map(m => m.split(' ')[0]).filter(k => !/^(?:more|a|the|that|many|counters?)$/i.test(k)))] : [];
+      if (!solved && !(kw && !/[.:]/.test(kw[1]) && !KEYWORD_BUTTONS.test(kw[1]) && !/\{TK\}/.test(kw[1]) && KEYWORD_SAYS.test(kw[2]))) return;
+      const kinds = kw ? [...new Set((kw[2].match(/(?<=^|\s)[\w+/-]+ counters?\b/gi) || []).map(m => m.split(' ')[0]).filter(k => !/^(?:more|a|the|that|many|counters?)$/i.test(k)))] : [];
       const without = lines.filter((_, i) => i !== li).join('\n');
       // The board and what the card offers to fire, with and without the line.
-      const sig = (text, { yes, theirs, counter }) => {
-        const c = addCard(withOracle(card, faceIndex, _stripReminderText(text)), faceIndex, false);
+      const sig = (text, { yes, theirs, counter, cast }) => {
+        const c = addCard(withOracle(card, faceIndex, _stripReminderText(text)), faceIndex, isSpell);
+        if (cast && c.formChoices) Battlefield.setChosenForm(c.id, c.formChoices[0].words);
         if (yes) for (let i = 1; i <= 6; i++) if (c['additionalCostLabel' + (i > 1 ? i : '')]) Battlefield.setAdditionalCostPaid(c.id, true, i);
         if (counter) Battlefield.addCounter(c.id, counter, 2);
+        // (Awaken's land: the first the site offers in each picker.)
+        if (isSpell && yes) {
+          const fs = () => Battlefield.getAllFinalStates().get(c.id), first = (o) => ((getTargetCandidates(c.id, o).candidates || [])[0] || {}).id;
+          const { kind, slots } = getTargetPickerKind(c.id, fs());
+          if (kind === 'slotted') for (let slot = 0; slot < (Array.isArray(slots) ? slots.length : slots); slot++) { const id = first({ kind, slot }); if (id) Battlefield.setSlottedTarget(c.id, slot, id); }
+          else if (kind === 'single') { const id = first({ kind }); if (id) Battlefield.setTarget(c.id, id); }
+        }
         const were = Battlefield.players.map(p => p.gameState && p.gameState.isYourTurn);
         if (theirs) Battlefield.players.forEach((p, i) => { if (p.gameState) p.gameState.isYourTurn = i === 1; });
         Battlefield._invalidate();
         const st = Battlefield.getAllFinalStates().get(c.id) || {};
         const own = new Set((c.printedAbilities || []).map(a => String(a).trim()));
-        const s = JSON.stringify([boardSig(null), st.types, st.subtypes, st.power, st.toughness, st.colors, (st.abilities || []).filter(a => !own.has(String(a).trim())), st.traits]);
+        const s = JSON.stringify([boardSig(null), st.types, st.subtypes, st.power, st.toughness, st.colors, (st.abilities || []).filter(a => !own.has(String(a).trim())), st.traits,
+          isSpell ? 0 : Battlefield.triggersOf(c.id, st.abilities || []).map(t => t.effectText)]);
         if (theirs) { Battlefield.players.forEach((p, i) => { if (p.gameState) p.gameState.isYourTurn = were[i]; }); Battlefield._invalidate(); }
         return s;
       };
@@ -3176,7 +3191,7 @@ function keywordFace(card, faceIndex) {
         if (abs || differs({})) Object.assign(row, { verdict: 'elsewhere', hit: 'before it is solved' });
       }
       if (row.verdict === 'ok') {
-        const hows = [{}, { theirs: true }, { yes: true }, ...kinds.flatMap(counter => [{ counter }, { yes: true, counter }])];
+        const hows = [{}, { theirs: true }, { yes: true }, { cast: true }, ...kinds.flatMap(counter => [{ counter }, { yes: true, counter }])];
         if (!hows.some(differs)) Object.assign(row, { verdict: 'nobody', hit: 'the line changes nothing' });
       }
       out.push({ ctx: 'static', text: line, rows: [row] });

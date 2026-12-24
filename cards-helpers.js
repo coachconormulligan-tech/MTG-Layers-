@@ -308,16 +308,36 @@ const _KEYWORD_TRIGGERS = [
   [/^battle cry$/i, 'Whenever this creature attacks', () => 'each other attacking creature gets +1/+0 until end of turn'],                       // CR 702.91a
   [/^melee$/i, 'Whenever this creature attacks',
     () => 'this creature gets +1/+1 until end of turn for each opponent you attacked with a creature this combat'],                             // CR 702.121a
+  // The creature tapped for it is picked ("choose…", _refPick); tapping it is the player's.
+  [/^enlist$/i, 'As this creature attacks, you may tap a nonattacking creature you control. When you do',
+    () => "this creature gets +1/+0 until end of turn for each point of the enlisted creature's power",
+    "this creature gets +X/+0 until end of turn, where X is the tapped creature's power"],                                                  // CR 702.154a
+  [/^provoke$/i, 'Whenever this creature attacks', () => 'target creature defending player controls blocks this creature this combat if able',
+    'you may have target creature defending player controls untap and block it if able'],                                                          // CR 702.39a
   [/^rampage (\d+|X)$/i, 'Whenever this creature becomes blocked',
     n => `this creature gets +${n}/+${n} until end of turn for each creature blocking it beyond the first`],                                    // CR 702.23a
 ];
 /* The triggered abilities the keywords of one line stand for, in order: "Flying; trample; rampage 4" has one, "Prowess, prowess" two, as
    each instance triggers separately. None for a sentence that only names a keyword ("Creatures you control have prowess"). */
-function _keywordTriggers(line) {
+// "Backup 1": "When this creature enters, put a +1/+1 counter on target creature. If that's another creature, it gains the following abilities
+// until end of turn" (CR 702.165a): the abilities printed below it. The counter is the player's to put on, so only another creature is picked.
+function _backupTrigger(word, following) {
+  const n = (word.match(/^backup (\d+)$/i) || [])[1];
+  if (!n) return null;
+  const gains = (following || []).map(l => _stripReminderText(String(l)).trim()).filter(l => l && !/^backup\b/i.test(l))
+    .flatMap(l => /[.:]/.test(l) || /^[^,]*\{/.test(l) ? [`"${l.replace(/"/g, "'")}"`] : l.split(/\s*,\s*/).map(k => k.toLowerCase()));
+  if (!gains.length) return null;
+  const list = gains.length < 3 ? gains.join(' and ') : gains.slice(0, -1).join(', ') + ', and ' + gains[gains.length - 1];
+  return { fullText: `Backup ${n} \u2014 When this creature enters, put ${n === '1' ? 'a +1/+1 counter' : n + ' +1/+1 counters'} on target creature. If that's another creature, it gains the abilities below until end of turn.`,
+    effectText: `Another target creature gains ${list} until end of turn.` };
+}
+function _keywordTriggers(line, following) {
   const s = _stripReminderText(String(line || '')).trim().replace(/^\d+\+\s*\|\s*/, '').replace(/\.$/, '');
   if (!s || /[":.\u2022\u2014\n]|\b(?:has|have|gains?|gets?|loses?|choose|counters?)\b/i.test(s)) return [];
   const amount = s.match(/^(\w+ X)(, where X is [^,;]+)$/i);
   return (amount ? [amount[1]] : s.split(/\s*[,;]\s*/)).flatMap(word => {
+    const backup = _backupTrigger(word, following);
+    if (backup) return [backup];
     const entry = _KEYWORD_TRIGGERS.find(([re]) => re.test(word));
     if (!entry) return [];
     const [re, when, does, said] = entry;
@@ -1106,6 +1126,21 @@ function _nameTheGroupMeant(text, perm) {
     .replace(/\bIf it's your turn, untap that creature and it gains (\w+) until end of turn\b/i, "That creature gains $1 until end of turn if it's your turn")
     // "If you have the city's blessing, instead only creatures your opponents control get …" (Golden Demise).
     .replace(/(\bIf [^.,"]+, instead) only\b/i, '$1');
+}
+/* What a spell does when cast for its awaken or overload cost, written out; whether that was paid is asked.
+     "Awaken 4\u2014{5}{U}" (CR 702.113a): the land is one more target, and the counters are the player's to put on.
+     "Overload {4}{C}" (CR 702.96a): "target" is "each" throughout. Only where the board shows what the sentence does. */
+function _writeAlternativeCosts(text) {
+  let out = text.replace(/^Awaken (?:\d+|X)\s*[\u2014\u2013-]\s*\{[^\n]*$/im,
+    "If this spell's awaken cost was paid, target land you control becomes a 0/0 Elemental creature with haste. It's still a land.");
+  if (/^Overload(?:\s|\u2014)/im.test(out)) {
+    out = out.replace(/((?:^|\.\s+))((?:Until end of turn, )?target [^.\n"]+?\b(?:gets?|gains?|becomes?|can't|attacks?)\b[^.\n"]*(?:"[^"\n]*")?(?:\.|$)|Goad target [^.\n]+\.|Put [^.\n]+ on target creature\. Goad it\.?)/im, (whole, pre, printed) => {
+      const sentence = printed.replace(/^(Until end of turn), (.+?)\.?$/i, (_, when, what) => `${capitalizeFirst(what)} ${when.toLowerCase()}.`);
+      const all = /\bGoad it\b/i.test(sentence) ? 'each creature is goaded.' : sentence.replace(/\btarget\b/i, 'each').replace(/^./, c => c.toLowerCase());
+      return `${pre}${sentence} If this spell's overload cost was paid, instead ${all}`;
+    });
+  }
+  return out;
 }
 /* The player whom the creatures that "deal combat damage to a player" attack, when the board shows one. */
 function _damagedPlayerOf(sourcePermId, trigCond) {

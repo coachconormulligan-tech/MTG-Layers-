@@ -1,0 +1,80 @@
+{
+ "name": "Zhur-Taa Goblin / Rhythm of the Wild — a creature that chose haste for riot keeps it",
+ "notes": "B5 (2026-12-24). The Goblin's own riot is asked on its row; the riot the enchantment gives is a choice on the creature (setEntryChoice), and is kept once the enchantment is gone.",
+ "steps": [
+  {
+   "add": "Zhur-Taa Goblin",
+   "as": "b"
+  },
+  {
+   "add": "Rhythm of the Wild",
+   "as": "r"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Birds of Paradise",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@b",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setEntryChoice",
+    "@g",
+    "riot",
+    true
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Zhur-Taa Goblin",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": [
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": 0,
+    "toughness": 1,
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  }
+ ]
+}

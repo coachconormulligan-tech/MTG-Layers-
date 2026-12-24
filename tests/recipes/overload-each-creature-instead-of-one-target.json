@@ -1,0 +1,105 @@
+{
+ "name": "Dynacharge / Dragonshift / Bail Out — overload: each creature you control",
+ "notes": "B5 (2026-12-24). Dynacharge is not overloaded here.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Birds of Paradise",
+   "as": "h"
+  },
+  {
+   "add": "Dynacharge",
+   "spell": true,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@g"
+   ]
+  },
+  {
+   "add": "Dragonshift",
+   "spell": true,
+   "as": "d"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@d",
+    true,
+    1
+   ]
+  },
+  {
+   "add": "Bail Out",
+   "spell": true,
+   "as": "o"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@o",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 4,
+    "colors": [
+     "U",
+     "R"
+    ],
+    "subtypes": [
+     "Dragon"
+    ],
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "colors": [
+     "U",
+     "R"
+    ],
+    "subtypes": [
+     "Dragon"
+    ],
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ],
+     "$excludes": [
+      "{T}: Add one mana of any color."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "When this creature dies, return it to the battlefield tapped under its owner's control. It deals 1 damage to each opponent."
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1141,6 +1141,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       });
     oracleRaw = _nameSpellsPlayer(oracleRaw);
     if (permanent.isSpell) oracleRaw = _nameTheGroupMeant(oracleRaw, permanent);
+    if (permanent.isSpell) oracleRaw = _writeAlternativeCosts(oracleRaw);
     // "Each player may put two +1/+1 counters on a creature they control. If a player does, creatures that player controls can't attack you"
     // (Orzhov Advokist): each opponent may, so each is asked about.
     oracleRaw = oracleRaw.replace(/\bIf a player does, (creatures) that player controls ([^.\n]+)\./i, (_, group, rule) =>
@@ -2246,6 +2247,25 @@ function parseCardEffects(permanent, card, opts = {}) {
         _keywordLines.add(li);
         return `As long as ${token} and it has a time counter on it, this card isn't a creature.`;
       }
+      if (/^Unleash\.?$/i.test(line.trim())) {
+        const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: "Can't block", isTrait: true, traitOnly: true }, { isSelf: true, isTargeted: false, fn: null, selfAffect: true },
+          "Unleash: this creature can't block as long as it has a +1/+1 counter on it.");
+        eff.asLongAsCondition = _parseCondition('this card has a +1/+1 counter on it');
+        return line;
+      }
+      // What it was cast for, or how it entered, is asked: "Dash {1}{R}" (CR 702.109a), "Blitz {2}{G}" (702.152a), "Riot" (702.136a),
+      // "Unearth {B}" (702.84a), and "Suspend 4\u2014{U}" of a creature card (702.62a).
+      const keyword = (line.trim().match(/^(dash|blitz|unearth|suspend)\b(?=\s*(?:\{|\u2014|\d|X\b))|^(riot)\.?$/i) || [])[0];
+      const paid = keyword && keyword.toLowerCase().replace('.', '');
+      if (paid && (paid !== 'suspend' || (permanent.printedTypes || []).includes('Creature'))) {
+        const token = _askStatic({ riot: 'Haste chosen for riot', unearth: 'Returned with unearth', suspend: 'Cast with suspend' }[paid] || `${capitalizeFirst(paid)} cost paid`);
+        if (!token) return line;
+        _keywordLines.add(li);
+        return `As long as ${token}, this card has haste${paid === 'blitz' ? ' and "When this creature dies, draw a card."' : ''}.`;
+      }
+      // "Other Dogs you control have unleash" (Tesak, Judith's Hellhound): none with a +1/+1 counter on it can block (CR 702.98a).
+      const unleashed = line.match(/^(Other|All)? ?([\w' -]+?)( you control)? have unleash\.?$/i);
+      if (unleashed) return `${line.trim().replace(/\.$/, '')}. ${unleashed[1] || ''} ${unleashed[2]}${unleashed[3] || ''} with a +1/+1 counter on them can't block.`.replace(/\.\s+/, '. ');
       const solved = line.match(/^Solved [\u2014\u2013-] (.+)$/i), token = solved && _askStatic('This Case is solved');
       if (!token) return line;
       if (solved[1].includes('"')) _keywordLines.quotes = true;
@@ -3348,6 +3368,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/^(?:then\s+)?if\b/i.test(filterText)) continue;
     filterText = filterText.replace(/\s+and\s+land\s+cards?\s+in\s+your\s+library\b.*$/i, '').trim();
     if (!filterText || !filterReferencesPermanents(filterText)) continue;
+    // "Destroy target land that is snow or could produce {C}" (Break the Ice) only says which land.
+    if (/\bthat$/i.test(filterText)) continue;
     if (_youStrippedAfterSubject(addSupertypeMatch) && !/\byou (?:control|own)\b/i.test(filterText)) filterText += ' you control';
     _pushSupertypeEff(EFFECT_TYPE.ADD_TYPE, 'are', addSupertypeMatch, filterText, _asSubjPos);
   }
@@ -4358,6 +4380,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         const ability = rawAbility.charAt(0).toUpperCase() + rawAbility.slice(1);
         pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _stCtx, `${filterText} gains ${ability}. ${desc}`);
       }
+    }
+
+    // A target of its own (awaken's land beside the spell's own target, Rush of Ice).
+    if (_branchInfo && [..._branchInfo.ownSlotLines].includes(oracle.slice(0, _getMatchContentPos(mStart)).split('\n').length - 1)) {
+      for (let ei = setTypeEffCountBefore; ei < effects.length; ei++) if (effects[ei]._oraclePos === undefined) Object.assign(effects[ei], { _oraclePos: mStart, _ownSlot: true });
     }
 
     // Attach "as long as" condition to all effects generated from this setType match
@@ -5607,7 +5634,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // "This creature becomes a Human Detective with base power and toughness 4/4 and gains vigilance" (Tenth District Hero):
     // the subject is what stands before "becomes".
-    const _becomesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*\band$/i);
+    const _becomesAnd = stripDurationPrefix(filterText).match(/^(this (?:card|creature|permanent|land|artifact|enchantment)|(?:up to \w+ |another )?target [^,.]+?|each [^,.]+?)\s+becomes?\s+[^"]*\band$/i);
     if (_becomesAnd) filterText = _becomesAnd[1];
     // "This card becomes a Construct with base power and toughness 6/6 and creatures you control gain trample" (Optimus Prime,
     // Inspiring Leader): a new subject after the last "and" is the one that gains, not the card that becomes.
@@ -6288,7 +6315,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_isInActivatedEffect(_getMatchContentPos(loseAllMatch.index))) continue;
     // "… this card becomes a Human with base power and toughness 1/1, loses all abilities, …": the subject is what stands before
     // "becomes" (also Dance of the Skywise, Dragonshift).
-    const _becomesList = stripDurationPrefix(filterSubject).match(/^(this (?:card|creature|permanent)|(?:up to \w+ |another )?target [^,.]+?)\s+becomes?\s+[^"]*,$/i);
+    const _becomesList = stripDurationPrefix(filterSubject).match(/^(this (?:card|creature|permanent)|(?:up to \w+ |another )?target [^,.]+?|each [^,.]+?)\s+becomes?\s+[^"]*,$/i);
     if (_becomesList) filterSubject = _becomesList[1];
     // "…, gain control of target Human or artifact an opponent controls, target Human or artifact loses all abilities, …"
     // (Opportunistic Dragon): the subject is the last item of the list, not the clauses before it.
@@ -6330,8 +6357,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Check for duplicate (a modal spell's modes are independent: only one from the same line)
     {
       const dupCheck = effects.some(e => e.type === EFFECT_TYPE.REMOVE_ABILITIES && e.sourceId === permanent.id
-        && e.layer === '6' && !e.params.specificAbilities && (!_isModalSpell || permanent.isSpell && e._oraclePos !== undefined &&
-          !oracle.slice(Math.min(e._oraclePos, loseAllMatch.index), Math.max(e._oraclePos, loseAllMatch.index)).trim().includes('\n')));
+        && e.layer === '6' && !e.params.specificAbilities && (!(_isModalSpell || /\boverload cost was paid\b|^Overload\b/im.test(oracle)) || permanent.isSpell && e._oraclePos !== undefined &&
+          !oracle.slice(...[e._oraclePos, loseAllMatch.index].map(_getMatchContentPos).sort((x, y) => x - y)).includes('\n')));
       if (dupCheck) continue;
     }
     const laCond = _getConditionForPos(loseAllMatch.index);

@@ -867,7 +867,7 @@ function applyEffect(state, effect, context) {
       // What the copied permanent became as it entered ("your choice of a 3/3 creature, a 2/2 creature with flying, or …", Primal Plasma). One
       // that enters as the copy makes that choice itself (_settleCopies).
       state.form = null;
-      if (src.form && effect.sourceId !== state.permId) _applyForm(state, src.form);
+      if (src.form && (src.form.cast || effect.sourceId !== state.permId)) _applyForm(state, src.form);
       changes.push(`Copied "${src.name}" (was "${oldName}")`);
       break;
     }

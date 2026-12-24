@@ -1,0 +1,25 @@
+{
+ "name": "Break the Ice — \"destroy target land that is snow\" makes no land snow",
+ "notes": "B5 (2026-12-24): read as a supertype change of every land.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Break the Ice",
+   "spell": true,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "supertypes": [
+     "Basic"
+    ]
+   }
+  }
+ ]
+}

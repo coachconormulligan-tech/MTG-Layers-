@@ -1,0 +1,49 @@
+{
+ "name": "Spectacular Showdown — overloaded it goads each creature",
+ "notes": "B5 (2026-12-24).",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Birds of Paradise",
+   "as": "h"
+  },
+  {
+   "add": "Spectacular Showdown",
+   "spell": true,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  }
+ ]
+}

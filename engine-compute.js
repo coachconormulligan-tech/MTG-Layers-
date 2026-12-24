@@ -20,7 +20,7 @@ function _groupFnSafe(group, st, allStates, ctrlId) {
    difference between its power and toughness" (Doran), "its mana value" (Kry Shield), "the exiled card's power" (Redemptor Dreadnought),
    "the number of times this creature has mutated" (Archipelagore). `modified` is the permanent the effect is on ("its"). undefined when the
    words are no such amount, null when the board does not give it. With `probe` the words alone are judged: a number when they are read. */
-const _AMOUNT_HEAD_RE = /^(?:the )?(?:half |twice |double |\d+ minus |(?:three|four|five) times |greatest (?:power|toughness|mana value)\b|total (?:power|toughness|mana value) of |difference between |number of times this [a-z]+ has mutated$|number of (?:opponents|players) you(?: have|'ve)? attacked this (?:turn|combat)$|(?:its|that (?:creature|permanent)'s|this [a-z]+'s) (?:power|toughness|mana value)$|creature's (?:power|toughness|mana value)$|(?:power|toughness|mana value) of the (?:exiled|imprinted) card$|(?:exiled|imprinted) (?:creature )?card's (?:power|toughness|mana value)$|your life total$)/;
+const _AMOUNT_HEAD_RE = /^(?:the )?(?:half |twice |double |\d+ minus |(?:three|four|five) times |greatest (?:power|toughness|mana value)\b|total (?:power|toughness|mana value) of |difference between |number of times this [a-z]+ has mutated$|number of (?:opponents|players) you(?: have|'ve)? attacked this (?:turn|combat)$|(?:its|that (?:creature|permanent)'s|this [a-z]+'s) (?:power|toughness|mana value)$|creature's (?:power|toughness|mana value)$|(?:power|toughness|mana value) of the (?:exiled|imprinted) card$|(?:exiled|imprinted) (?:creature )?card's (?:power|toughness|mana value)$|point of the enlisted creature's power$|your life total$)/;
 function _isAmount(words) {
   const v = _computeAmount(words, new Map(), {}, null, true);
   return typeof v === 'number';
@@ -54,6 +54,11 @@ function _computeAmount(words, allStates, modified, effect, probe) {
     if (probe) return 0;
     const st = /^this/.test(m[1]) ? (cardState || modified) : modified;
     return st ? Math.max(0, stat(st, m[2])) : null;
+  }
+  if (w === "point of the enlisted creature's power") {
+    if (probe) return 0;
+    const picked = effect && effect.params && effect.params.refPermId && allStates.get(effect.params.refPermId);
+    return picked ? Math.max(0, stat(picked, 'power')) : 0;
   }
   // "The difference between the chosen creatures' powers" (Spry and Mighty): the two picked for the same spell.
   if (w === "difference between the chosen creatures' powers") {

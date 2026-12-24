@@ -70,7 +70,7 @@ function _copiedChoices(copied) {
     asked.push('\n');
   }
   // (The "• word — …" lines and "the chosen player" tell what a choice is for, so the whole text goes with the sentence.)
-  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text.replace(/\x01/g, '.'), copied.oracleText); return o; };
+  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text.replace(/\x01/g, '.'), copied.oracleText); if (o.formChoices && o.formChoices[0].cast) { delete o.needsChosenForm; delete o.formChoices; } return o; };   // (Prototype is part of what is copied.)
   const choices = flags(asked.join('')), not = flags(missed.join('\n'));
   return { choices, unchosen: FACE_CHOICE_KEYS.filter(([needs]) => not[needs] && !choices[needs]).map(([, value]) => CHOICE_WORDS[value]) };
 }

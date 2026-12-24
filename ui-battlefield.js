@@ -159,7 +159,7 @@ function renderBattlefield() {
   const idsWhere = (test) => new Set(perms.filter(p => { const st = finalStates.get(p.id); return st && test(p, st); }).map(p => p.id));
 
   const zeroToughnessIds = idsWhere((p, st) => st.types && st.types.includes('Creature') && st.toughness != null && st.toughness <= 0
-    && !(p.needsChosenForm && !p.chosenForm));   // (Primal Clay, until what it enters as is chosen)
+    && !(p.needsChosenForm && !p.chosenForm && !p.formChoices[0].cast));   // (Primal Clay, until what it enters as is chosen)
   const noLoyaltyIds = idsWhere((p, st) => st.types && st.types.includes('Planeswalker') && ((p.counters && p.counters['loyalty']) || 0) <= 0);
   const sagaFinishedIds = idsWhere((p, st) => st.subtypes && st.subtypes.includes('Saga') && p._sagaMaxChapter
     && ((p.counters && p.counters['lore']) || 0) >= p._sagaMaxChapter);
@@ -401,7 +401,7 @@ function renderBattlefield() {
       ${p._isCrewEffect ? '<div class="bf-card-spell-badge bf-card-crew-badge">Crewed</div>' : p._isSaddleEffect ? '<div class="bf-card-spell-badge bf-card-saddle-badge">Saddled</div>' : p.isActivatedAbility ? '<div class="bf-card-spell-badge bf-card-activated-badge">Activated</div>' : ''}
       ${Battlefield.isCommander(p.id) ? '<div class="bf-card-commander-badge">Commander</div>' : ''}
       ${p.classLevel && p._classLevelThresholds ? `<div class="bf-card-class-badge">Level ${p.classLevel}</div>` : ''}
-      ${p.isFaceDown ? `<div class="bf-card-facedown-badge">${p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph'}</div>` : ''}
+      ${p.isFaceDown ? `<div class="bf-card-facedown-badge">${p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'disguise' ? 'Disguised' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph'}</div>` : ''}
       ${cardStickersHtml(p, _cardFs)}
       ${p.phasedOut ? `<div class="bf-card-phased-badge" title="Treated as though it doesn't exist (rule 702.26)${p.phasedOutWith ? '. Phased out with what it is attached to' : ''}">Phased out</div>` : ''}
       ${hasSBA ? `<div class="bf-card-sba-badge" title="State-based action required">${uiIcon('alert')}</div>` : ''}

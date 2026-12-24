@@ -1,0 +1,30 @@
+{
+ "name": "Bayek of Siwa — cast face down for its disguise cost: a 2/2 with ward {2}",
+ "notes": "B5 (2026-12-24).",
+ "steps": [
+  {
+   "add": "Bayek of Siwa",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b",
+    "disguise"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bayek of Siwa",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": [
+     "Ward {2}"
+    ],
+    "colors": []
+   }
+  }
+ ]
+}

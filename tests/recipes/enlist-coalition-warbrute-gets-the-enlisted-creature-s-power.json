@@ -1,0 +1,74 @@
+{
+ "name": "Coalition Warbrute — enlist: +X/+0, X the picked creature's power",
+ "notes": "B5 (2026-12-24). An attacking creature can't be enlisted; tapping the enlisted one is the player's.",
+ "steps": [
+  {
+   "add": "Coalition Warbrute",
+   "as": "b"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@b",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setRefPerm",
+    "@z",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Coalition Warbrute (trigger)",
+    "kind": "ref"
+   },
+   "are": [
+    "Craw Wurm"
+   ]
+  },
+  {
+   "perm": "Coalition Warbrute",
+   "final": {
+    "power": 9,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

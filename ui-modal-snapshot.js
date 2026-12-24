@@ -186,7 +186,7 @@ function renderSnapshotBoard(container, snap) {
     if (p._isCrewEffect) parts.push('<div class="bf-card-spell-badge bf-card-crew-badge">Crewed</div>');
     if (p._isSaddleEffect) parts.push('<div class="bf-card-spell-badge bf-card-saddle-badge">Saddled</div>');
     if (p.isFaceDown) {
-      const m = p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph';
+      const m = p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'disguise' ? 'Disguised' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph';
       parts.push(`<div class="bf-card-facedown-badge">${m}</div>`);
     }
     return parts.join('');

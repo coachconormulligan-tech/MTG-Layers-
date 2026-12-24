@@ -1,0 +1,48 @@
+{
+ "name": "Ragavan, Nimble Pilferer / Ambuscade Shaman — haste only if the dash cost was paid",
+ "notes": "B5 (2026-12-24): dash did nothing. A toggle, starting at No.",
+ "steps": [
+  {
+   "add": "Ragavan, Nimble Pilferer",
+   "as": "b"
+  },
+  {
+   "add": "Ambuscade Shaman",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@b",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ragavan, Nimble Pilferer",
+   "final": {
+    "power": 2,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Ambuscade Shaman",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -126,7 +126,7 @@ function addAuditedCard(card, faceIndex, isSpell) {
   if (perm.needsChosenAbilities) Battlefield.setChosenAbilities(perm.id, perm.abilityChoices.slice(0, perm.abilityChoiceCount).join(' and '));
   // The last side (Frostcliff Siege's static one); the other's lines are fired all the same (otherSideLines).
   if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
-  if (perm.needsChosenForm) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
+  if (perm.needsChosenForm && !perm.formChoices[0].cast) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
   if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
   if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   // (A Case is solved: only then does it have its "Solved" ability.)
@@ -1817,7 +1817,9 @@ function auditFired(ctx, u, id) {
   u.pickerKind = picker.kind;
   if (picker.kind === 'none') finding('check2', 'no-picker');
   // (A multi picker of one is one target: Divine Resilience until it is kicked.)
-  else if (picker.kind !== 'single' && !(picker.kind === 'multi' && picker.maxTargets === 1)) finding('check2', 'picker-kind-' + picker.kind);
+  // (Awaken's land has a picker beside it: Rush of Ice.)
+  else if (picker.kind !== 'single' && !(picker.kind === 'multi' && picker.maxTargets === 1)
+    && !(picker.kind === 'slotted' && picker.slots === 2 && /\bAwaken \d/.test(u.text))) finding('check2', 'picker-kind-' + picker.kind);
 
   let siteIds = null, siteBlocked = null;
   if (picker.kind !== 'none') {

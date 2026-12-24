@@ -1,0 +1,133 @@
+{
+ "name": "Rush of Ice / Ruinous Path — awaken: the land is a target of its own beside the spell's",
+ "notes": "B5 (2026-12-24). Counters are put on by hand.",
+ "steps": [
+  {
+   "add": "Birds of Paradise",
+   "as": "h"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Rush of Ice",
+   "spell": true,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@z",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    1,
+    "@f"
+   ]
+  },
+  {
+   "add": "Ruinous Path",
+   "spell": true,
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@i"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Rush of Ice",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Birds of Paradise"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Rush of Ice",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Forest",
+    "Island"
+   ]
+  },
+  {
+   "perm": "Birds of Paradise",
+   "final": {
+    "power": 0,
+    "toughness": 1,
+    "traits": {
+     "$includes": [
+      "Doesn't untap during Player 1's next untap step"
+     ]
+    },
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "power": 0,
+    "toughness": 0,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    },
+    "subtypes": {
+     "$includes": [
+      "Elemental"
+     ]
+    },
+    "types": [
+     "Land",
+     "Creature"
+    ]
+   }
+  },
+  {
+   "perm": "Island",
+   "final": {
+    "types": [
+     "Land"
+    ],
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -423,6 +423,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   // Stickers (CR 123): effects of the permanent they are on, built here (engine-stickers.js).
   for (const p of allPermanents) {
     if (p.stickers && p.stickers.length && !p.isManualEffect) workingEffects.push(...stickerEffectsFor(p));
+    if (p.enteredWith && !p.isManualEffect) workingEffects.push(..._entryChoiceEffects(p));
   }
   // A group a spell fixes as it resolves is judged on the board it resolved against (computed
   // here, before this pass starts, as it runs a pass of its own).
@@ -793,3 +794,12 @@ function _isCreatureCardInZone(card, zone) {
   return !!(zr && zr.final && zr.final.types.includes('Creature'));
 }
 
+/* The haste of a creature that entered with it under a riot, or was cast for a blitz cost, that another permanent gave
+   (Battlefield.entryChoicesOf). */
+function _entryChoiceEffects(perm) {
+  const grant = (key, i, ability) => ({ id: `${perm.id}_entered_${key}_${i}`, layer: '6', type: EFFECT_TYPE.ADD_ABILITY, params: { ability }, timestamp: perm.timestamp,
+    scope: 'targeted', selfTarget: true, appliesTo: null, sourceId: perm.id, sourceName: perm.name, ownerId: perm.owner || 'player_0',
+    desc: `${capitalizeFirst(key)} gives it "${ability}"`, _isStickerEffect: true });
+  const { riot, blitz, unearth } = perm.enteredWith;
+  return [...(riot ? [grant('riot', 0, 'Haste')] : []), ...(unearth ? [grant('unearth', 0, 'Haste')] : []), ...(blitz ? [grant('blitz', 0, 'Haste'), grant('blitz', 1, 'When this creature dies, draw a card.')] : [])];
+}

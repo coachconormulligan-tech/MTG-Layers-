@@ -386,6 +386,13 @@ function _parseSides(abilities) {
    perm.chosenForm (the words), put on its state by _applyForm and read off a copied permanent by _chosenFormOf. */
 const _FORM_LINE_RE = /^\s*As [^,.\n]*?\benters\b[^,.\n]*, (?:it becomes your choice of|flip a coin\. If (?:the coin|it) comes up heads, [^.\n]* enters as) [^\n]*$/im;
 function _formsOf(text) {
+  // "Prototype {1}{W}{W} \u2014 3/3" (CR 702.160a, 718.3): the mana cost, colors and size of the smaller card it was cast as. As printed until
+  // it is chosen, and part of what a copy of it copies, so a copy has no choice of its own (`cast`).
+  const proto = _stripReminderText(text || '').match(/^\s*Prototype ((?:\{[^}]+\})+) [\u2014\u2013-] (\d+)\/(\d+)/im);
+  if (proto) {
+    return [{ words: `Prototype ${proto[2]}/${proto[3]}`, power: parseInt(proto[2], 10), toughness: parseInt(proto[3], 10), types: [], subtypes: [], ability: null, cast: true,
+      manaCost: proto[1], manaValue: _cmcFromManaCost(proto[1]), colors: ['W', 'U', 'B', 'R', 'G'].filter(c => proto[1].includes(c)) }];
+  }
   const line = (_stripReminderText(text || '').match(_FORM_LINE_RE) || [])[0];
   if (!line) return null;
   const forms = [];
@@ -407,6 +414,7 @@ function _applyForm(state, form) {
   state.form = form;
   state.power = form.power;
   state.toughness = form.toughness;
+  if (form.manaCost) { state.manaCost = form.manaCost; state.manaValue = form.manaValue; state.colors = form.colors.slice(); }
   for (const t of form.types) _pushNew(state.types, t);
   for (const t of form.subtypes) _pushNew(state.subtypes, t);
   if (form.ability) { _pushNew(state.abilities, form.ability); if (state.allPrintedAbilities) state.allPrintedAbilities = [...state.allPrintedAbilities, form.ability]; }

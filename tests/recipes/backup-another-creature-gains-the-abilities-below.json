@@ -1,0 +1,86 @@
+{
+ "name": "Archpriest of Shadows / Boon-Bringer Valkyrie — backup: another creature gains the abilities printed below it",
+ "notes": "B5 (2026-12-24). The counter is put on by hand, so the creature itself is no pick.",
+ "steps": [
+  {
+   "add": "Archpriest of Shadows",
+   "as": "b"
+  },
+  {
+   "add": "Boon-Bringer Valkyrie",
+   "as": "v"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "fire": "@b",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@w"
+   ]
+  },
+  {
+   "fire": "@v",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Archpriest of Shadows (trigger)"
+   },
+   "are": [
+    "Boon-Bringer Valkyrie",
+    "Craw Wurm",
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Deathtouch",
+      "Whenever this creature deals combat damage to a player or battle, return target creature card from your graveyard to the battlefield"
+     ],
+     "$excludes": [
+      "Backup 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": [
+     "Flying",
+     "First strike",
+     "Lifelink"
+    ]
+   }
+  }
+ ]
+}

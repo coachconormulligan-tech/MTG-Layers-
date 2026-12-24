@@ -280,7 +280,7 @@ function additiveDeltaDiffers(before1, after1, before2, after2) {
 // Or a group that leaves the picked object out (params.exceptRef: "Target opponent chooses a
 // creature they control. Other creatures they control can't block this turn" — Goblin War Cry).
 function _takesFromRef(effect) {
-  return !!(effect && effect.params && (effect.params.ptFromRef || effect.params.abilitiesFromRef || effect.params.powerBoundFromRef || effect.params.exceptRef || effect.params.colorsFromRef));
+  return !!(effect && effect.params && (effect.params.ptFromRef || effect.params.abilitiesFromRef || effect.params.powerBoundFromRef || effect.params.exceptRef || effect.params.amountFromRef || effect.params.colorsFromRef));
 }
 
 // Whether a target's state is within the bound a fired ability takes from the object picked for

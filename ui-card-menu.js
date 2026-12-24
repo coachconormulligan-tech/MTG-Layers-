@@ -53,6 +53,7 @@ function buildCardMenuItems(permId) {
             + Battlefield.extractActivatedAbilities(fs.abilities || []).length;
     if (n) items.push({ label: 'Abilities', hint: String(n), run: () => openAbilityPopup(permId) });
   }
+  for (const c of Battlefield.entryChoicesOf(permId)) items.push({ label: c.label, toggle: c.on, run: () => { Battlefield.setEntryChoice(permId, c.key, !c.on); renderAll(); } });
   if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
   if (p.isFaceDown) items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
   if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
@@ -84,12 +85,16 @@ function buildCardMenuItems(permId) {
   sep();
   items.push({ label: 'Analyze', run: () => openAnalyzeAbilities(permId) });
   items.push({ label: 'More', children: [
-    ...(p.isFaceDown ? [] : [down('Turn face down', 'morph', 'Morph'), down('Manifest', 'manifest', 'Face down'), down('Cloak', 'cloak', 'Face down, ward {2}')]),
+    ...(p.isFaceDown ? [] : [down('Turn face down', 'morph', 'Morph'), down('Manifest', 'manifest', 'Face down'), down('Cloak', 'cloak', 'Face down, ward {2}'),
+      ...(_hasDisguise(p) ? [down('Disguise', 'disguise', 'Cast face down, ward {2}')] : [])]),
     ...(phase && !p.phasedOut ? [phase] : []),
     { label: 'Stickers', run: () => openStickerModal(permId) },
   ] });
   return last();
 }
+
+/* "Disguise {1}{U}" (CR 702.168a): only a card with it can be cast face down with ward {2}. */
+function _hasDisguise(p) { return /^Disguise(?:\s|\u2014)/im.test(p.oracleText || ''); }
 
 /* The items of any card's menu, from its key (ui-zones.js) or its id. */
 function _menuItemsFor(key) {
