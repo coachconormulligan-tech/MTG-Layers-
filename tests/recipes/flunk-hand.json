@@ -1,0 +1,38 @@
+{
+ "name": "Flunk: 7 minus the number of cards in that creature's controller's hand",
+ "notes": "Before, the site asked for X",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Flunk",
+   "spell": true,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    4
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  }
+ ]
+}

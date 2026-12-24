@@ -1,0 +1,72 @@
+{
+ "name": "An amount the board shows is counted: Death's Shadow (life total), Cranial Ram (+X/+1), Aettir and Priwen (base X/X)",
+ "notes": "Before, the site asked for X",
+ "steps": [
+  {
+   "add": "Death's Shadow",
+   "as": "d"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Cranial Ram",
+   "as": "r"
+  },
+  {
+   "add": "Aettir and Priwen",
+   "as": "t"
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "b"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@r",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@t",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    5
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Death's Shadow",
+   "final": {
+    "power": 8,
+    "toughness": 8
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "name": "Bronze Cudgels: X is the number of times the ability has resolved this turn",
+ "notes": "Before, the site asked for X",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Bronze Cudgels",
+   "as": "r"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@r",
+    1,
+    "@a"
+   ]
+  },
+  {
+   "fire": "@r",
+   "activated": 0,
+   "as": "z"
+  },
+  {
+   "fire": "@r",
+   "activated": 0,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 2
+   }
+  }
+ ]
+}

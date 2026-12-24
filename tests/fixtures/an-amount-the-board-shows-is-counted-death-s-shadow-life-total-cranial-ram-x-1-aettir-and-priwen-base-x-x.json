@@ -1,0 +1,1685 @@
+{
+ "name": "An amount the board shows is counted: Death's Shadow (life total), Cranial Ram (+X/+1), Aettir and Priwen (base X/X)",
+ "notes": "Before, the site asked for X",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Death's Shadow",
+    "as": "d"
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "g"
+   },
+   {
+    "add": "Cranial Ram",
+    "as": "r"
+   },
+   {
+    "add": "Aettir and Priwen",
+    "as": "t"
+   },
+   {
+    "add": "Elvish Mystic",
+    "as": "b"
+   },
+   {
+    "call": [
+     "applyEquipAttachment",
+     "@r",
+     1,
+     "@g"
+    ]
+   },
+   {
+    "call": [
+     "applyEquipAttachment",
+     "@t",
+     1,
+     "@b"
+    ]
+   },
+   {
+    "call": [
+     "updateGameState",
+     "currentLife",
+     5
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Death's Shadow",
+   "final": {
+    "power": 8,
+    "toughness": 8
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "5526ff6e-c079-4ad4-ac8d-5e26ecacf50d",
+     "oracle_id": "e08722b3-0f79-4c82-b298-603e04a37857",
+     "multiverse_ids": [
+      489755
+     ],
+     "mtgo_id": 82198,
+     "tcgplayer_id": 218843,
+     "cardmarket_id": 485894,
+     "name": "Death's Shadow",
+     "lang": "en",
+     "released_at": "2020-08-07",
+     "uri": "https://api.scryfall.com/cards/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d",
+     "scryfall_uri": "https://scryfall.com/card/2xm/82/deaths-shadow?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:09:44Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184",
+      "normal": "https://cards.scryfall.io/normal/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184",
+      "large": "https://cards.scryfall.io/large/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184",
+      "png": "https://cards.scryfall.io/png/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.png?1783930184",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.webp?1783930184",
+      "grid": "https://cards.scryfall.io/grid/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.webp?1783930184",
+      "display": "https://cards.scryfall.io/display/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.webp?1783930184",
+      "art": "https://cards.scryfall.io/art/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.webp?1783930184",
+      "crop": "https://cards.scryfall.io/crop/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.webp?1783930184",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184"
+     },
+     "mana_cost": "{B}",
+     "cmc": 1,
+     "type_line": "Creature — Avatar",
+     "oracle_text": "This creature gets -X/-X, where X is your life total.",
+     "power": "13",
+     "toughness": "13",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set": "2xm",
+     "set_name": "Double Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2xm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2xm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae08722b3-0f79-4c82-b298-603e04a37857&unique=prints",
+     "collector_number": "82",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "The shadow of the candle looms tall even as its light grows dim.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Howard Lyon",
+     "artist_ids": [
+      "6dd06426-59fe-4b9c-aad5-6da8446a5c3d"
+     ],
+     "illustration_id": "54fb8c59-0f21-49e6-9d61-c696daec6076",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8023,
+     "penny_rank": 371,
+     "preview": {
+      "source": "Simon Goertzen",
+      "source_uri": "https://twitter.com/simongoertzen/status/1287749168824553482",
+      "previewed_at": "2020-07-27"
+     },
+     "prices": {
+      "usd": "1.11",
+      "usd_foil": "1.72",
+      "usd_etched": null,
+      "eur": "1.40",
+      "eur_foil": "2.62",
+      "tix": "0.25"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489755&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDeath%2527s%2BShadow",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDeath%2527s%2BShadow",
+      "edhrec": "https://edhrec.com/route/?cc=Death%27s+Shadow"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F218843%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=485894&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/82198?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "62993aa2-4804-43cc-910a-c51e794f8508",
+     "oracle_id": "e958b3c5-0666-4a99-a933-e5cb8b0da9da",
+     "multiverse_ids": [
+      662332
+     ],
+     "mtgo_id": 126377,
+     "arena_id": 91030,
+     "tcgplayer_id": 552718,
+     "cardmarket_id": 771801,
+     "name": "Cranial Ram",
+     "lang": "en",
+     "released_at": "2024-06-14",
+     "uri": "https://api.scryfall.com/cards/62993aa2-4804-43cc-910a-c51e794f8508",
+     "scryfall_uri": "https://scryfall.com/card/mh3/180/cranial-ram?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:54:13Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+      "normal": "https://cards.scryfall.io/normal/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+      "large": "https://cards.scryfall.io/large/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+      "png": "https://cards.scryfall.io/png/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.png?1783911253",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.webp?1783911253",
+      "grid": "https://cards.scryfall.io/grid/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.webp?1783911253",
+      "display": "https://cards.scryfall.io/display/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.webp?1783911253",
+      "art": "https://cards.scryfall.io/art/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.webp?1783911253",
+      "crop": "https://cards.scryfall.io/crop/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.webp?1783911253",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253"
+     },
+     "mana_cost": "{B}{R}",
+     "cmc": 2,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +X/+1, where X is the number of artifacts you control.\nEquip {2}",
+     "colors": [
+      "B",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "R"
+     ],
+     "keywords": [
+      "Equip",
+      "Living weapon"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "5ec719dc-6b07-4b1d-a79c-84ebced33422",
+       "component": "token",
+       "name": "Phyrexian Germ",
+       "type_line": "Token Creature — Phyrexian Germ",
+       "uri": "https://api.scryfall.com/cards/5ec719dc-6b07-4b1d-a79c-84ebced33422"
+      },
+      {
+       "object": "related_card",
+       "id": "62993aa2-4804-43cc-910a-c51e794f8508",
+       "component": "combo_piece",
+       "name": "Cranial Ram",
+       "type_line": "Artifact — Equipment",
+       "uri": "https://api.scryfall.com/cards/62993aa2-4804-43cc-910a-c51e794f8508"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "banned",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set": "mh3",
+     "set_name": "Modern Horizons 3",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh3&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh3?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/62993aa2-4804-43cc-910a-c51e794f8508/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae958b3c5-0666-4a99-a933-e5cb8b0da9da&unique=prints",
+     "collector_number": "180",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "To ensure proper fit, the mandibles can be inserted directly into the ears.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Allen Williams",
+     "artist_ids": [
+      "8a56d854-b424-45ec-9262-e993a382a961"
+     ],
+     "illustration_id": "2aa8ae64-d81d-45ee-92b9-35aecbcfc7fd",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 7598,
+     "penny_rank": 2905,
+     "preview": {
+      "source": "Pauper MTG",
+      "source_uri": "https://www.youtube.com/watch?v=zCaTslMfoAQ",
+      "previewed_at": "2024-05-23"
+     },
+     "prices": {
+      "usd": "0.24",
+      "usd_foil": "0.29",
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": "0.24",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=662332&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCranial%2BRam",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCranial%2BRam",
+      "edhrec": "https://edhrec.com/route/?cc=Cranial+Ram"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F552718%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=771801&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/126377?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 6,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "038710ca-c756-4e66-a9de-278e676c9f5b",
+     "oracle_id": "19d8937e-23fb-4758-a306-0e7af9bb44c4",
+     "multiverse_ids": [],
+     "resource_id": "318D471CB1155DE6E4D7894739ED7EF00AE2CB0E4D90F16FD2FC80C639545127",
+     "mtgo_id": 141473,
+     "arena_id": 96131,
+     "tcgplayer_id": 633148,
+     "cardmarket_id": 826826,
+     "name": "Aettir and Priwen",
+     "lang": "en",
+     "released_at": "2025-06-13",
+     "uri": "https://api.scryfall.com/cards/038710ca-c756-4e66-a9de-278e676c9f5b",
+     "scryfall_uri": "https://scryfall.com/card/fin/253/aettir-and-priwen?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:35:59Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559",
+      "normal": "https://cards.scryfall.io/normal/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559",
+      "large": "https://cards.scryfall.io/large/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559",
+      "png": "https://cards.scryfall.io/png/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.png?1783906559",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.webp?1783906559",
+      "grid": "https://cards.scryfall.io/grid/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.webp?1783906559",
+      "display": "https://cards.scryfall.io/display/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.webp?1783906559",
+      "art": "https://cards.scryfall.io/art/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.webp?1783906559",
+      "crop": "https://cards.scryfall.io/crop/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.webp?1783906559",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559"
+     },
+     "mana_cost": "{6}",
+     "cmc": 6,
+     "type_line": "Legendary Artifact — Equipment",
+     "oracle_text": "Equipped creature has base power and toughness X/X, where X is your life total.\nEquip {5}",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+     "set": "fin",
+     "set_name": "Final Fantasy",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afin&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fin?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/038710ca-c756-4e66-a9de-278e676c9f5b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A19d8937e-23fb-4758-a306-0e7af9bb44c4&unique=prints",
+     "collector_number": "253",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "\"The pinnacle o' perfection, forged from blood, sweat, an' tears!\"\n—Gerolt Blackthorne",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Vilhelmas Banys",
+     "artist_ids": [
+      "020fbe69-3549-4d96-bb71-c1688925b1fb"
+     ],
+     "illustration_id": "073b4730-b012-4425-935c-74d4c951bbfb",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "promo_types": [
+      "ffxiv",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 2576,
+     "penny_rank": 10565,
+     "prices": {
+      "usd": "8.45",
+      "usd_foil": "10.05",
+      "usd_etched": null,
+      "eur": "7.37",
+      "eur_foil": "7.86",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAettir%2Band%2BPriwen",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAettir%2Band%2BPriwen",
+      "edhrec": "https://edhrec.com/route/?cc=Aettir+and+Priwen"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F633148%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=826826&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/141473?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_5",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 8,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "08b9a296-3b76-4f8f-9d71-7c9af92bb3b4",
+     "oracle_id": "3f3b2c10-21f8-4e13-be83-4ef3fa36e123",
+     "multiverse_ids": [],
+     "resource_id": "B373835C00EA755F4190B3D2B35274E1C1807E73DDD15695BC5D4B5DFBC0BFD9",
+     "mtgo_id": 154826,
+     "arena_id": 108021,
+     "tcgplayer_id": 709660,
+     "cardmarket_id": 900725,
+     "name": "Elvish Mystic",
+     "lang": "en",
+     "released_at": "2026-08-14",
+     "uri": "https://api.scryfall.com/cards/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4",
+     "scryfall_uri": "https://scryfall.com/card/hoc/205/elvish-mystic?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-08-02T05:10:13Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+      "normal": "https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+      "large": "https://cards.scryfall.io/large/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+      "png": "https://cards.scryfall.io/png/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.png?1785647413",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.webp?1785647413",
+      "grid": "https://cards.scryfall.io/grid/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.webp?1785647413",
+      "display": "https://cards.scryfall.io/display/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.webp?1785647413",
+      "art": "https://cards.scryfall.io/art/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.webp?1785647413",
+      "crop": "https://cards.scryfall.io/crop/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.webp?1785647413",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Creature — Elf Druid",
+     "oracle_text": "{T}: Add {G}.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a185c905-5359-4f40-85c3-a3eae2ca4ff0",
+     "set": "hoc",
+     "set_name": "The Hobbit Eternal",
+     "set_type": "eternal",
+     "set_uri": "https://api.scryfall.com/sets/a185c905-5359-4f40-85c3-a3eae2ca4ff0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ahoc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/hoc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3f3b2c10-21f8-4e13-be83-4ef3fa36e123&unique=prints",
+     "collector_number": "205",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"The Three Rings of the Elves were not made as weapons of war or conquest—that is not their power. Those who made them did not desire strength or domination or hoarded wealth, but understanding, making, and healing, to preserve all things unstained.\"\n—Elrond",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Iga Oliwiak",
+     "artist_ids": [
+      "b5df2d81-24d8-4784-ba8e-2a40ca628a6d"
+     ],
+     "illustration_id": "444c9b02-053a-4b56-8e48-f0f69ebac72d",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 104,
+     "penny_rank": 337,
+     "prices": {
+      "usd": "4.99",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "6.32",
+      "eur_foil": null,
+      "tix": "0.01"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DElvish%2BMystic",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DElvish%2BMystic",
+      "edhrec": "https://edhrec.com/route/?cc=Elvish+Mystic"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F709660%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=900725&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/154826?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_3_1_7",
+    "kind": "activated",
+    "pseudoKind": "equip",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 7,
+    "effectText": "",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": "perm_2",
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": null,
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Death's Shadow",
+       "imageUri": "https://cards.scryfall.io/small/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Avatar"
+       ],
+       "printedPower": 13,
+       "printedToughness": 13,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Cranial Ram",
+       "imageUri": "https://cards.scryfall.io/small/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Aettir and Priwen",
+       "imageUri": "https://cards.scryfall.io/small/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Elvish Mystic",
+       "imageUri": "https://cards.scryfall.io/small/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elf",
+        "Druid"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 5
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "act_perm_4_1_9",
+    "kind": "activated",
+    "pseudoKind": "equip",
+    "sourceId": "perm_4",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 9,
+    "effectText": "",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "Equip {5}",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": "perm_5",
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": null,
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Death's Shadow",
+       "imageUri": "https://cards.scryfall.io/small/front/5/5/5526ff6e-c079-4ad4-ac8d-5e26ecacf50d.jpg?1783930184",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Avatar"
+       ],
+       "printedPower": 13,
+       "printedToughness": 13,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Cranial Ram",
+       "imageUri": "https://cards.scryfall.io/small/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Aettir and Priwen",
+       "imageUri": "https://cards.scryfall.io/small/front/0/3/038710ca-c756-4e66-a9de-278e676c9f5b.jpg?1783906559",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Elvish Mystic",
+       "imageUri": "https://cards.scryfall.io/small/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elf",
+        "Druid"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 5
+      },
+      {
+       "id": "act_perm_3_1_7",
+       "name": "Cranial Ram (equipping Grizzly Bears)",
+       "imageUri": "https://cards.scryfall.io/small/front/6/2/62993aa2-4804-43cc-910a-c51e794f8508.jpg?1783911253",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isActivatedAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_3",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 7
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 5,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Death's Shadow",
+    "final": {
+     "name": "Death's Shadow",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Avatar"
+     ],
+     "power": 8,
+     "toughness": 8,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "This creature gets -X/-X, where X is your life total."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Death's Shadow"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 4,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "traits": [
+      "Equipped"
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Cranial Ram"
+     ]
+    }
+   },
+   {
+    "perm": "Cranial Ram",
+    "final": {
+     "name": "Cranial Ram",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B",
+      "R"
+     ],
+     "abilities": [
+      "Living weapon",
+      "Equipped creature gets +X/+1, where X is the number of artifacts you control.",
+      "Equip {2}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Aettir and Priwen",
+    "final": {
+     "name": "Aettir and Priwen",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature has base power and toughness X/X, where X is your life total.",
+      "Equip {5}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Elvish Mystic",
+    "final": {
+     "name": "Elvish Mystic",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elf",
+      "Druid"
+     ],
+     "power": 5,
+     "toughness": 5,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "{T}: Add {G}."
+     ],
+     "traits": [
+      "Equipped"
+     ]
+    },
+    "changedBy": {
+     "7b": [
+      "Aettir and Priwen"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "7b": [
+    "Aettir and Priwen"
+   ],
+   "7c": [
+    "Death's Shadow",
+    "Cranial Ram",
+    "Cranial Ram",
+    "Aettir and Priwen"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Death's Shadow",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "basePower": -1,
+     "baseToughness": -1,
+     "forEachDesc": "your life total",
+     "isGraveyardCount": false,
+     "power": -1,
+     "toughness": -1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Cranial Ram",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "basePower": 1,
+     "baseToughness": 0,
+     "fixedPart": [
+      0,
+      1
+     ],
+     "forEachDesc": "artifacts you control",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 0,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Aettir and Priwen",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Elvish Mystic",
+    "params": {
+     "useCountOf": "your life total"
+    }
+   },
+   {
+    "source": "Cranial Ram",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Aettir and Priwen",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Elvish Mystic",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

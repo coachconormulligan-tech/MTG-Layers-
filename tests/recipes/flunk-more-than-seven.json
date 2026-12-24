@@ -1,0 +1,38 @@
+{
+ "name": "Flunk: more than seven cards in hand is X = 0, never a bonus",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Flunk",
+   "spell": true,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    9
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  }
+ ]
+}

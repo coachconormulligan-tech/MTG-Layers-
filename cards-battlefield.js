@@ -475,6 +475,41 @@ const Battlefield = {
     counts.set(abilityIdx, (counts.get(abilityIdx) || 0) + 1);
   },
 
+  _pinToTriggerSource(effects, sourcePermId) {
+    let any = false;
+    for (const eff of effects) {
+      // Never the effect that makes something else a copy of the source (Permeating Mass).
+      if (eff.params && eff.params.copiesAbilitySource) continue;
+      // Nor what "attach any number of Equipment you control to it" picks (Heavenly Blademaster).
+      if (eff._attachMany) continue;
+      if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) {
+        eff.targetId = sourcePermId;
+        eff._autoTargetSource = true;
+        any = true;
+      }
+    }
+    return any;
+  },
+
+  /* What every effect of a fired ability carries, also after its text is read again (an X typed in, a choice made): the states it was fired on, its
+     target's restriction, and for "each other creature" (Winter, Cursed Rider) its source, which the effect's own sourceId (the pseudo-permanent)
+     does not name. */
+  _stampFired(effects, pseudo, states) {
+    const restrictionOf = this._restrictionOf(effects, states), srcId = pseudo.abilitySourceId;
+    for (const eff of effects) {
+      eff.isSpellEffect = true;
+      if (states) eff._firedAtStates = states;
+      if (pseudo._excludeAbilitySource && eff.scope === 'global' && eff.affectsSelf === false) {
+        eff._excludeSourceId = srcId;
+        // "Whenever enchanted creature attacks, each other creature …" (Martial Impetus): leave out what the Aura or Equipment is attached to,
+        // looked up when applied (a restored board fires before the Aura's own target is set again).
+        if (/^when(?:ever)?\s+(?:enchanted|equipped)\s+(?:creature|permanent)\b/i.test(pseudo.abilityFullText || '')) eff._excludeAttachedOfId = srcId;
+      }
+      const own = restrictionOf(eff);
+      if (own) eff._abilityTargetRestriction = own;
+    }
+  },
+
   /* The target restriction each effect of a fired ability carries: the earliest targeted effect's, or (a target per sentence, Gurmag
      Rakshasa) the earliest of its own target slot. Returns a function of the effect. */
   _restrictionOf(newEffects, firedAtStates) {
@@ -611,23 +646,16 @@ const Battlefield = {
     if (/\bX\b/.test(parsedEffectText) && firedAtStates) {
       // ("… as you activate this ability": when it is counted, Agility Bobblehead, and no part of what is. A rule's own words end before it.)
       parsedEffectText = parsedEffectText.replace(/(\bwhere X is [^.;\n]+?) as you activate this ability\b/i, '$1');
-      const _whereXMatch = /,?\s*where\s+X\s+is\s+(?:the\s+number\s+of\s+|(?=your devotion to ))([^.;\n]+)/i.exec(parsedEffectText);
-      if (_whereXMatch) {
-        let _descRaw = _whereXMatch[1].trim().replace(/\.$/, '').replace(/,\s*then\b.*$/i, '');
-        // "… where X is the number of colors among those creatures" (General Tazri): the creatures the sentence's subject names.
-        if (/\bthose (?:creatures|permanents)$/i.test(_descRaw)) {
-          const _subj = /^(?:until end of turn,\s*)?(.+?)\s+gets?\s+[+-]X\//i.exec(parsedEffectText);
-          if (_subj) _descRaw = _descRaw.replace(/\bthose (?:creatures|permanents)$/i, _subj[1]);
-        }
-        const _srcState = sourcePermId ? firedAtStates.get(sourcePermId) : null;
-        const _snapVal = _computeForEachCount(_descRaw, firedAtStates, _srcState, null);
-        if (_snapVal != null) {
-          parsedEffectText = parsedEffectText
-            .replace(_whereXMatch[0], _whereXMatch[0].replace(/where\s+X\s+is/i, `where ${_snapVal} is`))
-            .replace(/\bX\b/g, String(_snapVal))
-            .replace(/(\bcan't\b[^.;\n]*?),\s*where \d+ is [^.;\n]+/i, '$1')
-            .replace(/\b(an?) (?=(\d+)\/\d)/gi, (m, art, n) => (/^(?:8\d*|11|18)$/.test(n) ? 'an ' : 'a '));
-        }
+      // "Whenever another creature you control enters, this card gets +X/+0 …, where X is that creature's power" (Arni, Renowned Champion): not its
+      // own power, as "that creature's" is when the creature itself gets the boost.
+      parsedEffectText = parsedEffectText.replace(/(^|\.\s+)(this \w+ gets? [^.]*?\bwhere X is) that creature's\b/gi, "$1$2 the other creature's");
+      const _counted = this._amountOfX(parsedEffectText, firedAtStates, sourcePermId, { fullText, id: pseudoPerm.id });
+      if (_counted) {
+        parsedEffectText = parsedEffectText
+          .replace(_counted.clause, _counted.clause.replace(/where\s+X\s+is/i, `where ${_counted.value} is`))
+          .replace(/\bX\b/g, String(_counted.value))
+          .replace(/(\bcan't\b[^.;\n]*?),\s*where \d+ is [^.;\n]+/i, '$1');
+        parsedEffectText = _fixNumberArticle(parsedEffectText);
       }
     }
 
@@ -1073,13 +1101,14 @@ const Battlefield = {
       pseudoPerm.originalOracleText = parsedEffectText;
       pseudoPerm.originalCard = fakeCard;
     }
-    // X is asked for like any other when: how many times the cost was paid ("put that many +1/+1 counters …" — Primal Adversary); a number read
-    // off a card that is not on the battlefield (_fireTimeCardValueAsX); the X of an activation cost ("{X}: … base power and toughness X/X" —
-    // Mirror Entity; Kessig Wolf Run; not "where X is …"); or the X of "Monstrosity X" read by its trigger (Death Kiss; CR 702.94c).
-    const costPaidX = (kind === 'activated' && /^[^:]*\{X\}[^:]*:/.test(fullText || '') ||
-        kind === 'trigger' && /\bbecomes monstrous\b/i.test(fullText || '')) &&
-      /\bX\b/.test(parsedEffectText) && !/\bwhere X is\b/i.test(parsedEffectText);
-    if (_PAID_TIMES_X_RE.test(parsedEffectText) || cardValueText || costPaidX) {
+    // X is asked for when the board does not give it and it changes something there (_xMatters): how many times the cost was paid ("put that
+    // many +1/+1 counters …" — Primal Adversary); a number read off a card that is not on the battlefield (_fireTimeCardValueAsX); the X of a
+    // cost ("{X}: … base power and toughness X/X" — Mirror Entity; "Sacrifice X Treasures" — Grim Hireling; "−X: …"); "X is the result" of a
+    // die, the sacrificed creature's power (Dina), the X of "Monstrosity X" read by its trigger (Death Kiss; CR 702.94c).
+    if (this._xMatters(parsedEffectText, pseudoPerm)) {
+      parsedEffectText = _withoutWhereX(parsedEffectText);
+      pseudoPerm.oracleText = parsedEffectText;
+      fakeCard.oracle_text = parsedEffectText;
       pseudoPerm.hasXValue = true;
       pseudoPerm.xValue = null;
       pseudoPerm.originalOracleText = parsedEffectText;
@@ -1117,24 +1146,12 @@ const Battlefield = {
     // The ability's overall target restriction is the earliest targeted effect's, stamped on ALL effects so the snapshot gate in
     // effectAppliesToPerm blocks the ability when the target did not qualify at fire time (even REMOVE_ABILITIES, which has none of its own).
     // A target per sentence (Gurmag Rakshasa) has one restriction per slot: each slotted effect takes the earliest of its own.
-    const restrictionOf = this._restrictionOf(newEffects, firedAtStates);
+    this._stampFired(newEffects, pseudoPerm, firedAtStates);
     for (const eff of newEffects) {
-      eff.isSpellEffect = true;
       eff.sourceId = pseudoPerm.id;
       eff.sourceName = pseudoPerm.name;
       eff.timestamp = ts;
       if (didItConversion) eff._nonTargetingSelection = true;
-      if (firedAtStates) eff._firedAtStates = firedAtStates;
-      // "each other creature you control": exclude the original source from global effects (the pseudo-perm is the effect's sourceId, so
-      // effectAppliesToPerm cannot see the real one): stamp its id.
-      if (pseudoPerm._excludeAbilitySource && eff.scope === 'global' && eff.affectsSelf === false) {
-        eff._excludeSourceId = sourcePermId;
-        // "Whenever enchanted creature attacks, each other creature …" (Martial Impetus): leave out what the Aura or Equipment is attached to,
-        // looked up when applied (a restored board fires before the Aura's own target is set again).
-        if (/^when(?:ever)?\s+(?:enchanted|equipped)\s+(?:creature|permanent)\b/i.test(fullText || '')) eff._excludeAttachedOfId = sourcePermId;
-      }
-      const ownRestriction = restrictionOf(eff);
-      if (ownRestriction) eff._abilityTargetRestriction = ownRestriction;
       // "creatures you control other than this creature become copies of …" (Deceiver of Form). An ability used from the graveyard (Naga Fleshcrafter) has no source to copy.
       if (eff.type === EFFECT_TYPE.COPY && eff.params && eff.params.massCopy &&
           (eff.affectsSelf === false || /\bexile this card from your graveyard\b/i.test(fullText || ''))) {
@@ -1231,17 +1248,8 @@ const Battlefield = {
     // pronoun is a card the ability put onto the battlefield (Hellkite Courser's commander, Arbiter of the Ideal's revealed card).
     // (On a restore the text names "target creature" where "it" was: the save says it was pinned, _selfTriggerPinned.)
     if ((triggerIsSelf && !triggerHasAnother && !_effectTextHadExplicitTarget && !pickForPutCard) || savedFlags.selfTriggerPinned) {
-      for (const eff of newEffects) {
-        // Never the effect that makes something else a copy of the source (Permeating Mass).
-        if (eff.params && eff.params.copiesAbilitySource) continue;
-        // Nor what "attach any number of Equipment you control to it" picks (Heavenly Blademaster).
-        if (eff._attachMany) continue;
-        if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) {
-          eff.targetId = sourcePermId;
-          eff._autoTargetSource = true;
-          pseudoPerm._selfTriggerPinned = true;
-        }
-      }
+      // (With an X still to be typed there is nothing to pin yet: Razorfield Ripper.)
+      if (this._pinToTriggerSource(newEffects, sourcePermId) || pseudoPerm.hasXValue) pseudoPerm._selfTriggerPinned = true;
     }
     // A source Aura/Equipment/Fortification attached to something: redirect effects on "Enchanted/Equipped/Fortified <perm>" (auto-pinned to
     // the source by _pinAbilityEffectsToSource) to the attached permanent. setTarget() stamps effects, not the permanent, so it is looked up
@@ -1798,13 +1806,66 @@ const Battlefield = {
     if (typeof renderAll === 'function') renderAll();
   },
 
-  /* Whether a face asks for X as it is added (addPermanent prompts for it): {X} in its mana cost, or X in its text unless every X is covered by
-     an auto-computable "where X is …". The X of an activation cost is chosen each time the ability is activated and asked when it is fired
-     ("{X}: Until end of turn, creatures you control have base power and toughness X/X …" on Mirror Entity), so a line with {X} in its cost
-     does not count here. */
+  /* Whether a face asks for X as it is added (addPermanent and addSpell prompt for it): {X} in its mana cost, or an X in its text that the board
+     does not give and that changes something there. The X of an ability is asked for when it is fired ("Sacrifice X Treasures", Grim Hireling),
+     and an X that only costs less, draws cards or gains life not at all (The Great Henge, Camaraderie). */
   _faceHasX(resolved) {
-    const cardXText = (resolved.oracle_text || '').replace(/^[^:\n]*\{X\}[^:\n]*:.*$/gm, '');
-    return (resolved.mana_cost || '').includes('{X}') || (/\bX\b/.test(cardXText) && !_allXAreAutoComputable(cardXText));
+    if ((resolved.mana_cost || '').includes('{X}')) return true;
+    if (!/\bX\b/.test(resolved.oracle_text || '')) return false;
+    const perm = createPermanent({ ...resolved, card_faces: undefined }, 0, {});
+    _permIdCounter--;
+    return this._xMatters(perm.oracleText || '', perm, resolved);
+  },
+
+  /* Whether what X stands for changes an effect of this text: read with X as 3 and as 4, it reads differently. (Not an X the parser counts.) */
+  _xMatters(text, perm, card) {
+    if (!/\bX\b/.test(text) || _allXAreAutoComputable(text)) return false;
+    // (An X in a cost, in "{X}", or in a quoted ability is no X of this text; nor is one in a card's own triggered or activated ability.)
+    const fired = perm.isManualEffect || (perm.printedTypes || []).some(t => t === 'Instant' || t === 'Sorcery');
+    const bare = _withoutWhereX(_normalizeWhereXIs(text)).split('\n').map(line => !fired && (_isTriggeredSentence(line.trim()) || /^[^"]*:\s/.test(line)) ? line.replace(/\bX\b/g, '\u2609') : line).join('\n');
+    if (!/\bX\b/.test(bare)) return false;
+    const read = (n) => {
+      const t = _fixNumberArticle(bare.replace(/"[^"]*"|\{X\}|\bX\b/g, (m) => m === 'X' ? n : m).replace(/\u2609/g, 'X'));
+      const p = { ...perm, oracleText: t };
+      for (const k of Object.keys(p)) if (PARSER_PERM_FLAGS.has(k)) delete p[k];
+      const effs = parseCardEffects(p, { ...(card || { name: perm.name, type_line: 'Instant', colors: [], cmc: 0 }), oracle_text: t });
+      // (A restriction is a function: its words tell, "target creature with power 3 or less".)
+      const bounds = fired && effs.length ? (t.match(/\b(?:power|toughness|mana value|strength)[^.\n]*?\b\d+/gi) || []).join('|') : '';
+      return JSON.stringify(effs) + bounds;
+    };
+    return read('3') !== read('4');
+  },
+
+  /* The number X stands for in "…, where X is the number of Forests you control / twice … / the greatest power among …", for a fired
+     ability, on the states it was fired on, with the clause that says so; null when there is none, the board does not give it, or it differs with
+     the permanent it is read for ("its power": the parser's). `sourceId` is the card the ability is on. */
+  _amountOfX(text, states, sourceId, fired) {
+    const whereRe = /,?\s*where\s+X\s+is\s+((?:the\s+number\s+of\s+|(?=your devotion to ))?)([^.;\n]+)/i;
+    // (One of two options is fired without the clause that ends the sentence: "gets +X/+X or -X/-X …, where X is …", Liliana of the Dark Realms.)
+    const m = whereRe.exec(text) || (/\bX\b/.test(text) && whereRe.exec(String(fired.fullText || '').replace(/"[^"]*"/g, '""')));
+    if (!m) return null;
+    let words = m[2].trim().replace(/\.$/, '').replace(/,\s*then\b.*$/i, '');
+    const state = sourceId ? states.get(sourceId) : null;
+    // "… where X is the number of colors among those creatures" (General Tazri): the creatures the sentence's subject names.
+    if (/\bthose (?:creatures|permanents)$/i.test(words)) {
+      const subj = /^(?:until end of turn,\s*)?(.+?)\s+gets?\s+[+-]X\//i.exec(text);
+      if (subj) words = words.replace(/\bthose (?:creatures|permanents)$/i, subj[1]);
+    }
+    // "The number of times this ability has resolved this turn" (Bronze Cudgels): each time it was fired is in the timeline.
+    if (/^times this ability has resolved this turn$/i.test(words)) {
+      return { clause: m[0], value: 1 + this.permanents.filter(p => p.id !== fired.id && p.abilitySourceId === sourceId && p.abilityFullText === fired.fullText).length };
+    }
+    let value = null;
+    if (/\S/.test(m[1]) || /^your devotion to /i.test(words)) value = _computeForEachCount(words, states, state, null);
+    if (value == null) {
+      const amount = (m[1] + m[2]).replace(/,(?!\s+rounded\b).*$/, '').trim();
+      // ("Its power" is the affected permanent's: that is the parser's to read.)
+      if (/\b(?:its|creature['\u2019]s|permanent['\u2019]s)\s+(?:power|toughness|mana value)\b/i.test(amount) || !_isAmount(amount)) return null;
+      value = _computeAmount(amount, states, state, { sourceId });
+      if (value == null) return null;
+      return { clause: m[0].slice(0, m[0].indexOf(amount) + amount.length), value };
+    }
+    return { clause: m[0], value };
   },
 
   /* The choices a face asks for as it enters: "choose a creature type" / "choose a color" / … (the needsChosen… flags and their values). */
@@ -2244,11 +2305,10 @@ const Battlefield = {
     const newEffects = parseCardEffects(newPerm, fakeCard);
     // A fired ability keeps what _addAbilityPseudo gave its effects: the fire-time snapshot and the pin to its source (the targets already picked: below).
     if (perm.abilitySourceId) {
-      for (const eff of newEffects) {
-        eff.isSpellEffect = true;
-        if (perm._firedAtStates) eff._firedAtStates = perm._firedAtStates;
-      }
+      this._stampFired(newEffects, perm, perm._firedAtStates);
+      if (perm._nonTargetingSelection) for (const eff of newEffects) eff._nonTargetingSelection = true;
       _pinAbilityEffectsToSource(newEffects, perm.abilitySourceId);
+      if (perm._selfTriggerPinned) this._pinToTriggerSource(newEffects, perm.abilitySourceId);
       this._pinToAttached(newEffects, perm.abilitySourceId, oracleText);
     } else if (perm.isSpell) {
       for (const eff of newEffects) eff.isSpellEffect = true;
@@ -4136,8 +4196,7 @@ const Battlefield = {
     // A spell with a variable X ("Target creature gets -X/-X until end of turn") gets the same X value as a permanent does in addPermanent:
     // asked for when cast, adjustable afterwards from the X input, and substituted into the text before parsing.
     const spellOracle = resolvedForParse.oracle_text || '';
-    const spellHasX = (resolvedForParse.mana_cost || '').includes('{X}') ||
-      (/\bX\b/.test(spellOracle) && !_allXAreAutoComputable(spellOracle));
+    const spellHasX = this._faceHasX(resolvedForParse);
     if (spellHasX) {
       perm.hasXValue = true;
       perm.xValue = null;
@@ -5088,16 +5147,15 @@ const Battlefield = {
       activePlayerId: snap.activePlayerId,
       players: snap.players || [],
     });
+    // (The ids a state names are translated too: its own, the attacker it blocks and the creature it is paired with.)
+    // (A board saved before states carried their counters has them on the picture's permanents.)
+    const statesUnderNewIds = (entries, snap) => new Map((entries || []).filter(([oldId]) => idMap[oldId]).map(([oldId, st]) => [idMap[oldId],
+      Object.assign({ counters: ((((snap && snap.perms) || []).find(p => p.id === oldId)) || {}).counters || {} }, st, { permId: idMap[oldId], blockingId: (st && st.blockingId && idMap[st.blockingId]) || null,
+        pairedWith: (st && st.pairedWith && idMap[st.pairedWith]) || null })]));
     for (const f of data.firedAbilities || []) {
       const nsId = idMap[f.id];
       if (!nsId || !f.firedAtStates) continue;
-      const snap = new Map();
-      for (const [oldId, st] of f.firedAtStates) {
-        const newId = idMap[oldId];
-        // (The ids a state names are translated too: its own, the attacker it blocks and the creature it is paired with.)
-        if (newId) snap.set(newId, Object.assign({}, st, { permId: newId, blockingId: (st && st.blockingId && idMap[st.blockingId]) || null,
-          pairedWith: (st && st.pairedWith && idMap[st.pairedWith]) || null }));
-      }
+      const snap = statesUnderNewIds(f.firedAtStates, f.firedAtSnapshot);
       const pseudo = this.getPermById(nsId);
       if (pseudo) pseudo._firedAtStates = snap;
       for (const e of this.effects) if (e.sourceId === nsId && e._firedAtStates) e._firedAtStates = snap;
@@ -5118,7 +5176,7 @@ const Battlefield = {
       const nsId = idMap[r.id];
       const pseudo = nsId && this.getPermById(nsId);
       if (!pseudo) continue;
-      pseudo._castStates = new Map((r.firedAtSnapshot.states || []).filter(([oldId]) => idMap[oldId]).map(([oldId, st]) => [idMap[oldId], st]));
+      pseudo._castStates = statesUnderNewIds(r.firedAtSnapshot.states, r.firedAtSnapshot);
       pseudo._firedAtSnapshot = savedSnapshot(r.firedAtSnapshot, new Map(r.firedAtSnapshot.states || []));
     }
 

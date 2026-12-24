@@ -307,6 +307,11 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     if (e.type === EFFECT_TYPE.ADD_ABILITY && /[a-z\d)],$/i.test(p.ability || '')) p.ability = p.ability.replace(/,$/, '.');
     // ("Protection From White", where every word of a keyword was given a capital.)
     if (e.type === EFFECT_TYPE.ADD_ABILITY && /^(?:Protection|Hexproof) From /.test(p.ability || '')) p.ability = p.ability.charAt(0) + p.ability.slice(1).toLowerCase();
+    // "Has annihilator X, where X is the number of +1/+1 counters on it" (Ulamog, the Defiler; bushido X, soulshift X, ward {X}): the number it
+    // has now is part of the keyword (xCount, _keywordNumber).
+    const kwX = e.type === EFFECT_TYPE.ADD_ABILITY && /^([a-z]+) (\{X\}|X)(?:,? where X is .+)?$/i.exec(p.ability || '');
+    const kwWhere = kwX && new RegExp(`\\b(?:has|have|gains?) ${kwX[1]} \\{?X\\}?, where X is (?:the number of )?([^."\\n]+)`, 'i').exec(oracleText || '');
+    if (kwWhere) { p.ability = `${kwX[1]} ${kwX[2]}`; p.xCount = kwWhere[1].trim(); }
     if (p && p.replaceWith) p.replaceWith = p.replaceWith.map(a => typeof a === 'string' ? a.replace(/([a-z\d)]),$/i, '$1.') : a);
   }
   // "Gains protection from the color of your choice" (Gods Willing), "… from artifacts or from the color of your choice" (Apostle's Blessing),

@@ -1,0 +1,42 @@
+{
+ "name": "Grim Hireling: X is asked for as its ability is fired, not as the card is added",
+ "notes": "Before, the card asked for X and its ability took it",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Grim Hireling",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "activated": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setXValue",
+    "@z",
+    3
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  }
+ ]
+}

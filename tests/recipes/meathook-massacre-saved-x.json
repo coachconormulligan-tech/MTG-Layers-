@@ -1,0 +1,38 @@
+{
+ "name": "The Meathook Massacre: a saved board keeps the X the card was cast with",
+ "notes": "Replaces Grim Hireling's, whose X is now its ability's",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "The Meathook Massacre",
+   "opts": {
+    "xValue": 2
+   },
+   "as": "m"
+  },
+  {
+   "call": [
+    "setXValue",
+    "@m",
+    3
+   ]
+  },
+  {
+   "fire": "@m",
+   "trigger": 0,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  }
+ ]
+}

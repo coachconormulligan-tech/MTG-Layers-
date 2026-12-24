@@ -796,8 +796,6 @@ const _THEN_IF_RE = /\s+Then if (?!you do\b)([^,.]+),\s*(?=[^.]*\b(?:gets?|gains
 
 /* Fire-time rewrites of "becomes" abilities whose wording hides the subject or the number.
    Each result no longer matches its own pattern, so a saved board replays it unchanged. */
-// "Put X +1/+1 counters on this creature. Up to X target lands …": X is the times a cost was paid.
-const _PAID_TIMES_X_RE = /^put X [^.]*\bcounters? on this \w+\.\s+Up to X target\b/i;
 /* A number a fired ability takes from a card that is not on the battlefield (the card just
    exiled, discarded or revealed, the spell just cast), or from how many counters its cost
    removed, is asked for as X. Returns the text with
@@ -930,6 +928,10 @@ function _writeOutPronounClauseList(text) {
     });
 }
 // ("becomes an X/X Cat" reads "a 2/2 Cat" once X is a number.)
+/* A text without its "where X is …" (the number is asked for, and typed in for X). Not one that goes on to say what Y is. */
+function _withoutWhereX(text) {
+  return String(text || '').replace(/,?\s*where\s+X\s+is\s+(?![^.;\n]*\bY\s+is\b)((?:[^.,;"\n]|,\s+(?=rounded\b))+)/gi, '');
+}
 function _fixNumberArticle(text) {
   return text.replace(/\b(an?) (?=(\d+)\/\d)/gi, (m, art, n) => (/^(?:8\d*|11|18)$/.test(n) ? 'an ' : 'a '));
 }

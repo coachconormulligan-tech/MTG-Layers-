@@ -410,9 +410,9 @@ const L_VERB = /\b(?:gets?|gains?|ha(?:s|ve)|loses?|lose|becomes?|become|is|are|
 const L_COLOR = /\b(?:white|blue|black|red|green|colorless|colou?rs?|monocolored|multicolored)\b/;
 const L_TYPE_WORD = /\b(?:types?|artifacts?|creatures?|lands?|enchantments?|planeswalkers?|battles?|legendary|snow|basic|world|changeling|tribal|kindred|instants?|sorcer(?:y|ies))\b/;
 const L_UNSIGNED_PT = /(?<![+\-−\d\w])(?:\d+|x|\*)\/(?:\d+|x|\*)(?![\w])/;
-const L_SIGNED_PT = /[+\-−](?:\d+|x)\/[+\-−](?:\d+|x)\b/;
+const L_SIGNED_PT = /[+\-−](?:\d+|x)\/[+\-−](?:\d+|[xy])\b/;
 const L_DEMANDS = [
-  ['7c', /\bgets? [+\-−](?:\d+|x)\/[+\-−](?:\d+|x)\b/],
+  ['7c', /\bgets? [+\-−](?:\d+|x)\/[+\-−](?:\d+|[xy])\b/],
   ['2', /(?<!n't |not )\b(?:gains?|gain) control of\b|\bexchange control\b/],
   ['7d', /\bswitch\b[^.]*\bpower and toughness\b/],
   ['1', /\bbecomes? a copy of\b/],
@@ -1394,6 +1394,17 @@ const AMOUNT_GRAVEYARD = [
 // ownCard, given for a sentence whose subject is the card itself, makes "it" the card ("for each
 // oil counter on it", "for each Aura attached to it") and adds what the count's own kind asks for
 // (countKindSetup: "named <the card>", "Assassin card in your graveyard", "Officer token").
+/* The spells on the board as cast into the board as it is now, as fired abilities are fired after a setup. */
+function _castInto() {
+  const spells = Battlefield.permanents.filter(p => p.isSpell && p._castStates);
+  if (!spells.length) return;
+  Battlefield._invalidate();
+  const all = Battlefield.permanents, effs = Battlefield.effects, ids = new Set(spells.map(p => p.id));
+  Battlefield.permanents = all.filter(p => !ids.has(p.id)); Battlefield.effects = effs.filter(e => !ids.has(e.sourceId));
+  let now;
+  try { now = Battlefield.getAllFinalStates(); } finally { Battlefield.permanents = all; Battlefield.effects = effs; Battlefield._invalidate(); }
+  for (const p of spells) p._castStates = now;
+}
 function amountSetup(text, shortName, ownCard) {
   const am = text.match(AMOUNT_RE);
   if (!am) return null;
@@ -1460,7 +1471,7 @@ function amountSetup(text, shortName, ownCard) {
       if (!kind) { sing = _ownSingular(m[0]); kind = _subtypeOf(sing); }
       if (!kind || W_CARDS.some(w => w[1].endsWith('— ' + sing))) continue;
       const basic = kind === 'landTypes' && ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'].includes(sing);
-      made.push([sing, { creatureTypes: 'Creature', landTypes: basic ? 'Basic Land' : 'Land', artifactTypes: 'Artifact', enchantmentTypes: 'Enchantment' }[kind] + ' — ' + sing, kind === 'creatureTypes' ? ['B'] : [], '']);
+      made.push([sing, (new RegExp('\\b' + m[0] + ' tokens?\\b').test(A) ? 'Token ' : '') + { creatureTypes: 'Creature', landTypes: basic ? 'Basic Land' : 'Land', artifactTypes: 'Artifact', enchantmentTypes: 'Enchantment' }[kind] + ' — ' + sing, kind === 'creatureTypes' ? ['B'] : [], '']);
     }
     // ("snow lands you control": a snow land; "snow permanents": any snow permanent.)
     if (/(?<!non)\bsnow\s+lands?\b/i.test(A)) made.push(['Snow Tundra', 'Snow Land', [], '']);
@@ -1483,8 +1494,9 @@ function amountSetup(text, shortName, ownCard) {
   // A count the site asks for by hand ("for each card discarded this way").
   late.push((p) => { if (Battlefield.effects.some(e => e.sourceId === p.id && e.params && e.params.byHandCount)) { Battlefield.setCDAValue(p.id, 2); what.includes('a count of 2 typed in') || what.push('a count of 2 typed in'); } });
   const run = (fns, p) => { for (const f of fns) f(p); Battlefield._invalidate(); };
-  const setup = (p) => { run(early, p); run(late, p); };
-  setup.early = (card) => run(early, card);
+  // (A spell counts as it resolves, CR 608.2h: one already cast is cast into the board the steps make, _castInto.)
+  const setup = (p) => { setup.early(p); run(late, p); };
+  setup.early = (card) => { run(early, card); _castInto(); };
   setup.late = (p) => run(late, p);
   setup.what = what;
   return setup;
@@ -2217,12 +2229,7 @@ function conditionSetup(text, shortName, ownCard, att, member) {
   const early = setup.early;
   setup.early = (card) => {
     early(card);
-    const spells = Battlefield.permanents.filter(p => p.isSpell && p._castStates);
-    if (!spells.length) return;
-    Battlefield._invalidate();
-    const now = Battlefield.getAllFinalStates();
-    for (const p of spells) p._castStates = now;
-    Battlefield._invalidate();
+    _castInto();
   };
   setup.what = what;
   // Witnesses the condition asks for on each side (extraW while the sentence is judged), and
@@ -3190,7 +3197,58 @@ const AMOUNT_STEPS = [
     const c = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }[m[1].toLowerCase()];
     _stepCard({ name: 'Step Banner', type_line: 'Artifact', mana_cost: `{${c}}{${c}}{${c}}`, cmc: 3, colors: [c] });
   }],
+  // The whole amount must be these words, as "the greatest power among other Dragons you control and …" is another.
+  [/\bis (?:twice )?the greatest (power|toughness|mana value) among creatures you control(?=$|[.\n]| until )/i, 3, (m) => {
+    const at = m[1].toLowerCase(), most = Math.max(0, ...[...Battlefield.getAllFinalStates().values()].filter(s => s.controller === 'player_0' && (s.types || []).includes('Creature')).map(s => (at === 'mana value' ? s.manaValue : s[at]) || 0));
+    const big = most + 3;
+    _stepCard({ name: 'Step Beast', type_line: 'Creature — Goblin Elf Human', mana_cost: `{${at === 'mana value' ? big : 1}}`, cmc: at === 'mana value' ? big : 1, colors: ['R'], power: String(at === 'power' ? big : 1), toughness: String(at === 'toughness' ? big : 1) });
+  }],
+  [/\bis (?:twice )?(?:the total power of|the number of) creatures you control(?=$|[.\n]| until )/i, 3, () => {
+    for (let i = 0; i < 3; i++) _stepCard({ name: 'Step Beast', type_line: 'Creature — Goblin', mana_cost: '{1}', cmc: 1, colors: ['R'], power: '1', toughness: '1' });
+  }],
+  [/\bis your life total(?=$|[.\n]| until )/i, 3, () => { Battlefield.players[0].gameState.currentLife = (Battlefield.players[0].gameState.currentLife || 0) + 3; Battlefield._invalidate(); }],
+  [/\bis (?:twice )?the number of cards in your hand(?=$|[.\n]| until )/i, 3, () => { Battlefield.players[0].gameState.handSize = (Battlefield.players[0].gameState.handSize || 0) + 3; Battlefield._invalidate(); }],
 ];
+/* An amount no board shows (what was paid, revealed, rolled, sacrificed, gained, spent; another card's number): the site has to ask for it. Any
+   other "where X is …" names something on the board, so it must be counted. Written from the words alone. */
+const AMOUNT_UNSEEN = /\b(?:this way|this turn|result|rolled?|sacrificed|discarded|revealed|milled|exiled|returned|tapped|chosen|spent|paid|gained|lost|excess|speed|kicked|sticker|stored|\{E\}|(?:that|the) (?:card|spell)\b|that (?:artifact|land|enchantment|token|creature)['\u2019]s|the creature['\u2019]s|counters? removed|amassed)\b|\{E\}/i;
+const X_SHOWS = /[+-]X\/|\/[+-]X\b|\bX\/X\b|\b(?:up to )?X (?:other )?target (?:[a-z]+ )*?(?:creatures?|lands?|permanents?)\b[^.]*\b(?:gets?|gains?|becomes?|can't|has|have)\b/i;
+/* Who has to say what X is: a card without {X} in its cost is asked for no X unless its own text (not an ability to be fired, a quote or a cost)
+   uses one the board does not show, and a fired ability whose X shows has it counted or asked for. */
+function xFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (!/\bX\b/.test(W.replace(/\{X\}/g, ''))) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || ''), bare = (t) => t.replace(/"[^"]*"/g, '""').replace(/\{X\}/g, '');
+  const noTokens = (t) => bare(t).replace(/\bcreates?\b[^.]*/gi, 'creates');
+  const amountOf = (t) => (bare(t).match(/\bwhere X is ([^."\n]+)/i) || [])[1];
+  const row = (ctx, text, what, bad, hit) => out.push({ ctx, text, rows: [{ k: 'who says X', what, verdict: bad ? 'unread' : 'ok', hit: bad ? hit : '' }] });
+  try {
+    const c = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
+    if (!c) return out;
+    const own = W.split('\n').filter(l => isSpell || !(/^(?:[^."\n]{0,40}\u2014 ?)?(?:when|whenever|at)\b/i.test(l) || /^[^"]*:\s/.test(l) || /^(?:[IVX]+(?:, )?)+ \u2014/.test(l)));
+    const ownX = own.filter(l => /\bX\b/.test(bare(l))), costX = /\{X\}/.test(face.mana_cost || card.mana_cost || '');
+    if (!costX) {
+      const shows = ownX.filter(l => X_SHOWS.test(noTokens(l))), seen = shows.length && shows.every(l => amountOf(l) && !AMOUNT_UNSEEN.test(amountOf(l)));
+      if (c.hasXValue) row('card', ownX[0] || W.split('\n').find(l => /\bX\b/.test(l)), 'the X of the card', !ownX.length || seen, ownX.length ? 'the site asks for X, though the board shows it' : 'the site asks for X as the card is added, though only an ability to be fired, a quote or a cost has one');
+      else if (shows.length) row('card', shows[0], 'the X of the card', shows.some(l => !amountOf(l) && !/\bX (?:can't|is)\b/.test(l)), 'X is neither counted nor asked for');
+    }
+    if (isSpell) return out;
+    const states = Battlefield.getAllFinalStates(), abs = (states.get(c.id) || {}).abilities || [];
+    for (const [kind, list] of [['trigger', Battlefield.extractTriggeredAbilities(abs)], ['activated', Battlefield.extractActivatedAbilities(abs)]]) {
+      for (const ab of list) for (const text of ab.options || [ab.effectText]) {
+        if (!X_SHOWS.test(noTokens(text))) continue;
+        const said = amountOf(text) || amountOf(ab.fullText || '');
+        fireAbility(c, ab, kind, text, states, null, (p) => {
+          if (!p) return;
+          const left = X_SHOWS.test(noTokens(p.oracleText || '')), read = Battlefield.effects.some(e => e.sourceId === p.id && e.params && (e.params.forEachDesc || e.params.ptFactor || e.params.charBoost));
+          if (p.hasXValue) row(kind, text, said || 'X', !!said && !AMOUNT_UNSEEN.test(said), 'the site asks for X, though the board shows it');
+          else row(kind, text, said || 'X', left && !read, 'X is neither counted nor asked for');
+        });
+      }
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'who says X', verdict: 'error', msg: String(e && e.message) }] }); }
+  return out;
+}
 function _stepCard(over, who = 'player_0') {
   return Battlefield.addPermanent({ layout: 'normal', oracle_text: '', color_identity: [], keywords: [], ...over }, { suppressPrompt: true, controller: who, owner: who });
 }
@@ -3213,9 +3271,11 @@ function amountFace(card, faceIndex) {
   const shows = (s) => said.test(s) && /[+-]X\/|\/[+-]X|\bX\/X\b|\bup to X\b|\b(?:power|toughness) (?:is|are)(?: each)? equal to/i.test(s);
   const put = (step) => {
     const c = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
-    if (/^Aura\b|\bAura\b/.test(face.type_line || '') && !isSpell) Battlefield.setTarget(c.id, witnessIds[0]);
+    if (/\bAura\b/.test(face.type_line || '') && !isSpell) Battlefield.setTarget(c.id, witnessIds[0]);
+    if (/\bEquipment\b/.test(face.type_line || '')) Battlefield.applyEquipAttachment(c.id, 0, witnessIds[0]);
+    if (isSpell) Battlefield.removePermanent(c.id);
     if (step) step();
-    if (isSpell) { Battlefield.removePermanent(c.id); return Battlefield.addSpell(withOracle(card, faceIndex, W), { suppressPrompt: true, controller: 'player_0', owner: 'player_0', xValue: X_VALUE }); }
+    if (isSpell) return Battlefield.addSpell(withOracle(card, faceIndex, W), { suppressPrompt: true, controller: 'player_0', owner: 'player_0', xValue: X_VALUE, ...(card.card_faces && card.card_faces.length >= 2 ? { faceIndex } : {}) });
     Battlefield._invalidate();
     return c;
   };
@@ -3230,7 +3290,7 @@ function amountFace(card, faceIndex) {
   // An X the board shows is not asked for as the card is added.
   for (const line of W.split('\n')) {
     const words = (line.match(said) || [''])[0], stepOf = AMOUNT_STEPS.find(([re]) => re.test(words));
-    if (stepOf && /\bX\b/.test(line) && !/\{X\}/.test(line) && Battlefield._faceHasX({ mana_cost: '', oracle_text: line })) {
+    if (stepOf && /\bX\b/.test(line) && !/\{X\}/.test(line) && Battlefield._faceHasX({ ...face, mana_cost: '', oracle_text: line })) {
       out.push({ ctx: 'card', text: line, rows: [{ k: 'amount', what: words.match(stepOf[0])[0], verdict: 'unread', hit: 'the site asks for X' }] });
     }
   }
@@ -3259,7 +3319,9 @@ function amountFace(card, faceIndex) {
       };
       const without = run(null), withMore = run(() => add(m));
       const moved = withMore.map((v, i) => Math.abs(v - (without[i] || 0)));
-      const row = { k: 'amount', what: m[0], verdict: moved.includes(n) ? 'ok' : 'unread', hit: moved.includes(n) ? '' : `with ${n} more the number stays (moved by ${Math.max(0, ...moved)})` };
+      // (Nothing given either way: nobody to pick, or no such permanent here.)
+      const sizes = (l) => l.slice(0, l.length - l.length % 2), none = ![...sizes(without), ...sizes(withMore)].some(Boolean) && !/\bup to X (?:other )?target\b/i.test(text);
+      const row = { k: 'amount', what: m[0], verdict: moved.includes(n) ? 'ok' : none ? 'inert' : 'unread', hit: moved.includes(n) ? '' : `with ${n} more the number stays (moved by ${Math.max(0, ...moved)})` };
       out.push({ ctx: kind, text, rows: [row] });
     }
   } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'an amount', verdict: 'error', msg: String(e && e.message) }] }); }
@@ -4450,7 +4512,7 @@ function countsFace(card, faceIndex) {
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
       const kws = keywordFace(card, fi); if (kws.length) rec.subject = (rec.subject || []).concat(kws);
       const inst = insteadFace(card, fi); if (inst.length) rec.subject = (rec.subject || []).concat(inst);
-      const amts = amountFace(card, fi); if (amts.length) rec.subject = (rec.subject || []).concat(amts);
+      const amts = amountFace(card, fi).concat(xFace(card, fi)); if (amts.length) rec.subject = (rec.subject || []).concat(amts);
       const named = triggerNamesFace(card, fi); if (named.length) rec.subject = (rec.subject || []).concat(named);
       print('@@SWEEP ' + JSON.stringify(rec));
     }

@@ -15,6 +15,90 @@ function _groupFnSafe(group, st, allStates, ctrlId) {
   try { return group.fn(st, allStates, ctrlId); } catch (e) { return false; }
 }
 
+/* An amount said another way than "the number of …": "the greatest power among creatures you control" (Overwhelming Stampede), "the total
+   power of creatures you control", "your life total", "twice the number of Gates you control", "half your life total rounded up", "the
+   difference between its power and toughness" (Doran), "its mana value" (Kry Shield), "the exiled card's power" (Redemptor Dreadnought),
+   "the number of times this creature has mutated" (Archipelagore). `modified` is the permanent the effect is on ("its"). undefined when the
+   words are no such amount, null when the board does not give it. With `probe` the words alone are judged: a number when they are read. */
+const _AMOUNT_HEAD_RE = /^(?:the )?(?:half |twice |double |\d+ minus |(?:three|four|five) times |greatest (?:power|toughness|mana value)\b|total (?:power|toughness|mana value) of |difference between |number of times this [a-z]+ has mutated$|number of (?:opponents|players) you(?: have|'ve)? attacked this (?:turn|combat)$|(?:its|that (?:creature|permanent)'s|this [a-z]+'s) (?:power|toughness|mana value)$|creature's (?:power|toughness|mana value)$|(?:power|toughness|mana value) of the (?:exiled|imprinted) card$|(?:exiled|imprinted) (?:creature )?card's (?:power|toughness|mana value)$|your life total$)/;
+function _isAmount(words) {
+  const v = _computeAmount(words, new Map(), {}, null, true);
+  return typeof v === 'number';
+}
+function _computeAmount(words, allStates, modified, effect, probe) {
+  const w = String(words || '').toLowerCase().replace(/\u2019/g, "'").replace(/,/g, '').replace(/\s+/g, ' ').trim().replace(/^the /, '');
+  if (!_AMOUNT_HEAD_RE.test(w)) return undefined;
+  if (/\blife total\b/.test(w) && _computeLifeExpression(words, 'player_0', true) !== null && w !== 'your life total') return undefined;   // Malignus
+  const inner = (t) => {
+    const direct = _computeAmount(t, allStates, modified, effect, probe);
+    if (direct !== undefined) return direct;
+    const n = t.replace(/^the /, '').match(/^number of (.+)$/);
+    if (!n) return null;
+    if (_isByHandCount(n[1])) return null;
+    return probe ? 0 : _computeForEachCount(n[1], allStates, modified, effect);
+  };
+  let m = w.match(/^half (.+?)(?: rounded (up|down))?$/);
+  if (m) { const v = inner(m[1]); return v == null ? null : m[2] === 'up' ? Math.ceil(v / 2) : Math.floor(v / 2); }
+  m = w.match(/^(twice|double|three times|four times|five times) (.+)$/);
+  if (m) { const v = inner(m[2]); return v == null ? null : v * ({ twice: 2, double: 2, three: 3, four: 4, five: 5 })[m[1].split(' ')[0]]; }
+  m = w.match(/^(\d+) minus (.+)$/);
+  if (m) { const v = inner(m[2]); return v == null ? null : Math.max(0, m[1] - v); }   // Flunk
+  const srcId = effect && effect.sourceId, srcPerm = srcId ? Battlefield.getPermById(srcId) : null;
+  const cardId = (srcPerm && srcPerm.abilitySourceId) || srcId;
+  const cardState = (cardId && allStates.get(cardId)) || (srcPerm && srcPerm._firedAtStates && srcPerm._firedAtStates.get(cardId)) || null;
+  const you = (srcPerm && srcPerm.controller) || (cardState && cardState.controller) || (effect && effect.controller) || (modified && modified.controller) || 'player_0';
+  const stat = (st, k) => k === 'mana value' ? (st.manaValue || 0) : (st[k] || 0);
+  if (w === 'your life total') return probe ? 0 : _computeLifeExpression(w, you);
+  m = w.match(/^(its|that (?:creature|permanent)'s|creature's|this [a-z]+'s) (power|toughness|mana value)$/);
+  if (m) {
+    if (probe) return 0;
+    const st = /^this/.test(m[1]) ? (cardState || modified) : modified;
+    return st ? Math.max(0, stat(st, m[2])) : null;
+  }
+  if (/^difference between (?:its|that creature's) power and (?:its )?toughness$/.test(w)) return probe ? 0 : Math.abs(stat(modified, 'power') - stat(modified, 'toughness'));
+  m = w.match(/^(?:(power|toughness|mana value) of the (?:exiled|imprinted) card|(?:exiled|imprinted) (?:creature )?card's (power|toughness|mana value))$/);
+  if (m) {
+    if (probe) return 0;
+    const cards = cardId ? _getImprintedExileEntries(cardId) : [];
+    const last = cards.length && cards[cards.length - 1].card;
+    if (!last) return null;
+    const front = last.power === undefined && last.card_faces ? last.card_faces[0] : last, k = m[1] || m[2];
+    return k === 'mana value' ? (last.cmc ?? (_cmcFromManaCost(last.mana_cost) || 0)) : (parseInt(front[k], 10) || 0);
+  }
+  if (/^number of times this [a-z]+ has mutated$/.test(w)) return probe ? 0 : Math.max(0, (Battlefield.getStack(cardId) || []).length - 1);
+  if (/^number of (?:opponents|players) you/.test(w)) {
+    if (probe) return 0;
+    // (Read off the attacks picked on the board; none picked says nothing.)
+    const hit = new Set([...allStates.values()].filter(st => st && st.controller === you && (st.traits || []).includes('Attacking')).map(_attackedPlayerId).filter(Boolean));
+    return hit.size || null;
+  }
+  // "The greatest mana value among your commanders" (Cactus Preserve), "… of a commander you own on the battlefield or in the command zone"
+  // (Cloudkill): on any board, and those still in the command zone.
+  if (/^greatest mana value (?:among your commanders|of a commander you own on the battlefield or in the command zone)$/.test(w)) {
+    if (probe) return 0;
+    const owner = Battlefield.getPlayer(you);
+    let best = 0;
+    for (const st of allStates.values()) if (st && st.isCommander && st.owner === you) best = Math.max(best, st.manaValue || 0);
+    for (const c of (owner && owner.commanders) || []) if (!c.linkedPermId && c.card) best = Math.max(best, c.card.cmc ?? (_cmcFromManaCost(c.card.mana_cost) || 0));
+    return best;
+  }
+  m = w.match(/^(greatest|total) (power|toughness|mana value|power (?:and\/or|and|or) toughness) (?:among|of) (.+)$/);
+  if (!m || /\b(?:graveyards?|exile|cards?|library|hand)\b/.test(m[3])) return m ? undefined : null;
+  const other = /^(?:other|another) /.test(m[3]);
+  const group = _countGroupReader(m[3].replace(/^(?:other|another) /, ''));
+  if (!group) return null;
+  if (probe) return 0;
+  const buried = _buriedMutateIds(), stats = /toughness/.test(m[2]) && /^power /.test(m[2]) ? ['power', 'toughness'] : [m[2]];
+  let best = 0, total = 0;
+  for (const [id, st] of _permanentStates(allStates)) {
+    if (buried.has(id) || (other && (id === cardId || id === srcId))) continue;
+    if (!_groupFnSafe(group, st, allStates, you)) continue;
+    const v = Math.max(...stats.map(k => stat(st, k)));
+    best = Math.max(best, v); total += v;
+  }
+  return m[1] === 'total' ? total : best;
+}
+
 const _sumCounts = (counters) => Object.values(counters).reduce((t, n) => t + n, 0);
 
 /* A mutated permanent is one permanent (CR 702.140e), but each card of its stack keeps a state
@@ -88,6 +172,16 @@ function _permanentStates(allStates) {
 
 /* [KEY: FOR-EACH-COMPUTE]  —  Auto-compute "for each" counts from battlefield state */
 function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
+  // An amount in a spell's or a fired ability's text is worked out once, as it resolves (CR 608.2h): on the board it was cast or fired on,
+  // not on what entered or changed since (Might of the Masses, Overwhelming Stampede). Blockers come after the spell (Barreling Attack).
+  const kept = effect && effect.isSpellEffect && effect._allStates === allStates && !/\bblocking\b/i.test(forEachDesc)
+    ? _resolutionStates(effect) : null;
+  if (kept && kept.size) {
+    allStates = kept;
+    if (selfState && selfState.permId && kept.get(selfState.permId)) selfState = kept.get(selfState.permId);
+  }
+  const amount = _computeAmount(forEachDesc, allStates, selfState, effect);
+  if (amount !== undefined) return amount;
   // A mutated permanent counts once, as its top card, and a card under it that says "this
   // creature" or "other" means the whole permanent, read from the top card's state.
   const srcPermId = effect && effect.sourceId ? _mutateTopId(effect.sourceId) : null;

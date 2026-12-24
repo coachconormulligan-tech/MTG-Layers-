@@ -895,6 +895,35 @@ function _normalizeWhereXIs(text) {
       return `${s1}${/x/i.test(a) ? 1 : 0}/${s2}${/x/i.test(b) ? 1 : 0}${dur} for each ${desc.trim().replace(/^the\s+/i, '')}`;
     }
   );
+  // "gets +X/+X and gains trample until end of turn, where X is …" (The Weatherseed Treaty, Overwhelming Victory's order turned round): the
+  // amount goes to the boost it is said of.
+  text = text.replace(/([+-](?:X|0)\/[+-](?:X|0))((?:\s+until\s+end\s+of\s+turn)?)((?:,?\s+and|,)\s+(?:gains?|ha(?:s|ve))\s+(?:[a-z]+(?:,|\s)\s*(?:and\s+)?)*?[a-z]+)((?:\s+until\s+end\s+of\s+turn)?),\s+(where\s+X\s+is\s+(?:[^.,;"\n]|,\s+rounded\b)+)/gi,
+    (m, pt, dur, grant, dur2, where, offset, whole) => !/X/i.test(pt) || _insideQuote(whole, offset) ? m : `${pt}${dur || dur2}, ${where}${grant.replace(/^,?\s+and/, ', and')}${dur2 || dur}`);
+  // Any other amount the board gives (_computeAmount): "the greatest power among creatures you control" (Overwhelming Stampede), "your life
+  // total" (Death's Shadow), "twice the number of Gates you control", "its mana value" (Kry Shield); not "its power" and "this creature's
+  // power" (charBoostRegex). In a quote only for "This creature gets …", which its bearer's state is read for.
+  text = text.replace(
+    /([+-])(X|0)\/([+-])(X|0)((?:\s+until\s+[^,;.]+?)?),?\s+where\s+X\s+is\s+((?:[^.,;"\n]|,\s+rounded\b)+)/gi,
+    (m, s1, a, s2, b, dur, desc, offset, whole) => {
+      if ((!/x/i.test(a) && !/x/i.test(b)) || /^(?:the\s+number\s+of\s|(?:its|that\s+creature['\u2019]s|this\s+\w+['\u2019]s)\s+(?:power|toughness)\b|the\s+(?:exiled|imprinted)\s+card['\u2019]s\s+mana\s+value)/i.test(desc)) return m;
+      if (_insideQuote(whole, offset) || !_isAmount(desc)) return m;
+      return `${s1}${/x/i.test(a) ? 1 : 0}/${s2}${/x/i.test(b) ? 1 : 0}${dur} for each ${desc.trim().replace(/,/g, '').replace(/^the\s+/i, '')}`;
+    }
+  );
+  // "+X/+1, where X is the number of artifacts you control" (Cranial Ram): the other half is fixed.
+  text = text.replace(
+    /([+-])(X|\d+)\/([+-])(X|\d+)((?:\s+until\s+[^,;.]+?)?),?\s+where\s+X\s+is\s+((?:[^.,;"\n]|,\s+rounded\b)+)/gi,
+    (m, s1, a, s2, b, dur, desc, offset, whole) => {
+      const xa = /x/i.test(a), xb = /x/i.test(b);
+      if (xa === xb || +(xa ? b : a) === 0 || _insideQuote(whole, offset)) return m;
+      const count = desc.trim().replace(/,/g, '').replace(/^the\s+/i, '');
+      if (!/^number of /i.test(count) && !_isAmount(count)) return m;
+      return `${s1}${xa ? 1 : 0}/${s2}${xb ? 1 : 0}${dur} for each ${count.replace(/^number of /i, '')}, plus ${xa ? `+0/${s2}${b}` : `${s1}${a}/+0`}`;
+    }
+  );
+  // "base power and toughness X/X, where X is your life total" (Aettir and Priwen).
+  text = text.replace(/\b(ha(?:s|ve) base power and toughness) X\/X,?\s+where\s+X\s+is\s+((?:[^.,;"\n]|,\s+rounded\b)+)/gi,
+    (m, verb, desc, offset, whole) => (_insideQuote(whole, offset) || !_isAmount(desc)) ? m : `${verb} each equal to ${desc.trim()}`);
   // "+X/+X[, until end of turn], where X is the number of [DESC]" → "+1/+1 for each [DESC]"
   text = text.replace(/\+X\/\+X(?:\s+until\s+[^,;]+)?,?\s+where\s+X\s+is\s+the\s+number\s+of\s+([^.;\n]+)/gi,
     (m, desc) => `+1/+1 for each ${desc.trim().replace(/\.$/, '')}`
@@ -926,7 +955,7 @@ function _allXAreAutoComputable(oracleText) {
   // +X/+0, X = its power; Ashroot Animist: +X/+X). Removes both the "+X" and the "where X is …" clause so no \bX\b survives the prompt
   // check.
   text = text.replace(
-    /[+-]X\/[+-](?:X|0)(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+(?:its|this\s+(?:creature|permanent|card)['’]?s?)\s+(?:power|toughness)/gi, ''
+    /[+-]X\/[+-](?:X|0)(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+(?:its|that\s+creature['’]s|this\s+(?:creature|permanent|card)['’]?s?)\s+(?:power|toughness)/gi, ''
   );
   // Strip "…base power and toughness … become X/X until end of turn, where X is this creature's power" (Unruly Krasis): the number is read
   // off the creature when the ability is fired.
@@ -938,13 +967,6 @@ function _allXAreAutoComputable(oracleText) {
   // Strip remaining "where X is this creature's power/toughness/mana value" phrases
   text = text.replace(/,?\s*where\s+X\s+is\s+(?:this\s+(?:creature|permanent|card)'?s?\s+)?(?:power|toughness|mana\s+value)/gi, ''
   );
-  // Strip a sentence whose X is a number off a card that is not on the battlefield ("… gets +X/+0 until end of turn, where X is that card's
-  // mana value" — Cait Sith): that X is asked for on the fired ability (_fireTimeCardValueAsX), not when the permanent is added. Only on a
-  // triggered or activated line: a spell's own X of this kind is still asked for as it is cast (Erratic Mutation, Induce Despair, Surge to
-  // Victory).
-  text = text.split('\n').map(line => (/^(?:[^\u2014\n"]*\u2014\s*)?(?:when|whenever|at)\b/i.test(line.trim()) || /^[^."]*:\s/.test(line))
-      ? line.replace(/[^.\n]*\bwhere\s+X\s+is\s+(?:that\s+(?:card|spell)|the\s+(?:discarded|exiled|revealed)\s+card)['’]s\s+mana\s+value/gi, '')
-      : line).join('\n');
   // "Up to X target creatures you control …, where X is the number of Bobbleheads you control as you activate this ability" (Agility Bobblehead).
   text = text.replace(/[^\n]*\bwhere X is [^.;\n]*\bas you activate this ability\b[^\n]*/gi, '');
   // "… up to X target creatures each gain intimidate and haste until end of turn, where X is your devotion to black" (Mogis's Marauder):
@@ -952,6 +974,10 @@ function _allXAreAutoComputable(oracleText) {
   text = text.replace(/[^\n]*\bwhere\s+X\s+is\s+the number of mana symbols in your devotion to [^\n]*/gi, '');
   // Strip "+4/-X until end of turn, where X is its toughness minus 1" (Blood Lust): read off the target as the spell resolves.
   text = text.replace(/[+-]\d+\/-X(?:\s+until\s+[^,.;\n]+)?,?\s+where\s+X\s+is\s+its\s+toughness\s+minus\s+\d+/gi, '');
+  // ("Has annihilator X, where X is …": counted as it is given, xCount.)
+  text = text.replace(/\b(?:has|have|gains?) [a-z]+ \{?X\}?, where X is [^.\n]+/gi, '');
+  // (And the boost by its mana value, exiledMVRegex: Idris, Soul of the TARDIS.)
+  text = text.replace(/[+-]X\/[+-](?:X|0),?\s*where\s+X\s+is\s+the\s+(?:exiled|imprinted)\s+card['’]s\s+mana\s+value/gi, '');
   // Strip "where X is the exiled (creature) card's power/toughness/mana value, and Y is …" — Phyrexian Ingester pattern
   text = text.replace(
     /,?\s*where\s+X\s+is\s+the\s+(?:exiled|imprinted)\s+(?:creature\s+)?card['’]?s?\s+(?:power|toughness|mana\s+value)(?:[^.\n]*?\bY\s+is[^.\n]*)?/gi, ''
@@ -4544,6 +4570,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       const _ctx = { isSelf: rcpt.isSelf, isTargeted: rcpt.isTargeted, fn: rcpt.fn, selfAffect: rcpt.selfAffect };
       if (forEachMatch) {
         let countTarget = forEachMatch[1].trim().replace(/\.$/, '');
+        // (", plus +0/+1": Cranial Ram's other half, as _normalizeWhereXIs writes it.)
+        let fixedPart = null;
+        const _fixedMatch = countTarget.match(/,\s*plus\s+([+-]\d+)\/([+-]\d+)(?=,\s*then\b|$)/i);
+        if (_fixedMatch) { fixedPart = [parseInt(_fixedMatch[1], 10), parseInt(_fixedMatch[2], 10)]; countTarget = countTarget.slice(0, _fixedMatch.index).trim(); }
         // The count ends where the sentence moves on to a second predicate — Nephilim Epochal: "for each other Nephilim you control and
         // can't be blocked by monocolored creatures".
         countTarget = countTarget.replace(/,?\s+and\s+(?:is|are|has|have|gains?|gets?|loses?|can't|cannot|can|must|doesn't|don't|attacks?|blocks?)\b.*$/i, '').trim();
@@ -4617,9 +4647,12 @@ function parseCardEffects(permanent, card, opts = {}) {
             forEachDesc: cleanTarget,
             maxCount,
             ...(forEachOffset ? { forEachOffset } : {}),
+            ...(fixedPart ? { fixedPart } : {}),
           }, _ctx,
-          /^greatest\s/i.test(countTarget)
-            ? `Gets ${boostMatch[2].replace(/1/, 'X')}/${boostMatch[3].replace(/1/, 'X')}, where X is the ${countTarget}. ${rcpt.desc}`
+          fixedPart
+            ? `Gets ${boostMatch[2].replace(/1/, 'X').replace(/0/, String(fixedPart[0]))}/${boostMatch[3].replace(/1/, 'X').replace(/0/, String(fixedPart[1]))}, where X is the number of ${countTarget}. ${rcpt.desc}`
+            : /^greatest\s/i.test(countTarget) || _isAmount(countTarget)
+            ? `Gets ${boostMatch[2].replace(/1/, 'X')}/${boostMatch[3].replace(/1/, 'X')}, where X is ${/^(?:its|your|that|this|half|twice|double|three|four|five)\b/i.test(countTarget) ? '' : 'the '}${countTarget}. ${rcpt.desc}`
             : forEachOffset
               ? `Gets ${boostMatch[2].replace(/1/, 'X')}/${boostMatch[3].replace(/1/, 'X')}, where X is ${forEachOffset} plus the number of ${countTarget}. ${rcpt.desc}`
               : `Gets ${boostMatch[2]}/${boostMatch[3]} for each ${countTarget}. ${rcpt.desc}`);
@@ -5094,7 +5127,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
 
   // "[filter] have base power and toughness each equal to the number of [countOf]" (Porcelain Gallery)
-  const equalToCountRegex = /(?:^|\.)\s*(.+?)\s+(?:you (?:control|own)\s+)?have\s+base\s+power\s+and\s+toughness\s+each\s+equal\s+to\s+the\s+number\s+of\s+(.+?)\s*\./gmi;
+  const equalToCountRegex = /(?:^|\.)\s*(.+?)\s+(?:you (?:control|own)\s+)?ha(?:s|ve)\s+base\s+power\s+and\s+toughness\s+each\s+equal\s+to\s+(?:the\s+number\s+of\s+)?(.+?)\s*\./gmi;
   let equalToCountMatch;
   while ((equalToCountMatch = equalToCountRegex.exec(oracle)) !== null) {
     const etcFilterRaw = equalToCountMatch[1].trim();
@@ -5104,6 +5137,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/^when(?:ever)?|^at\b/i.test(etcFilterRaw)) continue;
     const etcSubjectText = _withYouControl(equalToCountMatch, etcFilterRaw);
     const etcCountOf = equalToCountMatch[2].trim();
+    if (!/\bequal\s+to\s+the\s+number\s+of\s/i.test(equalToCountMatch[0]) && !_isAmount(etcCountOf)) continue;
     const etcApplies = buildAppliesToFromText(etcSubjectText);
     const etcCond = _getConditionForPos(equalToCountMatch.index);
     pushEff('7b', EFFECT_TYPE.SET_PT, { useCountOf: etcCountOf },

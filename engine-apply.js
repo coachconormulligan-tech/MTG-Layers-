@@ -402,6 +402,11 @@ function applyEffect(state, effect, context) {
         const srcSt = effect._allStates.get(effect.sourceId);
         ab = ab.replace('{X}', `{${srcSt ? (srcSt.power || 0) : 0}}`);
       }
+      // "Annihilator X, where X is …" (Ulamog, the Defiler): the number, once the board gives it.
+      if (ab && P.xCount && effect._allStates) {
+        const n = _computeForEachCount(P.xCount, effect._allStates, state, effect);
+        if (n != null) ab = ab.replace(/\bX\b/, String(n));
+      }
       // "{mana value}" (Bludgeon Brawl's "Equipped creature gets +N/+0") is written as the number,
       // so the text reads plainly and the MODIFY_PT boost scanner parses it.
       if (ab && /\{mana value\}/i.test(ab)) ab = ab.replace(/\{mana value\}/gi, String(state.manaValue || 0));
@@ -692,6 +697,8 @@ function applyEffect(state, effect, context) {
           forEachCount = val;
           modPow = (P.basePower || P.power) * val;
           modTou = (P.baseToughness || P.toughness) * val;
+          // ("+X/+1, where X is the number of artifacts you control": Cranial Ram.)
+          if (P.fixedPart) { modPow += P.fixedPart[0]; modTou += P.fixedPart[1]; }
         }
         state.power += modPow;
         state.toughness += modTou;

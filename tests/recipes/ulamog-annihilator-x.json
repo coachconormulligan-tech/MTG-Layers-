@@ -1,0 +1,48 @@
+{
+ "name": "A keyword's X is counted: Ulamog's annihilator, Kodama's soulshift",
+ "notes": "Before, the site asked for X and the keyword said X",
+ "steps": [
+  {
+   "add": "Ulamog, the Defiler",
+   "as": "u"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@u",
+    "+1/+1",
+    3
+   ]
+  },
+  {
+   "add": "Kodama of the Center Tree",
+   "as": "k"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ulamog, the Defiler",
+   "final": {
+    "power": 10,
+    "toughness": 10,
+    "abilities": {
+     "$includes": [
+      "Annihilator 3"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Kodama of the Center Tree",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Soulshift 1"
+     ]
+    }
+   }
+  }
+ ]
+}

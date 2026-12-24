@@ -1,0 +1,39 @@
+{
+ "name": "Might of the Masses: the number is counted once, as the spell resolves (CR 608.2h)",
+ "notes": "Before, a creature added later raised it",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "b"
+  },
+  {
+   "add": "Might of the Masses",
+   "spell": true,
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@a"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

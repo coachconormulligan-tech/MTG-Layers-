@@ -2045,12 +2045,15 @@ function auditFiredTargets(ctx, u, id) {
   // "Up to X target creatures you control …, where X is the number of Bobbleheads you control as you activate this ability": counted off the types.
   const owned = !dev && u.text.match(/\b[Uu]p to X target\b.*\bwhere X is the number of ([A-Z][a-z]+?)s you control\b/);
   if (owned) u.maxTargets = Battlefield.permanents.filter(p => _isPermanent(p) && p.controller === 'player_0' && !p.isFaceDown && (p.printedSubtypes || []).includes(owned[1])).length;
+  // Any other number the site counts itself, not asking for X ("the number of times this creature has mutated"): how many is the sweep's to check.
+  const counted = !dev && !owned && /\b[Uu]p to X target\b.*\bwhere X is\b/.test(u.text) && !Battlefield.getPermById(id).hasXValue;
+  if (counted) u.maxTargets = picker.kind === 'multi' ? picker.maxTargets : 1;
   const want = u.expectKind;
   let picks = [];
   if (picker.kind === 'none') finding('check2', 'no-picker');
   else if (picker.kind === 'modal') finding('check2', 'picker-not-' + want, { actual: 'modal' });
   else if (want === 'multi') {
-    if ((dev || owned) && u.maxTargets === 1 && picker.kind === 'single') { /* X is 1: one target. */ }
+    if ((dev || owned || counted) && u.maxTargets === 1 && picker.kind === 'single') { /* X is 1: one target. */ }
     else if (picker.kind !== 'multi') finding('check2', 'picker-not-multi', { actual: picker.kind, expectedCount: u.maxTargets === ANY_NUMBER ? 'any number' : u.maxTargets });
     else if (u.maxTargets === ANY_NUMBER ? picker.maxTargets < 2 : picker.maxTargets !== u.maxTargets) finding('check2', 'max-targets-mismatch', { actual: picker.maxTargets, expectedCount: u.maxTargets === ANY_NUMBER ? 'any number' : u.maxTargets });
     // The one target of the text, whatever picker shows it.

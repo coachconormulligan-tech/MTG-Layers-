@@ -1,0 +1,42 @@
+{
+ "name": "Chatterfang: +X/-X with X typed on the fired ability",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Chatterfang, Squirrel General",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "activated": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setXValue",
+    "@z",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 8,
+    "toughness": 2
+   }
+  }
+ ]
+}

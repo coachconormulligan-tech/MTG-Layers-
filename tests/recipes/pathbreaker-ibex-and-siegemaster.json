@@ -1,0 +1,66 @@
+{
+ "name": "Pathbreaker Ibex, Orcish Siegemaster: the greatest power as the ability resolves",
+ "notes": "Before, the site asked for X",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Pathbreaker Ibex",
+   "as": "i"
+  },
+  {
+   "add": "Orcish Siegemaster",
+   "as": "s"
+  },
+  {
+   "fire": "@i",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 12,
+    "toughness": 10,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Pathbreaker Ibex",
+   "final": {
+    "power": 9,
+    "toughness": 9,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Orcish Siegemaster",
+   "final": {
+    "power": 18,
+    "toughness": 11,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}
