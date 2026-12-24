@@ -734,6 +734,8 @@ function addCard(card, faceIndex, isSpell) {
   if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
   if (perm.needsChosenForm && !perm.formChoices[0].cast) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
   if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
+  if (perm.needsChosenOption) Battlefield.setChosenOption(perm.id, perm.optionChoice.kind === 'players' ? Battlefield.players.map(pl => `${pl.id}:${perm.optionChoice.words[0]}`).join(',') : _optionWords(perm.optionChoice)[0]);
+  if (perm._refPick && perm._refPick.live) { const c = getRefCandidates(perm.id)[0]; if (c) Battlefield.setRefPerm(perm.id, c.id); }
   if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   // An "Enchant player" Aura reaches nobody until it is attached to a player: you, as the site
   // once assumed ("Enchant opponent": the other player).
@@ -2859,6 +2861,149 @@ function takenFace(card, faceIndex) {
   finally { witnessBoard = false; }
   return out;
 }
+/* ─── "As though it didn't have hexproof" opens the pickers ───
+   Nowhere to Run, Glaring Spotlight, Autumn Willow: with the sentence's keyword on a creature of the opponent's (on the card itself when it is the
+   subject), a spell of the player the sentence names must be offered that creature, and must not be without the sentence. */
+const AS_THOUGH = /\bcan be the targets? of spells and abilities( you control| controlled by target player)? as though (?:it|they) didn't have (hexproof|shroud)\b/i;
+const _AIMED = { name: 'Sweep Arrow', layout: 'normal', type_line: 'Instant', oracle_text: 'Target creature gets +1/+1 until end of turn.', mana_cost: '{R}', colors: ['R'], keywords: [] };
+function asThoughFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), m = W.match(AS_THOUGH);
+  if (!m) return [];
+  const sent = W.split(/(?<=\.)\s+|\n/).find(t => AS_THOUGH.test(t)), out = [];
+  witnessBoard = true;
+  try {
+    const keyword = m[2].toLowerCase(), caster = /target player/i.test(m[1] || '') ? 1 : 0, own = !/\bopponents\b/i.test(sent);
+    const listed = (text) => {
+      const c = addCard(withOracle(card, faceIndex, text), faceIndex, false), players = Battlefield.players;
+      const shy = Battlefield.addPermanent({ name: 'Sweep Recluse', layout: 'normal', type_line: 'Creature — Elf', oracle_text: keyword[0].toUpperCase() + keyword.slice(1), colors: ['G'], power: '2', toughness: '2', keywords: [] }, { suppressPrompt: true, controller: players[1].id, owner: players[1].id });
+      shy.controller = shy.owner = players[1].id; Battlefield._invalidate();
+      const aim = () => {
+        const z = Battlefield.addSpell(_AIMED, { suppressPrompt: true, controller: players[caster].id, owner: players[caster].id });
+        z.controller = z.owner = players[caster].id; Battlefield._invalidate();
+        return (getTargetCandidates(z.id, { kind: 'single' }).candidates || []).some(x => x.id === (own ? c.id : shy.id));
+      };
+      const abs = (Battlefield.getAllFinalStates().get(c.id) || {}).abilities || [];
+      const ab = Battlefield.extractActivatedAbilities(abs).find(x => AS_THOUGH.test(x.effectText || ''));
+      return ab ? fireAbility(c, ab, 'activated', ab.effectText, Battlefield.getAllFinalStates(), null, (p) => { if (p._targetsChosenPlayer) Battlefield.setTargetPlayer(p.id, players[caster].id); Battlefield._invalidate(); return [aim()]; })[0] : aim();
+    };
+    const plain = W.replace(sent, own ? '{G}: Draw a card.' : 'Draw a card.'), row = { k: 'as though', what: keyword, verdict: 'ok', hit: '' };
+    if (!listed(W)) Object.assign(row, { verdict: 'nobody', hit: 'a spell is not offered it' });
+    else if (listed(plain)) Object.assign(row, { verdict: 'elsewhere', hit: 'a spell is offered it without the sentence too' });
+    out.push({ ctx: 'static', text: sent, rows: [row] });
+  } catch (e) { out.push({ ctx: 'card', text: sent, rows: [{ k: 'error', what: 'as though', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
+/* ─── "Until your next turn, whenever a creature attacks, …" reaches a creature that attacks later ───
+   A spell's or fired ability's delayed trigger about any creature that attacks, blocks or enters (Tamiyo, Garruk, Consuming Rage, First Day of
+   Class): creatures added after it was cast or fired, one a side of the subject's own kind and marked as the sentence says, must be changed by
+   it on one side at least, against the same text without the sentence; and the same creatures unmarked must not be. */
+const LATER = /\b(?:until your next turn|this turn), whenever (?:an?|one or more) [^,.]*?\b(attack|block|enter)s?\b[^,.]*, (?:it|that creature|those creatures) (?:gets?|gains?)\b[^.]*|\bwhenever (?:an?|one or more) [^,.]*?\b(attack|block|enter)s?\b[^,.]* this turn, [^.]*\bit (?:gets|gains)\b[^.]*/i;
+function laterFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (!LATER.test(W) || /\bsaga\b/i.test(face.type_line || '')) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || '');
+  witnessBoard = true;
+  try {
+    // What the later creatures are, by whether the sentence is there and whether they do what it says.
+    const does = (W.match(LATER)[1] || W.match(LATER)[2]).toLowerCase(), kind = W.match(LATER)[0].match(/whenever (?:an?|one or more) (\w+)/i)[1].replace(/s$/, '');
+    const come = (from, marked) => Battlefield.players.slice(0, 2).map(pl => {
+      const type = /^creature$/i.test(kind) ? 'Goblin' : kind[0].toUpperCase() + kind.slice(1);
+      const p = Battlefield.addPermanent({ name: 'Sweep Latecomer', layout: 'normal', type_line: 'Creature \u2014 ' + type, oracle_text: '', colors: ['R'], power: '2', toughness: '2' }, { suppressPrompt: true });
+      p.controller = p.owner = pl.id;
+      if (marked && does !== 'enter') p.traits = [...(p.traits || []), does === 'attack' ? 'Attacking' : 'Blocking'];
+      Battlefield._invalidate();
+      // (Song of Blood's and Battle Cry's are picked from the board as it is.)
+      if (from._pickFromLiveBoard && (getTargetCandidates(from.id, { kind: 'multi', slotIndex: 0 }).candidates || []).some(x => x.id === p.id)) Battlefield.setMultiTarget(from.id, 0, p.id);
+      return p.id;
+    }).map(id => { const st = Battlefield.getAllFinalStates().get(id); return JSON.stringify([st.power, st.toughness, st.abilities]); });
+    const later = (text, marked) => {
+      const c = addCard(withOracle(card, faceIndex, text), faceIndex, isSpell);
+      if (isSpell) { if (getEffectInfo(c.id, Battlefield.getAllFinalStates().get(c.id)).hasX || c.hasXValue || /\bfor each\b/i.test(text)) Battlefield.setXValue(c.id, 2); if (/\bfor each\b/i.test(text)) Battlefield.setCDAValue(c.id, 2); return come(c, marked); }
+      const abs = Battlefield.extractActivatedAbilities(Battlefield.getAllFinalStates().get(c.id).abilities);
+      const ab = abs.find(x => LATER.test(x.effectText || '')) || abs.find(x => /^Draw a card\.$/.test(x.effectText || ''));
+      return ab ? fireAbility(c, ab, 'activated', ab.effectText, Battlefield.getAllFinalStates(), null, (p) => come(p, marked)) : null;
+    };
+    const sent = W.match(LATER)[0], plain = W.replace(sent, 'Draw a card'), row = { k: 'later', what: 'later', verdict: 'ok', hit: '' };
+    const got = later(W, true), base = later(plain, true), un = later(W, false), enters = /\benters?\b/i.test(sent);
+    if (!got || !base) Object.assign(row, { verdict: 'inert' });
+    else if (!got.some((x, i) => x !== base[i])) Object.assign(row, { verdict: 'nobody', hit: 'a creature that does it later is left as it was' });
+    else if (!enters && un.some((x, i) => x !== later(plain, false)[i])) Object.assign(row, { verdict: 'elsewhere', hit: 'a later creature that does not do it is reached' });
+    out.push({ ctx: isSpell ? 'static' : 'fired', text: sent, rows: [row] });
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'later', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
+/* ─── What a card chooses as it enters is asked for, and does nothing before it is chosen ───
+   "As this creature enters, choose another creature you control. … The chosen creature gets +3/+3" (Tyrannical Pitlord): the static lines
+   about what was chosen reach no witness before the choice is made (CR 607.5a), and once it is made some choice the site offers must change
+   something. What there is to choose is read off the witnesses, not asked of the parser: every name, type and color on the board. */
+const CHOSEN_LINE = /\bchosen\b|\bwho chose\b/i;
+const CHOSEN_UNSEEN = /\bspells?\b|\bcosts?\b|\bdamage\b|\badds?\b|\bdraw|\blife\b|\bcards?\b|\battack only\b|\btriggers?\b|\bcast\b|^(?:when|whenever|at|if)\b|^[^"]*:|\byou have protection\b|\bhand size\b|\blast chosen number\b/i;
+function choiceFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (!/^[^\n]*\b(?:as|when) [^.\n]*\benters?\b[^\n]*\bchooses? /im.test(W) || !CHOSEN_LINE.test(W) || /\b(?:instant|sorcery)\b/i.test(face.type_line || '')) return out;
+  const lines = W.split('\n').filter(l => CHOSEN_LINE.test(l) && !/\benters\b[^.]*choose/i.test(l) && !CHOSEN_UNSEEN.test(l.replace(/^[^.\u2014"]*\u2014 /, '')));
+  if (!lines.length) return out;
+  witnessBoard = true;
+  try {
+    const add = (text) => {
+      addCard(withOracle({ name: 'Sweep Filler', layout: 'normal', type_line: 'Artifact', oracle_text: '' }, 0, ''), 0, false);
+      const opts = { suppressPrompt: true, controller: 'player_0', owner: 'player_0', xValue: X_VALUE };
+      if (card.card_faces && card.card_faces.length >= 2) opts.faceIndex = faceIndex;
+      const p = Battlefield.addPermanent(withOracle(card, faceIndex, text), opts);
+      if (p._sagaMaxChapter) Battlefield.addCounter(p.id, 'lore', p._sagaMaxChapter);
+      if (/\baura\b/i.test(face.type_line || '')) { const land = /^enchant land\b/im.test(W) && witnessIds.find(id => (Battlefield.getPermById(id).printedTypes || []).includes('Land')); try { Battlefield.setTarget(p.id, land || witnessIds[0]); } catch (e) { /* attached to nothing */ } }
+      for (const k of text.matchAll(/\bfor each (\w+) counter on this\b/gi)) Battlefield.addCounter(p.id, k[1].toLowerCase(), 2);
+      Battlefield._invalidate();
+      return p;
+    };
+    const read = (withCard) => {
+      const m = Battlefield.getAllFinalStates();
+      return Battlefield.permanents.filter(p => (withCard || witnessIds.includes(p.id)) && m.get(p.id)).map(p => {
+        const st = m.get(p.id);
+        return [p.name, JSON.stringify([st.name, st.types, st.subtypes, st.power, st.toughness, st.colors, st.abilities, st.traits])];
+      });
+    };
+    const differs = (a, b) => (a.find((x, i) => !b[i] || x[1] !== b[i][1]) || [])[0];
+    const plain = W.split('\n').map(l => lines.includes(l) ? 'Draw a card.' : l).join('\n');
+    add(plain);
+    const without = read(false);
+    for (const line of lines) {
+      const row = { k: 'choice', what: 'chosen', verdict: 'ok', hit: '' };
+      out.push({ ctx: 'static', text: line, rows: [row] });
+      const p = add(W), before = read(true), early = differs(read(false), without);
+      // (Protection from a choice not made shows in its own words and protects from nothing.)
+      if (early && !/\bprotection from [^.]*\bchosen\b/i.test(line)) { Object.assign(row, { verdict: 'elsewhere', hit: `${early} is reached before anything is chosen` }); continue; }
+      const states = Battlefield.getAllFinalStates(), all = (key) => [...new Set(witnessIds.flatMap(id => (states.get(id) || {})[key] || []))];
+      const tries = [];
+      const each = (flag, setter, values) => { if (p[flag]) for (const v of values) tries.push(() => Battlefield[setter](p.id, v)); };
+      each('needsChosenCardName', 'setChosenCardName', all('name'));
+      each('needsChosenCreatureType', 'setChosenCreatureType', all('subtypes').filter(t => TypeCatalog.isCreatureType(t)));
+      each('needsChosenLandType', 'setChosenLandType', ['Forest', 'Island', 'Plains']);
+      each('needsChosenColor', 'setChosenColor', ['white', 'blue', 'black', 'red', 'green']);
+      each('needsChosenCardType', 'setChosenCardType', ['creature', 'artifact', 'land']);
+      each('needsChosenAbilities', 'setChosenAbilities', [(p.abilityChoices || []).slice(0, p.abilityChoiceCount).join(' and ')]);
+      each('needsChosenParity', 'setChosenParity', ['odd', 'even']);
+      each('needsChosenSide', 'setChosenSide', p._sideData ? p._sideData.words : []);
+      each('needsChosenPlayer', 'setChosenPlayer', Battlefield.players.map(pl => pl.id));
+      if (p.needsChosenOption) each('needsChosenOption', 'setChosenOption', p.optionChoice.kind === 'players' ? p.optionChoice.words.map(w => `player_0:${w}`) : _optionWords(p.optionChoice));
+      if (p._refPick) for (const c of getRefCandidates(p.id)) tries.push(() => Battlefield.setRefPerm(p.id, c.id));
+      const copies = getEffectInfo(p.id, states.get(p.id)).hasCopy ? getCopyCandidates(p.id) : [];
+      for (const c of (copies.candidates || copies).slice(0, 4)) tries.push(() => Battlefield.setCopySource(p.id, (c.perm || c).scryfallData, (c.perm || c).id));
+      if (!tries.length) { Object.assign(row, { verdict: 'nobody', hit: 'the card does not ask' }); continue; }
+      if (!tries.some(t => { t(); Battlefield._invalidate(); return differs(read(true), before); })) {
+        // (No planeswalker is on the witness board, nor what a condition or a count asks for.)
+        Object.assign(row, /\bplaneswalkers?\b|\bas long as\b|\bthe number of\b/i.test(line) ? { verdict: 'inert', hit: '' } : { verdict: 'nobody', hit: 'nothing it can choose changes anything' });
+      }
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'choice', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
 /* ─── A requirement leaves its rule on somebody ───
    "Target creature blocks target creature this turn if able" (Hunt Down), "This creature attacks that player this combat if able" (Ruhan),
    "That land doesn't untap …" (Vorinclex): a spell or fired ability with such a sentence must, once the site's own pickers have each been
@@ -2956,7 +3101,8 @@ function nobodyElseFace(card, faceIndex) {
       for (const a of Battlefield.extractActivatedAbilities(W.split('\n'))) abLines.add(a.index);
     } catch (e) { /* classification only */ }
     const own = W.split('\n').filter((_, i) => !abLines.has(i)).join('\n');
-    if (namesNoGroup(own)) {
+    // ("The chosen creature gets +3/+3", Tyrannical Pitlord: choiceFace judges it.)
+    if (namesNoGroup(own) && !/\bthe chosen (?:creature|permanent)\b/i.test(own)) {
       const p = put(W);
       const hit = names(boardSig(p.id), boardSig(put('').id));
       if (hit) out.push({ ctx: isSpell ? 'spell' : 'static', text: own || W, rows: [{ k: 'nobody else', what: 'no group named', verdict: 'elsewhere', hit }] });
@@ -4730,6 +4876,9 @@ function countsFace(card, faceIndex) {
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
+      const though = asThoughFace(card, fi); if (though.length) rec.subject = (rec.subject || []).concat(though);
+      const after = laterFace(card, fi); if (after.length) rec.subject = (rec.subject || []).concat(after);
+      const chosen = choiceFace(card, fi); if (chosen.length) rec.subject = (rec.subject || []).concat(chosen);
       const req = requirementFace(card, fi); if (req.length) rec.subject = (rec.subject || []).concat(req);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);

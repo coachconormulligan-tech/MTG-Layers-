@@ -1,0 +1,62 @@
+{
+ "name": "Stony Silence, Linvala — a group's activated abilities can't be activated",
+ "notes": "Every artifact; creatures of opponents only.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Llanowar Elves",
+   "controller": "p2",
+   "as": "c"
+  },
+  {
+   "add": "Sol Ring",
+   "controller": "p2",
+   "as": "s"
+  },
+  {
+   "add": "Stony Silence",
+   "as": "n"
+  },
+  {
+   "add": "Linvala, Keeper of Silence",
+   "as": "l"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "traits": [
+     "Activated abilities can't be activated"
+    ]
+   }
+  },
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "traits": [
+     "Activated abilities can't be activated"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Activated abilities can't be activated"
+     ]
+    }
+   }
+  }
+ ]
+}

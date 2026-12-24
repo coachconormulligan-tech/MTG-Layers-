@@ -1,0 +1,1737 @@
+{
+ "name": "Nowhere to Run — an opponent's creatures, by everyone",
+ "notes": "B8 (2026-12-24).",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Silhana Ledgewalker",
+    "controller": "p2",
+    "as": "h"
+   },
+   {
+    "add": "Grizzly Bears",
+    "controller": "p2",
+    "as": "g"
+   },
+   {
+    "call": [
+     "setActivePlayer",
+     "player_0"
+    ]
+   },
+   {
+    "add": "Nowhere to Run",
+    "as": "d"
+   },
+   {
+    "add": "Kaya, Bane of the Dead",
+    "as": "k"
+   },
+   {
+    "add": "Giant Growth",
+    "spell": true,
+    "as": "z"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Silhana Ledgewalker",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can be targeted as though it didn't have hexproof",
+      "Can be targeted by Player 1 as though it didn't have hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Silhana Ledgewalker",
+    "Grizzly Bears"
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "21a2d11e-48b7-4e9a-a574-838cc26c2b17",
+     "oracle_id": "5b15dcac-38dc-4957-bc01-40153ea07559",
+     "multiverse_ids": [
+      658650
+     ],
+     "mtgo_id": 124871,
+     "tcgplayer_id": 545200,
+     "cardmarket_id": 764977,
+     "name": "Silhana Ledgewalker",
+     "lang": "en",
+     "released_at": "2024-04-19",
+     "uri": "https://api.scryfall.com/cards/21a2d11e-48b7-4e9a-a574-838cc26c2b17",
+     "scryfall_uri": "https://scryfall.com/card/otc/206/silhana-ledgewalker?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:05:06Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "normal": "https://cards.scryfall.io/normal/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "large": "https://cards.scryfall.io/large/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "png": "https://cards.scryfall.io/png/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.png?1783911906",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "grid": "https://cards.scryfall.io/grid/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "display": "https://cards.scryfall.io/display/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "art": "https://cards.scryfall.io/art/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "crop": "https://cards.scryfall.io/crop/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Elf Rogue",
+     "oracle_text": "Hexproof (This creature can't be the target of spells or abilities your opponents control.)\nThis creature can't be blocked except by creatures with flying.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Hexproof"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set": "otc",
+     "set_name": "Outlaws of Thunder Junction Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/otc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/21a2d11e-48b7-4e9a-a574-838cc26c2b17/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5b15dcac-38dc-4957-bc01-40153ea07559&unique=prints",
+     "collector_number": "206",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Street folk call them \"spire mice,\" but behind the mockery is an unspoken envy of the ledgewalkers' skill at avoiding harm.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "James Wong",
+     "artist_ids": [
+      "d276a889-30f8-4d63-a1bc-b5e2e3b6809a"
+     ],
+     "illustration_id": "cd28fc0f-a5f9-44d0-9d37-5d3991da0dab",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 10395,
+     "penny_rank": 2903,
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": null,
+      "tix": "1.12"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=658650&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSilhana%2BLedgewalker",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSilhana%2BLedgewalker",
+      "edhrec": "https://edhrec.com/route/?cc=Silhana+Ledgewalker"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F545200%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=764977&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/124871?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "fee60e9d-9ee7-444a-88f3-c1929e1888fb",
+     "oracle_id": "da82ca96-a613-4d00-9e6b-1fece4fc23d0",
+     "multiverse_ids": [
+      673516
+     ],
+     "mtgo_id": 130353,
+     "arena_id": 92189,
+     "tcgplayer_id": 557277,
+     "cardmarket_id": 786500,
+     "name": "Nowhere to Run",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/fee60e9d-9ee7-444a-88f3-c1929e1888fb",
+     "scryfall_uri": "https://scryfall.com/card/dsk/111/nowhere-to-run?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-21T11:50:06Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.jpg?1784634606",
+      "normal": "https://cards.scryfall.io/normal/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.jpg?1784634606",
+      "large": "https://cards.scryfall.io/large/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.jpg?1784634606",
+      "png": "https://cards.scryfall.io/png/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.png?1784634606",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.jpg?1784634606",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.jpg?1784634606",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.webp?1784634606",
+      "grid": "https://cards.scryfall.io/grid/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.webp?1784634606",
+      "display": "https://cards.scryfall.io/display/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.webp?1784634606",
+      "art": "https://cards.scryfall.io/art/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.webp?1784634606",
+      "crop": "https://cards.scryfall.io/crop/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.webp?1784634606",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.jpg?1784634606"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Enchantment",
+     "oracle_text": "Flash\nWhen this enchantment enters, target creature an opponent controls gets -3/-3 until end of turn.\nCreatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof. Ward abilities of those creatures don't trigger.",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Flash"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set": "dsk",
+     "set_name": "Duskmourn: House of Horror",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a111d8a9-b647-48ec-afab-2b78f92173f5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/fee60e9d-9ee7-444a-88f3-c1929e1888fb/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ada82ca96-a613-4d00-9e6b-1fece4fc23d0&unique=prints",
+     "collector_number": "111",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jodie Muir",
+     "artist_ids": [
+      "b09e6cd1-0257-425a-9bbb-5cac3f803443"
+     ],
+     "illustration_id": "fac3ac0b-a3f6-4c87-ba7b-5d3bd6228a36",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2924,
+     "penny_rank": 98,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://twitter.com/wizards_magic/status/1806652266855928120",
+      "previewed_at": "2024-06-28"
+     },
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": "0.85",
+      "usd_etched": null,
+      "eur": "0.53",
+      "eur_foil": "1.06",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=673516&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNowhere%2Bto%2BRun",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNowhere%2Bto%2BRun",
+      "edhrec": "https://edhrec.com/route/?cc=Nowhere+to+Run"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F557277%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=786500&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130353?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882",
+     "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e",
+     "multiverse_ids": [
+      461158
+     ],
+     "mtgo_id": 72068,
+     "arena_id": 69682,
+     "tcgplayer_id": 187180,
+     "cardmarket_id": 371856,
+     "name": "Kaya, Bane of the Dead",
+     "lang": "en",
+     "released_at": "2019-05-03",
+     "uri": "https://api.scryfall.com/cards/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882",
+     "scryfall_uri": "https://scryfall.com/card/war/231/kaya-bane-of-the-dead?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:02:58Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.jpg?1783933378",
+      "normal": "https://cards.scryfall.io/normal/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.jpg?1783933378",
+      "large": "https://cards.scryfall.io/large/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.jpg?1783933378",
+      "png": "https://cards.scryfall.io/png/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.png?1783933378",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.jpg?1783933378",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.jpg?1783933378",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.webp?1783933378",
+      "grid": "https://cards.scryfall.io/grid/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.webp?1783933378",
+      "display": "https://cards.scryfall.io/display/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.webp?1783933378",
+      "art": "https://cards.scryfall.io/art/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.webp?1783933378",
+      "crop": "https://cards.scryfall.io/crop/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.webp?1783933378",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.jpg?1783933378"
+     },
+     "mana_cost": "{3}{W/B}{W/B}{W/B}",
+     "cmc": 6,
+     "type_line": "Legendary Planeswalker — Kaya",
+     "oracle_text": "Your opponents and permanents your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.\n−3: Exile target creature.",
+     "loyalty": "7",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "ee044f0b-e101-4ead-8d0e-aa510aad4277",
+     "set": "war",
+     "set_name": "War of the Spark",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/ee044f0b-e101-4ead-8d0e-aa510aad4277",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Awar&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/war?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A29d58aa4-9a7e-4052-9b0d-fc282f1be40e&unique=prints",
+     "collector_number": "231",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Magali Villeneuve",
+     "artist_ids": [
+      "9e6a55ae-be4d-4c23-a2a5-135737ffd879"
+     ],
+     "illustration_id": "a4cfa438-7b3a-499b-960c-af8f1d9287cd",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 18505,
+     "penny_rank": 8095,
+     "preview": {
+      "source": "The Mary Sue",
+      "source_uri": "https://www.themarysue.com/magic-the-gathering-interview-kaya-war-of-the-spark-planeswalker/",
+      "previewed_at": "2019-04-01"
+     },
+     "prices": {
+      "usd": "0.27",
+      "usd_foil": "0.43",
+      "usd_etched": null,
+      "eur": "0.06",
+      "eur_foil": "0.36",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=461158&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKaya%252C%2BBane%2Bof%2Bthe%2BDead",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKaya%252C%2BBane%2Bof%2Bthe%2BDead",
+      "edhrec": "https://edhrec.com/route/?cc=Kaya%2C+Bane+of+the+Dead"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F187180%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=371856&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/72068?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "loyalty": 7
+    },
+    "counterTimestamps": {
+     "loyalty": 4
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "fd1f95bf-48ea-455a-8a6c-0249b11c8900",
+     "oracle_id": "5748ebf1-24e3-499d-ab7c-c2cebd462a24",
+     "multiverse_ids": [],
+     "resource_id": "FF793C3EC1386EE1E7EB7BD01E8CBBC1CDF72A5BACE12F2F62B114F5372BEA40",
+     "mtgo_id": 152521,
+     "arena_id": 105062,
+     "tcgplayer_id": 697046,
+     "cardmarket_id": 891570,
+     "name": "Giant Growth",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/fd1f95bf-48ea-455a-8a6c-0249b11c8900",
+     "scryfall_uri": "https://scryfall.com/card/msh/167/giant-growth?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:35:18Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "normal": "https://cards.scryfall.io/normal/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "large": "https://cards.scryfall.io/large/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "png": "https://cards.scryfall.io/png/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.png?1783902918",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "grid": "https://cards.scryfall.io/grid/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "display": "https://cards.scryfall.io/display/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "art": "https://cards.scryfall.io/art/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "crop": "https://cards.scryfall.io/crop/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Target creature gets +3/+3 until end of turn.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "ba9bf625-681c-4a4e-ab48-399b2fecac6b",
+     "set": "msh",
+     "set_name": "Marvel Super Heroes",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/ba9bf625-681c-4a4e-ab48-399b2fecac6b",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsh&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msh?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/fd1f95bf-48ea-455a-8a6c-0249b11c8900/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5748ebf1-24e3-499d-ab7c-c2cebd462a24&unique=prints",
+     "collector_number": "167",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"Cap called for Giant-Man, not Ant-Man. Something big must be going down.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Andreia Ugrai",
+     "artist_ids": [
+      "f72c1593-751b-45a4-ba65-205509b81b93"
+     ],
+     "illustration_id": "c65f5a81-f089-41b3-8570-3013900c71c0",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 3308,
+     "penny_rank": 4162,
+     "prices": {
+      "usd": "0.13",
+      "usd_foil": "0.23",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.05",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGiant%2BGrowth",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGiant%2BGrowth",
+      "edhrec": "https://edhrec.com/route/?cc=Giant+Growth"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F697046%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=891570&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/152521?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Silhana Ledgewalker",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Elf",
+         "Rogue"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "Hexproof",
+         "This creature can't be blocked except by creatures with flying."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Hexproof\nThis creature can't be blocked except by creatures with flying.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": [
+         {
+          "keyword": "hexproof",
+          "by": null
+         },
+         {
+          "keyword": "hexproof",
+          "by": "player_0"
+         }
+        ],
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Can be targeted as though it didn't have hexproof",
+         "Can be targeted by Player 1 as though it didn't have hexproof"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Hexproof",
+         "This creature can't be blocked except by creatures with flying."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": [
+         {
+          "keyword": "hexproof",
+          "by": null
+         }
+        ],
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Can be targeted as though it didn't have hexproof"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Nowhere to Run",
+        "types": [
+         "Enchantment"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Flash",
+         "When this enchantment enters, target creature an opponent controls gets -3/-3 until end of turn.",
+         "Creatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof. Ward abilities of those creatures don't trigger."
+        ],
+        "colors": [
+         "B"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{B}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Flash\nWhen this enchantment enters, target creature an opponent controls gets -3/-3 until end of turn.\nCreatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof. Ward abilities of those creatures don't trigger.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Flash",
+         "When this enchantment enters, target creature an opponent controls gets -3/-3 until end of turn.",
+         "Creatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof. Ward abilities of those creatures don't trigger."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_4",
+       {
+        "name": "Kaya, Bane of the Dead",
+        "types": [
+         "Planeswalker"
+        ],
+        "supertypes": [
+         "Legendary"
+        ],
+        "subtypes": [
+         "Kaya"
+        ],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Your opponents and permanents your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+         "−3: Exile target creature."
+        ],
+        "colors": [
+         "B",
+         "W"
+        ],
+        "manaValue": 6,
+        "manaCost": "{3}{W/B}{W/B}{W/B}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Your opponents and permanents your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.\n−3: Exile target creature.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {
+         "loyalty": 7
+        },
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_4",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Your opponents and permanents your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+         "−3: Exile target creature."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Silhana Ledgewalker",
+       "imageUri": "https://cards.scryfall.io/small/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elf",
+        "Rogue"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Nowhere to Run",
+       "imageUri": "https://cards.scryfall.io/small/front/f/e/fee60e9d-9ee7-444a-88f3-c1929e1888fb.jpg?1784634606",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Kaya, Bane of the Dead",
+       "imageUri": "https://cards.scryfall.io/small/front/a/9/a9b575d3-f3f9-4ff4-8e5c-da7c2ec69882.jpg?1783933378",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {
+        "loyalty": 7
+       },
+       "printedTypes": [
+        "Planeswalker"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Kaya"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Silhana Ledgewalker",
+    "final": {
+     "name": "Silhana Ledgewalker",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elf",
+      "Rogue"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Hexproof",
+      "This creature can't be blocked except by creatures with flying."
+     ],
+     "traits": [
+      "Can be targeted as though it didn't have hexproof",
+      "Can be targeted by Player 1 as though it didn't have hexproof"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Nowhere to Run",
+      "Kaya, Bane of the Dead"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "traits": [
+      "Can be targeted as though it didn't have hexproof"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Nowhere to Run"
+     ]
+    }
+   },
+   {
+    "perm": "Nowhere to Run",
+    "final": {
+     "name": "Nowhere to Run",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Flash",
+      "When this enchantment enters, target creature an opponent controls gets -3/-3 until end of turn.",
+      "Creatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof. Ward abilities of those creatures don't trigger."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Kaya, Bane of the Dead",
+    "final": {
+     "name": "Kaya, Bane of the Dead",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Planeswalker"
+     ],
+     "subtypes": [
+      "Kaya"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "Your opponents and permanents your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+      "−3: Exile target creature."
+     ],
+     "counters": {
+      "loyalty": 7
+     }
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Giant Growth",
+    "final": {
+     "name": "Giant Growth",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Target creature gets +3/+3 until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Nowhere to Run",
+    "Kaya, Bane of the Dead"
+   ],
+   "7c": [
+    "Giant Growth"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Nowhere to Run",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can be targeted as though it didn't have hexproof",
+     "isTrait": true,
+     "targetableDespite": {
+      "by": null,
+      "keyword": "hexproof"
+     },
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Kaya, Bane of the Dead",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can be targeted by you as though it didn't have hexproof",
+     "isTrait": true,
+     "targetableDespite": {
+      "by": "you",
+      "keyword": "hexproof"
+     },
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Giant Growth",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 3,
+     "toughness": 3
+    }
+   }
+  ]
+ }
+}

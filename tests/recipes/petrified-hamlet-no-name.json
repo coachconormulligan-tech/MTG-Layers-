@@ -1,0 +1,31 @@
+{
+ "name": "Petrified Hamlet — nothing before a name is chosen",
+ "notes": "CR 607.5a.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Petrified Hamlet",
+   "as": "h"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "{T}: Add {C}."
+     ]
+    },
+    "traits": {
+     "$excludes": [
+      "Activated abilities can't be activated unless they're mana abilities"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -149,18 +149,25 @@ function setCDAValue(permId, value) {
 /* Render a card name text input for cards with "choose a creature card name" (or, Alpine Moon,
    "a nonbasic land card name") */
 function renderChosenCardNameInput(perm) {
-  const val = perm.chosenCardName || '';
+  // ("I, II, III — Choose a creature card name": one a chapter, kept as "A; B; C", Day of the Moon.)
+  if (perm.cardNameCount) return Array.from({ length: perm.cardNameCount }, (_, i) => _cardNameBox(perm, i)).join('');
+  return _cardNameBox(perm, null);
+}
+
+function _cardNameBox(perm, slot) {
+  const val = slot === null ? perm.chosenCardName || '' : ((perm.chosenCardName || '').split(';')[slot] || '').trim();
+  const key = slot === null ? perm.id : `${perm.id}#${slot}`;
   return `<div class="cda-counter-row chosen-type-row" onclick="event.stopPropagation()">
-    <span class="cda-label" title="Choose a card name">Name:</span>
+    <span class="cda-label" title="Choose a card name">${slot === null ? 'Name' : 'Chapter ' + ['I', 'II', 'III', 'IV'][slot]}:</span>
     <div class="chosen-type-wrapper">
       <input type="text" class="chosen-type-input" value="${escapeAttr(val)}"
              placeholder="e.g. Grizzly Bears" autocomplete="off"
              title="Choose a card name"
-             id="chosen-name-${perm.id}"
-             oninput="_cardNameAutocompleteForChosen('${perm.id}', this.value)"
-             onchange="setChosenCardName('${perm.id}', this.value)"
+             id="chosen-name-${key}"
+             oninput="_cardNameAutocompleteForChosen('${key}', this.value)"
+             onchange="setChosenCardName('${key}', this.value)"
              onkeydown="if(event.key==='Enter'){this.blur();}">
-      <div class="chosen-type-autocomplete" id="chosen-name-ac-${perm.id}"></div>
+      <div class="chosen-type-autocomplete" id="chosen-name-ac-${key}"></div>
     </div>
   </div>`;
 }
@@ -197,7 +204,15 @@ function _selectChosenCardName(permId, name) {
 }
 
 function setChosenCardName(permId, name) {
-  const trimmed = (name || '').trim();
+  let trimmed = (name || '').trim();
+  const [id, slot] = String(permId).split('#');
+  if (slot !== undefined) {
+    const perm = Battlefield.getPermById(id), names = ((perm && perm.chosenCardName) || '').split(';').map(n => n.trim());
+    while (names.length <= +slot) names.push('');
+    names[+slot] = trimmed;
+    trimmed = names.some(Boolean) ? names.join('; ') : '';
+    permId = id;
+  }
   Battlefield.setChosenCardName(permId, trimmed || null);
   _evalAndRender();
 }
@@ -334,6 +349,27 @@ function renderChosenSideInput(perm) {
 function setChosenSide(permId, word) {
   Battlefield.setChosenSide(permId, word || null);
   _evalAndRender();
+}
+
+/* A number, a planeswalker type or two basic land types, or a word for each player (_optionChoiceOf). */
+function renderChosenOptionInput(perm) {
+  const choice = perm.optionChoice, words = _optionWords(choice), val = perm.chosenOption || '';
+  if (choice.kind !== 'players') return _pickSelectRow(choice.label + ':', `Choose ${choice.kind === 'landPair' ? 'two basic land types' : 'a ' + choice.label.toLowerCase()}`, 'setChosenOption', perm.id, _plainOptions(words, val));
+  return Battlefield.players.map(pl => {
+    const mine = (val.split(',').find(x => x.startsWith(pl.id + ':')) || '').slice(pl.id.length + 1);
+    return _pickSelectRow(escapeHtml(pl.name) + ':', `Choose ${words.join(' or ')}`, `((id, word) => setChosenOptionOfPlayer(id, '${pl.id}', word))`, perm.id,
+      words.map(w => `<option value="${escapeAttr(w)}" ${mine === w ? 'selected' : ''}>${escapeHtml(capitalizeFirst(w))}</option>`).join(''));
+  }).join('');
+}
+
+function setChosenOption(permId, option) {
+  Battlefield.setChosenOption(permId, option || null);
+  _evalAndRender();
+}
+
+function setChosenOptionOfPlayer(permId, playerId, word) {
+  const others = ((Battlefield.getPermById(permId) || {}).chosenOption || '').split(',').filter(x => x && x.split(':')[0] !== playerId);
+  setChosenOption(permId, [...others, ...(word ? [`${playerId}:${word}`] : [])].sort().join(','));
 }
 
 /* "As this creature enters, choose odd or even" (Lavabrink Venturer), or as a fired ability resolves (Twins of Discord). */

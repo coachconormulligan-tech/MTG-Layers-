@@ -1092,6 +1092,28 @@ function _nameSpellsPlayer(text) {
     "$1$3 the picked permanent's controller controls");
 }
 /* A group or target the text tells by something it did itself, named by what the board shows. `perm` is the spell or fired ability. */
+/* "Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -1/-0 until end of turn" (Tamiyo, Jace),
+   "Whenever a creature blocks this turn, it gets +0/+1 until end of turn" (Battle Cry): a creature that attacks later is meant as well, so the
+   group is not fixed as the ability resolves. Written as a group of its own ("that come to be attacking you", GROUP_QUALITIES), which is read
+   on the board as it is. Only for what the creature itself gets: a target, a counter or a player is another trigger's business. */
+function _laterCombatants(text) {
+  const write = (lead, who, does, whom, rest) => {
+    const [, noun, ctrl] = /^(.+?)((?: you control| an opponent controls| your opponents control)?)$/i.exec(who.trim());
+    const plural = noun.trim().split(' ').map((w, i, all) => i < all.length - 1 || /^creatures$/i.test(w) ? w : pluralizeCreatureType(singularizeCreatureType(w) || w)).join(' ');
+    const verbs = rest.replace(/\b(gets|gains|has)\b/g, v => ({ gets: 'get', gains: 'gain', has: 'have' })[v]);
+    const at = !whom ? '' : /\bopponents?\b/i.test(whom) ? ' your opponents' : ' you';
+    return `${lead}${capitalizeFirst(plural)}${ctrl.replace(/an opponent controls/i, 'your opponents control')} that come to be ${/^block/i.test(does) ? 'blocking' : 'attacking'}${at} ${verbs}`;
+  };
+  const WHO = '(?:an?|one or more) ((?:[a-z\u2019\'-]+ )?[a-z\u2019\'-]+?(?: you control| an opponent controls| your opponents control)?)', DOES = '(attacks?|blocks?)';
+  const WHOM = '( you(?: or (?:a planeswalker you control|[^,.]+?))?| one of your opponents)?', GETS = '(?:it|that creature|those creatures) ((?:gets?|gains?|has|have) [^.\\n]*)';
+  return text
+    .replace(new RegExp(`\\b(?:until your next turn|this turn), whenever ${WHO} ${DOES}${WHOM}, ${GETS}`, 'gi'), (_, who, does, whom, rest) => write('', who, does, whom, rest))
+    .replace(new RegExp(`(^|[.\\n]\\s*)whenever ${WHO} ${DOES}${WHOM} this turn, ${GETS}`, 'gi'), (_, lead, who, does, whom, rest) => write(lead, who, does, whom, rest))
+    // "Whenever a creature you control enters this turn, put a +1/+1 counter on it and it gains haste until end of turn" (First Day of Class; the
+    // counter is put on by hand). Not in a Saga's chapter, whose turn the board does not know (The Naked Time).
+    .replace(/(^|[.\n]\s*)whenever (?:a|another) creature you control enters this turn, (put an? \+1\/\+1 counter on it) and it gains ([^.\n]+)/i, '$1$2. Creatures you control that come to enter gain $3');
+}
+
 function _nameTheGroupMeant(text, perm) {
   const picks = (who) => { perm._nonTargetingSelection = perm._onePickPerPlayer = true; return Math.max(1, (Battlefield.players || []).length - (who === 'opponent' ? 1 : 0)); };
   // "Each player may put two +1/+1 counters on a creature they control. Goad each creature that had counters put on it this way" (Agitator Ant).
@@ -1125,6 +1147,15 @@ function _nameTheGroupMeant(text, perm) {
     .replace(/\bcount (the number of [^.]+)\.\s+([^."]+? with (?:power|toughness|mana value)) less than or equal to that number ([^."]+)/i, '$2 X or less $3, where X is $1')
     // "One or more target creatures become black" (Touch of Darkness), "up to one hundred target creatures each" (Baldin): the site's any number.
     .replace(/\b(o)ne or more (?=target \w+ (?:becomes?|gets?|gains?|have)\b)|\b(u)p to one hundred (?=target )/gi, (_, a, b) => (a || b) === (a || b).toLowerCase() ? 'any number of ' : 'Any number of ')
+    // "Bolster 2. The chosen creature gains trample until end of turn" (Optimus Prime; CR 701.39a): one with the least toughness, no target.
+    .replace(/(\bbolster \w+\. )The chosen creature\b/i, (_, b) => { perm._nonTargetingSelection = true; return b + 'Target creature you control with the least toughness'; })
+    // "Choose creatures you control one at a time until each creature you control has been chosen. Each of those creatures gets +1/+1 until end
+    // of turn for each creature chosen before it" (Starlight Spectacular): picked in that order.
+    .replace(/\bchoose creatures you control one at a time until each creature you control has been chosen\. Each of those creatures gets (\+\d+\/\+\d+) until end of turn for each creature chosen before it\b/i, (_, pt) => {
+      perm._nonTargetingSelection = true;
+      const n = [...Battlefield.getAllFinalStates().values()].filter(st => (st.types || []).includes('Creature') && st.controller === perm.controller).length;
+      return `until end of turn, up to ${Math.max(2, n)} target creatures you control each get ${pt} for each creature chosen before it`;
+    })
     // "Choose exactly two creatures you control. You draw X cards and the chosen creatures get +X/+X and gain trample" (Spry and Mighty).
     .replace(/\bChoose exactly two creatures you control\. You draw X cards and the chosen creatures get\b/i,
       () => { perm._nonTargetingSelection = true; return 'You draw X cards. Two target creatures you control each get'; })

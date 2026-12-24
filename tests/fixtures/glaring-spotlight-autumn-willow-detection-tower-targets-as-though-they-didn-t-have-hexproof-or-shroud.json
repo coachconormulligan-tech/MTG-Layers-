@@ -1,0 +1,2766 @@
+{
+ "name": "Glaring Spotlight / Autumn Willow / Detection Tower — targets as though they didn't have hexproof or shroud",
+ "notes": "B8 (2026-12-24). CR 609.4.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Silhana Ledgewalker",
+    "controller": "p2",
+    "as": "h"
+   },
+   {
+    "add": "Argothian Enchantress",
+    "controller": "p2",
+    "as": "s"
+   },
+   {
+    "call": [
+     "setActivePlayer",
+     "player_0"
+    ]
+   },
+   {
+    "add": "Titanic Growth",
+    "spell": true,
+    "as": "z"
+   },
+   {
+    "add": "Glaring Spotlight",
+    "as": "f"
+   },
+   {
+    "add": "Giant Growth",
+    "spell": true,
+    "as": "y"
+   },
+   {
+    "add": "Autumn Willow",
+    "as": "w"
+   },
+   {
+    "fire": "@w",
+    "activated": 1,
+    "as": "v"
+   },
+   {
+    "call": [
+     "setTargetPlayer",
+     "@v",
+     "player_1"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Silhana Ledgewalker",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can be targeted by Player 1 as though it didn't have hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Argothian Enchantress",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can be targeted by Player 1 as though it didn't have hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Autumn Willow",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can be targeted by Player 2 as though it didn't have shroud"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Silhana Ledgewalker"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Titanic Growth",
+    "kind": "single"
+   },
+   "are": []
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "21a2d11e-48b7-4e9a-a574-838cc26c2b17",
+     "oracle_id": "5b15dcac-38dc-4957-bc01-40153ea07559",
+     "multiverse_ids": [
+      658650
+     ],
+     "mtgo_id": 124871,
+     "tcgplayer_id": 545200,
+     "cardmarket_id": 764977,
+     "name": "Silhana Ledgewalker",
+     "lang": "en",
+     "released_at": "2024-04-19",
+     "uri": "https://api.scryfall.com/cards/21a2d11e-48b7-4e9a-a574-838cc26c2b17",
+     "scryfall_uri": "https://scryfall.com/card/otc/206/silhana-ledgewalker?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:05:06Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "normal": "https://cards.scryfall.io/normal/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "large": "https://cards.scryfall.io/large/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "png": "https://cards.scryfall.io/png/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.png?1783911906",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "grid": "https://cards.scryfall.io/grid/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "display": "https://cards.scryfall.io/display/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "art": "https://cards.scryfall.io/art/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "crop": "https://cards.scryfall.io/crop/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.webp?1783911906",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Elf Rogue",
+     "oracle_text": "Hexproof (This creature can't be the target of spells or abilities your opponents control.)\nThis creature can't be blocked except by creatures with flying.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Hexproof"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set": "otc",
+     "set_name": "Outlaws of Thunder Junction Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/otc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/21a2d11e-48b7-4e9a-a574-838cc26c2b17/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5b15dcac-38dc-4957-bc01-40153ea07559&unique=prints",
+     "collector_number": "206",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Street folk call them \"spire mice,\" but behind the mockery is an unspoken envy of the ledgewalkers' skill at avoiding harm.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "James Wong",
+     "artist_ids": [
+      "d276a889-30f8-4d63-a1bc-b5e2e3b6809a"
+     ],
+     "illustration_id": "cd28fc0f-a5f9-44d0-9d37-5d3991da0dab",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 10395,
+     "penny_rank": 2903,
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": null,
+      "tix": "1.12"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=658650&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSilhana%2BLedgewalker",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSilhana%2BLedgewalker",
+      "edhrec": "https://edhrec.com/route/?cc=Silhana+Ledgewalker"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F545200%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=764977&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/124871?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "b99ff81f-08d9-4b4a-a879-de5e5e402802",
+     "oracle_id": "11f17f85-ca97-4551-838f-7cb32f0e5f10",
+     "multiverse_ids": [
+      413700
+     ],
+     "mtgo_id": 60577,
+     "mtgo_foil_id": 60578,
+     "tcgplayer_id": 118457,
+     "cardmarket_id": 290229,
+     "name": "Argothian Enchantress",
+     "lang": "en",
+     "released_at": "2016-06-10",
+     "uri": "https://api.scryfall.com/cards/b99ff81f-08d9-4b4a-a879-de5e5e402802",
+     "scryfall_uri": "https://scryfall.com/card/ema/158/argothian-enchantress?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:12:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+      "normal": "https://cards.scryfall.io/normal/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+      "large": "https://cards.scryfall.io/large/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+      "png": "https://cards.scryfall.io/png/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.png?1783937569",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.webp?1783937569",
+      "grid": "https://cards.scryfall.io/grid/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.webp?1783937569",
+      "display": "https://cards.scryfall.io/display/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.webp?1783937569",
+      "art": "https://cards.scryfall.io/art/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.webp?1783937569",
+      "crop": "https://cards.scryfall.io/crop/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.webp?1783937569",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Human Druid",
+     "oracle_text": "Shroud (This creature can't be the target of spells or abilities.)\nWhenever you cast an enchantment spell, draw a card.",
+     "power": "0",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Shroud"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "1f29f022-3ace-4c96-85e8-1f7b63aadf7e",
+     "set": "ema",
+     "set_name": "Eternal Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/1f29f022-3ace-4c96-85e8-1f7b63aadf7e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aema&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ema?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b99ff81f-08d9-4b4a-a879-de5e5e402802/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A11f17f85-ca97-4551-838f-7cb32f0e5f10&unique=prints",
+     "collector_number": "158",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Daren Bader",
+     "artist_ids": [
+      "7da1a585-c875-45e4-b322-5da9e8e1f651"
+     ],
+     "illustration_id": "d5ab0377-868a-4a30-ad24-ac027892622e",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3848,
+     "prices": {
+      "usd": "59.72",
+      "usd_foil": "124.94",
+      "usd_etched": null,
+      "eur": "37.93",
+      "eur_foil": "50.16",
+      "tix": "10.41"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=413700&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DArgothian%2BEnchantress",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DArgothian%2BEnchantress",
+      "edhrec": "https://edhrec.com/route/?cc=Argothian+Enchantress"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F118457%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=290229&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/60577?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "46917de3-5e98-4dd6-8950-fc10338515df",
+     "oracle_id": "61e09dd9-7870-48c2-9177-d6abc3162692",
+     "multiverse_ids": [
+      629692
+     ],
+     "mtgo_id": 116724,
+     "arena_id": 86900,
+     "tcgplayer_id": 513982,
+     "cardmarket_id": 729909,
+     "name": "Titanic Growth",
+     "lang": "en",
+     "released_at": "2023-09-08",
+     "uri": "https://api.scryfall.com/cards/46917de3-5e98-4dd6-8950-fc10338515df",
+     "scryfall_uri": "https://scryfall.com/card/woe/191/titanic-growth?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:57:56Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076",
+      "normal": "https://cards.scryfall.io/normal/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076",
+      "large": "https://cards.scryfall.io/large/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076",
+      "png": "https://cards.scryfall.io/png/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.png?1783915076",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.webp?1783915076",
+      "grid": "https://cards.scryfall.io/grid/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.webp?1783915076",
+      "display": "https://cards.scryfall.io/display/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.webp?1783915076",
+      "art": "https://cards.scryfall.io/art/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.webp?1783915076",
+      "crop": "https://cards.scryfall.io/crop/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.webp?1783915076",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Instant",
+     "oracle_text": "Target creature gets +4/+4 until end of turn.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "79139661-13ee-43c4-8bad-a8c069f1a1df",
+     "set": "woe",
+     "set_name": "Wilds of Eldraine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/79139661-13ee-43c4-8bad-a8c069f1a1df",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Awoe&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/woe?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/46917de3-5e98-4dd6-8950-fc10338515df/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A61e09dd9-7870-48c2-9177-d6abc3162692&unique=prints",
+     "collector_number": "191",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"Looks like you need a bigger net, mister fae-catcher.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Iris Compiet",
+     "artist_ids": [
+      "aa807c8c-d07f-4f09-90d3-b2cbf5b86dbf"
+     ],
+     "illustration_id": "2a55fdbb-f19c-4512-8441-017cc83f1f10",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6704,
+     "penny_rank": 9177,
+     "prices": {
+      "usd": "0.27",
+      "usd_foil": "0.21",
+      "usd_etched": null,
+      "eur": "0.06",
+      "eur_foil": "0.20",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=629692&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTitanic%2BGrowth",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTitanic%2BGrowth",
+      "edhrec": "https://edhrec.com/route/?cc=Titanic+Growth"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F513982%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=729909&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/116724?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Silhana Ledgewalker",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Elf",
+         "Rogue"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "colors": [
+         "G"
+        ],
+        "abilities": [
+         "Hexproof",
+         "This creature can't be blocked except by creatures with flying."
+        ],
+        "oracleText": "Hexproof\nThis creature can't be blocked except by creatures with flying.",
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "timesAttackedThisTurn": 0,
+        "owner": "player_1",
+        "controller": "player_1",
+        "isToken": false,
+        "isFaceDown": false,
+        "tapped": false,
+        "traits": [],
+        "counters": {},
+        "permId": "perm_1",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Argothian Enchantress",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Human",
+         "Druid"
+        ],
+        "power": 0,
+        "toughness": 1,
+        "colors": [
+         "G"
+        ],
+        "abilities": [
+         "Shroud",
+         "Whenever you cast an enchantment spell, draw a card."
+        ],
+        "oracleText": "Shroud\nWhenever you cast an enchantment spell, draw a card.",
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "timesAttackedThisTurn": 0,
+        "owner": "player_1",
+        "controller": "player_1",
+        "isToken": false,
+        "isFaceDown": false,
+        "tapped": false,
+        "traits": [],
+        "counters": {},
+        "permId": "perm_2",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Silhana Ledgewalker",
+       "imageUri": "https://cards.scryfall.io/small/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elf",
+        "Rogue"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Argothian Enchantress",
+       "imageUri": "https://cards.scryfall.io/small/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Druid"
+       ],
+       "printedPower": 0,
+       "printedToughness": 1,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "a6070239-54a7-49d4-bd3c-d5c4cda971db",
+     "oracle_id": "21570481-190e-4cfa-a5fd-a0642e2af569",
+     "multiverse_ids": [
+      366334
+     ],
+     "mtgo_id": 47813,
+     "mtgo_foil_id": 47814,
+     "tcgplayer_id": 67443,
+     "cardmarket_id": 259954,
+     "name": "Glaring Spotlight",
+     "lang": "en",
+     "released_at": "2013-02-01",
+     "uri": "https://api.scryfall.com/cards/a6070239-54a7-49d4-bd3c-d5c4cda971db",
+     "scryfall_uri": "https://scryfall.com/card/gtc/229/glaring-spotlight?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:54:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092",
+      "normal": "https://cards.scryfall.io/normal/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092",
+      "large": "https://cards.scryfall.io/large/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092",
+      "png": "https://cards.scryfall.io/png/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.png?1783940092",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.webp?1783940092",
+      "grid": "https://cards.scryfall.io/grid/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.webp?1783940092",
+      "display": "https://cards.scryfall.io/display/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.webp?1783940092",
+      "art": "https://cards.scryfall.io/art/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.webp?1783940092",
+      "crop": "https://cards.scryfall.io/crop/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.webp?1783940092",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092"
+     },
+     "mana_cost": "{1}",
+     "cmc": 1,
+     "type_line": "Artifact",
+     "oracle_text": "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.\n{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "035a05f7-e020-4f50-a141-ed16ba704bd2",
+     "set": "gtc",
+     "set_name": "Gatecrash",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/035a05f7-e020-4f50-a141-ed16ba704bd2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Agtc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/gtc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a6070239-54a7-49d4-bd3c-d5c4cda971db/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A21570481-190e-4cfa-a5fd-a0642e2af569&unique=prints",
+     "collector_number": "229",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Adam Paquette",
+     "artist_ids": [
+      "89023dad-e6c0-41e0-83fb-eb2bfbbdc3f2"
+     ],
+     "illustration_id": "4be59a4f-3d9c-47b9-be24-976173b6a54f",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6608,
+     "penny_rank": 11034,
+     "prices": {
+      "usd": "1.99",
+      "usd_foil": "6.62",
+      "usd_etched": null,
+      "eur": "1.90",
+      "eur_foil": "2.57",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=366334&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGlaring%2BSpotlight",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGlaring%2BSpotlight",
+      "edhrec": "https://edhrec.com/route/?cc=Glaring+Spotlight"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F67443%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=259954&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/47813?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "fd1f95bf-48ea-455a-8a6c-0249b11c8900",
+     "oracle_id": "5748ebf1-24e3-499d-ab7c-c2cebd462a24",
+     "multiverse_ids": [],
+     "resource_id": "FF793C3EC1386EE1E7EB7BD01E8CBBC1CDF72A5BACE12F2F62B114F5372BEA40",
+     "mtgo_id": 152521,
+     "arena_id": 105062,
+     "tcgplayer_id": 697046,
+     "cardmarket_id": 891570,
+     "name": "Giant Growth",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/fd1f95bf-48ea-455a-8a6c-0249b11c8900",
+     "scryfall_uri": "https://scryfall.com/card/msh/167/giant-growth?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:35:18Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "normal": "https://cards.scryfall.io/normal/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "large": "https://cards.scryfall.io/large/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "png": "https://cards.scryfall.io/png/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.png?1783902918",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "grid": "https://cards.scryfall.io/grid/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "display": "https://cards.scryfall.io/display/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "art": "https://cards.scryfall.io/art/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "crop": "https://cards.scryfall.io/crop/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.webp?1783902918",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Target creature gets +3/+3 until end of turn.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "ba9bf625-681c-4a4e-ab48-399b2fecac6b",
+     "set": "msh",
+     "set_name": "Marvel Super Heroes",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/ba9bf625-681c-4a4e-ab48-399b2fecac6b",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsh&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msh?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/fd1f95bf-48ea-455a-8a6c-0249b11c8900/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5748ebf1-24e3-499d-ab7c-c2cebd462a24&unique=prints",
+     "collector_number": "167",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"Cap called for Giant-Man, not Ant-Man. Something big must be going down.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Andreia Ugrai",
+     "artist_ids": [
+      "f72c1593-751b-45a4-ba65-205509b81b93"
+     ],
+     "illustration_id": "c65f5a81-f089-41b3-8570-3013900c71c0",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 3308,
+     "penny_rank": 4162,
+     "prices": {
+      "usd": "0.13",
+      "usd_foil": "0.23",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.05",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGiant%2BGrowth",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGiant%2BGrowth",
+      "edhrec": "https://edhrec.com/route/?cc=Giant+Growth"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F697046%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=891570&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/152521?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Silhana Ledgewalker",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Elf",
+         "Rogue"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "Hexproof",
+         "This creature can't be blocked except by creatures with flying."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Hexproof\nThis creature can't be blocked except by creatures with flying.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": [
+         {
+          "keyword": "hexproof",
+          "by": "player_0"
+         }
+        ],
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Can be targeted by Player 1 as though it didn't have hexproof"
+        ],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Hexproof",
+         "This creature can't be blocked except by creatures with flying."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Argothian Enchantress",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Human",
+         "Druid"
+        ],
+        "power": 0,
+        "toughness": 1,
+        "basePower": 0,
+        "baseToughness": 1,
+        "abilities": [
+         "Shroud",
+         "Whenever you cast an enchantment spell, draw a card."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Shroud\nWhenever you cast an enchantment spell, draw a card.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Shroud",
+         "Whenever you cast an enchantment spell, draw a card."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_1",
+        "controller": "player_1",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Titanic Growth",
+        "types": [
+         "Instant"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Target creature gets +4/+4 until end of turn."
+        ],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Target creature gets +4/+4 until end of turn.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Target creature gets +4/+4 until end of turn."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_4",
+       {
+        "name": "Glaring Spotlight",
+        "types": [
+         "Artifact"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+         "{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn."
+        ],
+        "colors": [],
+        "manaValue": 1,
+        "manaCost": "{1}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.\n{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_4",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+         "{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Silhana Ledgewalker",
+       "imageUri": "https://cards.scryfall.io/small/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elf",
+        "Rogue"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Argothian Enchantress",
+       "imageUri": "https://cards.scryfall.io/small/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Druid"
+       ],
+       "printedPower": 0,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Titanic Growth",
+       "imageUri": "https://cards.scryfall.io/small/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Glaring Spotlight",
+       "imageUri": "https://cards.scryfall.io/small/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "9d0a2c3b-ab86-44af-919e-c95c8751157e",
+     "oracle_id": "c8c868f8-19a5-4cc5-b769-aa382f7b97ad",
+     "multiverse_ids": [
+      159205
+     ],
+     "mtgo_id": 28079,
+     "mtgo_foil_id": 28080,
+     "name": "Autumn Willow",
+     "lang": "en",
+     "released_at": "2007-09-10",
+     "uri": "https://api.scryfall.com/cards/9d0a2c3b-ab86-44af-919e-c95c8751157e",
+     "scryfall_uri": "https://scryfall.com/card/me1/113/autumn-willow?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:42:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.jpg?1783942940",
+      "normal": "https://cards.scryfall.io/normal/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.jpg?1783942940",
+      "large": "https://cards.scryfall.io/large/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.jpg?1783942940",
+      "png": "https://cards.scryfall.io/png/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.png?1783942940",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.jpg?1783942940",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.jpg?1783942940",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.webp?1783942940",
+      "grid": "https://cards.scryfall.io/grid/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.webp?1783942940",
+      "display": "https://cards.scryfall.io/display/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.webp?1783942940",
+      "art": "https://cards.scryfall.io/art/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.webp?1783942940",
+      "crop": "https://cards.scryfall.io/crop/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.webp?1783942940",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.jpg?1783942940"
+     },
+     "mana_cost": "{4}{G}{G}",
+     "cmc": 6,
+     "type_line": "Legendary Creature — Avatar",
+     "oracle_text": "Shroud (This creature can't be the target of spells or abilities.)\n{G}: Until end of turn, Autumn Willow can be the target of spells and abilities controlled by target player as though it didn't have shroud.",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Shroud"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "mtgo"
+     ],
+     "reserved": true,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "407d388d-1abf-4c1d-b0c6-f56280898a1a",
+     "set": "me1",
+     "set_name": "Masters Edition",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/407d388d-1abf-4c1d-b0c6-f56280898a1a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ame1&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/me1?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/9d0a2c3b-ab86-44af-919e-c95c8751157e/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac8c868f8-19a5-4cc5-b769-aa382f7b97ad&unique=prints",
+     "collector_number": "113",
+     "digital": true,
+     "rarity": "rare",
+     "flavor_text": "\"We must shake her limbs and rattle her brains.\"\n—Grandmother Sengir",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Margaret Organ-Kean",
+     "artist_ids": [
+      "95951caa-bec8-4720-b836-471f7e7740cb"
+     ],
+     "illustration_id": "2994c3f9-0bfb-4642-97bf-defa4d4e3c37",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 30422,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=159205&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAutumn%2BWillow",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAutumn%2BWillow",
+      "edhrec": "https://edhrec.com/route/?cc=Autumn+Willow"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DAutumn%2BWillow%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Autumn+Willow&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/28079?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_6_1_7",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_6",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 7,
+    "effectText": "Until end of turn, this card can be the target of spells and abilities controlled by target player as though it didn't have shroud.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "{G}: Until end of turn, this card can be the target of spells and abilities controlled by target player as though it didn't have shroud.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": "player_1",
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Silhana Ledgewalker",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Elf",
+        "Rogue"
+       ],
+       "power": 1,
+       "toughness": 1,
+       "basePower": 1,
+       "baseToughness": 1,
+       "abilities": [
+        "Hexproof",
+        "This creature can't be blocked except by creatures with flying."
+       ],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Hexproof\nThis creature can't be blocked except by creatures with flying.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": [
+        {
+         "keyword": "hexproof",
+         "by": "player_0"
+        }
+       ],
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Can be targeted by Player 1 as though it didn't have hexproof"
+       ],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Hexproof",
+        "This creature can't be blocked except by creatures with flying."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Argothian Enchantress",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Human",
+        "Druid"
+       ],
+       "power": 0,
+       "toughness": 1,
+       "basePower": 0,
+       "baseToughness": 1,
+       "abilities": [
+        "Shroud",
+        "Whenever you cast an enchantment spell, draw a card."
+       ],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Shroud\nWhenever you cast an enchantment spell, draw a card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Shroud",
+        "Whenever you cast an enchantment spell, draw a card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Titanic Growth",
+       "types": [
+        "Instant"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Target creature gets +4/+4 until end of turn."
+       ],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{G}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": true,
+       "isZoneCard": false,
+       "oracleText": "Target creature gets +4/+4 until end of turn.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Target creature gets +4/+4 until end of turn."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Glaring Spotlight",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+        "{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn."
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.\n{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+        "{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Giant Growth",
+       "types": [
+        "Instant"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Target creature gets +3/+3 until end of turn."
+       ],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 1,
+       "manaCost": "{G}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": true,
+       "isZoneCard": false,
+       "oracleText": "Target creature gets +3/+3 until end of turn.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Target creature gets +3/+3 until end of turn."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_6",
+      {
+       "name": "Autumn Willow",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Avatar"
+       ],
+       "power": 4,
+       "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 4,
+       "abilities": [
+        "Shroud",
+        "{G}: Until end of turn, this card can be the target of spells and abilities controlled by target player as though it didn't have shroud."
+       ],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 6,
+       "manaCost": "{4}{G}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Shroud\n{G}: Until end of turn, this card can be the target of spells and abilities controlled by target player as though it didn't have shroud.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "permId": "perm_6",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Shroud",
+        "{G}: Until end of turn, this card can be the target of spells and abilities controlled by target player as though it didn't have shroud."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Silhana Ledgewalker",
+       "imageUri": "https://cards.scryfall.io/small/front/2/1/21a2d11e-48b7-4e9a-a574-838cc26c2b17.jpg?1783911906",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elf",
+        "Rogue"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Argothian Enchantress",
+       "imageUri": "https://cards.scryfall.io/small/front/b/9/b99ff81f-08d9-4b4a-a879-de5e5e402802.jpg?1783937569",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Druid"
+       ],
+       "printedPower": 0,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Titanic Growth",
+       "imageUri": "https://cards.scryfall.io/small/front/4/6/46917de3-5e98-4dd6-8950-fc10338515df.jpg?1783915076",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Glaring Spotlight",
+       "imageUri": "https://cards.scryfall.io/small/front/a/6/a6070239-54a7-49d4-bd3c-d5c4cda971db.jpg?1783940092",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Giant Growth",
+       "imageUri": "https://cards.scryfall.io/small/front/f/d/fd1f95bf-48ea-455a-8a6c-0249b11c8900.jpg?1783902918",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Autumn Willow",
+       "imageUri": "https://cards.scryfall.io/small/front/9/d/9d0a2c3b-ab86-44af-919e-c95c8751157e.jpg?1783942940",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Avatar"
+       ],
+       "printedPower": 4,
+       "printedToughness": 4,
+       "timestamp": 6
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Silhana Ledgewalker",
+    "final": {
+     "name": "Silhana Ledgewalker",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elf",
+      "Rogue"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Hexproof",
+      "This creature can't be blocked except by creatures with flying."
+     ],
+     "traits": [
+      "Can be targeted by Player 1 as though it didn't have hexproof"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Glaring Spotlight"
+     ]
+    }
+   },
+   {
+    "perm": "Argothian Enchantress",
+    "final": {
+     "name": "Argothian Enchantress",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Druid"
+     ],
+     "power": 0,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Shroud",
+      "Whenever you cast an enchantment spell, draw a card."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Titanic Growth",
+    "final": {
+     "name": "Titanic Growth",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Target creature gets +4/+4 until end of turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Glaring Spotlight",
+    "final": {
+     "name": "Glaring Spotlight",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Creatures your opponents control with hexproof can be the targets of spells and abilities you control as though they didn't have hexproof.",
+      "{3}, Sacrifice this artifact: Creatures you control gain hexproof until end of turn and can't be blocked this turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Giant Growth",
+    "final": {
+     "name": "Giant Growth",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Target creature gets +3/+3 until end of turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Autumn Willow",
+    "final": {
+     "name": "Autumn Willow",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Avatar"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Shroud",
+      "{G}: Until end of turn, this card can be the target of spells and abilities controlled by target player as though it didn't have shroud."
+     ],
+     "traits": [
+      "Can be targeted by Player 2 as though it didn't have shroud"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Autumn Willow (activated)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Glaring Spotlight",
+    "Autumn Willow (activated)"
+   ],
+   "7c": [
+    "Titanic Growth",
+    "Giant Growth"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Titanic Growth",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 4,
+     "toughness": 4
+    }
+   },
+   {
+    "source": "Glaring Spotlight",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can be targeted by you as though it didn't have hexproof",
+     "isTrait": true,
+     "targetableDespite": {
+      "by": "you",
+      "keyword": "hexproof"
+     },
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Giant Growth",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 3,
+     "toughness": 3
+    }
+   },
+   {
+    "source": "Autumn Willow (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Autumn Willow",
+    "params": {
+     "ability": "Can be targeted by the picked player as though it didn't have shroud",
+     "isTrait": true,
+     "targetableDespite": {
+      "by": "picked",
+      "keyword": "shroud"
+     },
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   }
+  ]
+ }
+}

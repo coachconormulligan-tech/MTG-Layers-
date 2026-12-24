@@ -1,0 +1,769 @@
+{
+ "name": "Deification — a planeswalker type",
+ "notes": "Only your planeswalkers of the chosen type have hexproof.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Jace Beleren",
+    "as": "j"
+   },
+   {
+    "add": "Chandra Nalaar",
+    "as": "c"
+   },
+   {
+    "add": "Deification",
+    "as": "d"
+   },
+   {
+    "call": [
+     "setChosenOption",
+     "@d",
+     "Jace"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Jace Beleren",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Chandra Nalaar",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Hexproof"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "806d4e61-004f-4e52-b2e8-ba11b922cc7d",
+     "oracle_id": "cc2b6e58-2d6f-495e-95f3-9496105c4cba",
+     "multiverse_ids": [
+      625255
+     ],
+     "resource_id": "6312F8FFC99AAF3BDE6787895C342138B2E44187E51D724B28B535E9493638EC",
+     "mtgo_id": 114041,
+     "tcgplayer_id": 505769,
+     "cardmarket_id": 722949,
+     "name": "Jace Beleren",
+     "lang": "en",
+     "released_at": "2023-08-04",
+     "uri": "https://api.scryfall.com/cards/806d4e61-004f-4e52-b2e8-ba11b922cc7d",
+     "scryfall_uri": "https://scryfall.com/card/cmm/850/jace-beleren?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:04:02Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.jpg?1783915442",
+      "normal": "https://cards.scryfall.io/normal/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.jpg?1783915442",
+      "large": "https://cards.scryfall.io/large/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.jpg?1783915442",
+      "png": "https://cards.scryfall.io/png/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.png?1783915442",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.jpg?1783915442",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.jpg?1783915442",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.webp?1783915442",
+      "grid": "https://cards.scryfall.io/grid/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.webp?1783915442",
+      "display": "https://cards.scryfall.io/display/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.webp?1783915442",
+      "art": "https://cards.scryfall.io/art/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.webp?1783915442",
+      "crop": "https://cards.scryfall.io/crop/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.webp?1783915442",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/0/806d4e61-004f-4e52-b2e8-ba11b922cc7d.jpg?1783915442"
+     },
+     "mana_cost": "{1}{U}{U}",
+     "cmc": 3,
+     "type_line": "Legendary Planeswalker — Jace",
+     "oracle_text": "+2: Each player draws a card.\n−1: Target player draws a card.\n−10: Target player mills twenty cards.",
+     "loyalty": "3",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Mill"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set": "cmm",
+     "set_name": "Commander Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/806d4e61-004f-4e52-b2e8-ba11b922cc7d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Acc2b6e58-2d6f-495e-95f3-9496105c4cba&unique=prints",
+     "collector_number": "850",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Aleksi Briclot",
+     "artist_ids": [
+      "5e470014-31cb-41b0-b054-e23374484449"
+     ],
+     "illustration_id": "95158c22-59c7-4832-a5e2-e2263f98133a",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 3471,
+     "penny_rank": 1400,
+     "prices": {
+      "usd": "2.45",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.01",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=625255&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DJace%2BBeleren",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DJace%2BBeleren",
+      "edhrec": "https://edhrec.com/route/?cc=Jace+Beleren"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F505769%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=722949&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/114041?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "loyalty": 3
+    },
+    "counterTimestamps": {
+     "loyalty": 1
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "44108e96-1fb5-41e0-a391-0c111e0f4f11",
+     "oracle_id": "f4da7a43-e9d5-47ea-b2f0-3cf55a156f4a",
+     "multiverse_ids": [
+      393821
+     ],
+     "tcgplayer_id": 93768,
+     "cardmarket_id": 269929,
+     "name": "Chandra Nalaar",
+     "lang": "en",
+     "released_at": "2014-12-05",
+     "uri": "https://api.scryfall.com/cards/44108e96-1fb5-41e0-a391-0c111e0f4f11",
+     "scryfall_uri": "https://scryfall.com/card/jvc/34/chandra-nalaar?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:32:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.jpg?1783938740",
+      "normal": "https://cards.scryfall.io/normal/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.jpg?1783938740",
+      "large": "https://cards.scryfall.io/large/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.jpg?1783938740",
+      "png": "https://cards.scryfall.io/png/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.png?1783938740",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.jpg?1783938740",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.jpg?1783938740",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.webp?1783938740",
+      "grid": "https://cards.scryfall.io/grid/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.webp?1783938740",
+      "display": "https://cards.scryfall.io/display/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.webp?1783938740",
+      "art": "https://cards.scryfall.io/art/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.webp?1783938740",
+      "crop": "https://cards.scryfall.io/crop/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.webp?1783938740",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/4/44108e96-1fb5-41e0-a391-0c111e0f4f11.jpg?1783938740"
+     },
+     "mana_cost": "{3}{R}{R}",
+     "cmc": 5,
+     "type_line": "Legendary Planeswalker — Chandra",
+     "oracle_text": "+1: Chandra Nalaar deals 1 damage to target player or planeswalker.\n−X: Chandra Nalaar deals X damage to target creature.\n−8: Chandra Nalaar deals 10 damage to target player or planeswalker and each creature that player or that planeswalker's controller controls.",
+     "loyalty": "6",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": false,
+     "finishes": [
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "37832684-2fe0-4b06-842b-eec06e5a17cb",
+     "set": "jvc",
+     "set_name": "Duel Decks Anthology: Jace vs. Chandra",
+     "set_type": "duel_deck",
+     "set_uri": "https://api.scryfall.com/sets/37832684-2fe0-4b06-842b-eec06e5a17cb",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ajvc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/jvc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/44108e96-1fb5-41e0-a391-0c111e0f4f11/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af4da7a43-e9d5-47ea-b2f0-3cf55a156f4a&unique=prints",
+     "collector_number": "34",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "d6fd7e7e-be80-439c-897b-c72c953b1b11",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 14680,
+     "penny_rank": 2161,
+     "prices": {
+      "usd": null,
+      "usd_foil": "1.19",
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": "0.81",
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=393821&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DChandra%2BNalaar",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DChandra%2BNalaar",
+      "edhrec": "https://edhrec.com/route/?cc=Chandra+Nalaar"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F93768%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=269929&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Chandra+Nalaar&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "loyalty": 6
+    },
+    "counterTimestamps": {
+     "loyalty": 2
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "52ce799e-cb9e-4d74-8b13-a5f4559e13a9",
+     "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3",
+     "multiverse_ids": [
+      615395
+     ],
+     "mtgo_id": 109126,
+     "arena_id": 85058,
+     "tcgplayer_id": 495619,
+     "cardmarket_id": 710178,
+     "name": "Deification",
+     "lang": "en",
+     "released_at": "2023-05-12",
+     "uri": "https://api.scryfall.com/cards/52ce799e-cb9e-4d74-8b13-a5f4559e13a9",
+     "scryfall_uri": "https://scryfall.com/card/mat/2/deification?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:22:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.jpg?1783916530",
+      "normal": "https://cards.scryfall.io/normal/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.jpg?1783916530",
+      "large": "https://cards.scryfall.io/large/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.jpg?1783916530",
+      "png": "https://cards.scryfall.io/png/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.png?1783916530",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.jpg?1783916530",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.jpg?1783916530",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.webp?1783916530",
+      "grid": "https://cards.scryfall.io/grid/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.webp?1783916530",
+      "display": "https://cards.scryfall.io/display/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.webp?1783916530",
+      "art": "https://cards.scryfall.io/art/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.webp?1783916530",
+      "crop": "https://cards.scryfall.io/crop/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.webp?1783916530",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/2/52ce799e-cb9e-4d74-8b13-a5f4559e13a9.jpg?1783916530"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Enchantment",
+     "oracle_text": "As this enchantment enters, choose a planeswalker type.\nPlaneswalkers you control of the chosen type have hexproof.\nAs long as you control a creature, if damage dealt to a planeswalker you control of the chosen type would result in all loyalty counters on it being removed, instead all but one of those counters are removed.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "6727e43d-31b6-45b0-ae05-7a811ba72f70",
+     "set": "mat",
+     "set_name": "March of the Machine: The Aftermath",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/6727e43d-31b6-45b0-ae05-7a811ba72f70",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amat&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mat?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/52ce799e-cb9e-4d74-8b13-a5f4559e13a9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8c8f93d7-d89a-401b-8764-76be71ad16e3&unique=prints",
+     "collector_number": "2",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Maxime Minard",
+     "artist_ids": [
+      "a9065769-afcd-4e54-a3c0-5809e7b4108b"
+     ],
+     "illustration_id": "497d5fb4-4797-4b46-b956-c710f0ce6c94",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 9061,
+     "penny_rank": 4540,
+     "prices": {
+      "usd": "0.39",
+      "usd_foil": "0.33",
+      "usd_etched": null,
+      "eur": "0.52",
+      "eur_foil": "0.63",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=615395&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDeification",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDeification",
+      "edhrec": "https://edhrec.com/route/?cc=Deification"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F495619%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=710178&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/109126?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenOption": "Jace",
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Jace Beleren",
+    "final": {
+     "name": "Jace Beleren",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Planeswalker"
+     ],
+     "subtypes": [
+      "Jace"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "+2: Each player draws a card.",
+      "−1: Target player draws a card.",
+      "−10: Target player mills twenty cards.",
+      "Hexproof"
+     ],
+     "counters": {
+      "loyalty": 3
+     }
+    },
+    "changedBy": {
+     "6": [
+      "Deification"
+     ]
+    }
+   },
+   {
+    "perm": "Chandra Nalaar",
+    "final": {
+     "name": "Chandra Nalaar",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Planeswalker"
+     ],
+     "subtypes": [
+      "Chandra"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "+1: this card deals 1 damage to target player or planeswalker.",
+      "−X: this card deals X damage to target creature.",
+      "−8: this card deals 10 damage to target player or planeswalker and each creature that player or that planeswalker's controller controls."
+     ],
+     "counters": {
+      "loyalty": 6
+     }
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Deification",
+    "final": {
+     "name": "Deification",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "As this enchantment enters, choose a planeswalker type.",
+      "Planeswalkers you control of the chosen type have hexproof."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Deification"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Deification",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Hexproof"
+    }
+   }
+  ]
+ }
+}

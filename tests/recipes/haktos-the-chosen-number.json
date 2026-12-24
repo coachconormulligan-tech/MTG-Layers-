@@ -1,0 +1,29 @@
+{
+ "name": "Haktos the Unscarred — the chosen number",
+ "notes": "Protection from every mana value but that one.",
+ "steps": [
+  {
+   "add": "Haktos the Unscarred",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setChosenOption",
+    "@h",
+    3
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Haktos the Unscarred",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from each mana value other than 3"
+     ]
+    }
+   }
+  }
+ ]
+}

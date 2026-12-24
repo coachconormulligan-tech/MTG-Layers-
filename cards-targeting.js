@@ -179,7 +179,7 @@ function getCopyCandidates(sourceId) {
     // source keep it out (CR 702.18, 702.11, 702.16), as in the target pickers.
     if (effect.params.sourceTargeted && srcPermForSnap) {
       const tAbilities = fs ? (fs.abilities || []) : [];
-      if (_hasKeywordAbility(tAbilities, 'shroud')) continue;
+      if (_shroudStops(tAbilities, fs || tState, srcPermForSnap && (srcPermForSnap.controller || srcPermForSnap.owner))) continue;
       const srcCtrl = srcPermForSnap.controller || srcPermForSnap.owner || 'player_0';
       if (tCtrl !== srcCtrl && _hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), srcPermForSnap)) continue;
       if (_isProtectedFromSource(fs || tState, finalStates.get(sourceId), srcPermForSnap, t)) continue;
@@ -236,8 +236,8 @@ function getRefCandidates(sourceId) {
   const sourcePerm = Battlefield.getPermById(sourceId);
   const pick = sourcePerm && sourcePerm._refPick;
   const eff = Battlefield.effects.find(e => e.sourceId === sourceId && _takesFromRef(e));
-  if (!pick || !eff) return [];
-  const current = eff.params.refPermId || '';
+  if (!pick || !(eff || pick.live)) return [];
+  const current = (pick.live ? sourcePerm._chosenRefPermId : eff.params.refPermId) || '';
   const sourceCtrl = sourcePerm.controller || sourcePerm.owner || Battlefield.activePlayerId;
   const oppId = pick.targetOpponentControls ? (sourcePerm._targetOpponentPlayerId || null) : null;
   if (pick.targetOpponentControls && !oppId) return [];
@@ -588,7 +588,7 @@ function _singleTargetCandidates(sourceId) {
     const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     // Shroud/hexproof prevent being targeted — but non-targeting selections bypass them
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
-    const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
+    const hasShroud = _shroudStops(tAbilities, fs || tState, sourceCtrl);
     const tCtrl = t.controller || t.owner || 'player_0';
     const hasHexproof = tCtrl !== sourceCtrl && !!_hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), sourcePerm);
     // CR 702.16 — protection: skip if target is protected from this source.
@@ -741,7 +741,7 @@ function _attachManyCandidates(sourceId, slotIndex) {
         if (!allowed || (to && !_canBeAttachedTo(t, to, id => finalStates.get(id), finalStates))) continue;
       } else {
         const abilities = fs ? (fs.abilities || []) : [];
-        if (_hasKeywordAbility(abilities, 'shroud')) continue;
+        if (_shroudStops(abilities, fs || tState, ctrl)) continue;
         if ((t.controller || t.owner || 'player_0') !== ctrl && _hexproofFromSource(abilities, fs || tState, finalStates.get(sourceId), pseudo)) continue;
         if (_isProtectedFromSource(fs || tState, finalStates.get(sourceId), pseudo, t)) continue;
       }
@@ -833,7 +833,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
     const tState = _pickerState(fs, t, liveBoard ? { traits: (fs && fs.traits) || t.traits || [] } : null);
     const valid = t.id === currentVal || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
-    const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
+    const hasShroud = _shroudStops(tAbilities, fs || tState, sourceCtrl);
     const tCtrl = t.controller || t.owner || 'player_0';
     const hasHexproof = tCtrl !== sourceCtrl && !!_hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), sourcePerm);
     if (valid && !hasShroud && !hasHexproof) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
@@ -873,7 +873,7 @@ function _slottedTargetCandidates(sourceId, slot) {
       continue;
     }
     const tAbilities = fs ? (fs.abilities || []) : [];
-    const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
+    const hasShroud = _shroudStops(tAbilities, fs || tState, sourceCtrl);
     const tCtrl = t.controller || t.owner || 'player_0';
     const hasHexproof = tCtrl !== sourceCtrl && !!_hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), sourcePerm);
     const sourceFs = finalStates.get(sourceId);
@@ -917,7 +917,7 @@ function _modalTargetCandidates(sourceId, modeIdx, slotIndex) {
     const tState = _pickerState(fs, t);
     const valid = t.id === currentTarget || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     const tAbilities = !isNonTargeting && fs ? (fs.abilities || []) : [];
-    const hasShroud = _hasKeywordAbility(tAbilities, 'shroud');
+    const hasShroud = _shroudStops(tAbilities, fs || tState, sourceCtrl);
     const tCtrl = t.controller || t.owner || 'player_0';
     const hasHexproof = tCtrl !== sourceCtrl && !!_hexproofFromSource(tAbilities, fs || tState, finalStates.get(sourceId), sourcePerm);
     if (valid && !hasShroud && !hasHexproof) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, false) });
@@ -1035,7 +1035,7 @@ function getEquipCandidates(permId, abilityIdx) {
     // A mutated permanent is equipped as its top card.
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) continue;
-    if (_hasKeywordAbility(fs ? (fs.abilities || []) : [], 'shroud')) continue;
+    if (_shroudStops(fs ? (fs.abilities || []) : [], fs, sourceCtrl)) continue;
     if (_isProtectedFromSource(fs || tState, sourceFs, perm, p)) continue;
     out.candidates.push({ id: p.id, perm: p, state: fs || tState, displayName: _targetPickerName(p, fs, true) });
   }
@@ -1160,7 +1160,7 @@ function _exchangeControlTargetingProblem(effect, slot, st, you, perm, stateOf) 
   if (!st || !_exchangeControlSlotTargeted(effect, slot)) return null;
   const which = `Permanent ${slot.toUpperCase()}`;
   const abilities = st.abilities || [];
-  if (_hasKeywordAbility(abilities, 'shroud')) return `${which} has shroud and cannot be targeted.`;
+  if (_shroudStops(abilities, st, you)) return `${which} has shroud and cannot be targeted.`;
   const srcPerm = Battlefield.getPermById(effect.sourceId) || null;
   // "Hexproof from activated and triggered abilities" (Volatile Stormdrake) stops Gilded Drake's
   // trigger but not Switcheroo.

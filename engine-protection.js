@@ -37,6 +37,9 @@ function _parseOneProtectionClause(clauseRaw) {
   // "odd mana values" (Weird Angel Flame; Lavabrink Venturer once chosen).
   const parity = x.match(/^(?:each )?(odd|even) mana values?$/);
   if (parity) return { kind: 'parity', value: parity[1], raw: clauseRaw };
+  // "each mana value other than 3" (Haktos the Unscarred once chosen).
+  const notValue = x.match(/^each mana value other than (\d+)$/);
+  if (notValue) return { kind: 'notManaValue', value: parseInt(notValue[1], 10), raw: clauseRaw };
   // Multi-word phrases first
   if (x === 'everything') return { kind: 'everything', value: null, raw: clauseRaw };
   if (x === 'all colors' || x === 'each color')
@@ -219,6 +222,7 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
       return sTypes.includes('Creature') && !sSubs.includes(p.value) && !(sIsAllCreatureTypes && TypeCatalog.everyCreatureType().has(p.value));
     case 'name': return sName === p.value;
     case 'parity': return (((realSourceState || realSourcePerm || {}).manaValue || 0) % 2 === 1) === (p.value === 'odd');
+    case 'notManaValue': return ((realSourceState || realSourcePerm || {}).manaValue || 0) !== p.value;
     // What that player controls; everything here has a controller, so "owns and no one else controls" adds nothing.
     case 'player': return ((realSourceState || {}).controller || (realSourcePerm || {}).controller) === p.value;
   }
@@ -260,6 +264,17 @@ function _parseHexproofEntries(abilities) {
   return out;
 }
 
+/* "Creatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof" (Nowhere to Run; "… you
+   control", Glaring Spotlight; "shroud", Autumn Willow): noted on the permanent as [{ keyword, by }], by null for everyone's (CR 609.4). */
+function _targetableDespite(state, keyword, playerId) {
+  return !!state && (state.targetableDespite || []).some(r => r.keyword === keyword && (!r.by || r.by === playerId));
+}
+
+/* Whether shroud keeps the permanent from being targeted by that player's spells and abilities. */
+function _shroudStops(abilities, state, playerId) {
+  return _hasKeywordAbility(abilities, 'shroud') && !_targetableDespite(state, 'shroud', playerId);
+}
+
 /* The hexproof entry that keeps the target from being targeted by this source, or null.
    Hexproof only stops an opponent's spells and abilities (the caller checks controllers);
    "hexproof from [quality]" only those of that quality, an ability's quality being its
@@ -267,6 +282,7 @@ function _parseHexproofEntries(abilities) {
    'abilityKind' kinds: a fired triggered or activated ability (a pseudo-permanent flagged
    isTriggeredAbility / isActivatedAbility). allStates as for _isProtectedFromSource. */
 function _hexproofFromSource(targetAbilities, targetState, sourceState, sourcePerm, allStates) {
+  if (_targetableDespite(targetState, 'hexproof', (sourcePerm && (sourcePerm.controller || sourcePerm.owner)) || (sourceState && sourceState.controller))) return null;
   const entries = _parseHexproofEntries(targetAbilities);
   if (!entries.length) return null;
   let src = null;
@@ -304,6 +320,7 @@ function _formatProtectionEntry(p) {
     case 'notSubtype': return `protection from non-${p.value} creatures`;
     case 'everything': return 'protection from everything';
     case 'parity': return `protection from ${p.value} mana values`;
+    case 'notManaValue': return `protection from each mana value other than ${p.value}`;
     case 'player': return `protection from ${Battlefield.getPlayerName(p.value)}`;
     default: return `protection from ${p.value}`;
   }

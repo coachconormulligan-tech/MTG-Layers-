@@ -1,0 +1,73 @@
+{
+ "name": "Tyrannical Pitlord — the chosen creature",
+ "notes": "Another creature you control, picked on its row.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Air Elemental",
+   "controller": "p2",
+   "as": "o"
+  },
+  {
+   "add": "Tyrannical Pitlord",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setRefPerm",
+    "@d",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "abilities": [
+     "Flying"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Tyrannical Pitlord",
+    "kind": "ref"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant"
+   ]
+  }
+ ]
+}

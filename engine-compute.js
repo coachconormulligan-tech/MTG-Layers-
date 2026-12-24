@@ -191,6 +191,8 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
     allStates = kept;
     if (selfState && selfState.permId && kept.get(selfState.permId)) selfState = kept.get(selfState.permId);
   }
+  // "For each creature chosen before it" (Starlight Spectacular): the order they were picked in.
+  if (/^creatures? chosen before it$/i.test(forEachDesc.trim())) return Math.max(0, ((effect && effect.targetIds) || []).filter(Boolean).indexOf(selfState && selfState.permId));
   const amount = _computeAmount(forEachDesc, allStates, selfState, effect);
   if (amount !== undefined) return amount;
   // A mutated permanent counts once, as its top card, and a card under it that says "this

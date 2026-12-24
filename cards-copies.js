@@ -28,7 +28,7 @@ const _isCopyFlag = (k) => (PARSER_PERM_FLAGS.has(k) && !COPY_LINE_NOTES.has(k))
    rec.unchosen names those choices for its row. A Class level is the permanent's own and stays on it whatever it is (717.2b), and so do
    the doors it has unlocked (perm.roomLocked, 709.5c), but a permanent that enters as a copy of a Room has none open (709.5d). */
 const COPY_FACE_FIELDS = [...FACE_CHOICE_KEYS.flat(), 'abilityChoiceCount', 'abilityChoices', 'originalOracleText', 'originalCard',
-  'chosenPlayerNotYou', 'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData', 'formChoices'];
+  'chosenPlayerNotYou', 'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData', 'formChoices', 'optionChoice', 'cardNameCount'];
 const CHOICE_WORDS = { chosenCreatureType: 'creature type', chosenCardName: 'card name', chosenColor: 'color', chosenLandType: 'land type',
   chosenAbilities: 'abilities', chosenCardType: 'card type', chosenSide: 'side', chosenParity: 'quality', chosenPlayerId: 'player', chosenForm: 'power and toughness' };
 
@@ -72,7 +72,7 @@ function _copiedChoices(copied) {
   // (The "• word — …" lines and "the chosen player" tell what a choice is for, so the whole text goes with the sentence.)
   const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text.replace(/\x01/g, '.'), copied.oracleText); if (o.formChoices && o.formChoices[0].cast) { delete o.needsChosenForm; delete o.formChoices; } return o; };   // (Prototype is part of what is copied.)
   const choices = flags(asked.join('')), not = flags(missed.join('\n'));
-  return { choices, unchosen: FACE_CHOICE_KEYS.filter(([needs]) => not[needs] && !choices[needs]).map(([, value]) => CHOICE_WORDS[value]) };
+  return { choices, unchosen: FACE_CHOICE_KEYS.filter(([needs]) => not[needs] && !choices[needs]).map(([, value]) => CHOICE_WORDS[value] || not.optionChoice.label.toLowerCase()) };
 }
 
 function _copiedKey(copied) {

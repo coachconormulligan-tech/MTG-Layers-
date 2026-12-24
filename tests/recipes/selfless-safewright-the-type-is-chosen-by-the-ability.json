@@ -1,0 +1,59 @@
+{
+ "name": "Selfless Safewright — the type is chosen as its ability resolves",
+ "notes": "Others of the type only.",
+ "steps": [
+  {
+   "add": "Llanowar Elves",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Selfless Safewright",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@z",
+    "Elf"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof",
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Selfless Safewright",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Hexproof"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -2376,9 +2376,16 @@
       "{T}: Add {C}.",
       "{1}: This land becomes a 2/2 Assembly-Worker artifact creature until end of turn. It's still a land.",
       "{T}: Target Assembly-Worker creature gets +1/+1 until end of turn."
+     ],
+     "traits": [
+      "Activated abilities can't be activated unless they're mana abilities"
      ]
     },
-    "changedBy": {}
+    "changedBy": {
+     "6": [
+      "Sharkey, Tyrant of the Shire"
+     ]
+    }
    },
    {
     "perm": "Thranduil, the Elvenking",
@@ -2482,6 +2489,7 @@
   "order": {
    "6": [
     "Sharkey, Tyrant of the Shire",
+    "Sharkey, Tyrant of the Shire",
     "Thranduil, the Elvenking",
     "Robaran Mercenaries",
     "Nicol Bolas, Dragon-God"
@@ -2500,6 +2508,18 @@
      "requireSupertype": "Legendary",
      "requireType": "Creature",
      "sameController": true
+    }
+   },
+   {
+    "source": "Sharkey, Tyrant of the Shire",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Activated abilities can't be activated unless they're mana abilities",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
     }
    },
    {

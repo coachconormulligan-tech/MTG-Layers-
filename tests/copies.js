@@ -49,12 +49,14 @@ else {
   const PICK = [{ chosenCreatureType: 'Bear', chosenCardName: 'Grizzly Bears', chosenColor: 'Green', chosenLandType: 'Forest', chosenCardType: 'creature', chosenAbilities: 'first strike and vigilance', chosenParity: 'odd' },
     { chosenCreatureType: 'Elf', chosenCardName: 'Hill Giant', chosenColor: 'Blue', chosenLandType: 'Island', chosenCardType: 'artifact', chosenAbilities: 'vigilance and lifelink', chosenParity: 'even' }];
   // (A side is the card's own first or second word; the player is the second or third, so an opponent whatever the card says.)
-  const pickOf = (p, v, n) => v === 'chosenSide' ? p._sideData.words[n] : v === 'chosenPlayerId' ? Battlefield.players[n + 1].id : v === 'chosenForm' ? (p.formChoices[n] || p.formChoices[0]).words : PICK[n][v];
+  const optionOf = (o, n) => o.kind === 'players' ? Battlefield.players.map((pl, i) => `${pl.id}:${o.words[(i + n) % 2]}`).join(',') : _optionWords(o)[n];
+  const pickOf = (p, v, n) => v === 'chosenOption' ? optionOf(p.optionChoice, n) : v === 'chosenSide' ? p._sideData.words[n] : v === 'chosenPlayerId' ? Battlefield.players[n + 1].id : v === 'chosenForm' ? (p.formChoices[n] || p.formChoices[0]).words : PICK[n][v];
   const FACE = ['_classLevelThresholds', '_levelerData', '_spacecraftData'], LEFT = [...FACE, '_sideData'];
-  const RE = { chosenCreatureType: /choose (?:a creature card name and )?a (?:\w+ )?creature type/i, chosenCardName: /choose an? (?:[\w-]+,? )*card name/i, chosenColor: /choose (?:a|one or more) (?:\w+ )?colors?/i,
+  const RE = { chosenCreatureType: /chooses? (?:a creature card name and )?a (?:\w+ )?creature type/i, chosenCardName: /choose (?:an?|any) (?:[\w-]+,? )*card name/i, chosenColor: /choose (?:a|one or more) (?:\w+ )?colors?/i,
     chosenLandType: /choose a (?:\w+ )*land type/i, chosenCardType: /choose a (?:\w+ )?card type/i, chosenAbilities: /choose (?:two|three) abilities/i,
     chosenSide: /^As [^,]*, choose [\w ]+ or [\w ]+\.?$/i, chosenParity: /choose odd or even/i, chosenPlayerId: /choose (?:a color and )?(?:a player|an opponent)\b(?! at random)/i,
-    chosenForm: /it becomes your choice of|^as [^,]*\benters, flip a coin\b/i };
+    chosenForm: /it becomes your choice of|^as [^,]*\benters, flip a coin\b/i,
+    chosenOption: /choose (?:a number\b(?! at random)|2, 3, or 4|a planeswalker type|two basic land types)|each player chooses war or peace/i };
   let faces = 0;
   function faceChecks(card) {
     const out = (code, detail) => print('@@F ' + JSON.stringify([code, card.name, detail || '']));
@@ -108,7 +110,10 @@ else {
     // It must ask for a side, a quality or a player when its own words do ("As this enters, choose …").
     const plain = String(Battlefield.copiableCardOf(first.id).oracle_text || '').replace(/ ?\([^)]*\)/g, ''), as = plain.split(/\n|(?<=\.)\s/).filter(s => /^As .*\benters\b/.test(s));
     const bullets = (s) => s.replace(/^.*, choose |\.$/g, '').split(' or ').every(w => plain.includes('\u2022 ' + w + ' \u2014'));
-    for (const v of ['chosenSide', 'chosenParity', 'chosenPlayerId', 'chosenForm']) {
+    for (const v of ['chosenSide', 'chosenParity', 'chosenPlayerId', 'chosenForm', 'chosenCardName', 'chosenCreatureType', 'chosenLandType', 'chosenOption']) {
+      // (Shapeshifter's number is typed on its row. Null Chamber's two names stop spells and lands from being played, and Booby Trap's
+      // is a card drawn: neither is on the board.)
+      if (/\blast chosen number\b|\beach choose a card name\b|\ban opponent and a card name\b/i.test(plain)) continue;
       if (as.some(s => RE[v].test(s) && (v !== 'chosenSide' || bullets(s))) && !asked(first).includes(v)) out('choice', 'the card itself does not ask for ' + v);
     }
     if (!asked(first).length && !levelled(first)) return;

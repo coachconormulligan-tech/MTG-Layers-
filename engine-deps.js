@@ -354,7 +354,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       // Spell effects check the filter against the permanent as it was at resolution: later-timestamped
       // type/subtype/color changes don't count. Check the base (printed) state; if only the accumulated
       // state matches, an earlier-timestamped effect on THIS permanent must have caused it.
-      if (effect.isSpellEffect && permanent) {
+      if (effect.isSpellEffect && permanent && !effect.appliesTo._liveGroup) {
         if (effect._judgedOnSnapshot) {
           // "Each creature you control with power less than or equal to that land's power gains …"
           // (Earthshape): the group is fixed as the spell resolves (CR 611.2c), on the board it
@@ -433,8 +433,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   }
 
   // Spell effects (instants/sorceries) only affect permanents that existed before the
-  // spell was cast — i.e., permanents with a strictly earlier timestamp.
-  if (effect.isSpellEffect && permanent && permanent.timestamp >= effect.timestamp) {
+  // spell was cast — i.e., permanents with a strictly earlier timestamp. (A delayed trigger's "a creature that attacks" may be a later one.)
+  if (effect.isSpellEffect && permanent && permanent.timestamp >= effect.timestamp && !(effect.appliesTo && effect.appliesTo._liveGroup)) {
     return false;
   }
 

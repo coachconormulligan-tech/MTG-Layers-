@@ -1,0 +1,69 @@
+{
+ "name": "Autumn Willow — the player picked can target it, nobody else",
+ "notes": "B8 (2026-12-24).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "Autumn Willow",
+   "as": "w"
+  },
+  {
+   "fire": "@w",
+   "activated": 1,
+   "as": "v"
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@v",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Titanic Growth",
+   "spell": true,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Giant Growth",
+   "controller": "p2",
+   "spell": true,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Autumn Willow"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Titanic Growth",
+    "kind": "single"
+   },
+   "are": []
+  }
+ ]
+}

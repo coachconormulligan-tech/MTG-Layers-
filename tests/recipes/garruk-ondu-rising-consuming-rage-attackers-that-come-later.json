@@ -1,0 +1,95 @@
+{
+ "name": "Garruk, Ondu Rising, Consuming Rage — whenever a creature attacks",
+ "notes": "Garruk's needs one attacking an opponent; Ondu Rising's land has its own picker.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hurloon Minotaur",
+   "as": "m"
+  },
+  {
+   "add": "Garruk, Curse Breaker",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "activated": 3,
+   "as": "z"
+  },
+  {
+   "add": "Ondu Rising",
+   "spell": true,
+   "as": "o"
+  },
+  {
+   "add": "Consuming Rage",
+   "spell": true,
+   "as": "c"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@m"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hurloon Minotaur",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Trample",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Trample",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Lifelink"
+     ]
+    }
+   }
+  }
+ ]
+}

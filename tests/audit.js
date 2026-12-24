@@ -128,6 +128,7 @@ function addAuditedCard(card, faceIndex, isSpell) {
   if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
   if (perm.needsChosenForm && !perm.formChoices[0].cast) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
   if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
+  if (perm.needsChosenOption) Battlefield.setChosenOption(perm.id, perm.optionChoice.kind === 'players' ? Battlefield.players.map(pl => `${pl.id}:${perm.optionChoice.words[0]}`).join(',') : _optionWords(perm.optionChoice)[0]);
   if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   // (A Case is solved: only then does it have its "Solved" ability.)
   ['', 2, 3, 4, 5, 6].forEach((n, i) => { if (/\bsolved$/i.test(perm['additionalCostLabel' + n] || '')) Battlefield.setAdditionalCostPaid(perm.id, true, i + 1); });
@@ -2472,7 +2473,7 @@ function rtChooseAgain(id) {
     }
   }
   const SET = { chosenCreatureType: 'setChosenCreatureType', chosenCardName: 'setChosenCardName', chosenColor: 'setChosenColor', chosenLandType: 'setChosenLandType',
-    chosenAbilities: 'setChosenAbilities', chosenCardType: 'setChosenCardType', chosenSide: 'setChosenSide', chosenParity: 'setChosenParity', chosenPlayerId: 'setChosenPlayer', chosenForm: 'setChosenForm' };
+    chosenAbilities: 'setChosenAbilities', chosenCardType: 'setChosenCardType', chosenSide: 'setChosenSide', chosenParity: 'setChosenParity', chosenPlayerId: 'setChosenPlayer', chosenForm: 'setChosenForm', chosenOption: 'setChosenOption' };
   if (!out.length) for (const [needs, value] of FACE_CHOICE_KEYS) {
     if (!me[needs] || me[value] == null) continue;
     const was = rtRecord(id), v = me[value], had = slots();

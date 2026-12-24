@@ -105,8 +105,8 @@ function renderRefPermSelect(sourceId) {
   const sourcePerm = Battlefield.getPermById(sourceId);
   const pick = sourcePerm && sourcePerm._refPick;
   const eff = Battlefield.effects.find(e => e.sourceId === sourceId && _takesFromRef(e));
-  if (!pick || !eff) return '';
-  const current = eff.params.refPermId || '';
+  if (!pick || !(eff || pick.live)) return '';
+  const current = (pick.live ? sourcePerm._chosenRefPermId : eff.params.refPermId) || '';
   const finalStates = Battlefield.getAllFinalStates();
   const options = getRefCandidates(sourceId);   // cards-targeting.js, read by tests/harness.js too
   return `<select class="ts-target-select" onchange="setRefPerm('${sourceId}', this.value)" onclick="event.stopPropagation()">

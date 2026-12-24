@@ -1,0 +1,74 @@
+{
+ "name": "Day of the Moon — a name a chapter, and all of them count",
+ "notes": "The names are kept apart by semicolons, one box a chapter.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Air Elemental",
+   "controller": "p2",
+   "as": "o"
+  },
+  {
+   "add": "Day of the Moon",
+   "as": "d"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@d",
+    "lore",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setChosenCardName",
+    "@d",
+    "Grizzly Bears; Hill Giant"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Goaded by Player 1"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": [
+     "Goaded by Player 1"
+    ]
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  }
+ ]
+}

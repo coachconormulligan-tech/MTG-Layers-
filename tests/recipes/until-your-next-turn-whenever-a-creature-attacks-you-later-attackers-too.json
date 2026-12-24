@@ -1,0 +1,92 @@
+{
+ "name": "Tamiyo, Jace — until your next turn, whenever a creature attacks you",
+ "notes": "An attacker that comes after the ability was used gets it as well, and only one attacking its controller.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Tamiyo, Inquisitive Student",
+   "as": "t"
+  },
+  {
+   "call": [
+    "flipCard",
+    "@t"
+   ]
+  },
+  {
+   "add": "Jace, Architect of Thought",
+   "as": "j"
+  },
+  {
+   "fire": "@t",
+   "activated": 0,
+   "as": "z"
+  },
+  {
+   "fire": "@j",
+   "activated": 0,
+   "as": "y"
+  },
+  {
+   "add": "Air Elemental",
+   "controller": "p2",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  }
+ ]
+}

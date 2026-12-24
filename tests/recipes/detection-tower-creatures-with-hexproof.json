@@ -1,0 +1,58 @@
+{
+ "name": "Detection Tower / Nowhere to Run — until end of turn, or for everyone",
+ "notes": "B8 (2026-12-24).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Silhana Ledgewalker",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "Detection Tower",
+   "as": "d"
+  },
+  {
+   "fire": "@d",
+   "activated": 1,
+   "as": "e"
+  },
+  {
+   "add": "Giant Growth",
+   "spell": true,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Silhana Ledgewalker",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can be targeted by Player 1 as though it didn't have hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Silhana Ledgewalker"
+   ]
+  }
+ ]
+}

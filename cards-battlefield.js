@@ -51,7 +51,7 @@ const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', 
 const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['needsChosenCardName', 'chosenCardName'],
   ['needsChosenColor', 'chosenColor'], ['needsChosenLandType', 'chosenLandType'], ['needsChosenAbilities', 'chosenAbilities'],
   ['needsChosenCardType', 'chosenCardType'], ['needsChosenSide', 'chosenSide'], ['needsChosenParity', 'chosenParity'],
-  ['needsChosenPlayer', 'chosenPlayerId'], ['needsChosenForm', 'chosenForm']];
+  ['needsChosenPlayer', 'chosenPlayerId'], ['needsChosenForm', 'chosenForm'], ['needsChosenOption', 'chosenOption']];
 
 const Battlefield = {
   permanents: [],
@@ -647,7 +647,7 @@ const Battlefield = {
     const otherAb = _otherAbilitiesOfThisCard(parsedEffectText, sourcePerm.printedAbilities, fullText);
     if (otherAb) parsedEffectText = otherAb.text;
 
-    parsedEffectText = _nameTheGroupMeant(parsedEffectText, pseudoPerm);
+    parsedEffectText = _laterCombatants(_nameTheGroupMeant(parsedEffectText, pseudoPerm));
     // "where X is the number of [desc]": the count is frozen at fire time, in the text and in the boost.
     if (/\bX\b/.test(parsedEffectText) && firedAtStates) {
       // ("… as you activate this ability": when it is counted, Agility Bobblehead, and no part of what is. A rule's own words end before it.)
@@ -1323,9 +1323,11 @@ const Battlefield = {
       const hit = _damagedPlayerOf(sourcePermId, _trigCond);
       if (hit && hit !== pseudoPerm.controller) this.setTargetOpponent(pseudoPerm.id, hit);
     }
-    // "This creature phases out", "All permanents you control phase out": done as it resolves.
+    // "Sacrifice this creature: The chosen creature gains indestructible" (Dauntless Bodyguard): what was chosen as the card entered.
+    if (sourcePerm._chosenRefPermId && !pseudoPerm._refPick && /\bthe chosen (?:creature|permanent)\b/i.test(parsedEffectText)) pseudoPerm._chosenRefPermId = sourcePerm._chosenRefPermId;
     if (metIds.length === 1 && pseudoPerm._refPick) this.setRefPerm(pseudoPerm.id, metIds[0]);   // ("… that creature's power and toughness": Shape Stealer.)
     else if (metIds.length === 1 && newEffects.some(e => e.scope === 'targeted' && !e.targetId && !e.selfTarget)) this.setTarget(pseudoPerm.id, metIds[0]);
+    // "This creature phases out", "All permanents you control phase out": done as it resolves.
     if (newEffects.some(e => e._phaseWho)) this._applyFiredPhase(pseudoPerm.id);
     // "… attacks alone, … attach this Equipment to it" (Ancestral Katana): likewise. (A restore has the attachment and its record saved.)
     if (newEffects.some(e => e._attachGroup || e._attachAll) && !this._restoringBoard) this._applyFiredAttach(pseudoPerm.id);
@@ -1910,18 +1912,27 @@ const Battlefield = {
       perm.originalOracleText = perm.originalOracleText || originalText || '';
       perm.originalCard = perm.originalCard || card;
     };
-    if (/\bchoose a creature type\b/i.test(choiceText) || /\bchoose a creature card name and a creature type\b/i.test(choiceText)) {
+    // (Not one a triggered or activated ability chooses for itself, asked as it is fired: Selfless Safewright, Imagecrafter.)
+    const typeLines = choiceText.split('\n').filter(l => /\bchoose a creature type\b|^\s*as [^.]*, an opponent chooses a creature type\b/.test(l));
+    if (typeLines.some(l => !(/^\s*(?:[^.\u2014]*\u2014\s*)?(?:when|whenever|at) /.test(l) || /^[^."]*:/.test(l)) || /\b(?:chosen|creatures? you control\b[^.]*\bchosen) (?:creature )?type\b/.test(choiceText.replace(l, '')))
+        || /\bchoose a creature card name and a creature type\b/i.test(choiceText)) {
       needsChoice('needsChosenCreatureType', 'chosenCreatureType');
     }
     // (Alpine Moon: "choose a nonbasic land card name".)
-    if (/\bchoose a (?:creature|nonbasic land) card name\b/i.test(choiceText)) needsChoice('needsChosenCardName', 'chosenCardName');
+    // ("As this artifact enters, [look at an opponent's hand, then] choose a / any [nonland] card name": Pithing Needle, Sorcerous Spyglass.)
+    if (/\bchoose a (?:creature|nonbasic land) card name\b/i.test(choiceText) || /^\s*(?:as|when) [^.\n]*\benters?\b[^.\n]*[, ]choose (?:a|any) (?:[a-z-]+,? )*card name\b/im.test(choiceText)) {
+      needsChoice('needsChosenCardName', 'chosenCardName');
+      // ("I, II, III \u2014 Choose a creature card name, then goad all creatures with a name chosen for this enchantment": one a chapter, Day of the Moon.)
+      const chapters = choiceText.match(/^\s*([iv]+(?:, [iv]+)+) \u2014 choose a creature card name\b/m);
+      perm.cardNameCount = chapters ? chapters[1].split(',').length : undefined;
+    }
     // "choose a color" only outside an activated ability: those choose the color at fire time (openColorChoicePopup).
     const hasStaticChooseColor = choiceText.split('\n').some(line => {
       if (!/\bchoose a color(?!\s+word)\b/i.test(line)) return false;
       return !/^(?:\{[^}]+\})+\s*:/.test(line.trim().replace(/^[^{;\n"—]+—\s*/, ''));
     });
     if (hasStaticChooseColor) needsChoice('needsChosenColor', 'chosenColor');
-    if (/\bchoose a basic land type\b(?! at random)/i.test(choiceText)) needsChoice('needsChosenLandType', 'chosenLandType');
+    if (/\bchoose a basic land type\b(?! at random)|^\s*as [^.\n]*, choose a (?:basic )?land type\b/im.test(choiceText)) needsChoice('needsChosenLandType', 'chosenLandType');
     // "As this card enters, choose two abilities from among first strike, vigilance, and lifelink. Humans you control have each of the
     // chosen abilities." (Greymond, Avacyn's Stalwart)
     const fromAmong = choiceText.match(/\bchoose (two|three) abilities from among ([^.]+)\./i);
@@ -1945,6 +1956,12 @@ const Battlefield = {
     if (forms) {
       needsChoice('needsChosenForm', 'chosenForm');
       perm.formChoices = forms;
+    }
+    // (A number, a planeswalker type, two basic land types, or a word for each player: Haktos, Deification, _optionChoiceOf.)
+    const option = _optionChoiceOf(text);
+    if (option) {
+      needsChoice('needsChosenOption', 'chosenOption');
+      perm.optionChoice = option;
     }
   },
 
@@ -2173,6 +2190,7 @@ const Battlefield = {
   setChosenAbilities(permId, abilities) { this._setChoice(permId, 'needsChosenAbilities', 'chosenAbilities', abilities); },
 
   // 'odd' or 'even'.
+  setChosenOption(permId, option) { this._setChoice(permId, 'needsChosenOption', 'chosenOption', option); },
   setChosenParity(permId, parity) { this._setChoice(permId, 'needsChosenParity', 'chosenParity', parity); },
   setChosenSide(permId, word) { this._setLiveChoice(permId, 'needsChosenSide', 'chosenSide', word); },
   setChosenPlayer(permId, playerId) { this._setLiveChoice(permId, 'needsChosenPlayer', 'chosenPlayerId', playerId); },
@@ -2236,10 +2254,9 @@ const Battlefield = {
     // Apply chosen card name substitution
     if (perm.chosenCardName) {
       const cn = perm.chosenCardName;
-      // "Lands your opponents control with the chosen name" (Alpine Moon) → "… named N".
-      oracleText = oracleText.replace(/\bwith the chosen name\b/gi, `named ${cn}`);
+      // ("Lands your opponents control with the chosen name", Alpine Moon, is read live: GROUP_QUALITIES.)
       oracleText = oracleText.replace(/(?:as [^.]*)?choose a nonbasic land card name\.\s*/gi, '');
-      oracleText = oracleText.replace(/\bthe (?:last )?chosen name\b/gi, cn);
+      oracleText = oracleText.replace(/(\bwith )?\bthe (?:last )?chosen name\b/gi, (m, w) => w ? m : cn);
       // Strip the "choose a creature card name" sentence
       oracleText = oracleText.replace(/(?:as [^.]*)?choose a creature card name(?:\s+and a creature type)?\.\s*/gi, '');
     }
@@ -2252,6 +2269,8 @@ const Battlefield = {
         oracleText = oracleText.replace(/\blandwalk of the chosen type\b/gi, `${lt.toLowerCase()}walk`)
           .replace(/(?:at the beginning of [^,.]+,\s*)?choose a (?:basic )?land type\.\s*(\w)?/gi, (m, c) => c ? c.toUpperCase() : '');
       }
+      // "Each land of the chosen type has phasing" (Shimmer) → "Each Forest has phasing".
+      oracleText = oracleText.replace(/\b(each )?lands? of the chosen type\b/gi, (m, each) => (each || '') + lt);
       oracleText = oracleText.replace(/\bthe chosen (?:basic land )?type\b/gi, `a ${lt}`);
       oracleText = oracleText.replace(/\bthe basic land type of your choice\b/gi, `a ${lt}`);
       if (/\bchoose a basic land type\b/i.test(oracleText)) {
@@ -2290,6 +2309,13 @@ const Battlefield = {
     if (perm.chosenParity) {
       oracleText = oracleText.replace(/\bprotection from each mana value of the chosen quality\b/gi, `protection from ${perm.chosenParity} mana values`)
         .replace(/\b(with(?:out)?) mana value of (?:the chosen|that) quality\b/gi, `$1 an ${perm.chosenParity} mana value`);
+    }
+    // "Protection from each mana value other than the chosen number" (Haktos); "Basic lands of the first chosen type are the second chosen
+    // type" (Illusionary Terrain). A planeswalker type and what each player chose are read live (GROUP_QUALITIES).
+    if (perm.chosenOption && perm.optionChoice) {
+      if (perm.optionChoice.kind === 'number') oracleText = oracleText.replace(/\bthe chosen number\b/gi, perm.chosenOption);
+      const pair = perm.optionChoice.kind === 'landPair' && perm.chosenOption.split(' to ');
+      if (pair) oracleText = oracleText.replace(/\bbasic lands of the first chosen type are the second chosen type\b/gi, `Each basic ${pair[0]} is a ${pair[1]}`.replace('a Island', 'an Island'));
     }
     // Apply chosen abilities substitution
     if (perm.chosenAbilities) {
@@ -3979,7 +4005,7 @@ const Battlefield = {
     for (const k of Object.keys(perm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) delete perm[k];
     const hadChoice = {};
     for (const [needs, value] of FACE_CHOICE_KEYS) { if (perm[needs]) hadChoice[needs] = perm[value]; delete perm[needs]; delete perm[value]; }
-    delete perm.abilityChoiceCount; delete perm.abilityChoices; delete perm.chosenPlayerNotYou; delete perm.formChoices;
+    delete perm.abilityChoiceCount; delete perm.abilityChoices; delete perm.chosenPlayerNotYou; delete perm.formChoices; delete perm.optionChoice; delete perm.cardNameCount;
     delete perm.originalOracleText;
     this._setFaceChoices(perm, card, resolvedCard.oracle_text || '', resolvedCard.oracle_text || '');
     for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && hadChoice[needs] != null) perm[value] = hadChoice[needs];
@@ -4458,6 +4484,8 @@ const Battlefield = {
     };
     this.permanents.push(pseudoPerm);
     const fakeCard = { name, oracle_text: oracleText, type_line: card.type_line || 'Emblem', colors, cmc: 0 };
+    // ("Choose a creature type. You get an emblem with "Creatures you control of the chosen type …"": the emblem asks, Oko, Shadowmoor Scion.)
+    if (/\bof the chosen type\b/i.test(oracleText)) Object.assign(pseudoPerm, { needsChosenCreatureType: true, chosenCreatureType: null, originalOracleText: oracleText, originalCard: fakeCard });
     const newEffects = parseCardEffects(pseudoPerm, fakeCard);
     this.effects.push(...newEffects);
     this.emblems.push({ card, name, imageUri, permId: emblemId });
@@ -4524,6 +4552,7 @@ const Battlefield = {
       // targetTs / slotTs preserve the ACTUAL layer-ordering timestamp of targeted effects (auras/equipment), which setTarget/setSlottedTarget
       // bump independently of the perm's own timestamp. Without them, restore would rebuild the order from array iteration and silently flip
       // last-timestamp-wins effects (CR 613.7).
+      if (!refPermId) refPermId = (this.getPermById(srcId) || {})._chosenRefPermId || null;   // (Tyrannical Pitlord's chosen creature.)
       return { primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, targetTs, slotTs, copyTargetPermId, refPermId };
     };
 
@@ -4623,6 +4652,7 @@ const Battlefield = {
         chosenAbilities: _ownFace(p).chosenAbilities || null,
         chosenSide: _ownFace(p).chosenSide || null,
         chosenForm: _ownFace(p).chosenForm || undefined,
+        chosenOption: _ownFace(p).chosenOption || undefined,
         chosenParity: _ownFace(p).chosenParity || null,
         chosenPlayerId: _ownFace(p).chosenPlayerId || null,
         linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
@@ -4760,7 +4790,7 @@ const Battlefield = {
       // (id and timestamp: an ability fired from the emblem names it as its source, and its effects keep their place in timestamp order.)
       emblems: (pl.emblems || []).map(em => {
         const ep = em.permId ? this.getPermById(em.permId) : null;
-        return { card: em.card, id: em.permId || null, timestamp: ep ? ep.timestamp : null };
+        return { card: em.card, id: em.permId || null, timestamp: ep ? ep.timestamp : null, chosenCreatureType: (ep && ep.chosenCreatureType) || undefined };
       }),
     }));
 
@@ -4886,6 +4916,7 @@ const Battlefield = {
       if (r.chosenAbilities) this.setChosenAbilities(np.id, r.chosenAbilities);
       if (r.chosenSide) this.setChosenSide(np.id, r.chosenSide);
       if (r.chosenForm) this.setChosenForm(np.id, r.chosenForm);
+      if (r.chosenOption) this.setChosenOption(np.id, r.chosenOption);
       if (r.chosenParity) this.setChosenParity(np.id, r.chosenParity);
       // (A board saved before 2026-12-23 has the chosen player among the target players: Sewer Nemesis.)
       if (r.chosenPlayerId || (r.chosenPlayerId === undefined && r.targetPlayerId)) this.setChosenPlayer(np.id, r.chosenPlayerId || r.targetPlayerId);
@@ -4943,6 +4974,7 @@ const Battlefield = {
         const ne = this.addEmblem(em.card);
         if (!ne) continue;
         if (em.id) idMap[em.id] = ne.id;
+        if (em.chosenCreatureType) this.setChosenCreatureType(ne.id, em.chosenCreatureType);
         if (em.timestamp != null) {
           ne.timestamp = em.timestamp;
           for (const e of this.effects) { if (e.sourceId === ne.id) e.timestamp = em.timestamp; }

@@ -1,0 +1,79 @@
+{
+ "name": "Traveler's Cloak, Shimmer — any land type",
+ "notes": "Landwalk of the chosen type; only lands of it have phasing.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Traveler's Cloak",
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenLandType",
+    "@t",
+    "Island"
+   ]
+  },
+  {
+   "add": "Shimmer",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setChosenLandType",
+    "@s",
+    "Forest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Islandwalk"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Phasing"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Island",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Phasing"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -405,6 +405,31 @@ function _formsOf(text) {
   }
   return forms.length > 1 ? forms : null;
 }
+/* A choice made from a short list as the card enters, with no box of its own kind: a number (Haktos, Talion), a planeswalker type
+   (Deification), two basic land types (Illusionary Terrain), or a word for each player ("each player chooses war or peace", Archangel of
+   Strife: kept as "player_0:war,player_1:peace"). Shapeshifter's "last chosen number" is typed on its row instead (a CDA's amount). */
+function _optionChoiceOf(text) {
+  const t = _stripReminderText(text || '');
+  const line = (t.match(/^[^\n]*\b(?:as|when) [^.\n]*\benters?\b[^.\n]*\bchooses? [^\n]*/im) || [])[0] || '';
+  let m = line.match(/\bchoose a number(?: between (\d+) and (\d+))?\b/i);
+  if (m) return /\blast chosen number\b/i.test(t) ? null : { kind: 'number', label: 'Number', from: m[1] ? +m[1] : 0, to: m[2] ? +m[2] : 20 };
+  m = line.match(/\bchoose ((?:\d+, )+or \d+)\b/i);
+  if (m) return { kind: 'number', label: 'Number', words: m[1].match(/\d+/g) };
+  if (/\bchoose a planeswalker type\b/i.test(line)) return { kind: 'walker', label: 'Planeswalker type' };
+  if (/\bchoose two basic land types\b/i.test(line)) return { kind: 'landPair', label: 'Land types' };
+  m = line.match(/\beach player chooses (\w+) or (\w+)\./i);
+  if (m) return { kind: 'players', label: 'Choice', words: [m[1], m[2]] };
+  return null;
+}
+/* What its box offers. */
+function _optionWords(choice) {
+  if (choice.words) return choice.words;
+  if (choice.kind === 'number') return Array.from({ length: choice.to - choice.from + 1 }, (_, i) => String(choice.from + i));
+  if (choice.kind === 'walker') return [...TypeCatalog.officialList('planeswalker')].sort();
+  const basics = Object.keys(BASIC_LAND_MANA);
+  return basics.flatMap(a => basics.filter(b => b !== a).map(b => `${a} to ${b}`));
+}
+
 /* What a permanent became as it entered, as the card it is now (its own, or the one it entered as a copy of), or null. */
 function _chosenFormOf(perm) {
   return (perm && !perm.isFaceDown && perm.chosenForm && (perm.formChoices || []).find(f => f.words === perm.chosenForm)) || null;

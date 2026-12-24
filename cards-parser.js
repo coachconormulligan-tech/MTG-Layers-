@@ -1122,8 +1122,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       (_, pre, noun, verb) => `${pre}It ${verb}`);
     // "Whenever a creature attacks this turn, it gets +1/+0 until end of turn for each creature card put into your graveyard this way."
     // (Song of Blood; Ondu Rising; Battle Cry for blockers): the creatures that attacked are picked, from those marked attacking on the
-    // board as it is now (_pickFromLiveBoard), since they attack after the spell has resolved.
+    // board as it is now (_pickFromLiveBoard), since they attack after the spell has resolved. (Not beside another target, Ondu Rising's land
+    // when its awaken cost was paid: _laterCombatants.)
     oracleRaw = oracleRaw.replace(/(^|\n|\.\s+)Whenever a creature (attacks|blocks) this turn, it (gets|gains)\b/gi, (_, pre, how, verb) => {
+      if (/\btarget\b|^awaken\b/im.test(oracleRaw)) return _;
       permanent._pickFromLiveBoard = permanent._nonTargetingSelection = true;
       return `${pre}Any number of target ${how.toLowerCase() === 'attacks' ? 'attacking' : 'blocking'} creatures each ${verb.replace(/s$/, '')}`;
     });
@@ -1141,6 +1143,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       });
     oracleRaw = _nameSpellsPlayer(oracleRaw);
     if (permanent.isSpell) oracleRaw = _nameTheGroupMeant(oracleRaw, permanent);
+    oracleRaw = _laterCombatants(oracleRaw);
     if (permanent.isSpell) oracleRaw = _writeAlternativeCosts(oracleRaw);
     // "Each player may put two +1/+1 counters on a creature they control. If a player does, creatures that player controls can't attack you"
     // (Orzhov Advokist): each opponent may, so each is asked about.
@@ -2072,6 +2075,19 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
   // ("… it becomes your choice of a 3/3 creature with flying, …": what it becomes is read live, _formsOf.)
   if (!permanent.isSpell && !permanent.isManualEffect) oracle = oracle.replace(_FORM_LINE_RE, 'As this card enters, choose.');
+  // (No landwalk before the land type is chosen: Traveler's Cloak, Giant Slug.)
+  oracle = oracle.replace(/\b(ha(?:s|ve)|gains?) landwalk of the chosen type\b/gi, '$1 no landwalk yet');
+  // "As this Aura enters, choose a creature. Enchanted creature is a copy of the chosen creature" (Metamorphic Alteration): the copy picker.
+  oracle = oracle.replace(/^(As this [^.\n]* enters, )choose an? (creature|permanent)\.([^]*?)\b(Enchanted (?:creature|permanent)) is a copy of the chosen \2\b/im, '$1choose.$3$4 becomes a copy of a $2');
+  // "As this creature enters, choose another creature you control" / "When Zenos yae Galvus enters, choose a creature an opponent controls",
+  // then "the chosen creature": the reference picker, on the card, or on the ability when that is what chooses.
+  {
+    const chooses = /\bas this [^.\n]* enters, (?:you may )?choose (?:an?|(another)) ((?:[a-z]+ )?(?:creature|permanent)\b[^.\n]*)\./i.exec(oracle)
+      || (permanent.isManualEffect && /^choose (?:an?|(another)) ((?:[a-z]+ )?(?:creature|permanent)\b[^.\n]*)\./i.exec(oracle));
+    if (chooses && /\bthe chosen (?:creature|permanent)\b/i.test(oracle.slice(chooses.index + chooses[0].length))) {
+      permanent._refPick = { filter: chooses[2].trim().toLowerCase(), isTarget: false, excludeSource: !!chooses[1], live: true, label: 'Chosen ' + (/^\w+/.exec(chooses[2].match(/creature|permanent/i)[0])[0].toLowerCase()) };
+    }
+  }
   let _isModalSpell = false;
   const _modalModeLineMap = new Map(); // cleaned line index → modal mode index (0-based)
   const _modalHeaderLines = [];        // the header lines dropped below, in order (read only by the sweep's line check)
@@ -3576,7 +3592,6 @@ function parseCardEffects(permanent, card, opts = {}) {
       // (The line-condition pass may already have taken "as long as … on it" out, leaving "For,".)
       llSubject = stripDurationPrefix(llSubject).replace(/^for,\s*/i, '');
       // Nothing happens until the name is chosen.
-      if (/\bthe chosen name\b/i.test(llSubject)) continue;
       let llName = null;
       const llNamed = llSubject.match(/^(.+?)\s+named\s+(.+)$/i);
       if (llNamed) { llSubject = llNamed[1].trim(); llName = llNamed[2].trim().toLowerCase(); }
@@ -7473,6 +7488,15 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "Enchanted creature can't become untapped" (Blossombind, Frozen in Ice; Spider-Woman, Secret Agent's target): whatever would untap it,
     // not only its controller's untap step.
     for (const m of oracle.matchAll(/\b(?:can't|cannot) (?:become|be) untapped\b/gi)) _ruleHits.push({ m, kind: 'cantUntap' });
+    // "… can be the targets of spells and abilities [you control] as though they didn't have hexproof" (Nowhere to Run, Detection Tower).
+    for (const m of oracle.matchAll(/\bcan be the targets? of spells and abilities( you control| controlled by target player)? as though (?:it|they) didn't have (hexproof|shroud)\b/gi)) _ruleHits.push({ m, kind: 'targetable' });
+    // "Activated abilities of artifacts can't be activated" (Stony Silence, Cursed Totem), "… of sources with the chosen name …" (Pithing
+    // Needle), "… of the chosen permanent …" (Scheming Fence).
+    for (const m of oracle.matchAll(/\b(activated|loyalty) abilities of ([^.;:\n"']+?) can't be activated( unless they(?:'re| are) mana abilities)?/gi)) {
+      if (/^(?:that|those)\b/i.test(m[2])) continue;
+      const hit = [m[0], undefined, m[2].replace(/^sources\b/i, 'permanents'), m[1], '', m[3]];
+      _ruleHits.push({ m: Object.assign(hit, { index: m.index }), kind: 'activate', on: hit[2], group: true });
+    }
     // "… and its activated abilities can't be activated" (Arrest), "Enchanted creature's activated abilities can't be activated" (Stupefying
     // Touch), "Its activated abilities can't be activated for as long as it remains tapped" (Braided Net). Not what a countered or targeted
     // ability belongs to (Interdict, Trickbind): the board does not say.
@@ -7564,6 +7588,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         rule = `Doesn't untap during ${tail}`;
       } else if (hit.kind === 'counters') {
         rule = `Can't have ${hit.counterKind ? hit.counterKind.toLowerCase() + ' ' : ''}counters put on it`;
+      } else if (hit.kind === 'targetable') {
+        rule = `Can be targeted${!cantMatch[1] ? '' : /you/i.test(cantMatch[1]) ? ' by you' : ' by the picked player'} as though it didn't have ${cantMatch[2].toLowerCase()}`;
       } else if (hit.kind === 'cantUntap') {
         rule = `Can't become untapped`;
       } else if (hit.kind === 'activate') {
@@ -7594,7 +7620,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "You may have target creature block it this turn if able" (Giant Ambush Beetle).
       if (hit.kind === 'must') subj = subj.replace(/^(?:you may\s+)?have\s+/i, '');
       // "The chosen creatures attack if able" (Oracle en-Vec): not on the board.
-      if (hit.kind !== 'cant' && /\bchosen\b/i.test(subj)) continue;
+      if (hit.kind !== 'cant' && !hit.group && /\bchosen\b/i.test(subj)) continue;
       // A fired ability may still carry its cost ("{U}: This creature can't be blocked this turn").
       subj = subj.replace(/^[^:]*:\s*/, '');
       subj = stripDurationPrefix(subj).replace(/^this turn(?: and next turn)?,\s*/i, '');
@@ -7678,6 +7704,12 @@ function parseCardEffects(permanent, card, opts = {}) {
       const params = { ability: rule, isTrait: true, traitOnly: true, traitPlayers: true };
       if (hit.kind === 'counters') params.cantHaveCounters = [hit.counterKind ? hit.counterKind.toLowerCase() : 'all'];
       if (hit.kind === 'cantUntap') params.cantUntap = true;
+      if (hit.kind === 'targetable') {
+        params.targetableDespite = { keyword: cantMatch[2].toLowerCase(), by: !cantMatch[1] ? null : /you/i.test(cantMatch[1]) ? 'you' : 'picked' };
+        if (params.targetableDespite.by === 'picked') permanent._targetsChosenPlayer = true;
+        // (A player's own hexproof is not on the board: "Your opponents and permanents your opponents control …", Kaya.)
+        subj = subj.replace(/^your opponents and /i, '');
+      }
       if (about) {
         params.aboutPicked = true;
         if (!effects.some(e => e._ruleObject)) {
@@ -7687,7 +7719,7 @@ function parseCardEffects(permanent, card, opts = {}) {
             { _oraclePos: about.at, _tapMarker: true, _ruleObject: true, targetRestriction: whom.fn || null, _notTargeted: about.chosen || undefined });
         }
       }
-      const ruleDesc = hit.kind === 'activate' ? `${/^(?:it|they)$/i.test(subj) ? (/^it$/i.test(subj) ? 'Its' : 'Their') : subj.charAt(0).toUpperCase() + subj.slice(1) + (/s$/i.test(subj) ? "'" : "'s")} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`
+      const ruleDesc = hit.group ? cantMatch[0].replace(/\bpermanents (?=with the chosen)/i, 'sources ') + '.' : hit.kind === 'activate' ? `${/^(?:it|they)$/i.test(subj) ? (/^it$/i.test(subj) ? 'Its' : 'Their') : subj.charAt(0).toUpperCase() + subj.slice(1) + (/s$/i.test(subj) ? "'" : "'s")} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`
         : hit.kind === 'lure' ? `All creatures able to block ${subj} do so.`
         : hit.kind === 'counters' ? `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1).replace(/\bit$/, hit.on || /\bthem$/i.test(cantMatch[0]) ? 'them' : 'it')}.`
         : `${subj.charAt(0).toUpperCase() + subj.slice(1)} ${rule.charAt(0).toLowerCase() + rule.slice(1)}.`;

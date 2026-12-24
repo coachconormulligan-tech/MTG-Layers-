@@ -1,0 +1,74 @@
+{
+ "name": "Starlight Spectacular — one more for each creature chosen before it",
+ "notes": "The order they are picked in.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "a"
+  },
+  {
+   "add": "Starlight Spectacular",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@z",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@z",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@z",
+    2,
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  }
+ ]
+}

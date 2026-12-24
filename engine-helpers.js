@@ -139,6 +139,7 @@ function snapshotState(state) {
     cantHave: state.cantHave ? state.cantHave.slice() : null,
     cantHaveCounters: state.cantHaveCounters ? state.cantHaveCounters.slice() : null,
     cantUntap: state.cantUntap ? state.cantUntap.slice() : null,
+    targetableDespite: state.targetableDespite ? state.targetableDespite.slice() : null,
     oracleTextModified: state.oracleTextModified || false,
     copySource: state.copySource || null,
     copied: state.copied || null,
@@ -221,6 +222,10 @@ function _resolveTraitText(ab, effect, state) {
   // Detained until the detaining player's next turn (CR 701.35a).
   if (ab === 'Detained') return `Detained by ${name(srcCtrl)}`;
   if (!effect.params.traitPlayers) return ab;
+  if (/ by the picked player\b/.test(ab)) {
+    const who = (Battlefield.getPermById(effect.sourceId) || {})._targetPlayerId;
+    return who ? ab.replace('the picked player', name(who)) : null;
+  }
   // "Target creature blocks target creature this turn if able" (Hunt Down), "… attacks target opponent this turn if able" (Dulcet Sirens): whom
   // is picked beside it, and until it is there is no rule.
   if (effect.params.aboutPicked) {

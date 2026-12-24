@@ -1,0 +1,56 @@
+{
+ "name": "Illusionary Terrain — two basic land types",
+ "notes": "Basic lands of the first are the second.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Taiga",
+   "as": "t"
+  },
+  {
+   "add": "Illusionary Terrain",
+   "as": "x"
+  },
+  {
+   "call": [
+    "setChosenOption",
+    "@x",
+    "Forest to Island"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Island",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Taiga",
+   "final": {
+    "subtypes": [
+     "Mountain",
+     "Forest"
+    ]
+   }
+  }
+ ]
+}

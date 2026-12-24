@@ -1537,6 +1537,7 @@ function buildAppliesToFromText(filterText) {
     const innerFn = _result.fn;
     _result.fn = (p, allStates, effectCtrl, sourceId) => test(p, allStates, effectCtrl, sourceId) && innerFn(p, allStates, effectCtrl, sourceId);
     if (innerFn._byPT) _result.fn._byPT = true;
+    if (innerFn._liveGroup) _result.fn._liveGroup = true;
     if (innerFn._shareWith) _result.fn._shareWith = innerFn._shareWith;   // (who it shares a type or color with: engine-deps.js)
   };
   if (_namedM && _result.fn && !_result.isSelf) {
@@ -1768,11 +1769,40 @@ const GROUP_QUALITIES = [
       return vals.length > 0 && v != null && v === (most ? Math.max(...vals) : Math.min(...vals));
     }, m[3] === 'mana value' ? {} : { _byPT: true });
   }, 1],
+  // What the source's controller chose as it entered, read live; nobody until then (CR 607.5a). "Permanents with the chosen name" (Pithing
+  // Needle), "all creatures with a name chosen for this enchantment" (Day of the Moon), "planeswalkers you control of the chosen type"
+  // (Deification), "creatures controlled by players who chose war" (Archangel of Strife).
+  [/^(.+?) with (?:the chosen name|a name chosen for this \w+)$/, () => (st, all, ctrl, srcId) => _chosenOf(srcId, 'chosenCardName').split(';').some(n => n.trim() && _stateHasName(st, n.trim())), 1],
+  [/^(planeswalkers?(?: you control)?) of the chosen type$/, () => (st, all, ctrl, srcId) => (st.subtypes || []).includes(_chosenOf(srcId, 'chosenOption')), 1],
+  [/^(lands?(?: you control)?) of the chosen type$/, () => () => false, 1],
+  [/^(.+?) controlled by players who chose (\w+)$/, (m) => (st, all, ctrl, srcId) => _chosenOf(srcId, 'chosenOption').split(',').includes(`${st.controller}:${m[2]}`), 1],
+  // "Creatures you control that come to enter gain haste" (_laterCombatants): what entered after the spell was cast.
+  [/^(.+?) that come to enter$/, () => Object.assign((st, all, ctrl, srcId) => {
+    const it = Battlefield.getPermById(st.permId), src = Battlefield.getPermById(srcId);
+    return !!(it && src) && it.timestamp > src.timestamp;
+  }, { _liveGroup: true }), 1],
+  // "Creatures that come to be attacking you" (_laterCombatants): judged on the board as it is, not as the ability resolved.
+  [/^(.+?) that come to be ((?:attacking|blocking)(?: you| your opponents)?)$/, (m, inner) => {
+    const who = m[2].split(' '), to = who.slice(1).join(' '), trait = who[0] === 'attacking' ? 'Attacking' : 'Blocking';
+    return Object.assign((st, all, ctrl) => (st.traits || []).includes(trait) && (!to || (_attackedPlayerId(st) === ctrl) === (to === 'you')), { _liveGroup: true });
+  }, 1],
+  // "Creatures other than this creature and the chosen creature get -2/-2" (Zenos yae Galvus): nobody until it is chosen.
+  [/^(.+?) other than (?:this [\w-]+|it) and the chosen (?:creature|permanent)$/, () => Object.assign((st, all, ctrl, srcId) =>
+    !!_chosenRefOf(srcId) && !_isChosenRef(st, all, srcId) && (st.permId || _permIdOfState(all, st)) !== _realSourceId(srcId), { _chosenRef: true }), 1],
   // "Each creature you control of the chosen type other than this Vehicle" (Lifecraft Engine).
   [/^(.+?) other than this [\w-]+$/, () => (st, all, ctrl, srcId) => (st.permId || _permIdOfState(all, st)) !== _realSourceId(srcId), 1],
   // "Each other creature with the same name as this creature" (Cylian Sunsinger).
   [/^(.+?) with the same name as this [\w-]+$/, () => (st, all, ctrl, srcId) => { const src = (all || Battlefield.getAllFinalStates()).get(_realSourceId(srcId)); return !!src && !!src.name && _stateHasName(st, src.name); }, 1],
 ];
+
+/* The permanent chosen for a card as it entered, or for the ability that was fired (an ability of the card keeps what the card had). */
+function _chosenRefOf(srcId) {
+  const own = Battlefield.getPermById(srcId);
+  if (own && own._chosenRefPermId) return own._chosenRefPermId;
+  return own && own._refPick ? null : (Battlefield.getPermById(_realSourceId(srcId)) || {})._chosenRefPermId || null;
+}
+function _isChosenRef(st, all, srcId) { const id = _chosenRefOf(srcId); return !!id && (st.permId || _permIdOfState(all, st)) === id; }
+function _chosenOf(srcId, key) { const src = Battlefield.getPermById(_realSourceId(srcId)); return String((src && src[key]) || ''); }
 
 function _groupQuality(raw) {
   raw = raw.replace(/^(?:each|all) /, '');
@@ -1785,6 +1815,8 @@ function _groupQuality(raw) {
     const words = raw.replace(m[at], '').trim();
     const fn = (...args) => inner.fn(...args) && test(...args);
     if (test._byPT || inner.fn._byPT) fn._byPT = true;
+    if (test._chosenRef) fn._chosenRef = true;
+    if (test._liveGroup) fn._liveGroup = true;
     if (inner.fn._shareWith) fn._shareWith = inner.fn._shareWith;
     return { ...inner, fn, desc: at === 1 ? `${inner.desc} ${words}` : inner.desc.replace('Applies to: ', `Applies to: ${words} `) };
   }
@@ -1795,6 +1827,10 @@ function _buildAppliesToFromTextInner(filterText) {
   // "Creatures your team controls" (Sylvia Brightspear): the site has no teams. "Lands on the battlefield and land cards in graveyards" (Tomik):
   // the cards have no traits.
   filterText = filterText.replace(/\byour team controls\b/gi, 'you control').replace(/ on the battlefield(?: and [\w ]+ cards in graveyards)?$/i, '');
+  // "The chosen creature" (Tyrannical Pitlord, Dauntless Bodyguard): the one picked with the reference picker, read live; nobody until then.
+  if (/^the chosen (?:creature|permanent|artifact|land|enchantment|planeswalker)$/i.test(filterText.trim())) {
+    return { isSelf: false, isTargeted: false, fn: Object.assign((st, all, ctrl, srcId) => _isChosenRef(st, all, srcId), { _chosenRef: true }), desc: 'Applies to: the chosen permanent' };
+  }
   const _quality = _groupQuality(filterText.toLowerCase().trim());
   if (_quality) return _quality;
   // "Target creature that attacked you this turn" (Jabari's Influence), "… that attacked / blocked

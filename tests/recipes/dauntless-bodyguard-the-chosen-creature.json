@@ -1,0 +1,63 @@
+{
+ "name": "Dauntless Bodyguard — the creature chosen as it entered",
+ "notes": "Its ability gives it to that creature alone, and still does once the Bodyguard is gone.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Air Elemental",
+   "controller": "p2",
+   "as": "o"
+  },
+  {
+   "add": "Dauntless Bodyguard",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setRefPerm",
+    "@d",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@d",
+   "activated": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@d"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Indestructible"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

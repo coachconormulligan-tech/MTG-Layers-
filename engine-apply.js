@@ -459,6 +459,13 @@ function applyEffect(state, effect, context) {
           state.cantUntap = [...(state.cantUntap || []), { by: _effectCardName(effect, effect._allStates) }];
           if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
         }
+        // "Can be the target … as though it didn't have hexproof": noted for the target pickers (_targetableDespite).
+        if (P.targetableDespite) {
+          const srcPerm = Battlefield.getPermById(effect.sourceId), { keyword, by } = P.targetableDespite;
+          const who = by === 'you' ? (srcPerm && srcPerm.controller) || getEffectControllerId(effect, effect._allStates) : by ? (srcPerm && srcPerm._targetPlayerId) : null;
+          if (by && !who) break;   // (No player picked yet: Autumn Willow.)
+          state.targetableDespite = [...(state.targetableDespite || []), { keyword, by: who }];
+        }
         // "Can't become suspected" (Airtight Alibi): a later suspect effect does nothing; one already suspected stays so.
         if (ab === 'Suspected' && !state.traits.includes(ab) && state.traits.includes("Can't become suspected")) { changes.push('Not suspected: it can\'t become suspected'); break; }
         const trait = _resolveTraitText(ab, effect, state);

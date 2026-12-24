@@ -1,0 +1,84 @@
+{
+ "name": "Pithing Needle, Stony Silence, Linvala — activated abilities can't be activated",
+ "notes": "The box is offered; only permanents with the name are named, and a group without a name.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Llanowar Elves",
+   "controller": "p2",
+   "as": "c"
+  },
+  {
+   "add": "Sol Ring",
+   "controller": "p2",
+   "as": "s"
+  },
+  {
+   "add": "Pithing Needle",
+   "as": "n"
+  },
+  {
+   "call": [
+    "setChosenCardName",
+    "@n",
+    "Llanowar Elves"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Activated abilities can't be activated unless they're mana abilities"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Llanowar Elves",
+   "of": "player_1",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Activated abilities can't be activated unless they're mana abilities"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Activated abilities can't be activated unless they're mana abilities"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Activated abilities can't be activated unless they're mana abilities"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "name": "Metamorphic Alteration — a copy of the chosen creature",
+ "notes": "The Aura has a copy list.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Metamorphic Alteration",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@b"
+   ]
+  },
+  {
+   "copy": [
+    "@m",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "name": "Hill Giant",
+    "subtypes": [
+     "Giant"
+    ],
+    "colors": [
+     "R"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "name": "Petrified Hamlet — only lands with the chosen name",
+ "notes": "The name chosen as it enters says which lands get the ability.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Petrified Hamlet",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setChosenCardName",
+    "@h",
+    "Island"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Island",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{T}: Add {C}."
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Activated abilities can't be activated unless they're mana abilities"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "{T}: Add {C}."
+     ]
+    },
+    "traits": {
+     "$excludes": [
+      "Activated abilities can't be activated unless they're mana abilities"
+     ]
+    }
+   }
+  }
+ ]
+}

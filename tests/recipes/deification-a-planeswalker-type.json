@@ -1,0 +1,47 @@
+{
+ "name": "Deification — a planeswalker type",
+ "notes": "Only your planeswalkers of the chosen type have hexproof.",
+ "steps": [
+  {
+   "add": "Jace Beleren",
+   "as": "j"
+  },
+  {
+   "add": "Chandra Nalaar",
+   "as": "c"
+  },
+  {
+   "add": "Deification",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setChosenOption",
+    "@d",
+    "Jace"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Jace Beleren",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Chandra Nalaar",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Hexproof"
+     ]
+    }
+   }
+  }
+ ]
+}
