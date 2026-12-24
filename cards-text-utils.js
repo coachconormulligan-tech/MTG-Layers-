@@ -1398,6 +1398,18 @@ function extractTargetInfo(filterText) {
 /* [END: TARGET-EXTRACT] */
 
 function buildAppliesToFromText(filterText) {
+  // "Target Aura attached to a creature" (Autumn-Tail, Crown of the Ages), "… attached to a creature or land" (Enchantment Alteration), "…
+  // that's attached to a permanent" (Aura Graft): what it is attached to, read off the board.
+  const _on = /\b(aura|equipment)(?:\s+that(?:['\u2019]s|\s+is))?\s+attached\s+to\s+a\s+(creature or land|creature|land|permanent)\b/i.exec(filterText);
+  if (_on) {
+    const built = buildAppliesToFromText(filterText.replace(_on[0], _on[1])), kinds = _on[2].toLowerCase().split(' or ').map(capitalizeFirst), inner = built.fn;
+    built.fn = (st, states, ...more) => {
+      if (inner && !inner(st, states, ...more)) return false;
+      const host = Battlefield._attachedTargetOf(st.permId || _permIdOfState(states, st)), hostFs = host && states && states.get(host);
+      return !!hostFs && (kinds[0] === 'Permanent' || kinds.some(k => (hostFs.types || []).includes(k)));
+    };
+    return built;
+  }
   // "You and permanents you control gain hexproof" (Veil of Summer, Heroic Intervention-style):
   // the player half is not a layer effect, so only the permanent half is filtered on.
   filterText = filterText.replace(/^\s*you\s+and\s+(?=\S)/i, '');
@@ -2943,6 +2955,7 @@ function triggerIf(sourcePermId, fullText, states) {
   // ("a creature named Keeper of Kookus": the card's own name inside another, written "this card" in its text.)
   const words = clause.words.replace(/\b(named [^,]*?)this card\b/i, (m, a) => a + ((Battlefield.getPermById(sourcePermId) || {}).name || 'this card'));
   const about = /^when(?:ever)? (?:enchanted|equipped|fortified) /i.test(line) ? 'attached'
+    : /^when(?:ever)? this \w+ or another /i.test(line) ? 'other'   // (Cass: whichever of them died.)
     : /^(?:at |when(?:ever)? (?:this |he |she |it ))/i.test(line) ? 'source' : 'other';
   // ("Whenever a permanent you control is turned face up, if it's a creature, it gets +2/+2": the pick offers creatures.)
   if (about === 'other' && /^it(?:'s| is) an? (?:creature|permanent)$/i.test(words)) return { words, holds: true };

@@ -1,0 +1,38 @@
+{
+ "name": "Winter Soldier, Icy Assassin: \"Then you may attach an Equipment you control to him\"",
+ "notes": "He is on the battlefield again as the ability resolves.",
+ "steps": [
+  {
+   "add": "Winter Soldier, Icy Assassin",
+   "as": "t"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "h"
+  },
+  {
+   "fire": "@t",
+   "activated": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Winter Soldier, Icy Assassin",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Equipped"
+     ]
+    }
+   }
+  }
+ ]
+}

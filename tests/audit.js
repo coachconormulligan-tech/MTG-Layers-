@@ -309,6 +309,9 @@ function offBattlefieldTrigger(fullText) {
    that names more than one target, or "up to N target …", is read by classifyTargets: it can be a
    singular unit too (one target the site models, the others one-shot), or { targets: [...] }. */
 function classifyUnitText(text) {
+  // ("Target creature … gains indestructible … and attach an Equipment that was attached to this card to that creature", Zack Fair: two pickers, tried
+  // by the attaching unit.)
+  if (/\battach an equipment that was attached to this card\b/i.test(text)) return { skip: 'attach-what-was-on-it' };
   const r = classifyUnitText0(text);
   if (r.skip) { const pg = classifyPlayerGroup(text); if (pg) return pg; }
   return r;
@@ -2194,6 +2197,10 @@ function auditUnit(ctx, u, fire) {
     if (u.attachTo) ctx = addAttachToWitnesses(ctx, u);
     if (u.attachOther) ctx = addAttachOtherWitnesses(ctx, u);
     if (u.attachMany) ctx = addAttachManyWitnesses(ctx, u);
+    if (u.attachAny) {
+      ctx = addAttachAnyWitnesses(ctx, u);
+      Object.defineProperty(u, 'attachedBefore', { value: JSON.stringify(Battlefield.permanents.filter(p => !p.isManualEffect && !p.isSpell).map(p => [p.id, Battlefield._attachedTargetOf(p.id) || null])), enumerable: false });
+    }
     // (Not for a mode of a modal spell: it was cast, and its board taken, before them.)
     if ((u.exchange || u.selfCopy) && u.modeIndex === undefined) ctx = addTargetingWitnesses(ctx);
     if (u.textChange && u.modeIndex === undefined) ctx = addTextChangeWitnesses(ctx);
@@ -2210,7 +2217,7 @@ function auditUnit(ctx, u, fire) {
       return { audited: true };
     }
     if (ROUNDTRIP) { roundTripUnit(u, id); return { audited: true }; }
-    try { return u.textChange ? auditFiredTextChange(ctx, u, id) : u.selfCopy ? auditFiredSelfCopy(ctx, u, id) : u.exchange ? auditFiredExchange(ctx, u, id) : u.attachPair ? auditFiredAttachPair(ctx, u, id) : u.attachOther ? auditFiredAttachOther(ctx, u, id) : u.attachMany ? auditFiredAttachMany(ctx, u, id) : u.modePair ? auditFiredModePair(ctx, u, id) : u.playerGroup ? auditFiredPlayerGroup(ctx, u, id) : u.targets ? auditFiredTargets(ctx, u, id) : auditFired(ctx, u, id); }
+    try { return u.attachAny ? auditFiredAttachAny(ctx, u, id) : u.textChange ? auditFiredTextChange(ctx, u, id) : u.selfCopy ? auditFiredSelfCopy(ctx, u, id) : u.exchange ? auditFiredExchange(ctx, u, id) : u.attachPair ? auditFiredAttachPair(ctx, u, id) : u.attachOther ? auditFiredAttachOther(ctx, u, id) : u.attachMany ? auditFiredAttachMany(ctx, u, id) : u.modePair ? auditFiredModePair(ctx, u, id) : u.playerGroup ? auditFiredPlayerGroup(ctx, u, id) : u.targets ? auditFiredTargets(ctx, u, id) : auditFired(ctx, u, id); }
     catch (e) { u.findings.push({ check: 'check2', code: 'crash', error: errInfo('audit', e) }); return { audited: true }; }
   });
 }
@@ -2708,6 +2715,75 @@ function addAttachToWitnesses(ctx, u) {
   Battlefield.activePlayerId = 'player_0';
   Battlefield._invalidate();
   return Object.assign({}, c1, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard(), universe: c1.universe.concat(added) });
+}
+
+/* ─── Any other "attach … to …" ───
+   ("Attach all Auras enchanting target permanent to another permanent" — Glamer Spinners; "you may attach that Equipment to target creature you
+   control" — Hammer of Nazahn; "attach this Aura to a creature you control" — Breath of Fury.) A unit beside the text's own: with Auras and
+   Equipment on and beside my creature, theirs and my land, everything the site asks answered Yes and its lists tried in every combination of
+   their first few entries, something must become attached somewhere else (attach-nothing), and removing the ability must put it back
+   (attach-not-undone). Left out: what the ability makes (a token, a manifest), an Aura on a graveyard card or a player, "for each". */
+function attachesSomething(text) {
+  const t = String(text || '').replace(/’/g, "'").replace(/["“][^"”]*["”]/g, '').replace(/\([^)]*\)/g, '');
+  const m = /\battach(?:es)? (?!to\b)([^.;]*?) to ([^.;,]+)/i.exec(t);
+  if (!m || /\b(?:player|opponent|opponents|you)\s*$/i.test(m[2]) || /\b(?:player|opponent)\b/i.test(m[2].split(' ').slice(0, 3).join(' ')) || /\bopponents\b|\bcards? in a graveyard\b/i.test(m[2])) return false;
+  const before = t.slice(0, m.index);
+  return !/\b(?:creates?|manifests?|cloaks?|amass(?:es)?|incubate|transform)\b|\bfor each\b[^.]*$|\benchanted creature card\b|\bcreature cards?\b[^"]*\bbattlefield\b/i.test(before) && !/\btokens?\b/i.test(m[0]);
+}
+function addAttachAnyWitnesses(ctx, u) {
+  const c1 = addAttachPairWitnesses(ctx), added = [];
+  const byRole = (role) => [...roleOf.keys()].find(k => roleOf.get(k) === role && Battlefield.getPermById(k));
+  const put = (name, typeLine, text, who, role, on, extra) => {
+    const pl = Battlefield.players[who].id;
+    Battlefield.activePlayerId = pl;
+    const p = Battlefield.addPermanent(Object.assign({ name, layout: 'normal', type_line: typeLine, oracle_text: text, mana_cost: '{1}', cmc: 1,
+      colors: [], color_identity: [], keywords: [] }, extra || {}), { suppressPrompt: true, controller: pl, owner: pl });
+    roleOf.set(p.id, role);
+    added.push(p);
+    if (on) Battlefield._attachPermTo(p.id, on);
+    return p.id;
+  };
+  const kind = /\bto an? ([A-Z][a-z]+) you control\b/.exec(u.text);
+  if (kind) put('Audit Bearer', 'Creature — ' + kind[1], '', 0, 'your ' + kind[1], null, { power: '2', toughness: '2' });
+  const land = put('Audit Grove', 'Land', '', 0, 'your land with an Aura'), src = Battlefield.getPermById(ctx.sourceId);
+  put('Audit Glade', 'Land', '', 0, 'your other land');
+  put('Audit Moss', 'Enchantment — Aura', 'Enchant land', 0, 'your aura on a land', land);
+  put('Audit Hilt', 'Artifact — Equipment', 'Equipped creature gets +1/+0.\nEquip {1}', 0, 'your equipment on a creature', byRole('your bear'));
+  put('Audit Pommel', 'Artifact — Equipment', 'Equipped creature gets +1/+0.\nEquip {1}', 1, "opponent's equipment on a creature", byRole("opponent's zombie"));
+  if (src && (src.printedTypes || []).includes('Creature')) put('Audit Strap', 'Artifact — Equipment', 'Equipped creature gets +1/+0.\nEquip {1}', 0, 'your equipment on the card', src.id);
+  // (The card itself, an Aura, on what its trigger is about.)
+  if (src && (src.printedSubtypes || []).includes('Aura') && !Battlefield._attachedTargetOf(src.id)) Battlefield._attachPermTo(src.id, /\benchant(?:ed)? land\b/i.test((src.oracleText || '')) ? land : byRole('your bear'));
+  Battlefield.activePlayerId = 'player_0';
+  Battlefield._invalidate();
+  return Object.assign({}, c1, { preStates: Battlefield.getAllFinalStates(), before: summarizeBoard(), universe: c1.universe.concat(added) });
+}
+function auditFiredAttachAny(ctx, u, id) {
+  const finding = (code, extra) => u.findings.push(Object.assign({ check: 'check1', code }, extra || {}));
+  const pseudo = Battlefield.getPermById(id);
+  for (let n = 1; n <= 6; n++) if (pseudo['additionalCostLabel' + (n > 1 ? n : '')]) Battlefield.setAdditionalCostPaid(id, true, n);
+  if (pseudo.hasXValue) Battlefield.setXValue(id, 5);
+  const where = () => JSON.stringify(Battlefield.permanents.filter(p => !p.isManualEffect && !p.isSpell).map(p => [p.id, Battlefield._attachedTargetOf(p.id) || null]));
+  const was = u.attachedBefore, fs = Battlefield.getAllFinalStates().get(id), pk = getTargetPickerKind(id, fs);
+  u.pickerKind = pk.kind;
+  const lists = rtPickerOpts(pk).map(x => x[1]);
+  if (pk.many) lists.push({ kind: 'multi', slotIndex: 0 });
+  const pick = (o, t) => { applyPick(id, o, t); Battlefield._invalidate(); };
+  let moved = where() !== was, tried = 0;
+  const walk = (i) => {
+    if (moved || i >= Math.min(lists.length, 3)) return;
+    for (const c of ((getTargetCandidates(id, lists[i]) || {}).candidates || []).slice(0, 12)) {
+      pick(lists[i], c.id); tried++;
+      if (where() !== was) { moved = true; return; }
+      walk(i + 1);
+      if (moved) return;
+    }
+  };
+  walk(0);
+  u.check1 = { noTarget: [], perTarget: [], attached: moved, tried };
+  if (!moved) finding('attach-nothing', { tried });
+  Battlefield.removePermanent(id);
+  if (moved && where() !== was) finding('attach-not-undone', { examples: [{ target: 'the ability removed', others: [] }], count: 1 });
+  return { audited: true };
 }
 
 /* ─── "Attach target Equipment you control to target creature you control" ───
@@ -4974,12 +5050,20 @@ function auditFace(card, faceIndex) {
   /* Spells: the unit is the spell itself. */
   // (A quoted ability's target is a unit of auditQuoted, from the permanent that gets the quote.)
   const quotedLater = () => { try { auditQuoted(card, faceIndex, rec, face, isSpell); } catch (e) { rec.errors.push(errInfo('quoted', e)); } };
+  // (Beside the text's own unit, and only when that one is no attach unit.)
+  const attachAny = (kind, index, label, text, cls, fire, whole) => {
+    if (ROUNDTRIP || cls.attach || cls.attachTo || cls.attachPair || cls.attachOther || cls.attachMany || !attachesSomething(text) || /\battacks alone\b/i.test(whole || '')) return;
+    const u = newUnit(kind, index, (label ? label + ', ' : '') + 'attaching', text, {});
+    u.attachAny = true;
+    run(u, fire);
+  };
   if (isSpell) {
     const text = stripReminder(face.oracle_text || '');
     if (perm.isModalSpell) { auditModes(rec, perm, ctx, run, skip, text); quotedLater(); return rec; }
     // ("Attach any number of Equipment …" goes on: its Auras and Equipment to pick are the audit's witnesses.)
     if (ROUNDTRIP && !classifyAttachMany(text, '', 'spell')) { run(newUnit('spell', undefined, '', text, {}), () => perm); quotedLater(); return rec; }
     const cls = classifyAttachMany(text, '', 'spell') || classifyAttachOther(text, '', 'spell') || classifyUnitText(text);
+    attachAny('spell', undefined, '', text, cls, () => { Battlefield.removePermanent(perm.id); return addAuditedCard(card, faceIndex, true); });
     if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.attachOther && !cls.attachMany && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip('spell', undefined, '', text, cls.skip); quotedLater(); return rec; }
     if (!resolveItRules(cls, 'spell', '', rec.name)) { skip('spell', undefined, '', text, 'requirement-of-another'); quotedLater(); return rec; }
     const u = newUnit('spell', undefined, '', text, cls);
@@ -5008,6 +5092,7 @@ function auditFace(card, faceIndex) {
       if (ROUNDTRIP && !classifyAttachMany(text, stripReminder(ab.fullText || ''), kind)) { run(newUnit(kind, ab.index, plan.label, text, {}), plan.fire); continue; }
       const cls = (kind === 'trigger' && classifyAttachToPronoun(text, stripReminder(ab.fullText || ''), typeLine))
         || classifyAttachMany(text, stripReminder(ab.fullText || ''), kind) || classifyAttachOther(text, stripReminder(ab.fullText || ''), kind) || classifyUnitText(text);
+      attachAny(kind, ab.index, plan.label, text, cls, plan.fire, ab.fullText);
       if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.attachOther && !cls.attachMany && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip(kind, ab.index, plan.label, text, cls.skip); continue; }
       if (cls.attach && !attachIsSource(cls.attach, kind, stripReminder(ab.fullText || ''), typeLine, rec.name, text)) { skip(kind, ab.index, plan.label, text, 'attach-not-the-source'); continue; }
       if (!resolveItRules(cls, kind, stripReminder(ab.fullText || ''), rec.name)) { skip(kind, ab.index, plan.label, text, 'requirement-of-another'); continue; }

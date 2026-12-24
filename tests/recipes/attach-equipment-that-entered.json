@@ -1,0 +1,133 @@
+{
+ "name": "Sigarda's Aid and Hammer of Nazahn: the Equipment that entered is attached",
+ "notes": "\"Whenever an Equipment you control enters, you may attach it / that Equipment to target creature you control\": the Equipment is chosen, the creature targeted.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "e"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "o"
+  },
+  {
+   "add": "Sigarda's Aid",
+   "as": "s"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "h"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Hammer of Nazahn",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    0,
+    "@n"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    1,
+    "@e"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Sigarda's Aid (trigger)",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Sigarda's Aid (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Elvish Mystic",
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "power": 3,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

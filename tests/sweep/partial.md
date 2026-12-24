@@ -15,4 +15,3 @@ Most-played first.
 
 | EDHREC rank | Card | Part not read | Sentence |
 |---:|---|---|---|
-| 15094 | Kraul Harpooner | Toughness of +N/+N: +X/+0 | This creature gets +X/+0 until end of turn, where X is the number of creature cards in your graveyard, then you may have this creature fight that creature. |

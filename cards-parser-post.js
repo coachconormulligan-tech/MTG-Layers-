@@ -481,6 +481,13 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     delete _many._targetSlot;
     for (const e of effects) if (e !== _many && e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined) e._targetSlot = 0;
   }
+  // An Aura or Equipment (or the permanent they are on) and what it goes to: a picker each, whatever else is about the first ("Gain control of
+  // target Aura …. Attach it to another permanent": Aura Graft).
+  const _goesTo = effects.find(e => e._attachMarker === 'attach' && !e._attachGroup), _taken = effects.find(e => (e._attachMarker === 'attachment' || e._attachMarker === 'from') && !e._attachMany && !e._attachAll);
+  if (_goesTo && _taken && (_goesTo._attachRel || _taken._pronounTarget || _taken._notTargeted)) {
+    const toFirst = _goesTo._oraclePos < _taken._oraclePos;
+    for (const e of effects) if (e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined) e._targetSlot = (e === _goesTo) === toFirst ? 0 : 1;
+  }
   _markCharacteristicDefining(effects, permanent);
   return effects;
 }

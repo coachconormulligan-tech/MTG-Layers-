@@ -392,7 +392,7 @@ function _triggerConditionCommaIndex(text) {
      "Whenever a Samurai or Warrior you control attacks alone, …" (Ancestral Katana): group, as only one creature can be meant.
    Null after "create", "manifest", "cloak" or "amass", which the site leaves to the player, and for "enchanted creature card" (Animate
    Dead, _returnGraveyardEnchanted). "It" is the card only after "return this card … to the battlefield" (Sword of the Meek). */
-const _ATTACH_TO_PRONOUN_RE = /\battach (?:this (?:equipment|aura|card|permanent)|it(?= to that creature\b)) to (it|that creature)\b/i;
+const _ATTACH_TO_PRONOUN_RE = /\battach (?:this (?:equipment|aura|card|permanent|enchantment)|it(?= to that creature\b)) to (it|that creature)\b/i;
 function _attachPronounSubject(text, fullText) {
   const m = text.match(_ATTACH_TO_PRONOUN_RE);
   if (!m) return null;

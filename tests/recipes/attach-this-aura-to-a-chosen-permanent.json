@@ -1,0 +1,140 @@
+{
+ "name": "Breath of Fury, Steam Vines: this Aura goes to a permanent chosen as the ability resolves",
+ "notes": "Breath of Fury offers creatures you control, Steam Vines any land.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Breath of Fury",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "controller": "p2",
+   "as": "i"
+  },
+  {
+   "add": "Steam Vines",
+   "as": "k"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@f"
+   ]
+  },
+  {
+   "fire": "@r",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@i"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Breath of Fury (trigger)"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Steam Vines (trigger)"
+   },
+   "are": [
+    "Forest",
+    "Island"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Island",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Enchanted"
+     ]
+    }
+   }
+  }
+ ]
+}

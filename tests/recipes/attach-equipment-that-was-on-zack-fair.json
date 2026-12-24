@@ -1,0 +1,75 @@
+{
+ "name": "Zack Fair: an Equipment that was attached to him goes to the creature",
+ "notes": "Only what is on Zack is offered, and it goes to the target creature.",
+ "steps": [
+  {
+   "add": "Zack Fair",
+   "as": "z"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "h"
+  },
+  {
+   "add": "Shuko",
+   "as": "k"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@z"
+   ]
+  },
+  {
+   "fire": "@z",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    1,
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Zack Fair (activated)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  }
+ ]
+}

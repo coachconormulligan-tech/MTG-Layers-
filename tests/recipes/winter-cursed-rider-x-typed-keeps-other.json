@@ -1,0 +1,42 @@
+{
+ "name": "Winter, Cursed Rider: X typed on the fired ability never shrinks him",
+ "notes": "\"Each other nonartifact creature gets -X/-X\": typing X re-reads the text, and \"other\" used to be lost.",
+ "steps": [
+  {
+   "add": "Winter, Cursed Rider",
+   "as": "w"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "fire": "@w",
+   "activated": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setXValue",
+    "@z",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Winter, Cursed Rider",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

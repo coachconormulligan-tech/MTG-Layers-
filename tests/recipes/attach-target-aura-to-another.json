@@ -1,0 +1,233 @@
+{
+ "name": "Crown of the Ages, Simic Guildmage, Enchantment Alteration: an Aura moves to another permanent",
+ "notes": "The Aura is the target; \"another creature\", \"another permanent with the same controller\" and \"another permanent of that type\" are chosen, never the one it is on.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Rancor",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "add": "Wild Growth",
+   "as": "l"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@l",
+    "@f"
+   ]
+  },
+  {
+   "add": "Holy Strength",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@w"
+   ]
+  },
+  {
+   "add": "Elvish Mystic",
+   "controller": "p2",
+   "as": "e"
+  },
+  {
+   "add": "Crown of the Ages",
+   "as": "c"
+  },
+  {
+   "add": "Simic Guildmage",
+   "as": "s"
+  },
+  {
+   "fire": "@c",
+   "activated": 0,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    0,
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "fire": "@s",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    0,
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    1,
+    "@e"
+   ]
+  },
+  {
+   "add": "Enchantment Alteration",
+   "spell": true,
+   "as": "a"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    0,
+    "@l"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    1,
+    "@i"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Crown of the Ages (activated)",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Holy Strength",
+    "Rancor"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Simic Guildmage (activated)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Elvish Mystic"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Enchantment Alteration",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Island"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Island",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Enchanted"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Enchanted"
+     ]
+    }
+   }
+  }
+ ]
+}

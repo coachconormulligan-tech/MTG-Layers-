@@ -361,6 +361,7 @@ CODES = [
     ('remove-leaves-change', 'After the crewed / saddled pseudo-permanent is removed, the board is not as before.'),
     ('changes-with-one-target', 'An "attach target Equipment to target creature" changes the board with only the Equipment picked.'),
     ('attach-not-undone', 'After an "attach target Equipment to target creature" has both its targets cleared, the board is not as before.'),
+    ('attach-nothing', 'The text attaches an Aura or Equipment on the battlefield, and no choice the site offers attaches anything.'),
     ('not-attached-unsaid', 'A targeted Equipment that can not go on the permanent is not attached, and the row does not say why.'),
     ('no-exchange-picker', 'An "exchange control of ..." gets no Exchange pop-up.'),
     ('exchange-mode-mismatch', 'The Exchange pop-up is of the other kind ("two targets" against "this ... and target ...").'),

@@ -1,0 +1,133 @@
+{
+ "name": "Stonehewer Giant, Gilgamesh, Auriok Survivors: the Equipment they put onto the battlefield",
+ "notes": "Once the Equipment is there it is chosen, with the creature it goes to; Gilgamesh offers Samurai only and never himself as the Equipment.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Stonehewer Giant",
+   "as": "g"
+  },
+  {
+   "add": "Gilgamesh, Master-at-Arms",
+   "as": "q"
+  },
+  {
+   "add": "Auriok Survivors",
+   "as": "u"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "h"
+  },
+  {
+   "add": "Shuko",
+   "as": "k"
+  },
+  {
+   "add": "Vulshok Morningstar",
+   "as": "m"
+  },
+  {
+   "fire": "@g",
+   "activated": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@q",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    0,
+    "@k"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@y",
+    1,
+    "@q"
+   ]
+  },
+  {
+   "fire": "@u",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@m"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Gilgamesh, Master-at-Arms (trigger)",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Bonesplitter",
+    "Shuko",
+    "Vulshok Morningstar"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Gilgamesh, Master-at-Arms (trigger)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Gilgamesh, Master-at-Arms"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Gilgamesh, Master-at-Arms",
+   "final": {
+    "power": 7,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Auriok Survivors",
+   "final": {
+    "power": 6,
+    "toughness": 8
+   }
+  }
+ ]
+}

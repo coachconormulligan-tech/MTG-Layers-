@@ -634,6 +634,11 @@ function _canBeAttachedTo(what, t, lookupState, states) {
   return (asAura || asEquipment) && !_isProtectedFromSource(fs || tState, whatFs, what, t);
 }
 
+function _isEquipmentNow(permId) {
+  const fs = Battlefield.getAllFinalStates().get(permId);
+  return !!fs && (fs.subtypes || []).includes('Equipment');
+}
+
 /* Why a fired ability or spell does not attach the Aura or Equipment picked for it to where it would go (picks: Battlefield.
    _firedAttachPicks), in words for its row, or null when it does. Read off the board as it is, but "if it's a Warrior" (Resolute Strike) as
    the target was when the spell was cast. */
@@ -671,11 +676,30 @@ function _attachSlotAllows(pseudo, slotEff, t) {
   const states = Battlefield.getAllFinalStates(), lookup = id => states.get(id);
   if (slotEff._attachMarker === 'attach') {
     const fs = lookup(t.id);
+    if (slotEff._attachRel) return picks.whats.length ? picks.whats.every(id => _attachRelAllows(pseudo, slotEff, id, t)) && picks.whats.some(id => _canBeAttachedTo(Battlefield.getPermById(id), t, lookup, states)) : !!fs;
     return fs && (fs.types || []).includes('Creature') && picks.whats.every(id => (picks.mark && picks.mark._attachMany) || _canBeAttachedTo(Battlefield.getPermById(id), t, lookup, states));
+  }
+  if (slotEff._attachedToSource) {
+    // ("An Equipment that was attached to Zack Fair": known while he is there; once he is sacrificed, whoever plays it knows which.)
+    const was = (pseudo._attach || []).find(r => r.what === t.id);
+    if (Battlefield.getPermById(pseudo.abilitySourceId) && ((was && was.prev) || Battlefield._attachedTargetOf(t.id)) !== pseudo.abilitySourceId) return false;
   }
   if (!picks.to) return true;
   if (slotEff._attachIf && !_attachIfMet(pseudo, picks)) return false;
   return _canBeAttachedTo(t, Battlefield.getPermById(picks.to), lookup, states);
+}
+
+/* "… to another creature", "to another permanent with the same controller" (Simic Guildmage), "of that type" (Enchantment Alteration): how
+   the permanent chosen compares with the one the Aura or Equipment is on, or was on before this ability moved it. */
+function _attachRelAllows(pseudo, slotEff, whatId, t) {
+  const rel = slotEff._attachRel, moved = (pseudo._attach || []).find(r => r.what === whatId);
+  const host = moved ? moved.prev : Battlefield._attachedTargetOf(whatId);
+  if (!rel.other || !host) return true;
+  if (host === t.id) return false;
+  const states = Battlefield.getAllFinalStates(), a = states.get(host), b = states.get(t.id);
+  if (!a || !b) return true;
+  if (rel.sameController && a.controller !== b.controller) return false;
+  return !rel.types || rel.types.some(k => (a.types || []).includes(k) && (b.types || []).includes(k));
 }
 
 /* What a fired "attach all Equipment you control to this card" (Balan; Vulshok Battlemaster: anyone's) attaches: those on the battlefield

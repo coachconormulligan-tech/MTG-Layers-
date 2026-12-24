@@ -1,0 +1,77 @@
+{
+ "name": "Stolen Uniform: the chosen creature gets the Equipment",
+ "notes": "\"Choose target creature you control and target Equipment. Gain control of that Equipment … Attach it to the chosen creature.\"",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Stolen Uniform",
+   "spell": true,
+   "as": "a"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    1,
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Stolen Uniform",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Stolen Uniform",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Bonesplitter"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Bonesplitter",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

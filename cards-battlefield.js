@@ -481,7 +481,8 @@ const Battlefield = {
       // Never the effect that makes something else a copy of the source (Permeating Mass).
       if (eff.params && eff.params.copiesAbilitySource) continue;
       // Nor what "attach any number of Equipment you control to it" picks (Heavenly Blademaster).
-      if (eff._attachMany) continue;
+      // (Nor the Equipment or the permanent chosen for it: Gilgamesh, Master-at-Arms.)
+      if (eff._attachMany || eff._attachRel || ['attachment', 'from'].includes(eff._attachMarker)) continue;
       if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) {
         eff.targetId = sourcePermId;
         eff._autoTargetSource = true;
@@ -848,7 +849,8 @@ const Battlefield = {
     // "Whenever a creature you control enters, you may attach this Equipment to it" (Sai of the Shinobi), "… attach this Aura to that creature"
     // (Prison Term): picked from what the condition describes, or, attacking alone, the one creature it can be (Ancestral Katana: no pick, and
     // firing it is paying). The attaching is an _attachMarker's, as for a target (cards-parser.js, _applyFiredAttach).
-    if (kind === 'trigger' && ['Aura', 'Equipment'].some(t => (sourcePerm._copied ? sourcePerm._copied.card.subtypes : sourcePerm.printedSubtypes || []).includes(t))) {
+    // ("This enchantment becomes an Aura with … Put target creature card … and attach this enchantment to it": Necromancy.)
+    if (kind === 'trigger' && (['Aura', 'Equipment'].some(t => (sourcePerm._copied ? sourcePerm._copied.card.subtypes : sourcePerm.printedSubtypes || []).includes(t)) || /\bbecomes an aura\b/i.test(fullText || ''))) {
       const subject = _attachPronounSubject(parsedEffectText, fullText);
       if (subject) {
         parsedEffectText = parsedEffectText.replace(_ATTACH_TO_PRONOUN_RE, (whole, pronoun) =>
@@ -1151,7 +1153,7 @@ const Battlefield = {
       eff.sourceId = pseudoPerm.id;
       eff.sourceName = pseudoPerm.name;
       eff.timestamp = ts;
-      if (didItConversion) eff._nonTargetingSelection = true;
+      if (didItConversion || pseudoPerm._nonTargetingSelection) eff._nonTargetingSelection = true;
       // "creatures you control other than this creature become copies of …" (Deceiver of Form). An ability used from the graveyard (Naga Fleshcrafter) has no source to copy.
       if (eff.type === EFFECT_TYPE.COPY && eff.params && eff.params.massCopy &&
           (eff.affectsSelf === false || /\bexile this card from your graveyard\b/i.test(fullText || ''))) {
@@ -2802,6 +2804,14 @@ const Battlefield = {
       const named = this.effects.filter(e => e.sourceId === pseudo.id && e.scope === 'targeted' && !e.selfTarget && !e._attachMarker && e.targetId && !(e._oraclePos > mark._oraclePos));
       to = named.length ? named[named.length - 1].targetId : null;
     }
+    // ("Attach all Auras enchanting target permanent to …" — Glamer Spinners: the permanent they are on, or were on before this moved them.)
+    const fromEff = marks.find(e => e._attachMarker === 'from');
+    if (fromEff) {
+      const moved = pseudo._attach || [], kinds = fromEff._attachKinds;
+      const whats = !fromEff.targetId ? [] : this.permanents.filter(p => _isPermanent(p) && p.timestamp < pseudo.timestamp && (p.printedSubtypes || []).some(t => kinds.includes(t)) &&
+        ((moved.find(r => r.what === p.id) || {}).prev || this._attachedTargetOf(p.id)) === fromEff.targetId).map(p => p.id);
+      return { whats, what: whats[0] || null, to: (fromEff._attachToSource ? pseudo.abilitySourceId : to) || null, mark: fromEff };
+    }
     const whats = !mark ? [pseudo.abilitySourceId] : mark._attachAll ? _attachAllMembers(pseudo, mark)
       : mark._attachMany ? (mark.targetIds || []).filter(id => id && this.getPermById(id)) : [mark.targetId].filter(Boolean);
     return { whats, what: whats[0] || null, to: to || null, mark };
@@ -2812,6 +2822,7 @@ const Battlefield = {
     const pseudo = this.getPermById(permId);
     const picks = pseudo && (pseudo.isManualEffect || pseudo.isSpell) ? this._firedAttachPicks(pseudo) : null;
     if (!picks || !picks.mark || !picks.to) return null;
+    if (picks.mark._attachOnlyEquipment && !_isEquipmentNow(picks.what)) return null;
     // ("If that creature is attacking" — Battlefield Improvisation: said before anything is picked, as nothing is offered.)
     if (picks.mark._attachMany && picks.mark._attachIf && !_attachIfMet(pseudo, picks)) return `Not attached: ${_attachIfUnmet(picks)}.`;
     const made = pseudo._attach || [];
@@ -3199,6 +3210,11 @@ const Battlefield = {
       if (e.sourceId === sourceId && e.scope === 'targeted' && e._targetSlot === slot) {
         e.targetId = targetPermId || null;
         e.timestamp = newTs;
+        // ("Gain control of all Auras and Equipment that were attached to it": Fumble, which may have moved them already.)
+        if (e.params && e.params.attachedToTarget) {
+          const moved = ((this.getPermById(sourceId) || {})._attach || []).filter(r => targetPermId && r.prev === targetPermId).map(r => r.what);
+          e.params.attachedIds = targetPermId ? [...new Set([...this._attachedTo(targetPermId), ...moved])] : [];
+        }
       }
     }
     this._invalidate();

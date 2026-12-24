@@ -1,0 +1,194 @@
+{
+ "name": "Glamer Spinners, Rhuk, Fumble: everything on one permanent moves",
+ "notes": "\"All Auras enchanting target permanent\" leaves an Equipment where it is; \"all Equipment attached to that creature\" leaves an Aura; Fumble takes both and their control.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Rancor",
+   "as": "r"
+  },
+  {
+   "add": "Holy Strength",
+   "as": "q"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@q",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Holy Strength",
+   "controller": "p2",
+   "as": "d"
+  },
+  {
+   "add": "Shuko",
+   "controller": "p2",
+   "as": "k"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@k",
+    1,
+    "@w"
+   ]
+  },
+  {
+   "add": "Glamer Spinners",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "add": "Rhuk, Hexgold Nabber",
+   "as": "u"
+  },
+  {
+   "fire": "@u",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  },
+  {
+   "add": "Fumble",
+   "spell": true,
+   "as": "a"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    0,
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    1,
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Rhuk, Hexgold Nabber",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Glamer Spinners",
+   "final": {
+    "power": 4,
+    "toughness": 6
+   }
+  },
+  {
+   "perm": "Shuko",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

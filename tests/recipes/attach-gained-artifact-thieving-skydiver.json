@@ -1,0 +1,99 @@
+{
+ "name": "Thieving Skydiver: a stolen Equipment is attached to it, another artifact is not",
+ "notes": "\"If that artifact is an Equipment, attach it to this creature\": Sol Ring is only gained, Bonesplitter is gained and attached.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Bonesplitter",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Sol Ring",
+   "controller": "p2",
+   "as": "r"
+  },
+  {
+   "add": "Thieving Skydiver",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@z",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setXValue",
+    "@z",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@y",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setXValue",
+    "@y",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Thieving Skydiver",
+   "final": {
+    "power": 4,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Bonesplitter",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

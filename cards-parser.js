@@ -7157,6 +7157,18 @@ function parseCardEffects(permanent, card, opts = {}) {
       _attNames.map(n => '|' + _attEsc(n)).join('') + ')\\s+(?:enters|is turned face up)\\b', 'i').test(_attCond);
     const attachRegex = /\battach\s+(it|this\s+[a-z]+|~|(?:up to one\s+)?target\s+(?:aura|equipment|aura or equipment)\b[^.;]*?|[A-Z][^.;]*?)\s+to\s+((?:up to one\s+)?(?:another\s+)?target\s+[^.;]+?)\s*(?=[.;]|$)/gi;
     let attM;
+    const _mkAttach = (role, words, pos, desc, extra) => {
+      const built = buildAppliesToFromText('target ' + words);
+      const eff = pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 }, { appliesTo: null, scope: 'targeted', selfTarget: false }, desc,
+        { _oraclePos: pos, _attachMarker: role, ...extra });
+      eff.targetRestriction = built.fn || null;
+      return eff;
+    };
+    // The Equipment "it" / "that Equipment" / "one of them" is: the one whose entering triggered the ability (Sigarda's Aid, Hammer of Nazahn),
+    // or a card the ability puts onto the battlefield (Stonehewer Giant, Armored Skyhunter), which the player adds. Chosen, not targeted.
+    const _attEntrant = (at) => /\b(?:an|another) Equipment you control enters$/i.test(_attCond.trim()) ||
+      /\b(?:Equipment|artifact) cards?\b[^"]*\b(?:onto|to) the battlefield\b/i.test(oracle.slice(0, at));
+    const _mkEntrant = (pos, extra) => _mkAttach('attachment', 'Equipment you control', pos, 'The Equipment to attach.', { _notTargeted: true, ...extra });
     while ((attM = attachRegex.exec(oracle)) !== null) {
       if ((oracle.slice(0, attM.index).match(/"/g) || []).length % 2) continue;
       const what = attM[1].trim(), toText = attM[2].trim();
@@ -7183,8 +7195,10 @@ function parseCardEffects(permanent, card, opts = {}) {
         continue;
       }
       const isSelf = /^it$/i.test(what) ? (_attIsAttachment && (permanent.isActivatedAbility || _attCondIsSelf || _becomesAura)) : (_attIsAttachment && _attSelfRe.test(what));
-      if (!isSelf) continue;
-      mkMarker(toBuilt, toText, 'attach', attM.index);
+      const entrant = !isSelf && /^(?:it|that equipment)$/i.test(what) && _attEntrant(attM.index);
+      if (!isSelf && !entrant) continue;
+      if (entrant) _mkEntrant(attM.index);
+      mkMarker(toBuilt, toText, 'attach', attM.index + (entrant ? attM[0].indexOf(toText) : 0));
     }
     // "Attach this Equipment to the Samurai or Warrior you control attacking alone" (Ancestral Katana, as _addAbilityPseudo writes it): no
     // picker, as there is one such creature or none (_attachGroup; _attachGroupMember finds it).
@@ -7204,9 +7218,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     while ((attM = attachToSelfRe.exec(oracle)) !== null) {
       if ((oracle.slice(0, attM.index).match(/"/g) || []).length % 2) continue;
       if (!_attSrc || !_attSelfRe.test(attM[1].trim())) continue;
-      const tm = oracle.slice(0, attM.index).match(/.*\b(target\s+(?:equipment|aura)\b[^.;]*?)(?=\s+until\b|[.;]|$)/i);
-      // (Not a card returned from a graveyard — Auriok Survivors: the site does not return it.)
-      if (!tm || /\bcards?\b/i.test(tm[1])) continue;
+      const onlyEquipment = /\bif (?:that|target) artifact is an equipment, attach it to\b/i.test(String(card.oracle_text || ''));
+      const tm = oracle.slice(0, attM.index).match(onlyEquipment ? /.*\bcontrol of (target\s+artifact\b[^.;]*?)(?=\s+until\b|[.;]|$)/i : /.*\b(target\s+(?:equipment|aura)\b[^.;]*?)(?=\s+until\b|[.;]|$)/i);
+      // (A card put or returned onto the battlefield — Auriok Survivors, The Invincible Iron Man — is added by the player and then chosen.)
+      if (!tm || /\bcards?\b/i.test(tm[1])) {
+        if (_attEntrant(attM.index)) { _mkEntrant(attM.index, { _attachToSource: true }); permanent._nonTargetingSelection = true; }
+        continue;
+      }
       const whatBuilt = buildAppliesToFromText(tm[1]);
       if (!whatBuilt.isSpellTarget) continue;
       const eff = pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 },
@@ -7214,29 +7232,83 @@ function parseCardEffects(permanent, card, opts = {}) {
         `Attach ${tm[1].replace(/^target\s+/i, 'the ')} to ${attM[1].trim()}.`,
         { _oraclePos: attM.index, _attachMarker: 'attachment', _attachToSource: true, _pronounTarget: true });
       eff.targetRestriction = whatBuilt.fn || null;
+      // ("If that artifact is an Equipment, attach it to this creature": Thieving Skydiver.)
+      if (onlyEquipment) eff._attachOnlyEquipment = true;
+    }
+    // Where it goes is chosen as the ability resolves: "attach this Aura to a creature you control" (Breath of Fury), "to a land of their choice"
+    // (Kudzu), "attach it to a creature you control, then shuffle" (Stonehewer Giant), "attach target Aura attached to a creature to another
+    // creature" (Crown of the Ages), "… to another permanent with the same controller / of that type / it can enchant" (_attachRel). "Attach all
+    // Auras enchanting target permanent to …" (Glamer Spinners) and "all Auras and Equipment that were attached to it, then attach them to
+    // another creature" (Fumble) take what is on one permanent ('from').
+    const attachToOneRe = /\battach(?:es)?\s+(it|them|that\s+[Ee]quipment|one\s+of\s+them|this\s+\w+|~|target\s+[Aa]ura(?:\s+that(?:['\u2019]s|\s+is))?\s+attached\s+to\s+a\s+[a-z ]+?|all\s+[Aa]uras\s+enchanting\s+target\s+permanent)\s+to\s+(an?|another)\s+((?:creature|land|permanent|[A-Z][\w'-]+)\b[^.;,"]*)/g;
+    while ((attM = attachToOneRe.exec(oracle.replace(/\bAttach\b/g, 'attach'))) !== null) {
+      const before = oracle.slice(0, attM.index), what = attM[1];
+      if ((before.match(/"/g) || []).length % 2 || /\b(?:creates?|manifests?|cloaks?|amass(?:es)?)\b|\bfor each\b[^.]*$/i.test(before) || /\bcards?\b/i.test(attM[3])) continue;
+      const rel = { other: /^another$/i.test(attM[2]), sameController: /\bwith the same controller\b/i.test(attM[3]) };
+      const ofType = /\bof that type\b/i.test(attM[3]) && /\bto a ([a-z]+) or ([a-z]+)$/i.exec(what);
+      if (ofType) rel.types = [capitalizeFirst(ofType[1]), capitalizeFirst(ofType[2])];
+      const words = attM[3].replace(/\s+(?:with the same controller|of that type|it can enchant|of their choice)\b.*$/i, '').trim();
+      const toPos = attM.index + attM[0].indexOf(attM[2] + ' ' + attM[3]);
+      const toDesc = `The ${words} to attach to.`, toExtra = { _notTargeted: true, _attachRel: rel, _pickLabel: capitalizeFirst(words.replace(/\s+you\s+control$/i, '')) };
+      if (/^all\b/i.test(what)) {
+        _mkAttach('from', 'permanent', attM.index, 'The permanent the Auras are on.', { _attachKinds: ['Aura'] });
+      } else if (/^them$/i.test(what)) {
+        const on = /\btarget\s+([^.;"]+?)\s+to its owner's hand\b[^"]*\ball auras and equipment that were attached to it\b/i.exec(before);
+        if (!on) continue;
+        _mkAttach('from', on[1], on.index, `The ${on[1]} they were attached to.`, { _attachKinds: ['Aura', 'Equipment'] });
+      } else if (/^target\b/i.test(what)) {
+        _mkAttach('attachment', what.replace(/^target\s+/i, ''), attM.index, 'The Aura to attach.');
+      } else if (/^(?:this\b|~)/i.test(what) ? _attIsAttachment && _attSelfRe.test(what) : /^it$/i.test(what) && _attIsAttachment && (_attCondIsSelf || _becomesAura)) {
+        // (Its only pick, and no target.)
+        permanent._nonTargetingSelection = true;
+      } else {
+        const aura = /^it$/i.test(what) && /\btarget\s+(aura\s+that(?:['\u2019]s|\s+is)\s+attached\s+to\s+a\s+permanent)\b/i.exec(before);
+        if (aura) _mkAttach('attachment', aura[1], attM.index, 'The Aura to attach.', { _pronounTarget: true });
+        else if (_attEntrant(attM.index)) _mkEntrant(attM.index);
+        else continue;
+      }
+      _mkAttach('attach', words, toPos, toDesc, toExtra);
+    }
+    // "You may attach all Equipment attached to that creature to this card" (Rhuk): the creature is the trigger's, chosen.
+    const attachAllOnRe = /\battach\s+all\s+(equipment|auras)\s+attached\s+to\s+that\s+creature\s+to\s+([^.;"]+?)\s*(?=[.;]|$)/gi;
+    while ((attM = attachAllOnRe.exec(oracle)) !== null) {
+      if (!_attSrc || !_attSelfRe.test(attM[2])) continue;
+      _mkAttach('from', /\byou control\b/i.test(_attCond) ? 'creature you control' : 'creature', attM.index, 'The creature they are attached to.',
+        { _attachKinds: [/^aura/i.test(attM[1]) ? 'Aura' : 'Equipment'], _attachToSource: true, _notTargeted: true, _pickLabel: 'Creature' });
+      permanent._nonTargetingSelection = permanent._excludeAbilitySource = true;
+    }
+    // "Choose target creature you control and target Equipment. … Attach it to the chosen creature." (Stolen Uniform)
+    const attachChosen = /\bchoose\s+target\s+([^.;"]+?)\s+and\s+target\s+(equipment|aura)\b[^"]*?\battach it to the chosen creature\b/i.exec(oracle);
+    if (attachChosen) {
+      _mkAttach('attach', attachChosen[1], attachChosen.index, `The ${attachChosen[1]} to attach to.`);
+      _mkAttach('attachment', attachChosen[2], attachChosen.index + attachChosen[0].indexOf(attachChosen[2]), `Attach ${attachChosen[2]} to it.`, { _pronounTarget: true });
     }
     // "Attach up to one target Equipment you control to it" (Cloud, Ex-SOLDIER; "to her", Amy Rose; "to this card", Sokka, Swordmaster): a
     // picker for the Equipment, attached to the ability's source (_attachToSource). "You may attach an Equipment you control to it" (Resolute
     // Strike), "… to this card" (Yuffie, Materia Hunter): likewise, but not a target (_notTargeted), and "it" may be the target named before
     // (_attachToPick), sometimes only "if it's a Warrior" (_attachIf). Not a token the ability creates.
-    const attachToItRe = /\battach\s+((?:up to one\s+)?target\s+(?:aura|equipment)\b[^.;"]*?|an\s+(?:aura|equipment)\s+you\s+control)\s+to\s+([^.;"]+?)\s*(?=[.;]|$)/gi;
+    const attachToItRe = /\battach\s+((?:up to one\s+)?target\s+(?:aura|equipment)\b[^.;"]*?|an\s+(?:aura|equipment)\s+(?:you\s+control|that\s+was\s+attached\s+to\s+this\s+\w+))\s+to\s+([^.;"]+?)\s*(?=[.;]|$)/gi;
     const _attSubject = new RegExp('^\\s*(?:this [a-z]+|~' + _attNames.map(n => '|' + _attEsc(n)).join('') + ')\\s+(?!or\\b)', 'i');
     while ((attM = attachToItRe.exec(oracle)) !== null) {
       const before = oracle.slice(0, attM.index), toText = attM[2].trim();
       if ((before.match(/"/g) || []).length % 2) continue;
       const pronoun = /^(?:it|him|her|them|that creature)$/i.test(toText);
       const named = pronoun ? _abilityTargetBefore(oracle, attM.index) : null;
-      const toSource = !!_attSrc && (pronoun ? !named && !/^that/i.test(toText) && _attSubject.test(_attCond) : _attSelfRe.test(toText));
+      // ("Return this card from your graveyard to the battlefield …. Then you may attach an Equipment you control to him": Winter Soldier.)
+      const returned = permanent.isActivatedAbility && /^return this card from your graveyard to the battlefield\b/i.test(oracle);
+      const toSource = !!_attSrc && (pronoun ? !named && !/^that/i.test(toText) && (_attSubject.test(_attCond) || returned) : _attSelfRe.test(toText));
       if (!toSource && !named) continue;
       const untargeted = /^an\s/i.test(attM[1]);
-      const what = untargeted ? attM[1].replace(/^an\s+/i, 'target ') : attM[1];
+      // ("An Equipment that was attached to this card": Zack Fair.)
+      const wasOn = /\s+that was attached to this \w+$/i.test(attM[1]);
+      const what = untargeted ? attM[1].replace(/^an\s+/i, 'target ').replace(/\s+that was attached to this \w+$/i, '') : attM[1];
       const whatBuilt = buildAppliesToFromText(what);
       if (!whatBuilt.isSpellTarget) continue;
       const words = what.replace(/^(?:up to one\s+)?target\s+/i, '');
       const eff = pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 },
         { appliesTo: null, scope: 'targeted', selfTarget: false },
         `Attach ${words} to ${toText}.`,
-        { _oraclePos: attM.index, _attachMarker: 'attachment', _attachToSource: toSource, _attachToPick: !toSource, _notTargeted: untargeted });
+        { _oraclePos: attM.index, _attachMarker: 'attachment', _attachToSource: toSource, _attachToPick: !toSource, _notTargeted: untargeted, ...(wasOn ? { _attachedToSource: true } : {}) });
       eff.targetRestriction = whatBuilt.fn || null;
       // (Read off the text as given: by now the condition is out of the sentence. It gets no toggle, as the board shows it.)
       const onlyIf = !toSource && String(card.oracle_text || '').match(/\bif (?:it's|that creature is) an? ([^.,"\n]+), (?:you may )?attach an (?:equipment|aura) you control to (?:it|that creature)\b/i);
@@ -7251,7 +7323,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // the permanent chosen before ("Choose a Dwarf you control": Armed and Armored), the source, or, for an Aura or Equipment whose trigger
     // is about "enchanted creature" (Super-Soldier Serum), what it was attached to as it was fired (_attachToHost, pseudo._attachHost).
     const _attKinds = '(target\\s+)?((?:auras?|equipment)(?:\\s+and(?:\\/or)?\\s+(?:auras?|equipment))?(?:\\s+you\\s+control|\\s+on\\s+the\\s+battlefield)?)';
-    const attachManyRe = new RegExp(`\\battach\\s+(?:(any number of|all)\\s+${_attKinds}\\s+to\\s+([^.;"]+?)|to\\s+(it|this card)\\s+(any number of)\\s+${_attKinds}(?=\\s+and\\b|\\s*[.;]|$))\\s*(?=[.;]|\\s+and\\b|$)`, 'gi');
+    const attachManyRe = new RegExp(`\\battach\\s+(?:(any number of|all)\\s+${_attKinds}(?:\\s+that\\s+were\\s+attached\\s+to\\s+it)?\\s+to\\s+([^.;"]+?)|to\\s+(it|this card)\\s+(any number of)\\s+${_attKinds}(?=\\s+and\\b|\\s*[.;]|$))\\s*(?=[.;]|\\s+and\\b|$)`, 'gi');
     while ((attM = attachManyRe.exec(oracle)) !== null) {
       const before = oracle.slice(0, attM.index), toText = (attM[4] || attM[5]).trim();
       if ((before.match(/"/g) || []).length % 2) continue;
@@ -7263,7 +7335,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       const named = pronoun ? _abilityTargetBefore(oracle, attM.index) : null;
       // (The permanent chosen, not targeted, before "to it".)
       const chosen = pronoun && !named && before.match(/\bchoose\s+an?\s+([^.;"]+?\s+you\s+control)\s*\.\s*(?:you may\s+)?$/i);
-      const aimed = /^(?:up to one\s+)?target\s+/i.test(toText) ? toText.replace(/\s+or\s+player$/i, '') : chosen ? 'target ' + chosen[1] : null;
+      const aimed = /^(?:up to one\s+)?target\s+/i.test(toText) ? toText.replace(/\s+or\s+player$/i, '') : chosen ? 'target ' + chosen[1]
+        // ("… return any number of Aura cards … attached to target creature, then attach any number of Equipment that were attached to it to that
+        // creature": Cass. Which were on the creature that died is for the player to know.)
+        : /\bthat\s+were\s+attached\s+to\s+it\b/i.test(attM[0]) && named ? named : null;
       const toHost = pronoun && !named && !chosen && _attIsAttachment && /^\s*(?:enchanted|equipped)\s+\w+\b/i.test(_attCond);
       const toSource = !aimed && !toHost && !!_attSrc && (pronoun ? !named && !/^that/i.test(toText) && _attSubject.test(_attCond) : _attSelfRe.test(toText));
       if (!aimed && !named && !toHost && !toSource) continue;

@@ -1,0 +1,94 @@
+{
+ "name": "Cass, Hand of Vengeance: any number of Equipment go to the target creature",
+ "notes": "\"If it was enchanted or equipped\" is about whichever creature died, so it is asked.",
+ "steps": [
+  {
+   "add": "Cass, Hand of Vengeance",
+   "as": "n"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "h"
+  },
+  {
+   "add": "Shuko",
+   "as": "k"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@k",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@n",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@z",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@z",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@z",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@z",
+    1,
+    "@k"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 6,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "name": "Aura Graft: the Aura is gained and goes to another permanent",
+ "notes": "The control effect and the attaching share the Aura's picker.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p2",
+   "as": "b"
+  },
+  {
+   "add": "Rancor",
+   "controller": "p2",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "add": "Aura Graft",
+   "spell": true,
+   "as": "a"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    0,
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@a",
+    1,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Aura Graft",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Rancor"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Rancor",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}
