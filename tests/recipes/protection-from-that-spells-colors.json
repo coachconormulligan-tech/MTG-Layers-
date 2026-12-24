@@ -1,0 +1,43 @@
+{
+ "name": "Opal Titan — protection from the colors of the spell that was cast",
+ "notes": "The spell is not on the board: its colors are ticked as the ability is fired.",
+ "steps": [
+  {
+   "add": "Opal Titan",
+   "as": "o"
+  },
+  {
+   "fire": "@o",
+   "trigger": 0,
+   "as": "x",
+   "colors": [
+    "white",
+    "blue"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Opal Titan",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Giant"
+    ],
+    "colors": [
+     "W"
+    ],
+    "abilities": {
+     "$includes": [
+      "Protection from white",
+      "Protection from blue"
+     ]
+    }
+   }
+  }
+ ]
+}

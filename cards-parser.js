@@ -2172,6 +2172,29 @@ function parseCardEffects(permanent, card, opts = {}) {
     oracle = oracle.replace(/^Max speed [\u2014—] ([^\n]+)$/gim, (whole, body) =>
       _isTriggeredSentence(body) || /^[^."]*:\s/.test(body) ? whole : `As long as you have max speed, ${body}`);
   }
+  // Keywords that say when a permanent is a creature, written out; the keyword stays among its abilities either way (_keywordLines).
+  // "Living metal": during its controller's turn it is an artifact creature too (CR 702.161a). "Impending 4—{1}{G}{G}": no creature while its
+  // impending cost was paid and it has a time counter on it (CR 702.176a); the cost is asked, the counters are the player's.
+  // "Solved — Creatures you control get +1/+0." (CR 702.169, 720.3): what a Case has once it is solved, which is asked. Its triggered and
+  // activated abilities, and what is no continuous effect, are abilities it has then, so none of them can be used before.
+  const _keywordLines = new Set();
+  if (!permanent.isSpell && !permanent.isManualEffect) {
+    oracle = oracle.split('\n').map((line, li) => {
+      if (/^Living metal\b/i.test(line.trim())) { _keywordLines.add(li); return 'During your turn, this card is an artifact creature in addition to its other types.'; }
+      if (/^Impending \d+\s*[\u2014\u2013-]/i.test(line.trim())) {
+        const token = _askStatic('Impending cost paid');
+        if (!token) return line;
+        _keywordLines.add(li);
+        return `As long as ${token} and it has a time counter on it, this card isn't a creature.`;
+      }
+      const solved = line.match(/^Solved [\u2014\u2013-] (.+)$/i), token = solved && _askStatic('This Case is solved');
+      if (!token) return line;
+      if (solved[1].includes('"')) _keywordLines.quotes = true;
+      const isStatic = !_isTriggeredSentence(solved[1]) && !/^(?:you|if)\b/i.test(solved[1]) && !/^[^."]*:\s/.test(solved[1]) &&
+        /^[^.,:"]+?\s(?:gets?|gains?|has|have|loses?|is|are|becomes?|can't)\b/i.test(solved[1]);
+      return `As long as ${token}, ${isStatic ? solved[1] : `this card has "${solved[1].replace(/"/g, '\x06')}"`}`;
+    }).join('\n');
+  }
 
   // Strip ability words (flavor words before em dashes at the start of lines). E.g. "Jump — During your turn, this card has flying." →
   // "During your turn, this card has flying." Ability words have no rules meaning; the em dash separates them from the actual rules text.
@@ -4236,9 +4259,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
 
     // Colors from "are ... [color] ..." — ADD if "still" preserves prior types, else SET.
-    const setColors = [];
+    // (Not those it gets protection from: "a 4/4 Giant creature with protection from white", Opal Titan.)
+    const setColors = [], colorText = becomesText.toLowerCase().replace(/\bprotection from\b.*$/, '');
     for (const [colorName, colorCode] of Object.entries(COLOR_NAMES)) {
-      if (becomesText.toLowerCase().includes(colorName)) setColors.push(colorCode);
+      if (colorText.includes(colorName)) setColors.push(colorCode);
     }
     if (setColors.length > 0 || becomesText.toLowerCase().includes('colorless')) _stColorRanges.push({ start: mStart, end: mEnd });
     if (setColors.length > 0) {
@@ -6715,6 +6739,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
+  // (A solved Case's ability that quotes another keeps its own quote marks: Case of the Uneaten Feast.)
+  if (_keywordLines.quotes) for (const e of effects) if (e.params && /\x06/.test(e.params.ability || '')) {
+    e.params.ability = e.params.ability.replace(/\x06/g, '"');
+    if (e.desc) e.desc = e.desc.replace(/\x06/g, '"');
+  }
+
   // Store conditional ability indices on the permanent so the engine can exclude them from the base state, while keeping them
   // visible in the UI for display, as Map<abilityIndex, conditionFunction> so the UI can evaluate the condition. Saga chapter,
   // Class level and Leveler lines are NOT conditional abilities: each has its own display.
@@ -6726,7 +6756,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (_classLineThresholds.has(li)) continue;
       if (_levelerLineData.has(li)) continue;
       if (_spacecraftLineData.has(li)) continue;
-      if (_sideLines.has(li)) continue;
+      if (_sideLines.has(li) || _keywordLines.has(li)) continue;
       // Lines already handled by KNOWN_ABILITY_EFFECTS have their own condition logic (asLongAsCondition), not the generic display path's.
       if (_knownHandledLines.has(li)) continue;
       // Branch lines are not printed ability lines, and a line with an "Otherwise" branch

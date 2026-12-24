@@ -255,6 +255,7 @@ function getRefCandidates(sourceId) {
     if (pick.youControl && ctrl !== sourceCtrl) return false;
     if (pick.opponentControls && ctrl === sourceCtrl) return false;
     if (oppId && ctrl !== oppId) return false;
+    if (pick.greaterPower && !((fs.power || 0) > (((snapStates || finalStates).get(sourcePerm.abilitySourceId) || {}).power || 0))) return false;
     if (applies.fn && !applies.isSelf && !applies.fn(fs, snapStates || finalStates, sourceCtrl, sourceId)) return false;
     if (pick.isTarget) {
       const abilities = fs.abilities || [];

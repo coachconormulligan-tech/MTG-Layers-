@@ -7,11 +7,12 @@
     { "add": "White Knight", "as": "knight" },
     { "add": "Feat of Resistance", "as": "feat", "spell": true },
     { "call": ["setTarget", "@feat", "@bears"] },
+    { "call": ["setChosenColor", "@feat", "Blue"] },
     { "add": "Brave the Elements", "as": "brave", "spell": true }
   ],
   "asserts": [
-    { "perm": "Grizzly Bears", "final": { "abilities": { "$includes": ["Protection from the color of your choice"] } } },
-    { "perm": "Hill Giant", "final": { "abilities": { "$excludes": ["Protection from the color of your choice", "Protection from the chosen color"] } } },
-    { "perm": "White Knight", "final": { "abilities": { "$includes": ["Protection from the chosen color"], "$excludes": ["Protection from the color of your choice"] } } }
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$includes": ["Protection from blue"] } } },
+    { "perm": "Hill Giant", "final": { "abilities": { "$excludes": ["Protection from blue", "Protection from the chosen color"] } } },
+    { "perm": "White Knight", "final": { "abilities": { "$includes": ["Protection from the chosen color"], "$excludes": ["Protection from blue"] } } }
   ]
 }

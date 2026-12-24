@@ -373,7 +373,7 @@ function summarizeBoard() {
    "vote" lists the option(s) that got the most votes, as picked in the site's vote pop-up.
    "mode" is the 0-based mode picked in the site's pop-up for a "choose one —" trigger.
    A Saga's chapter with modes ("I, II — Choose one —") is a trigger once its first lore counter is on it.
-   "color" is the colour picked in the site's pop-up for "protection from the color of your choice".
+   "color" is the colour picked in the site's pop-up for "protection from the color of your choice", "colors" the list ticked for "that spell's colors".
    "asEach" names every ability one fire makes, in order: a "for each opponent" ability fires once
    an opponent (Nihiloor), and "as" names only the first.
    A trigger whose "if [condition]," the site reads as false at fire time (triggerIf,
@@ -455,6 +455,8 @@ function buildFromRecipe(recipe, cards) {
       }
       // "color": the colour picked in the site's pop-up for "protection from the color of your choice".
       if (step.color) effectText = effectText.replace(/the\s+color\s+of\s+your\s+choice/i, step.color);
+      // "colors": those ticked in the pop-up for "protection from each of that spell's colors".
+      if (step.colors) effectText = _writeSpellColors(effectText, step.colors);
       const before = new Set(Battlefield.permanents.map(p => p.id));
       // fireActivatedAbility: Crew and Saddle go to applyCrew / applySaddle; fireTriggeredAbility: Renown.
       const ret = ab.isRenown ? Battlefield.becomeRenowned(id) && null

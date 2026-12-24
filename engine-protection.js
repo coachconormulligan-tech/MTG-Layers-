@@ -44,6 +44,9 @@ function _parseOneProtectionClause(clauseRaw) {
   if (x === 'monocolored') return { kind: 'monocolored', value: null, raw: clauseRaw };
   if (x === 'multicolored') return { kind: 'multicolored', value: null, raw: clauseRaw };
   if (x === 'colorless') return { kind: 'colorless', value: null, raw: clauseRaw };
+  // "non-Human creatures" (Spare from Evil).
+  const notOne = x.match(/^non-?([\w' -]+?) creatures?$/);
+  if (notOne) return { kind: 'notSubtype', value: singularizeCreatureType(notOne[1]), raw: clauseRaw };
   // First-word match wins for single-word kinds (color, equipment, aura, type, subtype).
   // This makes the parser tolerant of trailing modifiers we didn't strip.
   const firstWord = x.split(/\s+/)[0];
@@ -51,7 +54,7 @@ function _parseOneProtectionClause(clauseRaw) {
   if (firstWord === 'equipment') return { kind: 'subtype', value: 'Equipment', raw: clauseRaw };
   if (firstWord === 'aura' || firstWord === 'auras') return { kind: 'subtype', value: 'Aura', raw: clauseRaw };
   // Card type / subtype: try the full phrase first, then first word
-  const sing = singularizeCreatureType(x);
+  const sing = x === 'sorceries' ? 'Sorcery' : singularizeCreatureType(x);
   if (_CARD_TYPES_FOR_PROTECTION.has(sing)) return { kind: 'cardType', value: sing, raw: clauseRaw };
   const singFirst = singularizeCreatureType(firstWord);
   if (_CARD_TYPES_FOR_PROTECTION.has(singFirst)) return { kind: 'cardType', value: singFirst, raw: clauseRaw };
@@ -212,6 +215,8 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
       if (sSubs.includes(p.value)) return true;
       // Changeling / "is every creature type"
       return sIsAllCreatureTypes && TypeCatalog.everyCreatureType().has(p.value);
+    case 'notSubtype':
+      return sTypes.includes('Creature') && !sSubs.includes(p.value) && !(sIsAllCreatureTypes && TypeCatalog.everyCreatureType().has(p.value));
     case 'name': return sName === p.value;
     case 'parity': return (((realSourceState || realSourcePerm || {}).manaValue || 0) % 2 === 1) === (p.value === 'odd');
     // What that player controls; everything here has a controller, so "owns and no one else controls" adds nothing.
@@ -296,6 +301,7 @@ function _formatProtectionEntry(p) {
     case 'monocolored': return 'protection from monocolored';
     case 'multicolored': return 'protection from multicolored';
     case 'colorless': return 'protection from colorless';
+    case 'notSubtype': return `protection from non-${p.value} creatures`;
     case 'everything': return 'protection from everything';
     case 'parity': return `protection from ${p.value} mana values`;
     case 'player': return `protection from ${Battlefield.getPlayerName(p.value)}`;

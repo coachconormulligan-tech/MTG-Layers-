@@ -1,0 +1,66 @@
+{
+ "name": "Mirrorweave — a face-down creature stays face down, one turned up is the copy",
+ "notes": "CR 613.2b, 708.10.",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@w",
+    "morph"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Mirrorweave",
+   "spell": true,
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@h"
+   ]
+  },
+  {
+   "copy": [
+    "@m",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [],
+    "colors": []
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "name": "Hill Giant",
+    "subtypes": [
+     "Giant"
+    ],
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -289,7 +289,7 @@ function setChosenLandType(permId, type) {
 function renderChosenColorInput(perm) {
   const val = perm.chosenColor || '';
   return _pickSelectRow('Color:', 'Choose a color', 'setChosenColor', perm.id,
-    _plainOptions(['White', 'Blue', 'Black', 'Red', 'Green'], val));
+    _plainOptions([...(perm.chosenColorOr ? [perm.chosenColorOr] : []), 'White', 'Blue', 'Black', 'Red', 'Green'], val));
 }
 
 /* Render a card type dropdown for cards with "choose a card type" (e.g. Serra's Emissary) */

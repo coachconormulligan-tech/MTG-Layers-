@@ -1,0 +1,79 @@
+{
+ "name": "Earnest Fellowship — each creature has protection from its own colors",
+ "notes": "CR 702.16: written as the colors it has; none for a colorless creature. The color a layer 5 effect gives counts.",
+ "steps": [
+  {
+   "add": "Earnest Fellowship",
+   "as": "e"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "add": "Baleful Strix",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Crimson Wisps",
+   "spell": true,
+   "as": "w"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@w",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "abilities": [
+     "Flying",
+     "Vigilance",
+     "Protection from red",
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "abilities": [
+     "Flying"
+    ]
+   }
+  },
+  {
+   "perm": "Baleful Strix",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from blue and from black"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from red"
+     ]
+    }
+   }
+  }
+ ]
+}

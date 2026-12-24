@@ -1,0 +1,160 @@
+{
+ "name": "Gods Willing, Apostle's Blessing, Mondo Gecko, Pippin — protection from what you choose",
+ "notes": "Nothing before the choice; picked on the row of the spell or ability, and the target stays.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Mondo Gecko",
+   "as": "m"
+  },
+  {
+   "add": "Pippin, Guard of the Citadel",
+   "as": "p"
+  },
+  {
+   "add": "Gods Willing",
+   "spell": true,
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@g",
+    "Blue"
+   ]
+  },
+  {
+   "add": "Apostle's Blessing",
+   "spell": true,
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@a",
+    "Artifacts"
+   ]
+  },
+  {
+   "add": "Shelter",
+   "spell": true,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@o"
+   ]
+  },
+  {
+   "fire": "@m",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@x",
+    "Green"
+   ]
+  },
+  {
+   "fire": "@p",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setChosenCardType",
+    "@y",
+    "Sorcery"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Protection from blue"
+    ]
+   }
+  },
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "abilities": [
+     "Flying"
+    ]
+   }
+  },
+  {
+   "perm": "Mondo Gecko",
+   "final": {
+    "colors": [
+     "G"
+    ],
+    "abilities": {
+     "$includes": [
+      "Hexproof from green"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": [
+     "Protection from sorceries"
+    ]
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from artifacts"
+     ]
+    }
+   }
+  }
+ ]
+}

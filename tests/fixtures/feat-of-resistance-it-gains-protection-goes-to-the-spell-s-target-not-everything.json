@@ -28,6 +28,13 @@
     ]
    },
    {
+    "call": [
+     "setChosenColor",
+     "@feat",
+     "Blue"
+    ]
+   },
+   {
     "add": "Brave the Elements",
     "as": "brave",
     "spell": true
@@ -40,7 +47,7 @@
    "final": {
     "abilities": {
      "$includes": [
-      "Protection from the color of your choice"
+      "Protection from blue"
      ]
     }
    }
@@ -50,7 +57,7 @@
    "final": {
     "abilities": {
      "$excludes": [
-      "Protection from the color of your choice",
+      "Protection from blue",
       "Protection from the chosen color"
      ]
     }
@@ -64,7 +71,7 @@
       "Protection from the chosen color"
      ],
      "$excludes": [
-      "Protection from the color of your choice"
+      "Protection from blue"
      ]
     }
    }
@@ -807,7 +814,7 @@
     "additionalCostPaid2": false,
     "additionalCostPaidMore": [],
     "chosenCreatureType": null,
-    "chosenColor": null,
+    "chosenColor": "Blue",
     "chosenCardName": null,
     "chosenExileIndex": null,
     "chosenLandType": null,
@@ -865,6 +872,11 @@
         "tapped": false,
         "traits": [],
         "counters": {},
+        "permId": "perm_1",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false,
         "_protectionFrom": []
        }
       ],
@@ -896,6 +908,11 @@
         "tapped": false,
         "traits": [],
         "counters": {},
+        "permId": "perm_2",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false,
         "_protectionFrom": []
        }
       ],
@@ -931,6 +948,11 @@
         "tapped": false,
         "traits": [],
         "counters": {},
+        "permId": "perm_3",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false,
         "_protectionFrom": [
          {
           "kind": "color",
@@ -1224,7 +1246,7 @@
         "basePower": 2,
         "baseToughness": 2,
         "abilities": [
-         "Protection from the color of your choice"
+         "Protection from blue"
         ],
         "colors": [
          "G"
@@ -1666,7 +1688,7 @@
       "G"
      ],
      "abilities": [
-      "Protection from the color of your choice"
+      "Protection from blue"
      ]
     },
     "changedBy": {
@@ -1783,7 +1805,16 @@
     "scope": "targeted",
     "target": "Grizzly Bears",
     "params": {
-     "ability": "Protection from the color of your choice"
+     "ability": "Protection from the color of your choice",
+     "colorChoice": true,
+     "colors": [
+      "U"
+     ],
+     "protectionChoice": {
+      "chosen": "blue",
+      "keyword": "Protection",
+      "or": null
+     }
     }
    },
    {

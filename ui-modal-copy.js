@@ -114,54 +114,8 @@ function selectCopyFromBattlefield(permId) {
   // So the engine can re-derive its copiable values live if it is a copy itself (CR 707.2 copy-of-copy)
   _copyModalSelectedPermId = permId;
 
-  // CR 707.2: copiable values are the state at the END of Layer 1 (copy effects and "except" overrides applied);
-  // a perm with no active copy source uses scryfallData directly.
-  let baseCardData = perm.scryfallData;
-  const hasCopySource = Battlefield.effects.some(e =>
-    e.sourceId === permId && e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource
-  );
-  if (hasCopySource) {
-    const evalResult = evaluatePermanent(perm, Battlefield.permanents, Battlefield.effects, permId);
-    const l1 = evalResult?.layers?.[0]?.stateAfter;
-    if (l1) {
-      const typeLine = [...(l1.supertypes || []), ...(l1.types || [])].join(' ') +
-        (l1.subtypes?.length ? ' — ' + l1.subtypes.join(' ') : '');
-      baseCardData = {
-        name: l1.name,
-        type_line: typeLine,
-        oracle_text: l1.oracleText || (l1.abilities || []).join('\n'),
-        colors: [...(l1.colors || [])],
-        power: l1.power != null ? String(l1.power) : undefined,
-        toughness: l1.toughness != null ? String(l1.toughness) : undefined,
-        cmc: l1.manaValue || 0,
-        mana_cost: l1.manaCost || '',
-        ...(l1.room ? _roomCard(l1.room) : {}),
-      };
-    }
-  }
-
-  // CR 702.140: the top of a mutate stack has the abilities of every card in the stack
-  const mutateStack = Battlefield.getStack(permId);
-  if (mutateStack && mutateStack[0] === permId && mutateStack.length > 1) {
-    const topOracle = (baseCardData.oracle_text || '').split('\n').map(l => l.trim()).filter(Boolean);
-    const seenAb = new Set(topOracle);
-    const allAbilities = [...topOracle];
-    for (let i = 1; i < mutateStack.length; i++) {
-      const stackPerm = Battlefield.getPermById(mutateStack[i]);
-      if (!stackPerm || !stackPerm.scryfallData) continue;
-      const stackOracle = (stackPerm.scryfallData.oracle_text || '').split('\n').map(l => l.trim()).filter(Boolean);
-      for (const ab of stackOracle) {
-        const abL = ab.toLowerCase().trimStart();
-        const allowDup = /^(?:at|when|whenever)\b/.test(abL) ||
-          /\bat the beginning\b|\bwhenever\b|\bwhen you do\b/i.test(abL) ||
-          /^ward\b/i.test(ab);
-        if (allowDup || !seenAb.has(ab)) { seenAb.add(ab); allAbilities.push(ab); }
-      }
-    }
-    showCopyEditor({ ...baseCardData, oracle_text: allAbilities.join('\n') });
-  } else {
-    showCopyEditor(baseCardData);
-  }
+  // Its copiable values (CR 707.2): a copy as it is copied, a face-down permanent as it is face down, a merged one with every card's abilities.
+  showCopyEditor(Battlefield.copiableCardOf(permId));
 }
 
 /* Phase 2: Copy Editor — show editable fields for the selected card */

@@ -305,7 +305,22 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   for (const e of effects) {
     const p = e.params;
     if (e.type === EFFECT_TYPE.ADD_ABILITY && /[a-z\d)],$/i.test(p.ability || '')) p.ability = p.ability.replace(/,$/, '.');
+    // ("Protection From White", where every word of a keyword was given a capital.)
+    if (e.type === EFFECT_TYPE.ADD_ABILITY && /^(?:Protection|Hexproof) From /.test(p.ability || '')) p.ability = p.ability.charAt(0) + p.ability.slice(1).toLowerCase();
     if (p && p.replaceWith) p.replaceWith = p.replaceWith.map(a => typeof a === 'string' ? a.replace(/([a-z\d)]),$/i, '$1.') : a);
+  }
+  // "Gains protection from the color of your choice" (Gods Willing), "… from artifacts or from the color of your choice" (Apostle's Blessing),
+  // "becomes the color of your choice and gains hexproof from that color" (Mondo Gecko), "… from the card type of your choice" (Pippin): the
+  // choice is a value of the effect, made on the row of the spell or fired ability (setChosenColor, setChosenCardType) and nothing before it is.
+  if (permanent && (permanent.isSpell || permanent.isManualEffect)) {
+    const asked = effects.some(e => e.params && e.params.colorChoice);
+    for (const e of effects) {
+      if (e.type !== EFFECT_TYPE.ADD_ABILITY) continue;
+      const m = (e.params.ability || '').match(/^(Protection|Hexproof) from (?:(\w+) or from )?(?:the (color|card type) of (?:your|its controller's) choice|(that(?: color)?))$/i);
+      if (!m || (m[4] && !asked)) continue;
+      e.params.protectionChoice = { keyword: m[1], or: m[2] || null };
+      e.params[/type/i.test(m[3] || '') ? 'cardTypeChoice' : 'colorChoice'] = true;
+    }
   }
   // "Equipped creature can't be blocked as long as its power is 3 or less" (Thieves' Tools): power is what layer 7 leaves. (A spell or a fired
   // ability reads the board it was cast or fired on.)

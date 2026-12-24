@@ -1,0 +1,166 @@
+{
+ "name": "Cases — the solved ability once the Case is solved",
+ "notes": "\"This Case is solved\" is asked on the card.",
+ "steps": [
+  {
+   "add": "Case of the Gateway Express",
+   "as": "s"
+  },
+  {
+   "add": "Case of the Gorgon's Kiss",
+   "as": "k"
+  },
+  {
+   "add": "Case of the Trampled Garden",
+   "as": "t"
+  },
+  {
+   "add": "Case of the Filched Falcon",
+   "as": "f"
+  },
+  {
+   "add": "Case of the Uneaten Feast",
+   "as": "u"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "o"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@s",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@k",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@f",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@u",
+    true,
+    1
+   ]
+  },
+  {
+   "fire": "@t",
+   "trigger": 2,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@f",
+   "activated": 2,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 4,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Case of the Gorgon's Kiss",
+   "final": {
+    "power": 5,
+    "toughness": 4,
+    "types": [
+     "Enchantment",
+     "Creature"
+    ],
+    "subtypes": [
+     "Case",
+     "Gorgon"
+    ],
+    "abilities": {
+     "$includes": [
+      "Deathtouch",
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Case of the Uneaten Feast",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Sacrifice this card: Creature cards in your graveyard gain \"You may cast this card from your graveyard\" until end of turn."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "power": 1,
+    "toughness": 0,
+    "subtypes": {
+     "$includes": [
+      "Bird"
+     ]
+    },
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    }
+   }
+  }
+ ]
+}

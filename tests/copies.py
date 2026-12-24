@@ -29,6 +29,10 @@ as a copy of it (Copy Enchantment) and one that becomes a copy later (Mirage Mir
   chosen    the same choice does something else than on the card itself
   level     the same level or counters do something else, or it has no level of its own
   original  the original's choice or level changed with the copy's
+For each creature card, with a Hill Giant to merge with (CR 708.2a, 708.10, 731.2):
+  face-down a copy of it while it is face down is no nameless 2/2, or changes as it is turned up, or a copy
+            of it is not one while face down, or not the copy again once turned up
+  merged    a merged permanent is not turned over or phased as one, or is another afterwards
   crash     an error
 Exits with 1 if there is any.
 """
@@ -57,7 +61,7 @@ def main():
             and not re.search(r'\b(Instant|Sorcery|Token|Emblem|Plane|Phenomenon|Scheme|Vanguard|Dungeon|Conspiracy|Card|Stickers)\b', (c.get('type_line') or '').split('//')[0])]
     jobs = max(1, (os.cpu_count() or 4) - 1)
     cmd = [x.replace('tests/harness.js', 'tests/copies.js') for x in run.engine_cmd()]
-    findings, broken, faces, conditional, rooms = [], [], 0, 0, 0
+    findings, broken, faces, conditional, rooms, turned = [], [], 0, 0, 0, 0
     with tempfile.TemporaryDirectory() as tmp:
         scripts = os.path.join(tmp, 'scripts.json')
         json.dump(run.app_scripts(), open(scripts, 'w'))
@@ -72,6 +76,7 @@ def main():
                 findings += [json.loads(l[4:]) for l in r.stdout.splitlines() if l.startswith('@@F ')]
                 faces += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@FACES '))
                 conditional += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@CONDITIONS '))
+                turned += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@TURNED '))
                 rooms += sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('@@ROOMS '))
                 if '@@DONE' not in r.stdout:
                     broken.append((r.stderr or r.stdout)[-600:])
@@ -79,7 +84,7 @@ def main():
         print('%-9s %s  %s' % (code, name, detail[:300] if not args.only else detail))
     for b in broken:
         print('A run stopped early:\n' + b)
-    print('%d cards copied, %d of them with conditional lines, %d with choices or levels, %d Rooms, %d findings' % (len(pool), conditional, faces, rooms, len(findings)))
+    print('%d cards copied, %d of them with conditional lines, %d with choices or levels, %d Rooms, %d turned over, %d findings' % (len(pool), conditional, faces, rooms, turned, len(findings)))
     sys.exit(1 if findings or broken else 0)
 
 

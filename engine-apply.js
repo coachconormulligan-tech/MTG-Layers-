@@ -73,6 +73,22 @@ function _cantHaveCounterEntry(entries, kind) {
   return (entries || []).find(e => e.kind === 'all' || e.kind === String(kind).toLowerCase()) || null;
 }
 /* Every grant of layer 6 goes through here: the ability is added, or the log says why it can't be. */
+/* The colors that "protection from each …" names, as a list of codes, or null when the line names none of these. */
+function _protectionColors(ab, effect, state) {
+  const states = effect._firedAtStates || effect._allStates || new Map();
+  if (effect.params.colorsFromRef) return (states.get(effect.params.refPermId) || {}).colors || [];
+  if (/^protection from each of its colors$/i.test(ab)) return state.colors || [];
+  if (/^protection from each color among permanents you control$/i.test(ab)) {
+    const you = getEffectControllerId(effect, effect._allStates);
+    return [...(effect._allStates || new Map()).values()].filter(s => s.controller === you && !s.isSpell && !s.isManualEffect && !s.isZoneCard).flatMap(s => s.colors || []);
+  }
+  if (/^protection from each color (?:that is|that's) not in your commander's color identity$/i.test(ab)) {
+    const pl = Battlefield.getPlayer(getEffectControllerId(effect, effect._allStates)), cards = ((pl && pl.commanders) || []).map(c => c.card).filter(Boolean);
+    return cards.length ? ['W', 'U', 'B', 'R', 'G'].filter(c => !cards.some(card => (card.color_identity || []).includes(c))) : [];
+  }
+  return null;
+}
+
 function _grantAbility(state, ability, changes, msg, effect) {
   const now = _cantHaveEntry(state, ability);
   const stopped = now || _cantHaveAtResolution(state, ability, effect);
@@ -389,6 +405,32 @@ function applyEffect(state, effect, context) {
       // "{mana value}" (Bludgeon Brawl's "Equipped creature gets +N/+0") is written as the number,
       // so the text reads plainly and the MODIFY_PT boost scanner parses it.
       if (ab && /\{mana value\}/i.test(ab)) ab = ab.replace(/\{mana value\}/gi, String(state.manaValue || 0));
+      // "Protection from the color of your choice" (Gods Willing): nothing until it is chosen.
+      if (P.protectionChoice) {
+        if (!P.protectionChoice.chosen) break;
+        ab = `${P.protectionChoice.keyword} from ${P.protectionChoice.chosen}`;
+      }
+      // "Protection from each of its colors" (Earnest Fellowship), "… each of that creature's colors" (Eowyn, Fearless Knight: the picked one's,
+      // as it was when the ability was fired): the colors it has, none for a colorless one.
+      // Likewise "… each color among permanents you control" (Pledge of Loyalty) and "… each color that's not in your commander's color
+      // identity" (Commander's Plate; without a commander nothing, CR 903.4f).
+      const qualityColors = ab && _protectionColors(ab, effect, state);
+      if (qualityColors) {
+        const words = Object.keys(_COLOR_NAME_TO_CODE).filter(name => qualityColors.includes(_COLOR_NAME_TO_CODE[name]));
+        if (!words.length) break;
+        ab = 'Protection from ' + words.join(' and from ');
+      }
+      // "Protection from each of your opponents" (Cliffside Rescuer): one line for each.
+      if (ab && /^protection from each of your opponents$/i.test(ab)) {
+        const you = getEffectControllerId(effect, effect._allStates);
+        for (const pl of Battlefield.players) {
+          if (pl.id === you) continue;
+          const line = 'Protection from ' + pl.name;
+          if (_grantAbility(state, line, changes, `Added ability "${line}"`, effect))
+            state.protectedFromPlayers = [...(state.protectedFromPlayers || []), { ability: line, playerId: pl.id }];
+        }
+        break;
+      }
       // "Protection from the chosen player" (True-Name Nemesis): the line names the player, and which one it is is noted beside it.
       if (ab && /^protection from the chosen player\b/i.test(ab)) {
         const chosen = Battlefield.getPlayer(_chosenPlayerOf(effect.sourceId));
@@ -704,8 +746,8 @@ function applyEffect(state, effect, context) {
       // layer 1, so its live state is read (copies apply in timestamp order and the copied one
       // entered first), not the snapshot taken when the copy was set up.
       const liveSrc = P._copyTargetPermId && effect._allStates && effect._allStates.get(P._copyTargetPermId);
-      // (A mutated permanent as it was when picked: its card's own state is not merged yet.)
-      if (liveSrc && liveSrc.copySource && !(src && src.mergedPermanent)) {
+      // (A mutated permanent as it was when picked: its card's own state is not merged yet. One copied while it was face down as it was then.)
+      if (liveSrc && liveSrc.copySource && !(src && (src.mergedPermanent || src.faceDownPermanent))) {
         const _subs = (liveSrc.subtypes && liveSrc.subtypes.length) ? ' — ' + liveSrc.subtypes.join(' ') : '';
         src = {
           name: liveSrc.name,
@@ -722,6 +764,9 @@ function applyEffect(state, effect, context) {
         };
       }
       if (!src) break;   // No copy source selected — effect is inactive
+      // A face-down permanent that becomes a copy stays what it is face down; turned face up it is the copy (CR 613.2b, 708.10: Mirrorweave,
+      // Cytoshape).
+      if (state.isFaceDown) break;
       const srcTypes = parseTypeLine(src.type_line || '');
       const oldName = state.name;
       // A Room is copied with both halves, but the open doors are the copy's own (CR 709.5): none if it was no Room before.

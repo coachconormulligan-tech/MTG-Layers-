@@ -1017,3 +1017,26 @@ function _foughtBy(permId, kind, states) {
   if (kind !== 'blockedBy' && states) for (const [id, st] of states) if (id !== permId && blocks(st) === permId) out.push(id);
   return out;
 }
+
+/* "Protection from each of that spell's colors" (Opal Titan): the spell is not on the board, so its colors are asked as the ability is fired
+   and written in; none for a colorless spell. */
+const _SPELL_COLORS_RE = /\s+with protection from each of that spell's colors\b/i;
+function _writeSpellColors(text, colorWords) {
+  return text.replace(_SPELL_COLORS_RE, colorWords.length ? ' with ' + colorWords.map(c => 'protection from ' + c.toLowerCase()).join(' and ') : '');
+}
+
+/* "Choose target permanent you control. Creatures you control gain protection from each of that permanent's colors" (Samite Elder), "exile
+   target creature …. Legendary creatures you control gain protection from each of that creature's colors" (Eowyn, Fearless Knight): the colors
+   are another object's, picked once the ability is fired. Returns { text, pick } or null. */
+function _colorsFromOtherObject(text) {
+  if (!/\bprotection from each of that (?:permanent|creature|artifact|enchantment|land|planeswalker)'s colors\b/i.test(text)) return null;
+  const m = text.match(/^([^.]*?)\btarget ([^.]+)\.\s+/i);
+  if (!m) return null;
+  let filter = m[2].trim();
+  const you = / you control\b/i.test(filter), opp = / (?:an opponent controls|you don't control)\b/i.test(filter);
+  filter = filter.replace(/ (?:you control|an opponent controls|you don't control)\b/i, '');
+  const greater = / with greater power$/i.test(filter);   // (than the ability's source)
+  filter = filter.replace(/ with greater power$/i, '');
+  const plain = text.slice(m[0].length);
+  return { text: plain, plain, original: text, pick: { filter, isTarget: true, excludeSource: false, youControl: you, opponentControls: opp, greaterPower: greater, label: 'Colors from' } };
+}

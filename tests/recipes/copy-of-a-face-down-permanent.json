@@ -1,0 +1,80 @@
+{
+ "name": "Clone, Mirrorweave — a copy of a face-down permanent, and a face-down permanent that becomes a copy",
+ "notes": "CR 707.2, 708.2a, 708.10: Clone copies a nameless 2/2 with no color; the face-down Craw Wurm stays a 2/2 while Mirrorweave makes it a copy.",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@w",
+    "morph"
+   ]
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@a",
+    "cloak"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@w"
+   ]
+  },
+  {
+   "add": "Phantasmal Image",
+   "as": "i"
+  },
+  {
+   "copy": [
+    "@i",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "name": "",
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [],
+    "abilities": [],
+    "colors": []
+   }
+  },
+  {
+   "perm": "Phantasmal Image",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "name": "",
+    "abilities": {
+     "$includes": [
+      "Ward {2}"
+     ],
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

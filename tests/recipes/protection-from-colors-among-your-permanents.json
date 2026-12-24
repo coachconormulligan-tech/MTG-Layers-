@@ -1,0 +1,111 @@
+{
+ "name": "Empty-Shrine Kannushi, Pledge of Loyalty, Commander's Plate, Cliffside Rescuer, Spare from Evil — protection from qualities read off the board",
+ "notes": "Commander's Plate gives nothing without a commander (CR 903.4f).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Empty-Shrine Kannushi",
+   "as": "k"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Pledge of Loyalty",
+   "controller": "p2",
+   "as": "l"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@l",
+    "@w"
+   ]
+  },
+  {
+   "add": "Commander's Plate",
+   "as": "c"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@c",
+    1,
+    "@h"
+   ]
+  },
+  {
+   "add": "Cliffside Rescuer",
+   "as": "r"
+  },
+  {
+   "fire": "@r",
+   "activated": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@r"
+   ]
+  },
+  {
+   "add": "Spare from Evil",
+   "spell": true,
+   "as": "s"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Empty-Shrine Kannushi",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from white and from red",
+      "Protection from non-Human creatures"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": [
+     "Protection from white and from green"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 6,
+    "toughness": 6,
+    "abilities": [
+     "Protection from non-Human creatures"
+    ]
+   }
+  },
+  {
+   "perm": "Cliffside Rescuer",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from Player 2"
+     ]
+    }
+   }
+  }
+ ]
+}

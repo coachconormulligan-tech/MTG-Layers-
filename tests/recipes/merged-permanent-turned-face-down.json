@@ -1,0 +1,49 @@
+{
+ "name": "Gemrazer on Hill Giant — a merged permanent is turned face down as one",
+ "notes": "CR 731.2.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@h",
+    "top"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@g",
+    "morph"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [],
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [],
+    "abilities": []
+   }
+  }
+ ]
+}

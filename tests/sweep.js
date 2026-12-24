@@ -446,6 +446,9 @@ function layerWords(text, ctx, star) {
   const tail = v >= 0 ? ml.slice(v) : ml;
   const tailRaw = v >= 0 ? m.slice(v) : m;
   const allow = new Set(), demand = new Set();
+  // (Keywords whose rules text is a type change, CR 702.161a, 702.176a, and a solved Case's ability, which it has.)
+  if (/^\s*(?:living metal|impending \d)/.test(low)) allow.add('4');
+  if (/^\s*solved \u2014/.test(low)) allow.add('6');
   if (/\bcop(?:y|ies)\b/.test(ml)) allow.add('1');
   if (/\bcontrol of\b|\bexchange control\b|\bcontrols? (?:enchanted|equipped|fortified|it|that|this)\b|\bunder (?:your|its owner's|their owner's) control\b/.test(ml)) allow.add('2');
   if (/\btext\b|\binstances?\b|\bnamed?\b|\bname\b/.test(ml)) allow.add('3');
@@ -608,6 +611,14 @@ function checkStates(out) {
     }
     _badValue({ types: st.types, subtypes: st.subtypes, supertypes: st.supertypes, colors: st.colors, abilities: st.abilities },
       who + 'state', out, 0);
+    // "Protection from each of its colors" left as it stands protects from nothing: the quality must be one the board can have.
+    for (const a of st.abilities || []) {
+      if (!/^protection from /i.test(a) || (p.printedAbilities || []).includes(a)) continue;
+      if (/\bmost votes\b|\brandom\b/i.test(a)) continue;   // (A vote's or a die's result: the site asks as it is fired.)
+      const lost = /\bfrom (?:each of )?(?:that|those|its|their|the) /i.test(a) && !/\bchosen\b/i.test(a)
+        || _parseProtectionAbility(a).some(q => q && q.kind === 'subtype' && !_knownTypeWord(String(q.value).toLowerCase()));
+      if (lost) out.push(who + 'no such quality: ' + a);
+    }
     // Exercise the per-layer log path the inspector uses.
     evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, p.id);
   }
@@ -750,6 +761,7 @@ function fireAbility(perm, ab, kind, effectText, states, check, read) {
       if (/gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i.test(text)) text = text.replace(/the\s+color\s+of\s+your\s+choice/i, 'red');
       else if (/^choose a color\./i.test(text)) text = text.replace(/^choose a color\.\s*/i, '').replace(/\bthat color\b/gi, 'red');
     }
+    if (_SPELL_COLORS_RE.test(text)) text = _writeSpellColors(text, ['red']);
     const pseudo = kind === 'trigger'
       ? Battlefield.addTriggeredAbility(perm.id, ab.index, text, ab.fullText, states)
       : Battlefield.addActivatedAbility(perm.id, ab.index, text, ab.fullText, states);
@@ -757,6 +769,7 @@ function fireAbility(perm, ab, kind, effectText, states, check, read) {
     // is not on the battlefield) gets the same value a card's X does.
     if (pseudo && pseudo.hasXValue) Battlefield.setXValue(pseudo.id, X_VALUE);
     if (pseudo && pseudo.needsChosenColor) Battlefield.setChosenColor(pseudo.id, 'red');
+    if (pseudo && pseudo.needsChosenCardType) Battlefield.setChosenCardType(pseudo.id, 'artifact');
     if (pseudo && pseudo.needsChosenCreatureType) Battlefield.setChosenCreatureType(pseudo.id, 'Goblin');
     if (pseudo && pseudo.needsChosenLandType) Battlefield.setChosenLandType(pseudo.id, 'Forest');
     if (pseudo && pseudo.needsChosenParity) Battlefield.setChosenParity(pseudo.id, 'even');
@@ -3061,6 +3074,57 @@ function insteadFace(card, faceIndex) {
   return out;
 }
 
+/* ─── A keyword does what its reminder says ───
+   A keyword on a line of its own is no sentence to any probe above, so one the site does nothing with passed them all. Its reminder text is
+   printed on the card: when that says the card is or is not a creature, or gets, gains or has something, the line must make a difference to
+   the card on some board: as it is, on the opponent's turn, with everything asked answered Yes, or with a counter of the kind it names.
+   And what a Case has "Solved —" must make none before that is answered. */
+const KEYWORD_SAYS = /\b(?:is also a creature|isn't a creature|is an artifact creature)\b/i;
+// (Keywords with a button or menu item of their own, which the audit fires.)
+const KEYWORD_BUTTONS = /^(?:bestow|crew|equip|fortify|level up|mutate|reconfigure|saddle|station)\b/i;
+function keywordFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), full = face.oracle_text || '', out = [];
+  if (/\b(?:instant|sorcery)\b/i.test(face.type_line || '')) return out;
+  const lines = full.split('\n');
+  witnessBoard = true;
+  try {
+    lines.forEach((line, li) => {
+      const kw = line.match(/^([^("]*?)\s*\(([^)]+)\)\s*$/), solved = /^Solved [\u2014-] /.test(line);
+      if (!solved && !(kw && !/[.:]/.test(kw[1]) && !KEYWORD_BUTTONS.test(kw[1]) && KEYWORD_SAYS.test(kw[2]))) return;
+      const kinds = kw ? [...new Set((kw[2].match(/\b([\w+/-]+) counters?\b/gi) || []).map(m => m.split(' ')[0]).filter(k => !/^(?:more|a|the|that|many|counters?)$/i.test(k)))] : [];
+      const without = lines.filter((_, i) => i !== li).join('\n');
+      // The board and what the card offers to fire, with and without the line.
+      const sig = (text, { yes, theirs, counter }) => {
+        const c = addCard(withOracle(card, faceIndex, _stripReminderText(text)), faceIndex, false);
+        if (yes) for (let i = 1; i <= 6; i++) if (c['additionalCostLabel' + (i > 1 ? i : '')]) Battlefield.setAdditionalCostPaid(c.id, true, i);
+        if (counter) Battlefield.addCounter(c.id, counter, 2);
+        const were = Battlefield.players.map(p => p.gameState && p.gameState.isYourTurn);
+        if (theirs) Battlefield.players.forEach((p, i) => { if (p.gameState) p.gameState.isYourTurn = i === 1; });
+        Battlefield._invalidate();
+        const st = Battlefield.getAllFinalStates().get(c.id) || {};
+        const own = new Set((c.printedAbilities || []).map(a => String(a).trim()));
+        const s = JSON.stringify([boardSig(null), st.types, st.subtypes, st.power, st.toughness, st.colors, (st.abilities || []).filter(a => !own.has(String(a).trim())), st.traits]);
+        if (theirs) { Battlefield.players.forEach((p, i) => { if (p.gameState) p.gameState.isYourTurn = were[i]; }); Battlefield._invalidate(); }
+        return s;
+      };
+      const differs = (how) => sig(full, how) !== sig(without, how);
+      const row = { k: 'keyword', what: solved ? 'solved' : kw[1], verdict: 'ok', hit: '' };
+      if (solved) {
+        const base = addCard(withOracle(card, faceIndex, _stripReminderText(full)), faceIndex, false);
+        const abs = ((Battlefield.getAllFinalStates().get(base.id) || {}).abilities || []).some(a => /^Solved\b/i.test(a));
+        if (abs || differs({})) Object.assign(row, { verdict: 'elsewhere', hit: 'before it is solved' });
+      }
+      if (row.verdict === 'ok') {
+        const hows = [{}, { theirs: true }, { yes: true }, ...kinds.flatMap(counter => [{ counter }, { yes: true, counter }])];
+        if (!hows.some(differs)) Object.assign(row, { verdict: 'nobody', hit: 'the line changes nothing' });
+      }
+      out.push({ ctx: 'static', text: line, rows: [row] });
+    });
+  } catch (e) { out.push({ ctx: 'card', text: full, rows: [{ k: 'error', what: 'a keyword', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; extraW = []; }
+  return out;
+}
+
 /* ─── An amount follows the board ───
    The sweep types X = 2 wherever the site asks for X, so "where X is your devotion to green" passes every probe above though nobody counted
    anything, and a power of "*" shown as the printed 0 is no change of its own. Here the board is given n more of what the amount's words
@@ -4329,6 +4393,7 @@ function countsFace(card, faceIndex) {
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
+      const kws = keywordFace(card, fi); if (kws.length) rec.subject = (rec.subject || []).concat(kws);
       const inst = insteadFace(card, fi); if (inst.length) rec.subject = (rec.subject || []).concat(inst);
       const amts = amountFace(card, fi); if (amts.length) rec.subject = (rec.subject || []).concat(amts);
       const named = triggerNamesFace(card, fi); if (named.length) rec.subject = (rec.subject || []).concat(named);

@@ -1,0 +1,82 @@
+{
+ "name": "Overlord of the Hauntwoods — no creature while its impending cost was paid and it has a time counter",
+ "notes": "CR 702.176a. The cost is asked, No to begin; the counters are put on by hand.",
+ "steps": [
+  {
+   "add": "Overlord of the Hauntwoods",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@a",
+    "time",
+    4
+   ]
+  },
+  {
+   "add": "Overlord of the Balemurk",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@b",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "time",
+    5
+   ]
+  },
+  {
+   "add": "Overlord of the Mistmoors",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@d",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Overlord of the Hauntwoods",
+   "final": {
+    "power": 6,
+    "toughness": 5,
+    "types": [
+     "Enchantment",
+     "Creature"
+    ]
+   }
+  },
+  {
+   "perm": "Overlord of the Balemurk",
+   "final": {
+    "types": [
+     "Enchantment"
+    ]
+   }
+  },
+  {
+   "perm": "Overlord of the Mistmoors",
+   "final": {
+    "power": 6,
+    "toughness": 6,
+    "types": [
+     "Enchantment",
+     "Creature"
+    ]
+   }
+  }
+ ]
+}

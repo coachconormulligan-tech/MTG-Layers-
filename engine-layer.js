@@ -195,7 +195,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
         (effect.type === EFFECT_TYPE.SET_PT && p.useCountOf !== undefined) ||
         (effect.type === EFFECT_TYPE.COPY && p._copyTargetPermId) ||
         (effect.type === EFFECT_TYPE.MODIFY_PT && p.forEachDesc !== undefined) ||
-        (effect.type === EFFECT_TYPE.ADD_ABILITY && (p.xSource || p.traitOnly || p.variantsFromExile)) ||
+        (effect.type === EFFECT_TYPE.ADD_ABILITY && (p.xSource || p.traitOnly || p.variantsFromExile || /^protection from each\b/i.test(p.ability || ''))) ||
         (effect.type === EFFECT_TYPE.REMOVE_ABILITIES && p.cantHave) ||
         effect._isEquipTargetEff) {
       effect._allStates = allStates;

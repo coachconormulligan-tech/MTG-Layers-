@@ -128,6 +128,8 @@ function addAuditedCard(card, faceIndex, isSpell) {
   if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
   if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
   if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
+  // (A Case is solved: only then does it have its "Solved" ability.)
+  ['', 2, 3, 4, 5, 6].forEach((n, i) => { if (/\bsolved$/i.test(perm['additionalCostLabel' + n] || '')) Battlefield.setAdditionalCostPaid(perm.id, true, i + 1); });
   return perm;
 }
 
@@ -1082,6 +1084,7 @@ function finishPseudo(pseudo) {
   if (!pseudo) return;
   if (pseudo.hasXValue) Battlefield.setXValue(pseudo.id, X_VALUE);
   if (pseudo.needsChosenColor) Battlefield.setChosenColor(pseudo.id, 'red');
+  if (pseudo.needsChosenCardType) Battlefield.setChosenCardType(pseudo.id, 'artifact');
   if (pseudo.needsChosenCreatureType) Battlefield.setChosenCreatureType(pseudo.id, 'Goblin');
   if (pseudo.needsChosenLandType) Battlefield.setChosenLandType(pseudo.id, 'Forest');
   if (pseudo.needsChosenParity) Battlefield.setChosenParity(pseudo.id, 'even');
@@ -1141,6 +1144,11 @@ function triggerPlans(permId, t) {
   // fireTriggeredAbility: "gains protection from the color of your choice" -> openColorChoicePopup; red is chosen.
   if (PROTECTION_CHOICE.test(t.effectText)) {
     const text = t.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, COLOR_NAME.R);
+    return [{ label: '', text, fire: () => fireTriggeredWithText(permId, t.index, text, t.fullText, Battlefield.getAllFinalStates()) }];
+  }
+  // fireTriggeredAbility: "protection from each of that spell's colors" -> openSpellColorsPopup; red is ticked.
+  if (_SPELL_COLORS_RE.test(t.effectText)) {
+    const text = _writeSpellColors(t.effectText, ['red']);
     return [{ label: '', text, fire: () => fireTriggeredWithText(permId, t.index, text, t.fullText, Battlefield.getAllFinalStates()) }];
   }
   return [{ label: '', text: t.effectText, fire: () => fireTriggeredWithText(permId, t.index, t.effectText, t.fullText, Battlefield.getAllFinalStates()) }];

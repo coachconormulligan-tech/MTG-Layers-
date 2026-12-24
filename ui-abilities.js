@@ -59,6 +59,11 @@ function fireTriggeredAbility(permId, abilityIdx) {
     });
     return;
   }
+  // "Protection from each of that spell's colors" (Opal Titan): the spell is not on the board, so its colors are asked.
+  if (_SPELL_COLORS_RE.test(t.effectText)) {
+    openSpellColorsPopup(t.fullText, (words) => _fireTriggeredWithText(permId, abilityIdx, _writeSpellColors(t.effectText, words), t.fullText, finalStates));
+    return;
+  }
   _fireTriggeredWithText(permId, abilityIdx, t.effectText, t.fullText, finalStates);
 }
 
@@ -215,6 +220,27 @@ function openVotePopup(promptText, options, onConfirm) {
           <input type="checkbox" value="${escapeAttr(o)}" onchange="window._voteChoiceChanged()"> ${escapeHtml(o.charAt(0).toUpperCase() + o.slice(1))}</label>`).join('')}
         <button class="ability-popup-fire-btn vote-confirm-btn" style="display:block;width:100%;margin-top:10px;" disabled
           onclick="window._voteChoiceConfirm()">Confirm</button>
+      </div>
+    </div>`;
+}
+
+/* The colors of a spell that is not on the board: one checkbox per color, none for a colorless spell. */
+function openSpellColorsPopup(promptText, onConfirm) {
+  const overlay = _showPopupOverlay('spell-colors-overlay');
+  window._spellColorsConfirm = () => {
+    overlay.style.display = 'none';
+    onConfirm(Array.from(overlay.querySelectorAll('input:checked')).map(cb => cb.value));
+  };
+  overlay.innerHTML = `
+    <div class="modal ability-popup">
+      <div class="modal-header">
+        <h3>Colors of the spell</h3>
+        <button class="modal-close" onclick="document.getElementById('spell-colors-overlay').style.display='none'">${uiIcon('close')}</button>
+      </div>
+      <div class="modal-body">
+        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(promptText || '')}</div>
+        ${['White', 'Blue', 'Black', 'Red', 'Green'].map(c => `<label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" value="${c}"> ${c}</label>`).join('')}
+        <button class="ability-popup-fire-btn vote-confirm-btn" style="display:block;width:100%;margin-top:10px;" onclick="window._spellColorsConfirm()">Confirm</button>
       </div>
     </div>`;
 }

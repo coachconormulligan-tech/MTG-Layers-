@@ -376,6 +376,60 @@ else {
     }
   }
 
+  /* Face down and merged (CR 708.2a, 708.10, 731.2). A copy of a face-down permanent is a 2/2 with no name, color, mana cost or text, and stays
+     so when the copied one is turned up; a copy turned face down is a 2/2 too, and the copy again once it is up. A merged permanent is turned
+     over and phases as one, and is what it was when it comes back. */
+  let turned = 0;
+  function faceDownChecks(card) {
+    const out = (code, detail) => print('@@F ' + JSON.stringify([code, card.name, detail || '']));
+    const [p1] = Battlefield.players.map(p => p.id);
+    const show = (s) => JSON.stringify([s.name, s.manaCost, s.manaValue || 0, s.types, s.supertypes, s.subtypes, s.power, s.toughness, s.colors, s.abilities]);
+    // (After layer 1: the card itself may give the copy something, as a lord does.)
+    const first = (id) => Battlefield.getPostLayer1State(id), look = (id) => show(first(id));
+    const BLANK = (ward) => JSON.stringify(['', '', 0, ['Creature'], [], [], 2, 2, [], ward ? ['Ward {2}'] : []]);
+    // (Something else on the board has an effect: a board without any is shown as printed.)
+    const board = () => { Battlefield.clear(); Battlefield.exile = []; add(base['Copy Enchantment'], p1); add(base['Grizzly Bears'], p1); return add(card, p1); };
+    const o = board();
+    if (!o || o.isManualEffect || !(card.type_line || '').includes('Creature') || o._isSpell) return;
+    turned++;
+    for (const mode of ['morph', 'cloak']) {
+      const src = board(), want = BLANK(mode === 'cloak');
+      Battlefield.setFaceDown(src.id, mode);
+      const c = add(base['Copy Enchantment'], p1);
+      copy(c.id, clone(Battlefield.copiableCardOf(src.id)), src.id);
+      if (look(c.id) !== want) { out('face-down', `a copy of it with ${mode}: ${look(c.id)}`); continue; }
+      Battlefield.setFaceDown(src.id);
+      if (look(c.id) !== want) out('face-down', 'the copy changes as it is turned up: ' + look(c.id));
+    }
+    {
+      const src = board(), c = add(base['Copy Enchantment'], p1);
+      copy(c.id, clone(Battlefield.copiableCardOf(src.id)), src.id);
+      const was = look(c.id);
+      Battlefield.setFaceDown(c.id, 'morph');
+      const s = first(c.id);
+      if (s.power !== 2 || s.toughness !== 2 || s.subtypes.length || s.colors.length || s.abilities.length) out('face-down', 'a copy of it turned face down: ' + look(c.id));
+      const at = c.timestamp;
+      Battlefield.restore(clone(Battlefield.serialize()));
+      const c2 = Battlefield.permanents.find(p => p.timestamp === at).id;
+      Battlefield.setFaceDown(c2);
+      if (look(c2) !== was) out('face-down', `a copy of it turned up again: ${was} -> ${look(c2)}`);
+    }
+    for (const place of ['top', 'under']) {
+      const m = board(), under = add(base['Hill Giant'], p1);
+      Battlefield.applyMutate(m.id, under.id, place);
+      const both = () => show(states().get(place === 'top' ? m.id : under.id)), was = both(),   // (The card on top is the permanent.)
+        perms = () => [m.id, under.id].map(id => Battlefield.getPermById(id));
+      Battlefield.setFaceDown(m.id, 'morph');
+      if (perms().some(p => !p.isFaceDown) || states().get(under.id).power !== 2 || states().get(under.id).abilities.length) out('merged', `${place}, turned face down: ${both()}`);
+      Battlefield.setFaceDown(under.id);
+      if (perms().some(p => p.isFaceDown) || both() !== was) out('merged', `${place}, turned up again: ${was} -> ${both()}`);
+      Battlefield.togglePhased(under.id);
+      if (perms().some(p => !p.phasedOut)) out('merged', place + ', phased out: only one of its cards did');
+      Battlefield.togglePhased(m.id);
+      if (perms().some(p => p.phasedOut) || both() !== was) out('merged', `${place}, phased in again: ${was} -> ${both()}`);
+    }
+  }
+
   for (const card of cards) {
     try { roomChecks(card); } catch (e) { print('@@F ' + JSON.stringify(['crash', card.name, 'rooms: ' + e + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' ')])); }
   }
@@ -388,5 +442,9 @@ else {
     try { faceChecks(card); } catch (e) { print('@@F ' + JSON.stringify(['crash', card.name, 'choices: ' + e + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' ')])); }
   }
   print('@@FACES ' + faces);
+  for (const card of cards) {
+    try { faceDownChecks(card); } catch (e) { print('@@F ' + JSON.stringify(['crash', card.name, 'face down: ' + e + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' ')])); }
+  }
+  print('@@TURNED ' + turned);
   print('@@DONE');
 })();

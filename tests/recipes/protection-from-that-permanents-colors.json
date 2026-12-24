@@ -1,0 +1,116 @@
+{
+ "name": "Samite Elder; Éowyn, Fearless Knight — protection from the colors of the one picked",
+ "notes": "The picked permanent's colors as the ability was fired; nothing before a pick.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Baleful Strix",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Leatherback Baloth",
+   "controller": "p2",
+   "as": "l"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Goblin Piker",
+   "controller": "p2",
+   "as": "i"
+  },
+  {
+   "add": "Samite Elder",
+   "as": "s"
+  },
+  {
+   "add": "Éowyn, Fearless Knight",
+   "as": "e"
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setRefPerm",
+    "@x",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@e",
+   "trigger": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setRefPerm",
+    "@y",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Protection from blue and from black"
+    ]
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Éowyn, Fearless Knight",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from blue and from black",
+      "Protection from green"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Samite Elder (activated)",
+    "kind": "ref"
+   },
+   "are": [
+    "Baleful Strix",
+    "Hill Giant",
+    "Samite Elder",
+    "Éowyn, Fearless Knight"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Éowyn, Fearless Knight (trigger)",
+    "kind": "ref"
+   },
+   "are": [
+    "Craw Wurm",
+    "Leatherback Baloth"
+   ]
+  }
+ ]
+}

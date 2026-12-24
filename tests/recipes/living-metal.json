@@ -1,0 +1,66 @@
+{
+ "name": "Slicer and Starscream — Living metal: an artifact creature during your turn",
+ "notes": "CR 702.161a. The keyword stays among its abilities on both turns.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Slicer, Hired Muscle",
+   "as": "s"
+  },
+  {
+   "call": [
+    "flipCard",
+    "@s"
+   ]
+  },
+  {
+   "add": "Slicer, Hired Muscle",
+   "controller": "p2",
+   "as": "q"
+  },
+  {
+   "call": [
+    "flipCard",
+    "@q"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Slicer, High-Speed Antagonist",
+   "of": "player_0",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "abilities": {
+     "$includes": [
+      "Living metal"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Slicer, High-Speed Antagonist",
+   "of": "player_1",
+   "final": {
+    "types": [
+     "Artifact"
+    ],
+    "abilities": {
+     "$includes": [
+      "Living metal"
+     ]
+    }
+   }
+  }
+ ]
+}

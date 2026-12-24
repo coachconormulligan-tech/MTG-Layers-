@@ -1,0 +1,63 @@
+{
+ "name": "Cases — nothing of the solved ability before the Case is solved",
+ "notes": "CR 720.3: Gateway Express gives no bonus, Gorgon's Kiss is no creature, Trampled Garden and Filched Falcon cannot be fired.",
+ "steps": [
+  {
+   "add": "Case of the Gateway Express",
+   "as": "s"
+  },
+  {
+   "add": "Case of the Gorgon's Kiss",
+   "as": "k"
+  },
+  {
+   "add": "Case of the Trampled Garden",
+   "as": "t"
+  },
+  {
+   "add": "Case of the Filched Falcon",
+   "as": "f"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Case of the Gorgon's Kiss",
+   "final": {
+    "types": [
+     "Enchantment"
+    ]
+   }
+  },
+  {
+   "activated": "Case of the Filched Falcon",
+   "are": []
+  },
+  {
+   "conditional": "Case of the Gateway Express",
+   "lines": {
+    "Solved — Creatures you control get +1/+0.": false
+   }
+  },
+  {
+   "perm": "Case of the Trampled Garden",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever you attack, put a +1/+1 counter on target attacking creature. It gains trample until end of turn."
+     ]
+    }
+   }
+  }
+ ]
+}

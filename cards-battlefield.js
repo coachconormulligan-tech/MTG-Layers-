@@ -591,6 +591,8 @@ const Battlefield = {
     // "…gains all activated abilities of target creature" (Quicksilver Elemental): likewise.
     const refAb = refPT ? null : _abilitiesFromOtherObject(parsedEffectText);
     if (refAb) parsedEffectText = refAb.text;
+    const refColors = _colorsFromOtherObject(parsedEffectText);
+    if (refColors) parsedEffectText = refColors.text;
     // "… with power less than or equal to the amassed Army's power" (Grishnákh, Brash
     // Instigator; Nihiloor): the target is bounded by an object the ability chose.
     const refBound = (refPT || refAb) ? null : _powerBoundFromChosenObject(parsedEffectText);
@@ -1036,7 +1038,7 @@ const Battlefield = {
         .replace(/\bof the chosen (?:creature )?type\b/gi, ct);
     }
     let shownText = parsedEffectText;
-    for (const r of [refPT || refAb || refBound, otherAb]) if (r) shownText = shownText.replace(r.plain, r.original);
+    for (const r of [refPT || refAb || refBound, refColors, otherAb]) if (r) shownText = shownText.replace(r.plain, r.original);
     pseudoPerm.oracleText = shownText;
     const fakeCard = { name: sourcePerm.name, oracle_text: parsedEffectText, type_line: 'Instant', colors: sourcePerm.printedColors, cmc: 0 };
     // "basic land type of your choice" (and "Choose a land type. Target creature you control gains snow landwalk of the chosen type" — Barbarian
@@ -1173,6 +1175,13 @@ const Battlefield = {
         if (refBound) { e.params.powerBoundFromRef = refBound.bound; e.params.refPermId = null; }
       }
       if (refBound) pseudoPerm._refPick = refBound.pick;
+    }
+    if (refColors) {
+      for (const e of newEffects) {
+        if (e.type !== EFFECT_TYPE.ADD_ABILITY || !/^protection from each of that \w+'s colors$/i.test(e.params.ability || '')) continue;
+        Object.assign(e.params, { colorsFromRef: true, refPermId: null });
+        pseudoPerm._refPick = refColors.pick;
+      }
     }
     if (refAb) {
       const abEff = newEffects.find(e => e.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS);
@@ -2018,6 +2027,7 @@ const Battlefield = {
       const code = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }[String(color || '').toLowerCase()];
       for (const e of choiceEffects) {
         e.params.colors = code ? [code] : [];
+        if (e.params.protectionChoice) e.params.protectionChoice.chosen = code || String(color || '').toLowerCase() === e.params.protectionChoice.or ? String(color).toLowerCase() : null;
         if (e._colorChoiceDesc) e.desc = code ? e._colorChoiceDesc.replace('. ', ` (${color}). `) : e._colorChoiceDesc;
       }
       return;
@@ -2026,12 +2036,29 @@ const Battlefield = {
   },
   /* Show the colour dropdown on a spell / fired ability whose effect has a colour to choose. */
   _flagColorChoice(perm, effects) {
+    if (effects.some(e => e.params && e.params.cardTypeChoice)) {
+      perm.needsChosenCardType = true;
+      if (perm.chosenCardType === undefined) perm.chosenCardType = null;
+    }
     if (!effects.some(e => e.params && e.params.colorChoice)) return;
+    // ("Protection from artifacts or from the color of your choice": the other thing it can be.)
+    const or = effects.map(e => (e.params && e.params.protectionChoice || {}).or).find(Boolean);
+    if (or) perm.chosenColorOr = capitalizeFirst(or);
     perm.needsChosenColor = true;
     if (perm.chosenColor === undefined) perm.chosenColor = null;
   },
   setChosenCardName(permId, name) { this._setChoice(permId, 'needsChosenCardName', 'chosenCardName', name); },
-  setChosenCardType(permId, type) { this._setChoice(permId, 'needsChosenCardType', 'chosenCardType', type); },
+  setChosenCardType(permId, type) {
+    // (Of a spell or fired ability: a value of its effect, as in setChosenColor. "Protection from the card type of your choice": Pippin.)
+    const choiceEffects = this.effects.filter(e => e.sourceId === permId && e.params && e.params.cardTypeChoice);
+    if (choiceEffects.length) {
+      this._invalidate();
+      this.getPermById(permId).chosenCardType = type || null;
+      for (const e of choiceEffects) e.params.protectionChoice.chosen = type ? (/y$/i.test(type) ? type.slice(0, -1) + 'ies' : type + 's').toLowerCase() : null;
+      return;
+    }
+    this._setChoice(permId, 'needsChosenCardType', 'chosenCardType', type);
+  },
   // `abilities`: the chosen keywords joined as they will read, "first strike and vigilance".
   setChosenAbilities(permId, abilities) { this._setChoice(permId, 'needsChosenAbilities', 'chosenAbilities', abilities); },
 
@@ -2481,6 +2508,12 @@ const Battlefield = {
   setFaceDown(id, mode, as, opts) {
     const perm = this.getPermById(id);
     if (!perm) return;
+    // Every card of a merged permanent is turned over with it (CR 731.2). (A saved board says of each card how it is.)
+    const merged = this._restoringBoard || (opts && opts.alone) ? [] : (this.getStack(id) || []).filter(x => x !== id && this.getPermById(x));
+    for (const other of merged) {
+      const p = this.getPermById(other);
+      if (!!p.isFaceDown === !!perm.isFaceDown) this.setFaceDown(other, mode, as, { alone: true, timestamp: opts && opts.timestamp != null ? p.timestamp : undefined });
+    }
     if (perm.isFaceDown) {
       perm.isFaceDown = false;
       perm.faceDownMode = null;
@@ -2496,13 +2529,20 @@ const Battlefield = {
       // Turning face up gives a new timestamp (CR 613.7d)
       perm.timestamp = opts && opts.timestamp != null ? opts.timestamp : this.nextTimestamp++;
       this.effects = this.effects.filter(e => e.sourceId !== id);
-      const card = perm.scryfallData || { name: perm.name, oracle_text: perm.oracleText, type_line: '', colors: perm.printedColors };
+      // (Of a card with two faces, the one it has up: Sage of Ancient Lore.)
+      const card = perm.scryfallData ? _resolveCardFace(perm.scryfallData, perm.activeFaceIndex || 0) : { name: perm.name, oracle_text: perm.oracleText, type_line: '', colors: perm.printedColors };
       // (A Room has the text of its open doors.)
       if (perm.isRoom && perm.roomFaces) this._applyRoomLocks(perm);
       else this.effects.push(...parseCardEffects(perm, card));
+      // A Clone turned face up is the copy it was (CR 708.10).
+      const was = perm._copyWhileDown, copyEff = was && this.effects.find(e => e.sourceId === id && e.type === EFFECT_TYPE.COPY);
+      if (copyEff) { copyEff.params.copySource = was.card; if (was.of) copyEff.params._copyTargetPermId = was.of; }
+      delete perm._copyWhileDown;
       // Its counters stay on it (they were removed with its other effects).
       this._syncCounterEffects(id);
     } else {
+      const ownCopy = this.effects.find(e => e.sourceId === id && e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource && !e._fromCopy);
+      if (ownCopy) perm._copyWhileDown = { card: ownCopy.params.copySource, of: ownCopy.params._copyTargetPermId || null };
       perm._originalTypes = [...perm.printedTypes];
       perm._originalSupertypes = [...(perm.printedSupertypes || [])];
       perm._originalSubtypes = [...(perm.printedSubtypes || [])];
@@ -2821,11 +2861,14 @@ const Battlefield = {
     if (!perm || perm.isManualEffect || perm.isSpell || perm.isEmblem || perm.isZoneCard) return;
     if (!!perm.phasedOut === !!out) return;
     this._invalidate();
+    // A merged permanent phases as one object, with every card in it (CR 731.2).
+    const merged = this._restoringBoard ? [] : (this.getStack(id) || []).filter(x => x !== id);
     if (out) {
       const attached = this._attachedTo(id);
       perm.phasedOut = true;
       perm.phasedOutBy = by || null;
       perm.phasedOutWith = null;
+      for (const other of merged) this.setPhasedOut(other, true, by);
       for (const aid of attached) {
         const a = this.getPermById(aid);
         if (!a || a.phasedOut) continue;
@@ -2836,6 +2879,7 @@ const Battlefield = {
       perm.phasedOut = false;
       perm.phasedOutBy = null;
       perm.phasedOutWith = null;
+      for (const other of merged) this.setPhasedOut(other, false);
       for (const a of [...this.permanents]) if (a.phasedOut && a.phasedOutWith === id) this.setPhasedOut(a.id, false);
     }
     this._invalidate();
@@ -3185,6 +3229,13 @@ const Battlefield = {
   _copiableCardAlone(permId) {
     const perm = this.getPermById(permId);
     if (!perm) return null;
+    // A face-down permanent's copiable values are what it is face down: a 2/2 with no name, color or mana cost, with ward {2} if it was cloaked
+    // (CR 707.2, 708.2a). The copy itself is face up.
+    if (perm.isFaceDown) {
+      const line = [...perm.printedSupertypes, ...perm.printedTypes].join(' ') + (perm.printedSubtypes.length ? ' \u2014 ' + perm.printedSubtypes.join(' ') : '');
+      return { name: '', type_line: line, oracle_text: perm.oracleText || '', colors: [...(perm.printedColors || [])], cmc: 0, mana_cost: '', faceDownPermanent: true,
+        power: String(perm.printedPower), toughness: String(perm.printedToughness) };
+    }
     const isCopy = this.effects.some(e => e.type === EFFECT_TYPE.COPY &&
       ((e.params.copySource && (e.sourceId === permId || e.targetId === permId || (e.targetIds || []).includes(permId))) ||
        (e.params.massCopy && (e.params.copySource || e.params.copyFromLinkedCard))));
@@ -4291,6 +4342,8 @@ const Battlefield = {
     const captureTargets = (srcId) => {
       let primaryTarget = null, multiTarget = null, copySource = null, targetTs = null, copyTargetPermId = null, refPermId = null;
       const slotTargets = {}, modalTargets = {}, modalTargetIds = {}, slotTs = {};
+      const down = (this.getPermById(srcId) || {})._copyWhileDown;
+      if (down) { copySource = down.card; copyTargetPermId = down.of; }
       for (const e of this.effects) {
         if (e.sourceId !== srcId) continue;
         if (e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource) copySource = e.params.copySource;
@@ -4479,6 +4532,7 @@ const Battlefield = {
         linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
         fullText: p.abilityFullText || '',
         chosenColor: p.chosenColor || null,
+        chosenCardType: p.chosenCardType || null,
         additionalCostPaid: !!p.additionalCostPaid,
         additionalCostPaid2: !!p.additionalCostPaid2,
         additionalCostPaidMore: [3, 4, 5, 6].filter(n => p['additionalCostPaid' + n]),
@@ -4774,6 +4828,7 @@ const Battlefield = {
       // this artifact": Wishclaw Talisman's ability stays yours, and its "target opponent" is still the opponent).
       if (f.controller) pseudo.controller = f.controller;
       if (f.chosenColor) this.setChosenColor(pseudo.id, f.chosenColor);
+      if (f.chosenCardType) this.setChosenCardType(pseudo.id, f.chosenCardType);
       if (f.chosenCreatureType && pseudo.needsChosenCreatureType) this.setChosenCreatureType(pseudo.id, f.chosenCreatureType);
       if (f.chosenLandType && pseudo.needsChosenLandType) this.setChosenLandType(pseudo.id, f.chosenLandType);
       if (f.chosenParity && pseudo.needsChosenParity) this.setChosenParity(pseudo.id, f.chosenParity);
@@ -4848,6 +4903,8 @@ const Battlefield = {
     const reapplyCopySource = (r) => {
       const nsId = idMap[r.id];
       if (!nsId || !r.copySource) return;
+      const np = this.getPermById(nsId);
+      if (np && np.isFaceDown) { np._copyWhileDown = { card: r.copySource, of: idMap[r.copyTargetPermId] || null }; return; }
       this.setCopySource(nsId, r.copySource);
       // Restore the live copy-of-copy link (CR 707.2) so the engine re-derives copiable values from the source's Layer-1 state, not the frozen
       // snapshot (the stored source perm id is translated through idMap).
