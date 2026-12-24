@@ -158,7 +158,8 @@ function renderBattlefield() {
   // The ids of the permanents (with a final state) that pass test(perm, finalState)
   const idsWhere = (test) => new Set(perms.filter(p => { const st = finalStates.get(p.id); return st && test(p, st); }).map(p => p.id));
 
-  const zeroToughnessIds = idsWhere((p, st) => st.types && st.types.includes('Creature') && st.toughness != null && st.toughness <= 0);
+  const zeroToughnessIds = idsWhere((p, st) => st.types && st.types.includes('Creature') && st.toughness != null && st.toughness <= 0
+    && !(p.needsChosenForm && !p.chosenForm));   // (Primal Clay, until what it enters as is chosen)
   const noLoyaltyIds = idsWhere((p, st) => st.types && st.types.includes('Planeswalker') && ((p.counters && p.counters['loyalty']) || 0) <= 0);
   const sagaFinishedIds = idsWhere((p, st) => st.subtypes && st.subtypes.includes('Saga') && p._sagaMaxChapter
     && ((p.counters && p.counters['lore']) || 0) >= p._sagaMaxChapter);

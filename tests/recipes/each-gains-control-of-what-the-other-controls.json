@@ -1,0 +1,76 @@
+{
+ "name": "Reins of Power and Twist Allegiance — \"Those creatures gain haste\" is every creature that changed hands, both ways",
+ "notes": "Nothing before the opponent is picked; a third player's creature keeps out of it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "controller": "p3",
+   "as": "g"
+  },
+  {
+   "add": "Reins of Power",
+   "spell": true,
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@r",
+    "player_1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": [
+     "Haste"
+    ],
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4,
+    "abilities": [
+     "Haste"
+    ],
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

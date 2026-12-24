@@ -945,6 +945,8 @@ function _allXAreAutoComputable(oracleText) {
   text = text.split('\n').map(line => (/^(?:[^\u2014\n"]*\u2014\s*)?(?:when|whenever|at)\b/i.test(line.trim()) || /^[^."]*:\s/.test(line))
       ? line.replace(/[^.\n]*\bwhere\s+X\s+is\s+(?:that\s+(?:card|spell)|the\s+(?:discarded|exiled|revealed)\s+card)['’]s\s+mana\s+value/gi, '')
       : line).join('\n');
+  // "Up to X target creatures you control …, where X is the number of Bobbleheads you control as you activate this ability" (Agility Bobblehead).
+  text = text.replace(/[^\n]*\bwhere X is [^.;\n]*\bas you activate this ability\b[^\n]*/gi, '');
   // "… up to X target creatures each gain intimidate and haste until end of turn, where X is your devotion to black" (Mogis's Marauder):
   // counted as the ability is fired; and an X nothing on the board uses is not asked for either (Sanguimancy, Thassa's Oracle).
   text = text.replace(/[^\n]*\bwhere\s+X\s+is\s+the number of mana symbols in your devotion to [^\n]*/gi, '');
@@ -2012,6 +2014,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       return line.replace(_sideLineRe(word), '');
     }).join('\n');
   }
+  // ("… it becomes your choice of a 3/3 creature with flying, …": what it becomes is read live, _formsOf.)
+  if (!permanent.isSpell && !permanent.isManualEffect) oracle = oracle.replace(_FORM_LINE_RE, 'As this card enters, choose.');
   let _isModalSpell = false;
   const _modalModeLineMap = new Map(); // cleaned line index → modal mode index (0-based)
   const _modalHeaderLines = [];        // the header lines dropped below, in order (read only by the sweep's line check)
@@ -4311,7 +4315,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       effects[ei].abilityGroupId = _stAbilityGroupId;
       // In a fired ability, "This creature … becomes an Aura enchantment" (the Licids) is the ability's source: its position lets the
       // pronoun step below pin it there (_sourceHalf).
-      if (_stSelfTarget && permanent.abilitySourceId && effects[ei]._oraclePos === undefined) effects[ei]._oraclePos = setTypeMatch.index;
+      // (And in a modal spell it tells which mode this is: Mercurial Transformation's two forms are both blue.)
+      if ((_stSelfTarget && permanent.abilitySourceId || _isModalSpell && permanent.isSpell) && effects[ei]._oraclePos === undefined) effects[ei]._oraclePos = setTypeMatch.index;
       // "Each creature target player controls … becomes a blue Frog" (Polymorphist's Jest): scoped to the chosen player, as the boost and
       // lose-all parsers do.
       if (_stApplies.isTargetPlayerControl && effects[ei].scope === 'global') {
@@ -6243,10 +6248,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _laBResult = buildAppliesToFromText(filterSubject);
     const { fn, desc, isSelf, isTargeted } = _laBResult;
     const selfAffect = isSelf ? true : detectSelfAffect(filterSubject);
-    // Check for duplicate (skip for modal spells — each mode is independent)
-    if (!_isModalSpell) {
+    // Check for duplicate (a modal spell's modes are independent: only one from the same line)
+    {
       const dupCheck = effects.some(e => e.type === EFFECT_TYPE.REMOVE_ABILITIES && e.sourceId === permanent.id
-        && e.layer === '6' && !e.params.specificAbilities);
+        && e.layer === '6' && !e.params.specificAbilities && (!_isModalSpell || permanent.isSpell && e._oraclePos !== undefined &&
+          !oracle.slice(Math.min(e._oraclePos, loseAllMatch.index), Math.max(e._oraclePos, loseAllMatch.index)).trim().includes('\n')));
       if (dupCheck) continue;
     }
     const laCond = _getConditionForPos(loseAllMatch.index);
@@ -7926,7 +7932,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           // ("… for as long as you control this creature" — The Wretched: the condition is out already, its "for" is left.)
           fullTypeText = fullTypeText.replace(/\s+for\s*[.,;]?\s*$/i, '');
           // Remove controller qualifiers
-          fullTypeText = fullTypeText.replace(/\s+(?:(?:an?|target)\s+)?(?:opponent(?:'?s?)?\s+controls?|you\s+control)$/i, '');
+          fullTypeText = fullTypeText.replace(/\s+(?:(?:an?|target|your)\s+)?(?:opponent(?:'?s?)?\s+controls?|you\s+control)$/i, '');
           // Remove trailing punctuation/whitespace
           fullTypeText = fullTypeText.replace(/[.,;]\s*$/, '').trim();
           // Resolve pronoun "them"/"it" by finding "all/each/every [type]" earlier in the sentence
@@ -7938,7 +7944,9 @@ function parseCardEffects(permanent, card, opts = {}) {
           if (fullTypeText && fullTypeText !== 'it' && fullTypeText !== 'them') {
             const btResult = buildAppliesToFromText(fullTypeText);
             if (btResult && btResult.fn && !btResult.isSelf && !btResult.isTargeted) {
-              appliesToFn = btResult.fn;
+              // ("all artifacts your opponents control" - Broadcast Takeover: not yours, which would share what the rest of the sentence gives.)
+              appliesToFn = /\byour opponents control\b/i.test(objectText)
+                ? (st, all, ctrl, src) => st.controller !== (ctrl || st.controller) && btResult.fn(st, all, ctrl, src) : btResult.fn;
               globalTargetPlayerScoped = !!btResult.isTargetPlayerControl;
             }
           }
@@ -8267,6 +8275,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Also scan for maxTargets from any effect that has it and propagate to all from the same source. (A modal spell's modes are each a
     // spell of their own, so there it is done mode by mode once the modes are tagged, below: "Two target creatures each get +2/+0" gave
     // Invigorated Rampage's other mode, "Target creature gets +4/+0", a picker of two.)
+    // ("Target creature you control gains …. If this spell was kicked, instead any number of target creatures you control gain …": one target until
+    // the toggle is on. Divine Resilience.)
+    if (permanent.isSpell && permanent.additionalCostLabel && effects.some(e => e.maxTargets > 1 && e.asLongAsCondition) &&
+        effects.some(e => e.scope === 'targeted' && !e.selfTarget && !e.maxTargets && e.asLongAsCondition) &&
+        /\bif [^.,\n]*, instead (?:any number of|up to \w+|two|three) target\b/i.test(card.oracle_text || '')) permanent._oneTargetUnpaid = true;
     if (!(_isModalSpell && _modalModeLineMap.size > 0)) _propagateMaxTargets(effects);
   }
 

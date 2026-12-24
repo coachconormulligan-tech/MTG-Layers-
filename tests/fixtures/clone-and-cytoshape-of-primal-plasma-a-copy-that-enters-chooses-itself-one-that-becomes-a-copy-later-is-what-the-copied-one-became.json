@@ -1,0 +1,2438 @@
+{
+ "name": "Clone and Cytoshape of Primal Plasma — a copy that enters chooses itself, one that becomes a copy later is what the copied one became",
+ "notes": "CR 208.2b, 707.2.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Primal Plasma",
+    "as": "p"
+   },
+   {
+    "add": "Clone",
+    "as": "k"
+   },
+   {
+    "add": "Hill Giant",
+    "as": "h"
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "b"
+   },
+   {
+    "call": [
+     "setChosenForm",
+     "@p",
+     "2/2 with flying"
+    ]
+   },
+   {
+    "copy": [
+     "@k",
+     "@p"
+    ]
+   },
+   {
+    "call": [
+     "setChosenForm",
+     "@k",
+     "1/6 with defender"
+    ]
+   },
+   {
+    "add": "Cytoshape",
+    "spell": true,
+    "as": "y"
+   },
+   {
+    "copy": [
+     "@y",
+     "@p"
+    ]
+   },
+   {
+    "call": [
+     "setTarget",
+     "@y",
+     "@h"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Primal Plasma",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone A",
+   "final": {
+    "power": 1,
+    "toughness": 6,
+    "abilities": {
+     "$includes": [
+      "Defender"
+     ],
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    },
+    "name": "Primal Plasma"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "27064d4f-aeaf-4432-964a-97dfc1db835d",
+     "oracle_id": "540c5225-845e-4498-baae-0fbb836c1f38",
+     "multiverse_ids": [
+      509445
+     ],
+     "mtgo_id": 86523,
+     "tcgplayer_id": 234313,
+     "cardmarket_id": 548086,
+     "name": "Primal Plasma",
+     "lang": "en",
+     "released_at": "2021-03-19",
+     "uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d",
+     "scryfall_uri": "https://scryfall.com/card/tsr/80/primal-plasma?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:30:42Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "normal": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "large": "https://cards.scryfall.io/large/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "png": "https://cards.scryfall.io/png/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.png?1783927842",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "grid": "https://cards.scryfall.io/grid/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "display": "https://cards.scryfall.io/display/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "art": "https://cards.scryfall.io/art/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "crop": "https://cards.scryfall.io/crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Elemental Shapeshifter",
+     "oracle_text": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "11e90d1b-0502-43e6-b056-e24836523c13",
+     "set": "tsr",
+     "set_name": "Time Spiral Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/11e90d1b-0502-43e6-b056-e24836523c13",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atsr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tsr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A540c5225-845e-4498-baae-0fbb836c1f38&unique=prints",
+     "collector_number": "80",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Tocasia brushed the gears and cogs from the table. There, before two wide-eyed brothers, she began a lesson on raw elemental magic.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Luca Zontini",
+     "artist_ids": [
+      "aa57d42a-72c1-4d94-a200-3571233c4b20"
+     ],
+     "illustration_id": "d85c725a-de51-437f-a378-81d934abdeda",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28573,
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.40",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.21",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=509445&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+      "edhrec": "https://edhrec.com/route/?cc=Primal+Plasma"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F234313%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=548086&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/86523?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenForm": "2/2 with flying",
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+     "multiverse_ids": [
+      370622
+     ],
+     "mtgo_id": 49591,
+     "mtgo_foil_id": 49592,
+     "tcgplayer_id": 69958,
+     "cardmarket_id": 262938,
+     "name": "Clone",
+     "lang": "en",
+     "released_at": "2013-07-19",
+     "uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "scryfall_uri": "https://scryfall.com/card/m14/47/clone?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:52:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "large": "https://cards.scryfall.io/large/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "png": "https://cards.scryfall.io/png/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.png?1783939937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "display": "https://cards.scryfall.io/display/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "art": "https://cards.scryfall.io/art/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set": "m14",
+     "set_name": "Magic 2014",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am14&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m14?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42226b87-0746-4ebf-9fd0-108d508462af&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "He knows your strengths, your weaknesses, and the shape of that unfortunate birthmark on your backside.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "2d71423d-b095-47bd-bf25-0723bd5b9d82",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3646,
+     "penny_rank": 7245,
+     "prices": {
+      "usd": "0.63",
+      "usd_foil": "1.52",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "1.03",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=370622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DClone",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DClone",
+      "edhrec": "https://edhrec.com/route/?cc=Clone"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F69958%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=262938&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/49591?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "copyChoices": [
+     {
+      "by": "perm_2",
+      "values": {
+       "chosenForm": "1/6 with defender"
+      }
+     }
+    ],
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "27064d4f-aeaf-4432-964a-97dfc1db835d",
+     "oracle_id": "540c5225-845e-4498-baae-0fbb836c1f38",
+     "multiverse_ids": [
+      509445
+     ],
+     "mtgo_id": 86523,
+     "tcgplayer_id": 234313,
+     "cardmarket_id": 548086,
+     "name": "Primal Plasma",
+     "lang": "en",
+     "released_at": "2021-03-19",
+     "uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d",
+     "scryfall_uri": "https://scryfall.com/card/tsr/80/primal-plasma?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:30:42Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "normal": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "large": "https://cards.scryfall.io/large/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "png": "https://cards.scryfall.io/png/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.png?1783927842",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "grid": "https://cards.scryfall.io/grid/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "display": "https://cards.scryfall.io/display/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "art": "https://cards.scryfall.io/art/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "crop": "https://cards.scryfall.io/crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Elemental Shapeshifter",
+     "oracle_text": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "11e90d1b-0502-43e6-b056-e24836523c13",
+     "set": "tsr",
+     "set_name": "Time Spiral Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/11e90d1b-0502-43e6-b056-e24836523c13",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atsr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tsr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A540c5225-845e-4498-baae-0fbb836c1f38&unique=prints",
+     "collector_number": "80",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Tocasia brushed the gears and cogs from the table. There, before two wide-eyed brothers, she began a lesson on raw elemental magic.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Luca Zontini",
+     "artist_ids": [
+      "aa57d42a-72c1-4d94-a200-3571233c4b20"
+     ],
+     "illustration_id": "d85c725a-de51-437f-a378-81d934abdeda",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28573,
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.40",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.21",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=509445&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+      "edhrec": "https://edhrec.com/route/?cc=Primal+Plasma"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F234313%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=548086&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/86523?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     },
+     "form": {
+      "words": "2/2 with flying",
+      "power": 2,
+      "toughness": 2,
+      "types": [
+       "Creature"
+      ],
+      "subtypes": [],
+      "ability": "Flying"
+     }
+    },
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "oracle_id": "342199e0-15b6-4824-83da-25caef2592b3",
+     "multiverse_ids": [
+      129591
+     ],
+     "mtgo_id": 27040,
+     "mtgo_foil_id": 27041,
+     "tcgplayer_id": 15162,
+     "cardmarket_id": 16376,
+     "name": "Hill Giant",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "scryfall_uri": "https://scryfall.com/card/10e/212/hill-giant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "normal": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "large": "https://cards.scryfall.io/large/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "png": "https://cards.scryfall.io/png/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.png?1783943018",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Giant",
+     "oracle_text": "",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A342199e0-15b6-4824-83da-25caef2592b3&unique=prints",
+     "collector_number": "212",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Fortunately, hill giants have large blind spots in which a human can easily hide. Unfortunately, these blind spots are beneath the bottoms of their feet.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "fd46160d-4dd0-4ab6-b452-cff004f5e6f2",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29630,
+     "prices": {
+      "usd": "0.05",
+      "usd_foil": "0.83",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.28",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129591&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "edhrec": "https://edhrec.com/route/?cc=Hill+Giant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15162%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16376&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27040?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "758023cb-548a-4a98-a355-f5c6e9eab5ff",
+     "oracle_id": "14221c18-7801-49c9-a2c8-53b8c5181d63",
+     "multiverse_ids": [
+      107346
+     ],
+     "resource_id": "AAF7FC5F22E599FA10BA74E060499CFE25FF84F1E188426C3D279048449EF161",
+     "mtgo_id": 24171,
+     "mtgo_foil_id": 24172,
+     "tcgplayer_id": 13848,
+     "cardmarket_id": 12984,
+     "name": "Cytoshape",
+     "lang": "en",
+     "released_at": "2006-05-05",
+     "uri": "https://api.scryfall.com/cards/758023cb-548a-4a98-a355-f5c6e9eab5ff",
+     "scryfall_uri": "https://scryfall.com/card/dis/108/cytoshape?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:50:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.jpg?1783943404",
+      "normal": "https://cards.scryfall.io/normal/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.jpg?1783943404",
+      "large": "https://cards.scryfall.io/large/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.jpg?1783943404",
+      "png": "https://cards.scryfall.io/png/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.png?1783943404",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.jpg?1783943404",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.jpg?1783943404",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.webp?1783943404",
+      "grid": "https://cards.scryfall.io/grid/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.webp?1783943404",
+      "display": "https://cards.scryfall.io/display/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.webp?1783943404",
+      "art": "https://cards.scryfall.io/art/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.webp?1783943404",
+      "crop": "https://cards.scryfall.io/crop/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.webp?1783943404",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/5/758023cb-548a-4a98-a355-f5c6e9eab5ff.jpg?1783943404"
+     },
+     "mana_cost": "{1}{G}{U}",
+     "cmc": 3,
+     "type_line": "Instant",
+     "oracle_text": "Choose a nonlegendary creature on the battlefield. Target creature becomes a copy of that creature until end of turn.",
+     "colors": [
+      "G",
+      "U"
+     ],
+     "color_identity": [
+      "G",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "fdebeda1-b95f-4343-8a94-d125821e6b5c",
+     "set": "dis",
+     "set_name": "Dissension",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/fdebeda1-b95f-4343-8a94-d125821e6b5c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adis&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dis?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/758023cb-548a-4a98-a355-f5c6e9eab5ff/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14221c18-7801-49c9-a2c8-53b8c5181d63&unique=prints",
+     "collector_number": "108",
+     "digital": false,
+     "rarity": "rare",
+     "watermark": "simic",
+     "flavor_text": "\"Though highly effective at reshaping flesh, these specially bred cytoplasts leave the subject reeking of omnibian mucus.\"\n—Simic research notes",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Alan Pollack",
+     "artist_ids": [
+      "70c20ea3-5ad6-4082-a337-6e994ae5828e"
+     ],
+     "illustration_id": "0393fd34-1e7e-4b90-bb19-4e5f91af4d18",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 26975,
+     "penny_rank": 17063,
+     "prices": {
+      "usd": "0.46",
+      "usd_foil": "2.13",
+      "usd_etched": null,
+      "eur": "0.25",
+      "eur_foil": "1.31",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=107346&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCytoshape",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCytoshape",
+      "edhrec": "https://edhrec.com/route/?cc=Cytoshape"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F13848%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=12984&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/24171?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_3",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "27064d4f-aeaf-4432-964a-97dfc1db835d",
+     "oracle_id": "540c5225-845e-4498-baae-0fbb836c1f38",
+     "multiverse_ids": [
+      509445
+     ],
+     "mtgo_id": 86523,
+     "tcgplayer_id": 234313,
+     "cardmarket_id": 548086,
+     "name": "Primal Plasma",
+     "lang": "en",
+     "released_at": "2021-03-19",
+     "uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d",
+     "scryfall_uri": "https://scryfall.com/card/tsr/80/primal-plasma?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:30:42Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "normal": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "large": "https://cards.scryfall.io/large/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "png": "https://cards.scryfall.io/png/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.png?1783927842",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "grid": "https://cards.scryfall.io/grid/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "display": "https://cards.scryfall.io/display/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "art": "https://cards.scryfall.io/art/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "crop": "https://cards.scryfall.io/crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Elemental Shapeshifter",
+     "oracle_text": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "11e90d1b-0502-43e6-b056-e24836523c13",
+     "set": "tsr",
+     "set_name": "Time Spiral Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/11e90d1b-0502-43e6-b056-e24836523c13",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atsr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tsr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A540c5225-845e-4498-baae-0fbb836c1f38&unique=prints",
+     "collector_number": "80",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Tocasia brushed the gears and cogs from the table. There, before two wide-eyed brothers, she began a lesson on raw elemental magic.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Luca Zontini",
+     "artist_ids": [
+      "aa57d42a-72c1-4d94-a200-3571233c4b20"
+     ],
+     "illustration_id": "d85c725a-de51-437f-a378-81d934abdeda",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28573,
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.40",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.21",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=509445&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+      "edhrec": "https://edhrec.com/route/?cc=Primal+Plasma"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F234313%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=548086&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/86523?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     },
+     "form": {
+      "words": "2/2 with flying",
+      "power": 2,
+      "toughness": 2,
+      "types": [
+       "Creature"
+      ],
+      "subtypes": [],
+      "ability": "Flying"
+     }
+    },
+    "targetTs": 6,
+    "slotTs": {},
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Primal Plasma",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Elemental",
+         "Shapeshifter"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [
+         "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "Flying"
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "Flying"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": {
+         "words": "2/2 with flying",
+         "power": 2,
+         "toughness": 2,
+         "types": [
+          "Creature"
+         ],
+         "subtypes": [],
+         "ability": "Flying"
+        },
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Primal Plasma",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Elemental",
+         "Shapeshifter"
+        ],
+        "power": 1,
+        "toughness": 6,
+        "basePower": 1,
+        "baseToughness": 6,
+        "abilities": [
+         "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "Defender"
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": true,
+        "copySource": {
+         "object": "card",
+         "id": "27064d4f-aeaf-4432-964a-97dfc1db835d",
+         "oracle_id": "540c5225-845e-4498-baae-0fbb836c1f38",
+         "multiverse_ids": [
+          509445
+         ],
+         "mtgo_id": 86523,
+         "tcgplayer_id": 234313,
+         "cardmarket_id": 548086,
+         "name": "Primal Plasma",
+         "lang": "en",
+         "released_at": "2021-03-19",
+         "uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d",
+         "scryfall_uri": "https://scryfall.com/card/tsr/80/primal-plasma?utm_source=api",
+         "layout": "normal",
+         "highres_image": true,
+         "image_status": "highres_scan",
+         "image_updated_at": "2026-07-13T07:30:42Z",
+         "image_uris": {
+          "small": "https://cards.scryfall.io/small/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+          "normal": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+          "large": "https://cards.scryfall.io/large/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+          "png": "https://cards.scryfall.io/png/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.png?1783927842",
+          "art_crop": "https://cards.scryfall.io/art_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+          "border_crop": "https://cards.scryfall.io/border_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+          "thumb": "https://cards.scryfall.io/thumb/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+          "grid": "https://cards.scryfall.io/grid/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+          "display": "https://cards.scryfall.io/display/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+          "art": "https://cards.scryfall.io/art/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+          "crop": "https://cards.scryfall.io/crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+          "jpeg": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842"
+         },
+         "mana_cost": "{3}{U}",
+         "cmc": 4,
+         "type_line": "Creature — Elemental Shapeshifter",
+         "oracle_text": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "power": "*",
+         "toughness": "*",
+         "colors": [
+          "U"
+         ],
+         "color_identity": [
+          "U"
+         ],
+         "keywords": [],
+         "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+         },
+         "games": [
+          "paper",
+          "mtgo"
+         ],
+         "reserved": false,
+         "game_changer": false,
+         "foil": true,
+         "nonfoil": true,
+         "finishes": [
+          "nonfoil",
+          "foil"
+         ],
+         "oversized": false,
+         "promo": false,
+         "reprint": true,
+         "variation": false,
+         "set_id": "11e90d1b-0502-43e6-b056-e24836523c13",
+         "set": "tsr",
+         "set_name": "Time Spiral Remastered",
+         "set_type": "masters",
+         "set_uri": "https://api.scryfall.com/sets/11e90d1b-0502-43e6-b056-e24836523c13",
+         "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atsr&unique=prints",
+         "scryfall_set_uri": "https://scryfall.com/sets/tsr?utm_source=api",
+         "rulings_uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d/rulings",
+         "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A540c5225-845e-4498-baae-0fbb836c1f38&unique=prints",
+         "collector_number": "80",
+         "digital": false,
+         "rarity": "common",
+         "flavor_text": "Tocasia brushed the gears and cogs from the table. There, before two wide-eyed brothers, she began a lesson on raw elemental magic.",
+         "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+         "artist": "Luca Zontini",
+         "artist_ids": [
+          "aa57d42a-72c1-4d94-a200-3571233c4b20"
+         ],
+         "illustration_id": "d85c725a-de51-437f-a378-81d934abdeda",
+         "border_color": "black",
+         "frame": "2015",
+         "full_art": false,
+         "textless": false,
+         "booster": true,
+         "story_spotlight": false,
+         "edhrec_rank": 28573,
+         "prices": {
+          "usd": "0.21",
+          "usd_foil": "0.40",
+          "usd_etched": null,
+          "eur": "0.03",
+          "eur_foil": "0.21",
+          "tix": "0.04"
+         },
+         "related_uris": {
+          "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=509445&printed=false",
+          "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+          "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+          "edhrec": "https://edhrec.com/route/?cc=Primal+Plasma"
+         },
+         "purchase_uris": {
+          "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F234313%3Fpage%3D1",
+          "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=548086&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+          "cardhoarder": "https://www.cardhoarder.com/cards/86523?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+         },
+         "form": {
+          "words": "2/2 with flying",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+           "Creature"
+          ],
+          "subtypes": [],
+          "ability": "Flying"
+         }
+        },
+        "copied": {
+         "name": "Primal Plasma",
+         "room": null,
+         "supertypes": [],
+         "types": [
+          "Creature"
+         ],
+         "subtypes": [
+          "Elemental",
+          "Shapeshifter"
+         ],
+         "oracleText": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "colors": [
+          "U"
+         ],
+         "power": 0,
+         "toughness": 0,
+         "manaValue": 4,
+         "manaCost": "{3}{U}",
+         "by": "perm_2",
+         "entered": true,
+         "loyalty": 0
+        },
+        "copiableText": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "Defender"
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": {
+         "words": "1/6 with defender",
+         "power": 1,
+         "toughness": 6,
+         "types": [
+          "Creature"
+         ],
+         "subtypes": [],
+         "ability": "Defender"
+        },
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Hill Giant",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Giant"
+        ],
+        "power": 3,
+        "toughness": 3,
+        "basePower": 3,
+        "baseToughness": 3,
+        "abilities": [],
+        "colors": [
+         "R"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{R}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ],
+      [
+       "perm_4",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "permId": "perm_4",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false,
+        "_protectionFrom": []
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Primal Plasma",
+       "imageUri": "https://cards.scryfall.io/small/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Elemental",
+        "Shapeshifter"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Clone",
+       "imageUri": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Shapeshifter"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Hill Giant",
+       "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Giant"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 4
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Primal Plasma",
+    "final": {
+     "name": "Primal Plasma",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental",
+      "Shapeshifter"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+      "Flying"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Clone A",
+    "final": {
+     "name": "Primal Plasma",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental",
+      "Shapeshifter"
+     ],
+     "power": 1,
+     "toughness": 6,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+      "Defender"
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Primal Plasma"
+     ]
+    }
+   },
+   {
+    "perm": "Hill Giant",
+    "final": {
+     "name": "Primal Plasma",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental",
+      "Shapeshifter"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+      "Flying"
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Cytoshape"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Cytoshape B",
+    "final": {
+     "name": "Cytoshape",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G",
+      "U"
+     ],
+     "abilities": [
+      "Choose a nonlegendary creature on the battlefield. Target creature becomes a copy of that creature until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "1": [
+    "Primal Plasma",
+    "Cytoshape"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Clone",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Primal Plasma",
+     "copySource": {
+      "artist": "Luca Zontini",
+      "artist_ids": [
+       "aa57d42a-72c1-4d94-a200-3571233c4b20"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 548086,
+      "cmc": 4,
+      "collector_number": "80",
+      "color_identity": [
+       "U"
+      ],
+      "colors": [
+       "U"
+      ],
+      "digital": false,
+      "edhrec_rank": 28573,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "flavor_text": "Tocasia brushed the gears and cogs from the table. There, before two wide-eyed brothers, she began a lesson on raw elemental magic.",
+      "foil": true,
+      "form": {
+       "ability": "Flying",
+       "power": 2,
+       "subtypes": [],
+       "toughness": 2,
+       "types": [
+        "Creature"
+       ],
+       "words": "2/2 with flying"
+      },
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "27064d4f-aeaf-4432-964a-97dfc1db835d",
+      "illustration_id": "d85c725a-de51-437f-a378-81d934abdeda",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T07:30:42Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "crop": "https://cards.scryfall.io/crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "display": "https://cards.scryfall.io/display/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "grid": "https://cards.scryfall.io/grid/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "jpeg": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "large": "https://cards.scryfall.io/large/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "normal": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "png": "https://cards.scryfall.io/png/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.png?1783927842",
+       "small": "https://cards.scryfall.io/small/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "thumb": "https://cards.scryfall.io/thumb/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "not_legal",
+       "commander": "legal",
+       "competitivebrawl": "not_legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "not_legal",
+       "historic": "not_legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "legal",
+       "paupercommander": "legal",
+       "penny": "legal",
+       "pioneer": "not_legal",
+       "predh": "legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "not_legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{3}{U}",
+      "mtgo_id": 86523,
+      "multiverse_ids": [
+       509445
+      ],
+      "name": "Primal Plasma",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "540c5225-845e-4498-baae-0fbb836c1f38",
+      "oracle_text": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+      "oversized": false,
+      "power": "*",
+      "prices": {
+       "eur": "0.03",
+       "eur_foil": "0.21",
+       "tix": "0.04",
+       "usd": "0.21",
+       "usd_etched": null,
+       "usd_foil": "0.40"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A540c5225-845e-4498-baae-0fbb836c1f38&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/86523?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=548086&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F234313%3Fpage%3D1"
+      },
+      "rarity": "common",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Primal+Plasma",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=509445&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma"
+      },
+      "released_at": "2021-03-19",
+      "reprint": true,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/tsr?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/tsr/80/primal-plasma?utm_source=api",
+      "set": "tsr",
+      "set_id": "11e90d1b-0502-43e6-b056-e24836523c13",
+      "set_name": "Time Spiral Remastered",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atsr&unique=prints",
+      "set_type": "masters",
+      "set_uri": "https://api.scryfall.com/sets/11e90d1b-0502-43e6-b056-e24836523c13",
+      "story_spotlight": false,
+      "tcgplayer_id": 234313,
+      "textless": false,
+      "toughness": "*",
+      "type_line": "Creature — Elemental Shapeshifter",
+      "uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Cytoshape",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "target": "Hill Giant",
+    "params": {
+     "_copyTargetPermId": "@Primal Plasma",
+     "copySource": {
+      "artist": "Luca Zontini",
+      "artist_ids": [
+       "aa57d42a-72c1-4d94-a200-3571233c4b20"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 548086,
+      "cmc": 4,
+      "collector_number": "80",
+      "color_identity": [
+       "U"
+      ],
+      "colors": [
+       "U"
+      ],
+      "digital": false,
+      "edhrec_rank": 28573,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "flavor_text": "Tocasia brushed the gears and cogs from the table. There, before two wide-eyed brothers, she began a lesson on raw elemental magic.",
+      "foil": true,
+      "form": {
+       "ability": "Flying",
+       "power": 2,
+       "subtypes": [],
+       "toughness": 2,
+       "types": [
+        "Creature"
+       ],
+       "words": "2/2 with flying"
+      },
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "27064d4f-aeaf-4432-964a-97dfc1db835d",
+      "illustration_id": "d85c725a-de51-437f-a378-81d934abdeda",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T07:30:42Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "crop": "https://cards.scryfall.io/crop/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "display": "https://cards.scryfall.io/display/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "grid": "https://cards.scryfall.io/grid/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842",
+       "jpeg": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "large": "https://cards.scryfall.io/large/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "normal": "https://cards.scryfall.io/normal/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "png": "https://cards.scryfall.io/png/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.png?1783927842",
+       "small": "https://cards.scryfall.io/small/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.jpg?1783927842",
+       "thumb": "https://cards.scryfall.io/thumb/front/2/7/27064d4f-aeaf-4432-964a-97dfc1db835d.webp?1783927842"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "not_legal",
+       "commander": "legal",
+       "competitivebrawl": "not_legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "not_legal",
+       "historic": "not_legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "legal",
+       "paupercommander": "legal",
+       "penny": "legal",
+       "pioneer": "not_legal",
+       "predh": "legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "not_legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{3}{U}",
+      "mtgo_id": 86523,
+      "multiverse_ids": [
+       509445
+      ],
+      "name": "Primal Plasma",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "540c5225-845e-4498-baae-0fbb836c1f38",
+      "oracle_text": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+      "oversized": false,
+      "power": "*",
+      "prices": {
+       "eur": "0.03",
+       "eur_foil": "0.21",
+       "tix": "0.04",
+       "usd": "0.21",
+       "usd_etched": null,
+       "usd_foil": "0.40"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A540c5225-845e-4498-baae-0fbb836c1f38&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/86523?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=548086&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F234313%3Fpage%3D1"
+      },
+      "rarity": "common",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Primal+Plasma",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=509445&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPrimal%2BPlasma"
+      },
+      "released_at": "2021-03-19",
+      "reprint": true,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/tsr?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/tsr/80/primal-plasma?utm_source=api",
+      "set": "tsr",
+      "set_id": "11e90d1b-0502-43e6-b056-e24836523c13",
+      "set_name": "Time Spiral Remastered",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atsr&unique=prints",
+      "set_type": "masters",
+      "set_uri": "https://api.scryfall.com/sets/11e90d1b-0502-43e6-b056-e24836523c13",
+      "story_spotlight": false,
+      "tcgplayer_id": 234313,
+      "textless": false,
+      "toughness": "*",
+      "type_line": "Creature — Elemental Shapeshifter",
+      "uri": "https://api.scryfall.com/cards/27064d4f-aeaf-4432-964a-97dfc1db835d",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   }
+  ]
+ }
+}

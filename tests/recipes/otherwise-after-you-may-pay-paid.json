@@ -1,0 +1,76 @@
+{
+ "name": "Spitting Slug — paid",
+ "notes": "Only the Slug gains first strike.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Spitting Slug",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@s",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@x",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Spitting Slug",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

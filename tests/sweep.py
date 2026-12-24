@@ -753,7 +753,7 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'targets together: none': 'Every target at once, not picked',
                  'mode target: yours': "A mode's target, of yours", 'mode target: theirs': "A mode's target, of theirs",
                  'mode target: none': "A mode's target, not picked", 'target: not judged': 'A target not tied to one picker',
-                 'nobody else': 'Nobody else, when no group is named', 'joined': 'Two subjects, against each written apart',
+                 'nobody else': 'Nobody else, when no group is named', 'taken': 'What is taken, given the keywords said next', 'joined': 'Two subjects, against each written apart',
                  'both halves': 'Both halves of a sentence', 'attackers named': 'The attackers a trigger names', 'creature named': 'The other creature a trigger names', 'trigger if': 'The "if" of a trigger', 'amount': 'An amount follows the board', 'instead': 'One sentence "instead" of another', 'keyword': 'A keyword does what its reminder says',
                  'error': 'Error'}
 

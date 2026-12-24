@@ -26,7 +26,7 @@ function createBaseState(permanent) {
     return true;
   });
   const room = _roomPermValues(permanent);   // (a Room has the name, mana cost and color of its open doors)
-  return {
+  const state = {
     name:       room ? room.name : permanent.name,
     types:      [...permanent.printedTypes],
     supertypes: [...(permanent.printedSupertypes || [])],
@@ -94,4 +94,6 @@ function createBaseState(permanent) {
     isCommander: !!Battlefield.isCommander(permanent.id) ||
       (Battlefield.getStack(permanent.id) || []).some(id => Battlefield.isCommander(id)),
   };
+  _applyForm(state, permanent._copied ? _chosenFormOf({ ...own, isFaceDown: permanent.isFaceDown }) : _chosenFormOf(permanent));
+  return state;
 }

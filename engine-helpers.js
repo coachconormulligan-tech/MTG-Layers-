@@ -165,6 +165,7 @@ function snapshotState(state) {
     spacecraftData: state.spacecraftData || null,
     sideData: state.sideData || null,
     chosenSide: state.chosenSide || null,
+    form: state.form || null,
     protectedFromPlayers: state.protectedFromPlayers || null,
     owner: state.owner || 'player_0',
     controller: state.controller || state.owner || 'player_0',

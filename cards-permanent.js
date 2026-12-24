@@ -379,6 +379,39 @@ function _parseSides(abilities) {
   return { words, lines };
 }
 
+/* "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender" (Primal
+   Plasma), "… or is turned face up, it becomes your choice of 5/1 or 1/5" (Aquamorph Entity), "flip a coin. If the coin comes up heads, this
+   creature enters as a 5/2 creature with haste. If it comes up tails, …" (Molten Sentry): what it can be, as
+   [{ words, power, toughness, types, subtypes, ability }], or null. What it became is part of its copiable values (CR 208.2b, 707.2):
+   perm.chosenForm (the words), put on its state by _applyForm and read off a copied permanent by _chosenFormOf. */
+const _FORM_LINE_RE = /^\s*As [^,.\n]*?\benters\b[^,.\n]*, (?:it becomes your choice of|flip a coin\. If (?:the coin|it) comes up heads, [^.\n]* enters as) [^\n]*$/im;
+function _formsOf(text) {
+  const line = (_stripReminderText(text || '').match(_FORM_LINE_RE) || [])[0];
+  if (!line) return null;
+  const forms = [];
+  for (const m of line.matchAll(/(?:\ban? )?(\d+)\/(\d+)([^,.]*?)(?=, | or \d|\.|$)/g)) {
+    const [noun, ability] = m[3].replace(/\s+in addition to its other types$/i, '').trim().split(/\s+with\s+/i);
+    const types = [], subtypes = [];
+    for (const w of (noun || '').split(/\s+/).filter(Boolean)) { const type = CARD_TYPE_WORDS[w.toLowerCase()]; if (type) types.push(type.value); else subtypes.push(w); }
+    forms.push({ words: `${m[1]}/${m[2]}${subtypes.length ? ' ' + subtypes.join(' ') : ''}${ability ? ' with ' + ability : ''}`,
+      power: parseInt(m[1], 10), toughness: parseInt(m[2], 10), types, subtypes, ability: ability ? capitalizeFirst(ability) : null });
+  }
+  return forms.length > 1 ? forms : null;
+}
+/* What a permanent became as it entered, as the card it is now (its own, or the one it entered as a copy of), or null. */
+function _chosenFormOf(perm) {
+  return (perm && !perm.isFaceDown && perm.chosenForm && (perm.formChoices || []).find(f => f.words === perm.chosenForm)) || null;
+}
+function _applyForm(state, form) {
+  if (!form) return;
+  state.form = form;
+  state.power = form.power;
+  state.toughness = form.toughness;
+  for (const t of form.types) _pushNew(state.types, t);
+  for (const t of form.subtypes) _pushNew(state.subtypes, t);
+  if (form.ability) { _pushNew(state.abilities, form.ability); if (state.allPrintedAbilities) state.allPrintedAbilities = [...state.allPrintedAbilities, form.ability]; }
+}
+
 /* "As this creature enters, (secretly) choose a player / an opponent" ("a color and an opponent": Jihad), or a choice made by a trigger that another ability reads as "the
    (last) chosen player" (Triarch Stalker): 'player', 'opponent' or null. A target or a random player is no such choice. */
 function _playerChoiceOf(text, whole) {

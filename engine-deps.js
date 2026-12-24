@@ -330,7 +330,11 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   if (effect._targetsOpponentPlayer) {
     const chosenOpp = effect._targetOpponentPlayerId;
     if (!chosenOpp) return false;
-    if (permState.controller !== chosenOpp) return false;
+    // (Or the ones this same spell took from them: "Gain control of all creatures target opponent controls until end of turn. … They gain haste",
+    // Call for Aid; "You and target opponent each gain control of all creatures the other controls …. Those creatures gain haste", Reins of Power.)
+    const changedHands = permState.controller === getEffectControllerId(effect, allStates) && abilityGroupAffectedPerms && effect.abilityGroupId && (abilityGroupAffectedPerms.get(effect.abilityGroupId) || new Set()).has(permId) &&
+      Battlefield.effects.some(e => e.sourceId === effect.sourceId && e.type === EFFECT_TYPE.CONTROL && e.scope === 'global');
+    if (permState.controller !== chosenOpp && !changedHands) return false;
   }
   // Likewise "creatures target player controls" and "creatures enchanted player controls": nobody
   // until the player is picked. (They once fell back to "you", so a Curse of Death's Hold just

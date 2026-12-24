@@ -316,6 +316,11 @@ function renderChosenAbilitiesInput(perm) {
   return _pickSelectRow('Abilities:', 'Choose abilities', 'setChosenAbilities', perm.id, options);
 }
 
+/* "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or …" (Primal Plasma). */
+function renderChosenFormInput(perm) {
+  return _pickSelectRow('Enters as:', 'Choose what it enters as', 'setChosenForm', perm.id, _plainOptions((perm.formChoices || []).map(f => f.words), perm.chosenForm || ''));
+}
+
 /* "As this enchantment enters, choose Jeskai or Temur" (Frostcliff Siege). */
 function renderChosenSideInput(perm) {
   const words = perm._sideData ? perm._sideData.words : [];

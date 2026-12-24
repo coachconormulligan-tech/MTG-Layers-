@@ -1,0 +1,65 @@
+{
+ "name": "Divine Resilience — not kicked, one target",
+ "notes": "The second pick goes when the kicker is taken back.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Divine Resilience",
+   "spell": true,
+   "as": "d"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@d",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@d",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@d",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@d",
+    false
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Indestructible"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

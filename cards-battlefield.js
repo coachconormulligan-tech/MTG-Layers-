@@ -27,6 +27,12 @@ const DEFAULT_GAME_STATE = {
    turn" (Steel Seraph): one ability, one outcome per item, picked when it is fired. Returns the
    effect text once per item, or null. */
 function _yourChoiceOfOptions(effectText) {
+  // ("… and becomes your choice of a blue Frog creature with base power and toughness 1/1 or a blue Octopus creature with …": Mercurial Transformation.)
+  const forms = effectText.match(/\bbecomes? your choice of (an? [^.]+?)(?=\s+until\b|\.|$)/i);
+  if (forms) {
+    const kinds = forms[1].split(/,?\s+or\s+(?=an?\s)|,\s+(?=an?\s)/i);
+    if (kinds.length > 1) return kinds.map(k => effectText.replace('your choice of ' + forms[1], k));
+  }
   const m = effectText.match(/\byour choice of ([^.]+?)(?=\s+until\b|\s+this turn\b|\.|$)/i);
   if (!m) return null;
   const items = m[1].split(/\s*,\s*(?:or\s+)?|\s+or\s+/i).map(x => x.trim()).filter(Boolean);
@@ -40,12 +46,12 @@ const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', 
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalMinActive', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
-  '_needsChosenExileCard', '_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
+  '_needsChosenExileCard', '_oneTargetUnpaid', '_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
 /* The choices a face asks for as it enters (_setFaceChoices): each flag with the value chosen. */
 const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['needsChosenCardName', 'chosenCardName'],
   ['needsChosenColor', 'chosenColor'], ['needsChosenLandType', 'chosenLandType'], ['needsChosenAbilities', 'chosenAbilities'],
   ['needsChosenCardType', 'chosenCardType'], ['needsChosenSide', 'chosenSide'], ['needsChosenParity', 'chosenParity'],
-  ['needsChosenPlayer', 'chosenPlayerId']];
+  ['needsChosenPlayer', 'chosenPlayerId'], ['needsChosenForm', 'chosenForm']];
 
 const Battlefield = {
   permanents: [],
@@ -603,6 +609,8 @@ const Battlefield = {
 
     // "where X is the number of [desc]": the count is frozen at fire time, in the text and in the boost.
     if (/\bX\b/.test(parsedEffectText) && firedAtStates) {
+      // ("… as you activate this ability": when it is counted, Agility Bobblehead, and no part of what is. A rule's own words end before it.)
+      parsedEffectText = parsedEffectText.replace(/(\bwhere X is [^.;\n]+?) as you activate this ability\b/i, '$1');
       const _whereXMatch = /,?\s*where\s+X\s+is\s+(?:the\s+number\s+of\s+|(?=your devotion to ))([^.;\n]+)/i.exec(parsedEffectText);
       if (_whereXMatch) {
         let _descRaw = _whereXMatch[1].trim().replace(/\.$/, '').replace(/,\s*then\b.*$/i, '');
@@ -617,6 +625,7 @@ const Battlefield = {
           parsedEffectText = parsedEffectText
             .replace(_whereXMatch[0], _whereXMatch[0].replace(/where\s+X\s+is/i, `where ${_snapVal} is`))
             .replace(/\bX\b/g, String(_snapVal))
+            .replace(/(\bcan't\b[^.;\n]*?),\s*where \d+ is [^.;\n]+/i, '$1')
             .replace(/\b(an?) (?=(\d+)\/\d)/gi, (m, art, n) => (/^(?:8\d*|11|18)$/.test(n) ? 'an ' : 'a '));
         }
       }
@@ -674,7 +683,7 @@ const Battlefield = {
     // Strip "Activate only if/when/as …": enforced at fire time, not a continuous condition on the pseudo-perm's effects.
     parsedEffectText = parsedEffectText.replace(/\s*\.\s*Activate(?:\s+this\s+ability)?\s+only\s+[^.]+\.?\s*$/i, '');
     // "you may pay <anything>. If you do, <effect>": the cost is assumed paid, only the effect is parsed.
-    parsedEffectText = parsedEffectText.replace(/you may pay [^.]+\.\s*If you do,?\s*/gi, '');
+    parsedEffectText = parsedEffectText.replace(/you may pay [^.]+\.\s*If you do,?\s*(?![^\n]*\bOtherwise,)/gi, '');
 
     // The trigger condition (before the first comma) gives the subject type: "it" becomes "target Cat", not "target creature" ("another Cat attacks").
     let triggerSubject = 'creature'; // safe default
@@ -1838,6 +1847,12 @@ const Battlefield = {
       needsChoice('needsChosenPlayer', 'chosenPlayerId');
       perm.chosenPlayerNotYou = who === 'opponent';
     }
+    // (3/3, or 2/2 with flying, or …: Primal Clay, _formsOf.)
+    const forms = _formsOf(text);
+    if (forms) {
+      needsChoice('needsChosenForm', 'chosenForm');
+      perm.formChoices = forms;
+    }
   },
 
   addPermanent(card, opts = {}) {
@@ -1928,6 +1943,8 @@ const Battlefield = {
     if (!perm || !perm['additionalCostLabel' + suffix]) return;
     perm['additionalCostPaid' + suffix] = !!paid;
     this._invalidate();
+    // (Not kicked, Divine Resilience has one target: the first picked.)
+    if (perm._oneTargetUnpaid && !paid) for (const e of this.effects) if (e.sourceId === permId && e.targetIds) e.targetIds = e.targetIds.slice(0, 1);
     // (What a phasing marker phases out may hang on it: Galadriel's Dismissal kicked.)
     if (this.effects.some(e => e.sourceId === permId && e._phaseMarker)) this._applyFiredPhase(permId);
     if (this.effects.some(e => e.sourceId === permId && e._attachMarker)) this._applyFiredAttach(permId);
@@ -2066,6 +2083,7 @@ const Battlefield = {
   setChosenParity(permId, parity) { this._setChoice(permId, 'needsChosenParity', 'chosenParity', parity); },
   setChosenSide(permId, word) { this._setLiveChoice(permId, 'needsChosenSide', 'chosenSide', word); },
   setChosenPlayer(permId, playerId) { this._setLiveChoice(permId, 'needsChosenPlayer', 'chosenPlayerId', playerId); },
+  setChosenForm(permId, words) { this._setLiveChoice(permId, 'needsChosenForm', 'chosenForm', words); },
   /* A choice the effects read as the board is evaluated, so the text is not read again. */
   _setLiveChoice(permId, needsKey, valueKey, value) {
     const perm = this.getPermById(permId);
@@ -3244,8 +3262,10 @@ const Battlefield = {
       // A multi-face card (a double-faced token such as Thopter // Thopter) is copied as the
       // face it shows; the whole card has no type line or power of its own.
       const sd = perm.scryfallData || null;
-      return (sd && sd.card_faces && sd.card_faces.length > 1 && !sd._isFaceResolved)
+      const face = (sd && sd.card_faces && sd.card_faces.length > 1 && !sd._isFaceResolved)
         ? _resolveCardFace(sd, perm.activeFaceIndex || 0) : sd;
+      const form = _chosenFormOf(perm);
+      return form ? { ...face, form } : face;
     }
     return {
       name: layer1State.name,
@@ -3259,6 +3279,7 @@ const Battlefield = {
       cmc: layer1State.manaValue || 0,
       mana_cost: layer1State.manaCost || '',
       loyalty: (layer1State.copySource || {}).loyalty,
+      form: layer1State.form || undefined,
       ...(layer1State.room ? _roomCard(layer1State.room) : {}),
     };
   },
@@ -3817,7 +3838,7 @@ const Battlefield = {
     for (const k of Object.keys(perm)) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) delete perm[k];
     const hadChoice = {};
     for (const [needs, value] of FACE_CHOICE_KEYS) { if (perm[needs]) hadChoice[needs] = perm[value]; delete perm[needs]; delete perm[value]; }
-    delete perm.abilityChoiceCount; delete perm.abilityChoices; delete perm.chosenPlayerNotYou;
+    delete perm.abilityChoiceCount; delete perm.abilityChoices; delete perm.chosenPlayerNotYou; delete perm.formChoices;
     delete perm.originalOracleText;
     this._setFaceChoices(perm, card, resolvedCard.oracle_text || '', resolvedCard.oracle_text || '');
     for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && hadChoice[needs] != null) perm[value] = hadChoice[needs];
@@ -4031,7 +4052,7 @@ const Battlefield = {
       isCommander: this.isCommander(p.id) || (this.getStack(p.id) || []).some(id => this.isCommander(id)),
       phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
-    const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0));
+    const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0) || _chosenFormOf(rp));
     this._playerCounterRules = [];
     this._chapterPhases = [];
     const cache = (map) => { this._cachedFinalStates = map; this._cachedFinalStatesVersion = this._cacheVersion; return map; };
@@ -4460,6 +4481,7 @@ const Battlefield = {
         chosenCardType: _ownFace(p).chosenCardType || null,
         chosenAbilities: _ownFace(p).chosenAbilities || null,
         chosenSide: _ownFace(p).chosenSide || null,
+        chosenForm: _ownFace(p).chosenForm || undefined,
         chosenParity: _ownFace(p).chosenParity || null,
         chosenPlayerId: _ownFace(p).chosenPlayerId || null,
         linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
@@ -4721,6 +4743,7 @@ const Battlefield = {
       if (r.chosenCardType) this.setChosenCardType(np.id, r.chosenCardType);
       if (r.chosenAbilities) this.setChosenAbilities(np.id, r.chosenAbilities);
       if (r.chosenSide) this.setChosenSide(np.id, r.chosenSide);
+      if (r.chosenForm) this.setChosenForm(np.id, r.chosenForm);
       if (r.chosenParity) this.setChosenParity(np.id, r.chosenParity);
       // (A board saved before 2026-12-23 has the chosen player among the target players: Sewer Nemesis.)
       if (r.chosenPlayerId || (r.chosenPlayerId === undefined && r.targetPlayerId)) this.setChosenPlayer(np.id, r.chosenPlayerId || r.targetPlayerId);

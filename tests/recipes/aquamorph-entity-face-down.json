@@ -1,0 +1,44 @@
+{
+ "name": "Aquamorph Entity — the choice waits while it is face down",
+ "notes": "It is a 2/2 face down and what was chosen face up.",
+ "steps": [
+  {
+   "add": "Aquamorph Entity",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@a",
+    "5/1"
+   ]
+  },
+  {
+   "add": "Aquamorph Entity",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@b",
+    "1/5"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b",
+    "morph"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Aquamorph Entity A",
+   "final": {
+    "power": 5,
+    "toughness": 1
+   }
+  }
+ ]
+}

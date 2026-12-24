@@ -1,0 +1,1249 @@
+{
+ "name": "Broadcast Takeover — \"They gain haste\" is the artifacts taken, not your own",
+ "notes": "Your opponents control neither once they are yours.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "call": [
+     "addPlayer",
+     "Player 3"
+    ]
+   },
+   {
+    "add": "Ornithopter",
+    "as": "o"
+   },
+   {
+    "add": "Memnite",
+    "controller": "p2",
+    "as": "m"
+   },
+   {
+    "add": "Phyrexian Walker",
+    "controller": "p3",
+    "as": "w"
+   },
+   {
+    "add": "Broadcast Takeover",
+    "spell": true,
+    "as": "r"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "abilities": [
+     "Flying"
+    ],
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Memnite",
+   "final": {
+    "abilities": [
+     "Haste"
+    ],
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Phyrexian Walker",
+   "final": {
+    "abilities": [
+     "Haste"
+    ],
+    "controller": "player_0"
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "305078a5-ac18-4721-bba2-3434eba5b1cf",
+     "oracle_id": "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba",
+     "multiverse_ids": [
+      599107
+     ],
+     "mtgo_id": 107995,
+     "tcgplayer_id": 457188,
+     "cardmarket_id": 688483,
+     "name": "Ornithopter",
+     "lang": "en",
+     "released_at": "2023-01-13",
+     "uri": "https://api.scryfall.com/cards/305078a5-ac18-4721-bba2-3434eba5b1cf",
+     "scryfall_uri": "https://scryfall.com/card/dmr/233/ornithopter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:53:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410",
+      "normal": "https://cards.scryfall.io/normal/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410",
+      "large": "https://cards.scryfall.io/large/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410",
+      "png": "https://cards.scryfall.io/png/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.png?1783918410",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
+      "grid": "https://cards.scryfall.io/grid/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
+      "display": "https://cards.scryfall.io/display/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
+      "art": "https://cards.scryfall.io/art/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
+      "crop": "https://cards.scryfall.io/crop/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.webp?1783918410",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410"
+     },
+     "mana_cost": "{0}",
+     "cmc": 0,
+     "type_line": "Artifact Creature — Thopter",
+     "oracle_text": "Flying",
+     "power": "0",
+     "toughness": "2",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Flying"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "2f1cde8b-e73e-4cca-973c-93f3936e70e0",
+       "component": "combo_piece",
+       "name": "Emporium Thopterist",
+       "type_line": "Creature — Vedalken Artificer",
+       "uri": "https://api.scryfall.com/cards/2f1cde8b-e73e-4cca-973c-93f3936e70e0"
+      },
+      {
+       "object": "related_card",
+       "id": "051386e0-4c1c-48ed-8883-664c719cf0fe",
+       "component": "combo_piece",
+       "name": "Ornithopter",
+       "type_line": "Artifact Creature — Thopter",
+       "uri": "https://api.scryfall.com/cards/051386e0-4c1c-48ed-8883-664c719cf0fe"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "ca4c2884-e539-4b7f-980d-5d6a50220f2a",
+     "set": "dmr",
+     "set_name": "Dominaria Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/ca4c2884-e539-4b7f-980d-5d6a50220f2a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dmr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/305078a5-ac18-4721-bba2-3434eba5b1cf/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa3a98bc9-caa0-49b7-951c-fe4e4f54e4ba&unique=prints",
+     "collector_number": "233",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"It has been my honor to improve on Thran's original design. Perhaps history will remember me in some small part for my work.\"\n—Urza, in his apprenticeship",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Franz Vohwinkel",
+     "artist_ids": [
+      "3a243c17-3baa-4b53-9599-645311cd7d3d"
+     ],
+     "illustration_id": "ba23fb60-f170-40cc-8d2e-fe88ba070269",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 808,
+     "penny_rank": 394,
+     "prices": {
+      "usd": "0.35",
+      "usd_foil": "0.40",
+      "usd_etched": null,
+      "eur": "0.27",
+      "eur_foil": "0.49",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=599107&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DOrnithopter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DOrnithopter",
+      "edhrec": "https://edhrec.com/route/?cc=Ornithopter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F457188%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=688483&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/107995?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "975459ba-e1c2-4800-a3fa-5c0cf8ce728f",
+     "oracle_id": "7663ac7c-1de3-4250-b96a-fae9dbd66a27",
+     "multiverse_ids": [],
+     "mtgo_id": 40246,
+     "mtgo_foil_id": 40247,
+     "name": "Memnite",
+     "lang": "en",
+     "released_at": "2011-05-14",
+     "uri": "https://api.scryfall.com/cards/975459ba-e1c2-4800-a3fa-5c0cf8ce728f",
+     "scryfall_uri": "https://scryfall.com/card/td2/2/memnite?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:14:45Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.jpg?1783941285",
+      "normal": "https://cards.scryfall.io/normal/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.jpg?1783941285",
+      "large": "https://cards.scryfall.io/large/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.jpg?1783941285",
+      "png": "https://cards.scryfall.io/png/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.png?1783941285",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.jpg?1783941285",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.jpg?1783941285",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.webp?1783941285",
+      "grid": "https://cards.scryfall.io/grid/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.webp?1783941285",
+      "display": "https://cards.scryfall.io/display/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.webp?1783941285",
+      "art": "https://cards.scryfall.io/art/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.webp?1783941285",
+      "crop": "https://cards.scryfall.io/crop/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.webp?1783941285",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.jpg?1783941285"
+     },
+     "mana_cost": "{0}",
+     "cmc": 0,
+     "type_line": "Artifact Creature — Construct",
+     "oracle_text": "",
+     "power": "1",
+     "toughness": "1",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b240675e-3a95-498d-a3b5-949ec08f7003",
+     "set": "td2",
+     "set_name": "Duel Decks: Mirrodin Pure vs. New Phyrexia",
+     "set_type": "duel_deck",
+     "set_uri": "https://api.scryfall.com/sets/b240675e-3a95-498d-a3b5-949ec08f7003",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atd2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/td2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/975459ba-e1c2-4800-a3fa-5c0cf8ce728f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A7663ac7c-1de3-4250-b96a-fae9dbd66a27&unique=prints",
+     "collector_number": "2",
+     "digital": true,
+     "rarity": "uncommon",
+     "watermark": "mirran",
+     "flavor_text": "Reminders of Memnarch's reign still skirr across Mirrodin, reminiscent of his form if not his power.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Svetlin Velinov",
+     "artist_ids": [
+      "ffd063ae-c097-4f26-b2e6-b1e2137708bc"
+     ],
+     "illustration_id": "692a6fe2-80ba-4aed-8962-68204b7c9f36",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 2294,
+     "penny_rank": 278,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": "0.45"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMemnite",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMemnite",
+      "edhrec": "https://edhrec.com/route/?cc=Memnite"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DMemnite%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Memnite&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/40246?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "9f8a3979-2947-4692-8b2f-d4c07c534777",
+     "oracle_id": "7af75024-6c9b-4844-aeb6-81de25464822",
+     "multiverse_ids": [
+      3600
+     ],
+     "mtgo_id": 7667,
+     "mtgo_foil_id": 7668,
+     "tcgplayer_id": 5899,
+     "cardmarket_id": 8553,
+     "name": "Phyrexian Walker",
+     "lang": "en",
+     "released_at": "1997-02-03",
+     "uri": "https://api.scryfall.com/cards/9f8a3979-2947-4692-8b2f-d4c07c534777",
+     "scryfall_uri": "https://scryfall.com/card/vis/152/phyrexian-walker?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:49:33Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.jpg?1783946973",
+      "normal": "https://cards.scryfall.io/normal/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.jpg?1783946973",
+      "large": "https://cards.scryfall.io/large/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.jpg?1783946973",
+      "png": "https://cards.scryfall.io/png/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.png?1783946973",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.jpg?1783946973",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.jpg?1783946973",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.webp?1783946973",
+      "grid": "https://cards.scryfall.io/grid/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.webp?1783946973",
+      "display": "https://cards.scryfall.io/display/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.webp?1783946973",
+      "art": "https://cards.scryfall.io/art/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.webp?1783946973",
+      "crop": "https://cards.scryfall.io/crop/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.webp?1783946973",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.jpg?1783946973"
+     },
+     "mana_cost": "{0}",
+     "cmc": 0,
+     "type_line": "Artifact Creature — Phyrexian Construct",
+     "oracle_text": "",
+     "power": "0",
+     "toughness": "3",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "2c32f1a9-7921-4826-bea0-80bbac70532c",
+     "set": "vis",
+     "set_name": "Visions",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/2c32f1a9-7921-4826-bea0-80bbac70532c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Avis&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/vis?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/9f8a3979-2947-4692-8b2f-d4c07c534777/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A7af75024-6c9b-4844-aeb6-81de25464822&unique=prints",
+     "collector_number": "152",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"I have heard terrible tales of black rains, ashen fields, and metal that screams. I have consoled myself that the tales were a myth of some fevered mind. But today I saw a walker—and now I fear the truth.\"\n—Kasib Ibn Naji, Letters",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Bryan Talbot",
+     "artist_ids": [
+      "76427e43-406f-43f9-bf47-14147f53cebb"
+     ],
+     "illustration_id": "859cdb95-59f2-4dfb-8d34-88d9844e0acf",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3055,
+     "prices": {
+      "usd": "1.93",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "3.44",
+      "eur_foil": null,
+      "tix": "4.87"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=3600&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPhyrexian%2BWalker",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPhyrexian%2BWalker",
+      "edhrec": "https://edhrec.com/route/?cc=Phyrexian+Walker"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F5899%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=8553&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/7667?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_2",
+    "controller": "player_2",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "e640e930-0907-40f2-9015-88f8c1e8ee5c",
+     "oracle_id": "e0d221da-16cd-4399-830f-eecc9a0912eb",
+     "multiverse_ids": [],
+     "resource_id": "905E5E5C36589EB51D364D761F066184792B5C48CA0DEF836DCC48AA7FF7A90D",
+     "mtgo_id": 147795,
+     "arena_id": 100543,
+     "tcgplayer_id": 673620,
+     "cardmarket_id": 868306,
+     "name": "Broadcast Takeover",
+     "lang": "en",
+     "released_at": "2026-03-06",
+     "uri": "https://api.scryfall.com/cards/e640e930-0907-40f2-9015-88f8c1e8ee5c",
+     "scryfall_uri": "https://scryfall.com/card/tmt/86/broadcast-takeover?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:55:00Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.jpg?1783904100",
+      "normal": "https://cards.scryfall.io/normal/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.jpg?1783904100",
+      "large": "https://cards.scryfall.io/large/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.jpg?1783904100",
+      "png": "https://cards.scryfall.io/png/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.png?1783904100",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.jpg?1783904100",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.jpg?1783904100",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.webp?1783904100",
+      "grid": "https://cards.scryfall.io/grid/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.webp?1783904100",
+      "display": "https://cards.scryfall.io/display/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.webp?1783904100",
+      "art": "https://cards.scryfall.io/art/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.webp?1783904100",
+      "crop": "https://cards.scryfall.io/crop/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.webp?1783904100",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/6/e640e930-0907-40f2-9015-88f8c1e8ee5c.jpg?1783904100"
+     },
+     "mana_cost": "{2}{R}{R}{R}",
+     "cmc": 5,
+     "type_line": "Sorcery",
+     "oracle_text": "Gain control of all artifacts your opponents control until end of turn. Untap them. They gain haste until end of turn.",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "03990f52-1d8a-4ce8-828a-c9bf633f0de6",
+     "set": "tmt",
+     "set_name": "Teenage Mutant Ninja Turtles",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/03990f52-1d8a-4ce8-828a-c9bf633f0de6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atmt&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tmt?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e640e930-0907-40f2-9015-88f8c1e8ee5c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae0d221da-16cd-4399-830f-eecc9a0912eb&unique=prints",
+     "collector_number": "86",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "The power of the Foot is its ability to infiltrate every system from the shadows.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Hokyoung Kim",
+     "artist_ids": [
+      "40752780-b5f9-4dd2-aa8c-7910e00f1caa"
+     ],
+     "illustration_id": "4b3a0d83-96ad-4f83-a820-8e57fdf21ba5",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 16615,
+     "prices": {
+      "usd": "0.40",
+      "usd_foil": "0.69",
+      "usd_etched": null,
+      "eur": "0.54",
+      "eur_foil": "0.66",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBroadcast%2BTakeover",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBroadcast%2BTakeover",
+      "edhrec": "https://edhrec.com/route/?cc=Broadcast+Takeover"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F673620%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=868306&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/147795?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Ornithopter",
+        "types": [
+         "Artifact",
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Thopter"
+        ],
+        "power": 0,
+        "toughness": 2,
+        "colors": [],
+        "abilities": [
+         "Flying"
+        ],
+        "oracleText": "Flying",
+        "manaValue": 0,
+        "manaCost": "{0}",
+        "timesAttackedThisTurn": 0,
+        "owner": "player_0",
+        "controller": "player_0",
+        "isToken": false,
+        "isFaceDown": false,
+        "tapped": false,
+        "traits": [],
+        "counters": {},
+        "permId": "perm_1",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Memnite",
+        "types": [
+         "Artifact",
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Construct"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "colors": [],
+        "abilities": [],
+        "oracleText": "",
+        "manaValue": 0,
+        "manaCost": "{0}",
+        "timesAttackedThisTurn": 0,
+        "owner": "player_1",
+        "controller": "player_1",
+        "isToken": false,
+        "isFaceDown": false,
+        "tapped": false,
+        "traits": [],
+        "counters": {},
+        "permId": "perm_2",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Phyrexian Walker",
+        "types": [
+         "Artifact",
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Phyrexian",
+         "Construct"
+        ],
+        "power": 0,
+        "toughness": 3,
+        "colors": [],
+        "abilities": [],
+        "oracleText": "",
+        "manaValue": 0,
+        "manaCost": "{0}",
+        "timesAttackedThisTurn": 0,
+        "owner": "player_2",
+        "controller": "player_2",
+        "isToken": false,
+        "isFaceDown": false,
+        "tapped": false,
+        "traits": [],
+        "counters": {},
+        "permId": "perm_3",
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Ornithopter",
+       "imageUri": "https://cards.scryfall.io/small/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Thopter"
+       ],
+       "printedPower": 0,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Memnite",
+       "imageUri": "https://cards.scryfall.io/small/front/9/7/975459ba-e1c2-4800-a3fa-5c0cf8ce728f.jpg?1783941285",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Construct"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Phyrexian Walker",
+       "imageUri": "https://cards.scryfall.io/small/front/9/f/9f8a3979-2947-4692-8b2f-d4c07c534777.jpg?1783946973",
+       "owner": "player_2",
+       "controller": "player_2",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Phyrexian",
+        "Construct"
+       ],
+       "printedPower": 0,
+       "printedToughness": 3,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      },
+      {
+       "id": "player_2",
+       "name": "Player 3"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_2",
+    "name": "Player 3",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 3,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Ornithopter",
+    "final": {
+     "name": "Ornithopter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Thopter"
+     ],
+     "power": 0,
+     "toughness": 2,
+     "colors": [],
+     "abilities": [
+      "Flying"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Memnite",
+    "final": {
+     "name": "Memnite",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Construct"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [],
+     "abilities": [
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "2": [
+      "Broadcast Takeover"
+     ],
+     "6": [
+      "Broadcast Takeover"
+     ]
+    }
+   },
+   {
+    "perm": "Phyrexian Walker",
+    "final": {
+     "name": "Phyrexian Walker",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Phyrexian",
+      "Construct"
+     ],
+     "power": 0,
+     "toughness": 3,
+     "colors": [],
+     "abilities": [
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "2": [
+      "Broadcast Takeover"
+     ],
+     "6": [
+      "Broadcast Takeover"
+     ]
+    }
+   },
+   {
+    "perm": "Broadcast Takeover",
+    "final": {
+     "name": "Broadcast Takeover",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Sorcery"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Gain control of all artifacts your opponents control until end of turn. Untap them. They gain haste until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "2": [
+    "Broadcast Takeover"
+   ],
+   "6": [
+    "Broadcast Takeover"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Broadcast Takeover",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Broadcast Takeover",
+    "layer": "2",
+    "type": "control",
+    "scope": "global",
+    "params": {
+     "newController": "player_0",
+     "untilEndOfTurn": true
+    }
+   }
+  ]
+ }
+}

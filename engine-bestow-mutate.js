@@ -270,6 +270,7 @@ function _settleCopies(allStates, currentEffects) {
       state.sideData = _sideData || null;
       const synced = perm._copied && perm._copied.key === _copiedKey(state.copied) && perm._copied.by === state.copied.by;
       state.chosenSide = (_sideData && synced && perm.chosenSide) || null;
+      if (synced && state.copied.entered) _applyForm(state, _chosenFormOf(perm));
       _noteCopiedConditions(state, synced ? perm._copied.conditions : _readCopied(perm, state.copied).conditions, state.abilities);
       _dropUnheldLines(state);
     }

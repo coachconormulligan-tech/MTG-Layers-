@@ -1,0 +1,54 @@
+{
+ "name": "Mercurial Transformation — the Frog",
+ "notes": "The first form.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Mercurial Transformation",
+   "spell": true,
+   "as": "d"
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@d",
+    [
+     0
+    ]
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "abilities": [],
+    "colors": [
+     "U"
+    ],
+    "subtypes": [
+     "Frog"
+    ]
+   }
+  }
+ ]
+}

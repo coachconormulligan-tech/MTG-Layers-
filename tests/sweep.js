@@ -619,6 +619,10 @@ function checkStates(out) {
         || _parseProtectionAbility(a).some(q => q && q.kind === 'subtype' && !_knownTypeWord(String(q.value).toLowerCase()));
       if (lost) out.push(who + 'no such quality: ' + a);
     }
+    // "Can't be blocked … except by creatures with haste, where X is the number of Bobbleheads you control": the words of a count are no rule's.
+    for (const a of (st.traits || []).concat(st.abilities || [])) {
+      if (/\bwhere (?:X|\d+) is\b/i.test(a.replace(/["\u201c][^"\u201d]*["\u201d]/g, '')) && !/[:.\u2014]|^(?:when|whenever|at)\b/i.test(a.slice(0, -1)) && !(p.printedAbilities || []).includes(a)) out.push(who + 'a rule with a count in it: ' + a);
+    }
     // Exercise the per-layer log path the inspector uses.
     evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, p.id);
   }
@@ -728,6 +732,7 @@ function addCard(card, faceIndex, isSpell) {
   if (perm.needsChosenAbilities) Battlefield.setChosenAbilities(perm.id, perm.abilityChoices.slice(0, perm.abilityChoiceCount).join(' and '));
   // The last side (Frostcliff Siege's static one); the other's lines are fired all the same (otherSideLines).
   if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
+  if (perm.needsChosenForm) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
   if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
   if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   // An "Enchant player" Aura reaches nobody until it is attached to a player: you, as the site
@@ -2808,6 +2813,45 @@ function namesNoGroup(text) {
     .replace(/\bcreate[^."]*/gi, ' ');
   return !NG_PLURAL.test(t) && !/\bperpetually\b/i.test(t);   // (digital-only words, about cards in other zones)
 }
+/* "Gain control of all creatures target opponent controls until end of turn. Untap those creatures. They gain haste" (Call for Aid): whoever changed
+   hands, read off the board, must have the keywords the next sentence gives them, the opponent it asks for being picked. */
+function takenFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  const re = /\bgains? control of (?:all|each) [^.\n]*\.(?: Untap [^.\n]*\.)? (?:They|Those \w+) (?:each )?gain ([a-z ,]+?) until\b/i;
+  if (!re.test(W)) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  witnessBoard = true;
+  try {
+    const read = (p) => {
+      if (p && p._targetsOpponentPlayer) Battlefield.setTargetOpponent(p.id, Battlefield.players[1].id);
+      if (p && p._targetsChosenPlayer) Battlefield.setTargetPlayer(p.id, Battlefield.players[1].id);
+      Battlefield._invalidate();
+      const st = Battlefield.getAllFinalStates();
+      return witnessIds.map(id => { const s = st.get(id) || {}; return { ctrl: s.controller, abs: (s.abilities || []).map(a => a.toLowerCase()) }; });
+    };
+    const judge = (ctx, text, after) => {
+      const words = text.match(re)[1].split(/,\s*(?:and\s+)?|\s+and\s+/).map(w => w.trim().toLowerCase()).filter(Boolean);
+      const was = witnessIds.map(id => Battlefield.getPermById(id).owner);
+      const moved = after.map((a, i) => a.ctrl !== was[i] ? i : -1).filter(i => i >= 0);
+      const bare = moved.filter(i => !words.every(w => after[i].abs.includes(w)));
+      out.push({ ctx, text, rows: [{ k: 'taken', what: words.join(', '), verdict: !moved.length ? 'inert' : bare.length ? 'some' : 'ok',
+        hit: bare.map(i => (i < W_N ? 'my ' : 'their ') + W_CARDS[i % W_N][0]).join(', ') }] });
+    };
+    const base = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
+    if (isSpell) {
+      const mode = (base.modalModeTexts || []).findIndex(t => re.test(t));
+      if (mode >= 0) Battlefield.setModalModeSelections(base.id, [mode]);
+      judge('spell', W, read(base));
+    } else {
+      const states = Battlefield.getAllFinalStates(), abs = (states.get(base.id) || {}).abilities || [];
+      for (const [kind, ab] of [...Battlefield.extractTriggeredAbilities(abs).map(a => ['trigger', a]), ...Battlefield.extractActivatedAbilities(abs).map(a => ['activated', a])]) {
+        for (const unit of ab.options || [ab.effectText]) if (unit && re.test(unit)) judge(kind, unit, fireAbility(base, ab, kind, unit, states, null, read));
+      }
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'taken', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
 function nobodyElseFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex);
   const typeLine = face.type_line || card.type_line || '', W = _stripReminderText(face.oracle_text || '');
@@ -2970,6 +3014,15 @@ function insteadParts(text) {
   const ss = text.split(/\n|(?<=\.)\s+/).map(s => s.trim()).filter(Boolean);
   for (let k = 1; k < ss.length; k++) {
     const s = ss[k].replace(/^[A-Z][\w']*(?: [\w']+)* — /, ''), prev = ss[k - 1].replace(/^[A-Z][\w']*(?: [\w']+)* — /, '');
+    // ("[You may pay {1}{G}.] If you do, A. Otherwise, B." - Spitting Slug: B until the condition holds, then A.)
+    const other = !/"/.test(s + prev) && s.match(/^Otherwise, (.+)\.$/i), pm = other && (prev.match(/^If (.+?), (.+)\.$/i) || (x => x && [x[0], x[2], x[1]])(prev.match(/^(.+?) if ([^.]+)\.$/i)));
+    if (pm) {
+      const V = /^((?:until end of turn, )?.+?) (?=(?:each )?(?:gets?|gains?|has|have|becomes?) )/i, a = pm[2].match(V), b = other[1].match(V);
+      if (!a || !b || /^(?:you|its controller|each opponent|that player|put|create|draw)\b/i.test(a[1] + '|' + b[1]) || /\|(?:you|its controller|each opponent|they|that player|put|create|draw)\b/i.test(a[1] + '|' + b[1]) || /\blife\b|\bbecomes (?:day|night)\b/i.test(pm[2] + other[1])) continue;
+      const up = (x) => x.charAt(0).toUpperCase() + x.slice(1) + '.', offer = /^you do$/i.test(pm[1]) && k > 1 && /^you may\b/i.test(ss[k - 2]) ? 2 : 1;
+      const B = /^(?:that (?:creature|permanent)|it)$/i.test(b[1]) ? a[1] + other[1].slice(b[1].length) : other[1];
+      return { cond: pm[1], first: ss[k - 1], A: [...ss.slice(0, k - offer), up(B), ...ss.slice(k + 1)].join('\n'), B: [...ss.slice(0, k - offer), up(pm[2]), ...ss.slice(k + 1)].join('\n') };
+    }
     if (!/\binstead\b/i.test(s) || /"|\bwould\b/i.test(s + prev) || /\b(?:if|unless)\b/i.test(prev)) continue;
     const m = s.match(/^If (.+?), (.+)\.$/i), n = !m && s.match(/^(.+?) if ([^.]+)\.$/i);
     if (!m && !n) continue;
@@ -2989,7 +3042,7 @@ function insteadParts(text) {
 }
 function insteadFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
-  if (!/\binstead\b/i.test(W) || /^[•+]/m.test(W)) return out;
+  if (!/\binstead\b|\bOtherwise,/i.test(W) || /^[•+]/m.test(W)) return out;
   const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || ''), shortName = (card.name || '').split(/,| \/\/ /)[0].trim().toLowerCase();
   witnessBoard = true;
   try {
@@ -3057,6 +3110,7 @@ function insteadFace(card, faceIndex) {
       };
       const plain = judge(false, null);
       if (plain.neither) Object.assign(row, { verdict: 'unread', hit: 'as neither sentence alone' });
+      else if (plain.asB && !told) Object.assign(row, { verdict: 'unread', hit: 'as if the condition held: neither judged nor asked' });
       else if (!plain.asB) {
         let now = judge(true, null);
         if (!now.neither && !now.asB) {
@@ -4391,6 +4445,7 @@ function countsFace(card, faceIndex) {
       try { const tgt = targetFace(card, fi); if (tgt.length) rec.subject = (rec.subject || []).concat(tgt); }
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
+      const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
       const kws = keywordFace(card, fi); if (kws.length) rec.subject = (rec.subject || []).concat(kws);

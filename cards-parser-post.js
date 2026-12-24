@@ -339,6 +339,14 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     const loss = effects.findIndex(isLoss);
     if (firstGrant >= 0 && loss > firstGrant && effects[loss].scope === 'targeted') effects.splice(firstGrant, 0, effects.splice(loss, 1)[0]);
   }
+  // "Gain control of all creatures target opponent controls until end of turn. Untap those creatures. They gain haste" (Call for Aid, Broadcast
+  // Takeover, Reins of Power): the ones taken, which that opponent controls no more when haste is given.
+  if (permanent && (permanent.isSpell || permanent.abilitySourceId)) {
+    if (/\bgains? control of (?:all|each)\b[^.\n]*\bcontrols?\b[^.\n]*\.(?: untap (?:them|those \w+)\.)? (?:they|those \w+) (?:each )?(?:gain|get|have|become)\b/.test(_oracle)) {
+      const took = effects.find(e => e.type === EFFECT_TYPE.CONTROL && e.scope === 'global');
+      if (took) for (const e of effects) if (e.scope === 'global' && e.modalModeIndex === took.modalModeIndex && !e.abilityGroupId) e.abilityGroupId = `${permanent.id}_taken`;
+    }
+  }
   // On a permanent, "target opponent" inside a triggered or activated ability is that ability's
   // and says nothing about the card's static effects: "Other Zombie creatures you control get
   // +1/+1. / Whenever another Zombie you control dies, target opponent loses 1 life" (Diregraf

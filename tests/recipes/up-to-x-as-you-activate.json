@@ -1,0 +1,118 @@
+{
+ "name": "Agility Bobblehead and Endurance Bobblehead — up to X targets, X counted as the ability is activated",
+ "notes": "Two Bobbleheads, so two targets each.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Endurance Bobblehead",
+   "as": "e"
+  },
+  {
+   "add": "Agility Bobblehead",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "activated": 1,
+   "as": "x"
+  },
+  {
+   "fire": "@e",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@x",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@x",
+    1,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@y",
+    0,
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@y",
+    1,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": [
+     "Haste"
+    ],
+    "traits": [
+     "Can't be blocked except by creatures with haste"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Haste",
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 7,
+    "toughness": 4,
+    "abilities": [
+     "Indestructible"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Agility Bobblehead (activated)",
+    "kind": "multi",
+    "pick": 1
+   },
+   "are": [
+    "Craw Wurm",
+    "Grizzly Bears",
+    "Hill Giant"
+   ]
+  }
+ ]
+}

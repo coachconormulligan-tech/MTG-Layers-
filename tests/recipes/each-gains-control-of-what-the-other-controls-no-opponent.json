@@ -1,0 +1,42 @@
+{
+ "name": "Twist Allegiance — no opponent picked",
+ "notes": "Nothing changes.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Twist Allegiance",
+   "spell": true,
+   "as": "r"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [],
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": [],
+    "controller": "player_1"
+   }
+  }
+ ]
+}

@@ -126,6 +126,7 @@ function addAuditedCard(card, faceIndex, isSpell) {
   if (perm.needsChosenAbilities) Battlefield.setChosenAbilities(perm.id, perm.abilityChoices.slice(0, perm.abilityChoiceCount).join(' and '));
   // The last side (Frostcliff Siege's static one); the other's lines are fired all the same (otherSideLines).
   if (perm.needsChosenSide) Battlefield.setChosenSide(perm.id, perm._sideData.words[perm._sideData.words.length - 1]);
+  if (perm.needsChosenForm) Battlefield.setChosenForm(perm.id, perm.formChoices[1].words);
   if (perm.needsChosenParity) Battlefield.setChosenParity(perm.id, 'even');
   if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, (Battlefield.players.find(pl => pl.id !== 'player_0') || {}).id);
   // (A Case is solved: only then does it have its "Solved" ability.)
@@ -545,8 +546,9 @@ const LATER_PLURAL_PRONOUN_EFFECT = /^[^.]*\.\s+(?:until end of turn,\s*)?(?:(?:
    check; whether the source may be chosen is then not judged (sourceNotJudged). */
 function classifyTargets(text, origin) {
   const t0 = String(text || '').replace(/’/g, "'");
+  // ("Target creature you control gains …. If this spell was kicked, instead any number of target creatures …", Divine Resilience: as cast, not kicked.)
   // (Masked to the same length, so offsets are offsets into the text.)
-  const lower = t0.replace(/["“][^"”]*["”]/g, (q) => 'q'.repeat(q.length)).toLowerCase();
+  const lower = t0.replace(/ If this spell was [^.,]*, instead (?:any number of|up to \w+|two|three) target [^.]*\./gi, (q) => ' '.repeat(q.length)).replace(/["“][^"”]*["”]/g, (q) => 'q'.repeat(q.length)).toLowerCase();
   const hits = [...lower.matchAll(/\btarget\b/g)].map(m => m.index);
   const skip = (why) => ({ skip: origin + ': ' + why });
   if (!hits.length) return skip('targets-verb');
@@ -1811,7 +1813,8 @@ function auditFired(ctx, u, id) {
   const picker = getTargetPickerKind(id, finalStates.get(id));
   u.pickerKind = picker.kind;
   if (picker.kind === 'none') finding('check2', 'no-picker');
-  else if (picker.kind !== 'single') finding('check2', 'picker-kind-' + picker.kind);
+  // (A multi picker of one is one target: Divine Resilience until it is kicked.)
+  else if (picker.kind !== 'single' && !(picker.kind === 'multi' && picker.maxTargets === 1)) finding('check2', 'picker-kind-' + picker.kind);
 
   let siteIds = null, siteBlocked = null;
   if (picker.kind !== 'none') {
@@ -2039,12 +2042,15 @@ function auditFiredTargets(ctx, u, id) {
     u.maxTargets = Battlefield.permanents.filter(p => _isPermanent(p) && p.controller === 'player_0' && !p.isFaceDown)
       .reduce((n, p) => n + (String(p.manaCost || '').match(/\{[^}]*\}/g) || []).filter(s => s.includes(c)).length, 0);
   }
+  // "Up to X target creatures you control …, where X is the number of Bobbleheads you control as you activate this ability": counted off the types.
+  const owned = !dev && u.text.match(/\b[Uu]p to X target\b.*\bwhere X is the number of ([A-Z][a-z]+?)s you control\b/);
+  if (owned) u.maxTargets = Battlefield.permanents.filter(p => _isPermanent(p) && p.controller === 'player_0' && !p.isFaceDown && (p.printedSubtypes || []).includes(owned[1])).length;
   const want = u.expectKind;
   let picks = [];
   if (picker.kind === 'none') finding('check2', 'no-picker');
   else if (picker.kind === 'modal') finding('check2', 'picker-not-' + want, { actual: 'modal' });
   else if (want === 'multi') {
-    if (dev && u.maxTargets === 1 && picker.kind === 'single') { /* X is 1: one target. */ }
+    if ((dev || owned) && u.maxTargets === 1 && picker.kind === 'single') { /* X is 1: one target. */ }
     else if (picker.kind !== 'multi') finding('check2', 'picker-not-multi', { actual: picker.kind, expectedCount: u.maxTargets === ANY_NUMBER ? 'any number' : u.maxTargets });
     else if (u.maxTargets === ANY_NUMBER ? picker.maxTargets < 2 : picker.maxTargets !== u.maxTargets) finding('check2', 'max-targets-mismatch', { actual: picker.maxTargets, expectedCount: u.maxTargets === ANY_NUMBER ? 'any number' : u.maxTargets });
     // The one target of the text, whatever picker shows it.
@@ -2450,7 +2456,7 @@ function rtChooseAgain(id) {
     }
   }
   const SET = { chosenCreatureType: 'setChosenCreatureType', chosenCardName: 'setChosenCardName', chosenColor: 'setChosenColor', chosenLandType: 'setChosenLandType',
-    chosenAbilities: 'setChosenAbilities', chosenCardType: 'setChosenCardType', chosenSide: 'setChosenSide', chosenParity: 'setChosenParity', chosenPlayerId: 'setChosenPlayer' };
+    chosenAbilities: 'setChosenAbilities', chosenCardType: 'setChosenCardType', chosenSide: 'setChosenSide', chosenParity: 'setChosenParity', chosenPlayerId: 'setChosenPlayer', chosenForm: 'setChosenForm' };
   if (!out.length) for (const [needs, value] of FACE_CHOICE_KEYS) {
     if (!me[needs] || me[value] == null) continue;
     const was = rtRecord(id), v = me[value], had = slots();

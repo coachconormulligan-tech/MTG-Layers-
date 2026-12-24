@@ -1,0 +1,49 @@
+{
+ "name": "Faith's Shield — at 20 life, the target alone",
+ "notes": "The fateful hour line does nothing.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Faith's Shield",
+   "spell": true,
+   "as": "d"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@d",
+    "red"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Protection from red"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

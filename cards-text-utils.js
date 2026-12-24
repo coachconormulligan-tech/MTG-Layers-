@@ -909,7 +909,8 @@ function _joinInsteadLines(lines) {
     const s = end < 0 ? own : own.slice(0, end), to = lines.slice(0, li).map(l => !!l.trim()).lastIndexOf(true);
     if (to < 0 || !/\binstead\b/i.test(s) || /"|^[\u2022+]/.test(own) || _isTriggeredSentence(lines[to].trim())) continue;
     const trail = s.match(/^(.+?\binstead) if (.+)$/i), lead = !trail && s.match(/^If ([^,]+), (.+)$/i);
-    const cond = trail ? trail[2] : lead && lead[1], body = trail ? trail[1] : lead && lead[2];
+    // ("… instead you and each permanent you control gain protection …" - Faith's Shield: what you have is no permanent's.)
+    const cond = trail ? trail[2] : lead && lead[1], body = (trail ? trail[1] : lead && lead[2] || '').replace(/^(instead )?you and (each [^.,]+?) gain /i, '$1$2 gains ');
     const before = lines[to].trim().split(/(?<=\.)\s+/).pop();
     if (!cond || /\bwould\b/i.test(cond) || /"/.test(lines[to]) || !_branchIsContinuous(before) ||
       !_branchIsContinuous(body.replace(/^instead\s+|\s+instead$/i, ''))) continue;

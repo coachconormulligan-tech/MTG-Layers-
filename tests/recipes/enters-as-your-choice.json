@@ -1,0 +1,128 @@
+{
+ "name": "Primal Clay, Primal Plasma, Corrupted Shapeshifter, Aquamorph Entity, Molten Sentry — what it becomes as it enters",
+ "notes": "Chosen on its row: power and toughness, the ability with it, and Primal Clay's Wall.",
+ "steps": [
+  {
+   "add": "Molten Sentry",
+   "as": "s"
+  },
+  {
+   "add": "Primal Clay",
+   "as": "c"
+  },
+  {
+   "add": "Aquamorph Entity",
+   "as": "a"
+  },
+  {
+   "add": "Corrupted Shapeshifter",
+   "as": "d"
+  },
+  {
+   "add": "Primal Plasma",
+   "as": "p"
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@s",
+    "2/5 with defender"
+   ]
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@c",
+    "1/6 Wall with defender"
+   ]
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@a",
+    "1/5"
+   ]
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@d",
+    "0/12 with defender"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Molten Sentry",
+   "final": {
+    "power": 2,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Defender"
+     ],
+     "$excludes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Primal Clay",
+   "final": {
+    "power": 1,
+    "toughness": 6,
+    "abilities": {
+     "$includes": [
+      "Defender"
+     ],
+     "$excludes": [
+      "Flying"
+     ]
+    },
+    "subtypes": [
+     "Shapeshifter",
+     "Wall"
+    ]
+   }
+  },
+  {
+   "perm": "Aquamorph Entity",
+   "final": {
+    "power": 1,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Corrupted Shapeshifter",
+   "final": {
+    "power": 0,
+    "toughness": 12,
+    "abilities": {
+     "$includes": [
+      "Defender"
+     ],
+     "$excludes": [
+      "Flying"
+     ]
+    },
+    "types": [
+     "Creature"
+    ]
+   }
+  },
+  {
+   "perm": "Primal Plasma",
+   "final": {
+    "power": 0,
+    "toughness": 0,
+    "abilities": {
+     "$excludes": [
+      "Flying",
+      "Defender"
+     ]
+    }
+   }
+  }
+ ]
+}

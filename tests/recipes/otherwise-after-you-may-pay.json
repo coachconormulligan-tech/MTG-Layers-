@@ -1,0 +1,88 @@
+{
+ "name": "Spitting Slug — \"If you do, … Otherwise, each creature blocking or blocked by this creature gains first strike\"",
+ "notes": "Whether you paid is asked, starting at No: the creature it fights has first strike until then.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "controller": "p2",
+   "as": "w"
+  },
+  {
+   "add": "Spitting Slug",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setBlockedAttacker",
+    "@s",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "First strike"
+    ]
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Spitting Slug",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

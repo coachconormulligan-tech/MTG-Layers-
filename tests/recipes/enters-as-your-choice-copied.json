@@ -1,0 +1,109 @@
+{
+ "name": "Clone and Cytoshape of Primal Plasma — a copy that enters chooses itself, one that becomes a copy later is what the copied one became",
+ "notes": "CR 208.2b, 707.2.",
+ "steps": [
+  {
+   "add": "Primal Plasma",
+   "as": "p"
+  },
+  {
+   "add": "Clone",
+   "as": "k"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@p",
+    "2/2 with flying"
+   ]
+  },
+  {
+   "copy": [
+    "@k",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@k",
+    "1/6 with defender"
+   ]
+  },
+  {
+   "add": "Cytoshape",
+   "spell": true,
+   "as": "y"
+  },
+  {
+   "copy": [
+    "@y",
+    "@p"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Primal Plasma",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone A",
+   "final": {
+    "power": 1,
+    "toughness": 6,
+    "abilities": {
+     "$includes": [
+      "Defender"
+     ],
+     "$excludes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    },
+    "name": "Primal Plasma"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

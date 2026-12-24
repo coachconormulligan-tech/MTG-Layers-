@@ -1,0 +1,77 @@
+{
+ "name": "Éowyn, Lady of Rohan — first strike or vigilance, both on an equipped creature",
+ "notes": "The option picked is what the creature without Equipment gains.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "i"
+  },
+  {
+   "add": "Short Sword",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@h"
+   ]
+  },
+  {
+   "add": "Éowyn, Lady of Rohan",
+   "as": "e"
+  },
+  {
+   "fire": "@e",
+   "trigger": 0,
+   "as": "x",
+   "mode": 1
+  },
+  {
+   "fire": "@e",
+   "trigger": 0,
+   "as": "y",
+   "mode": 0
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@i"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "abilities": [
+     "Vigilance"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": [
+     "First strike",
+     "Vigilance"
+    ]
+   }
+  }
+ ]
+}

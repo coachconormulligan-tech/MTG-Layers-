@@ -1,0 +1,66 @@
+{
+ "name": "Broadcast Takeover — \"They gain haste\" is the artifacts taken, not your own",
+ "notes": "Your opponents control neither once they are yours.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "add": "Memnite",
+   "controller": "p2",
+   "as": "m"
+  },
+  {
+   "add": "Phyrexian Walker",
+   "controller": "p3",
+   "as": "w"
+  },
+  {
+   "add": "Broadcast Takeover",
+   "spell": true,
+   "as": "r"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "abilities": [
+     "Flying"
+    ],
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Memnite",
+   "final": {
+    "abilities": [
+     "Haste"
+    ],
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Phyrexian Walker",
+   "final": {
+    "abilities": [
+     "Haste"
+    ],
+    "controller": "player_0"
+   }
+  }
+ ]
+}

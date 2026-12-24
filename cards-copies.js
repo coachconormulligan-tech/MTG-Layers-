@@ -28,9 +28,9 @@ const _isCopyFlag = (k) => (PARSER_PERM_FLAGS.has(k) && !COPY_LINE_NOTES.has(k))
    rec.unchosen names those choices for its row. A Class level is the permanent's own and stays on it whatever it is (717.2b), and so do
    the doors it has unlocked (perm.roomLocked, 709.5c), but a permanent that enters as a copy of a Room has none open (709.5d). */
 const COPY_FACE_FIELDS = [...FACE_CHOICE_KEYS.flat(), 'abilityChoiceCount', 'abilityChoices', 'originalOracleText', 'originalCard',
-  'chosenPlayerNotYou', 'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData'];
+  'chosenPlayerNotYou', 'oracleCounterTypes', '_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData', 'formChoices'];
 const CHOICE_WORDS = { chosenCreatureType: 'creature type', chosenCardName: 'card name', chosenColor: 'color', chosenLandType: 'land type',
-  chosenAbilities: 'abilities', chosenCardType: 'card type', chosenSide: 'side', chosenParity: 'quality', chosenPlayerId: 'player' };
+  chosenAbilities: 'abilities', chosenCardType: 'card type', chosenSide: 'side', chosenParity: 'quality', chosenPlayerId: 'player', chosenForm: 'power and toughness' };
 
 /* A permanent's own choices and level data, whatever it is a copy of. */
 function _ownFace(perm) { return (perm._copied && perm._copied.face) || perm; }
@@ -59,7 +59,8 @@ function _copiedLevels(copied, lines) {
 function _copiedChoices(copied) {
   const asked = [], missed = [];
   for (const line of _stripReminderText(copied.oracleText).split('\n')) {
-    for (const s of line.match(/[^.]+\.?/g) || []) {
+    // ("As this creature enters, flip a coin. If the coin comes up heads, …", Molten Sentry: one choice.)
+    for (const s of line.replace(/\bflip a coin\. If /, 'flip a coin\x01 If ').replace(/\. (?=If it comes up tails)/, '\x01 ').match(/[^.]+\.?/g) || []) {
       // (Made while casting it, before the game, or as it transforms: Caller of the Hunt, Clara Oswald, Shinryu. No copy does any of them.)
       const never = /\bas an additional cost to cast\b|\bbefore the game begins\b|^\s*as this \w+ transforms\b/i.test(s);
       // ("When this artifact enters, draw a card, then choose a color" - Puca's Eye - triggers only for one that enters.)
@@ -69,7 +70,7 @@ function _copiedChoices(copied) {
     asked.push('\n');
   }
   // (The "• word — …" lines and "the chosen player" tell what a choice is for, so the whole text goes with the sentence.)
-  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text, copied.oracleText); return o; };
+  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text.replace(/\x01/g, '.'), copied.oracleText); return o; };
   const choices = flags(asked.join('')), not = flags(missed.join('\n'));
   return { choices, unchosen: FACE_CHOICE_KEYS.filter(([needs]) => not[needs] && !choices[needs]).map(([, value]) => CHOICE_WORDS[value]) };
 }
