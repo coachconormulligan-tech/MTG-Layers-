@@ -318,6 +318,7 @@ function classifyUnitText(text) {
   return r;
 }
 function classifyUnitText0(text) {
+  text = saidWithTarget(String(text || ''));
   const t0 = String(text || '').replace(/’/g, "'");
   const quotedTarget = /["“][^"”]*\btargets?\b[^"”]*["”]/i.test(t0);
   const masked = t0.replace(/["“][^"”]*["”]/g, 'QUOTED');
@@ -352,6 +353,15 @@ function classifyUnitText0(text) {
      plural    - the count before it is more than one ("up to two target creatures"): a plural
                  phrase is expected, and "those creatures" / "they" in a later sentence is the target;
      each      - "… target creatures each get +1/+1": "each" is not a verb of its own. */
+/* What a text says without the word "target" in the usual place, said with it: whom the site offers is judged against the same words.
+   "… deals 3 damage to any target. If a creature is dealt damage this way, it gets +5/+0" (a creature is what there is to pick), "Target opponent
+   chooses a creature they control. You gain control of it", "… one of those lands". Read from the text alone. */
+function saidWithTarget(text) {
+  return text.replace(/\bany target(\b[^.]*\.\s+)(?:if a creature is dealt damage this way, it|a creature dealt damage this way) (?=(?:gets|gains|loses)\b|can't (?:attack|block)\b)/i, 'target creature$1that creature ')
+    .replace(/\bdeals [^.]*?\bdamage [^.]*?\bany number of target creatures\.\s+creatures dealt damage this way (?=can't)/i, 'any number of target creatures ')
+    .replace(/\bdeals [^.]*?\bdamage to each creature (target player controls)\.\s+each creature dealt damage this way /i, 'each creature $1 ')
+    .replace(/\btarget opponent chooses a (creature|permanent) they control\. you gain control of it\b/i, 'gain control of target $1 an opponent controls');
+}
 function classifyAt(lower, idx, end, opts) {
   const before = lower.slice(0, idx);
   const after = lower.slice(idx + 'target'.length, end).trim();
@@ -441,7 +451,7 @@ function classifyAt(lower, idx, end, opts) {
     rules = cantRulesOf(verbAfter, opts.plural);
     for (const r of reqRules) if (!rules.includes(r)) rules.push(r);
     if (traitVerb) rules.unshift(/^goad/.test(traitVerb[1]) ? 'goaded' : /^detain/.test(traitVerb[1]) ? 'detained' : 'suspected');
-    if (/^(?:can|can't|cannot)\b/.test(verbAfter) && !CANT_RULE_RE.test(verbAfter) && !/\b(?:gets?|gains?|has|have|becomes?|loses?)\b/.test(ownSentence) && !pronounGrant) return { skip: 'not-a-layer-effect' };
+    if (/^(?:can|can't|cannot)\b/.test(verbAfter) && !CANT_RULE_RE.test(verbAfter) && !/\b(?:gets?|gains?|has|have|becomes?|loses?)\b/.test(ownSentence) && !pronounGrant && !reqRules.length) return { skip: 'not-a-layer-effect' };
   }
   // Likewise: "target unblocked creature becomes blocked", damage "… by target creature is dealt to
   // its controller instead", "which player … target attacking creature is attacking", "When target
@@ -452,7 +462,8 @@ function classifyAt(lower, idx, end, opts) {
   // creature gain fear" — Dirge of Dread) is not something the spell does.
   if (/\bwhen you cycle\b/.test(clauseBefore)) return { skip: 'cycling-trigger' };
   // ("… with power less than this creature's power" compares with the source; not a possessive target.)
-  if (/'s\b/.test(phrase.replace(/\b(?:than|equal to) this \w+'s\b/g, ''))) return { skip: 'possessive-target' };
+  // ("… that's red or white": Flourishing Grapple.)
+  if (/'s\b/.test(phrase.replace(/\b(?:than|equal to) this \w+'s\b/g, '').replace(/\bthat's (?=(?:white|blue|black|red|green|colorless|multicolored)\b)/g, ''))) return { skip: 'possessive-target' };
   // "creature or player", "target opponent", "creature card in a graveyard", "spell". ("creature that
   // player controls" and "this card creature" are permanents; the interpreter reports what it cannot read.)
   if (!/^this /.test(phrase) && /\b(?:spell|spells|ability|abilities|card|cards|graveyard|library|hand|instant|sorcery)\b/.test(phrase.replace(/\b(?:than|equal to) this card's\b/g, '').replace(/\bwith (?:a morph ability|morph abilities)\b/g, ''))) return { skip: 'not-a-permanent' };
@@ -944,6 +955,10 @@ function interpretPhrase(phrase, env) {
     }
     // CR 506.2: in a two-player game the defending player is the one being attacked. On the board
     // "your soldier" attacks the opponent, and every attack trigger is one of yours.
+    if ((m = tail.match(/^that(?:'s| is| are) (white|blue|black|red|green)(?: or (white|blue|black|red|green))?(?=$|[ ,.])\s*/))) {
+      const want = [m[1], m[2]].filter(Boolean).map(c => ({ white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' })[c]);
+      clauseTests.push((st) => want.some(c => stateColors(st).includes(c))); tail = tail.slice(m[0].length); continue;
+    }
     if ((m = tail.match(/^defending player controls\b\s*/))) { clauseTests.push((st, p, ctx) => ctrlOf(st, p) !== ctx.sourceCtrl); tail = tail.slice(m[0].length); continue; }
     // "Target creature you control other than this creature" (Hisoka's Guard): "another".
     if ((m = tail.match(/^other than this [a-z-]+\b\s*/))) { clauseTests.push((st, p, ctx) => p.id !== ctx.sourceId); tail = tail.slice(m[0].length); continue; }
@@ -1939,7 +1954,8 @@ function auditFired(ctx, u, id) {
     // "-1/-1 for each Swamp you control", "where X is the number of cards in your graveyard": the board has
     // none, so the right answer may be a change of 0. Only for text that does nothing but give +N/-N,
     // so a keyword grant beside a count cannot hide behind it.
-    if (COUNT_DEPENDENT.test(u.text) && /\bgets?\b/i.test(u.text) && !/\b(?:gains?|has|have|becomes?|loses?)\b/i.test(u.text)) u.infos.push({ code: 'count-or-condition-dependent', roles: [] });
+    // ("Target creature gets +X/+X", one of two choices, X being said at the end of the ability: Liliana of the Dark Realms.)
+    if (COUNT_DEPENDENT.test(/\bX\b/.test(u.text) ? u.text + ' ' + (u.fullText || '') : u.text) && /\bgets?\b/i.test(u.text) && !/\b(?:gains?|has|have|becomes?|loses?)\b/i.test(u.text)) u.infos.push({ code: 'count-or-condition-dependent', roles: [] });
     else {
       // The fixed board may simply have nothing the text can change (no creature with the keyword
       // being removed, every artifact already yours). The board is adjusted in the one way the
@@ -2502,7 +2518,7 @@ function roundTripUnit(u, id, opts) {
   const wantPseudo = isPseudo(me);
   const saved = {};
   // The site drops combat that no longer holds as it draws the board (_doRenderAll), before a player can save it; put back below.
-  const combat = Battlefield.permanents.map(p => [p, p.traits, p.attackingPlayerId, p.blockingId]);
+  const combat = Battlefield.permanents.map(p => [p, p.traits, p.attackingPlayerId, p.blockingId, p.controller]);
   for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function') saved[k] = Battlefield[k];
   try {
     Battlefield.syncDurations();
@@ -2536,7 +2552,9 @@ function roundTripUnit(u, id, opts) {
   finally {
     for (const k of Object.keys(Battlefield)) if (typeof Battlefield[k] !== 'function' && !(k in saved)) delete Battlefield[k];
     Object.assign(Battlefield, saved);
-    for (const [p, traits, attacked, blocked] of combat) {
+    // (An evaluation writes a permanent's controller on it, which a control effect of this unit must not leave behind for the next.)
+    for (const [p, traits, attacked, blocked, controller] of combat) {
+      p.controller = controller;
       p.traits = traits;
       if (attacked === undefined) delete p.attackingPlayerId; else p.attackingPlayerId = attacked;
       if (blocked === undefined) delete p.blockingId; else p.blockingId = blocked;

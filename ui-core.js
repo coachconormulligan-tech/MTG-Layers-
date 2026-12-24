@@ -450,107 +450,16 @@ function importBoard() {
 /* ─── Share board as a link ───
    The board is encoded into the URL hash under `#board=<payload>`, URL-safe base64 of a JSON "lite recipe".
    Unlike file export (each card's full ~5KB Scryfall object), the link stores only each card's NAME plus
-   the user's mutable state (counters, targets, tapped, chosen values, timestamps, ...). On open the cards
-   are re-fetched by name from Scryfall, as when adding a card. A card's rules data is identical across
-   printings, so the rebuilt board evaluates identically, with a URL short enough to share. */
+   the user's mutable state (counters, targets, tapped, chosen values, timestamps, ...): boardForLink,
+   cards-share.js. On open the cards are re-fetched by name from Scryfall, as when adding a card
+   (boardFromLink). A card's rules data is identical across printings, so the rebuilt board evaluates
+   identically, with a URL short enough to share. */
 
 /* Conservative max share-URL length: ~2000 chars survives every browser and the chat and email programs
    people paste links into, which truncate longer URLs. A truncated #board= payload rebuilds a corrupt
    board, so no link is made past this ceiling. */
 const MAX_SHARE_URL_LEN = 2000;
 const BOARD_HASH_KEY = 'board';
-
-/* Drop keys whose value is a default (null / false / empty array / empty object) so the share payload
-   doesn't spend ~600 chars per perm on unset fields. Battlefield.restore() reads every such field through
-   a `?? default` / `if (...)` guard, so a missing key rebuilds identically. Mutates and returns obj. */
-function _stripDefaults(obj) {
-  for (const k of Object.keys(obj)) {
-    const v = obj[k];
-    if (v === null || v === false || (Array.isArray(v) && v.length === 0) ||
-        (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0)) delete obj[k];
-  }
-  return obj;
-}
-
-/* Replace every embedded Scryfall card object in a serialized board with just its name and strip
-   default-valued fields. Returns a deep copy (file export / autosave keep the full card objects). */
-function _boardToLiteRecipe(data) {
-  const lite = JSON.parse(JSON.stringify(data));
-  const nameOnly = (o) => { o.cardName = o.card && o.card.name; delete o.card; _stripDefaults(o); };
-  for (const p of lite.perms || []) {
-    p.cardName = (p.scryfallData && p.scryfallData.name) || null;
-    delete p.scryfallData;
-    _stripDefaults(p);
-  }
-  // Linked cards travel as names, like every other card in a link.
-  for (const o of [...(lite.perms || []), ...(lite.firedAbilities || [])]) {
-    if (o.linkedCards && o.linkedCards.length) o.linkedCardNames = o.linkedCards.map(c => c.name);
-    delete o.linkedCards;
-  }
-  for (const f of lite.firedAbilities || []) { if (f.leftSource) nameOnly(f.leftSource); _stripDefaults(f); }
-  for (const pl of lite.players || []) {
-    // Drop gameState keys still at their default (restore backfills from DEFAULT_GAME_STATE).
-    if (pl.gameState) {
-      const gs = pl.gameState;
-      for (const k of Object.keys(gs)) {
-        const v = gs[k];
-        if (v === DEFAULT_GAME_STATE[k] || (v && typeof v === 'object' && Object.keys(v).length === 0)) delete gs[k];
-      }
-    }
-    for (const o of [...(pl.commanders || []), ...(pl.emblems || [])]) nameOnly(o);
-    if (pl.libraryTop) pl.libraryTopName = pl.libraryTop.name;
-    delete pl.libraryTop;
-    _stripDefaults(pl);
-  }
-  for (const e of lite.exile || []) nameOnly(e);
-  return lite;
-}
-
-/* Inverse of _boardToLiteRecipe: re-fetch each card by name (tokens via the token search) and put a real
-   Scryfall object back where the stub was. Fetches are deduped and parallel. A card that can't be
-   re-fetched is dropped so restore doesn't choke on a null card. */
-async function _hydrateLiteRecipe(lite) {
-  const cache = new Map();
-  const getCard = (name, isToken) => {
-    if (!name) return Promise.resolve(null);
-    const key = (isToken ? 'T:' : 'C:') + name;
-    if (cache.has(key)) return cache.get(key);
-    const p = (async () => {
-      let card = isToken ? await fetchTokenByName(name) : await fetchCardByName(name);
-      if (!card && isToken) card = await fetchCardByName(name);  // token search missed: try as a card
-      return card;
-    })();
-    cache.set(key, p);
-    return p;
-  };
-
-  // Kick off every fetch, then await them all.
-  const jobs = [];
-  const fill = (o, nameKey, field, isToken) =>
-    jobs.push(getCard(o[nameKey], isToken).then(card => { o[field] = card || null; delete o[nameKey]; }));
-  for (const p of lite.perms || []) fill(p, 'cardName', 'scryfallData', p.isToken);
-  for (const pl of lite.players || []) {
-    for (const o of [...(pl.commanders || []), ...(pl.emblems || [])]) fill(o, 'cardName', 'card', false);
-    if (pl.libraryTopName) fill(pl, 'libraryTopName', 'libraryTop', false);
-  }
-  for (const e of lite.exile || []) fill(e, 'cardName', 'card', false);
-  for (const f of lite.firedAbilities || []) if (f.leftSource) fill(f.leftSource, 'cardName', 'card', f.leftSource.isToken);
-  for (const o of [...(lite.perms || []), ...(lite.firedAbilities || [])]) {
-    if (!o.linkedCardNames) continue;
-    const names = o.linkedCardNames;
-    delete o.linkedCardNames;
-    jobs.push(Promise.all(names.map(n => getCard(n, false))).then(cards => { o.linkedCards = cards.filter(Boolean); }));
-  }
-  await Promise.all(jobs);
-
-  lite.perms = (lite.perms || []).filter(p => p.scryfallData);
-  lite.exile = (lite.exile || []).filter(e => e.card);
-  for (const pl of lite.players || []) {
-    pl.commanders = (pl.commanders || []).filter(c => c.card);
-    pl.emblems = (pl.emblems || []).filter(em => em.card);
-  }
-  return lite;
-}
 
 /* Base64 ↔ URL-safe base64 (no padding). */
 function _toB64url(b64) { return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -620,6 +529,11 @@ function _stripBoardHash() {
   history.replaceState('', document.title, window.location.pathname + window.location.search);
 }
 
+/* A card of a shared board, by name (a token through the token search, else as a card). */
+async function _cardForSharedBoard(name, isToken) {
+  return (isToken && await fetchTokenByName(name)) || fetchCardByName(name);
+}
+
 /* Page-load restore: a #board= URL takes precedence over the autosave. The URL path is async (cards are
    re-fetched by name) and renders again when done. A corrupt payload or failed restore falls back to the
    autosave. */
@@ -640,7 +554,7 @@ function _restoreFromUrlOrAutosave() {
   _showProcessingBar();
   Promise.resolve()
     .then(() => _decodeBoardFromPayload(payload))
-    .then(lite => _hydrateLiteRecipe(lite))
+    .then(lite => boardFromLink(lite, _cardForSharedBoard))
     .then(hydrated => { if (!_restoreFromData(hydrated)) _autoRestoreBoard(); })
     .catch(e => { console.error('Shared board restore failed:', e); _autoRestoreBoard(); })
     .finally(() => { _urlRestoreInFlight = false; _hideProcessingBar(); renderAll(); });
@@ -672,7 +586,7 @@ async function shareBoard() {
   const data = Battlefield.serialize();
   if (!_boardHasContent(data)) { _showSBAToast('The board is empty, so there is nothing to share.'); return; }
 
-  const payload = await _encodeBoardToPayload(_boardToLiteRecipe(data));
+  const payload = await _encodeBoardToPayload(boardForLink(data));
   const url = window.location.origin + window.location.pathname + '#' + BOARD_HASH_KEY + '=' + payload;
 
   if (url.length > MAX_SHARE_URL_LEN) { _showShareTooLargeDialog(); return; }

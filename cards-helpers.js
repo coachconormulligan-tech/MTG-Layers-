@@ -1147,6 +1147,21 @@ function _nameTheGroupMeant(text, perm) {
     .replace(/\bcount (the number of [^.]+)\.\s+([^."]+? with (?:power|toughness|mana value)) less than or equal to that number ([^."]+)/i, '$2 X or less $3, where X is $1')
     // "One or more target creatures become black" (Touch of Darkness), "up to one hundred target creatures each" (Baldin): the site's any number.
     .replace(/\b(o)ne or more (?=target \w+ (?:becomes?|gets?|gains?|have)\b)|\b(u)p to one hundred (?=target )/gi, (_, a, b) => (a || b) === (a || b).toLowerCase() ? 'any number of ' : 'Any number of ')
+    // "… deals 3 damage to any target. If a creature is dealt damage this way, it gets +5/+0 …" (Provoke the Trolls, Burn from Within, Ballista
+    // Wielder): of what it can be dealt to, a creature is the one to pick. "… among any number of target creatures. Creatures dealt damage this
+    // way can't block this turn" (Huatli), "… to each creature target player controls. Each creature dealt damage this way attacks …" (Aggravate).
+    .replace(/\b(deals? [^.]*?\bdamage (?:[^.]*? )?to )any target(\b[^.]*\.\s+)(?:If a creature is dealt damage this way, it|A creature dealt damage this way) (?=(?:gets|gains|loses|becomes)\b|can't (?:attack|block)\b)/i, '$1target creature$2That creature ')
+    .replace(/\b(deals? [^.]*?\bdamage [^.]*?\bany number of )(target creatures)\.\s+Creatures dealt damage this way (?=can't (?:attack|block)\b|gain\b|get\b|lose\b)/i, '$1creatures. Any number of $2 ')
+    .replace(/\b(deals? [^.]*?\bdamage to )each (creature target (?:player|opponent) controls)\.\s+Each creature dealt damage this way (?=attacks\b|can't\b|gains\b|gets\b|loses\b)/i, '$1creatures. Each $2 ')
+    // "Target opponent chooses a creature they control. You gain control of it" (Sakashima's Will), "Each opponent chooses a creature they
+    // control. You gain control of those creatures" (Riches): whatever they choose, and no target.
+    .replace(/\bTarget opponent chooses a (creature|permanent|artifact|land) they control\. You gain control of it\b/i, (_, noun) => { perm._nonTargetingSelection = true; return `Gain control of target ${noun} an opponent controls`; })
+    .replace(/\bEach opponent chooses a creature they control\. You gain control of those creatures\b/i,
+      () => { const n = picks('opponent'); return n === 1 ? 'Gain control of target creature an opponent controls' : `Gain control of up to ${n} target creatures your opponents control`; })
+    // "… if that player controls one or more lands with contested counters on them, that creature's controller gains control of one of those lands
+    // of their choice and untaps it" (Turf War): the player and the land are picked, neither of them a target.
+    .replace(/\bif that player controls one or more (land|creature|permanent)s with ([\w-]+) counters on them, that creature's controller gains control of one of those \1s of their choice and untaps it\b/i,
+      (_, noun, kind) => { perm._nonTargetingSelection = true; return `Target player gains control of target ${noun} with ${/^[aeiou]/i.test(kind) ? 'an' : 'a'} ${kind} counter on it`; })
     // "Bolster 2. The chosen creature gains trample until end of turn" (Optimus Prime; CR 701.39a): one with the least toughness, no target.
     .replace(/(\bbolster \w+\. )The chosen creature\b/i, (_, b) => { perm._nonTargetingSelection = true; return b + 'Target creature you control with the least toughness'; })
     // "Choose creatures you control one at a time until each creature you control has been chosen. Each of those creatures gets +1/+1 until end

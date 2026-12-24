@@ -5058,7 +5058,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       bcIsChoice && bcColors.length ? bcBaseDesc.replace('. ', ` (${permanent.chosenColor}). `) : bcBaseDesc,
       bcExtra);
     _applyTargetInfo(bcEff, bcBuild, bcBuild.fn);
-    if (bcBuild.isTargeted) bcEff.targetRestriction = bcBuild.fn;
+    // ("{0}: Enchanted creature becomes …" picks nothing: the creature the Aura is on, Dream Coat.)
+    if (bcBuild.isTargeted && /\btarget\b/i.test(bcSubject)) bcEff.targetRestriction = bcBuild.fn;
     const bcCond = _getConditionForPos(bcStart);
     if (bcCond) bcEff.asLongAsCondition = bcCond;
   }
@@ -7050,7 +7051,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const lastTarget = [...phrase.matchAll(/\b(?:(?:up to \w+|another|other|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)*target\s/gi)].pop();
     if (lastTarget) phrase = phrase.slice(lastTarget.index);
     phrase = phrase
-      .replace(/\s+(?:gets?|gains?|has|have|becomes?|loses?|can't|attacks?|blocks?|must|deals?|fights?)\b.*$/i, (m, off, str) => /\b(?:that|which|who)$/i.test(str.slice(0, off)) ? m : '').trim();
+      .replace(/\s+(?:gets?|gains?|has|have|becomes?|loses?|can(?:'t)?|attacks?|blocks?|must|deals?|fights?)\b.*$/i, (m, off, str) => /\b(?:that|which|who)$/i.test(str.slice(0, off)) ? m : '').trim();
     // "Return target creature card with mana value 3 or less from your graveyard to the battlefield. It gains …" (Can't Stay Away): the card as the
     // permanent it became.
     const _returned = _returnedCardTargetPhrase(phrase);
@@ -7060,7 +7061,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     // ("Tap target creature that player controls" — Somnophore: a creature, of the player dealt damage.)
     // ("… an opponent controls with power 1 or less": the controller words, then the target's own.)
-    if (/\b(?:player|opponent|spell|card|cards|ability)\b/i.test(phrase.replace(/(?:\b(?:an? )?opponents? controls?|\byou (?:don't )?control|\bthat player controls?)(?=\s+with\b[^]*$|$)/i, ''))) return null;
+    if (/\b(?:player|opponent|spell|card|cards|ability)\b/i.test(phrase.replace(/(?:\b(?:an? )?opponents? controls?|\byou (?:don't )?control|\b(?:that|defending) player controls?)(?=\s+with\b[^]*$|$)/i, ''))) return null;
     const info = buildAppliesToFromText(phrase);
     return info && info.isTargeted && typeof info.fn === 'function' ? info : null;
   }
@@ -7759,7 +7760,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           // That creature can't attack or block …" (Extraction Specialist), "… deals 2 damage to target creature. That creature can't
           // block this turn" (Mugging). With nothing else to restrict the target, the picker offered every permanent.
           if (/\btarget\b/i.test(before)) {
-            const ante = _pronounAntecedentInfo(contentStart);
+            const ante = _pronounAntecedentInfo(contentStart, true);
             eff.targetRestriction = (ante && ante.fn) || (() => true);
             eff._pronounTarget = true;
             // "… to each of up to two target creatures. Those creatures can't block this turn" (Sparkmage's Gambit, Wrap in Flames): as many

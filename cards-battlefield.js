@@ -4267,7 +4267,7 @@ const Battlefield = {
     if (!perm.controller) perm.controller = opts.controller || this.activePlayerId;
     if (!perm.owner) perm.owner = opts.owner || this.activePlayerId;
     perm._firedAtSnapshot = firedAtSnapshot;
-    // The same states under live ids, for conditions read as the spell resolves (a restore keeps the cast-time ids, so it translates this copy).
+    // For conditions read as the spell resolves.
     perm._castStates = firedAtSnapshot.states;
     // The graveyards as the spell resolves (cast), for its graveyard counts and conditions.
     if (/\bgraveyards?\b/i.test(perm.oracleText || '')) perm._firedAtGraveyards = _snapshotGraveyards();
@@ -5254,28 +5254,35 @@ const Battlefield = {
     // Restore each fired ability's fire-time snapshot (CR 611.2c locked set): replaying the ability recomputed _firedAtStates from the CURRENT
     // board, which is wrong whenever the board changed after it fired. Overwrite it with the saved snapshot, translating perm-id keys through
     // idMap and dropping entries for perms that no longer exist.
-    // A self-contained historical view of the whole board (camera popup): .perms and .states correlate by fire-time ids, so it is restored untranslated.
-    const savedSnapshot = (snap, states) => ({
-      states,
-      perms: snap.perms || [],
-      mutateStacks: snap.mutateStacks || [],
-      bestowTargets: snap.bestowTargets || {},
-      activePlayerId: snap.activePlayerId,
-      players: snap.players || [],
-    });
-    // (The ids a state names are translated too: its own, the attacker it blocks and the creature it is paired with.)
+    // The picture of the whole board (camera popup) goes with it, under the same new ids, as the next save writes it under those: until 2026-12-24 it
+    // kept the old ones, and a board opened, saved and opened again (every Undo) had lost what its spells saw. A permanent gone since keeps its place
+    // in both under an id nothing else has ("the number of creatures you control" as the spell was cast).
     // (A board saved before states carried their counters has them on the picture's permanents.)
-    const statesUnderNewIds = (entries, snap) => new Map((entries || []).filter(([oldId]) => idMap[oldId]).map(([oldId, st]) => [idMap[oldId],
-      Object.assign({ counters: ((((snap && snap.perms) || []).find(p => p.id === oldId)) || {}).counters || {} }, st, { permId: idMap[oldId], blockingId: (st && st.blockingId && idMap[st.blockingId]) || null,
-        pairedWith: (st && st.pairedWith && idMap[st.pairedWith]) || null })]));
+    const pictureUnderNewIds = (entries, snap) => {
+      const ids = { ...idMap };
+      for (const id of [...(entries || []).map(e => e[0]), ...((snap && snap.perms) || []).map(p => p.id)]) if (!ids[id]) ids[id] = /^gone_/.test(id) ? id : 'gone_' + id;
+      const walk = (v) => {
+        if (typeof v === 'string') return ids[v] || v;
+        if (Array.isArray(v)) return v.map(walk);
+        if (!v || typeof v !== 'object') return v;
+        const o = {};
+        for (const k of Object.keys(v)) o[ids[k] || k] = walk(v[k]);
+        return o;
+      };
+      const kept = (snap && snap.perms) || [];
+      const states = new Map((entries || []).map(([id, st]) => [ids[id],
+        Object.assign({ counters: { ...((kept.find(p => p.id === id) || {}).counters || {}) } }, walk(st), { permId: ids[id] })]));
+      const { states: _s, ...rest } = snap || {};
+      return { perms: [], mutateStacks: [], bestowTargets: {}, players: [], ...walk(rest), states };
+    };
     for (const f of data.firedAbilities || []) {
       const nsId = idMap[f.id];
       if (!nsId || !f.firedAtStates) continue;
-      const snap = statesUnderNewIds(f.firedAtStates, f.firedAtSnapshot);
+      const picture = pictureUnderNewIds(f.firedAtStates, f.firedAtSnapshot);
       const pseudo = this.getPermById(nsId);
-      if (pseudo) pseudo._firedAtStates = snap;
-      for (const e of this.effects) if (e.sourceId === nsId && e._firedAtStates) e._firedAtStates = snap;
-      if (pseudo && f.firedAtSnapshot) pseudo._firedAtSnapshot = savedSnapshot(f.firedAtSnapshot, new Map(f.firedAtStates));
+      if (pseudo) pseudo._firedAtStates = picture.states;
+      for (const e of this.effects) if (e.sourceId === nsId && e._firedAtStates) e._firedAtStates = picture.states;
+      if (pseudo && f.firedAtSnapshot) pseudo._firedAtSnapshot = picture;
     }
 
     // The graveyards a spell or fired ability saw: replaying it read the graveyards of now.
@@ -5285,15 +5292,12 @@ const Battlefield = {
       if (pseudo) pseudo._firedAtGraveyards = r.firedAtGraveyards;
     }
 
-    // Same for SPELLS on the stack: addSpell rebuilt _firedAtSnapshot from the CURRENT board in the perm loop. Restore the verbatim cast-time
-    // picture; its .states come from the snapshot's own saved entries. The target picker still falls back to live finalStates for candidates.
+    // Same for spells: addSpell pictured the board of now.
     for (const r of data.perms || []) {
-      if (!r.firedAtSnapshot) continue;
-      const nsId = idMap[r.id];
-      const pseudo = nsId && this.getPermById(nsId);
+      const pseudo = r.firedAtSnapshot && idMap[r.id] && this.getPermById(idMap[r.id]);
       if (!pseudo) continue;
-      pseudo._castStates = statesUnderNewIds(r.firedAtSnapshot.states, r.firedAtSnapshot);
-      pseudo._firedAtSnapshot = savedSnapshot(r.firedAtSnapshot, new Map(r.firedAtSnapshot.states || []));
+      pseudo._firedAtSnapshot = pictureUnderNewIds(r.firedAtSnapshot.states, r.firedAtSnapshot);
+      pseudo._castStates = pseudo._firedAtSnapshot.states;
     }
 
     this.activePlayerId = this.getPlayer(savedActive) ? savedActive : this.players[0].id;

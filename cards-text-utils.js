@@ -1725,6 +1725,13 @@ const GROUP_QUALITIES = [
     return (...args) => alts.some(fn => fn && fn(...args));
   }, 1],
   [/^goaded and\/or suspected (.+)$/, () => (st) => (st.traits || []).some(t => /^(?:goaded|suspected)\b/i.test(t)), 1],
+  // "Creature or planeswalker an opponent controls that's red or white" (Flourishing Grapple).
+  [/^(.+?) (?:that's|that is|that are) ((?:white|blue|black|red|green)(?:,? (?:and\/or|or) (?:white|blue|black|red|green))?|colorless|multicolored)$/, (m) => {
+    const want = (m[2].match(/white|blue|black|red|green/g) || []).map(c => ({ white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' })[c]);
+    return (st) => { const c = st.colors || []; return m[2] === 'colorless' ? !c.length : m[2] === 'multicolored' ? c.length > 1 : want.some(x => c.includes(x)); };
+  }, 1],
+  // "Target creature defending player controls" on a spell (Blaze of Glory, Yare).
+  [/^(.+?) defending player controls$/, () => (st, all, ctrl) => _defendingPlayerIds(all, ctrl).has(st.controller), 1],
   // "… that are enchanted by Auras you control" (Archon of the Wild Rose).
   [/^(.+?) that are enchanted by auras you control$/, () => (st, all, ctrl) => {
     const id = st.permId || _permIdOfState(all, st);
@@ -3132,6 +3139,8 @@ function triggerIf(sourcePermId, fullText, states) {
   // ("Whenever a permanent you control is turned face up, if it's a creature, it gets +2/+2": the pick offers creatures.)
   if (about === 'other' && /^it(?:'s| is) an? (?:creature|permanent)$/i.test(words)) return { words, holds: true };
   if (/^(?:it(?:'s| is)|this \w+ is) (?:in the command zone or )?on the battlefield$/i.test(words)) return { words, holds: true };
+  // (Turf War: the pick offers only the lands with the counter.)
+  if (/^that player controls one or more \w+ with [\w-]+ counters on them$/i.test(words) && /\bgains control of one of those\b/i.test(clause.rest)) return { words, holds: true };
   // Another object, or a player named before: only who fires it knows which.
   if (/\b(?:they|their|them|that (?:player|creature|permanent|land|artifact|spell|card|ability))\b/i.test(words)
     || (about === 'other' && /\b(?:it|its|it's|he|she|his|her|he's|she's)\b/i.test(words))) return { words, holds: null };

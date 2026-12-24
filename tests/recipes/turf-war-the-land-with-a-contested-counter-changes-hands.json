@@ -1,0 +1,89 @@
+{
+ "name": "Turf War — a land with a contested counter goes to the creature's controller",
+ "notes": "The player and the land are picked; only lands with the counter are offered.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "controller": "p2",
+   "as": "i"
+  },
+  {
+   "add": "Swamp",
+   "controller": "p2",
+   "as": "s"
+  },
+  {
+   "add": "Turf War",
+   "as": "t"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@i",
+    "contested",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@f",
+    "contested",
+    1
+   ]
+  },
+  {
+   "fire": "@t",
+   "trigger": 1,
+   "as": "z"
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@z",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@z",
+    "@i"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Island",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Swamp",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Turf War (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Forest",
+    "Island"
+   ]
+  }
+ ]
+}

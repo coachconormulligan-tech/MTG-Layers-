@@ -1,0 +1,73 @@
+{
+ "name": "Sakashima's Will, Dream Coat — a creature an opponent chooses; the enchanted creature",
+ "notes": "Hexproof does not matter, as nothing is targeted; Dream Coat's ability picks nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Gladecover Scout",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Dream Coat",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@d",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@y",
+    "red"
+   ]
+  },
+  {
+   "add": "Sakashima's Will",
+   "spell": true,
+   "as": "s"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [
+     "R"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Sakashima's Will"
+   },
+   "are": [
+    "Gladecover Scout",
+    "Hill Giant"
+   ]
+  }
+ ]
+}

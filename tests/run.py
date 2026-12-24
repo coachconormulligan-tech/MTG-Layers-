@@ -88,6 +88,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import time
 
 import rules     # tests/rules.py: checks every subtype list
@@ -125,21 +126,28 @@ def run_harness(paths, build=False):
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
         json.dump(app_scripts(), f)
         scripts_file = f.name
-    try:
-        proc = subprocess.run(engine_cmd() + [scripts_file] + (['--build'] if build else []) + paths, cwd=ROOT,
+    results = {}
+
+    def one(part):
+        proc = subprocess.run(engine_cmd() + [scripts_file] + (['--build'] if build else []) + part, cwd=ROOT,
                               capture_output=True, text=True)
+        for line in proc.stdout.splitlines():
+            if line.startswith('@@RESULT '):
+                r = json.loads(line[len('@@RESULT '):])
+                results[r['path']] = r
+        for p in part:
+            if p not in results:
+                # The engine died before reaching this fixture (e.g. a syntax error in an app file).
+                tail = (proc.stderr or proc.stdout or '').strip().splitlines()[-8:]
+                results[p] = {'path': p, 'error': 'Harness crashed:\n' + '\n'.join(tail)}
+
+    # (Several engines at once: each board is restored on its own, so their order is nothing to the results.)
+    n = min(4, os.cpu_count() or 1, 1 + len(paths) // 50)
+    try:
+        with ThreadPoolExecutor(n) as pool:
+            list(pool.map(one, [paths[i::n] for i in range(n)]))
     finally:
         os.unlink(scripts_file)
-    results = {}
-    for line in proc.stdout.splitlines():
-        if line.startswith('@@RESULT '):
-            r = json.loads(line[len('@@RESULT '):])
-            results[r['path']] = r
-    for p in paths:
-        if p not in results:
-            # The engine died before reaching this fixture (e.g. a syntax error in an app file).
-            tail = (proc.stderr or proc.stdout or '').strip().splitlines()[-8:]
-            results[p] = {'path': p, 'error': 'Harness crashed:\n' + '\n'.join(tail)}
     return results
 
 
@@ -631,6 +639,8 @@ def main():
             print('ERROR  %s\n       %s' % (label, r['error'].replace('\n', '\n       ')))
             continue
         problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'))
+        if r.get('shared'):
+            problems = list(problems) + ['Not the same board after ' + r['shared']]
         if fx.get('knownFailure'):
             # An open bug with its fixture already written. Reported, but does not fail the
             # run, so the suite stays usable as a gate while the bug is waiting to be fixed.

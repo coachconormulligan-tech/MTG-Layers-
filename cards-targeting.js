@@ -1097,11 +1097,7 @@ function _exchangeControlEffect(sourceId) {
   return all.find(e => !e.disabled) || all[0] || null;
 }
 
-/* The states of the board as a spell was cast or an ability fired, by live id, or null. A
-   restored spell's _firedAtSnapshot keeps the saved board's ids (for the camera pop-up), so a
-   picker read it under ids that now name nothing or another permanent; _castStates is the same
-   picture under live ids (Vertigo's target, an Angel that lost flying to it, listed or not
-   depending on which ids the board was saved with). */
+/* The states of the board as a spell was cast or an ability fired, by live id, or null. */
 function _castTimeStates(src) {
   return (src && (src._firedAtStates || src._castStates || (src._firedAtSnapshot && src._firedAtSnapshot.states))) || null;
 }

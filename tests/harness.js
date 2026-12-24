@@ -484,6 +484,35 @@ function buildFromRecipe(recipe, cards) {
   return Battlefield.serialize();
 }
 
+/* The board must come back the same from a file saved a second time and from a share link (cards-share.js), the link's cards being
+   fetched by name. Null, or which of the two changed it and where. */
+function sharedBoardDiffers() {
+  const all = () => JSON.stringify([summarizeBoard(), triggerConditions(), zoneCardStates(), cdaAbilityLists(), targetCandidateLists(), changeLogs(),
+    playerCounterStops(), unpaidCosts(), attachNotes(), endedDurations(), choiceRows()], (k, v) => (CARD_PRINT_KEYS.has(k) ? undefined : v));
+  const was = all(), saved = JSON.parse(JSON.stringify(Battlefield.serialize()));
+  const differs = (how, board) => {
+    if (!Battlefield.restore(board)) return how + ': the board was refused';
+    const now = all();
+    if (now === was) return null;
+    let k = 0;
+    while (now[k] === was[k]) k++;
+    return `${how}: was …${was.slice(Math.max(0, k - 60), k + 60)}… now …${now.slice(Math.max(0, k - 60), k + 60)}…`;
+  };
+  const twice = differs('saved and opened again', JSON.parse(JSON.stringify(saved)));
+  if (twice) return twice;
+  const lite = JSON.parse(JSON.stringify(boardForLink(saved))), cards = new Map();
+  for (const c of _boardCardsById(saved).values()) {
+    const { stickers, ...card } = c;
+    if (!cards.has(_isTokenCard(c) + c.name)) cards.set(_isTokenCard(c) + c.name, card);
+  }
+  if (JSON.stringify(lite).includes('"prints_search_uri"')) return 'link: it holds a whole card';
+  let back = null;
+  boardFromLink(lite, (name, token) => Promise.resolve(cards.get(!!token + name))).then(b => { back = b; }, e => { back = e; });
+  if (typeof drainMicrotasks === 'function') drainMicrotasks(); else return null;   // (Node: only under jsc.)
+  if (!back || back instanceof Error) return 'link: it could not be read (' + back + ')';
+  return differs('link', back);
+}
+
 /* ─── Main ─── */
 (function main() {
   const scripts = JSON.parse(readFile(_args[0]));
@@ -521,6 +550,7 @@ function buildFromRecipe(recipe, cards) {
       out.attachNotes = attachNotes();
       out.endedDurations = endedDurations();
       out.choiceRows = choiceRows();
+      out.shared = sharedBoardDiffers();
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }
