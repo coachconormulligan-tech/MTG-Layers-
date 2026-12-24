@@ -1,0 +1,39 @@
+{
+ "name": "Cylian Sunsinger — itself and each other creature with its name",
+ "notes": "Memory: project_joined_subjects_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Cylian Sunsinger",
+   "as": "c"
+  },
+  {
+   "add": "Cylian Sunsinger",
+   "controller": "p2",
+   "as": "d"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@c",
+   "activated": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

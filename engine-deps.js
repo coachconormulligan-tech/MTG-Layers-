@@ -303,14 +303,18 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     const live = Battlefield.getPermById(effect.sourceId);
     if (!_attachedPermIdOf((live && live.abilitySourceId) || effect.sourceId, allStates)) return false;
   }
-  // "Creatures that share a color / a creature type with equipped creature" (Konda's Banner,
-  // _shareWithAttached from buildAppliesToFromText): nobody while attached to nothing; the
-  // equipped creature itself shares its own colors and types.
-  if (effect.appliesTo && effect.appliesTo._shareWithAttached) {
-    const onId = _attachedPermIdOf(effect.sourceId, allStates);
+  // "Creatures that share a color / a creature type with equipped creature" (Konda's Banner), "… with target creature" (radiance; the
+  // target picked on the same spell), "… with this creature": _shareWith from buildAppliesToFromText. Nobody while there is no such
+  // creature. It shares its own colors and types, but is none of the "other creatures" (Crown of Fury).
+  if (effect.appliesTo && effect.appliesTo._shareWith) {
+    const { what, whom, other } = effect.appliesTo._shareWith;
+    const live = Battlefield.getPermById(effect.sourceId), src = (live && live.abilitySourceId) || effect.sourceId;
+    // (A fired ability's Aura may be gone, sacrificed for the cost: what it was on is what the ability's own first sentence is pinned to.)
+    const picked = () => { const e = Battlefield.effects.find(x => x.sourceId === effect.sourceId && x.scope === 'targeted' && x.targetId); return e ? e.targetId : null; };
+    const onId = whom === 'this' ? src : whom === 'target' ? picked() : (_attachedPermIdOf(src, allStates) || (live && live.abilitySourceId ? picked() : null));
     const on = onId && allStates && allStates.get ? allStates.get(onId) : null;
-    if (!on) return false;
-    if (effect.appliesTo._shareWithAttached === 'color') {
+    if (!on || (other && permId === onId)) return false;
+    if (what === 'color') {
       if (!(permState.colors || []).some(c => (on.colors || []).includes(c))) return false;
     } else {
       const isChangeling = (s) => (s.abilities || []).some(a => /^changeling\b/i.test(a)) || s.isAllCreatureTypes;

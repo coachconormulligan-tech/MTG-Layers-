@@ -1,0 +1,71 @@
+{
+ "name": "Crown of Awe — protection for the enchanted creature and the others that share a type, and nothing glued on",
+ "notes": "Memory: project_joined_subjects_2026-12-24. The group got none; \"until end of turn. other creatures …\" was part of an ability.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Crown of Awe",
+   "as": "c"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Goblin Guide",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@c",
+   "activated": 2,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "abilities": [
+     "Protection from black",
+     "Protection from red",
+     "Protection from black",
+     "Protection from red"
+    ]
+   }
+  },
+  {
+   "perm": "Goblin Guide",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from black",
+      "Protection from red"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

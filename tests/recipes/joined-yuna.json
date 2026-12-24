@@ -1,0 +1,81 @@
+{
+ "name": "Yuna and K'Vort-Class Raider — the group keeps its own words",
+ "notes": "Memory: project_joined_subjects_2026-12-24. Lands and artifacts had the keywords too.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Yuna, Hope of Spira",
+   "as": "y"
+  },
+  {
+   "add": "Eidolon of Blossoms",
+   "as": "e"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "s"
+  },
+  {
+   "add": "Eidolon of Blossoms",
+   "controller": "p2",
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Yuna, Hope of Spira",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Trample",
+      "Lifelink",
+      "Ward {2}"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

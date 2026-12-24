@@ -29,7 +29,9 @@
    (9) The card as printed, and each ability as fired in full, is checked for printed lines the
        parser joined or lost (see lineJoins); rec.lines = [{ ctx, k, line, into, printed, working, events }].
    (11) A text that names no group of permanents, with nothing picked and nothing attached, must
-       leave every witness as it was (see nobodyElseFace); its checks go in rec.subject. */
+       leave every witness as it was (see nobodyElseFace); its checks go in rec.subject.
+   (12) A sentence with two subjects ("Alandra and Drakes you control each get …") must leave the
+       board as the two written apart do (see joinedFace); its checks go in rec.subject. */
 
 /* ─── Engine shims (same as tests/harness.js) ─── */
 var _args;
@@ -580,6 +582,11 @@ function checkEffects(effs, out) {
     if (e.scope === 'global' && typeof e.appliesTo !== 'function') out.push(tag + 'global effect with no filter function');
     if (!e.params || typeof e.params !== 'object') out.push(tag + 'effect has no params');
     else _badValue(e.params, tag + 'params', out, 0);
+    // A keyword that took the words after it: "First strike until end of turn. other creatures … get +1/+0" (Crown of Fury), "Protection from red until end of turn".
+    const ab = e.type === 'add_ability' && e.params && typeof e.params.ability === 'string' ? e.params.ability.replace(/"[^"]*"/g, '') : '';
+    if (/[a-z]\. [a-z]/.test(ab)) out.push(tag + 'an ability runs on into the next sentence');
+    else if (!/^(?:when|at |if |this |[^:]*:)|,/i.test(ab) && ab.split(' ').length < 9 && !/\b(?:gets?|gains?|has|have|can't|is|are|becomes?|attacks?|blocks?|deals?)\b/i.test(ab) && /\buntil (?:end of turn|your next turn)\.?$/i.test(ab))
+      out.push(tag + 'an ability keeps its duration');
   }
 }
 
@@ -2595,7 +2602,8 @@ function attachedFace(card, faceIndex) {
             const aff = diff(sigOf(t, idx, setup), sigOf('Draw a card.', idx, setup));
             row.hit = names(aff);
             if (idx >= 0) row.on = (idx < n ? 'my ' : 'their ') + WC[idx % n][0];
-            const others = aff.some((y, i) => y && i !== idx);
+            // ("Enchanted creature and other creatures that share a creature type with it …": the others are joinedFace's to judge.)
+            const others = !joinedParts(t, []) && aff.some((y, i) => y && i !== idx);
             if (k === 'unattached') row.verdict = aff.some(Boolean) ? 'elsewhere' : 'ok';
             else row.verdict = others ? 'elsewhere' : aff[idx] ? 'ok' : isPlain && !(setup && setup.failed) ? 'nobody' : 'inert';
             if (setup && setup.failed) row.refused = true;
@@ -2781,6 +2789,88 @@ function nobodyElseFace(card, faceIndex) {
   return out;
 }
 
+/* ─── Two subjects joined by "and" ───
+   "Alandra and Drakes you control each get +X/+X" is "Alandra gets +X/+X" and "Drakes you control get +X/+X": the sentence must leave
+   the board as the two written apart do. The probes above judge the group of such a sentence only when its words stand alone, and its
+   card only as "nobody": the words lost ("creatures you control" for "Drakes you control") pass both. Read from the text's shape: one
+   permanent (the card, "it", what it is attached to), or "you", then "and" and a group, then the verb. */
+const J_SELF = "this (?:creature|artifact|enchantment|land|permanent|planeswalker|vehicle|spacecraft|equipment|aura|card)|it|he|she|(?:enchanted|equipped|fortified) \\w+|you";
+function joinedParts(text, names) {
+  const own = names.filter(n => n && n.length > 2).map(_reEsc).join('|');
+  const m = new RegExp("^((?:(?:until|during|as long as|if|for as long as)\\b[^,.\"]*,\\s*)?(?:[A-Z][^{.;:\"—]{0,40}—\\s*)?(?:(?:until|during|as long as|if)\\b[^,.\"]*,\\s*)?)(" + J_SELF + (own ? '|' + own : '') +
+    ")((?:, [^.;:\",]*?)*),? and ((?:up to|target)?[^.;:\",]*?)\\s+(each\\s+)?(gets?|gains?|has|have|loses?|becomes?|is|are|can't|attacks?|blocks?|doesn't|don't)\\b(.*)$", 'i').exec(text.replace(/\n/g, ' '));
+  if (!m) return null;
+  const [, lead, a, mid, b, , verb, rest] = m;
+  if (/\btarget\b|\b(?:gets?|gains?|has|have|loses?|becomes?|is|are|you're|can't|attack|deals?)\b/i.test(mid + ' ' + b) || S_VERB.test(mid)) return null;
+  const V = verb.toLowerCase(), plural = { gets: 'get', gains: 'gain', has: 'have', loses: 'lose', becomes: 'become', is: 'are', attacks: 'attack', blocks: 'block', "doesn't": "don't" };
+  const many = plural[V] || V, one = Object.keys(plural).find(k => plural[k] === many) || V;
+  const subs = [a, ...mid.split(/,\s*/).map(x => x.trim()).filter(Boolean), b];
+  const single = (s) => /^(?:an?|another|each|every|the|this|that|enchanted|equipped|fortified|it$|he$|she$)\b/i.test(s) || own && new RegExp('^(?:' + own + ')$', 'i').test(s);
+  return subs.map(s => /^you$/i.test(s) ? null : _capFirst(lead + s + ' ' + (single(s) ? one : many) + (single(s)
+    ? rest.replace(/\btheir\b/g, 'its').split(/("[^"]*")/).map((x, i) => i % 2 ? x : x.replace(/\b(and|or) (get|gain|have|lose|become|attack|block)\b/g,
+      (_, w, v) => w + ' ' + Object.keys(plural).find(k => plural[k] === v))).join('')
+    : rest))).filter(Boolean);
+}
+// "This creature and those creatures get …" (Noble Banneret), "this card and that creature each get …" (Gogo): who "that" is stands in another
+// sentence, so the part says nothing alone. With nobody picked, the sentence must leave everyone but the card as it was.
+const J_PRONOUN = /\band (?:that|those|these) \w+\s+(?:each\s+)?(?:gets?|gains?|has|have|loses?|becomes?|is|are|can't)\b/i;
+function joinedFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), typeLine = face.type_line || card.type_line || '', W = _stripReminderText(face.oracle_text || ''), out = [];
+  const isSpell = /\b(instant|sorcery)\b/i.test(typeLine), shortName = (card.name || '').split(/,| \/\/ /)[0].trim(), names = [shortName, face.name || ''];
+  if (!/ and /.test(W) || /\bStickers\b/.test(typeLine)) return out;
+  const names2 = (a, b) => a.map((s, i) => s !== b[i] ? (i >= 2 * W_N ? 'the card' : (i < W_N ? 'my ' : 'their ') + W_CARDS[i % W_N][0]) : null).filter(Boolean).join(', ');
+  const put = (text) => {
+    const p = addCard(withOracle(card, faceIndex, text), faceIndex, isSpell);
+    if (/\b(?:Equipment|Fortification|Aura)\b/.test(typeLine)) for (const w of Battlefield.permanents.filter(x => x.id !== p.id)) { Battlefield.setTarget(p.id, w.id); if (Battlefield.effects.some(e => e.sourceId === p.id && e.targetId === w.id) || p.targetId === w.id) break; }
+    return p;
+  };
+  const judge = (ctx, st, parts, sigOf, labelsOf) => {
+    const pronoun = J_PRONOUN.test(st);
+    const cs = conditionSetup(st, shortName.toLowerCase(), card), am = amountSetup(st, shortName.toLowerCase(), card);
+    const ask = (p) => { for (const n of [1, 2, 3, 4, 5, 6]) if (p && p['additionalCostLabel' + (n > 1 ? n : '')]) Battlefield.setAdditionalCostPaid(p.id, true, n); };
+    let row = null, seen = false;
+    for (const [label, su] of [['', null], ['condition set up', cs], ['amount set up', am], ['answered Yes', ask]]) {
+      if (label && !su) continue;
+      let whole, apart, none;
+      try { whole = sigOf(st, su); apart = sigOf(parts.join(ctx === 'static' ? '\n' : ' '), su); none = sigOf('Draw a card.', su); } catch (e) { continue; }
+      const d = pronoun ? names2(whole, none).split(', ').filter(x => x && x !== 'the card').join(', ') : names2(whole, apart);
+      if (d) { row = { k: 'joined', what: parts.join(' / '), verdict: 'differs', hit: names2(whole, none), apartHit: names2(apart, none), differ: d, condition: label }; break; }
+      if (names2(whole, none)) seen = true;
+    }
+    out.push({ ctx, text: st, rows: [row || { k: 'joined', what: parts.join(' / '), verdict: seen ? 'ok' : 'inert' }] });
+  };
+  witnessBoard = true;
+  try {
+    const all = splitSentences(W);
+    let base = put(W), states = Battlefield.getAllFinalStates();
+    const abLines = new Set(), lines = W.split('\n');
+    try { for (const a of Battlefield.extractTriggeredAbilities(lines)) abLines.add(a.index); for (const a of Battlefield.extractActivatedAbilities(lines)) abLines.add(a.index); } catch (e) { /* classification only */ }
+    for (const s of all) {
+      if (abLines.has(s.line)) continue;
+      const at = s.start + Math.max(0, W.slice(s.start, s.end).search(/\S/)), st = W.slice(at, s.end), parts = joinedParts(st, names);
+      if (parts) judge(isSpell ? 'spell' : 'static', st, parts, (t, su) => { const p = put(W.slice(0, at) + t + W.slice(s.end)); if (su) su(p); return boardSig(p.id); });
+    }
+    if (isSpell) return out;
+    base = put(W); states = Battlefield.getAllFinalStates();
+    const abilities = ((states.get(base.id) || {}).abilities || []).concat(otherSideLines(base));
+    const jobs = [...Battlefield.extractTriggeredAbilities(abilities).map(a => ['trigger', a]),
+      ...Battlefield.extractActivatedAbilities(abilities).filter(a => !(a.isMonstrosity || a.isCrew || a.isSaddle || a.isEquip || a.isReconfigure || a.isFortify)).map(a => ['activated', a])];
+    for (const [kind, ab] of jobs) for (const unit of ab.options || [ab.effectText]) {
+      if (!unit) continue;
+      for (const s of splitSentences(unit)) {
+        const at = s.start + Math.max(0, unit.slice(s.start, s.end).search(/\S/)), st = unit.slice(at, s.end), parts = joinedParts(st, names.concat('this card'));
+        if (parts) judge(kind, st, parts, (t, su) => {
+          const u = unit.slice(0, at) + t + unit.slice(s.end);
+          base = put(W); if (su && su.early) su.early(base);
+          return fireAbility(base, withText(ab, unit, u), kind, u, Battlefield.getAllFinalStates(), null, (ps) => { if (su) (su.late || su)(ps); return boardSig(base.id); });
+        });
+      }
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'joined subjects', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
 /* ─── A target the site lets you pick, as a sentence's subject ───
    "Choose up to one target creature you control. Until end of turn, that creature gets +2/+0, gains
    trample if it's red, and gains vigilance if it's white." (Aurelia, Exemplar of Justice), "Put a
@@ -2899,6 +2989,7 @@ function _targetIsPermanent(tail) {
 }
 const _listJoin = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
 
+const T_RADIANCE = /\btarget creature and each other creature that shares a color with it\b/i;
 function targetFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex);
   const typeLine = face.type_line || card.type_line || '';
@@ -3430,7 +3521,14 @@ function _judgeTargetOnce(ctx, unit, sn, fire, shortName, card) {
       const changes = new Set();
       if (orig.pickedOf) for (const i of orig.cands) if (diff(orig.at.get(i), rest.at.get(i) || rest.none)[wOf(i)]) changes.add(wOf(i));
       for (const i of picks) {
-        const aff = diff(orig.at.get(i), rest.at.get(i) || rest.none), ps = pickedOf(orig, i);
+        const aff = diff(orig.at.get(i), rest.at.get(i) || rest.none);
+        let ps = pickedOf(orig, i);
+        // "Target creature and each other creature that shares a color with it" (radiance): the witnesses with a color of the pick's, too.
+        if (T_RADIANCE.test(unit)) {
+          const cs = WC[wOf(i) % n][2];
+          ps = ps.concat(WC.concat(WC).map((w, j) => /Creature/.test(w[1]) && w[2].some(c => cs.includes(c)) && !ps.includes(j) ? j : -1).filter(j => j >= 0));
+          for (const j of ps) changes.add(j);
+        }
         const missed = ps.filter(j => !aff[j]);
         const v = aff.some((y, j) => y && !ps.includes(j)) ? 'elsewhere'
           : !missed.length ? 'ok'
@@ -3869,6 +3967,7 @@ function countsFace(card, faceIndex) {
       try { const tgt = targetFace(card, fi); if (tgt.length) rec.subject = (rec.subject || []).concat(tgt); }
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
+      const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       print('@@SWEEP ' + JSON.stringify(rec));
     }
   }

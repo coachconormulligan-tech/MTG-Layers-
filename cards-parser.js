@@ -2332,11 +2332,13 @@ function parseCardEffects(permanent, card, opts = {}) {
   // keywords, are two sentences. (A condition in front is the line's, so it holds for both.)
   oracle = oracle.replace(/^(As long as [^,\n]+, )?(this [\w-]+ (?:has|gains?) [a-z ,]+?) and ((?:each other |other |all )?[\w' -]*?\byou control (?:have|gain) [^.\n"]+\.)$/gim,
     (_, lead, own, others) => `${lead || ''}${own}. ${others.charAt(0).toUpperCase() + others.slice(1)}`);
-  // "This card and other Human creatures you control have exploit" (Henry Wu, InGen Geneticist): one keyword list for two subjects, so each
-  // subject gets the sentence. Left whole, the subject was not understood and every permanent you control gained the ability.
-  oracle = oracle.replace(/^(As long as [^,\n]+, )?(this [\w-]+) and ((?:each other |other )[\w' -]*?\byou control) (have|get|gain) ([^.\n"]+\.)$/gim,
-    (_, lead, own, others, verb, rest) =>
-      `${lead || ''}${own} ${verb.toLowerCase() === 'have' ? 'has' : verb + 's'} ${rest} ${others.charAt(0).toUpperCase() + others.slice(1)} ${verb} ${rest}`);
+  // "This card and Drakes you control each get +X/+X": one predicate for two subjects, so each subject gets the sentence.
+  oracle = _splitJoinedSubjects(oracle, permanent.isSpell || permanent.isManualEffect);
+  // "As long as you control one or more creatures with a name you noted for cards named Noble Banneret, this creature and those creatures get
+  // +1/+1 and have lifelink": the names were noted while drafting, so which creatures those are is not on the board. The card itself gets it.
+  if (/\bwith a name you noted for cards named\b/i.test(permanent.oracleText || '')) {
+    oracle = oracle.replace(/\b(this \w+) and those creatures get ([^.\n]*?) and have /gi, '$1 gets $2 and has ');
+  }
   // "All creatures become black and all lands become Swamps" (Nightcreep): two subjects, each becoming something of its own, are two
   // sentences. Left whole, the first subject took the second one's types and the creatures became Swamps.
   oracle = oracle.replace(/^(Until end of turn, )?((?:all|each) [\w' -]+? becomes? [^.\n"]+?) and ((?:all|each) [\w' -]+? becomes? [^.\n"]+\.)$/gim,
@@ -5733,6 +5735,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Protection granting: "[filter] get/gain/has/have protection from [X]", also after comma phrases ("get +1/+1, have protection from [X]").
   // Compound protection is split: "protection from black and from red" -> two separate abilities.
   function _splitProtectionAbilities(protText) {
+    protText = protText.replace(/\s+until (?:end of turn|your next turn)$/i, '');
     // "protection from black and from red" -> ["Protection from black", "Protection from red"]; "…red, from blue, and from green" -> 3;
     // "protection from all colors" / "each color" -> one (no split)
     const lower = protText.toLowerCase();
@@ -5764,7 +5767,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Imprint: "protection from each of the exiled card's card types" is the IMPRINT_PROTECTION_FROM_TYPES branch below (not a
     // literal-string ADD_ABILITY).
     if (/each\s+of\s+the\s+(?:exiled|imprinted)\s+card['’]?s?\s+card\s+types?/i.test(rawAbility)) continue;
-    if (filterText.toLowerCase().includes('enchanted')) continue;
+    // (The branch below. But "other creatures that share a creature type with enchanted creature" are a group: Crown of Awe.)
+    if (/\benchanted\b/i.test(filterText) && !/\bother creatures? that shares? [^.]*$/i.test(filterText)) continue;
     // Compound "A gets +X/+Y and B have/has protection": B is the real filter.
     const _protPtAndFilter = filterText.match(/^.+?\s+get[s]?\s+[+-]?\d+\/[+-]?\d+\s+and\s+(.+)$/i);
     if (_protPtAndFilter) filterText = _protPtAndFilter[1].trim();
@@ -5817,7 +5821,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   const enchantProtRegex = /(?:enchanted|equipped)\s+(?:(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\s+(?:has|gains?)\s+(protection from [^.,;]+(?:\s+and from [^.,;]+)*)/gmi;
   let enchantProtMatch;
   while ((enchantProtMatch = enchantProtRegex.exec(oracle)) !== null) {
-    const rawAbility = enchantProtMatch[1].trim();
+    const rawAbility = enchantProtMatch[1].trim().replace(/\s+until (?:end of turn|your next turn)$/i, '');
     const splitAbilities = _splitProtectionAbilities(rawAbility);
     const enchantProtCond = _getConditionForPos(enchantProtMatch.index);
     for (const abilityCapitalized of splitAbilities) {
@@ -5904,8 +5908,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Dedup against the saga/self quoted-ability grant (sagaGainsQuotedRegex) of "This Saga/card/enchantment gains "…"" earlier in this
     // pass. (Not across the modes of a modal spell: each tier of Vincent's Limit Break grants the same quoted ability.)
     const _ftQuotePos = ftMatch.index + ftMatch[0].indexOf('"');
-    if (!_isModalSpell && effects.some(e => e.layer === '6' && e.params && e.params.ability === abilityText && e.sourceId === permanent.id)) continue;
     const { fn, desc, isSelf, isTargeted, needsTargetSelection: _ftNTS, maxTargets: _ftMaxT } = buildAppliesToFromText(filterText);
+    // (Nor a group's after its target's: "target creature and each other creature that shares a color with it gain "…"", Incite Hysteria.)
+    const _ftToOne = !!(isSelf || isTargeted || _ftNTS);
+    if (!_isModalSpell && effects.some(e => e.layer === '6' && e.params && e.params.ability === abilityText && e.sourceId === permanent.id &&
+        (_ftToOne || e.scope !== 'targeted' || e.selfTarget))) continue;
     const selfAffect = isSelf ? true : detectSelfAffect(filterText);
     const ftMatchCond = _getConditionForPos(ftMatch.index);
     const ftMatchEffectStart = effects.length; // track effects added in this match
@@ -6287,6 +6294,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Also handle: '." It loses' where the period is inside or right after a quote
     fullClauseText = fullClauseText.replace(/[""\u201d]\s+It\s+(has|loses|is|gains|gets|doesn't|can't|has\s+base)/gi,
       (m, verb) => '", ' + verb);
+    // The sentence after it about other permanents is not this one's ("Enchanted creature gains first strike until end of turn. Other
+    // creatures that share a creature type with enchanted creature …", Crown of Fury as it is fired).
+    {
+      const sentences = _splitSentencesOutsideQuotes(fullClauseText);
+      const other = sentences.findIndex((s, i) => i > 0 && /^(?:(?:each|all) )?other\b|^this effect doesn't remove\b/i.test(s.trim()));
+      if (other > 0) fullClauseText = sentences.slice(0, other).join(' ').replace(/\.\s*$/, '');
+    }
 
     // Split into clauses on commas and "and" (compound phrases preserved); quoted abilities are extracted and protected first
     const _quotedPlaceholders = [];
@@ -7467,7 +7481,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, params,
             { isSelf: b.isSelf, isTargeted: b.isTargeted, fn: b.fn, selfAffect: b.isSelf ? true : detectSelfAffect(part) },
             `${ruleDesc} ${b.desc || ''}`.trim(), { _oraclePos: cantPos });
-          _applyTargetInfo(eff, { isSpellTarget: !!b.needsTargetSelection, maxTargets: b.maxTargets || 1, isTargetPlayerControl: !!b.isTargetPlayerControl }, b.fn);
+          _applyTargetInfo(eff, { isSpellTarget: !!b.needsTargetSelection, maxTargets: b.maxTargets || 1, isTargetPlayerControl: !!b.isTargetPlayerControl, isChosenPlayer: !!b.isChosenPlayer }, b.fn);
           if (conj && b.isSelf) eff._sourceHalf = true;
           if (_ocGroup) {
             eff.params.exceptRef = true;
@@ -7752,6 +7766,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         // "Target opponent gains control of …" (Harmless Offering), "Choose another player. That player gains control of …" (Discerning Financier):
         // the picker leaves you out.
         if (/\bopponent$/.test(who)) permanent._chosenPlayerNotYou = 'target opponent';
+        // ("It deals damage … to target opponent. That player gains control of this artifact", Pumpkin Bombs.)
+        else if (/^that player$/.test(who) && /\btarget opponent\b/i.test(oracle.slice(lineStart + 1, gcMatch.index))) permanent._chosenPlayerNotYou = 'target opponent';
         else if (/^that player$/.test(who) && /\bchoose another player\.\s*$/i.test(oracle.slice(lineStart + 1, gcMatch.index).replace(/that player\s*$/i, ''))) {
           permanent._chosenPlayerNotYou = 'another player';
         }

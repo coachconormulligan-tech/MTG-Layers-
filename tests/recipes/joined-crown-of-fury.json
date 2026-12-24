@@ -1,0 +1,61 @@
+{
+ "name": "Crown of Fury — one first strike and no glued ability",
+ "notes": "Memory: project_joined_subjects_2026-12-24.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Crown of Fury",
+   "as": "c"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Goblin Guide",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@c",
+   "activated": 2,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 4,
+    "toughness": 1,
+    "abilities": [
+     "First strike"
+    ]
+   }
+  },
+  {
+   "perm": "Goblin Guide",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

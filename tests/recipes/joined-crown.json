@@ -1,0 +1,109 @@
+{
+ "name": "Crown of Awe and Crown of Fury — the enchanted creature and the others that share a creature type with it",
+ "notes": "Memory: project_joined_subjects_2026-12-24. Every creature got it, or nobody. Goblin Guide has protection from red from Crown of Awe, so the red Aura on it gives it nothing (702.16c); the fired ability still does.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Crown of Awe",
+   "as": "c"
+  },
+  {
+   "add": "Crown of Fury",
+   "controller": "p2",
+   "as": "d"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Goblin Guide",
+   "controller": "p2",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Universal Automaton",
+   "as": "u"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@c",
+   "activated": 2,
+   "as": "x"
+  },
+  {
+   "fire": "@d",
+   "activated": 2,
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 3,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Guide",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Haste",
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Universal Automaton",
+   "final": {
+    "power": 2,
+    "toughness": 1,
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

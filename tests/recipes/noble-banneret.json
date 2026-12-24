@@ -1,0 +1,48 @@
+{
+ "name": "Noble Banneret — itself, not every permanent",
+ "notes": "Memory: project_joined_subjects_2026-12-24. The noted names are not on the board.",
+ "steps": [
+  {
+   "add": "Noble Banneret",
+   "as": "c"
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@c",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Noble Banneret",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "power": 2,
+    "toughness": 1,
+    "abilities": {
+     "$excludes": [
+      "Lifelink"
+     ]
+    }
+   }
+  }
+ ]
+}

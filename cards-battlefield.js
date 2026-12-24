@@ -538,6 +538,14 @@ const Battlefield = {
     // "it" is the creature the condition names, not the subject of "gets".
     const blockedM = kind === 'trigger' && String(fullText || '').match(/^when(?:ever)?\s+(this creature|(?:equipped|enchanted) creature)\b[^,]*\bbecomes blocked\b/i);
     if (blockedM) parsedEffectText = parsedEffectText.replace(/\b(each creature blocking) it(?=\s+(?:gets?|gains?|has|loses?|can't)\b)/i, `$1 ${blockedM[1].toLowerCase()}`);
+    // "It and Zombies you control gain deathtouch" (Wand of Orcus): each subject has its sentence, so that "it" is read as it is alone.
+    // ("… it and other creatures you control that share a creature type with it", Haunted One's quoted trigger: the condition says who.)
+    const namedM = kind === 'trigger' && String(fullText || '').match(/^when(?:ever)?\s+(this (?:creature|card)|(?:equipped|enchanted) creature)\b/i);
+    if (namedM) parsedEffectText = parsedEffectText.replace(/(^|\.\s+)it (and [^.]*?\byou control\b[^.]*)/i, (_, pre, rest) => {
+      const who = namedM[1].toLowerCase();
+      return `${pre}${pre ? who.charAt(0).toUpperCase() + who.slice(1) : who} ${rest.replace(/\bwith it\b/i, 'with ' + who.replace('card', 'creature'))}`;
+    });
+    parsedEffectText = _splitJoinedSubjects(parsedEffectText, true);
     // The subject of such a "target <trigger subject>" is a guess ("target Pirate" for the "it" of Coercive Recruiter). Guesses are kept on
     // the pseudo-permanent so the parser restricts every other "target X" and none of these; a save carries them (savedGuesses).
     const guessedSubjects = new Set(savedGuesses || []);

@@ -1,0 +1,85 @@
+{
+ "name": "Shalai, Voice of Plenty — planeswalkers and other creatures you control, not herself",
+ "notes": "Memory: project_joined_subjects_2026-12-24. Nobody had hexproof.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Shalai, Voice of Plenty",
+   "as": "s"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "controller": "p2",
+   "as": "g"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Garruk Wildspeaker",
+   "as": "w"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Shalai, Voice of Plenty",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Hexproof"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Garruk Wildspeaker",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    }
+   }
+  }
+ ]
+}

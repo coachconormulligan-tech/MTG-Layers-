@@ -753,7 +753,7 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'targets together: none': 'Every target at once, not picked',
                  'mode target: yours': "A mode's target, of yours", 'mode target: theirs': "A mode's target, of theirs",
                  'mode target: none': "A mode's target, not picked", 'target: not judged': 'A target not tied to one picker',
-                 'nobody else': 'Nobody else, when no group is named',
+                 'nobody else': 'Nobody else, when no group is named', 'joined': 'Two subjects, against each written apart',
                  'error': 'Error'}
 
 

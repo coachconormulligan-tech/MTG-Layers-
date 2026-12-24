@@ -13,10 +13,10 @@
     { "call": ["setTarget", "@firedWasp", "@angel"] }
   ],
   "asserts": [
-    { "perm": "Pristine Skywise", "final": { "abilities": { "$includes": ["Protection from red until end of turn"] } } },
-    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["Protection from red until end of turn", "Indestructible"] } } },
+    { "perm": "Pristine Skywise", "final": { "abilities": { "$includes": ["Protection from red"] } } },
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["Protection from red", "Indestructible"] } } },
     { "perm": "Drudge Sentinel", "final": { "abilities": { "$includes": ["Indestructible"] } } },
-    { "perm": "Serra Angel", "final": { "abilities": { "$excludes": ["Flying", "Vigilance", "Protection from red until end of turn", "Indestructible"] } } },
+    { "perm": "Serra Angel", "final": { "abilities": { "$excludes": ["Flying", "Vigilance", "Protection from red", "Indestructible"] } } },
     { "perm": "The Wondrous Wasp", "final": { "abilities": { "$includes": ["Flying"] } } }
   ]
 }

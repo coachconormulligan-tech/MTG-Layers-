@@ -306,6 +306,36 @@ const _TARGET_NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 
 // How many target dropdowns "any number of target …" gets in the UI.
 const _ANY_NUMBER_TARGET_SLOTS = 6;
 
+/* "Alandra and Drakes you control each get +X/+X until end of turn", "During your turn, this Spacecraft and creatures you control have
+   hexproof", "You, planeswalkers you control, and other creatures you control have hexproof" (Shalai): one predicate for a single permanent
+   (or you) and a group. Each subject gets the whole sentence, its lead and its duration with it. Left whole, the group's own words were lost
+   (every creature you control, or every permanent, was reached) or nobody was. "You and permanents you control", which has no other
+   subject, stays: "you" is no permanent. anySentence: of a spell or fired ability; on a permanent only a line's first sentence is static. */
+const _JOINED_SUBJECT_VERBS = { get: 'gets', gain: 'gains', have: 'has', lose: 'loses', become: 'becomes', are: 'is', attack: 'attacks', block: 'blocks', "can't": "can't", "don't": "doesn't" };
+const _JOINED_SUBJECTS_RE = new RegExp('((?:(?:until|during|as long as|for as long as|if) [^,.\\n"]*,[ \\t]*){0,2})' +
+  '(you, [^,.:;\\n"]+|this [\\w-]+|it|(?:enchanted|equipped|fortified) [\\w-]+|target creature(?= and each other creature that shares a color with it )),? and ' +
+  '((?:(?:each|all) )?(?:other )?(?!(?:it|its|your?|this|that|those|the|an?|target|up|enchanted|equipped|fortified|each|all|other)\\b)[^,.:;\\n"]*?)' +
+  '( each)? (' + Object.keys(_JOINED_SUBJECT_VERBS).join('|') + ') ((?:"[^"\\n]*"|[^."\\n])*(?:\\.|$))', 'gim');
+function _splitJoinedSubjects(text, anySentence) {
+  if (!/ and /.test(text || '')) return text;
+  return String(text).replace(_JOINED_SUBJECTS_RE, (whole, lead, first, second, each, verb, rest, at, all) => {
+    const before = all.slice(0, at);
+    if (!(anySentence ? /(?:^|[.\n]|—)[ \t]*$/ : /(?:^|\n)[ \t]*$/).test(before)) return whole;
+    if (!/\b(?:you control|you don't control|your opponents control|that shares?|with the same name|blocking|attacking)\b/i.test(second)) return whole;
+    if (/\b(?:target|gets?|gains?|has|have|loses?|becomes?|is|are|can't)\b/i.test(second)) return whole;
+    const one = _JOINED_SUBJECT_VERBS[verb.toLowerCase()], cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    // ("… each get +2/+0 and gain undying": "… gets +2/+0 and gains undying". Not in a quoted ability.)
+    const single = (s) => s.split(/("[^"]*")/).map((x, i) => i % 2 ? x : x.replace(/\btheir\b/g, 'its')
+      .replace(/\b(and|or) (get|gain|have|lose|become|are|attack|block)\b/gi, (_, and, v) => and + ' ' + _JOINED_SUBJECT_VERBS[v.toLowerCase()])).join('');
+    const say = (subject, plural) => cap(`${lead}${subject} ${plural ? verb : one} ${plural ? rest : single(rest)}`);
+    // ("Other creatures that share a creature type with it", "each other creature with the same name as it": the first subject.)
+    const other = second.replace(/\b(with|as) it$/i, `$1 ${first.toLowerCase()}`);
+    const subjects = /^you, /i.test(first) ? [say(first.replace(/^you, /i, ''), true)] : [say(first, false)];
+    subjects.push(say(other, !/^each\b/i.test(other)));
+    return subjects.map(s => /\.$/.test(s) ? s : s + '.').join(' ');
+  });
+}
+
 /* Resolve a sentence-initial "They gain/get/have/become …" to the group the preceding
    sentence acted on, so the generic parsers see an explicit subject:
      "Untap all attacking creatures. They gain trample …"      → "All attacking creatures gain trample …"
@@ -362,9 +392,11 @@ function _separateTargets(sentence) {
    holds: "If this creature is a Cleric, it becomes …", "Target creature with flying loses flying …". */
 const _JOINED_ACTION_RE = new RegExp('(^|[.:,\u2014\u2022]\\s+|: )(?:you may )?(?:' +
   '(?:put|remove) (?:an?|one|two|three|four|five|x|\\d+|another) [^.,"\\n]*?\\bcounters? (?:on|from)|(?:un)?tap|this (?:card|creature|permanent) deals \\d+ damage to' +
-  ') (it|this \\w+|that \\w+|enchanted \\w+|equipped \\w+|(?:up to one |another |up to one other )?target [^.,"\\n]+?),? and (it|this \\w+|that \\w+|target [^.,"\\n]+?) ' +
+  ') (it|this \\w+|that \\w+|enchanted \\w+|equipped \\w+|(?:up to one |another |up to one other )?target [^.,"\\n]+?),? and (it|he|she|this \\w+|that \\w+|target [^.,"\\n]+?) ' +
   "(?=(?:gets?|gains?|loses?|becomes?|has|is|can't)\\b)", 'gim');
 function _dropJoinedAction(text) {
+  // ("Untap target creature and each other creature that shares a color with it. Those creatures get +2/+0": Rally the Righteous.)
+  if (text) text = String(text).replace(/\b(target creature and each other creature that shares a color with it)\. Those creatures /gi, '$1. $1 ');
   return String(text).replace(_JOINED_ACTION_RE, (whole, lead, object, pronoun, offset, str) => {
     // (Not inside a quoted ability, whose words are granted as written; and "this creature" is not the target.)
     if ((str.slice(str.lastIndexOf('\n', offset) + 1, offset).split('"').length - 1) % 2) return whole;
@@ -1417,6 +1449,7 @@ function buildAppliesToFromText(filterText) {
   const gate = (test) => {
     const innerFn = _result.fn;
     _result.fn = (p, allStates, effectCtrl, sourceId) => test(p, allStates, effectCtrl, sourceId) && innerFn(p, allStates, effectCtrl, sourceId);
+    if (innerFn._shareWith) _result.fn._shareWith = innerFn._shareWith;   // (who it shares a type or color with: engine-deps.js)
   };
   if (_namedM && _result.fn && !_result.isSelf) {
     const want = _namedM[2].trim().toLowerCase().replace(/’/g, "'");
@@ -1657,13 +1690,14 @@ function _buildAppliesToFromTextInner(filterText) {
   // "that"; the comparison needs the permanent the source is attached to, which the filter is not
   // told, so the mark on fn has effectAppliesToPerm (engine-deps.js) make it. Unread, "share" and
   // "color" were taken for subtypes and nobody got the boost.
-  const shareAttached = raw.match(/^(.+?)\s+that shares? a (color|creature type) with (equipped|enchanted) creature$/);
-  if (shareAttached) {
-    const inner = _buildAppliesToFromTextInner(shareAttached[1]);
+  // ("… with target creature", radiance; "… with this creature": of the other permanents the words then mean, never that one itself.)
+  const shareWith = raw.match(/^(.+?)\s+that shares? a (color|creature type) with (equipped|enchanted|target|this) creature$/);
+  if (shareWith) {
+    const inner = _buildAppliesToFromTextInner(shareWith[1]);
     if (inner && inner.fn && !inner.isSelf) {
       const fn = (p, allStates, effectCtrl) => inner.fn(p, allStates, effectCtrl);
-      fn._shareWithAttached = shareAttached[2] === 'color' ? 'color' : 'type';
-      return Object.assign({}, inner, { fn, desc: `${inner.desc} that share a ${shareAttached[2]} with ${shareAttached[3]} creature` });
+      fn._shareWith = { what: shareWith[2] === 'color' ? 'color' : 'type', whom: /^(?:target|this)$/.test(shareWith[3]) ? shareWith[3] : 'attached', other: /\bother\b/.test(shareWith[1]) };
+      return Object.assign({}, inner, { fn, desc: `${inner.desc} that share a ${shareWith[2]} with ${shareWith[3]} creature` });
     }
   }
   // "Each creature that's enchanted by an Aura you control" (Eriette of the Charmed Apple), "…

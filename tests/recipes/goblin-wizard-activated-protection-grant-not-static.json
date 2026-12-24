@@ -19,9 +19,9 @@
     { "call": ["setTarget", "@fired", "@piker"] }
   ],
   "asserts": [
-    { "perm": "Goblin Piker", "final": { "abilities": { "$includes": ["Protection from white until end of turn"] } } },
-    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["Protection from white until end of turn", "Protection from the color of your choice until end of turn", "Protection from black until end of turn"] } } },
-    { "perm": "Goblin Wizard", "final": { "abilities": { "$excludes": ["Protection from white until end of turn", "Protection from the color of your choice until end of turn", "Protection from black until end of turn"] } } },
-    { "perm": "Mother of Runes", "final": { "abilities": { "$excludes": ["Protection from white until end of turn", "Protection from the color of your choice until end of turn", "Protection from black until end of turn"] } } }
+    { "perm": "Goblin Piker", "final": { "abilities": { "$includes": ["Protection from white"] } } },
+    { "perm": "Grizzly Bears", "final": { "abilities": { "$excludes": ["Protection from white", "Protection from the color of your choice", "Protection from black"] } } },
+    { "perm": "Goblin Wizard", "final": { "abilities": { "$excludes": ["Protection from white", "Protection from the color of your choice", "Protection from black"] } } },
+    { "perm": "Mother of Runes", "final": { "abilities": { "$excludes": ["Protection from white", "Protection from the color of your choice", "Protection from black"] } } }
   ]
 }

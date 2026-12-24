@@ -1,0 +1,82 @@
+{
+ "name": "Wand of Orcus — the equipped creature and Zombies you control",
+ "notes": "Memory: project_joined_subjects_2026-12-24. Every permanent you control had deathtouch.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Wand of Orcus",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Walking Corpse",
+   "as": "z"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Walking Corpse",
+   "controller": "p2",
+   "as": "q"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@w",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@w",
+   "trigger": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  }
+ ]
+}

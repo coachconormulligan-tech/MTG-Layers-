@@ -427,6 +427,14 @@ function _turnPlayerId() {
   const pl = (Battlefield.players || []).find(x => x.gameState && x.gameState.isYourTurn);
   return pl ? pl.id : null;
 }
+/* "The active player" (CR 102.1) for a spell or ability of `ctrl` with this trigger condition, or null: the player whose turn it is. One
+   that triggers on an opponent's turn, fired while it is its controller's, means the opponent when there is only one. */
+function _activePlayerFor(condition, ctrl) {
+  const turn = _turnPlayerId();
+  if (turn && turn !== ctrl || !/\bopponent/i.test(String(condition || '').split(',')[0])) return turn;
+  const others = (Battlefield.players || []).filter(p => p.id !== ctrl);
+  return others.length === 1 ? others[0].id : null;
+}
 function _combatCtrl(st) { return (st && (st.controller || st.owner)) || 'player_0'; }
 function _mayAttackState(st) {
   const turn = _turnPlayerId();
