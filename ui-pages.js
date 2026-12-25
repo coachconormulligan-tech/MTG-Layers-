@@ -3,10 +3,10 @@ const UTILITY_PAGES = new Set(['tutorial', 'about', 'contact']);
 /* Tutorial scenarios: `file` is a serialized board in assets/Scenarios/, restored as the Import-board flow does.
    The displayed "Scenario N" is the array index + 1. */
 const TUTORIAL_SCENARIOS = [
-  { file: 'Scenario 1.json', desc: `Player 1 controls a Volrath's Shapeshifter. The top card of his graveyard is Kenrith, the Returned King. Player 2 controls a Llanowar Elves, then casts Exchange of Words, targeting Llanowar Elves and Volrath's Shapeshifter. What is Volrath's Shapeshifter's base power and toughness?` },
-  { file: 'Scenario 2.json', desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently four. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1 plays a Siege Gang Commander. What is Purphoros' type, and does it have any abilities?` },
+  { file: 'Scenario 1.json', desc: `Player 1 controls a Volrath's Shapeshifter. The top card of their graveyard is Kenrith, the Returned King. Player 2 controls a Llanowar Elves, then casts Exchange of Words, targeting Llanowar Elves and Volrath's Shapeshifter. What is Volrath's Shapeshifter's base power and toughness?` },
+  { file: 'Scenario 2.json', desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently four. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1 plays a Siege-Gang Commander. What is Purphoros' type, and does it have any abilities?` },
   { file: 'Scenario 3.json', desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently five. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1's devotion drops to four. What is Purphoros' type, and does it have any abilities?` },
-  { file: 'Scenario 4.json', desc: `Player 1 has a Conversion, Blood Moon, Life and Limb, and a Saproling Token that entered play in that order. What are the types of the Saproling Token?` },
+  { file: 'Scenario 4.json', desc: `Player 1 has a Conversion, Blood Moon, Life and Limb, and a Saproling token that entered the battlefield in that order. What are the types of the Saproling token?` },
   { file: 'Scenario 5.json', desc: `Building off of Scenario 4, what happens to the Saproling token if you then play a Stomping Ground?` },
   { file: 'Scenario 6.json', desc: `Building off of Scenario 4, what happens to the Saproling token if you then play a Watery Grave?` },
 ];
@@ -16,8 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderUtilityRoute(null);
 
   document.getElementById('utility-page-shell')?.addEventListener('click', e => {
-    const videoBtn = e.target.closest('.tutorial-video-btn');
-    if (videoBtn) { openVideoModal(videoBtn.dataset.src, videoBtn.dataset.label); return; }
+    const clipBtn = e.target.closest('.tutorial-video-btn');
+    if (clipBtn) { openTutorialClip(clipBtn.dataset.clip); return; }
 
     const buildBtn = e.target.closest('.scenario-build-btn');
     if (buildBtn) buildScenario(buildBtn.dataset.file, buildBtn);
@@ -166,10 +166,21 @@ function aboutPageHtml() {
   return utilityPageFrame('Why this exists', body);
 }
 
-function _tutorialVideoButtons(clips) {
-  return clips.map(([label, file]) =>
-    `<button class="tutorial-video-btn" type="button" data-src="assets/${encodeURIComponent(file)}" data-label="${label}">${label}</button>`
-  ).join('');
+/* The clips in assets/tutorial/: [label, file, width / height]. */
+const TUTORIAL_CLIPS = {
+  ruling:    ['Check a ruling', 'check-a-ruling.mp4', 1 / 2],
+  computer:  ['On a computer', 'on-a-computer.mp4', 1280 / 760],
+  target:    ['Choose a target', 'choose-a-target.mp4', 1 / 2],
+  hold:      ['Hold a card over another', 'hold-a-card-over-another.mp4', 1 / 2],
+  mutate:    ['Mutate', 'mutate.mp4', 1 / 2],
+  order:     ['Change the order', 'change-the-order.mp4', 1 / 2],
+  zone:      ['Look at another zone', 'look-at-another-zone.mp4', 1 / 2],
+  commander: ['Commander and eminence', 'commander-and-eminence.mp4', 1 / 2],
+};
+
+function _tutorialVideoButtons(...clips) {
+  return `<div class="tutorial-videos">${clips.map(id =>
+    `<button class="tutorial-video-btn" type="button" data-clip="${id}">${TUTORIAL_CLIPS[id][0]}</button>`).join('')}</div>`;
 }
 
 function _tutorialScenarioItems() {
@@ -184,64 +195,43 @@ function _tutorialScenarioItems() {
 }
 
 function tutorialPageHtml() {
+  const section = (title, html, cls = '') => `
+      <section class="tutorial-section${cls}">
+        <h3>${title}</h3>
+        ${html}
+      </section>`;
   const body = `
-    <div class="tutorial-layout">
-      <section class="tutorial-section">
-        <h3>Build the board</h3>
-        <p>Search for a card, then choose it to add it to the battlefield. Turn on Search tokens when you need token cards, and use the player tabs above the battlefield to switch boards or add another player.</p>
-        <div class="tutorial-videos">${_tutorialVideoButtons([
-          ['Build the Board',         'Build the Board.mov'],
-          ['Build the Board (Tokens)', 'Build the Board (Tokens).mov'],
-          ['Add a Player',            'Add a player.mov'],
-          ['Add an Emblem',           'Add an Emblem.mov'],
-          ['Add an Eminence Ability', 'Add an Eminence Ability.mov'],
-        ])}</div>
-      </section>
-      <section class="tutorial-section">
-        <h3>Configure the cards</h3>
-        <p>Cards with choices, targets, counters, copy effects, modal abilities, equipment, Bestow, Mutate, or face options have controls in the timestamp list and in the card's menu. Right-click a card to open its menu, or press it on a phone. Set those options so the board matches the game state you want to check.</p>
-        <p>Hold a card over another to attach it, mutate it, target the other card or copy it: it shows how it would lie there, and letting go does it. On a phone, keep a finger on the card for a moment to pick it up.</p>
-        <div class="tutorial-videos">${_tutorialVideoButtons([
-          ['Configure Bestow',  'Configure bestow.mov'],
-          ['Configure Mutate',  'Configure Mutate.mov'],
-        ])}</div>
-      </section>
-      <section class="tutorial-section">
-        <h3>Read the layer result</h3>
-        <p>Select a card on the battlefield to inspect it. The Layer Inspector shows each relevant CR 613 layer in order, the effects that applied there, and the final characteristics after all continuous effects are evaluated. Dependency notes appear where the rules require effects to apply out of simple timestamp order.</p>
-        <div class="tutorial-videos">${_tutorialVideoButtons([
-          ['Inspecting a Permanent',  'Inspecting a Permanent.mov'],
-        ])}</div>
-      </section>
-      <section class="tutorial-section">
-        <h3>Adjust ordering</h3>
-        <p>Drag items in Timestamp order when effects need a different timestamp, or drop a card on the left or right side of another on the battlefield to go before or after it. The website will automatically update to reflect any changes in timestamp order.</p>
-        <div class="tutorial-videos">${_tutorialVideoButtons([
-          ['Reorder Effects',  'Reorder Effects.mov'],
-        ])}</div>
-      </section>
-      <section class="tutorial-section">
-        <h3>Track extra zones</h3>
-        <p>The list above the players names the zone you are looking at. Press it to choose the battlefield, graveyard, exile, command zone or library, then press a player to see theirs. Exile is shared: it shows every player's cards, each marked with its owner. A search adds a card to the zone that is open. To move a card, hold it over the list and drop it on a zone. Press the open player's own tab for life, cards in hand and other game state. Counters are in each card's menu.</p>
-        <div class="tutorial-videos">${_tutorialVideoButtons([
-          ['Add a Commander', 'Add a commander.mov'],
-        ])}</div>
-      </section>
-      <section class="tutorial-section">
-        <h3>Reset or simplify</h3>
-        <p>Options, above the battlefield, has Clear all, which empties the whole board. It also saves, opens and shares boards, sets the card size, and can hide fired abilities without changing any result.</p>
-        <div class="tutorial-videos">${_tutorialVideoButtons([
-          ['Clear All',      'Clear All.mov'],
-          ['Hide Abilities', 'Hide Abilities.mov'],
-        ])}</div>
-      </section>
-      <section class="tutorial-section">
-        <h3>Keyboard shortcuts</h3>
-        <p>These shortcuts work while you are not typing in a field and no dialog is open. Press the question-mark key at any time to bring up this same list.</p>
+    <div class="tutorial-layout">${[
+    section('Check a ruling', `
+        <p>Search for each card and choose it, in the order the cards entered the battlefield. Press Examine, then press a card. The top of its menu says what the card is now and which layers changed it. Press a layer to see why.</p>
+        ${_tutorialVideoButtons('ruling')}`),
+    section('Read the layers', `
+        <p>The result is at the top. Under it the layers run from 7 down to 1, so read from the bottom up to follow the rules. A layer that changed something names the cards that did it. If one effect had to wait for another, a note says so, and the question mark beside it explains why.</p>
+        ${_tutorialVideoButtons('computer')}`),
+    section('Add more cards', `
+        <p>On a phone, press "Add a card" on the board. On a computer, use the search box on the left. Tick Search tokens to find tokens. A spell goes on the board like any other card.</p>`),
+    section('Targets, modes and abilities', `
+        <p>On a phone, a spell or ability asks for its targets as soon as you add it. To change them later, press the card. On a computer, the lists are beside the card's name in Timestamp order.</p>
+        <p>Abilities, counters, tapping, attacking and turning face down are in the card's menu: press the card on a phone, or right-click it on a computer.</p>
+        ${_tutorialVideoButtons('target')}`),
+    section('Hold a card over another', `
+        <p>Hold a card for a moment, or drag it with a mouse, and move it over another card. It shows what it will do there: attach, bestow, mutate, target or copy. Let go to do it. For mutate, the upper half of the card puts yours on top and the lower half puts it underneath.</p>
+        ${_tutorialVideoButtons('hold', 'mutate')}`),
+    section('Change the order', `
+        <p>Under Timestamp order, the earliest card is at the top. Drag a card by its handle to move it. On a phone, this list is under Cards. You can also drop a card on the left or right side of another one on the battlefield.</p>
+        ${_tutorialVideoButtons('order')}`),
+    section('Zones and players', `
+        <p>The button above the players names the zone you are looking at. Press it to choose another, and any card you add goes there. Commanders and emblems go in the command zone. Exile shows every player's cards. To move a card, hold it over that button and drop it on a zone.</p>
+        <p>Press the plus to add a player. Press the open player's own tab for life, cards in hand and whose turn it is.</p>
+        ${_tutorialVideoButtons('zone', 'commander')}`),
+    section('Save, share and start again', `
+        <p>Undo and Redo are above the board. Options can save the board to a file, copy a link to it, hide fired abilities, or start a new board.</p>`),
+    section('Keyboard shortcuts', `
+        <p>These work while you are not typing and no pop-up is open. Press the question-mark key to see them at any time.</p>
         <table class="shortcuts-help-table tutorial-shortcuts-table">
           <tr><td><kbd>/</kbd></td><td>Card search</td></tr>
           <tr><td><kbd>c</kbd></td><td>Clear the board</td></tr>
-          <tr><td><kbd>h</kbd></td><td>Toggle Hide abilities</td></tr>
+          <tr><td><kbd>h</kbd></td><td>Show or hide fired abilities</td></tr>
           <tr><td><kbd>t</kbd></td><td>Tap or untap the selected card</td></tr>
           <tr><td><kbd>f</kbd></td><td>Transform the selected card</td></tr>
           <tr><td><kbd>a</kbd></td><td>Mark the selected creature as attacking</td></tr>
@@ -250,55 +240,31 @@ function tutorialPageHtml() {
           <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo the last change to the board (Cmd+Z on a Mac)</td></tr>
           <tr><td><kbd>Ctrl+Shift+Z</kbd></td><td>Redo (or Ctrl+Y)</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Close a dialog or clear search</td></tr>
-        </table>
-      </section>
-      <section class="tutorial-section">
-        <h3>Do you know how layers work? Try out these scenarios to test your knowledge!</h3>
+        </table>`, ' tutorial-shortcuts'),
+    section('Practice scenarios', `
+        <p>Work out the answer first, then press Build to see it on the board.</p>
         <ol class="tutorial-scenarios">${_tutorialScenarioItems()}</ol>
-        <p class="tutorial-scenarios-footer" style="margin-top:1em">Want more scenarios? Check out <a href="https://rulesguru.org" target="_blank" rel="noopener noreferrer">RulesGuru's website</a> for more!</p>
-      </section>
+        <p class="tutorial-scenarios-footer">Want more scenarios? Check out <a href="https://rulesguru.org" target="_blank" rel="noopener noreferrer">RulesGuru's website</a> for more!</p>`),
+  ].join('')}
     </div>`;
-  return utilityPageFrame('How to use the evaluator', body);
+  return utilityPageFrame('How to use', body);
 }
 
-function ensureVideoModal() {
-  if (document.getElementById('tutorial-video-modal')) return;
-  const overlay = document.createElement('div');
-  overlay.id = 'tutorial-video-modal';
-  overlay.className = 'video-modal-overlay';
-  overlay.hidden = true;
-  overlay.innerHTML = `
-    <div class="video-modal-box">
-      <div class="video-modal-titlebar">
-        <span class="video-modal-title" id="video-modal-title"></span>
-        <button class="video-modal-close" type="button" aria-label="Close video">Close</button>
-      </div>
-      <video class="video-modal-player" id="video-modal-player" controls playsinline></video>
-    </div>`;
-  document.body.appendChild(overlay);
-
-  overlay.addEventListener('click', e => { if (e.target === overlay) closeVideoModal(); });
-  overlay.querySelector('.video-modal-close').addEventListener('click', closeVideoModal);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) closeVideoModal(); });
-}
-
-function openVideoModal(src, title) {
-  ensureVideoModal();
-  const overlay = document.getElementById('tutorial-video-modal');
-  const player  = document.getElementById('video-modal-player');
-  document.getElementById('video-modal-title').textContent = title || '';
-  player.src = src;
-  overlay.hidden = false;
-  player.play().catch(() => {});
-}
-
-function closeVideoModal() {
-  const overlay = document.getElementById('tutorial-video-modal');
-  if (!overlay) return;
-  const player = document.getElementById('video-modal-player');
-  player.pause();
-  player.src = '';
-  overlay.hidden = true;
+/* A clip in a pop-up. It has a history entry of its own, so that Back closes it and stays on the page (ui-nav.js). */
+function openTutorialClip(id) {
+  const [label, file, shape] = TUTORIAL_CLIPS[id];
+  const close = () => {
+    const open = document.getElementById('tutorial-clip');
+    if (!open) return;
+    open.querySelector('video').pause();
+    open.remove();
+    if (!_navApplying) history.back();
+  };
+  const { modal } = _openDialog('tutorial-clip', 'modal clip-modal', `
+    <div class="modal-header"><h3>${label}</h3><button class="modal-close" aria-label="Close">${uiIcon('close')}</button></div>
+    <video src="assets/tutorial/${file}" style="--shape:${shape}" controls muted playsinline></video>`, '', close);
+  history.pushState(history.state, '');
+  modal.querySelector('video').play().catch(() => {});
 }
 
 function bindContactForm() {

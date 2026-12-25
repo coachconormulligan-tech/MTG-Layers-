@@ -290,7 +290,9 @@ body.utility-page-open .utility-page-shell { display: block; }
   border-radius: var(--radius);
   background: var(--surface);
 }
-.tutorial-section:has(.tutorial-scenarios) { grid-column: 1 / -1; }
+.tutorial-section:has(.tutorial-scenarios), .tutorial-shortcuts { grid-column: 1 / -1; }
+.tutorial-section p + p { margin-top: 8px; }
+.tutorial-section .tutorial-scenarios, .tutorial-section .tutorial-scenarios-footer { margin-top: 1em; }
 .tutorial-scenarios { list-style: none; padding-left: 0; }
 .tutorial-scenarios li + li { margin-top: 1em; }
 .tutorial-scenario-head {
@@ -353,51 +355,8 @@ body.utility-page-open .utility-page-shell { display: block; }
   flex-shrink: 0;
 }
 .tutorial-video-btn:hover { color: var(--text); border-color: var(--border-hl); background: var(--surface2); }
-.video-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.65);  /* matches .modal-overlay */
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn var(--t-base);
-}
-.video-modal-overlay[hidden] { display: none; }
-.video-modal-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  width: min(90vw, 900px);
-  box-shadow: 0 8px 40px rgba(0,0,0,.5);
-}
-.video-modal-titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--sp-5) var(--sp-6);
-  border-bottom: 1px solid var(--border);
-}
-.video-modal-title { font-size: var(--fs-body); font-weight: 600; color: var(--text); }
-.video-modal-close {
-  width: 28px; height: 28px;
-  border: none;
-  background: transparent;
-  color: var(--text-dim);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.video-modal-close:hover { background: var(--surface2); color: var(--text); }
-.video-modal-player {
-  display: block;
-  width: 100%;
-  max-height: 70vh;
-  background: #000;
-}
+.modal.clip-modal { width: auto; max-width: calc(100vw - 32px); }
+.clip-modal video { display: block; width: min(100vw - 34px, min(80vh - 80px, 760px) * var(--shape)); aspect-ratio: var(--shape); margin: 0 auto; background: #000; }
 .site-legal-notice {
   display: grid;
   grid-template-columns: var(--left-panel-width, 280px) 6px minmax(260px, 1fr) 380px;
@@ -3146,6 +3105,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .utility-back { padding: 10px 0; font-size: 15px; }
   .utility-copy { font-size: 16px; }
   .tutorial-section h3 { font-size: 16px; }
+  .tutorial-shortcuts { display: none; }
   .tutorial-section p, .tutorial-scenarios { font-size: 15px; }
   .tutorial-video-btn, .scenario-build-btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
   .contact-send-btn { min-height: 44px; padding: 0 22px; font-size: 15px; }

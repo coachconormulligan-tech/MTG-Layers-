@@ -346,8 +346,9 @@ function fireCommandZoneAbility(commanderIdx, abilityIdx, kind) {
   const extractFn = kind === 'trigger' ? Battlefield.extractTriggeredAbilities : Battlefield.extractActivatedAbilities;
   const extracted = extractFn([strippedText]);
   if (extracted.length === 0) return;
-  Battlefield.addCommandZoneAbility(commanderIdx, abilityIdx, extracted[0].effectText, abilityText, kind, Battlefield.getAllFinalStates());
-  _zoneCommit();
+  const pseudo = Battlefield.addCommandZoneAbility(commanderIdx, abilityIdx, extracted[0].effectText, abilityText, kind, Battlefield.getAllFinalStates());
+  Battlefield._invalidate();
+  _finishFire(pseudo);
 }
 
 /* An emblem's menu: its triggered and activated abilities, fired exactly as a permanent's are, the emblem being the ability's source

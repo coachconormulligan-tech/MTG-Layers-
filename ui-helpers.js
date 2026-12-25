@@ -25,9 +25,8 @@ function _setupDrag(handle, cursor, onMove) {
 
 /* A small dialog: a header with a close button, a body, a footer. Any dialog with the same overlay id is
    replaced. `html` is the modal's innerHTML and must hold a .modal-close button. Returns { modal, close }. */
-function _openDialog(overlayId, modalClass, html, overlayClass) {
+function _openDialog(overlayId, modalClass, html, overlayClass, close = () => _removeEl(overlayId)) {
   _removeEl(overlayId);
-  const close = () => _removeEl(overlayId);
   const overlay = _createModalOverlay(overlayId, close);
   if (overlayClass) overlay.classList.add(overlayClass);
   const modal = document.createElement('div');

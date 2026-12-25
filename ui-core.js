@@ -103,7 +103,7 @@ function openShortcutsHelp() {
   const rows = [
     ['/', 'Card search'],
     ['c', 'Clear the board'],
-    ['h', 'Toggle Hide abilities'],
+    ['h', 'Show or hide fired abilities'],
     ['t', 'Tap or untap the selected card'],
     ['f', 'Transform the selected card'],
     ['a', 'Mark the selected creature as attacking'],
