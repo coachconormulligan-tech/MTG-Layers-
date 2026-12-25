@@ -1,0 +1,73 @@
+{
+ "name": "Dack Fayden, Helping Hand — each opponent gets one of the creatures, goaded",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. Every creature on the board was goaded, and Dack himself changed hands. Fired once for each opponent.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Dack Fayden, Helping Hand",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1",
+    "traits": [
+     "Goaded by Player 1"
+    ]
+   }
+  },
+  {
+   "perm": "Dack Fayden, Helping Hand",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Dack Fayden, Helping Hand (trigger)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2"
+   ]
+  }
+ ]
+}

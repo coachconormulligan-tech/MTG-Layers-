@@ -1,0 +1,58 @@
+{
+ "name": "Rohgahh of Kher Keep — an opponent gains control of it and all its Kobolds",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. \"Of them\" was one permanent nobody could pick.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Kobolds of Kher Keep",
+   "as": "k"
+  },
+  {
+   "add": "Rohgahh of Kher Keep",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@t",
+    "p2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Kobolds of Kher Keep",
+   "final": {
+    "controller": "player_1",
+    "power": 2,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Rohgahh of Kher Keep",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

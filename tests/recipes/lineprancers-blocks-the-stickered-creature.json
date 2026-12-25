@@ -1,0 +1,79 @@
+{
+ "name": "Lineprancers — the target must block the creature with the sticker",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. Right already; no check could set it up.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Lineprancers",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addSticker",
+    "@b",
+    {
+     "kind": "pt",
+     "power": 4,
+     "toughness": 4
+    }
+   ]
+  },
+  {
+   "fire": "@c",
+   "activated": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Blocks Grizzly Bears if able"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Lineprancers (activated)",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "name": "Spry and Mighty — both get the difference between their powers, and trample",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Spry and Mighty",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    1,
+    "@d"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "abilities": [
+     "Trample"
+    ]
+   }
+  },
+  {
+   "perm": "Shivan Dragon",
+   "final": {
+    "power": 8,
+    "toughness": 8
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3
+   }
+  }
+ ]
+}

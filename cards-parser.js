@@ -1200,6 +1200,18 @@ function parseCardEffects(permanent, card, opts = {}) {
   oracleRaw = oracleRaw.replace(/^(Enchanted \w+ is an? [^.\n"]+ with base power and toughness \d+\/\d+)\. It ((?:has|can't) [^.\n"]+? and loses all [^.\n"]*abilities)\./gim, '$1, $2.');
   // "For each opponent, up to one target noncreature artifact they control becomes …" (Welcome to . . .): one pick an opponent, written as
   // that many targets among their permanents. Each opponent's permanents are offered for one pick only (_onePickPerPlayer).
+  // "Gain control of up to two target creatures with total mana value 6 or less" (The Super Hero Civil War): a bound on the picks together, kept
+  // by the multi picker (_multiTargetCandidates).
+  oracleRaw = oracleRaw.replace(/\b(target (?:[\w-]+ )?(?:creatures|permanents|artifacts|lands|enchantments)) with total (mana value|power|toughness) (\d+) or less\b/gi, (_, what, of, n) => {
+    permanent._picksTotal = { of: of.toLowerCase(), max: Number(n) };
+    return what;
+  });
+  // "II — Whenever a creature you control enters this turn, put a +1/+1 counter on it and it gains haste until end of turn" (The Naked Time): the
+  // board does not know which entered in the chapter's turn, so they are picked. The counters are put on by hand.
+  oracleRaw = oracleRaw.replace(/^([IVX, ]+ \u2014 )Whenever (?:a|another) (creature) you control enters this turn, put an? [+\w\/-]+ counter on it and it (?:gains)\b/gim, (_, lead, noun) => {
+    permanent._nonTargetingSelection = true;
+    return `${lead}Any number of target ${noun}s you control gain`;
+  });
   oracleRaw = oracleRaw.replace(/\bfor each opponent, up to one target ([^.,]+?) they control\b/gi, (_, kind) => {
     permanent._onePickPerPlayer = true;
     const opponents = Math.max(1, (Battlefield.players || []).length - 1);
@@ -2086,10 +2098,13 @@ function parseCardEffects(permanent, card, opts = {}) {
   oracle = oracle.replace(/\b(ha(?:s|ve)|gains?) landwalk of the chosen type\b/gi, '$1 no landwalk yet');
   // "As this Aura enters, choose a creature. Enchanted creature is a copy of the chosen creature" (Metamorphic Alteration): the copy picker.
   oracle = oracle.replace(/^(As this [^.\n]* enters, )choose an? (creature|permanent)\.([^]*?)\b(Enchanted (?:creature|permanent)) is a copy of the chosen \2\b/im, '$1choose.$3$4 becomes a copy of a $2');
+  // "As this Equipment becomes attached to a creature, choose an exiled creature card used to craft this Equipment. Equipped creature is a copy
+  // of the last chosen card" (Dinosaur Headdress): the copy picker over the cards exiled with it, as its craft materials are.
+  oracle = oracle.replace(/^(As this \w+ becomes attached to an? \w+, )choose an exiled (\w+) card used to craft (this \w+)\.([^]*?)\b(Equipped \w+) is a copy of the last chosen card\b/im, '$1choose.$4$5 becomes a copy of a $2 card exiled with $3');
   // "As this creature enters, choose another creature you control" / "When Zenos yae Galvus enters, choose a creature an opponent controls",
   // then "the chosen creature": the reference picker, on the card, or on the ability when that is what chooses.
   {
-    const chooses = /\bas this [^.\n]* enters, (?:you may )?choose (?:an?|(another)) ((?:[a-z]+ )?(?:creature|permanent)\b[^.\n]*)\./i.exec(oracle)
+    const chooses = /\bas this [^.\n]* enters, (?:you may )?choose (?:an?|(another)) ((?:[a-z]+ )?(?:creature|permanent)\b(?! types?\b)[^.\n]*)\./i.exec(oracle)
       || (permanent.isManualEffect && /^choose (?:an?|(another)) ((?:[a-z]+ )?(?:creature|permanent)\b[^.\n]*)\./i.exec(oracle));
     if (chooses && /\bthe chosen (?:creature|permanent)\b/i.test(oracle.slice(chooses.index + chooses[0].length))) {
       permanent._refPick = { filter: chooses[2].trim().toLowerCase(), isTarget: false, excludeSource: !!chooses[1], live: true, label: 'Chosen ' + (/^\w+/.exec(chooses[2].match(/creature|permanent/i)[0])[0].toLowerCase()) };
@@ -3465,7 +3480,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   //   may be separated from the verb by an earlier conjunct (handled by the [^.;:]*? span). Matching
   //   it here avoids the generic setTypeRegex capturing "this creature gets +2/+2 and" as the filter.
   const gainsAllCTMatch = /\b(?:target\s+([\w][\w\s]*?(?=\s+(?:(?:has|have|gets?)\b[^.;:]*?(?:\band|,)\s+)?(?:gains?|is|are|becomes?)\s+all\s+creature\s+types))(?:\s+(?:has|have|gets?)\b[^.;:]*?(?:\band|,))?|(?:this\s+(?:creature|permanent|card|token)|it)\b[^.;:]*?)\s+(?:gains?|is|are|becomes?)\s+all\s+creature\s+types/i.exec(oracle);
-  const _isGainsInActivatedAbility = gainsAllCTMatch && oracle.substring(_clauseStart(gainsAllCTMatch.index), gainsAllCTMatch.index).includes(':');
+  // ("Creatures target player controls get +0/+1 and gain all creature types", Shields of Velis Vel: a group, below.)
+  const _isGainsInActivatedAbility = gainsAllCTMatch && /^(?:player|opponent) controls?\b/i.test(gainsAllCTMatch[1] || '') || gainsAllCTMatch && oracle.substring(_clauseStart(gainsAllCTMatch.index), gainsAllCTMatch.index).includes(':');
   if (gainsAllCTMatch && !_isGainsInActivatedAbility && !effects.some(e => e.params && e.params.gainsAllCreatureTypes && e.selfTarget && e.sourceId === permanent.id)) {
     const rawFilter = gainsAllCTMatch[1];
     const isSelf = !rawFilter;
@@ -3507,9 +3523,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     while ((gm = groupAllCTRegex.exec(oracle)) !== null) {
       const subject = stripDurationPrefix(gm[1].trim());
       if (!subject || /^(?:(?:up to \w+ |another )?target\b|this\s|it$|that\s|those\s|enchanted\s|equipped\s)/i.test(subject)) continue;
-      // ("Creatures target player controls get +0/+1 and gain all creature types" — Shields of Velis Vel — is left to the target form
-      // above.)
-      if (/\b(?:whenever|when|if|create|creates|target)\b/i.test(subject)) continue;
+      if (/\b(?:whenever|when|if|create|creates|target(?! (?:player|opponent) controls?$))\b/i.test(subject)) continue;
       const pos = gm.index + gm[0].length - 1;
       if (_isInActivatedEffect(pos) || _isInTriggeredSentence(pos)) continue;
       if (!filterReferencesPermanents(subject)) continue;
@@ -3518,7 +3532,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true },
         { appliesTo: applies.fn, scope: 'global', selfTarget: false, affectsSelf: detectSelfAffect(subject) },
         `${subject} are every creature type. ${applies.desc}`,
-        { asLongAsCondition: _getConditionForPos(gm.index) || undefined });
+        { asLongAsCondition: _getConditionForPos(gm.index) || undefined, _targetPlayerScoped: applies.isTargetPlayerControl || undefined });
     }
   }
 
@@ -4157,6 +4171,19 @@ function parseCardEffects(permanent, card, opts = {}) {
         const raw = equipMVMatch[1].replace(/^[\u201c"]|[\u201d",]+$/g, '').trim();
         _stEquipGrantedAbility = raw.replace(new RegExp(`\\+${varEscaped}/`, 'g'), '+{mana value}/')
                                     .replace(new RegExp(`\\+${varEscaped}$`, 'g'), '+{mana value}');
+      }
+    }
+
+    // "… becomes an Aura enchantment with enchant Forest you control" (Old-Growth Troll, once it has died: _nameTheGroupMeant).
+    const enchantLine = permanent.abilitySourceId && becomesText.match(/\s+with (enchant [\w ]+)$/i);
+    if (enchantLine) {
+      becomesText = becomesText.slice(0, enchantLine.index).trim();
+      _stGrantAbilities.push('Enchant ' + enchantLine[1].slice(8).replace(/^(?:Creature|Permanent|Land|Artifact|Enchantment|Planeswalker)\b/, w => w.toLowerCase()));
+      const has = oracle.slice(setTypeMatch.index + setTypeMatch[0].length).match(/^\.?\s*This Aura gains "([^"]+)"/i);
+      if (has) _stGrantAbilities.push(has[1]);
+      // "Enchanted Forest has '{T}: Add {G}{G}' and '…'": what it is then attached to, the ability's pick, has them.
+      if (has && /^Enchanted \w+ has '/i.test(has[1])) for (const [, ability] of has[1].matchAll(/(?:^|\s)'(.+?)'(?=$|[\s.,])/g)) {
+        pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, { appliesTo: null, scope: 'targeted', selfTarget: false }, `Target ${enchantLine[1].replace(/^enchant /i, '')} gains "${ability}".`);
       }
     }
 
@@ -7566,7 +7593,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const _cantStop = Math.max(before.lastIndexOf('. '), before.lastIndexOf('., '));
       const sentStart = Math.max(before.lastIndexOf('\n') + 1, _cantStop < 0 ? 0 : _cantStop + 2, before.lastIndexOf(';') + 1);
       const contentStart = sentStart + (oracle.slice(sentStart).match(/^\s*/)[0].length);
-      let rule, about = null, _asItResolved = false;
+      // ("Remove all attacking creatures from combat …. Each of those creatures attacks that combat if able", Illusionist's Gambit: _nameTheGroupMeant.)
+      let rule, about = null, _asItResolved = permanent.isSpell && /\bRemove them from combat\./.test(oracle);
       if (hit.kind === 'cant') {
         const after = oracle.slice(cantMatch.index + cantMatch[0].length);
         const sentEnd = after.search(/[.;\n"]/);
@@ -8083,7 +8111,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         // (Twist Allegiance) is not expressible. "Target opponent gains control of all other permanents you control" (Sky Swallower):
         // a global effect scoped to the source's controller, handed to the chosen player.
         const allYouControlM = _isSpellLike && !/^each player$/.test(who)
-          && objectText.match(/^all\s+(?:other\s+)?(.+?\s+you control)$/i);
+          && (objectText.match(/^all\s+(?:other\s+)?(.+?\s+you control)$/i) || objectText.match(/^all\s+(creatures named .+)$/i));   // (Rohgahh of Kher Keep)
         if (allYouControlM) {
           const allResult = buildAppliesToFromText(allYouControlM[1]);
           if (allResult.fn) {

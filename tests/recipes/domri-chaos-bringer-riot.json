@@ -1,0 +1,45 @@
+{
+ "name": "Domri, Chaos Bringer — the creature the mana was spent on gains riot",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. Read since riot became a choice; locked here.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Domri, Chaos Bringer",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "activated": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Riot"
+     ]
+    }
+   }
+  }
+ ]
+}

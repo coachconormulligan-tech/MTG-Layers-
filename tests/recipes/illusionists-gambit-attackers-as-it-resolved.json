@@ -1,0 +1,74 @@
+{
+ "name": "Illusionist's Gambit — the creatures that were attacking attack again, and not you",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. \"Each of those creatures … They …\" after \"Remove all attacking creatures from combat\" reached nobody.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "add": "Illusionist's Gambit",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Attacks if able",
+      "Can't attack Player 1 or planeswalkers Player 1 controls"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "power": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  }
+ ]
+}

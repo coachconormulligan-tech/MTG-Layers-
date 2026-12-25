@@ -577,6 +577,10 @@ function _powerBoundFromChosenObject(text) {
 // permanents, which one ability read as any creature (the picker listed your own).
 function _forEachOpponentReflexiveText(text) {
   const t = String(text || '');
+  // "Put those creature cards onto the battlefield, then shuffle. They're goaded for the rest of the game. For each of those permanents, choose
+  // a different opponent. Each opponent gains control of the permanent for which they were chosen" (Dack Fayden, Helping Hand): one each.
+  const given = t.match(/\bput those (\w+) cards onto the battlefield\b[^.]*\.\s+They're goaded for the rest of the game\.\s+For each of those permanents, choose a different opponent\.\s+Each opponent gains control of the permanent for which they were chosen\b/i);
+  if (given) return `Target opponent gains control of target ${given[1]} you control. It's goaded for the rest of the game.`;
   const m = t.match(/^for each opponent, tap up to one untapped creature you control\.\s+When you do,\s*([^]+)$/i) ||
     t.match(/^for each opponent,\s*([^]+)$/i);
   const thatPlayer = /\b(target (?:[\w-]+ ){1,3}?)that player controls\b/i;
@@ -1187,7 +1191,7 @@ function _nameTheGroupMeant(text, perm) {
     .replace(/\bif that player controls one or more (land|creature|permanent)s with ([\w-]+) counters on them, that creature's controller gains control of one of those \1s of their choice and untaps it\b/i,
       (_, noun, kind) => { perm._nonTargetingSelection = true; return `Target player gains control of target ${noun} with ${/^[aeiou]/i.test(kind) ? 'an' : 'a'} ${kind} counter on it`; })
     // "… this Aura gains "Enchanted creature loses flying."" (Earthbind): what the Aura then does, beside the ability it shows.
-    .replace(/\b(this Aura gains "(Enchanted \w+ [^"]+?)\.?")\.?(?!\.? Enchanted )/i, (_, all, does) => `${all}. ${does}.`)
+    .replace(/\b(this Aura gains "(Enchanted \w+ (?!has ')[^"]+?)\.?")\.?(?!\.? Enchanted )/i, (_, all, does) => `${all}. ${does}.`)
     // "Untap enchanted land. You gain control of that land" (Wellspring).
     .replace(/\b((?:un)?tap enchanted (\w+)\. You gain control of )that \2\b/i, '$1enchanted $2')
     // "You may have that creature's base power and toughness become 4/3" (Creepy Puppeteer), of the one other creature that attacks.
@@ -1198,6 +1202,36 @@ function _nameTheGroupMeant(text, perm) {
     // their turn, they can't attack you …" (Sandswirl Wanderglyph): none of that player's creatures can. The player is no target.
     .replace(/(^|If they do, )(?:that player|they) (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, lead, rule) => { perm._nonTargetingSelection = true; return `${lead}creatures target opponent controls ${rule}`; })
     .replace(/\bEach opponent who does (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, rule) => { perm._nonTargetingSelection = true; return `If an opponent does, creatures target opponent controls ${rule}`; })
+    // "Search your library for up to two Forest cards, put them onto the battlefield …. If this spell was kicked, untap all Forests put onto
+    // the battlefield this way. They become 3/3 green creatures" (Hunting Wilds): the player puts the Forests there and says which they are.
+    .replace(/(\bfor (up to \w+) (\w+) cards, put them onto the battlefield\b[^.]*\.\s+If [^.,]+, )untap all \3s put onto the battlefield this way\. They (?=become\b)/i,
+      (_, lead, n, noun) => { perm._nonTargetingSelection = true; return `${lead}${n} target ${noun}s you control `; })
+    // "Creatures you control get +0/+1 until end of turn. They get an additional +0/+2 until end of turn unless any player pays {2}" (Rhystic Shield).
+    .replace(/\b((creatures you control) get [^.]*\. )They (get an additional [^.]*?) unless any player pays (\{[^.]+\})(?=\.|$)/i, (_, lead, who, what, cost) => `${lead}If no player pays ${cost}, ${who.toLowerCase()} ${what}`)
+    // "If you have 5 or less life, tap all attacking creatures. Those creatures don't untap …" (Clinging Mists): both under the condition.
+    .replace(/(\bif [^.,]+, )(?:un)?tap all ([^.]+?creatures)\. Those creatures (?=don't untap\b)/i, '$1$2 ')
+    // "Choose two target creatures controlled by the same opponent. That player chooses one of those creatures. … deals 5 damage to that creature,
+    // and the other can't block this turn" (Trial of Agony): the site keeps no damage, so the other is the one to pick.
+    .replace(/\bChoose two target creatures controlled by the same opponent\. That player chooses one of those creatures\. ([^.]*? damage to )that creature, and the other (?=can't\b)/i, "$1one of two creatures. Target creature an opponent controls ")
+    // "Choose target creature that hasn't been phased out with this Attraction. That creature phases out until you roll …" (Ferris Wheel).
+    .replace(/\bChoose (target creature) that hasn't been phased out with this \w+\. That creature (phases out)\b/i, (_, t, does) => `T${t.slice(1)} ${does}`)
+    // "Whenever that creature attacks the monarch this turn, it gains …" (Okoye, Mighty and Adored): asked, as the ability is on the board.
+    .replace(/\b(on target creature\. )Whenever that creature (attacks) (the monarch) this turn, it (?=gains\b)/i, '$1If that creature $2 $3 this turn, it ')
+    // "Tap Rohgahh and all creatures named Kobolds of Kher Keep, then an opponent gains control of them" (Rohgahh of Kher Keep).
+    .replace(/\btap (this \w+) and (all creatures named [^.,]+), then an opponent gains control of them\b/i, 'target opponent gains control of $1. That player gains control of $2')
+    // "… where X is the number of permanents you've sacrificed this turn. If X is three or more, that creature gains lifelink" (Obsessive Pursuit).
+    .replace(/\bwhere X is the number of ([\w ]+?) you've (\w+) this turn\. If X is (\w+) or more, /i, (all, what, did, n) => `where X is the number of ${what} you've ${did} this turn. If you've ${did} ${n} or more ${what} this turn, `)
+    // "All creatures banded with it gain first strike" (Icatian Skirmishers), "Attacking creatures banded with this creature gain trample" (Urza's
+    // Engine): who is in the band is the players' to say, so they are picked. (The card has the ability itself.)
+    .replace(/\b(?:all|attacking) creatures banded with (?:it|this \w+) (?=gain\b)/i, () => { perm._nonTargetingSelection = true; return 'Any number of other target attacking creatures you control '; })
+    // "Remove all attacking creatures from combat and untap them. … Each of those creatures attacks that combat if able. They can't attack you or
+    // planeswalkers you control that combat" (Illusionist's Gambit): those attacking as it resolved.
+    .replace(/\bRemove all (attacking creatures) from combat and untap them\. (After [^.]*\. )Each of those creatures attacks that combat if able\. They (can't attack you or planeswalkers you control) that combat\b/i,
+      'Remove them from combat. $2All $1 attack this combat if able. All $1 $3 this combat')
+    // "When this creature dies, return it to the battlefield. It's an Aura enchantment with enchant creature you control and "…," and it loses all
+    // other abilities" (Bronzehide Lion), "… and "…" Harold and Bob loses all other abilities": the card itself, as the Licids do it.
+    .replace(/\breturn it to the battlefield\. It's (an Aura enchantment with enchant (\w+(?: you control)?)) and "([^"]+?)[,.]?"\.? ?(?:(?:and it|this \w+) loses all other abilities\b)?/i,
+      (_, aura, what, has) => `this creature loses all other abilities and becomes ${aura}. This Aura gains "${has}." Attach it to target ${what}`)
     // "Count the number of permanents. If the number is odd, … If the number is even, …" (Chaos Moon): counted once, now.
     .replace(/\bcount (the number of permanents)\. If the number is (odd|even)\b([^\n]*?)\bIf the number is (odd|even)\b/i, (_, what, a, mid, b) => `count them. If ${what} is ${a}${mid}If ${what} is ${b}`)
     // "Exile the top card of your library. If it's a creature card, this creature gets +X/+Y …, where X is the exiled creature card's power and
@@ -1213,8 +1247,8 @@ function _nameTheGroupMeant(text, perm) {
       return `until end of turn, up to ${Math.max(2, n)} target creatures you control each get ${pt} for each creature chosen before it`;
     })
     // "Choose exactly two creatures you control. You draw X cards and the chosen creatures get +X/+X and gain trample" (Spry and Mighty).
-    .replace(/\bChoose exactly two creatures you control\. You draw X cards and the chosen creatures get\b/i,
-      () => { perm._nonTargetingSelection = true; return 'You draw X cards. Two target creatures you control each get'; })
+    .replace(/\bChoose exactly two creatures you control\. You draw (X|\d+) cards and the chosen creatures get\b/i,
+      (_, x) => { perm._nonTargetingSelection = true; return `You draw ${x} cards. Two target creatures you control each get`; })
     // "You may suspect one of the other creatures" (Frantic Scapegoat): one of those that entered, which is no target.
     .replace(/\bsuspect one of the other creatures\b/i, () => { perm._nonTargetingSelection = true; return 'suspect another target creature you control'; })
     // "Gain control of that creature until end of turn. If it's your turn, untap that creature and it gains haste" (Loki, God of Lies).

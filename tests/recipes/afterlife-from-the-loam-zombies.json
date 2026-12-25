@@ -1,0 +1,69 @@
+{
+ "name": "Afterlife from the Loam — the cards put onto the battlefield are Zombies too",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Afterlife from the Loam",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [
+     "G"
+    ],
+    "subtypes": [
+     "Bear",
+     "Zombie"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Afterlife from the Loam"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Runeclaw Bear"
+   ]
+  }
+ ]
+}

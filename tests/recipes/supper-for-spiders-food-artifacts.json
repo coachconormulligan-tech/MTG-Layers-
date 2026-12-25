@@ -1,0 +1,74 @@
+{
+ "name": "Supper for Spiders — Food artifacts with the ability, and no creatures any more",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. \"They are Food artifacts\" with no \"in addition\" takes the other types away.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Supper for Spiders",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Artifact"
+    ],
+    "subtypes": [
+     "Food"
+    ],
+    "abilities": [
+     "{2}, {T}, Sacrifice this card: You gain 3 life"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Supper for Spiders"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Runeclaw Bear"
+   ]
+  }
+ ]
+}

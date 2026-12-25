@@ -1,0 +1,67 @@
+{
+ "name": "Urza's Engine — the creatures in its band gain trample",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Urza's Engine",
+   "as": "c"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@c"
+   ]
+  },
+  {
+   "fire": "@c",
+   "activated": 2,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Trample"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Urza's Engine (activated)"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

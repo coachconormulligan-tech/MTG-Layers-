@@ -1,0 +1,82 @@
+{
+ "name": "The Super Hero Civil War — two creatures with total mana value 6 or less",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. \"With total mana value\" was no filter word, so the list was empty. What one pick leaves of the 6 bounds the other.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p2"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d",
+   "controller": "p2"
+  },
+  {
+   "add": "The Super Hero Civil War",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@c",
+    0,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Shivan Dragon",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "The Super Hero Civil War",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Hill Giant",
+    "Runeclaw Bear",
+    "Shivan Dragon"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "The Super Hero Civil War",
+    "kind": "multi",
+    "pick": 1
+   },
+   "are": [
+    "Runeclaw Bear"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "name": "Old-Growth Troll — once it has died it is an Aura, and the enchanted Forest has both abilities",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Mountain",
+   "as": "m"
+  },
+  {
+   "add": "Old-Growth Troll",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@f"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Old-Growth Troll",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Aura"
+    ]
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": [
+     "{T}: Add {G}.",
+     "{T}: Add {G}{G}",
+     "{1}, {T}, Sacrifice this card: Create a tapped 4/4 green Troll Warrior creature token with trample."
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Old-Growth Troll (trigger)"
+   },
+   "are": [
+    "Forest"
+   ]
+  }
+ ]
+}

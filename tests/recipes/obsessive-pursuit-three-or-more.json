@@ -1,0 +1,49 @@
+{
+ "name": "Obsessive Pursuit — three or more sacrificed this turn, so lifelink",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. \"If X is three or more\" was never true: X is not on the board, so it is asked.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Obsessive Pursuit",
+   "as": "c"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Lifelink"
+    ]
+   }
+  }
+ ]
+}

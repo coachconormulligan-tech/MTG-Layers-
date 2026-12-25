@@ -1,0 +1,53 @@
+{
+ "name": "Trial of Agony — the other of the opponent's two creatures can't block",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. The list offered your own creatures too.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Trial of Agony",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Trial of Agony"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  }
+ ]
+}

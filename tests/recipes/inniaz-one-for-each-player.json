@@ -1,0 +1,100 @@
+{
+ "name": "Inniaz, the Gale Force — each player gets a permanent of the player to their right",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. Fired once for each player; the permanent is chosen and is no target.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Sol Ring",
+   "as": "a"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Slippery Bogle",
+   "as": "x",
+   "controller": "p3"
+  },
+  {
+   "add": "Inniaz, the Gale Force",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 2,
+   "asEach": [
+    "t1",
+    "t2",
+    "t3"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t1",
+    "@x"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t2",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t3",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Slippery Bogle",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_2"
+   }
+  },
+  {
+   "perm": "Inniaz, the Gale Force",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Inniaz, the Gale Force (trigger) for Player 2"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  }
+ ]
+}

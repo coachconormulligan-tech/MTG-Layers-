@@ -1,0 +1,61 @@
+{
+ "name": "Shilgengar, Sire of Famine — the creatures it returns are Vampires too",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Shilgengar, Sire of Famine",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "activated": 2,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [
+     "Bear",
+     "Vampire"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  }
+ ]
+}

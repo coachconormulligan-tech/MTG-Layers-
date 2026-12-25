@@ -1305,7 +1305,7 @@ function subjectParts(text, m, a, v) {
     if (!kind) { sing = _ownSingular(w); kind = _subtypeOf(sing); }
     if (!kind) { sing = singularizeCreatureType(w); kind = _subtypeOf(sing); }
     if (!kind && /s$/.test(w)) { sing = w.slice(0, -1); kind = _subtypeOf(sing); }
-    if (!kind) return;
+    if (!kind || /\bthis $/i.test(text.slice(0, x.index))) return;   // ("this Vehicle" is the card itself, whatever word is written)
     const plural = sing !== w;
     const to = S_SUB_TO[kind].filter(t => !text.includes(t)).map(t => !plural ? t : _subtypeOf(t) === 'creatureTypes' ? pluralizeCreatureType(t) : t + 's');
     if (to.length) parts.push({ k: 'subtype', what: w, a: x.index, b: x.index + w.length, to, sing, kind, S });
@@ -3055,7 +3055,7 @@ function answerAndPick(p) {
   let missed = false;
   for (let i = 1; i <= 6; i++) if (p['additionalCostLabel' + (i > 1 ? i : '')]) Battlefield.setAdditionalCostPaid(p.id, true, i);
   if (p._targetsOpponentPlayer) Battlefield.setTargetOpponent(p.id, Battlefield.players[1].id);
-  if (p._targetsChosenPlayer) Battlefield.setTargetPlayer(p.id, Battlefield.players[1].id);
+  if (p._targetsChosenPlayer && !p._targetPlayerId) Battlefield.setTargetPlayer(p.id, Battlefield.players[1].id);
   Battlefield._invalidate();
   const { kind, slots, maxTargets } = getTargetPickerKind(p.id, Battlefield.getAllFinalStates().get(p.id));
   const used = new Set(), mine = (id) => (Battlefield.getPermById(id) || {}).controller === 'player_0';
@@ -3097,7 +3097,45 @@ const OUTCOMES = [
       const mine = re && got.find(([, st]) => st.controller === 'player_0');
       return mine ? mine[1].name + ' has it' : [...before.values()].some(has) ? 'it was there without the sentence' : true;
     } },
+  // "Put those cards onto the battlefield …. They're black Zombies …" (Ghouls' Night Out): the player adds the cards, then says which they are.
+  { what: 'cards put onto the battlefield', firedOnly: true,
+    re: /\b(?:put|return)\b(?![^.]*\bface down\b)(?:[^.]*?\b(?:cards?|those \w+|them)\b[^.]*\b(?:on)?to the battlefield\b| onto the battlefield\b[^.]*?\bcards\b)(?![^.]*\bface down\b)[^.]*\.\s+(?:(?!They\b|Those\b)[^.\n]*\bput onto the battlefield this way\.\s+)?(?:They|Those \w+)(?:'re| are| become| gain)\b/i,
+    holds: ({ before, after, m, picked, row }) => {
+      if (!picked.length) return 'no pick stands for them';
+      const said = (id) => JSON.stringify([after.get(id), before.get(id)].map(s => s && [s.types, s.subtypes, s.colors, s.abilities, s.traits, s.power, s.toughness, s.controller]).map(String));
+      const changed = [...after.keys()].filter(id => id !== 'card' || !row.isSpell).filter(id => { const [x, y] = JSON.parse(said(id)); return x !== y; });
+      const left = picked.find(id => !changed.includes(id)), other = changed.find(id => !picked.includes(id));
+      if (left != null) return after.get(left).name + ' is picked and stays as it was';
+      if (other != null) return after.get(other).name + ' changes unpicked';
+      return /\bunder your control\b/i.test(m[0]) && picked.some(id => before.get(id).controller !== 'player_0') ? "an opponent's is offered" : true;
+    } },
+  // Wordings that once reached nobody, each with a group or permanent only its own words name (memory: project_leftovers_named_by_their_own_words):
+  // whatever the site's pickers were given, somebody must change, and with no one of theirs attacking no one but a pick or the group.
+  { what: 'reaches somebody', firedOnly: true,
+    re: /\bcreatures banded with\b|\bthat hasn't been phased out with this\b|\battacks the monarch this turn\b|\band the other can't\b|\bThey get an additional\b[^.]*\bunless any player\b|\bcontrolled by the player to their right\b|\ball creatures named [^.]*, then an opponent gains control\b|\bEach of those creatures attacks that combat\b|\btarget player controls get [^.]* and gain all creature types\b|\bIt's an Aura enchantment with enchant (?=creature|\w+)|\btap all attacking creatures\. Those creatures don't untap\b/i,
+    setUp: (m) => {
+      Battlefield.setTurnPlayer(/\bthat combat\b/i.test(m[0]) ? Battlefield.players[1].id : Battlefield.players[0].id);
+      for (const id of witnessIds) { const p = Battlefield.getPermById(id); if (p && (p.printedTypes || []).includes('Creature') && !(p.traits || []).includes('Attacking')) Battlefield.toggleAttacking(id); }
+      Battlefield.players[0].gameState.currentLife = 5; Battlefield._invalidate();
+    },
+    holds: ({ before, after, picked, row }) => {
+      const key = (s) => s && String(JSON.stringify([s.types, s.subtypes, s.colors, s.abilities, (s.traits || []).filter(t => !/^(attacking|blocking)$/i.test(t)), s.power, s.toughness, s.controller]));
+      const gone = picked.find(id => (Battlefield.getPermById(witnessIds[id]) || {}).phasedOut);
+      return gone != null || [...after.keys()].some(id => (id !== 'card' || !row.isSpell) && key(after.get(id)) !== key(before.get(id))) ? true : 'nobody changes';
+    } },
 ];
+/* A spell set up after it was cast is judged as if cast on that board: who was attacking then (Illusionist's Gambit) is read off its cast states. */
+function recast(spell) {
+  if (!spell || !spell._castStates) return;
+  Battlefield._invalidate();
+  spell._castStates = new Map([...Battlefield.getAllFinalStates()].filter(([id]) => id !== spell.id).map(([id, st]) => [id, snapshotState(st)]));
+  // ("Remove all attacking creatures from combat": the player has done so by now, so only the cast states still say who they were.)
+  if (/\bremove all attacking creatures from combat\b/i.test(spell.scryfallData && spell.scryfallData.oracle_text || spell.oracleText || '')) {
+    for (const p of Battlefield.permanents) if (p.traits) p.traits = p.traits.filter(t => t !== 'Attacking');
+  }
+  Battlefield._invalidate();
+}
+
 function outcomeFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
   const entries = OUTCOMES.filter(e => e.re.test(W));
@@ -3127,7 +3165,7 @@ function outcomeFace(card, faceIndex) {
           (c.printedSubtypes || []).includes('Aura') ? Battlefield.setTarget(c.id, on.includes(witnessIds[0]) ? witnessIds[0] : on[0])
             : Battlefield.applyEquipAttachment(c.id, (Battlefield.extractActivatedAbilities(c.printedAbilities || []).find(a => a.isEquip) || {}).index ?? 0, witnessIds[0]);
         }
-        if (e.setUp) e.setUp(m, c);
+        if (e.setUp) { e.setUp(m, c); recast(c); }
         Battlefield._invalidate();
         return c;
       };
@@ -3205,7 +3243,7 @@ function requirementFace(card, faceIndex) {
     };
     if (isSpell) {
       const base = addCard(withOracle(card, faceIndex, W), faceIndex, true), modes = base.modalModeTexts || [];
-      setUp(W, null);
+      setUp(W, null); recast(base);
       if (!modes.length) judge('spell', W, read(base));
       modes.forEach((t, i) => {
         if (!RULE_SENTENCE.test(t)) return;
@@ -3408,7 +3446,7 @@ function insteadParts(text) {
     if (pt && /\bbecomes?\b.*\bbase power and toughness \d+\/\d+/i.test(prev)) B = prev.replace(/\bbase power and toughness \d+\/\d+/i, 'base power and toughness ' + pt[1]).replace(/\.$/, '');
     B = B.charAt(0).toUpperCase() + B.slice(1);
     if (!/\buntil\b/i.test(B) && /\buntil end of turn\b/i.test(prev)) B += ' until end of turn';
-    return { cond, first: ss[k - 1], A: [...ss.slice(0, k), ...ss.slice(k + 1)].join('\n'), B: [...ss.slice(0, k - 1), B + '.', ...ss.slice(k + 1)].join('\n') };
+    return { cond, first: ss[k - 1], A: [...ss.slice(0, k), ...ss.slice(k + 1)].join('\n'), B: [...ss.slice(0, k - 1), B.replace(/^only (\w)/i, (_, c) => c.toUpperCase()) + '.', ...ss.slice(k + 1)].join('\n') };
   }
   return null;
 }
@@ -3629,7 +3667,7 @@ function xFace(card, faceIndex) {
         const said = amountOf(text) || amountOf(ab.fullText || '');
         fireAbility(c, ab, kind, text, states, null, (p) => {
           if (!p) return;
-          const left = X_SHOWS.test(noTokens(p.oracleText || '')), read = Battlefield.effects.some(e => e.sourceId === p.id && e.params && (e.params.forEachDesc || e.params.ptFactor || e.params.charBoost));
+          const left = X_SHOWS.test(noTokens(p.oracleText || '')), read = Battlefield.effects.some(e => e.sourceId === p.id && e.params && (e.params.forEachDesc || e.params.ptFactor || e.params.charBoost || e.params.fromRollResults));
           if (p.hasXValue) row(kind, text, said || 'X', !!said && !AMOUNT_UNSEEN.test(said), 'the site asks for X, though the board shows it');
           else row(kind, text, said || 'X', left && !read, 'X is neither counted nor asked for');
         });

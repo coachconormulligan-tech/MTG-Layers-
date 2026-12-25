@@ -1,0 +1,73 @@
+{
+ "name": "Shields of Velis Vel — every creature of the chosen player has all creature types",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. The creature types went to one target that nobody could pick.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p2"
+  },
+  {
+   "add": "Shields of Velis Vel",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@s",
+    "p2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "toughness": 4,
+    "subtypes": {
+     "$includes": [
+      "Elf",
+      "Goblin"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "toughness": 3,
+    "subtypes": {
+     "$includes": [
+      "Elf",
+      "Goblin"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "toughness": 2,
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  }
+ ]
+}

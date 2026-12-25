@@ -1,0 +1,68 @@
+{
+ "name": "Bronzehide Lion — once it has died it is an Aura on your creature, with that ability only",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. Firing the death trigger gave every creature indestructible.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Bronzehide Lion",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bronzehide Lion",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Aura"
+    ],
+    "abilities": [
+     "Enchant creature you control",
+     "{G}{W}: Enchanted creature gains indestructible until end of turn."
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Bronzehide Lion (trigger)"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "name": "Clinging Mists — above 5 life nothing stays tapped",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. The fateful hour condition was read for the tapping only, so \"Those creatures don't untap\" held at any life.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "add": "Clinging Mists",
+   "as": "s",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Attacking"
+    ]
+   }
+  }
+ ]
+}

@@ -358,17 +358,26 @@ const _THEY_CHOSEN_ANTECEDENT_RE = /^choose\s+(any number of|up to \w+|two|three
 // Cards put onto the battlefield: [1] how many (when they were targeted), [2] their type.
 const _THEY_MOVED_CARDS_RE = /\b(?:(up to \w+|any number of|two|three|four|five|six|x)\s+target\s+|each\s+|any number of\s+|an?\s+)(?:[\w-]+\s+)?(creature|land|artifact|enchantment|planeswalker|permanent)(?:\s+and\/or\s+[\w-]+\s+\w+)?\s+cards?\b[^.]*\b(?:on)?to the battlefield\b/i;
 // The pick that stands for the cards a sentence put onto the battlefield, or null.
-// noun is the demonstrative's own ("those lands"), when it had one.
-function _theyMovedCardsSubject(prev, noun) {
+// noun is the demonstrative's own ("those lands"), when it had one; before is the text in front of the sentence.
+function _theyMovedCardsSubject(prev, noun, before) {
   if (/\bcreates?\b|\btokens?\b/i.test(prev)) return null;
+  // (Those that came under your control are among your permanents: CR 110.2.)
+  const yours = _enteredUnderYourControl(prev) ? ' you control' : '';
   const m = prev.match(_THEY_MOVED_CARDS_RE);
-  if (!m) return null;
+  if (!m) {
+    // "Put all creature cards from all graveyards onto the battlefield" (Grimoire of the Dead), "Put those cards onto the battlefield" /
+    // "Return each of them to the battlefield" of cards a sentence before named (Ghouls' Night Out, The War in Heaven): any number. Cards
+    // put there face down have no qualities to give (Cybership).
+    if (!/\b(?:put|return)s?\b(?=[^.]*\b(?:all|those|them|each)\b)[^.]*\b(?:on)?to the battlefield\b/i.test(prev) || /\bface down\b/i.test(prev)) return null;
+    const named = [...`${before || ''} ${prev}`.matchAll(/\b(creature|land|artifact|enchantment|planeswalker|permanent)\s+cards?\b/gi)].pop();
+    return named ? `any number of target ${(noun || named[1]).toLowerCase().replace(/s$/, '')}s${yours}` : null;
+  }
   // Cards of several kinds ("up to one target artifact card, up to one target enchantment card,
   // and …" — Relive the Past) are any number of permanents.
   const mixed = /and\/or/i.test(m[0]) || (prev.match(/\btarget\b/gi) || []).length > 1;
   const count = m[1] && !mixed && !/\bx$/i.test(m[1]) ? m[1].toLowerCase() : 'any number of';
   const kind = mixed ? 'permanent' : (noun || m[2]).toLowerCase().replace(/s$/, '');
-  return `${count} target ${kind}s`;
+  return `${count} target ${kind}s${yours}`;
 }
 // (A count already substituted for X — "2 target creatures" — is a count like any other, and
 // the phrase ends where the sentence's own verb starts: "… can't be blocked this turn".)
@@ -469,7 +478,7 @@ function _resolveTheyPronoun(text) {
       // "Those creatures gain …" / "Each of those creatures gains …" (Cauldron Haze) read as "they".
       // "Each of them gets …" (Hope and Glory), "Those permanents are 4/4 creatures in addition …".
       const demo = sentences[i].match(/^(?:(?:until [^,.]+|if [^,.]+),\s*)?(?:each of )?those\s+(\w+)\s/i);
-      const asThey = sentences[i]
+      let asThey = sentences[i]
         .replace(/^((?:until [^,.]+|if [^,.]+),\s*)?those\s+\w+\s+(?=(?:each\s+)?(?:gain|get|have|become)\b|are\s[^.]*\bin addition to their other\b)/i, '$1they ')
         .replace(/^((?:until [^,.]+|if [^,.]+),\s*)?each of (?:those\s+\w+|them)\s+(gain|get|ha|become)(?:s|ve)\b/i,
           (_, lead, v) => `${lead || ''}they each ${v.toLowerCase() === 'ha' ? 'have' : v}`)
@@ -477,6 +486,13 @@ function _resolveTheyPronoun(text) {
         // awakening counter on it. They're still lands." (Liege of the Tangle) as well.
         .replace(/^((?:until [^,.]+|if [^,.]+),\s*)?each of (?:those\s+\w+|them)\s+is\s+(?=an?\s[^.]*\bin addition to its other\b|an?\s+\d+\/\d+\s[^.]*\bcreature\b)/i,
           (_, lead) => `${lead || ''}they each are `);
+      // "They're black Zombies in addition to their other colors and types and they gain decayed" (Ghouls' Night Out), "They are Food artifacts
+      // with "…"" (Supper for Spiders: the card says they lose their other types), of cards the sentence before put onto the battlefield.
+      if (/^(?:they(?:'re| are)|those \w+ are)\s/i.test(asThey) && _theyMovedCardsSubject(sentences[i - 1], null, sentences.slice(0, i - 1).join(' '))) {
+        asThey = asThey.replace(/^(?:they're|those \w+ are)\b/i, 'they are').replace(/\btypes and they (?=gain\b)/i, 'types and ')
+          .replace(/^they are (?=[^"]*\bwith ")/i, 'they become ')
+          .replace(/^they are (goaded) for the rest of the game\b/i, 'they become $1');
+      }
       const m = asThey.match(_THEY_SUBJECT_RE);
       if (!m || (/^are$/i.test(m[3]) && !/\bin addition to (?:its|their) other\b/i.test(asThey) &&
         !/\bthey each are an?\s+\d+\/\d+\s[^.]*\bcreature\b/i.test(asThey))) continue;
@@ -484,7 +500,7 @@ function _resolveTheyPronoun(text) {
       let subject = null, verb = m[3], separate = null;
       for (let j = i - 1; j >= 0 && !subject; j--) {
         const prev = sentences[j];
-        const moved = _theyMovedCardsSubject(prev, demo && demo[1]);
+        const moved = _theyMovedCardsSubject(prev, demo && demo[1], sentences.slice(0, j).join(' '));
         if (moved) { subject = moved + (m[2] ? ' each' : ''); break; }
         if (_THEY_NEW_OBJECT_RE.test(prev)) break;
         const chosen = prev.trim().match(_THEY_CHOSEN_ANTECEDENT_RE);
@@ -1416,7 +1432,8 @@ function _subjectBeforeClause(text) {
 }
 
 function buildAppliesToFromText(filterText) {
-  filterText = _subjectBeforeClause(filterText);
+  // (The "and" of "with a power and toughness sticker on it", Lineprancers, joins no two groups.)
+  filterText = _subjectBeforeClause(filterText).replace(/\bpower and toughness (?=stickers?\b)/gi, 'P/T ');
   // "Creatures opponent #2 controls" (Orzhov Advokist, as the parser writes "that player" of each one asked about).
   const _nthOpp = /^\s*(.+?)\s+opponent #(\d) controls\b/i.exec(filterText);
   if (_nthOpp) {
@@ -2430,10 +2447,10 @@ function _buildAppliesToFromTextInner(filterText) {
   // --- Sticker filters (CR 123): "another target creature with a name sticker on it"
   // (Sword-Swallowing Seraph), "permanents you control with an art sticker" (Roxi), "target
   // creature card with a sticker on it" (Scampire). A kind of sticker or any. ---
-  const stickerFilter = f.match(/^(.+?)\s+with\s+(?:a|an|one or more)\s+(?:(name|art|ability|power and toughness)\s+)?stickers?(?:\s+on\s+(?:it|them|(?:target|that|those)\s+\w+))?$/);
+  const stickerFilter = f.match(/^(.+?)\s+with\s+(?:a|an|one or more)\s+(?:(name|art|ability|p\/t)\s+)?stickers?(?:\s+on\s+(?:it|them|(?:target|that|those)\s+\w+))?(\s+other than .+)?$/);   // ("… other than Lineprancers")
   if (stickerFilter) {
-    const kind = { name: 'name', art: 'art', ability: 'ability', 'power and toughness': 'pt' }[stickerFilter[2] || ''] || null;
-    return narrowed(stickerFilter[1], p => (p.stickers || []).some(s => !kind || s.kind === kind),
+    const kind = { name: 'name', art: 'art', ability: 'ability', 'p/t': 'pt' }[(stickerFilter[2] || '').toLowerCase()] || null;
+    return narrowed(stickerFilter[1] + (stickerFilter[3] || ''), p => (p.stickers || []).some(s => !kind || s.kind === kind),
       `with ${stickerFilter[2] ? 'a ' + stickerFilter[2] + ' sticker' : 'a sticker'}`);
   }
 

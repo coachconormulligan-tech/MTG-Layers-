@@ -382,7 +382,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     for (const eff of effects) {
       if (_onlyInModes && eff.modalModeIndex !== undefined && !_count(_modeTexts[eff.modalModeIndex])) continue;
       // (Not a mass copy: Sakashima's Will's "target opponent" is its other mode.)
-      if (eff.scope === 'global' &&!(eff.params && (eff.params.mutualSwap || eff.params.opponentGetsControl || eff.params.massCopy))) {
+      if (eff.scope === 'global' && !eff._targetPlayerControl && !(eff.params && (eff.params.mutualSwap || eff.params.opponentGetsControl || eff.params.massCopy))) {
         eff._targetsOpponentPlayer = true;
         if (chosen) eff._targetOpponentPlayerId = chosen;
         tagged = true;

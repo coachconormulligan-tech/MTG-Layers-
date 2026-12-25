@@ -1,0 +1,64 @@
+{
+ "name": "Okoye, Mighty and Adored — the creature that attacked the monarch gains both",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Okoye, Mighty and Adored",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@t",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Double strike",
+     "Trample"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Okoye, Mighty and Adored",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

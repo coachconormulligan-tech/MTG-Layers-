@@ -1,0 +1,68 @@
+{
+ "name": "Gisa, Glorious Resurrector — the creatures it put onto the battlefield gain decayed",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Gisa, Glorious Resurrector",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "s"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Decayed"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Gisa, Glorious Resurrector (trigger)"
+   },
+   "are": [
+    "Gisa, Glorious Resurrector",
+    "Grizzly Bears",
+    "Runeclaw Bear"
+   ]
+  }
+ ]
+}

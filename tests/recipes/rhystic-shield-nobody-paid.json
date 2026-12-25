@@ -1,0 +1,48 @@
+{
+ "name": "Rhystic Shield — nobody paid, so +0/+3",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. \"They get an additional … unless any player pays\" was dropped.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Rhystic Shield",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@s",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "toughness": 3
+   }
+  }
+ ]
+}

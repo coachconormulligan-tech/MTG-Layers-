@@ -1,0 +1,56 @@
+{
+ "name": "The Naked Time — chapter II: the creatures that entered gain haste",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "The Naked Time",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@c",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

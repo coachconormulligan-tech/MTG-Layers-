@@ -1,0 +1,38 @@
+{
+ "name": "Ferris Wheel — the chosen creature phases out",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Ferris Wheel",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "phasedOut": true
+   }
+  }
+ ]
+}

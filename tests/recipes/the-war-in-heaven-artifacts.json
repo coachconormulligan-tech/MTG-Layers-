@@ -1,0 +1,77 @@
+{
+ "name": "The War in Heaven — the creatures chapter III returns are artifacts too",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "The War in Heaven",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@c",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature",
+     "Artifact"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "types": [
+     "Creature"
+    ]
+   }
+  }
+ ]
+}

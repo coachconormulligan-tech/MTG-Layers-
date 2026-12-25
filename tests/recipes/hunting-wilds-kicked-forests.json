@@ -1,0 +1,86 @@
+{
+ "name": "Hunting Wilds — kicked, the Forests it found become 3/3 green creatures with haste",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. It reached every permanent the parser could not name, so nobody. The Forests are picked, up to two.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Forest",
+   "as": "f2"
+  },
+  {
+   "add": "Mountain",
+   "as": "m"
+  },
+  {
+   "add": "Hunting Wilds",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@s",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Hunting Wilds"
+   },
+   "are": [
+    "Forest A",
+    "Forest B"
+   ]
+  },
+  {
+   "perm": "Forest A",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "types": {
+     "$includes": [
+      "Creature",
+      "Land"
+     ]
+    },
+    "colors": [
+     "G"
+    ],
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest B",
+   "final": {
+    "types": [
+     "Land"
+    ]
+   }
+  },
+  {
+   "perm": "Mountain",
+   "final": {
+    "types": [
+     "Land"
+    ]
+   }
+  }
+ ]
+}

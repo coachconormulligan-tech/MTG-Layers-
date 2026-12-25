@@ -828,8 +828,13 @@ function _multiTargetCandidates(sourceId, slotIndex) {
       if (p) takenBy.add(ctrlOf(p));
     });
   }
+  // "… with total mana value 6 or less" (The Super Hero Civil War, _picksTotal): what the other pickers leave of it.
+  const total = sourcePerm && sourcePerm._picksTotal;
+  const amountOf = (id) => { const st = lookupState(id) || {}; return Number(total.of === 'mana value' ? st.manaValue : st[total.of]) || 0; };
+  const left = total ? total.max - currentTargetIds.reduce((sum, id, i) => sum + (id && i !== slotIndex ? amountOf(id) : 0), 0) : 0;
   const candidates = [];
   for (const t of targets) {
+    if (total && t.id !== currentVal && amountOf(t.id) > left) continue;
     if (t.id !== currentVal && takenBy.has(ctrlOf(t))) continue;
     if (opponentControlRequired && t.id !== currentVal && ctrlOf(t) === sourceCtrl) continue;
     const fs = lookupState(t.id);

@@ -1,0 +1,83 @@
+{
+ "name": "Dinosaur Headdress — the equipped creature is a copy of the chosen card it was crafted with",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. \"The last chosen card\" made no effect; the copy picker lists the cards exiled with it.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Paleontologist's Pick-Axe",
+   "as": "c"
+  },
+  {
+   "call": [
+    "flipCard",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Shivan Dragon"
+   ]
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Serra Angel"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_1",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@b"
+   ]
+  },
+  {
+   "copyFromZone": [
+    "@c",
+    "Shivan Dragon"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "subtypes": [
+     "Dragon"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Dinosaur Headdress",
+    "kind": "copy"
+   },
+   "are": [
+    "Shivan Dragon"
+   ]
+  }
+ ]
+}

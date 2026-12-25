@@ -1,0 +1,83 @@
+{
+ "name": "Ghouls' Night Out — the cards put onto the battlefield are picked: black Zombies with decayed",
+ "notes": "Memory: project_leftovers_cards_put_onto_the_battlefield_2026-12-24. \"They're\" and \"They're … and they gain\" were not read after \"Put those cards onto the battlefield\".",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Ghouls' Night Out",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [
+     "G",
+     "B"
+    ],
+    "subtypes": [
+     "Bear",
+     "Zombie"
+    ],
+    "abilities": [
+     "Decayed"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ],
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "subtypes": [
+     "Giant"
+    ],
+    "abilities": []
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Ghouls' Night Out"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Runeclaw Bear"
+   ]
+  }
+ ]
+}

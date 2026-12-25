@@ -1,0 +1,67 @@
+{
+ "name": "Icatian Skirmishers — the creatures in its band are picked",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. The board does not know who is in a band.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Icatian Skirmishers",
+   "as": "c"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@c"
+   ]
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@t",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "First strike"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Icatian Skirmishers (trigger)"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

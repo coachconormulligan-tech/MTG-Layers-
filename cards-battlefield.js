@@ -43,7 +43,7 @@ function _yourChoiceOfOptions(effectText) {
 
 /* What parseCardEffects writes on the permanent it reads (cards-parser.js, cards-parser-post.js, cards-text-utils.js): dropped before the other
    face of a turned card is parsed (_setFaceData), so nothing of the face it was is left. */
-const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', '_chosenPlayerNotYou', '_youControlRequired',
+const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_youControlRequired',
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalMinActive', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
@@ -723,7 +723,7 @@ const Battlefield = {
     // Strip "Activate only if/when/as …": enforced at fire time, not a continuous condition on the pseudo-perm's effects.
     parsedEffectText = parsedEffectText.replace(/\s*\.\s*Activate(?:\s+this\s+ability)?\s+only\s+[^.]+\.?\s*$/i, '');
     // "you may pay <anything>. If you do, <effect>": the cost is assumed paid, only the effect is parsed.
-    parsedEffectText = parsedEffectText.replace(/you may pay [^.]+\.\s*If you do,?\s*(?![^\n]*\bOtherwise,)/gi, '');
+    parsedEffectText = parsedEffectText.replace(/you may pay [^.]+\.\s*If you do(?:n't)?,?\s*(?![^\n]*\bOtherwise,)/gi, '');
 
     // The trigger condition (before the first comma) gives the subject type: "it" becomes "target Cat", not "target creature" ("another Cat attacks").
     let triggerSubject = 'creature'; // safe default
@@ -1214,10 +1214,13 @@ const Battlefield = {
         pseudoPerm._refPick = refPT.pick;
       }
     }
-    if (refBound || pseudoPerm._forPlayerId || becameEnchanted) {
+    // (Dack Fayden, Helping Hand: that opponent is who gets it, not whose it is.)
+    const toThatPlayer = pseudoPerm._forPlayerId && /^target opponent gains control of\b/i.test(effectText);
+    if (toThatPlayer) this.setTargetPlayer(pseudoPerm.id, pseudoPerm._forPlayerId);
+    if (refBound || (pseudoPerm._forPlayerId && !toThatPlayer) || becameEnchanted) {
       // Each target is bounded by the picked object's power at fire time, and a "for each opponent" ability's reflexive abilities target only
       // that opponent's permanents; both are read off the fire-time snapshot.
-      const pseudoId = pseudoPerm.id, forPlayerId = pseudoPerm._forPlayerId || null;
+      const pseudoId = pseudoPerm.id, forPlayerId = toThatPlayer ? null : pseudoPerm._forPlayerId || null;
       const within = (st, states) => {
         if (forPlayerId && st.controller !== forPlayerId) return false;
         // (One already picked stays the ability's, whatever became of the Aura.)
@@ -1386,6 +1389,17 @@ const Battlefield = {
         first = first || pseudo;
       }
       return first;
+    }
+    // "Each player gains control of a nonland permanent of your choice controlled by the player to their right" (Inniaz, the Gale Force): one
+    // ability for each player, the permanent among those of the player before them in turn order.
+    const n = this.players.length;
+    const passed = n > 1 && String(effectText || '').match(/^each player gains control of (an? [\w ]+?) of your choice controlled by the player to their right\b/i);
+    if (passed) {
+      return this.players.map((pl, i) => {
+        const pseudo = this._addAbilityPseudo(sourcePermId, abilityIdx, `Target player gains control of ${passed[1]}.`, fullText, 'trigger', firedAtStates, savedGuesses, { forPlayerId: this.players[(i + n - 1) % n].id });
+        if (pseudo) this.setTargetPlayer(pseudo.id, pl.id);
+        return pseudo;
+      })[0];
     }
     const pseudo = this._addAbilityPseudo(sourcePermId, abilityIdx, effectText, fullText, 'trigger', firedAtStates, savedGuesses);
     // (Not on a restore, which replays the pseudo-permanent alone: the card is already back.)
