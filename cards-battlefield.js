@@ -1621,14 +1621,13 @@ const Battlefield = {
     // "She's / it's / this card is a land named NAME"
     const landNameMatch = effectText.match(
       /\b(?:she|he|they|it|this card)\s*(?:'s|'re| is| are)?\s+a\s+land\s+named\s+([A-Z][\w'’-]*)/i);
-    if (!landNameMatch) return;
+    // ("Return it to the battlefield …. It's an enchantment", Enduring Innocence: the parser reads what it is; here it only becomes a new object.)
+    const returnsAs = /\breturn (?:it|them|this card) to the battlefield\b(?![^.]*\bface down\b)[^.]*\. (?:It's|They're) /.test(effectText);
+    if (!landNameMatch && !returnsAs) return;
     const imperative = !opts || opts.imperative !== false;
-    const newName = landNameMatch[1];
     // Optional granted ability inside quotes, e.g. gains "{T}: Add {C}."
     const grantMatch = effectText.match(/\bgains?\s+"([^"]+)"/i);
     const grantedAbility = grantMatch ? grantMatch[1].replace(/\s*\.\s*$/, '') : null;
-
-    pseudo._isBecomesLandTransform = true;
 
     if (imperative) {
       // Deselect from all targets: the permanent returns as a new object, so effects that targeted it, and targets it had chosen, are cleared.
@@ -1644,6 +1643,9 @@ const Battlefield = {
         sourcePerm.timestamp = newTs;
       }
     }
+    if (!landNameMatch) return;
+    pseudo._isBecomesLandTransform = true;
+    const newName = landNameMatch[1];
 
     const baseEff = (extra) => Object.assign({
       sourceId: pseudo.id,
@@ -2173,15 +2175,22 @@ const Battlefield = {
     if (choiceEffects.length) {
       this._invalidate();
       perm.chosenColor = color || null;
-      const code = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }[String(color || '').toLowerCase()];
+      const codes = _colorCodesOf(color), code = codes[0];
       for (const e of choiceEffects) {
-        e.params.colors = code ? [code] : [];
+        e.params.colors = [...codes];
         if (e.params.protectionChoice) e.params.protectionChoice.chosen = code || String(color || '').toLowerCase() === e.params.protectionChoice.or ? String(color).toLowerCase() : null;
         if (e._colorChoiceDesc) e.desc = code ? e._colorChoiceDesc.replace('. ', ` (${color}). `) : e._colorChoiceDesc;
       }
       return;
     }
     this._setChoice(permId, 'needsChosenColor', 'chosenColor', color);
+  },
+  /* The colors a copy has besides the copied card's (Higher Level Zone Monster): the permanent's own, not a choice of the card it copies. */
+  setCopyColors(permId, colors) {
+    const perm = this.getPermById(permId);
+    if (!perm) return;
+    this._invalidate();
+    perm.copyColors = colors || null;
   },
   /* Show the colour dropdown on a spell / fired ability whose effect has a colour to choose. */
   _flagColorChoice(perm, effects) {
@@ -2194,6 +2203,8 @@ const Battlefield = {
     const or = effects.map(e => (e.params && e.params.protectionChoice || {}).or).find(Boolean);
     if (or) perm.chosenColorOr = capitalizeFirst(or);
     perm.needsChosenColor = true;
+    // ("The color or colors of your choice", Scuttlemutt: chosenColor is then a list, "White, Red".)
+    perm.chosenColorMany = effects.some(e => e.params && e.params.colorChoiceMany);
     if (perm.chosenColor === undefined) perm.chosenColor = null;
   },
   setChosenCardName(permId, name) { this._setChoice(permId, 'needsChosenCardName', 'chosenCardName', name); },
@@ -2559,6 +2570,27 @@ const Battlefield = {
     if (!Object.values(perm.enteredWith).some(Boolean)) delete perm.enteredWith;
   },
 
+  /* What happened to a permanent this turn, which the board does not record, as far as a card on it asks: "Creatures you control that entered
+     this turn have double strike" (Deathleaper), "Each creature you control that you've put one or more +1/+1 counters on this turn has hexproof"
+     (Kid Loki). A switch in its menu each (Conor, 2026-12-24), offered while such a line is there or the mark is on, and gone with the turn. */
+  turnMarksOf(permId) {
+    const perm = this.getPermById(permId), states = this.getAllFinalStates(), st = states.get(permId);
+    if (!perm || !st) return [];
+    const on = perm.turnMarks || {}, lines = [...states.values()].flatMap(s => s.abilities || []);
+    return [['entered', 'Entered this turn', /\bthat entered(?: the battlefield)? this turn\b/i],
+      ['counters', 'Got +1/+1 counters this turn', /\bthat you've put (?:one or more|an?) \+1\/\+1 counters? on this turn\b/i]]
+      // (Not for a line that waits to be fired: its counters are put on by hand.)
+      .filter(([key, , re]) => on[key] || lines.some(l => re.test(l) && !/^(?:when|whenever|at|if)\b|:/i.test(_stripAbilityWord(l))))
+      .map(([key, label]) => ({ key, label, on: !!on[key] }));
+  },
+  setTurnMark(permId, key, on) {
+    const perm = this.getPermById(permId);
+    if (!perm) return;
+    this._invalidate();
+    perm.turnMarks = { ...perm.turnMarks, [key]: !!on };
+    if (!Object.values(perm.turnMarks).some(Boolean)) delete perm.turnMarks;
+  },
+
   /* Two creatures stay paired only while both are creatures on the battlefield under one player's control; once they are not, the pair is
      over (CR 702.95e). Run as the board is drawn, as syncCombat is. */
   syncPairs() {
@@ -2574,6 +2606,9 @@ const Battlefield = {
   /* Whose turn it is (one player at most; null for nobody's): the gameState flag "Your Turn".
      Combat that no longer holds is dropped (syncCombat). */
   setTurnPlayer(playerId) {
+    // (With another turn, nothing has entered or been given counters this turn: setTurnMark.)
+    const was = this.players.find(pl => pl.gameState && pl.gameState.isYourTurn);
+    if (was && was.id !== playerId) for (const p of this.permanents) delete p.turnMarks;
     for (const pl of this.players) if (pl.gameState) pl.gameState.isYourTurn = !!playerId && pl.id === playerId;
     this._invalidate();
     this.syncCombat();
@@ -4238,7 +4273,7 @@ const Battlefield = {
       owner: p.owner || 'player_0', controller: p.owner || 'player_0', isToken: !!p.isToken, isFaceDown: !!p.isFaceDown,
       // ("Tap up to one untapped creature you control" — Nihiloor — reads tapped off these.)
       tapped: !!p.tapped, traits: [...(p.traits || [])], counters: { ...(p.counters || {}) },
-      permId: p.id, attackingPlayerId: p.attackingPlayerId || null, blockingId: p.blockingId || null, pairedWith: p.pairedWith || null, ringBearerOf: p.ringBearerOf || null,
+      permId: p.id, attackingPlayerId: p.attackingPlayerId || null, blockingId: p.blockingId || null, pairedWith: p.pairedWith || null, ringBearerOf: p.ringBearerOf || null, turnMarks: p.turnMarks || null,
       isCommander: this.isCommander(p.id) || (this.getStack(p.id) || []).some(id => this.isCommander(id)),
       phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
     // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
@@ -4641,6 +4676,7 @@ const Battlefield = {
         pairedWith: p.pairedWith || undefined,
         ringBearerOf: p.ringBearerOf || undefined,
         enteredWith: p.enteredWith ? { ...p.enteredWith } : undefined,
+        turnMarks: p.turnMarks ? { ...p.turnMarks } : undefined,
         timesAttackedThisTurn: p.timesAttackedThisTurn || undefined,
         counters: { ...(p.counters || {}) },
         counterTimestamps: { ...(p.counterTimestamps || {}) },
@@ -4672,7 +4708,7 @@ const Battlefield = {
         additionalCostPaidMore: [3, 4, 5, 6].filter(n => p['additionalCostPaid' + n]),
         // (Its own choices, set aside while it is a copy; those it made as a copy are copyChoices.)
         chosenCreatureType: _ownFace(p).chosenCreatureType || null,
-        chosenColor: _ownFace(p).chosenColor || null,
+        chosenColor: _ownFace(p).chosenColor || null, copyColors: p.copyColors || undefined,
         chosenCardName: _ownFace(p).chosenCardName || null,
         copyChoices: this._copyChoicesOf(p),
         // Exile ids are reassigned in order on restore, so the chosen entry is saved by position.
@@ -4943,6 +4979,7 @@ const Battlefield = {
       // Apply chosen values (each re-parses effects from the original oracle text).
       if (r.chosenCreatureType) this.setChosenCreatureType(np.id, r.chosenCreatureType);
       if (r.chosenColor) this.setChosenColor(np.id, r.chosenColor);
+      if (r.copyColors) this.setCopyColors(np.id, r.copyColors);
       if (r.chosenCardName) this.setChosenCardName(np.id, r.chosenCardName);
       if (r.chosenLandType) this.setChosenLandType(np.id, r.chosenLandType);
       if (r.chosenCardType) this.setChosenCardType(np.id, r.chosenCardType);
@@ -4971,6 +5008,7 @@ const Battlefield = {
       // Stickers come back as they were.
       if (Array.isArray(r.stickers) && r.stickers.length) np.stickers = r.stickers.map(s => Object.assign({}, s));
       if (r.enteredWith) np.enteredWith = { ...r.enteredWith };
+      if (r.turnMarks) np.turnMarks = { ...r.turnMarks };
       // Counters drive P/T and keyword grants through synthetic effects — rebuild them.
       this._syncCounterEffects(np.id);
       if (r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;

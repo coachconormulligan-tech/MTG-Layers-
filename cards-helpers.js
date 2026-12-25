@@ -1232,6 +1232,12 @@ function _nameTheGroupMeant(text, perm) {
     // other abilities" (Bronzehide Lion), "… and "…" Harold and Bob loses all other abilities": the card itself, as the Licids do it.
     .replace(/\breturn it to the battlefield\. It's (an Aura enchantment with enchant (\w+(?: you control)?)) and "([^"]+?)[,.]?"\.? ?(?:(?:and it|this \w+) loses all other abilities\b)?/i,
       (_, aura, what, has) => `this creature loses all other abilities and becomes ${aura}. This Aura gains "${has}." Attach it to target ${what}`)
+    // "When Enduring Innocence dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment", "… return
+    // them to the battlefield. They're an artifact" (Tom, Bert, and William), "… It's a Spirit Detective" (Otherworldly Escort): the card itself,
+    // that and nothing else.
+    .replace(/\bif they were (an? \w+, return )them\b/i, 'if it was $1it')
+    .replace(/(\breturn (?:it|them|this card) to the battlefield(?![^.]*\bface down\b)[^.]*\. )(?:It's|They're|He's|She's) an? (?:(enchantment|artifact|land)|((?:[A-Z][\w'-]+ ?)+))(?=\.|$)/,
+      (_, lead, type, kinds) => `${lead}This card becomes ${/^[ae]/.test(type || '') ? 'an' : 'a'} ${type || kinds}`)
     // "Count the number of permanents. If the number is odd, … If the number is even, …" (Chaos Moon): counted once, now.
     .replace(/\bcount (the number of permanents)\. If the number is (odd|even)\b([^\n]*?)\bIf the number is (odd|even)\b/i, (_, what, a, mid, b) => `count them. If ${what} is ${a}${mid}If ${what} is ${b}`)
     // "Exile the top card of your library. If it's a creature card, this creature gets +X/+Y …, where X is the exiled creature card's power and

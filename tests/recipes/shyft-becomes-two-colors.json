@@ -1,0 +1,33 @@
+{
+ "name": "Shyft — it becomes the colors you choose",
+ "notes": "Memory: project_leftovers_color_or_colors_of_your_choice_2026-12-24. \"The color or colors of your choice\" offered one color. ",
+ "steps": [
+  {
+   "add": "Shyft",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@t",
+    "Black, Green"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Shyft",
+   "final": {
+    "colors": [
+     "B",
+     "G"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "name": "Deathleaper, Terror Weapon — your creatures marked as entered this turn have double strike",
+ "notes": "Memory: project_leftovers_marks_for_this_turn_2026-12-24. The board keeps no history of the turn, so the player marks the creatures in their menu (setTurnMark). ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p2"
+  },
+  {
+   "add": "Deathleaper, Terror Weapon",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setTurnMark",
+    "@b",
+    "entered",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setTurnMark",
+    "@r",
+    "entered",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setTurnMark",
+    "@c",
+    "entered",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setTurnMark",
+    "@g",
+    "counters",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Double strike"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Deathleaper, Terror Weapon",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  }
+ ]
+}

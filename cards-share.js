@@ -57,7 +57,7 @@ function _cardForLink(card, byId) {
 }
 
 const PICTURE_STATE_KEYS = ['counters', 'name', 'types', 'supertypes', 'subtypes', 'power', 'toughness', 'colors', 'abilities', 'oracleText', 'manaValue', 'manaCost', 'timesAttackedThisTurn',
-  'owner', 'controller', 'isToken', 'isFaceDown', 'tapped', 'traits', 'permId', 'attackingPlayerId', 'blockingId', 'pairedWith', 'ringBearerOf', 'isCommander'];
+  'owner', 'controller', 'isToken', 'isFaceDown', 'tapped', 'traits', 'permId', 'attackingPlayerId', 'blockingId', 'pairedWith', 'ringBearerOf', 'turnMarks', 'isCommander'];
 
 /* Each spell and fired ability keeps a picture of the board as it was (firedAtSnapshot, firedAtStates). In a link each permanent in it is written as
    what differs from the permanent of the board as its card prints it: `fill` false takes that away, true puts it back. Changes the board given. */

@@ -304,11 +304,21 @@ function setChosenLandType(permId, type) {
   _evalAndRender();
 }
 
+const CHOICE_COLORS = ['White', 'Blue', 'Black', 'Red', 'Green'];
+
+/* "The color or colors of your choice" (Scuttlemutt), chosen as "White, Red": a list for each color chosen, and one more for another. */
+function _colorListRows(permId, chosen, setter) {
+  const taken = chosen ? chosen.split(', ') : [];
+  return [...taken, null].slice(0, 5).map((c, i) => _pickSelectRow(i ? 'And:' : 'Color:', i ? 'Choose another color' : 'Choose a color or colors', `${setter}.bind(null, ${i})`, permId,
+    _plainOptions(CHOICE_COLORS.filter(x => x === c || !taken.includes(x)), c || ''))).join('');
+}
+
 /* Render a color dropdown for cards with "choose a color" */
 function renderChosenColorInput(perm) {
   const val = perm.chosenColor || '';
+  if (perm.chosenColorMany) return _colorListRows(perm.id, val, 'setChosenColorAt');
   return _pickSelectRow('Color:', 'Choose a color', 'setChosenColor', perm.id,
-    _plainOptions([...(perm.chosenColorOr ? [perm.chosenColorOr] : []), 'White', 'Blue', 'Black', 'Red', 'Green'], val));
+    _plainOptions([...(perm.chosenColorOr ? [perm.chosenColorOr] : []), ...CHOICE_COLORS], val));
 }
 
 /* Render a card type dropdown for cards with "choose a card type" (e.g. Serra's Emissary) */
@@ -405,6 +415,20 @@ function setChosenAbilities(permId, abilities) {
 
 function setChosenCardType(permId, type) {
   Battlefield.setChosenCardType(permId, type || null);
+  _evalAndRender();
+}
+
+/* The i-th of several colors; an empty choice takes it away. */
+function _colorListWith(chosen, i, color) {
+  const colors = chosen ? chosen.split(', ') : [];
+  colors.splice(i, 1, ...(color ? [color] : []));
+  return colors.join(', ');
+}
+function setChosenColorAt(i, permId, color) {
+  setChosenColor(permId, _colorListWith((Battlefield.getPermById(permId) || {}).chosenColor, i, color));
+}
+function setCopyColorAt(i, permId, color) {
+  Battlefield.setCopyColors(permId, _colorListWith((Battlefield.getPermById(permId) || {}).copyColors, i, color));
   _evalAndRender();
 }
 

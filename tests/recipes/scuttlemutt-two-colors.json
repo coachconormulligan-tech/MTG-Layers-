@@ -1,0 +1,62 @@
+{
+ "name": "Scuttlemutt — the color or colors of your choice: two of them",
+ "notes": "Memory: project_leftovers_color_or_colors_of_your_choice_2026-12-24. \"The color or colors of your choice\" offered one color. ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Scuttlemutt",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "activated": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@t",
+    "Red, White"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [
+     "W",
+     "R"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "colors": [
+     "R"
+    ]
+   }
+  },
+  {
+   "perm": "Scuttlemutt",
+   "final": {
+    "colors": []
+   }
+  }
+ ]
+}

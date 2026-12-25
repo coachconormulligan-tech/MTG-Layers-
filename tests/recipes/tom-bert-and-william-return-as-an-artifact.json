@@ -1,0 +1,41 @@
+{
+ "name": "Tom, Bert, and William — once they have died they are a legendary artifact",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. The card that returns itself is that and nothing else (_nameTheGroupMeant). ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Tom, Bert, and William",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tom, Bert, and William",
+   "final": {
+    "types": [
+     "Artifact"
+    ],
+    "supertypes": [
+     "Legendary"
+    ],
+    "subtypes": []
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature"
+    ]
+   }
+  }
+ ]
+}

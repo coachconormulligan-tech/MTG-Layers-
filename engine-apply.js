@@ -850,6 +850,7 @@ function applyEffect(state, effect, context) {
       for (const st of (P.addSubtypes || [])) _pushNew(state.subtypes, st, changes, `Added subtype "${st}" (copy exception)`);
       if (P.setTypes) state.types = [...P.setTypes];
       if (P.setColors) state.colors = [...P.setColors];
+      if (P.addColorsOfChoice) for (const c of _colorCodesOf((Battlefield.getPermById(effect.sourceId) || {}).copyColors)) _pushNew(state.colors, c, changes, `Added color "${c}" (copy exception)`);
       if (P.setPT) { state.power = P.setPT.power; state.toughness = P.setPT.toughness; }
       if (P.addAbilities && !opened) {
         // (Ahead of a Class's, leveler's or station card's lines: after them it would be a line of the last level.)

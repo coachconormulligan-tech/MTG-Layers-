@@ -1,0 +1,67 @@
+{
+ "name": "Higher Level Zone Monster — a copy with the colors chosen in addition, and a Clone of it has them too",
+ "notes": "Memory: project_leftovers_color_or_colors_of_your_choice_2026-12-24. \"The color or colors of your choice\" offered one color. The colors are the permanent's own (copyColors), part of its copy effect.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Higher Level Zone Monster",
+   "as": "t"
+  },
+  {
+   "copy": [
+    "@t",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setCopyColors",
+    "@t",
+    "Red, Black"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "k"
+  },
+  {
+   "copy": [
+    "@k",
+    "@t"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Higher Level Zone Monster A",
+   "final": {
+    "colors": [
+     "G",
+     "B",
+     "R"
+    ]
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "colors": [
+     "G",
+     "B",
+     "R"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [
+     "G"
+    ]
+   }
+  }
+ ]
+}

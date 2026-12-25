@@ -1,0 +1,41 @@
+{
+ "name": "Otherworldly Escort — once it has died it is a Spirit Detective and no Human",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. The card that returns itself is that and nothing else (_nameTheGroupMeant). ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Otherworldly Escort",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Otherworldly Escort",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Spirit",
+     "Detective"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  }
+ ]
+}

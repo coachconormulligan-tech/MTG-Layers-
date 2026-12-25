@@ -3099,7 +3099,8 @@ const OUTCOMES = [
     } },
   // "Put those cards onto the battlefield …. They're black Zombies …" (Ghouls' Night Out): the player adds the cards, then says which they are.
   { what: 'cards put onto the battlefield', firedOnly: true,
-    re: /\b(?:put|return)\b(?![^.]*\bface down\b)(?:[^.]*?\b(?:cards?|those \w+|them)\b[^.]*\b(?:on)?to the battlefield\b| onto the battlefield\b[^.]*?\bcards\b)(?![^.]*\bface down\b)[^.]*\.\s+(?:(?!They\b|Those\b)[^.\n]*\bput onto the battlefield this way\.\s+)?(?:They|Those \w+)(?:'re| are| become| gain)\b/i,
+    // ("If they were a creature, return them …", Tom, Bert, and William: the card itself, the next entry.)
+    re: /(?<!\bif they were an? \w+, )\b(?:put|return)\b(?![^.]*\bface down\b)(?:[^.]*?\b(?:cards?|those \w+|them)\b[^.]*\b(?:on)?to the battlefield\b| onto the battlefield\b[^.]*?\bcards\b)(?![^.]*\bface down\b)[^.]*\.\s+(?:(?!They\b|Those\b)[^.\n]*\bput onto the battlefield this way\.\s+)?(?:They|Those \w+)(?:'re| are| become| gain)\b/i,
     holds: ({ before, after, m, picked, row }) => {
       if (!picked.length) return 'no pick stands for them';
       const said = (id) => JSON.stringify([after.get(id), before.get(id)].map(s => s && [s.types, s.subtypes, s.colors, s.abilities, s.traits, s.power, s.toughness, s.controller]).map(String));
@@ -3108,6 +3109,32 @@ const OUTCOMES = [
       if (left != null) return after.get(left).name + ' is picked and stays as it was';
       if (other != null) return after.get(other).name + ' changes unpicked';
       return /\bunder your control\b/i.test(m[0]) && picked.some(id => before.get(id).controller !== 'player_0') ? "an opponent's is offered" : true;
+    } },
+  // "When Enduring Innocence dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment": the card, alone.
+  { what: 'the card returns as something else', firedOnly: true,
+    re: /\breturn (?:it|them|this card) to the battlefield\b(?![^.]*\bface down\b)[^.]*\.\s+(?:It's|They're|He's|She's) an? (?:(enchantment|artifact|land)|((?:[A-Z][\w'-]+ ?)+))/, 
+    holds: ({ before, after, m }) => {
+      const st = after.get('card'), moved = [...after.keys()].find(id => id !== 'card' && JSON.stringify(after.get(id)?.types) !== JSON.stringify(before.get(id)?.types));
+      if (moved != null) return after.get(moved).name + ' changes';
+      if (m[1] ? (st.types || []).join() !== m[1][0].toUpperCase() + m[1].slice(1) : !m[2].trim().split(' ').every(w => (st.subtypes || []).includes(w))) return 'the card stays ' + [...(st.types || []), ...(st.subtypes || [])].join(' ');
+      return true;
+    } },
+  // "Target creature becomes the color or colors of your choice" (Scuttlemutt): it can be given two.
+  { what: 'the color or colors of your choice', firedOnly: true, re: /\bthe colors(?: or colors)? of your choice(?! in addition)|\bthe color or colors of your choice(?! in addition)/i,
+    holds: ({ row }) => {
+      if (!row || !row.chosenColorMany) return 'only one color is asked for';
+      Battlefield.setChosenColor(row.id, 'White, Red');
+      const both = [...Battlefield.getAllFinalStates()].filter(([, st]) => String(st.colors) === 'W,R' && (st.types || []).length);
+      return both.length === 1 ? true : both.length ? 'more than one permanent has both colors' : 'nobody has both colors';
+    } },
+  // "Creatures you control that entered this turn have double strike" (Deathleaper): the marks of a card's menu, offered and reaching the marked only.
+  { what: 'what the player marks as done this turn', re: /^(?:[^.:"\n]* \u2014 )?(?:each )?(?:creature|permanent)s? you control that (?:entered this turn|you've put one or more \+1\/\+1 counters on this turn) (?:have|has|gets?|gains?)\b/im,
+    setUp: (m) => { Battlefield.setTurnMark(witnessIds[0], /entered/.test(m[0]) ? 'entered' : 'counters', true); },
+    holds: ({ before, after }) => {
+      if (!Battlefield.turnMarksOf(witnessIds[1]).length) return 'the menu offers no mark';
+      const key = (s) => s && JSON.stringify([s.abilities, s.power, s.toughness, s.types]);
+      const hit = [...after.keys()].filter(id => id !== 'card' && key(after.get(id)) !== key(before.get(id)));
+      return hit.length === 1 && hit[0] === 0 ? true : hit.length ? 'others change' : 'nobody changes';
     } },
   // Wordings that once reached nobody, each with a group or permanent only its own words name (memory: project_leftovers_named_by_their_own_words):
   // whatever the site's pickers were given, somebody must change, and with no one of theirs attacking no one but a pick or the group.
@@ -3169,6 +3196,8 @@ function outcomeFace(card, faceIndex) {
         Battlefield._invalidate();
         return c;
       };
+      // ("Forecast \u2014 {1}{U}, Reveal this card from your hand: …", Govern the Guildless, is no part of the spell as cast.)
+      if (isSpell && !e.re.test(W.replace(/^Forecast \u2014 .*$/gm, ''))) continue;
       if (isSpell) {
         put('Draw a card.'); judge.before = seen();
         const c = put(W), modes = c.modalModeTexts || [];

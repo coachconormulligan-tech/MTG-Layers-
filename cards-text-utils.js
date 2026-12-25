@@ -1741,6 +1741,10 @@ const _isBlocked = (st, all) => {
 };
 const _realSourceId = (srcId) => { const src = srcId && Battlefield.getPermById(srcId); return src ? src.abilitySourceId || src.id : srcId; };
 const GROUP_QUALITIES = [
+  // "Creatures you control that entered this turn" (Deathleaper), "each creature you control that you've put one or more +1/+1 counters on this
+  // turn" (Kid Loki): the board keeps no history, so the player marks them in the card's menu (Battlefield.turnMarksOf).
+  [/^((?!.*\btarget\b).+?) that entered(?: the battlefield)? this turn$/, () => (st) => !!(st.turnMarks && st.turnMarks.entered), 1],
+  [/^((?!.*\btarget\b).+?) that you've put (?:one or more|an?) \+1\/\+1 counters? on this turn$/, () => (st) => !!(st.turnMarks && st.turnMarks.counters), 1],
   // "Your Ring-bearer", as parseCardEffects writes it.
   [/^ring-bearing (.+)$/, () => (st) => _isRingBearer(st), 1],
   // "Each creature that's a Barbarian, a Warrior, or a Berserker" (Lovisa Coldeyes).
@@ -3128,7 +3132,9 @@ function _triggerHeadLine(fullText) {
 function _triggerIfClause(fullText) {
   const line = _triggerHeadLine(fullText);
   const comma = _triggerConditionCommaIndex(line);
-  return comma < 0 ? null : _leadingIfClause(line.slice(comma + 1).trim());
+  // ("When Tom, Bert, and William die, if they were a creature, …": one card.)
+  const one = /^when(?:ever)? [^,]*\bdie$/i.test(line.slice(0, comma)) ? line.slice(comma + 1).trim().replace(/^if they (?:were|are) (?=an?\b)/i, 'if it was ') : line.slice(comma + 1).trim();
+  return comma < 0 ? null : _leadingIfClause(one);
 }
 function _leadingIfClause(text) {
   if (!/^if\s/i.test(text)) return null;

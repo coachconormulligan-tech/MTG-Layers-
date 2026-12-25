@@ -1,0 +1,43 @@
+{
+ "name": "Enduring Innocence — once it has died it is an enchantment and no creature",
+ "notes": "Memory: project_leftovers_named_by_their_own_words_2026-12-24. The card that returns itself is that and nothing else (_nameTheGroupMeant). ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Enduring Innocence",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Enduring Innocence",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [],
+    "abilities": {
+     "$includes": [
+      "Lifelink"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature"
+    ]
+   }
+  }
+ ]
+}

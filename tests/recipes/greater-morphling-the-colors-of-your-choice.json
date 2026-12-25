@@ -1,0 +1,33 @@
+{
+ "name": "Greater Morphling — the colors of your choice",
+ "notes": "Memory: project_leftovers_color_or_colors_of_your_choice_2026-12-24. \"The color or colors of your choice\" offered one color. ",
+ "steps": [
+  {
+   "add": "Greater Morphling",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "activated": 1,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@t",
+    "Black, Green"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Greater Morphling",
+   "final": {
+    "colors": [
+     "B",
+     "G"
+    ]
+   }
+  }
+ ]
+}

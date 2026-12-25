@@ -101,6 +101,12 @@ function _stateIsModified(s) {
 
 /* Shared lookup tables hoisted to module scope (were duplicated inline in 5+ sections). */
 const COLOR_NAMES = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
+/* The colors chosen, as letters in the order white, blue, black, red, green: "Red", or "White, Red" where a card says "the color or colors of
+   your choice" (Scuttlemutt, Quickchange). */
+function _colorCodesOf(chosen) {
+  const words = String(chosen || '').toLowerCase().split(/,\s*/);
+  return Object.keys(COLOR_NAMES).filter(c => words.includes(c)).map(c => COLOR_NAMES[c]);
+}
 const WORD_TO_NUM = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
@@ -3241,6 +3247,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "except its name is still [X]" / "his name is [X]" -> keepName. Pronoun may be its/his/her/their (Marvel cards use gendered
       // pronouns).
       if (/(?:its|his|her|their) name is/i.test(exceptClause)) copyParams.keepName = true;
+      // "except … it's the colors of your choice in addition to its other colors" (Higher Level Zone Monster): perm.copyColors, setCopyColors.
+      if (/\bthe colors? of your choice in addition to its other colors\b/.test(exceptClause)) copyParams.addColorsOfChoice = true;
       // "except it's [color]" -> setColors
       for (const [cName, cCode] of Object.entries(COLOR_NAMES)) {
         if (exceptClause.includes(cName) && /it(?:'s| is)\s/.test(exceptClause)) (copyParams.setColors ||= []).push(cCode);
@@ -5052,7 +5060,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     '(?:\\s+(?:gets?\\s+[+-][\\dx]+\\/[+-][\\dx]+|(?:gains?|ha(?:s|ve))\\s+[^.,;:\\n"]+?)\\s+and)?' +
     '\\s+becomes?\\s+' +
     '(' + _bcColor + '(?:(?:,\\s*and\\s+|,\\s*|\\s+and\\s+)' + _bcColor + ')*|colorless|all colors' +
-    '|the color(?: or colors)? of your choice|that color|the chosen color)' +
+    '|the colors?(?: or colors)? of your choice|that color|the chosen color)' +
     '(\\s+in addition to (?:its|their) other colors)?' +
     '(?=\\s+until\\b|\\s+permanently\\b|\\s+and\\s|\\s*[.,;]|\\s*$)', 'gim');
   let becomesColorMatch;
@@ -5072,8 +5080,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const bcIsChoice = /of your choice|that color|chosen color/.test(bcSpec);
     let bcColors;
     if (bcIsChoice) {
-      const bcChosen = COLOR_NAMES[String(permanent.chosenColor || '').toLowerCase()];
-      bcColors = bcChosen ? [bcChosen] : [];
+      bcColors = _colorCodesOf(permanent.chosenColor);
     } else if (bcSpec === 'colorless') bcColors = [];
     else if (bcSpec === 'all colors') bcColors = ['W', 'U', 'B', 'R', 'G'];
     else bcColors = Object.keys(COLOR_NAMES).filter(c => new RegExp(`\\b${c}\\b`).test(bcSpec)).map(c => COLOR_NAMES[c]);
@@ -5085,6 +5092,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const bcExtra = { _oraclePos: bcStart };
     if (bcIsChoice) {
       bcParams.colorChoice = true;
+      if (/\bcolors\b/.test(bcSpec)) bcParams.colorChoiceMany = true;
       bcExtra._colorChoiceDesc = bcBaseDesc;
     }
     const bcEff = pushEff('5', bcAdditive ? EFFECT_TYPE.ADD_COLOR : EFFECT_TYPE.SET_COLOR, bcParams,

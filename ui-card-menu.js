@@ -54,6 +54,7 @@ function buildCardMenuItems(permId) {
     if (n) items.push({ label: 'Abilities', hint: String(n), run: () => openAbilityPopup(permId) });
   }
   for (const c of Battlefield.entryChoicesOf(permId)) items.push({ label: c.label, toggle: c.on, run: () => { Battlefield.setEntryChoice(permId, c.key, !c.on); renderAll(); } });
+  for (const m of Battlefield.turnMarksOf(permId)) items.push({ label: m.label, toggle: m.on, run: () => { Battlefield.setTurnMark(permId, m.key, !m.on); renderAll(); } });
   if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
   if (p.isFaceDown) items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
   if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });

@@ -25,6 +25,7 @@ function _choiceInputsHtml(p) {
       ${p.needsChosenCreatureType ? renderChosenCreatureTypeInput(p) : ''}
       ${p.needsChosenLandType ? renderChosenLandTypeInput(p) : ''}
       ${p.needsChosenColor ? renderChosenColorInput(p) : ''}
+      ${Battlefield.effects.some(e => e.sourceId === p.id && e.params && e.params.addColorsOfChoice) ? _colorListRows(p.id, p.copyColors, 'setCopyColorAt') : ''}
       ${p.needsChosenCardType ? renderChosenCardTypeInput(p) : ''}
       ${p.needsChosenAbilities ? renderChosenAbilitiesInput(p) : ''}
       ${p.needsChosenSide ? renderChosenSideInput(p) : ''}

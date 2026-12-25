@@ -73,6 +73,7 @@ function createBaseState(permanent) {
     blockingId: permanent.blockingId || null, // the attacker a blocker blocks (Battlefield.setBlockedAttacker)
     pairedWith: permanent.pairedWith || null, // the creature it is paired with (soulbond, Battlefield.setPaired)
     ringBearerOf: permanent.ringBearerOf || null, // the player whose Ring-bearer it is (cards-ring.js)
+    turnMarks: permanent.turnMarks ? { ...permanent.turnMarks } : null, // what the player marked as done this turn (Battlefield.setTurnMark)
     permId: permanent.id,
     timesAttackedThisTurn: permanent.timesAttackedThisTurn || 0, // typed by hand (Moraug)
     allPrintedAbilities: allPrinted, // full list including conditional for display

@@ -1,0 +1,72 @@
+{
+ "name": "Kid Loki — your creatures marked as given +1/+1 counters this turn have hexproof",
+ "notes": "Memory: project_leftovers_marks_for_this_turn_2026-12-24. The board keeps no history of the turn, so the player marks the creatures in their menu (setTurnMark). ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Kid Loki",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@g",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "setTurnMark",
+    "@b",
+    "counters",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setTurnMark",
+    "@g",
+    "entered",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "abilities": [
+     "Hexproof"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 4,
+    "abilities": []
+   }
+  }
+ ]
+}

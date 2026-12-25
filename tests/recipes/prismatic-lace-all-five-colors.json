@@ -1,0 +1,43 @@
+{
+ "name": "Prismatic Lace — all five colors",
+ "notes": "Memory: project_leftovers_color_or_colors_of_your_choice_2026-12-24. \"The color or colors of your choice\" offered one color. ",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "b"
+  },
+  {
+   "add": "Prismatic Lace",
+   "as": "t",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@t",
+    "White, Blue, Black, Red, Green"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "colors": [
+     "W",
+     "U",
+     "B",
+     "R",
+     "G"
+    ]
+   }
+  }
+ ]
+}
