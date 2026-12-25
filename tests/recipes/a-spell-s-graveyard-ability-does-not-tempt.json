@@ -1,0 +1,44 @@
+{
+ "name": "Gollum's Bite — casting it does not tempt you",
+ "notes": "The Ring tempts you by the ability of the card in the graveyard; it was read as part of the spell.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Gollum's Bite",
+   "as": "y",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setRingBearer",
+    "player_0",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "supertypes": [],
+    "power": 0,
+    "toughness": 0
+   }
+  },
+  {
+   "noEffect": {
+    "source": "The Ring"
+   }
+  }
+ ]
+}

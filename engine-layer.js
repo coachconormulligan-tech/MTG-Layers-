@@ -342,7 +342,7 @@ function evaluateAllPermanents(allPermanents, allEffects) {
 
 /* Which players can't get which counters ("Players can't get counters": Solemnity), from the _playerRule
    markers of the parser, on the finished board (CR 613.11): [{ playerId, kind, by }], kind 'all' for
-   every kind. "Target opponent" is nobody until one is picked. */
+   every kind. "Target opponent" is nobody until one is picked. "You have hexproof" is kept the same way: [{ playerId, keyword, by, timestamp, sourceId }]. */
 function _playerCounterRules(effects, allStates) {
   const out = [];
   for (const e of effects) {
@@ -360,7 +360,8 @@ function _playerCounterRules(effects, allStates) {
     }[e._playerRule];
     const by = _effectCardName(e, allStates);
     for (const pl of Battlefield.players.filter(p => holds(p.id))) {
-      for (const kind of e.params.cantHaveCounters) out.push({ playerId: pl.id, kind, by });
+      for (const kind of e.params.cantHaveCounters || []) out.push({ playerId: pl.id, kind, by });
+      if (e.params.playerKeyword) out.push({ playerId: pl.id, keyword: e.params.ability, by, timestamp: e.timestamp, sourceId: e.sourceId });
     }
   }
   return out;

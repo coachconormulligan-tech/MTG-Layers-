@@ -4,9 +4,11 @@
   "steps": [
     { "add": "The Pride of Hull Clade", "as": "pride" },
     { "add": "Grizzly Bears" },
-    { "call": ["addActivatedAbility", "@pride", 0, "Until end of turn, target creature you control gets +1/+0, gains \"Whenever this creature deals combat damage to a player, draw cards equal to its toughness,\" and can attack as though it didn't have defender.", "{2}{U}{U}: Until end of turn, target creature you control gets +1/+0, gains \"Whenever this creature deals combat damage to a player, draw cards equal to its toughness,\" and can attack as though it didn't have defender."] }
+    { "fire": "@pride", "activated": 2, "as": "f" },
+    { "call": ["setTarget", "@f", "@Grizzly Bears"] }
   ],
   "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 3, "abilities": ["Whenever this creature deals combat damage to a player, draw cards equal to its toughness"] } },
     { "noEffect": { "type": "add_ability", "params": { "ability": "Defender" } } },
     { "effect": { "layer": "6", "type": "add_ability", "params": { "ability": "Whenever this creature deals combat damage to a player, draw cards equal to its toughness" } } }
   ]

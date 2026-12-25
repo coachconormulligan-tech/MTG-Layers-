@@ -1,0 +1,54 @@
+{
+ "name": "Magnigoth Treefolk — landwalk of each basic land type among your lands",
+ "notes": "'Landwalk of that type' gave nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Magnigoth Treefolk",
+   "as": "y"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Swamp",
+   "as": "w",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Magnigoth Treefolk",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Islandwalk",
+      "Forestwalk"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Magnigoth Treefolk",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Swampwalk",
+      "Plainswalk",
+      "Mountainwalk"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "name": "Avarice Totem and Oko — an exchange waits until it is activated",
+ "notes": "The permanent's own row offered the exchange, so it could be made without activating the ability.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Avarice Totem",
+   "as": "y"
+  },
+  {
+   "add": "Oko, Thief of Crowns",
+   "as": "o"
+  }
+ ],
+ "asserts": [
+  {
+   "noEffect": {
+    "source": "Avarice Totem"
+   }
+  },
+  {
+   "noEffect": {
+    "source": "Oko, Thief of Crowns"
+   }
+  }
+ ]
+}

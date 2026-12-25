@@ -1,0 +1,1209 @@
+{
+ "name": "Commander Mustard — the quoted ability after it is activated",
+ "notes": "The same card, activated.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Swab Goblin",
+    "as": "s"
+   },
+   {
+    "add": "Elite Vanguard",
+    "as": "b"
+   },
+   {
+    "add": "Commander Mustard",
+    "as": "y"
+   },
+   {
+    "fire": "@y",
+    "activated": 2,
+    "as": "f"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Elite Vanguard",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Swab Goblin",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "8db11970-74c2-463d-88bb-9f88aa079eaa",
+     "oracle_id": "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f",
+     "multiverse_ids": [
+      677987
+     ],
+     "resource_id": "25A4B7694DC2FFE6CC4DF5B7E31009EA3D126570C86C11F3B45BAC2C9DC8970B",
+     "mtgo_id": 134868,
+     "arena_id": 93697,
+     "tcgplayer_id": 591838,
+     "cardmarket_id": 797980,
+     "name": "Swab Goblin",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/8db11970-74c2-463d-88bb-9f88aa079eaa",
+     "scryfall_uri": "https://scryfall.com/card/fdn/548/swab-goblin?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:15:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.jpg?1783908949",
+      "normal": "https://cards.scryfall.io/normal/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.jpg?1783908949",
+      "large": "https://cards.scryfall.io/large/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.jpg?1783908949",
+      "png": "https://cards.scryfall.io/png/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.png?1783908949",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.jpg?1783908949",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.jpg?1783908949",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.webp?1783908949",
+      "grid": "https://cards.scryfall.io/grid/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.webp?1783908949",
+      "display": "https://cards.scryfall.io/display/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.webp?1783908949",
+      "art": "https://cards.scryfall.io/art/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.webp?1783908949",
+      "crop": "https://cards.scryfall.io/crop/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.webp?1783908949",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.jpg?1783908949"
+     },
+     "mana_cost": "{1}{R}",
+     "cmc": 2,
+     "type_line": "Creature — Goblin Pirate",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/8db11970-74c2-463d-88bb-9f88aa079eaa/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A343ecf2f-0bbc-4840-8fb3-f5f61b26e76f&unique=prints",
+     "collector_number": "548",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Though small, goblins can hold their own in a fight. Foolhardy confidence goes a long way.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Josu Hernaiz",
+     "artist_ids": [
+      "74246024-92b4-43d0-a5af-a3f9f2a35d5f"
+     ],
+     "illustration_id": "ff2cca34-517b-4cd8-83f6-13c7c91648b6",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "beginnerbox"
+     ],
+     "edhrec_rank": 25743,
+     "prices": {
+      "usd": "0.10",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.12",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=677987&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSwab%2BGoblin",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSwab%2BGoblin",
+      "edhrec": "https://edhrec.com/route/?cc=Swab+Goblin"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591838%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=797980&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134868?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "28a5c350-2ed1-4a25-9626-0f8da5d1aef7",
+     "oracle_id": "b3b9a87d-cb95-435c-90b6-037406cab32e",
+     "multiverse_ids": [
+      413550
+     ],
+     "mtgo_id": 60565,
+     "mtgo_foil_id": 60566,
+     "tcgplayer_id": 118614,
+     "cardmarket_id": 290329,
+     "name": "Elite Vanguard",
+     "lang": "en",
+     "released_at": "2016-06-10",
+     "uri": "https://api.scryfall.com/cards/28a5c350-2ed1-4a25-9626-0f8da5d1aef7",
+     "scryfall_uri": "https://scryfall.com/card/ema/8/elite-vanguard?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:13:55Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.jpg?1783937635",
+      "normal": "https://cards.scryfall.io/normal/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.jpg?1783937635",
+      "large": "https://cards.scryfall.io/large/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.jpg?1783937635",
+      "png": "https://cards.scryfall.io/png/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.png?1783937635",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.jpg?1783937635",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.jpg?1783937635",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.webp?1783937635",
+      "grid": "https://cards.scryfall.io/grid/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.webp?1783937635",
+      "display": "https://cards.scryfall.io/display/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.webp?1783937635",
+      "art": "https://cards.scryfall.io/art/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.webp?1783937635",
+      "crop": "https://cards.scryfall.io/crop/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.webp?1783937635",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.jpg?1783937635"
+     },
+     "mana_cost": "{W}",
+     "cmc": 1,
+     "type_line": "Creature — Human Soldier",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "1f29f022-3ace-4c96-85e8-1f7b63aadf7e",
+     "set": "ema",
+     "set_name": "Eternal Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/1f29f022-3ace-4c96-85e8-1f7b63aadf7e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aema&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ema?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/28a5c350-2ed1-4a25-9626-0f8da5d1aef7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab3b9a87d-cb95-435c-90b6-037406cab32e&unique=prints",
+     "collector_number": "8",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "The vanguard is skilled at waging war alone. The enemy is often defeated before its reinforcements reach the front.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mark Tedin",
+     "artist_ids": [
+      "9ee9a9cc-c09e-486f-918b-69f80cbc4188"
+     ],
+     "illustration_id": "c48eaea4-ab7c-4554-81db-7d1bc09862a5",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 17571,
+     "penny_rank": 3390,
+     "prices": {
+      "usd": "0.21",
+      "usd_foil": "0.30",
+      "usd_etched": null,
+      "eur": "0.04",
+      "eur_foil": "0.20",
+      "tix": "0.06"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=413550&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DElite%2BVanguard",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DElite%2BVanguard",
+      "edhrec": "https://edhrec.com/route/?cc=Elite+Vanguard"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F118614%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=290329&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/60565?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "c1fa8c23-5501-476f-9614-162d7bd95b23",
+     "oracle_id": "3fdbe867-63cd-42c5-9843-46b0992b9628",
+     "multiverse_ids": [
+      652014
+     ],
+     "mtgo_id": 123422,
+     "tcgplayer_id": 535245,
+     "cardmarket_id": 753207,
+     "name": "Commander Mustard",
+     "lang": "en",
+     "released_at": "2024-02-23",
+     "uri": "https://api.scryfall.com/cards/c1fa8c23-5501-476f-9614-162d7bd95b23",
+     "scryfall_uri": "https://scryfall.com/card/clu/6/commander-mustard?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:16:24Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.jpg?1783912584",
+      "normal": "https://cards.scryfall.io/normal/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.jpg?1783912584",
+      "large": "https://cards.scryfall.io/large/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.jpg?1783912584",
+      "png": "https://cards.scryfall.io/png/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.png?1783912584",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.jpg?1783912584",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.jpg?1783912584",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.webp?1783912584",
+      "grid": "https://cards.scryfall.io/grid/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.webp?1783912584",
+      "display": "https://cards.scryfall.io/display/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.webp?1783912584",
+      "art": "https://cards.scryfall.io/art/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.webp?1783912584",
+      "crop": "https://cards.scryfall.io/crop/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.webp?1783912584",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.jpg?1783912584"
+     },
+     "mana_cost": "{3}{R}{W}",
+     "cmc": 5,
+     "type_line": "Legendary Creature — Human Soldier",
+     "oracle_text": "Vigilance\nOther Soldiers you control have vigilance, trample, and haste.\n{2}{R}{W}: Until end of turn, Soldiers you control gain \"Whenever this creature attacks, it deals 1 damage to defending player.\"",
+     "power": "5",
+     "toughness": "5",
+     "colors": [
+      "R",
+      "W"
+     ],
+     "color_identity": [
+      "R",
+      "W"
+     ],
+     "keywords": [
+      "Vigilance",
+      "Trample"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d4bfabcf-a859-43a4-9d8a-665533c8b174",
+     "set": "clu",
+     "set_name": "Ravnica: Clue Edition",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/d4bfabcf-a859-43a4-9d8a-665533c8b174",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclu&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/clu?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c1fa8c23-5501-476f-9614-162d7bd95b23/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3fdbe867-63cd-42c5-9843-46b0992b9628&unique=prints",
+     "collector_number": "6",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jake Murray",
+     "artist_ids": [
+      "be53e4e1-ab31-494a-b154-e00ee97eb463"
+     ],
+     "illustration_id": "89a79a7d-209f-48a9-8536-d587dffea1d3",
+     "border_color": "borderless",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary",
+      "inverted"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 12022,
+     "prices": {
+      "usd": "1.07",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.92",
+      "eur_foil": null,
+      "tix": "0.10"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=652014&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCommander%2BMustard",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCommander%2BMustard",
+      "edhrec": "https://edhrec.com/route/?cc=Commander+Mustard"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F535245%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=753207&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/123422?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_3_2_4",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 4,
+    "effectText": "Until end of turn, Soldiers you control gain \"Whenever this creature attacks, it deals 1 damage to defending player.\"",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Commander Mustard (activated)",
+    "linkedCards": null,
+    "fullText": "{2}{R}{W}: Until end of turn, Soldiers you control gain \"Whenever this creature attacks, it deals 1 damage to defending player.\"",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Swab Goblin",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Goblin",
+        "Pirate"
+       ],
+       "power": 2,
+       "toughness": 2,
+       "basePower": 2,
+       "baseToughness": 2,
+       "abilities": [],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Elite Vanguard",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Human",
+        "Soldier"
+       ],
+       "power": 2,
+       "toughness": 1,
+       "basePower": 2,
+       "baseToughness": 1,
+       "abilities": [
+        "Vigilance",
+        "Trample",
+        "Haste"
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 1,
+       "manaCost": "{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Commander Mustard",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Human",
+        "Soldier"
+       ],
+       "power": 5,
+       "toughness": 5,
+       "basePower": 5,
+       "baseToughness": 5,
+       "abilities": [
+        "Vigilance",
+        "Other Soldiers you control have vigilance, trample, and haste.",
+        "{2}{R}{W}: Until end of turn, Soldiers you control gain \"Whenever this creature attacks, it deals 1 damage to defending player.\""
+       ],
+       "colors": [
+        "R",
+        "W"
+       ],
+       "manaValue": 5,
+       "manaCost": "{3}{R}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Vigilance\nOther Soldiers you control have vigilance, trample, and haste.\n{2}{R}{W}: Until end of turn, Soldiers you control gain \"Whenever this creature attacks, it deals 1 damage to defending player.\"",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Vigilance",
+        "Other Soldiers you control have vigilance, trample, and haste.",
+        "{2}{R}{W}: Until end of turn, Soldiers you control gain \"Whenever this creature attacks, it deals 1 damage to defending player.\""
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Swab Goblin",
+       "imageUri": "https://cards.scryfall.io/small/front/8/d/8db11970-74c2-463d-88bb-9f88aa079eaa.jpg?1783908949",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Goblin",
+        "Pirate"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Elite Vanguard",
+       "imageUri": "https://cards.scryfall.io/small/front/2/8/28a5c350-2ed1-4a25-9626-0f8da5d1aef7.jpg?1783937635",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Soldier"
+       ],
+       "printedPower": 2,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Commander Mustard",
+       "imageUri": "https://cards.scryfall.io/small/front/c/1/c1fa8c23-5501-476f-9614-162d7bd95b23.jpg?1783912584",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Human",
+        "Soldier"
+       ],
+       "printedPower": 5,
+       "printedToughness": 5,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Swab Goblin",
+    "final": {
+     "name": "Swab Goblin",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Goblin",
+      "Pirate"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "R"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Elite Vanguard",
+    "final": {
+     "name": "Elite Vanguard",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Soldier"
+     ],
+     "power": 2,
+     "toughness": 1,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Trample",
+      "Haste",
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Commander Mustard",
+      "Commander Mustard",
+      "Commander Mustard",
+      "Commander Mustard (activated)"
+     ]
+    }
+   },
+   {
+    "perm": "Commander Mustard",
+    "final": {
+     "name": "Commander Mustard",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Soldier"
+     ],
+     "power": 5,
+     "toughness": 5,
+     "colors": [
+      "R",
+      "W"
+     ],
+     "abilities": [
+      "Vigilance",
+      "Other Soldiers you control have vigilance, trample, and haste.",
+      "{2}{R}{W}: Until end of turn, Soldiers you control gain \"Whenever this creature attacks, it deals 1 damage to defending player.\"",
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Commander Mustard (activated)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Commander Mustard",
+    "Commander Mustard",
+    "Commander Mustard",
+    "Commander Mustard (activated)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Commander Mustard",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Commander Mustard",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Commander Mustard",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Commander Mustard (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Whenever this creature attacks, it deals 1 damage to defending player."
+    }
+   }
+  ]
+ }
+}

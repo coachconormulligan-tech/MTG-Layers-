@@ -1,0 +1,54 @@
+{
+ "name": "Investigator's Journal — suspect counters suspect nobody",
+ "notes": "'A number of suspect counters' was read as 'suspect …'; and 'double the number of +1/+1 counters … its power' doubled a power.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Investigator's Journal",
+   "as": "y"
+  },
+  {
+   "add": "Lily Bowen, Raging Grandma",
+   "as": "l"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@l",
+    "+1/+1"
+   ]
+  },
+  {
+   "fire": "@l",
+   "trigger": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Suspected"
+     ]
+    }
+   }
+  },
+  {
+   "noEffect": {
+    "source": "Investigator's Journal"
+   }
+  },
+  {
+   "perm": "Lily Bowen, Raging Grandma",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

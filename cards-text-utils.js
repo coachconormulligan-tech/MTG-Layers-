@@ -18,6 +18,8 @@ function _keywordAmount(rest) { return ((rest || '').match(_KEYWORD_AMOUNT_RE) |
 function _keywordItem(item) {
   const s = item.trim(), low = s.toLowerCase();
   if (KEYWORD_SET.has(low) || /^(?:(?:snow|nonbasic|legendary)\s+)?[a-z]+(?:walk|cycling)$/.test(low)) return capitalizeFirst(low);
+  // ("Equip Pirate {1}", Gemcutter Buccaneer; "equip legendary creature {3}": equip with a quality, CR 702.6c.)
+  if (/^equip [a-z][\w' -]* (?:\{[^}]+\})+$/i.test(s)) return capitalizeFirst(s);
   const k = KEYWORD_LIST.find(x => low.startsWith(x) && /^[\s\u2014]/.test(low.slice(x.length))) || (low.match(/^[a-z]+cycling(?= \{)/) || [])[0];
   const amount = k && _keywordAmount(s.slice(k.length));
   return amount && amount.length === s.length - k.length ? capitalizeFirst(k) + amount : null;
@@ -338,13 +340,17 @@ const _ANY_NUMBER_TARGET_SLOTS = 6;
    subject, stays: "you" is no permanent. anySentence: of a spell or fired ability; on a permanent only a line's first sentence is static. */
 const _JOINED_SUBJECT_VERBS = { get: 'gets', gain: 'gains', have: 'has', lose: 'loses', become: 'becomes', are: 'is', attack: 'attacks', block: 'blocks', "can't": "can't", "don't": "doesn't" };
 const _JOINED_SUBJECTS_RE = new RegExp('((?:(?:until|during|as long as|for as long as|if) [^,.\\n"]*,[ \\t]*){0,2})' +
-  '(you, [^,.:;\\n"]+|this [\\w-]+|it|(?:enchanted|equipped|fortified) [\\w-]+|target creature(?= and each other creature that shares a color with it )),? and ' +
+  '(you, [^,.:;\\n"]+|this [\\w-]+|it|(?:enchanted|equipped|fortified) [\\w-]+|target creature(?= and each other creature that shares a color with it )|each (?:equipped|enchanted) [\\w-]+(?= and \\w+ you control )),? and ' +
   '((?:(?:each|all) )?(?:other )?(?!(?:it|its|your?|this|that|those|the|an?|target|up|enchanted|equipped|fortified|each|all|other)\\b)[^,.:;\\n"]*?)' +
-  '( each)? (' + Object.keys(_JOINED_SUBJECT_VERBS).join('|') + ') ((?:"[^"\\n]*"|[^."\\n])*(?:\\.|$))', 'gim');
+  '( each)? (' + Object.keys(_JOINED_SUBJECT_VERBS).join('|') + '|gets|gains|has|loses) ((?:"[^"\\n]*"|[^."\\n])*(?:\\.|$))', 'gim');
 function _splitJoinedSubjects(text, anySentence) {
+  // ("Each equipped creature gains deathtouch": every one of them, not only what the card itself is attached to.)
+  text = String(text || '').replace(/((?:^|[.\n])[ \t]*)each (equipped|enchanted) (creature|permanent)( you control)? (gets|gains|has|loses)\b/gi, (_, at, state, noun, mine, verb) =>
+    `${at}${capitalizeFirst(state)} ${noun}s${mine || ''} ${Object.keys(_JOINED_SUBJECT_VERBS).find(v => _JOINED_SUBJECT_VERBS[v] === verb.toLowerCase())}`);
   if (!/ and /.test(text || '')) return text;
   return String(text).replace(_JOINED_SUBJECTS_RE, (whole, lead, first, second, each, verb, rest, at, all) => {
     const before = all.slice(0, at);
+    if (/^each /i.test(first) !== /^(?:gets|gains|has|loses)$/i.test(verb)) return whole;
     if (!(anySentence ? /(?:^|[.\n]|—)[ \t]*$/ : /(?:^|\n)[ \t]*$/).test(before)) return whole;
     if (!/\b(?:you control|you don't control|your opponents control|that shares?|with the same name|blocking|attacking)\b/i.test(second)) return whole;
     if (/\b(?:target|gets?|gains?|has|have|loses?|becomes?|is|are|can't)\b/i.test(second)) return whole;
@@ -355,6 +361,8 @@ function _splitJoinedSubjects(text, anySentence) {
     const say = (subject, plural) => cap(`${lead}${subject} ${plural ? verb : one} ${plural ? rest : single(rest)}`);
     // ("Other creatures that share a creature type with it", "each other creature with the same name as it": the first subject.)
     const other = second.replace(/\b(with|as) it$/i, `$1 ${first.toLowerCase()}`);
+    // ("Each equipped creature and Equipment you control gains deathtouch" (Hemlock Vial): both are "you control", and each gets it.)
+    if (/^each /i.test(first)) return [`${first.slice(5)}s you control`, other].map(x => cap(`${lead}${x} ${Object.keys(_JOINED_SUBJECT_VERBS).find(v => _JOINED_SUBJECT_VERBS[v] === verb.toLowerCase())} ${rest}`).replace(/\.?$/, '.')).join(' ');
     const subjects = /^you, /i.test(first) ? [say(first.replace(/^you, /i, ''), true)] : [say(first, false)];
     subjects.push(say(other, !/^each\b/i.test(other)));
     return subjects.map(s => /\.$/.test(s) ? s : s + '.').join(' ');

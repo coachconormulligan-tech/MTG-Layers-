@@ -1,0 +1,46 @@
+{
+ "name": "Gemcutter Buccaneer — Treasures have equip Pirate {1} and equip {3}",
+ "notes": "'equip Pirate {1}' was no keyword of the list, so only the second equip ability was given.",
+ "steps": [
+  {
+   "add": "Buried Treasure",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Swab Goblin",
+   "as": "g"
+  },
+  {
+   "add": "Gemcutter Buccaneer",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Buried Treasure",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Equip Pirate {1}",
+      "Equip {3}"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Buried Treasure",
+    "kind": "equip",
+    "equip": 0
+   },
+   "are": [
+    "Gemcutter Buccaneer",
+    "Swab Goblin"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "name": "The Akroan War — a Saga that loses its abilities keeps the creature it took",
+ "notes": "The control lasts for as long as the Saga remains on the battlefield, whatever its text.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "The Akroan War",
+   "as": "y"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  },
+  {
+   "add": "Humility",
+   "as": "h"
+  },
+  {
+   "add": "Opalescence",
+   "as": "o"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "name": "Oft-Nabbed Goat — only an opponent may activate it, and gains control",
+ "notes": "The controller of a fired ability was always the permanent's controller, so the Goat changed nothing (Conor, 2026-12-25).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Oft-Nabbed Goat",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "activated": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Oft-Nabbed Goat",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

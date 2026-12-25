@@ -1,0 +1,24 @@
+{
+ "name": "Council of Reeds — its token makes copies and is no blank Copy token",
+ "notes": "Any token whose text said 'copy' got the copy pop-up.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Council of Reeds",
+   "as": "y",
+   "token": true
+  }
+ ],
+ "asserts": [
+  {
+   "noEffect": {
+    "type": "copy"
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "name": "The Super Hero Civil War — creatures keep +1/+1 once the Saga loses its abilities",
+ "notes": "Humility and Opalescence come after chapter II resolved.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "The Super Hero Civil War",
+   "as": "y"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "lore",
+    2
+   ]
+  },
+  {
+   "add": "Humility",
+   "as": "h"
+  },
+  {
+   "add": "Opalescence",
+   "as": "o"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -354,9 +354,9 @@ OUT_OF_SCOPE = {
     'The Fourteenth Doctor': 'If you do, it gains haste',
     # A reflexive trigger on casting a card out of a graveyard.
     'Havengul Lich': 'When you cast it this turn',
-    # A name, a player and a counter the engine has no characteristic for.
+    # A name, a card in exile and a counter the engine has no characteristic for.
     'Omnipresent Impostor': 'has all card names',
-    "Teferi's Reproach": 'they gain protection from everything',
+    'Q, Stacking the Deck': 'That nonland card gains',
     'Two by Four': 'base power 4 counter',
     # Not legal in any format (an Astral card from the 1997 computer game).
     'Power Struggle': 'exchanges control of random target',
@@ -419,7 +419,7 @@ def classify(text, kw_re):
     # Conditions and counts talk about characteristics without changing them.
     t = re.sub(r'\b(?:as long as|if|unless|while|for each|where x is|equal to|except|instead of|rather than)\b[^,.]*', ' ', t)
     t = re.sub(r'\b(?:that|which|who)\s+(?:has|have|had|is|are|was|were|isn\'t|aren\'t|shares?|became|becomes?)\b[^,.]*', ' ', t)
-    t = re.sub(r"\b(?:has|have|had)\s+(?:been|dealt|attacked|blocked|no\b|\w+ed\b|\w+ or more|the greatest|the highest|the least|less|more|fewer)[^,.]*", ' ', t)
+    t = re.sub(r"\b(?:has|have|had)\s+(?:been|dealt|attacked|blocked|no\b|(?!quoted\b)\w+ed\b|\w+ or more|the greatest|the highest|the least|less|more|fewer)[^,.]*", ' ', t)
     t = re.sub(r"\b(?:doesn't|don't|does not|do not) have\b[^,.]*", ' ', t)   # "that doesn't have the same name"
     t = re.sub(r'\bwith\b[^,.]*', ' ', t)                                # "creature with flying"
     t = re.sub(r"\bas though\b[^,.]*|\blife totals? becomes?\b[^,.]*", ' ', t)
@@ -764,7 +764,7 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'targets together: none': 'Every target at once, not picked',
                  'mode target: yours': "A mode's target, of yours", 'mode target: theirs': "A mode's target, of theirs",
                  'mode target: none': "A mode's target, not picked", 'target: not judged': 'A target not tied to one picker',
-                 'nobody else': 'Nobody else, when no group is named', 'granted keyword': 'Every keyword given, with its number or cost', 'quoted': 'A quoted ability does what it does printed on whoever has it', 'taken': 'What is taken, given the keywords said next', 'joined': 'Two subjects, against each written apart',
+                 'nobody else': 'Nobody else, when no group is named', 'unfired': 'What an ability does waits until it is fired', 'given twice': 'One ability, given once', 'a chapter': 'What a chapter did stays when the Saga loses its abilities', 'granted keyword': 'Every keyword given, with its number or cost', 'quoted': 'A quoted ability does what it does printed on whoever has it', 'taken': 'What is taken, given the keywords said next', 'joined': 'Two subjects, against each written apart',
                  'unread word': 'A word of a group the reader does not know', 'both halves': 'Both halves of a sentence', 'attackers named': 'The attackers a trigger names', 'creature named': 'The other creature a trigger names', 'trigger if': 'The "if" of a trigger', 'amount': 'An amount follows the board', 'that player': 'The group of one player', 'who says X': 'X is counted, or asked for where it is needed', 'instead': 'One sentence "instead" of another', 'keyword': 'A keyword does what its reminder says', 'requirement': 'A requirement leaves its rule on somebody', 'outcome': 'A sentence leaves what it says on the board', 'as though': '"As though it didn\'t have hexproof" opens the pickers', 'choice': 'What a card chooses as it enters', 'later': 'Creatures that attack, block or enter later',
                  'error': 'Error'}
 

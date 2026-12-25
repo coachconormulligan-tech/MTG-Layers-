@@ -1,0 +1,45 @@
+{
+ "name": "Commander Mustard — the quoted ability after it is activated",
+ "notes": "The same card, activated.",
+ "steps": [
+  {
+   "add": "Swab Goblin",
+   "as": "s"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b"
+  },
+  {
+   "add": "Commander Mustard",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Elite Vanguard",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Swab Goblin",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    }
+   }
+  }
+ ]
+}

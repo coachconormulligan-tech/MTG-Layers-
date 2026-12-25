@@ -932,10 +932,11 @@ function _writeOutConditionalItems(text) {
    item, "If you control a Dwarf, it gains trample until your next turn. If you control an Elf, it
    gains hexproof until your next turn.", the form the rider parser reads; an item without a verb
    takes the one before it. Only when every item has its own condition, and no condition holds a
-   comma. Running it twice changes nothing. */
+   comma. Running it twice changes nothing. ("That permanent becomes saddled if it's a Mount and becomes
+   an artifact creature if it's a Vehicle": Alacrian Armory.) */
 function _writeOutPronounConditionalItems(text) {
   if (!/\sif\s[^.\n]*\sif\s/i.test(text)) return text;
-  return text.replace(/(^|[.\n]\s*)((?:until (?:end of turn|your next turn),\s+)?)(it|they|that creature)\s+(gains?|gets?|has|have)\s+([^.\n"]+)\./gi,
+  return text.replace(/(^|[.\n]\s*)((?:until (?:end of turn|your next turn),\s+)?)(it|they|that creature|that permanent)\s+(gains?|gets?|has|have|becomes?)\s+([^.\n"]+)\./gi,
     (whole, before, lead, subject, verb, body) => {
       const keys = [...body.matchAll(/\sif\s/gi)];
       if (keys.length < 2) return whole;
@@ -961,7 +962,7 @@ function _writeOutPronounConditionalItems(text) {
       const until = lead ? ' ' + lead.replace(/,\s+$/, '').toLowerCase() : '';
       const pron = subject.toLowerCase();
       return before + items.map(([content, cond], i) => {
-        const own = content.match(/^(gains?|gets?|has|have)\s+(.+)$/i);
+        const own = content.match(/^(gains?|gets?|has|have|becomes?)\s+(.+)$/i);
         if (own) { v = own[1]; content = own[2]; }
         return (i ? ' ' : '') + `If ${cond}, ${pron} ${v} ${content}${until}.`;
       }).join('');
@@ -1138,7 +1139,7 @@ const _OTHER_OBJECT_RE = /\b(?:another|other|target|enchanted|equipped|fortified
 /* A keyword given to a card in exile ("exile it with three time counters on it and it gains suspend", Epochrasite; "If the exiled card doesn't have
    suspend, …") or to the instant or sorcery spell just cast ("it gains rebound", Ojer Pakpatiq) reaches no permanent: that sentence is taken out. */
 function _dropGrantsElsewhere(text, fullText) {
-  const GRANT = '(?:it|that (?:card|spell)|the exiled card|(?:each )?cards? exiled this way(?: that (?:don\'t|doesn\'t) have [a-z ]+?)?) gains? [a-z ]+?';
+  const GRANT = '(?:it|that (?:card|spell)|those spells|the exiled card|(?:each )?cards? exiled this way(?: that (?:don\'t|doesn\'t) have [a-z ]+?)?) gains? [a-z ]+?';
   if (/\bexil(?:e|ed|es)\b/i.test(text + ' ' + (fullText || '')) && /\btime counters? on\b/i.test(text)) {
     text = text.replace(new RegExp(`(\\btime counters? on [^.\\n]*?) and ${GRANT}(?=\\.|$)`, 'gi'), '$1')
       .replace(new RegExp(`([.,] )(?:then )?(?:if [^,.]*, )?${GRANT}(?:\\.|$)`, 'gi'), '$1');
@@ -1255,6 +1256,10 @@ function _nameTheGroupMeant(text, perm) {
     // their turn, they can't attack you …" (Sandswirl Wanderglyph): none of that player's creatures can. The player is no target.
     .replace(/(^|If they do, )(?:that player|they) (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, lead, rule) => { perm._nonTargetingSelection = true; return `${lead}creatures target opponent controls ${rule}`; })
     .replace(/\bEach opponent who does (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, rule) => { perm._nonTargetingSelection = true; return `If an opponent does, creatures target opponent controls ${rule}`; })
+    // "Target creature gains landwalk of each of the land types of the sacrificed land" (Excavator, which sacrifices a basic land): its type is asked.
+    .replace(/^(Target creature gains landwalk of )each of the land types of the sacrificed land\b/i, 'Choose a basic land type. $1the chosen type')
+    // "A creature you control named Vecna gets +X/+X" (Hand of Vecna, one of its two outcomes): picked, and no target.
+    .replace(/^An? (\w+ you control named [^,.]+?) (?=gets\b|gains\b)/, (_, who) => { perm._nonTargetingSelection = true; return `Target ${who} `; })
     // "Search your library for up to two Forest cards, put them onto the battlefield …. If this spell was kicked, untap all Forests put onto
     // the battlefield this way. They become 3/3 green creatures" (Hunting Wilds): the player puts the Forests there and says which they are.
     .replace(/(\bfor (up to \w+) (\w+) cards, put them onto the battlefield\b[^.]*\.\s+If [^.,]+, )untap all \3s put onto the battlefield this way\. They (?=become\b)/i,

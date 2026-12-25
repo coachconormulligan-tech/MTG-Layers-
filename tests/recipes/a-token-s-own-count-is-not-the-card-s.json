@@ -1,0 +1,33 @@
+{
+ "name": "Consuming Blob — the token's quoted count is the token's",
+ "notes": "The quoted ability of the token was read as a second one of the card.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "player_0",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Consuming Blob",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Consuming Blob",
+   "final": {
+    "power": 1,
+    "toughness": 2
+   }
+  },
+  {
+   "order": {
+    "7a": [
+     "Consuming Blob"
+    ]
+   }
+  }
+ ]
+}

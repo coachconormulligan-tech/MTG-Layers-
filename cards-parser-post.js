@@ -241,7 +241,7 @@ function _parseSimpleKeywordList(text) {
   rem = rem.replace(/"([^"]+)"/g, (_, inner) => { results.push(inner.trim()); return ''; });
   // Extract "hexproof from X" before splitting so "and" inside the qualifier isn't treated as a list separator.
   rem = rem.replace(
-    /hexproof\s+from\s+((?:all|each)\s+\w+|\w+(?:\s+and\s+from\s+\w+)*)/gi,
+    /hexproof\s+from\s+(each\s+of\s+its\s+colors|(?:all|each)\s+\w+|\w+(?:\s+and\s+from\s+\w+)*)/gi,
     (m, qual) => { results.push(`Hexproof from ${qual.charAt(0).toUpperCase() + qual.slice(1).toLowerCase()}`); return ''; }
   );
   for (const part of rem.split(/,\s*|\s+and\s+/)) { const kw = _keywordItem(part); if (kw) results.push(kw); }
@@ -286,6 +286,30 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     const kwWhere = kwX && new RegExp(`\\b(?:has|have|gains?) (?:[a-z ,]+ and )?${kwX[1]} \\{?X\\}?, where X is the number of ([^."\\n]+)`, 'i').exec(oracleText || '');
     if (kwWhere) { p.ability = `${kwX[1]} ${kwX[2]}`; p.xCount = kwWhere[1].trim(); }
     if (p && p.replaceWith) p.replaceWith = p.replaceWith.map(a => typeof a === 'string' ? a.replace(/([a-z\d)]),$/i, '$1.') : a);
+  }
+  // What an activated or triggered ability of a permanent does waits until it is fired: an effect whose subject still has the cost or the
+  // condition in it ("{T}: Target nonland permanent becomes an artifact in addition …", Liquimetal Torque) reached nobody and only stood in
+  // the timestamp list.
+  if (permanent && !permanent.isSpell && !permanent.isManualEffect && !permanent.isEmblem) {
+    for (let i = effects.length - 1; i >= 0; i--) {
+      // (Not the colon of an ability it gives: "All lands have "{T}: Add one mana of any color" and lose all other abilities", Toxicrene.)
+      const given = [effects[i].params.ability, ...(effects[i].params.replaceWith || [])].filter(Boolean);
+      const subject = effects[i].scope === 'global' && given.reduce((t, g) => t.split(g)[0], (effects[i].desc || '').split(' Applies to: ')[0]).replace(/"[^"]*"?/g, '').replace(/\band gains?: $/, '');
+      if (subject && (/^(?:when|whenever|at) /i.test(subject) || /^[^.]*[^\s.]:\s/.test(subject))) effects.splice(i, 1);
+    }
+  }
+  // "Target artifact you control becomes a 9/9 Construct artifact creature and gains vigilance, …" (Vronos, Crimson Wisps, Kellan): read with
+  // what the subject becomes and again as a grant to the same subject. One is enough.
+  const _appliesTo = (e) => (/ (?:gains?|has|have) .*(Applies to: [^]*)$/.exec(e.desc || '') || [])[1];
+  for (let i = effects.length - 1; i > 0; i--) {
+    const e = effects[i];
+    if (e.type !== EFFECT_TYPE.ADD_ABILITY || !/^\S.* (?:has|have) /.test(e.desc || '') || e._targetSlot !== undefined) continue;
+    const first = effects.slice(0, i).find(x => x.type === e.type && x.params.ability === e.params.ability && x.scope === e.scope && !!x._sourceHalf === !!e._sourceHalf && x._targetSlot === undefined &&
+      (!!x.selfTarget === !!e.selfTarget || /\(self\)$/.test(_appliesTo(e) || "")) && !!x.asLongAsCondition === !!e.asLongAsCondition && / gains? /.test((x.desc || '').split(' Applies to: ')[0]) &&
+      _appliesTo(x) && _appliesTo(x) === _appliesTo(e) && (x.abilityGroupId || x.scope !== 'global'));
+    if (!first || !effects.some(x => x !== first && x !== e && x.sourceId === e.sourceId && /^[1-57]/.test(x.layer))) continue;
+    if (e.youControlRequired) first.youControlRequired = true;
+    effects.splice(i, 1);
   }
   // "Gains protection from the color of your choice" (Gods Willing), "… from artifacts or from the color of your choice" (Apostle's Blessing),
   // "becomes the color of your choice and gains hexproof from that color" (Mondo Gecko), "… from the card type of your choice" (Pippin): the
@@ -353,6 +377,8 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     const _onlyInModes = _modeTexts.length > 0 && _modeTexts.reduce((n, t) => n + _count(t), 0) >= _count(_oppText);
     for (const eff of effects) {
       if (_onlyInModes && eff.modalModeIndex !== undefined && !_count(_modeTexts[eff.modalModeIndex])) continue;
+      // (Nor "you and planeswalkers you control gain protection from that player": those are yours.)
+      if (/^(?:(?!\bopponent\b)[^.,])*\byou control (?:have|get|lose|become|also|are|can't)\b/i.test(eff.desc || '')) continue;
       // (Not a mass copy: Sakashima's Will's "target opponent" is its other mode.)
       if (eff.scope === 'global' && !eff._targetPlayerControl && !(eff.params && (eff.params.mutualSwap || eff.params.opponentGetsControl || eff.params.massCopy))) {
         eff._targetsOpponentPlayer = true;

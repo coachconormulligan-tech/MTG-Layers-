@@ -1,0 +1,71 @@
+{
+ "name": "Alacrian Armory — saddled if it's a Mount, an artifact creature if it's a Vehicle",
+ "notes": "'That permanent becomes … if …' lost its conditions: every pick became saddled and a Vehicle never a creature.",
+ "steps": [
+  {
+   "add": "Renegade Freighter",
+   "as": "b"
+  },
+  {
+   "add": "Bounding Felidar",
+   "as": "c"
+  },
+  {
+   "add": "Alacrian Armory",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Renegade Freighter",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "traits": {
+     "$excludes": [
+      "Saddled"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Bounding Felidar",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "traits": {
+     "$includes": [
+      "Saddled"
+     ]
+    }
+   }
+  }
+ ]
+}

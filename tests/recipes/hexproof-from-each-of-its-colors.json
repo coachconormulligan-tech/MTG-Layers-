@@ -1,0 +1,47 @@
+{
+ "name": "Tam, Mindful First-Year — hexproof from each of its colors",
+ "notes": "The words were read by no hexproof reader, so an opponent's green spell could target a green creature.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Watchwolf",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Tam, Mindful First-Year",
+   "as": "y",
+   "controller": "p2"
+  },
+  {
+   "add": "Giant Growth",
+   "as": "g",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Watchwolf",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof from each of its colors"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth"
+   },
+   "are": [
+    "Tam, Mindful First-Year"
+   ]
+  }
+ ]
+}

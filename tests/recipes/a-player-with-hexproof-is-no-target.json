@@ -1,0 +1,47 @@
+{
+ "name": "Leyline of Sanctity — a player with hexproof is left out of an opponent's list",
+ "notes": "Hexproof of a player was not read (Conor, 2026-12-25: such players are left out).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Leyline of Sanctity",
+   "as": "y"
+  },
+  {
+   "add": "Polymorphist's Jest",
+   "as": "d2",
+   "controller": "p2",
+   "spell": true
+  },
+  {
+   "add": "Curse of Conformity",
+   "as": "c",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Polymorphist's Jest",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Curse of Conformity",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2"
+   ]
+  }
+ ]
+}

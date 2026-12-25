@@ -1,0 +1,39 @@
+{
+ "name": "Emrakul, the Promised End — control of a player, no permanent",
+ "notes": "'Gain control of target opponent' gives no list and no control effect.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Emrakul, the Promised End",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "noEffect": {
+    "type": "control"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

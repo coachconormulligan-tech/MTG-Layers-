@@ -34,6 +34,9 @@ function _yourChoiceOfOptions(effectText) {
     const kinds = forms[1].split(/,?\s+or\s+(?=an?\s)|,\s+(?=an?\s)/i);
     if (kinds.length > 1) return kinds.map(k => effectText.replace('your choice of ' + forms[1], k));
   }
+  // ("equipped creature or a creature you control named Vecna gets +X/+X …": one of the two, chosen as the ability resolves.)
+  const either = effectText.match(/^((?:equipped|enchanted) \w+) or (an? \w+ you control named [^,.]+?) (gets|gains) (.+)$/i);
+  if (either) return [either[1], either[2]].map(who => `${capitalizeFirst(who)} ${either[3]} ${either[4]}`);
   const m = effectText.match(/\byour choice of ([^.]+?)(?=\s+until\b|\s+this turn\b|\.|$)/i);
   if (!m) return null;
   const items = m[1].split(/\s*,\s*(?:or\s+)?|\s+or\s+/i).map(x => x.trim()).filter(Boolean);
@@ -1053,7 +1056,8 @@ const Battlefield = {
       if (triggerAttached) parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s)\bit\s+(can't|doesn't|must)\b/gi,
         (m, verb, offset, whole) => targetFor(whole, offset, null) ? m : `${triggerAttached} ${verb}`);
       const afterSubjects = parsedEffectText;
-      parsedEffectText = parsedEffectText.replace(/\bits\s+(power|toughness)\b/gi, "that creature's $1");
+      // (Not in a quoted ability, whose "its" is its own: The Pride of Hull Clade.)
+      parsedEffectText = parsedEffectText.replace(/"[^"]*"|\bits\s+(power|toughness)\b/gi, (m, stat) => stat ? `that creature's ${stat}` : m);
       if (parsedEffectText !== afterSubjects) didItConversion = true;
     }
     // Also convert "that creature/permanent" pronouns (e.g. Gahiji: "that creature gets +2/+0")
@@ -1463,8 +1467,11 @@ const Battlefield = {
     if (src && (made.dir === 'tap') === !!src.tapped) this._flipTapped(src);
   },
 
-  addActivatedAbility(sourcePermId, abilityIdx, effectText, fullText, firedAtStates, savedGuesses) {
-    return this._addAbilityPseudo(sourcePermId, abilityIdx, effectText, fullText, 'activated', firedAtStates, savedGuesses);
+  /* `by`: the player who activates it, when that need not be the permanent's controller (getActivators). */
+  addActivatedAbility(sourcePermId, abilityIdx, effectText, fullText, firedAtStates, savedGuesses, by) {
+    const who = getActivators(sourcePermId, fullText, firedAtStates);
+    const controller = who ? (who.players.find(pl => pl.id === by) || who.players[0]).id : undefined;
+    return this._addAbilityPseudo(sourcePermId, abilityIdx, effectText, fullText, 'activated', firedAtStates, savedGuesses, controller ? { controller } : {});
   },
 
   /* ── Shared pseudo-perm decorations: crew / saddle / equip pseudo-perms built as the live UI does, so board restore reuses the code path. ── */
@@ -1772,7 +1779,8 @@ const Battlefield = {
     if (/\bit\b/i.test(parsedCmdEffectText)) {
       const before = parsedCmdEffectText;
       parsedCmdEffectText = parsedCmdEffectText.replace(/\bit\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, 'target creature $1');
-      parsedCmdEffectText = parsedCmdEffectText.replace(/\bits\s+(power|toughness)\b/gi, "that creature's $1");
+      // (Not in a quoted ability, whose "its" is its own: The Pride of Hull Clade.)
+      parsedCmdEffectText = parsedCmdEffectText.replace(/"[^"]*"|\bits\s+(power|toughness)\b/gi, (m, stat) => stat ? `that creature's ${stat}` : m);
       if (parsedCmdEffectText !== before) didCmdItConversion = true;
     }
     if (didCmdItConversion) pseudoPerm._nonTargetingSelection = true;
@@ -2067,12 +2075,12 @@ const Battlefield = {
         }
       }
     }
-    // A token with "clone" in its name or subtypes, or "copy" in its oracle text, needs a clone prompt
+    // The blank "Copy" token stands for a token that's a copy of a permanent, so it gets the copy pop-up. (Not a token of a card that makes
+    // copies, "create a token that's a copy of Council of Reeds", nor a changeling Shapeshifter token.)
     const isToken = opts.isToken || _isTokenCard(card) || false;
     const isCloneToken = isToken && (
-      /\bclone\b/i.test(card.name) ||
-      /\bcopy\b/i.test(card.oracle_text || '') ||
-      (card.type_line || '').toLowerCase().includes('shapeshifter')
+      /^(?:copy|clone)$/i.test((_resolveCardFace(card, opts.faceIndex || 0) || card).name || '') ||
+      /\brepresent a token that's a copy\b/i.test(card.oracle_text || '')
     );
     const perm = createPermanent(processedCard, this.nextTimestamp++, opts);
     // CR 306.5b: a planeswalker enters with loyalty counters equal to its printed loyalty ("Equipped creature gets +1/+1 for each counter on
@@ -2407,6 +2415,7 @@ const Battlefield = {
       if (perm.optionChoice.kind === 'number') oracleText = oracleText.replace(/\bthe chosen number\b/gi, perm.chosenOption);
       const pair = perm.optionChoice.kind === 'landPair' && perm.chosenOption.split(' to ');
       if (pair) oracleText = oracleText.replace(/\bbasic lands of the first chosen type are the second chosen type\b/gi, `Each basic ${pair[0]} is a ${pair[1]}`.replace('a Island', 'an Island'));
+      if (pair) oracleText = oracleText.replace(/\bchoose a land type and a basic land type\.\s+Each land of the first chosen type becomes the second chosen type\b/gi, `Each ${pair[0]} becomes a ${pair[1]}`.replace('a Island', 'an Island'));
     }
     // Apply chosen abilities substitution
     if (perm.chosenAbilities) {
@@ -2430,7 +2439,7 @@ const Battlefield = {
         desc: `Name becomes "${perm.chosenCardName}".`,
       });
     }
-    if (perm.chosenCreatureType && perm.chosenCardName && /\bcreature type\b.*\bare\b/i.test(perm.originalOracleText || '')) {
+    if (perm.chosenCreatureType && /\bname and creature type are the (?:last )?chosen\b/i.test(perm.originalOracleText || '')) {
       out.push({
         id: `${perm.id}_eff_settype`,
         layer: '4', type: EFFECT_TYPE.SET_TYPE,
@@ -4056,7 +4065,37 @@ const Battlefield = {
   playerCounterStop(playerId, counterType) {
     if (!this._mayStop('cantHaveCounters')) return null;
     this.getAllFinalStates();
-    return _cantHaveCounterEntry((this._playerCounterRules || []).filter(r => r.playerId === playerId), counterType);
+    return _cantHaveCounterEntry((this._playerCounterRules || []).filter(r => r.playerId === playerId && r.kind), counterType);
+  },
+
+  /* A player's hexproof, shroud and protection ("You have hexproof": Leyline of Sanctity): [{ keyword, by, timestamp, sourceId }]. */
+  playerKeywords(playerId) {
+    if (!this._mayStop('playerKeyword')) return [];
+    this.getAllFinalStates();
+    return (this._playerCounterRules || []).filter(r => r.playerId === playerId && r.keyword);
+  },
+  /* What stops that player from being the target of the spell or ability `sourceId`, or enchanted by that Aura; null when nothing does. As with a
+     permanent, only what the player had already as it was cast or fired. */
+  playerTargetStop(playerId, sourceId) {
+    const src = this.getPermById(sourceId);
+    const rules = src ? this.playerKeywords(playerId).filter(r => r.timestamp <= src.timestamp) : [];
+    if (!rules.length) return null;
+    const states = this.getAllFinalStates(), srcState = states.get(sourceId), by = src.controller || src.owner;
+    return rules.find(r => {
+      if (/^shroud/i.test(r.keyword)) return true;
+      if (/^protection from each of your opponents$/i.test(r.keyword)) return by !== playerId;
+      // (Runed Halo: the one name, whichever printing or kind of source it is.)
+      if (/^protection from the chosen (?:card )?name$/i.test(r.keyword)) {
+        const name = (this.getPermById(r.sourceId) || {}).chosenCardName;
+        const real = _protectionRealSource(srcState, src, states);
+        return !!name && [_stateName(real.state, real.perm)].some(n => String(n || '').toLowerCase() === String(name).toLowerCase());
+      }
+      const from = _protectionPlayer(r.keyword, r.sourceId);
+      if (from !== undefined) return !!from && by === from;
+      const player = { abilities: [r.keyword], controller: playerId };
+      return /^hexproof/i.test(r.keyword) ? by !== playerId && !!_hexproofFromSource(player.abilities, player, srcState, src, states)
+        : !!_isProtectedFromSource(player, srcState, src, null, states);
+    }) || null;
   },
 
   /* Refused (false) when the counter can't be put there: the counter controls say why (Conor, 2026-12-21). */
@@ -4178,6 +4217,7 @@ const Battlefield = {
     const perm = this.getPermById(permId);
     if (!perm || !perm.isTransformable || !perm.scryfallData?.card_faces) return;
     const newFaceIndex = perm.activeFaceIndex === 0 ? 1 : 0;
+    const attachedTo = this._attachedTargetOf(permId);
     const card = perm.scryfallData;
     const resolvedCard = _resolveCardFace(card, newFaceIndex);
     this._setFaceData(perm, card, resolvedCard);
@@ -4191,6 +4231,7 @@ const Battlefield = {
 
     // Re-sync counter effects since types may have changed
     this._syncCounterEffects(permId);
+    this._stayAttached(perm, attachedTo);
     // The name changed: A/B labels are per name and controller (one Delver turned leaves the other two Delvers A and B, and the Aberration
     // unlabelled). updateLabels invalidates.
     this.updateLabels();
@@ -4201,6 +4242,7 @@ const Battlefield = {
     const perm = this.getPermById(permId);
     if (!perm || !perm.isChooseableFace || !perm.scryfallData?.card_faces) return;
     this._invalidate();
+    const attachedTo = this._attachedTargetOf(permId);
     const card = perm.scryfallData;
     const newFaceIndex = faceIndex !== undefined ? faceIndex : ((perm.activeFaceIndex + 1) % card.card_faces.length);
     const resolvedCard = _resolveCardFace(card, newFaceIndex);
@@ -4216,7 +4258,13 @@ const Battlefield = {
     const newEffects = parseCardEffects(perm, resolvedCard);
     this.effects.push(...newEffects);
     this._syncCounterEffects(permId);
+    this._stayAttached(perm, attachedTo);
     this.updateLabels();
+  },
+  /* An Equipment or Aura that is turned over stays on what it is attached to when its other face is one too (Neglected Heirloom, a double-faced Role),
+     with a new timestamp (CR 613.7g). What it can't be on, setTarget turns away. */
+  _stayAttached(perm, attachedTo) {
+    if (attachedTo && this.getPermById(attachedTo) && (perm.printedSubtypes || []).some(t => /^(?:Equipment|Aura)$/.test(t))) this._attachPermTo(perm.id, attachedTo);
   },
 
   /* The doors a permanent has now: { faces, locked }, those of the Room it is a copy of if it is one; null when it is no Room. The unlocked
@@ -4411,10 +4459,12 @@ const Battlefield = {
         [/\bchoose a basic land type\b[^.]*\.[^\n]*\bthat type\b|\bbasic land type of your choice\b/i, 'needsChosenLandType', 'chosenLandType'],
         // "Choose a nonbasic land type. Each land you control of that type …" (March from Velis Vel).
         [/\bchoose a nonbasic land type\b[^.]*\.[^\n]*\bthat type\b/i, 'needsChosenLandType', 'chosenLandType'],
+        [/\bchoose a land type and a basic land type\b/i, 'needsChosenOption', 'chosenOption'],
         // "Choose a color. X target creatures gain protection from the chosen color" (Prismatic Boon, Brave the Elements): asked for and written into the text.
         [/\bchoose a color\b(?!\s+word)[^.]*\.[^\n]*\b(?:the chosen color|that color)\b/i, 'needsChosenColor', 'chosenColor'],
       ]) {
         if (!re.test(choiceText) || perm[needsKey]) continue;
+        if (needsKey === 'needsChosenOption') perm.optionChoice = _optionChoiceOf(choiceText);
         perm[needsKey] = true;
         perm[valueKey] = null;
         perm.originalOracleText = perm.originalOracleText || choiceText;
@@ -5262,7 +5312,8 @@ const Battlefield = {
       if (!nsId) return;
       if (r.targetTs != null) {
         for (const e of this.effects) {
-          if (e.sourceId === nsId && e.scope === 'targeted' && !e.selfTarget && e._targetSlot === undefined && e.modalModeIndex === undefined) {
+          // (Not what the ability does to its own card, which a pick leaves as it was: setTarget; Old-Growth Troll.)
+          if (e.sourceId === nsId && e.scope === 'targeted' && !e.selfTarget && !(e._sourceHalf && e._autoTargetSource) && e._targetSlot === undefined && e.modalModeIndex === undefined) {
             e.timestamp = r.targetTs;
           }
         }

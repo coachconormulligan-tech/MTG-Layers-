@@ -298,6 +298,14 @@ function targetCandidateLists() {
         candidates: r.blocked ? [] : r.candidates.map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort() });
     });
   }
+  // Who may activate an ability any player or only opponents may ("ability": its line, "ask": whether the site asks): "kind": "activators".
+  for (const p of Battlefield.permanents) {
+    if (p.isManualEffect || p.isSpell) continue;
+    for (const a of Battlefield.extractActivatedAbilities(((finalStates.get(p.id) || {}).abilities) || [])) {
+      const who = getActivators(p.id, a.fullText, finalStates);
+      if (who) out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), kind: 'activators', ability: a.index, ask: who.ask, candidates: who.players.map(pl => pl.name).sort() });
+    }
+  }
   // The text-change pop-up's "Target Permanent" list (getTextChangeCandidates): "kind": "text".
   // ("Change the text of target spell or permanent by replacing …": Sleight of Mind, Balduvian Shaman.)
   for (const p of Battlefield.permanents) {
@@ -479,7 +487,7 @@ function buildFromRecipe(recipe, cards) {
         : isTrigger ? Battlefield.addTriggeredAbility(id, ab.index, effectText, ab.fullText, states)
         : ab.isCrew ? Battlefield.applyCrew(id, ab.index, ab.fullText)
         : ab.isSaddle ? Battlefield.applySaddle(id, ab.index, ab.fullText)
-        : Battlefield.addActivatedAbility(id, ab.index, effectText, ab.fullText, states);
+        : Battlefield.addActivatedAbility(id, ab.index, effectText, ab.fullText, states, undefined, step.by && arg(step.by));
       // (fireTriggeredAbility: Exchange of Words, Gilded Drake.)
       if (isTrigger && ret) Battlefield.injectTriggeredExchange(ret, id, effectText);
       if (isTrigger && ret) Battlefield.injectTriggeredBecomesLand(ret, id, effectText);   // (Princess Yue; a card that returns itself.)

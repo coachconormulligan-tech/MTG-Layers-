@@ -1,0 +1,43 @@
+{
+ "name": "Neglected Heirloom — transformed while attached, it stays on",
+ "notes": "Turning it over made it fall off; only the live board showed it.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Neglected Heirloom",
+   "as": "y"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@y",
+    2,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "flipCard",
+    "@y"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

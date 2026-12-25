@@ -1,0 +1,53 @@
+{
+ "name": "Worf, Intelligence Contractor — 'they become Warriors' waits for the trigger",
+ "notes": "The later sentence about the targets applied, with a list of its own, before the trigger was fired.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Worf, Intelligence Contractor",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "noEffect": {
+    "source": "Worf, Intelligence Contractor"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0",
+    "subtypes": [
+     "Bear",
+     "Warrior"
+    ],
+    "abilities": [
+     "Haste"
+    ]
+   }
+  }
+ ]
+}

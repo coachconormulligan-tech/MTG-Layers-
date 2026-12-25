@@ -1,0 +1,1680 @@
+{
+ "name": "Alacrian Armory — saddled if it's a Mount, an artifact creature if it's a Vehicle",
+ "notes": "'That permanent becomes … if …' lost its conditions: every pick became saddled and a Vehicle never a creature.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Renegade Freighter",
+    "as": "b"
+   },
+   {
+    "add": "Bounding Felidar",
+    "as": "c"
+   },
+   {
+    "add": "Alacrian Armory",
+    "as": "y"
+   },
+   {
+    "fire": "@y",
+    "trigger": 1,
+    "as": "f"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@f",
+     "@b"
+    ]
+   },
+   {
+    "fire": "@y",
+    "trigger": 1,
+    "as": "g"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@g",
+     "@c"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Renegade Freighter",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "traits": {
+     "$excludes": [
+      "Saddled"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Bounding Felidar",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "traits": {
+     "$includes": [
+      "Saddled"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "7a10e2c3-0132-4eb2-94f0-5915caca2a17",
+     "oracle_id": "5e73c8d2-5cad-4201-b9ef-32be82797e3b",
+     "multiverse_ids": [
+      417803
+     ],
+     "mtgo_id": 61593,
+     "mtgo_foil_id": 61594,
+     "tcgplayer_id": 123156,
+     "cardmarket_id": 292877,
+     "name": "Renegade Freighter",
+     "lang": "en",
+     "released_at": "2016-09-30",
+     "uri": "https://api.scryfall.com/cards/7a10e2c3-0132-4eb2-94f0-5915caca2a17",
+     "scryfall_uri": "https://scryfall.com/card/kld/230/renegade-freighter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:05:50Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150",
+      "normal": "https://cards.scryfall.io/normal/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150",
+      "large": "https://cards.scryfall.io/large/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150",
+      "png": "https://cards.scryfall.io/png/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.png?1783937150",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.webp?1783937150",
+      "grid": "https://cards.scryfall.io/grid/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.webp?1783937150",
+      "display": "https://cards.scryfall.io/display/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.webp?1783937150",
+      "art": "https://cards.scryfall.io/art/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.webp?1783937150",
+      "crop": "https://cards.scryfall.io/crop/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.webp?1783937150",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact — Vehicle",
+     "oracle_text": "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.\nCrew 2 (Tap any number of creatures you control with total power 2 or more: This Vehicle becomes an artifact creature until end of turn.)",
+     "power": "4",
+     "toughness": "3",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Crew"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d667e468-be8f-411f-a030-473d148deb74",
+     "set": "kld",
+     "set_name": "Kaladesh",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/d667e468-be8f-411f-a030-473d148deb74",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akld&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/kld?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7a10e2c3-0132-4eb2-94f0-5915caca2a17/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5e73c8d2-5cad-4201-b9ef-32be82797e3b&unique=prints",
+     "collector_number": "230",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Izzy",
+     "artist_ids": [
+      "2c3d2473-ff5d-4309-8194-e0b2def2ab65"
+     ],
+     "illustration_id": "c88942dd-b425-4fe7-a558-bff19a958ade",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19415,
+     "penny_rank": 7574,
+     "prices": {
+      "usd": "0.16",
+      "usd_foil": "0.44",
+      "usd_etched": null,
+      "eur": "0.04",
+      "eur_foil": "0.40",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=417803&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRenegade%2BFreighter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRenegade%2BFreighter",
+      "edhrec": "https://edhrec.com/route/?cc=Renegade+Freighter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F123156%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=292877&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/61593?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "8925279f-c16a-43b4-b791-ce450157275b",
+     "oracle_id": "b00f316d-7c82-40e6-80e5-9f36434590a3",
+     "multiverse_ids": [
+      654946
+     ],
+     "mtgo_id": 123921,
+     "arena_id": 90351,
+     "tcgplayer_id": 544710,
+     "cardmarket_id": 763984,
+     "name": "Bounding Felidar",
+     "lang": "en",
+     "released_at": "2024-04-19",
+     "uri": "https://api.scryfall.com/cards/8925279f-c16a-43b4-b791-ce450157275b",
+     "scryfall_uri": "https://scryfall.com/card/otj/5/bounding-felidar?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:04:19Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859",
+      "normal": "https://cards.scryfall.io/normal/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859",
+      "large": "https://cards.scryfall.io/large/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859",
+      "png": "https://cards.scryfall.io/png/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.png?1783911859",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.webp?1783911859",
+      "grid": "https://cards.scryfall.io/grid/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.webp?1783911859",
+      "display": "https://cards.scryfall.io/display/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.webp?1783911859",
+      "art": "https://cards.scryfall.io/art/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.webp?1783911859",
+      "crop": "https://cards.scryfall.io/crop/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.webp?1783911859",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859"
+     },
+     "mana_cost": "{5}{W}",
+     "cmc": 6,
+     "type_line": "Creature — Cat Beast Mount",
+     "oracle_text": "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.\nSaddle 2 (Tap any number of other creatures you control with total power 2 or more: This Mount becomes saddled until end of turn. Saddle only as a sorcery.)",
+     "power": "4",
+     "toughness": "7",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Saddle"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "55a85ebe-644e-4bef-8be8-5290408be3d1",
+     "set": "otj",
+     "set_name": "Outlaws of Thunder Junction",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/55a85ebe-644e-4bef-8be8-5290408be3d1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotj&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/otj?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/8925279f-c16a-43b4-b791-ce450157275b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab00f316d-7c82-40e6-80e5-9f36434590a3&unique=prints",
+     "collector_number": "5",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Lars Grant-West",
+     "artist_ids": [
+      "21ed6499-c4d3-4965-ab02-6c7228275bec"
+     ],
+     "illustration_id": "740a0f4e-0e89-4f82-89c7-b233cc6309eb",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 11445,
+     "penny_rank": 13256,
+     "preview": {
+      "source": "Magic Mishamigo",
+      "source_uri": "https://twitter.com/Magic_Mishamigo/status/1773787313501286455",
+      "previewed_at": "2024-03-29"
+     },
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "0.29",
+      "usd_etched": null,
+      "eur": "0.06",
+      "eur_foil": "0.15",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=654946&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBounding%2BFelidar",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBounding%2BFelidar",
+      "edhrec": "https://edhrec.com/route/?cc=Bounding+Felidar"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F544710%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=763984&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/123921?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17",
+     "oracle_id": "3fa2d51c-d549-4287-ac3b-76bc72bcd8bc",
+     "multiverse_ids": [
+      690439
+     ],
+     "mtgo_id": 136127,
+     "arena_id": 94804,
+     "tcgplayer_id": 615770,
+     "cardmarket_id": 809110,
+     "name": "Alacrian Armory",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17",
+     "scryfall_uri": "https://scryfall.com/card/dft/2/alacrian-armory?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:58:43Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+      "normal": "https://cards.scryfall.io/normal/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+      "large": "https://cards.scryfall.io/large/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+      "png": "https://cards.scryfall.io/png/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.png?1783907923",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.webp?1783907923",
+      "grid": "https://cards.scryfall.io/grid/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.webp?1783907923",
+      "display": "https://cards.scryfall.io/display/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.webp?1783907923",
+      "art": "https://cards.scryfall.io/art/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.webp?1783907923",
+      "crop": "https://cards.scryfall.io/crop/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.webp?1783907923",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923"
+     },
+     "mana_cost": "{3}{W}",
+     "cmc": 4,
+     "type_line": "Artifact",
+     "oracle_text": "Creatures you control get +0/+1 and have vigilance.\nAt the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3fa2d51c-d549-4287-ac3b-76bc72bcd8bc&unique=prints",
+     "collector_number": "2",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Artur Nakhodkin",
+     "artist_ids": [
+      "36450ae0-6428-47cb-b1ff-0549e0bbb7ee"
+     ],
+     "illustration_id": "9cd25343-16fb-4504-a55d-5264d63a817a",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 10467,
+     "prices": {
+      "usd": "0.27",
+      "usd_foil": "0.29",
+      "usd_etched": null,
+      "eur": "0.08",
+      "eur_foil": "0.22",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690439&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAlacrian%2BArmory",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAlacrian%2BArmory",
+      "edhrec": "https://edhrec.com/route/?cc=Alacrian+Armory"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F615770%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=809110&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136127?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_3_1_4",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 4,
+    "effectText": "Choose up to one target Mount or Vehicle you control. If it's a Mount, target Mount or Vehicle you control becomes saddled until end of turn. If it's a Vehicle, target Mount or Vehicle you control becomes an artifact creature until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Alacrian Armory (trigger)",
+    "linkedCards": null,
+    "fullText": "At the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Renegade Freighter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 4,
+       "toughness": 3,
+       "basePower": 4,
+       "baseToughness": 3,
+       "abilities": [
+        "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.",
+        "Crew 2"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.\nCrew 2",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.",
+        "Crew 2"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Bounding Felidar",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Cat",
+        "Beast",
+        "Mount"
+       ],
+       "power": 4,
+       "toughness": 8,
+       "basePower": 4,
+       "baseToughness": 7,
+       "abilities": [
+        "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.",
+        "Saddle 2",
+        "Vigilance"
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 6,
+       "manaCost": "{5}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.\nSaddle 2",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.",
+        "Saddle 2"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Alacrian Armory",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Creatures you control get +0/+1 and have vigilance.",
+        "At the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle."
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{W}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Creatures you control get +0/+1 and have vigilance.\nAt the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Creatures you control get +0/+1 and have vigilance.",
+        "At the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Renegade Freighter",
+       "imageUri": "https://cards.scryfall.io/small/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 4,
+       "printedToughness": 3,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Bounding Felidar",
+       "imageUri": "https://cards.scryfall.io/small/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Cat",
+        "Beast",
+        "Mount"
+       ],
+       "printedPower": 4,
+       "printedToughness": 7,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Alacrian Armory",
+       "imageUri": "https://cards.scryfall.io/small/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 5,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "trig_perm_3_1_6",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 6,
+    "effectText": "Choose up to one target Mount or Vehicle you control. If it's a Mount, target Mount or Vehicle you control becomes saddled until end of turn. If it's a Vehicle, target Mount or Vehicle you control becomes an artifact creature until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Alacrian Armory (trigger)",
+    "linkedCards": null,
+    "fullText": "At the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Renegade Freighter",
+       "types": [
+        "Artifact",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 4,
+       "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 3,
+       "abilities": [
+        "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.",
+        "Crew 2",
+        "Vigilance"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.\nCrew 2",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.",
+        "Crew 2"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Bounding Felidar",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Cat",
+        "Beast",
+        "Mount"
+       ],
+       "power": 4,
+       "toughness": 8,
+       "basePower": 4,
+       "baseToughness": 7,
+       "abilities": [
+        "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.",
+        "Saddle 2",
+        "Vigilance"
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 6,
+       "manaCost": "{5}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.\nSaddle 2",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.",
+        "Saddle 2"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Alacrian Armory",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Creatures you control get +0/+1 and have vigilance.",
+        "At the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle."
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{W}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Creatures you control get +0/+1 and have vigilance.\nAt the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Creatures you control get +0/+1 and have vigilance.",
+        "At the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Renegade Freighter",
+       "imageUri": "https://cards.scryfall.io/small/front/7/a/7a10e2c3-0132-4eb2-94f0-5915caca2a17.jpg?1783937150",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 4,
+       "printedToughness": 3,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Bounding Felidar",
+       "imageUri": "https://cards.scryfall.io/small/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Cat",
+        "Beast",
+        "Mount"
+       ],
+       "printedPower": 4,
+       "printedToughness": 7,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Alacrian Armory",
+       "imageUri": "https://cards.scryfall.io/small/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "trig_perm_3_1_4",
+       "name": "Alacrian Armory (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/d/3/d39f7f98-ad5e-4e5e-9f7b-abe0984ffe17.jpg?1783907923",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_3",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 7,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Renegade Freighter",
+    "final": {
+     "name": "Renegade Freighter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Vehicle"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [],
+     "abilities": [
+      "Whenever this Vehicle attacks, it gets +1/+1 and gains trample until end of turn.",
+      "Crew 2",
+      "Vigilance"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Alacrian Armory (trigger)"
+     ],
+     "6": [
+      "Alacrian Armory"
+     ],
+     "7c": [
+      "Alacrian Armory"
+     ]
+    }
+   },
+   {
+    "perm": "Bounding Felidar",
+    "final": {
+     "name": "Bounding Felidar",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Cat",
+      "Beast",
+      "Mount"
+     ],
+     "power": 4,
+     "toughness": 8,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Whenever this creature attacks while saddled, put a +1/+1 counter on each other creature you control. You gain 1 life for each of those creatures.",
+      "Saddle 2",
+      "Vigilance",
+      "Saddled"
+     ],
+     "traits": [
+      "Saddled"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Alacrian Armory",
+      "Alacrian Armory (trigger)"
+     ],
+     "7c": [
+      "Alacrian Armory"
+     ]
+    }
+   },
+   {
+    "perm": "Alacrian Armory",
+    "final": {
+     "name": "Alacrian Armory",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Creatures you control get +0/+1 and have vigilance.",
+      "At the beginning of combat on your turn, choose up to one target Mount or Vehicle you control. Until end of turn, that permanent becomes saddled if it's a Mount and becomes an artifact creature if it's a Vehicle."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Alacrian Armory (trigger)",
+    "Alacrian Armory (trigger)"
+   ],
+   "6": [
+    "Alacrian Armory",
+    "Alacrian Armory (trigger)",
+    "Alacrian Armory (trigger)"
+   ],
+   "7c": [
+    "Alacrian Armory"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Alacrian Armory",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 0,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Alacrian Armory",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Alacrian Armory (trigger)",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Renegade Freighter",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Alacrian Armory (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Renegade Freighter",
+    "params": {
+     "ability": "Saddled",
+     "isTrait": true
+    }
+   },
+   {
+    "source": "Alacrian Armory (trigger)",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Bounding Felidar",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Alacrian Armory (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Bounding Felidar",
+    "params": {
+     "ability": "Saddled",
+     "isTrait": true
+    }
+   }
+  ]
+ }
+}

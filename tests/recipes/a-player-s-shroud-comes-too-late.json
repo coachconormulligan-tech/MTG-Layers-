@@ -1,0 +1,34 @@
+{
+ "name": "Ivory Mask — a spell cast before it keeps its targets",
+ "notes": "The spell had its target chosen before.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Polymorphist's Jest",
+   "as": "d2",
+   "controller": "p2",
+   "spell": true
+  },
+  {
+   "add": "Ivory Mask",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Polymorphist's Jest",
+    "kind": "players"
+   },
+   "are": [
+    "Player 1",
+    "Player 2"
+   ]
+  }
+ ]
+}

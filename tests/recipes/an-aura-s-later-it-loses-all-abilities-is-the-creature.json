@@ -1,0 +1,46 @@
+{
+ "name": "Heliod's Punishment — the enchanted creature loses all abilities and has the quoted one",
+ "notes": "'Enchanted creature can't attack or block. It loses all abilities and has …': it is the creature, not the Aura.",
+ "steps": [
+  {
+   "add": "Llanowar Elves",
+   "as": "b"
+  },
+  {
+   "add": "Heliod's Punishment",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "abilities": [
+     "{T}: Remove a task counter from Heliod's Punishment. Then if it has no task counters on it, destroy Heliod's Punishment"
+    ],
+    "traits": {
+     "$includes": [
+      "Can't attack or block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Heliod's Punishment",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Enchant creature"
+     ]
+    }
+   }
+  }
+ ]
+}

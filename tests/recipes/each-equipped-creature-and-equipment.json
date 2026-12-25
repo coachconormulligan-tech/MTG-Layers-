@@ -1,0 +1,77 @@
+{
+ "name": "Hemlock Vial — each equipped creature and Equipment you control",
+ "notes": "Joined subjects: the Equipment got nothing.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "e"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@e",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Hemlock Vial",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Bonesplitter",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hemlock Vial",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  }
+ ]
+}

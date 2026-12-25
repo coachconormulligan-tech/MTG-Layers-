@@ -1,0 +1,47 @@
+{
+ "name": "Psychic Paper — the name and the creature type",
+ "notes": "Both choices.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Psychic Paper",
+   "as": "y"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@y",
+    2,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@y",
+    "Goblin"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCardName",
+    "@y",
+    "Llanowar Elves"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "name": "Llanowar Elves",
+    "subtypes": [
+     "Goblin"
+    ]
+   }
+  }
+ ]
+}

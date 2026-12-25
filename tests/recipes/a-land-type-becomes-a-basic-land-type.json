@@ -1,0 +1,53 @@
+{
+ "name": "Vision Charm — each land of the first type becomes the second",
+ "notes": "Two land types are chosen in one mode; nothing asked for them.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Plains",
+   "as": "p"
+  },
+  {
+   "add": "Vision Charm",
+   "as": "y",
+   "spell": true
+  },
+  {
+   "call": [
+    "setChosenOption",
+    "@y",
+    "Forest to Island"
+   ]
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@y",
+    [
+     1
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Plains",
+   "final": {
+    "subtypes": [
+     "Plains"
+    ]
+   }
+  }
+ ]
+}

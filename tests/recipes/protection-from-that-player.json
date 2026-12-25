@@ -1,0 +1,52 @@
+{
+ "name": "Eon Frolicker — protection from that player",
+ "notes": "'That player' is the opponent its ability targets; the line named nobody.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Eon Frolicker",
+   "as": "y"
+  },
+  {
+   "add": "Jace Beleren",
+   "as": "k"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@f",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@f",
+    "player_1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Jace Beleren",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from Player 2"
+     ]
+    }
+   }
+  }
+ ]
+}

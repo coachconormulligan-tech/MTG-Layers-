@@ -1,0 +1,41 @@
+{
+ "name": "Vronos, Masked Inquisitor — each ability once",
+ "notes": "'Becomes a 9/9 … and gains vigilance, …' was read by two readers.",
+ "steps": [
+  {
+   "add": "Sol Ring",
+   "as": "b"
+  },
+  {
+   "add": "Vronos, Masked Inquisitor",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "power": 9,
+    "toughness": 9,
+    "abilities": [
+     "{T}: Add {C}{C}.",
+     "This creature can't be blocked",
+     "Vigilance",
+     "Indestructible"
+    ]
+   }
+  }
+ ]
+}

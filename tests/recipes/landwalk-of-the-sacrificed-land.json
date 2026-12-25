@@ -1,0 +1,43 @@
+{
+ "name": "Excavator — landwalk of the land type sacrificed",
+ "notes": "It gave a bare 'Landwalk' and never asked which land; the type is asked.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Excavator",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setChosenLandType",
+    "@f",
+    "Swamp"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Swampwalk"
+    ]
+   }
+  }
+ ]
+}

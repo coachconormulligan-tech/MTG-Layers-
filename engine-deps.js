@@ -443,6 +443,18 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   return true;
 }
 
+/* Since when a permanent has been without the abilities of its rules text: the oldest effect that took them. */
+function _noteAbilitiesGone(state, effect) {
+  const at = (effect && effect.timestamp) || 0;
+  if (state.abilitiesGoneSince == null || at < state.abilitiesGoneSince) state.abilitiesGoneSince = at;
+}
+/* What a Saga's chapter did stays when the Saga loses its abilities afterwards: the chapter resolved, and what it gave no longer hangs on the
+   Saga's text (CR 113.7a, 611.2a, 714.2; Urza's Saga keeps "{T}: Add {C}." under a Blood Moon that comes later). One that had lost them before it
+   entered never had a chapter to resolve. */
+function _chapterResolved(effect, srcState) {
+  return !!(effect.asLongAsCondition && effect.asLongAsCondition._chapter) && srcState.abilitiesGoneSince > (effect.timestamp || 0);
+}
+
 /* Is the source permanent of an effect still able to generate it?
    If the source lost abilities via rule 305.7 (land subtype replacement)
    or via a REMOVE_ABILITIES effect (e.g. Humility, Darksteel Mutation),
@@ -460,6 +472,7 @@ function isSourceViable(effect, allStates) {
   if (effect._isEquipTargetEff) return true;
   const srcState = allStates.get(effect.sourceId);
   if (!srcState) return true; // source not tracked (manual pseudo-perm)
+  if (_chapterResolved(effect, srcState)) return true;
   if (srcState.abilitiesRemovedBy305_7) return false;
   // A source with all abilities removed has dead rules-text effects, CDAs and self-targeted ones included;
   // effects from OTHER sources (auras etc.) have a different sourceId and aren't checked against this state.
@@ -712,8 +725,8 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       // CDAs are never locked in (they vanish with their defining ability).
       const aLockedIn = appliedSourceIds && A.sourceId &&
                         appliedSourceIds.has(A.sourceId) && A.type !== EFFECT_TYPE.CDA_PT;
-      if ((srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) ||
-          (!aLockedIn && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved)) {
+      if (!_chapterResolved(A, srcWith) && ((srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) ||
+          (!aLockedIn && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved))) {
         return true;
       }
     }
@@ -842,10 +855,10 @@ function getDependencyReason(A, B, allStates, realPerms) {
         applyEffect(srcWith, B);
       }
       const srcName = A.sourceName || 'the source permanent';
-      if (srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) {
+      if (!_chapterResolved(A, srcWith) && srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) {
         return `${bPhrase} makes ${srcName} a basic land type (CR 305.7), causing it to lose all non-basic abilities including the one that generates ${aPhrase}.${since(`what ${aPhrase} applies to`)}`;
       }
-      if (srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved) {
+      if (!_chapterResolved(A, srcWith) && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved) {
         return `${bPhrase} removes all abilities from ${srcName}, including the one that generates ${aPhrase}.${since(`what ${aPhrase} applies to`)}`;
       }
     }

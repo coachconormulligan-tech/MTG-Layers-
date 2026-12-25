@@ -1,0 +1,80 @@
+{
+ "name": "Hand of Vecna — the equipped creature, or a creature you control named Vecna",
+ "notes": "The ability offers two outcomes; the equipped creature got nothing and the list of the other was empty.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Vecna",
+   "as": "v"
+  },
+  {
+   "add": "Hand of Vecna",
+   "as": "y"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@y",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "mode": 0,
+   "as": "f"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "mode": 1,
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@v"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 9,
+    "toughness": 9
+   }
+  },
+  {
+   "perm": "Vecna",
+   "final": {
+    "power": 15,
+    "toughness": 15
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Hand of Vecna (trigger) B"
+   },
+   "are": [
+    "Vecna"
+   ]
+  }
+ ]
+}

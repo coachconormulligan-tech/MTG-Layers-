@@ -416,6 +416,8 @@ function _optionChoiceOf(text) {
   m = line.match(/\bchoose ((?:\d+, )+or \d+)\b/i);
   if (m) return { kind: 'number', label: 'Number', words: m[1].match(/\d+/g) };
   if (/\bchoose a planeswalker type\b/i.test(line)) return { kind: 'walker', label: 'Planeswalker type' };
+  // ("Choose a land type and a basic land type. Each land of the first chosen type becomes the second chosen type …": Vision Charm.)
+  if (/\bchoose a land type and a basic land type\b/i.test(t)) return { kind: 'landPair', label: 'Land types', any: true };
   if (/\bchoose two basic land types\b/i.test(line)) return { kind: 'landPair', label: 'Land types' };
   m = line.match(/\beach player chooses (\w+) or (\w+)\./i);
   if (m) return { kind: 'players', label: 'Choice', words: [m[1], m[2]] };
@@ -427,7 +429,7 @@ function _optionWords(choice) {
   if (choice.kind === 'number') return Array.from({ length: choice.to - choice.from + 1 }, (_, i) => String(choice.from + i));
   if (choice.kind === 'walker') return [...TypeCatalog.officialList('planeswalker')].sort();
   const basics = Object.keys(BASIC_LAND_MANA);
-  return basics.flatMap(a => basics.filter(b => b !== a).map(b => `${a} to ${b}`));
+  return (choice.any ? [...basics, ...[...TypeCatalog.officialList('land')].filter(t => !basics.includes(t)).sort()] : basics).flatMap(a => basics.filter(b => b !== a).map(b => `${a} to ${b}`));
 }
 
 /* What a permanent became as it entered, as the card it is now (its own, or the one it entered as a copy of), or null. */

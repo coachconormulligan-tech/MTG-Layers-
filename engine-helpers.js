@@ -136,6 +136,7 @@ function snapshotState(state) {
     opponentsControlEffects: [...(state.opponentsControlEffects || [])],
     abilitiesRemovedBy305_7: state.abilitiesRemovedBy305_7 || false,
     allAbilitiesRemoved: state.allAbilitiesRemoved || false,
+    abilitiesGoneSince: state.abilitiesGoneSince || null,
     cantHave: state.cantHave ? state.cantHave.slice() : null,
     cantHaveCounters: state.cantHaveCounters ? state.cantHaveCounters.slice() : null,
     cantUntap: state.cantUntap ? state.cantUntap.slice() : null,

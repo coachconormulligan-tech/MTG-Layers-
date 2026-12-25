@@ -110,13 +110,24 @@ function openXValuePopup(pseudo) {
 }
 
 /* Fire an activated ability: put a pseudo-permanent for it in the timeline. */
-function fireActivatedAbility(permId, abilityIdx) {
+let _activatedBy = null;   // the player who activates the ability being fired, when asked
+function _addActivated(permId, abilityIdx, text, fullText, states) { return Battlefield.addActivatedAbility(permId, abilityIdx, text, fullText, states, undefined, _activatedBy); }
+function _chooseActivator(permId, abilityIdx, i) { _hideActivateOptions(); fireActivatedAbility(permId, abilityIdx, Battlefield.players[i].id); }
+
+function fireActivatedAbility(permId, abilityIdx, by) {
   const finalStates = Battlefield.getAllFinalStates();
   const fState = finalStates.get(permId);
   if (!fState) return;
   const a = Battlefield.extractActivatedAbilities(fState.abilities || []).find(ac => ac.index === abilityIdx);
   if (!a) return;
   if (a.activateLimit !== null && Battlefield.getActivateCount(permId, abilityIdx) >= a.activateLimit) return;
+  // "Any player may activate this ability": who does is asked where it matters.
+  _activatedBy = by || null;
+  const who = getActivators(permId, a.fullText, finalStates);
+  if (who && who.ask && !by) {
+    openActivateOptionsPopup(permId, abilityIdx, { fullText: a.fullText, title: 'Who activates it?', options: Battlefield.players.map(pl => who.players.includes(pl) ? pl.name : null) }, '_chooseActivator');
+    return;
+  }
   // Coven: "Activate only if you control N or more creatures with different powers".
   const covenMatch = a.effectText.match(/activate\s+only\s+if\s+you\s+control\s+(\w+)\s+or\s+more\s+creatures\s+with\s+different\s+powers/i);
   if (covenMatch) {
@@ -164,17 +175,17 @@ function fireActivatedAbility(permId, abilityIdx) {
   }
   const withColor = _colorQuestion(a.effectText);
   if (withColor) {
-    openColorChoicePopup(a.fullText, (chosen) => _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, withColor(_colorWord(chosen)), a.fullText, finalStates)));
+    openColorChoicePopup(a.fullText, (chosen) => _finishFire(_addActivated(permId, abilityIdx, withColor(_colorWord(chosen)), a.fullText, finalStates)));
     return;
   }
   const vote = parseVoteOptions(a.effectText);
   if (vote && vote.decidedByMost) {
     openVotePopup(a.fullText, vote.options, (winners) => {
-      _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, resolveVoteText(a.effectText, winners), a.fullText, finalStates));
+      _finishFire(_addActivated(permId, abilityIdx, resolveVoteText(a.effectText, winners), a.fullText, finalStates));
     });
     return;
   }
-  _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, a.effectText, a.fullText, finalStates));
+  _finishFire(_addActivated(permId, abilityIdx, a.effectText, a.fullText, finalStates));
 }
 
 /* Vote result chooser: one checkbox per option of "each player votes for A, B, or C".
@@ -259,14 +270,14 @@ function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
   chooseFn = chooseFn || '_chooseActivateOption';
   const overlay = _showPopupOverlay('activate-options-overlay');
   document.body.appendChild(overlay);   // (above the pop-up it was opened from)
-  const optsHtml = (a.optionLabels || a.options).map((opt, i) => `
+  const optsHtml = (a.optionLabels || a.options).map((opt, i) => opt === null ? '' : `
     <button class="ability-popup-fire-btn ability-popup-activated-fire" style="display:block;width:100%;margin:6px 0;text-align:left;"
       onclick="${chooseFn}('${escapeAttr(permId)}', ${abilityIdx}, ${i})">${escapeHtml(capitalizeFirst(_replaceYouControl(opt, permId)))}</button>
   `).join('');
   overlay.innerHTML = `
     <div class="modal ability-popup">
       <div class="modal-header">
-        <h3>Choose one</h3>
+        <h3>${a.title || 'Choose one'}</h3>
         <button class="modal-close" onclick="document.getElementById('activate-options-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
@@ -305,7 +316,7 @@ function _chooseActivateOption(permId, abilityIdx, optionIdx) {
   const chosen = a.options[optionIdx];
   _hideActivateOptions();
   const fire = (text) => {
-    const pseudo = Battlefield.addActivatedAbility(permId, abilityIdx, text, a.fullText, finalStates);
+    const pseudo = _addActivated(permId, abilityIdx, text, a.fullText, finalStates);
     // Also refresh the parent ability popup if open.
     if (_abilityPopupPermId) _updateAbilityPopupContent();
     _finishFire(pseudo);

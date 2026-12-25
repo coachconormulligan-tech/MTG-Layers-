@@ -1,0 +1,53 @@
+{
+ "name": "Sailmonger — who activates is asked only where it matters",
+ "notes": "Any player may activate it; a hexproof creature of an opponent is a target only when they do.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Gladecover Scout",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "c"
+  },
+  {
+   "add": "Sailmonger",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Sailmonger",
+    "kind": "activators",
+    "ability": 0,
+    "ask": true
+   },
+   "are": [
+    "Player 1",
+    "Player 2"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Sailmonger (activated)"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Sailmonger"
+   ]
+  }
+ ]
+}

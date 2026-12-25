@@ -584,14 +584,6 @@ const KNOWN_ABILITY_EFFECTS = {
       desc: 'Change one color word or basic land type word in target spell or permanent\'s text to another.' },
   ],
 
-  /* Tidal Visionary — activated ability color change */
-  '{t}: target creature becomes the color of your choice until end of turn.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'color_only', replacements: [] },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change one color word in target permanent\'s text to another.' },
-  ],
-
   /* === Special text-change abilities === */
 
   /* Swirl the Mists: global color word replacement */

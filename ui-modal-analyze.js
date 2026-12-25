@@ -402,6 +402,11 @@ function _aaDescribeEffect(eff) {
       if (p.removeTypes && p.removeTypes.length) ex.push(`it isn't ${p.removeTypes.join(' or ')}`);
       if (p.keepName) ex.push('it keeps its name');
       if (p.addAbilities && p.addAbilities.length) ex.push('it gains extra abilities');
+      if (p.onlyNamedTypes) ex.push('it loses its other card types');
+      if (p.keepColors) ex.push('it keeps its colors');
+      if (p.addColors && p.addColors.length) ex.push(`it's also ${p.addColors.map(_aaColorName).join(' and ')}`);
+      if (p.addColorsOfChoice) ex.push("it's also the chosen colors");
+      if (p.noManaCost) ex.push('it has no mana cost');
       const base = 'Becomes a copy of another object';
       return ex.length ? `${base}, except ${ex.join(', and ')}` : base;
     }

@@ -231,6 +231,7 @@ function renderGameStatePanel() {
     + yesNo('Completed a dungeon', gs.hasCompletedDungeon, 'toggleCompletedDungeon')
     + row('Tempted by the Ring', _stepHtml(Battlefield.ringTempted(Battlefield.activePlayerId), '_adjustRing(-1)', '_adjustRing(1)'))
     + (Battlefield.ringTempted(Battlefield.activePlayerId) ? row('Ring-bearer', renderRingSelect(Battlefield.activePlayerId, true) || '<span class="gs-label">No creature</span>') : '')
+    + Battlefield.playerKeywords(Battlefield.activePlayerId).map(r => row(escapeHtml(r.keyword), `<span class="gs-label">${escapeHtml(r.by)}</span>`)).join('')
     + stat('Poison counters', 'poisonCounters')
     + stat('Experience counters', 'experienceCounters')
     + row('Starting life', `<input type="number" class="gs-input" inputmode="numeric" value="${gs.startingLife}" min="0" onchange="_setStartingLife(this.value)">`)

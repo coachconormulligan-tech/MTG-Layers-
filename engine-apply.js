@@ -349,6 +349,7 @@ function applyEffect(state, effect, context) {
         state.abilities = [];
         state.hasChangeling = false;
         state.abilitiesRemovedBy305_7 = true;
+        _noteAbilitiesGone(state, effect);
         const manaAbilities = state.subtypes.filter(s => BASIC_LAND_MANA[s]).map(s => BASIC_LAND_MANA[s]);
         if (manaAbilities.length > 0) {
           state.abilities = [...manaAbilities];
@@ -438,10 +439,12 @@ function applyEffect(state, effect, context) {
         break;
       }
       // "Protection from the chosen player" (True-Name Nemesis): the line names the player, and which one it is is noted beside it.
-      if (ab && /^protection from the chosen player\b/i.test(ab)) {
-        const chosen = Battlefield.getPlayer(_chosenPlayerOf(effect.sourceId));
+      const fromPlayer = _protectionPlayer(ab, effect.sourceId);
+      if (fromPlayer !== undefined) {
+        const chosen = fromPlayer && Battlefield.getPlayer(fromPlayer);
+        if (!chosen && /^protection from that player\b/i.test(ab)) break;
         if (chosen) {
-          ab = ab.replace(/the chosen player/i, chosen.name);
+          ab = ab.replace(/(?:the chosen|that) player/i, chosen.name);
           state.protectedFromPlayers = [...(state.protectedFromPlayers || []), { ability: ab, playerId: chosen.id }];
         }
       }
@@ -542,6 +545,7 @@ function applyEffect(state, effect, context) {
         state.abilities = kept;
         state.hasChangeling = false;
         state.allAbilitiesRemoved = true;
+        _noteAbilitiesGone(state, effect);
         break;
       }
       if (state.abilities.length > 0) changes.push(`Removed abilities: [${state.abilities.join(', ')}]`);
@@ -549,6 +553,7 @@ function applyEffect(state, effect, context) {
       state.hasChangeling = false;
       // Effects from this permanent's rules text are now dead.
       state.allAbilitiesRemoved = true;
+      _noteAbilitiesGone(state, effect);
       // Changeling gave every creature type in layer 4, so losing it in layer 6 keeps them;
       // only "loses all creature types" takes them.
       if (P.losesAllCreatureTypes) _loseCreatureTypes(state, changes);

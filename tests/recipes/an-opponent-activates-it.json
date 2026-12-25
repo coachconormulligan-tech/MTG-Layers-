@@ -1,0 +1,43 @@
+{
+ "name": "Sailmonger — activated by the opponent, it may target their hexproof creature",
+ "notes": "The controller of the ability is who activated it (CR 602.2a).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Gladecover Scout",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "c"
+  },
+  {
+   "add": "Sailmonger",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "as": "g",
+   "by": "player_1"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Sailmonger (activated)"
+   },
+   "are": [
+    "Gladecover Scout",
+    "Grizzly Bears",
+    "Sailmonger"
+   ]
+  }
+ ]
+}

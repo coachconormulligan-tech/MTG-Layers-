@@ -1,0 +1,32 @@
+{
+ "name": "Urza's Saga that enters under a Blood Moon has no chapters to give anything",
+ "notes": "It is a Mountain with no chapter abilities.",
+ "steps": [
+  {
+   "add": "Blood Moon",
+   "as": "m"
+  },
+  {
+   "add": "Urza's Saga",
+   "as": "y"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "lore",
+    2
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Urza's Saga",
+   "final": {
+    "abilities": [
+     "{T}: Add {R}."
+    ]
+   }
+  }
+ ]
+}

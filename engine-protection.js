@@ -108,6 +108,16 @@ function _getStateProtection(state) {
   }));
 }
 
+/* Which player "protection from the chosen player" (True-Name Nemesis) or "from that player" (Eon Frolicker: the opponent its ability targets) names;
+   null when none is chosen, undefined for any other words. */
+function _protectionPlayer(ability, sourceId) {
+  const m = /^protection from (the chosen|that) player\b/i.exec(ability || '');
+  if (!m) return undefined;
+  if (/chosen/i.test(m[1])) return _chosenPlayerOf(sourceId) || null;
+  const src = Battlefield.getPermById(sourceId) || {};
+  return src._targetOpponentPlayerId || src._targetPlayerId || null;
+}
+
 /* Find the timestamp at which a permanent acquired a particular protection entry.
    For PRINTED protection, returns targetPerm.timestamp (the perm's own timestamp).
    For GRANTED protection, returns the earliest timestamp of any ADD_ABILITY effect
@@ -127,7 +137,7 @@ function _protectionGrantTimestamp(targetPerm, protEntry) {
   for (const eff of Battlefield.effects) {
     if (eff.type !== EFFECT_TYPE.ADD_ABILITY || !eff.params || !eff.params.ability) continue;
     if (protEntry.kind === 'player'
-      ? !(/^protection from the chosen player\b/i.test(eff.params.ability) && _chosenPlayerOf(eff.sourceId) === protEntry.value)
+      ? _protectionPlayer(eff.params.ability, eff.sourceId) !== protEntry.value
       : !matchesEntry(_parseProtectionAbility(eff.params.ability))) continue;
     // A global effect's filter can't be run here without state: permissively assume it grants at its timestamp.
     const reaches = eff.scope === 'targeted'

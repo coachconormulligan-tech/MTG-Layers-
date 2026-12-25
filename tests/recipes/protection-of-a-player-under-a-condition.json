@@ -1,0 +1,40 @@
+{
+ "name": "Gruul Spellbreaker — the player's hexproof lasts during their turn only",
+ "notes": "'During your turn, you and this creature have hexproof.'",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Gruul Spellbreaker",
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "add": "Polymorphist's Jest",
+   "as": "d",
+   "controller": "p2",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Polymorphist's Jest",
+    "kind": "players"
+   },
+   "are": [
+    "Player 1",
+    "Player 2"
+   ]
+  }
+ ]
+}

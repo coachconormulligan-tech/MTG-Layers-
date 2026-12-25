@@ -1,0 +1,40 @@
+{
+ "name": "Commander Mustard — the quoted ability only once activated",
+ "notes": "The grant of an activated ability worked before it was activated.",
+ "steps": [
+  {
+   "add": "Swab Goblin",
+   "as": "s"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b"
+  },
+  {
+   "add": "Commander Mustard",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Elite Vanguard",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Commander Mustard",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever this creature attacks, it deals 1 damage to defending player."
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "name": "Liquimetal Coating — no row before it is activated",
+ "notes": "The unfired ability of a permanent left a waiting row in the timestamp list.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Liquimetal Coating",
+   "as": "y"
+  },
+  {
+   "add": "Gilt-Leaf Archdruid",
+   "as": "g"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature"
+    ]
+   }
+  },
+  {
+   "noEffect": {
+    "source": "Liquimetal Coating"
+   }
+  },
+  {
+   "noEffect": {
+    "source": "Gilt-Leaf Archdruid"
+   }
+  }
+ ]
+}

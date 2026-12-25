@@ -235,10 +235,16 @@ creature), changes-with-no-target, target-changes-others, attach-changes-nothing
 (the first two not when a static line gives a group a continuous effect, as for an Aura).
 
 The state-based actions (Battlefield.judgeStateBased, CR 704.5) are judged with both: an Aura or
-Equipment must stay on each permanent its line allows (falls-off-at-once) and an Aura must fall off
+Equipment must stay on each permanent its line allows (falls-off-at-once; falls-off-turned-over: a double-faced one turned over) and an Aura must fall off
 every other one it is put on by force (stays-on). A card that switches the "legend rule" off (kind
 "legend", auditLegendRule) is put beside two legendary creatures, tokens, artifacts and creatures of the
 subtype it names of each player: exactly those its words name may stay (legend-rule).
+
+What a card says about players is a unit of its own (kind "players", auditPlayers), read from its words:
+"you have / gain hexproof, shroud, protection from …" (protected-player-listed: "target player" of an
+opponent's spell still lists you, or of your own when the words stop it too; own-player-left-out),
+"any player / only your opponents may activate this ability" (activators-mismatch,
+activated-by-the-wrong-player), and "gain control of target spell / opponent" (control-of-no-permanent).
 
 A "Crew N" or "Saddle N" line names no target and is a unit of its own (kind "crew" / "saddle",
 auditCrew in tests/audit.js), read from the card's own lines: it is fired as the site fires it

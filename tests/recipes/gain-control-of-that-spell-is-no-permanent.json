@@ -1,0 +1,35 @@
+{
+ "name": "Invert Polarity — control of a spell, no permanent",
+ "notes": "'Gain control of that spell' gave a list of permanents (Conor, 2026-12-25: no list and no control effect).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Invert Polarity",
+   "as": "y",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "noEffect": {
+    "type": "control"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

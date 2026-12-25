@@ -1,0 +1,40 @@
+{
+ "name": "Psychic Paper — the creature type alone",
+ "notes": "Nothing happened until both the name and the type were chosen.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Psychic Paper",
+   "as": "y"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@y",
+    2,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@y",
+    "Goblin"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "name": "Grizzly Bears",
+    "subtypes": [
+     "Goblin"
+    ]
+   }
+  }
+ ]
+}

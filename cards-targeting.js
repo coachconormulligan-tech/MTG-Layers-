@@ -109,6 +109,24 @@ function getTargetPickerKind(sourceId, finalState, info) {
   return { kind, slots: info.targetSlotCount, modes: info.activeModalTargetedModes, modeMaxTargets: info.modalModeMaxTargets, maxTargets: info.maxTargets, info };
 }
 
+/* Who may activate an ability any player, or only its controller's opponents, may activate: { players, ask }, or null for the usual ability (CR 602.2).
+   Asked only where the answer changes what the board shows (Conor, 2026-12-25): "you" in something that lasts (Oft-Nabbed Goat's "Gain control of
+   this creature"), or a target while a permanent has hexproof, which stops only its controller's opponents (Sailmonger). */
+function getActivators(permId, fullText, states) {
+  const said = /\b(any player|only your opponents) may activate (?:this|the) ability\b[^.]*\.?/i.exec(String(fullText || '').replace(/"[^"]*"/g, ''));
+  const perm = said && Battlefield.getPermById(permId);
+  if (!perm) return null;
+  states = states || Battlefield.getAllFinalStates();
+  const mine = (states.get(permId) || {}).controller || perm.controller || perm.owner;
+  const players = Battlefield.players.filter(pl => /^any/i.test(said[1]) || pl.id !== mine).sort((a, b) => (b.id === mine) - (a.id === mine));
+  if (!players.length) return null;
+  const effect = fullText.replace(said[0], '').replace(/^[^:]*:\s*/, '');
+  const lasts = /\b(?:gets?|gains?|loses?|becomes?|has|can't|doesn't)\b/i.test(effect.replace(/\byou (?:gain|lose) \S+ life\b|\bcan't be regenerated\b/gi, ''));
+  const you = /\bgain control of\b/i.test(effect) || (lasts && /\byour?\b/i.test(effect));
+  const target = lasts && /\btarget (?!player\b|opponent\b|spell\b)/i.test(effect) && [...states.values()].some(st => _parseHexproofEntries(st.abilities || []).length);
+  return { players, ask: players.length > 1 && (you || target) };
+}
+
 /* The players a player picker offers: 'opponent' (renderTargetOpponentSelect, "target opponent"),
    'player' (renderTargetPlayerSelect, "target player gains control of …"; not you when the text
    says "target opponent" or "another player", _chosenPlayerNotYou) and 'enchanted'
@@ -122,9 +140,13 @@ function getPlayerCandidates(sourceId, which) {
   const sourceCtrl = sourcePerm.controller || sourcePerm.owner || Battlefield.activePlayerId;
   // (One already chosen stays chosen, and listed, when that player takes control of the permanent.)
   if (which === 'chosen') return players.filter(pl => !sourcePerm.chosenPlayerNotYou || pl.id !== sourceCtrl || pl.id === sourcePerm.chosenPlayerId);
+  // (A player with hexproof, shroud or protection from the source is no target and can't be enchanted by it.)
+  const picked = { opponent: sourcePerm._targetOpponentPlayerId, player: sourcePerm._targetPlayerId, enchanted: sourcePerm._enchantedPlayerId }[which];
+  const targets = which === 'enchanted' || /\btarget (?:player|opponent)s?\b/i.test(`${sourcePerm.originalOracleText || ''} ${sourcePerm.oracleText || ''}`);
+  const free = players.filter(pl => !targets || pl.id === picked || !Battlefield.playerTargetStop(pl.id, sourceId));
   if (which === 'opponent' || (which === 'player' && sourcePerm._chosenPlayerNotYou) ||
-      (which === 'enchanted' && sourcePerm._enchantOpponentOnly)) return players.filter(pl => pl.id !== sourceCtrl);
-  return players.slice();
+      (which === 'enchanted' && sourcePerm._enchantOpponentOnly)) return free.filter(pl => pl.id !== sourceCtrl);
+  return free;
 }
 
 /* The battlefield permanents a copy card's copy picker offers ("copy…", renderCopyTargetSelect in
@@ -321,6 +343,9 @@ function _restrictionState(tState, fs, t) {
   const src = fs || {};
   return {
     ...tState,
+    // ("… you control named Vecna", "not named Dutiful Replicator".)
+    name: src.name ?? t.name,
+    allNames: src.allNames,
     controller: src.controller || t.controller || t.owner || 'player_0',
     // ("Target permanent you own but don't control" - Coveted Falcon.)
     owner: src.owner || t.owner || 'player_0',

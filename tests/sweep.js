@@ -189,10 +189,10 @@ function sentenceParts(text) {
     parts.push({ k: 'base toughness', what: x[0], a: t0, b: t0 + x[2].length, to: x[2] === '9' ? '8' : '9' });
   }
   // Keywords of a granted list ("with" only describes, except after "becomes").
-  const list = new RegExp('\\b(gains?|ha(?:s|ve)|loses?|with)\\s+(?:both\\s+)?(' + P_KW + '(?:(?:,\\s+(?:and\\s+)?|\\s+and\\s+|\\s+or\\s+)' + P_KW + ')*)(?!\\s+(?:from|counters?)\\b)', 'gi');
+  const list = new RegExp('\\b(gains?|ha(?:s|ve)|loses?|with)\\s+(?:both\\s+)?(' + P_KW + '(?:(?:,\\s+(?:and\\s+)?|\\s+and\\s+|\\s+or\\s+)' + P_KW + ')*)\\b(?!\\s+(?:from|counters?)\\b)', 'gi');
   while ((x = list.exec(m))) {
     if (/^with$/i.test(x[1]) && !/\bbecomes?\b/i.test(m.slice(0, x.index))) continue;
-    const at = x.index + x[0].length - x[2].length, one = new RegExp(P_KW, 'gi');
+    const at = x.index + x[0].length - x[2].length, one = new RegExp('\\b' + P_KW + '\\b', 'gi');
     let y;
     while ((y = one.exec(x[2]))) parts.push({ k: 'keyword', what: y[0], a: at + y.index, b: at + y.index + y[0].length, to: _other(['reach', 'flying', 'haste'], lower) || 'shroud' });
   }
@@ -1282,6 +1282,8 @@ function subjectParts(text, m, a, v) {
     const at = x.index + (x[1] || '').length;
     // ("Creatures blocking or blocked by this creature": the card, not the group.)
     if (/\bthis\s+$/i.test(S.slice(0, x.index))) return;
+    // ("Each equipped creature and Equipment you control": nobody is equipped here; joinedFace judges both subjects.)
+    if (/\beach (?:equipped|enchanted) $/i.test(S.slice(0, x.index))) return;
     // ("Artifact creatures" must not become "artifact artifacts".)
     let to = S_TYPE_TO[x[2].toLowerCase()].filter(t => !new RegExp('\\b' + t, 'i').test(S));
     if (!to.length) return;
@@ -2612,6 +2614,7 @@ function subjectFace(card, faceIndex) {
    for a plain +N/+N or keyword list with no condition); inert (reaches no one otherwise, or the
    card could not be attached). Bestow creatures are not Auras until bestowed and are left out. */
 const A_SUBJECT = /^(?:(?:as long as|during|if)\b[^,]*,\s*)?(?:enchanted|equipped|fortified)\s+(creature|permanent|land|artifact|enchantment|planeswalker|battle)\b(?!'s)/i;
+const A_IT = /^it\s+(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|can't)\b/i;
 const A_IN_CONDITION = /\b(?:enchanted|equipped|fortified)\s+(?:creature|permanent|land|artifact|enchantment|planeswalker|battle)\b(?!'s)/i;
 const A_PREFER = { creature: ['Goblin'], permanent: ['Goblin'], land: ['Forest', 'Tower'], artifact: ['Golem', 'Gear'], enchantment: ['Nymph', 'Shrine'] };
 
@@ -2669,7 +2672,7 @@ function attachedFace(card, faceIndex) {
     };
     const sideOf = pickSides(() => true);
 
-    const plain = (t) => !/—/.test(t) && !/^(?:as long as|during|if)\b/i.test(t) &&
+    const plain = (t) => /^it loses all abilities and (?:has|gains) "/i.test(t) || !/—/.test(t) && !/^(?:as long as|during|if)\b/i.test(t) &&
       S_PLAIN_EFFECT.test(t.replace(/^(?:(?:enchanted|equipped|fortified)\s+\w+|it)\s+/i, '').trim());
     // sigOf(text, idx, setup) -> the board with the card's sentence replaced by text, attached to
     // witness idx (-1: unattached), setup (when given) run on the card once it is attached.
@@ -2770,7 +2773,7 @@ function attachedFace(card, faceIndex) {
           const lead = unit.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
           const t = unit.slice(at, s.end);
           // ("That creature" after such a condition is the other creature: Barrow-Blade.)
-          if (!A_SUBJECT.test(t) && !(cond && /^it\s+(?:gets?|gains?|ha(?:s|ve)|loses?|becomes?|is|can't)\b/i.test(t))) continue;
+          if (!A_SUBJECT.test(t) && !(cond && A_IT.test(t))) continue;
           judge(kind, t, (tt, idx, setup) => {
             const u = unit.slice(0, at) + tt + unit.slice(s.end);
             const base = put(W);
@@ -2788,7 +2791,9 @@ function attachedFace(card, faceIndex) {
       if (abilityLine.has(s.line)) continue;
       const lead = W.slice(s.start, s.end).search(/\S/), at = s.start + Math.max(0, lead);
       const t = W.slice(at, s.end);
-      if (!A_SUBJECT.test(t)) continue;
+      // ("Enchanted creature can't attack or block. It loses all abilities and has "…"": "it" is that creature.)
+      const itIs = A_IT.test(t) && A_SUBJECT.test(W.slice(W.lastIndexOf('\n', at - 1) + 1, at));
+      if (!A_SUBJECT.test(t) && !itIs) continue;
       const sigOf = (tt, idx, setup) => {
         const p = put(W.slice(0, at) + tt + W.slice(s.end));
         attach(p, idx);
@@ -2955,7 +2960,10 @@ function laterFace(card, faceIndex) {
    asks about it is answered Yes; then the creature chosen is legendary, and removing the spell or ability takes the temptation back. One said under an
    "if …" of its own ("If it was a legendary spell, the Ring tempts you") tempts nobody while that is answered No. */
 function ringFace(card, faceIndex) {
-  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  const face = _resolveCardFace(card, faceIndex), out = [];
+  // (What a spell's card does from the graveyard is no part of the spell: Gollum's Bite.)
+  const spellCard = /\b(?:instant|sorcery)\b/i.test(face.type_line || '');
+  const W = _stripReminderText(face.oracle_text || '').split('\n').filter(l => !spellCard || !/^[^":]*\bfrom your graveyard:/i.test(l)).join('\n');
   const plain = (t) => t.replace(/"[^"]*"/g, '""'), said = (t) => (plain(t).match(/(?<!\b(?:when|whenever) )\bthe Ring tempts you\b/gi) || []).length;
   // (Not the emblem's own card, nor the marker card on its back.)
   if (!said(W) || /^The Ring(?: \/\/ |$)/.test(card.name || '')) return out;
@@ -2990,6 +2998,48 @@ function ringFace(card, faceIndex) {
       if (!out.length && !/^(?:[^:]*\bgraveyard: )/im.test(W)) row('card', W, 'no ability with these words is fired');
     }
   } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'the Ring', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
+/* ─── What a Saga's chapters did stays when the Saga loses its abilities afterwards ───
+   "II — Creatures you control get +1/+1 and gain vigilance until end of turn." (The Super Hero Civil War) has resolved: an effect that comes later
+   and takes the Saga's abilities ends nothing of it (CR 113.7a). One that was there first leaves no chapter to resolve: the Saga changes nobody.
+   (Of its effects in layers 6 and 7 only: abilities are lost in layer 6, and the site evaluates what a chapter does before that as it does a
+   static ability's, CR 613.6.)
+   Judged on the witnesses only, with every lore counter on the Saga and its targets picked. */
+function sagaFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), out = [];
+  if (!/\bSaga\b/.test(face.type_line || '') || !/^[IVX]+/m.test(face.oracle_text || '')) return out;
+  const taker = { name: 'Sweep Silence', layout: 'normal', type_line: 'Battle', mana_cost: '', cmc: 0, colors: [], color_identity: [], keywords: [], oracle_text: 'Each Saga loses all abilities.' };
+  const text = _stripReminderText(face.oracle_text);
+  // (steps: 'S' the Saga with its counters and picks, 'T' what takes its abilities.)
+  const board = (steps) => {
+    resetBoard();
+    const mine = [];
+    for (const step of steps) {
+      const p = Battlefield.addPermanent(step === 'S' ? card : taker, { suppressPrompt: true, controller: 'player_0', owner: 'player_0', xValue: X_VALUE, ...(step === 'S' && card.card_faces && card.card_faces.length >= 2 ? { faceIndex } : {}) });
+      mine.push(p.id);
+      if (step !== 'S') continue;
+      for (let i = 0; i < 6; i++) Battlefield.addCounter(p.id, 'lore');
+      const picker = getTargetPickerKind(p.id, Battlefield.getAllFinalStates().get(p.id));
+      if (picker.kind === 'single') {
+        const c = (getTargetCandidates(p.id, { kind: 'single' }).candidates || [])[0];
+        if (c) Battlefield.setTarget(p.id, c.id);
+      }
+    }
+    Battlefield._invalidate();
+    const seen = [];
+    for (const [id, st] of Battlefield.getAllFinalStates()) if (!mine.includes(id)) seen.push([st.name, st.controller, st.power, st.toughness, st.types, st.subtypes, st.colors, st.abilities, st.traits]);
+    return JSON.stringify(seen);
+  };
+  witnessBoard = true;
+  try {
+    const none = board([]), saga = board(['S']), after = board(['S', 'T']), before = board(['T', 'S']);
+    const late = !Battlefield.effects.some(e => e.sourceName !== taker.name && /^[1-5]/.test(e.layer));
+    const bad = after !== saga ? 'what its chapters did ends as it loses its abilities' : before !== none && late ? 'its chapters work though it has no abilities' : '';
+    if (saga !== none) out.push({ ctx: 'static', text, rows: [{ k: 'a chapter', what: 'the Saga loses its abilities', verdict: bad ? 'nobody' : 'ok', hit: bad }] });
+  } catch (e) { out.push({ ctx: 'card', text, rows: [{ k: 'error', what: 'a chapter', verdict: 'error', msg: String(e && e.message) }] }); }
   finally { witnessBoard = false; }
   return out;
 }
@@ -3398,7 +3448,7 @@ function requirementFace(card, faceIndex) {
       const states = Battlefield.getAllFinalStates(), abs = (states.get(base.id) || {}).abilities || [];
       // (What the card itself is allowed stays its rules text.)
       for (const line of W.split('\n')) {
-        if (!PERMISSION.test(line) || /^(?:when|whenever|at)\b|^[^"]*?:|\u2014|\bthis (?:creature|card)\b|"/i.test(line)) continue;
+        if (!PERMISSION.test(line) || line.startsWith(card.name + ' can ') || /^(?:when|whenever|at)\b|^[^"]*?:|\u2014|\bthis (?:creature|card)\b|"/i.test(line)) continue;
         judge('static', line, read(base));
       }
       for (const [kind, ab] of [...Battlefield.extractTriggeredAbilities(abs).map(a => ['trigger', a]), ...Battlefield.extractActivatedAbilities(abs).map(a => ['activated', a])]) {
@@ -3474,6 +3524,49 @@ function quotedFace(card, faceIndex) {
       out.push({ ctx: 'static', text: line, rows: [row] });
     }
   }
+  return out;
+}
+
+/* What an ability does waits until it is fired: with the lines of its activated and triggered abilities taken out, a card must make the same effects
+   (Commander Mustard's grant worked unfired; Liquimetal Torque's stood in the timestamp list reaching nobody; Gollum's Bite tempted you as it was
+   cast, by the ability it has in the graveyard). And one ability is given once to one subject, not by two readers (Vronos). */
+const INERT_MARKS = ['_isAttachTracker', '_isAttachHolder', '_attachMarker', '_phaseMarker', '_faceMarker', '_tapMarker'];
+function unfiredFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [], tl = face.type_line || card.type_line || '';
+  if (!W.trim() || /\b(?:Stickers|Saga|Class)\b/.test(tl) || /^(?:LEVEL|STATION|\d+\+ \|)/m.test(W)) return out;
+  const isSpell = /\b(?:Instant|Sorcery)\b/.test(tl), lines = W.split('\n');
+  const own = (p) => Battlefield.effects.filter(e => e.sourceId === p.id && !INERT_MARKS.some(m => e[m]) && !((e.params || {}).power === 0 && e.params.toughness === 0));
+  const say = (e) => [e.layer, e.type, e.scope, JSON.stringify(e.params || {}).slice(0, 200)].join('|');
+  const twice = (ctx, text, p) => {
+    const seen = new Map();
+    for (const e of own(p)) {
+      if (e.type !== 'add_ability' || e.disabled || e.asLongAsCondition || e.modalModeIndex !== undefined) continue;
+      const k = [e.scope, e.params.ability, e._targetSlot, !!e.selfTarget, !!e._sourceHalf, (/Applies to: [^]*$/.exec(e.desc || '') || [''])[0]].join('|');
+      if (seen.has(k)) out.push({ ctx, text, rows: [{ k: 'given twice', what: e.params.ability, verdict: 'differs', hit: `${seen.get(k)} / ${e.desc}` }] });
+      seen.set(k, e.desc);
+    }
+  };
+  try {
+    // ("Solved — …" is the Case's own condition; the card Koh's ability chooses is chosen on Koh's row, as each activation replaces the last.)
+    if (/^Solved \u2014/m.test(W)) return out;
+    const waits = (l) => /^[^"\n]*?(?:\{[^}]+\}|\b(?:sacrifice|discard|exile|pay|tap|remove)\b)[^"\n]*?:\s/i.test(l) || (!isSpell && /^(?:[A-Z][\w' ]* \u2014 )?(?:when|whenever|at)\b/i.test(l)) || /^[+\u2212-]?(?:\d+|X):/.test(l);
+    let on = false;
+    const stay = lines.filter(l => { if (/^\s*\u2022/.test(l)) return !on; on = waits(l); return !on; });
+    const p = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell), all = own(p);
+    twice('card', W, p);
+    if (stay.length < lines.length) {
+      const q = addCard(withOracle(card, faceIndex, stay.join('\n')), faceIndex, isSpell), rest = own(q).map(say);
+      const extra = all.filter(e => { if ((e.params || {}).chosenExileOnly) return false; const i = rest.indexOf(say(e)); if (i >= 0) rest.splice(i, 1); return i < 0; });
+      out.push({ ctx: 'static', text: lines.filter(l => !stay.includes(l)).join(' / '), rows: [{ k: 'unfired', what: 'its abilities taken out', verdict: extra.length ? 'elsewhere' : 'ok', hit: extra.map(say).join('; ') }] });
+    }
+    if (isSpell) return out;
+    const base = addCard(withOracle(card, faceIndex, W), faceIndex, false), st = Battlefield.getAllFinalStates(), abs = (st.get(base.id) || {}).abilities || [];
+    for (const [kind, ab] of [...Battlefield.extractTriggeredAbilities(abs).map(a => ['trigger', a]), ...Battlefield.extractActivatedAbilities(abs).map(a => ['activated', a])])
+      if (!(ab.isMonstrosity || ab.isCrew || ab.isSaddle || ab.isEquip || ab.isReconfigure || ab.isFortify)) for (const unit of ab.options || [ab.effectText]) {
+        const f = kind === 'trigger' ? Battlefield.addTriggeredAbility(base.id, ab.index, unit, ab.fullText, st) : Battlefield.addActivatedAbility(base.id, ab.index, unit, ab.fullText, st);
+        if (f) { twice(kind + ' ' + ab.index, unit, f); Battlefield.removePermanent(f.id); }
+      }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'unfired', verdict: 'error', msg: String(e && e.message) }] }); }
   return out;
 }
 
@@ -4181,7 +4274,7 @@ function amountFace(card, faceIndex) {
    the board as the two written apart do. The probes above judge the group of such a sentence only when its words stand alone, and its
    card only as "nobody": the words lost ("creatures you control" for "Drakes you control") pass both. Read from the text's shape: one
    permanent (the card, "it", what it is attached to), or "you", then "and" and a group, then the verb. */
-const J_SELF = "this (?:creature|artifact|enchantment|land|permanent|planeswalker|vehicle|spacecraft|equipment|aura|card)|it|he|she|(?:enchanted|equipped|fortified) \\w+|you";
+const J_SELF = "this (?:creature|artifact|enchantment|land|permanent|planeswalker|vehicle|spacecraft|equipment|aura|card)|it|he|she|(?:each )?(?:enchanted|equipped|fortified) \\w+|you";
 function joinedParts(text, names) {
   const own = names.filter(n => n && n.length > 2).map(_reEsc).join('|');
   const m = new RegExp("^((?:(?:until|during|as long as|if|for as long as)\\b[^,.\"]*,\\s*)?(?:[A-Z][^{.;:\"—]{0,40}—\\s*)?(?:(?:until|during|as long as|if)\\b[^,.\"]*,\\s*)?)(" + J_SELF + (own ? '|' + own : '') +
@@ -5356,9 +5449,11 @@ function countsFace(card, faceIndex) {
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const quoted = quotedFace(card, fi); if (quoted.length) rec.subject = (rec.subject || []).concat(quoted);
       const gkw = grantedKeywordFace(card, fi); if (gkw.length) rec.subject = (rec.subject || []).concat(gkw);
+      const unf = unfiredFace(card, fi); if (unf.length) rec.subject = (rec.subject || []).concat(unf);
       const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
       const though = asThoughFace(card, fi); if (though.length) rec.subject = (rec.subject || []).concat(though);
       const after = laterFace(card, fi); if (after.length) rec.subject = (rec.subject || []).concat(after);
+      const sag = sagaFace(card, fi); if (sag.length) rec.subject = (rec.subject || []).concat(sag);
       const ring = ringFace(card, fi); if (ring.length) rec.subject = (rec.subject || []).concat(ring);
       const chosen = choiceFace(card, fi); if (chosen.length) rec.subject = (rec.subject || []).concat(chosen);
       const outc = outcomeFace(card, fi); if (outc.length) rec.subject = (rec.subject || []).concat(outc);

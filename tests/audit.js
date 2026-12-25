@@ -4297,6 +4297,16 @@ function plainEnchantedGrant(text, word) {
 }
 
 /* Do the state-based actions take this Aura or Equipment off what it is attached to? */
+/* An attached double-faced card whose other face is an Equipment or Aura too stays on when it is turned over (Neglected Heirloom, a double-faced Role).
+   Only the live board shows it: a restore attaches it again. */
+function letsGoTurned(card, id, tid) {
+  if (!card.card_faces || !TRANSFORMABLE_LAYOUTS.has(card.layout) || !card.card_faces.every(f => /\b(?:Equipment|Aura)\b/.test(f.type_line || ''))) return false;
+  // (Radiant Grace, whose other face enchants a player, can't.)
+  const line = (f) => (/^Enchant [^\n(]+/m.exec(f.oracle_text || '') || [''])[0].trim();
+  if (line(card.card_faces[0]) !== line(card.card_faces[1])) return false;
+  Battlefield.flipCard(id);
+  return Battlefield.attachedToOf(id) !== tid;
+}
 function fallsOffNow(id) {
   return Battlefield.judgeStateBased().fallsOff.some(f => f.id === id);
 }
@@ -4404,7 +4414,7 @@ function auditAttach(card, faceIndex, rec, face) {
     const tryIds = siteIds && siteIds.length ? siteIds : (expectedIds || []);
     u.check1.via = siteIds && siteIds.length ? 'picker' : 'text';
     const grant = plainEnchantedGrant(text);
-    const othersSeen = [], noOp = [], traitOnly = [], fell = [], stays = [];
+    const othersSeen = [], noOp = [], traitOnly = [], fell = [], turned = [], stays = [];
     for (const tid of tryIds.slice(0, 16)) {
       let changed = [];
       try {
@@ -4413,6 +4423,7 @@ function auditAttach(card, faceIndex, rec, face) {
           Battlefield._invalidate();
           changed = diffSummaries(ctx.before, summarizeBoard());
           if (fallsOffNow(perm.id)) fell.push(roleName(tid));
+          if (letsGoTurned(card, perm.id, tid)) turned.push(roleName(tid));
         });
       } catch (e) { finding('check1', 'crash', { error: errInfo('attach', e) }); break; }
       const role = roleName(tid);
@@ -4440,6 +4451,7 @@ function auditAttach(card, faceIndex, rec, face) {
       });
     }
     if (fell.length) finding('check3', 'falls-off-at-once', { roles: fell });
+    if (turned.length) finding('check3', 'falls-off-turned-over', { roles: turned });
     if (stays.length) finding('check3', 'stays-on', { roles: stays });
     if (othersSeen.length) finding('check1', 'target-changes-others', { examples: othersSeen.slice(0, 3), count: othersSeen.length });
     if (noOp.length) finding('check1', 'attach-changes-nothing', { roles: noOp });
@@ -4654,7 +4666,7 @@ function auditEquip(card, faceIndex, rec, face) {
       // Check 1: attached to each listed permanent (or, with an empty list, each one the line allows).
       const tryIds = siteIds.length ? siteIds : (expectedIds || []);
       u.check1.via = siteIds.length ? 'picker' : 'text';
-      const othersSeen = [], noOp = [], traitOnly = [], fell = [];
+      const othersSeen = [], noOp = [], traitOnly = [], fell = [], turned = [];
       for (const tid of tryIds.slice(0, 16)) {
         let changed = [];
         try {
@@ -4663,6 +4675,7 @@ function auditEquip(card, faceIndex, rec, face) {
             Battlefield._invalidate();
             changed = diffSummaries(ctx.before, summarizeBoard());
             if (fallsOffNow(perm.id)) fell.push(roleName(tid));
+            if (letsGoTurned(card, perm.id, tid)) turned.push(roleName(tid));
           });
         } catch (e) { finding('check1', 'crash', { error: errInfo('equip', e) }); break; }
         const role = roleName(tid);
@@ -4678,6 +4691,7 @@ function auditEquip(card, faceIndex, rec, face) {
         if (others.length) othersSeen.push({ target: role, others: others.map(c => ({ role: c.role, what: c.what })) });
       }
       if (fell.length) finding('check3', 'falls-off-at-once', { roles: fell });
+    if (turned.length) finding('check3', 'falls-off-turned-over', { roles: turned });
       if (othersSeen.length) finding('check1', 'target-changes-others', { examples: othersSeen.slice(0, 3), count: othersSeen.length });
       if (noOp.length) finding('check1', 'attach-changes-nothing', { roles: noOp });
       if (traitOnly.length) finding('check1', 'grant-not-applied', { roles: traitOnly, what: grant.pt ? 'gets ' + grant.pt.join('/') : 'has ' + grant.kws.join(', ') });
@@ -4752,6 +4766,82 @@ function auditLegendRule(card, faceIndex, rec, face) {
     const p = Battlefield.getPermById(id); return p.name + (p.controller === p2 ? " (opponent's)" : '') + (w ? ' not marked' : ' marked'); });
   if (wrong.length) u.findings.push({ check: 'check3', code: 'legend-rule', roles: [...new Set(wrong)] });
   rec.units.push(u);
+}
+/* What a card says about players (kind "players", CR 702.11, 702.16, 702.18, 602.2a), read from its own words, on a board of its own.
+   "You have / gain hexproof, shroud, protection from …": an opponent's spell with "target player" may not list you, and yours may only when the
+   words let it. "Any player / only your opponents may activate this ability": getActivators names them, and fired without an answer it is
+   an ability of the first of them. "Gain control of target spell / opponent": no list, and no control effect. */
+const PLAYER_PROBE = (name, colors, types) => ({ name, type_line: types || 'Instant', oracle_text: 'Creatures target player controls get -1/-1 until end of turn.', colors, mana_cost: '{1}', cmc: 1, layout: 'normal' });
+function auditPlayers(card, faceIndex, rec, face, isSpell) {
+  const text = stripReminder(face.oracle_text || '').replace(/["\u201c][^"\u201d]*["\u201d]/g, 'QUOTED');
+  const PROTECTED = /(?:^|[.\n,]|\beach other)\s*(?:until [^,.\n]*, )?(?:you|players)(?: and [^.,:\n]+?)?(?: each)? (?:have|gain) (hexproof|shroud|protection from [^.,\n]+)/i;
+  const makeUnit = (index, label, said) => {
+    const u = { kind: 'players', index, label, text: text.slice(0, 400), phrase: said, findings: [], infos: [] };
+    rec.units.push(u);
+    return (code, extra) => u.findings.push(Object.assign({ check: 'check2', code }, extra || {}));
+  };
+  // Each unit: the words, and what puts them on the board.
+  const units = [];
+  buildBoard();
+  let perm = addAuditedCard(card, faceIndex, isSpell);
+  if (isSpell) units.push(['spell', undefined, text, () => perm]);
+  else {
+    const abilities = (Battlefield.getAllFinalStates().get(perm.id) || {}).abilities || [];
+    const own = text.split('\n').filter(l => !/^(?:when|whenever|at)\b/i.test(l) && !/^[^.]*:/.test(l)).join('\n');
+    units.push(['static', undefined, own, () => perm]);
+    for (const t of Battlefield.extractTriggeredAbilities(abilities)) for (const p of triggerPlans(perm.id, t)) if (!p.skip) units.push(['trigger', t.index, stripReminder(p.text), p.fire]);
+    for (const t of Battlefield.extractActivatedAbilities(abilities)) {
+      const m = /\b(any player|only your opponents) may activate this ability\b/i.exec(stripReminder(t.fullText || '').replace(/["\u201c][^"\u201d]*["\u201d]/g, ''));
+      if (m) {
+        const finding = makeUnit(t.index, 'who activates', m[0]);
+        const who = getActivators(perm.id, t.fullText), want = /^any/i.test(m[1]) ? 2 : 1;
+        if (!who || who.players.length !== want || (want === 1 && who.players[0].id === 'player_0')) finding('activators-mismatch', { got: who && who.players.map(p => p.id) });
+        else if (want === 1) {
+          const pseudo = Battlefield.addActivatedAbility(perm.id, t.index, t.effectText, t.fullText, Battlefield.getAllFinalStates());
+          if (!pseudo || pseudo.controller === 'player_0') finding('activated-by-the-wrong-player', {});
+          if (pseudo) Battlefield.removePermanent(pseudo.id);
+        }
+      }
+      for (const p of activatedPlans(perm.id, t)) if (!p.skip) units.push(['activated', t.index, stripReminder(p.text), p.fire]);
+    }
+  }
+  for (const [kind, index, words, fire] of units) {
+    const taken = /\bgains? control of (?:(?:that|the) (?:spell|player|opponent)|target (?:non\w+ |\w+ )?(?:spell|player|opponent))\b(?!')/i.exec(words);
+    if (taken && !perm.isModalSpell) {
+      const finding = makeUnit(index, kind + ', control', taken[0]);
+      withRestore(() => {
+        const src = fire();
+        if (!src) return finding('control-not-fired', {});
+        if (Battlefield.effects.some(e => e.sourceId === src.id && e.type === EFFECT_TYPE.CONTROL)) finding('control-of-no-permanent', {});
+      });
+    }
+    const m = PROTECTED.exec(words);
+    if (!m) continue;
+    // (Under a condition, or of a chosen quality the probes below do not have.)
+    const sentence = words.slice(words.lastIndexOf('\n', m.index) + 1).split(/(?<=\.)\s/).find(x => x.includes(m[1])) || '';
+    const label = kind + ', protected player';
+    const from = (/^(?:hexproof|protection) from (.+?)(?: until| for as long as|$)/i.exec(m[1]) || [])[1];
+    if (/\b(?:as long as|if|during|whenever|when|instead)\b/i.test(sentence) || (from && !/^(?:everything|each of your opponents|(?:blue|black)\b.*|artifact.*|the chosen card type)$/i.test(from))) {
+      rec.skipped.push({ unit: label, reason: 'players: condition-or-choice', text: sentence.slice(0, 140) });
+      continue;
+    }
+    const finding = makeUnit(index, label, m[0].trim());
+    withRestore(() => {
+      if (!fire()) return finding('protection-not-fired', {});
+      const lists = (who) => {
+        Battlefield.activePlayerId = who;
+        const probe = Battlefield.addSpell(PLAYER_PROBE('Playerprobe', /^black/i.test(from || '') ? ['B'] : ['U'], /artifact|card type/i.test(from || '') ? 'Artifact Instant' : 'Instant'), { suppressPrompt: true, controller: who, owner: who });
+        const listed = getPlayerCandidates(probe.id, 'player').some(p => p.id === 'player_0');
+        Battlefield.removePermanent(probe.id);
+        Battlefield.activePlayerId = 'player_0';
+        return listed;
+      };
+      const theirs = Battlefield.players.find(p => p.id !== 'player_0').id;
+      if (lists(theirs)) finding('protected-player-listed', { by: 'an opponent' });
+      const ownStopped = /^(?:shroud|protection)/i.test(m[1]) && !/each of your opponents/i.test(m[1]);
+      if (lists('player_0') === ownStopped) finding(ownStopped ? 'protected-player-listed' : 'own-player-left-out', { by: 'yourself' });
+    });
+  }
 }
 
 function auditCrew(card, faceIndex, rec, face) {
@@ -5361,7 +5451,8 @@ function auditFace(card, faceIndex) {
 
   /* Spells: the unit is the spell itself. */
   // (A quoted ability's target is a unit of auditQuoted, from the permanent that gets the quote.)
-  const quotedLater = () => { try { auditQuoted(card, faceIndex, rec, face, isSpell); } catch (e) { rec.errors.push(errInfo('quoted', e)); } };
+  const quotedLater = () => { try { auditQuoted(card, faceIndex, rec, face, isSpell); } catch (e) { rec.errors.push(errInfo('quoted', e)); } 
+    if (!ROUNDTRIP) try { auditPlayers(card, faceIndex, rec, face, isSpell); } catch (e) { rec.errors.push(errInfo('players', e)); } };
   // (Beside the text's own unit, and only when that one is no attach unit.)
   const attachAny = (kind, index, label, text, cls, fire, whole) => {
     if (ROUNDTRIP || cls.attach || cls.attachTo || cls.attachPair || cls.attachOther || cls.attachMany || !attachesSomething(text) || /\battacks alone\b/i.test(whole || '')) return;

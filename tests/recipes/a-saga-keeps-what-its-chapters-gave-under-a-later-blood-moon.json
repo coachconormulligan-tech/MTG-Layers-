@@ -1,0 +1,35 @@
+{
+ "name": "Urza's Saga keeps what its chapters gave it under a Blood Moon that comes later",
+ "notes": "The chapters had resolved; the later loss of its abilities (CR 305.7) ended what they gave.",
+ "steps": [
+  {
+   "add": "Urza's Saga",
+   "as": "y"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "lore",
+    2
+   ]
+  },
+  {
+   "add": "Blood Moon",
+   "as": "m"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Urza's Saga",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{T}: Add {R}.",
+      "{T}: Add {C}."
+     ]
+    }
+   }
+  }
+ ]
+}

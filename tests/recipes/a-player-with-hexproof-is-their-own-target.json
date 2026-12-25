@@ -1,0 +1,33 @@
+{
+ "name": "Leyline of Sanctity — hexproof stops only opponents",
+ "notes": "The player's own spell may target them.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Leyline of Sanctity",
+   "as": "y"
+  },
+  {
+   "add": "Polymorphist's Jest",
+   "as": "d2",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Polymorphist's Jest",
+    "kind": "players"
+   },
+   "are": [
+    "Player 1",
+    "Player 2"
+   ]
+  }
+ ]
+}

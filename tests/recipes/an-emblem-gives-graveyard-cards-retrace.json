@@ -1,0 +1,55 @@
+{
+ "name": "Wrenn and Six Emblem — instant and sorcery cards in your graveyard have retrace",
+ "notes": "The emblem's keyword shows in the card's details; a creature card's and the other player's do not.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Lightning Bolt"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "addEmblem",
+    "card:Wrenn and Six Emblem"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Lightning Bolt",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": [
+     "This card deals 3 damage to any target.",
+     "Retrace"
+    ]
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Grizzly Bears",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "name": "Oft-Nabbed Goat — with two opponents, which of them activates is asked",
+ "notes": "The same with three players.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Oft-Nabbed Goat",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "activated": 0,
+   "as": "f",
+   "by": "player_2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Oft-Nabbed Goat",
+   "final": {
+    "controller": "player_2"
+   }
+  }
+ ]
+}

@@ -38,7 +38,11 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         opponent gains control of", of "creatures target opponent controls …" and of an "Enchant
         player / opponent" Aura, and the "As this enters, choose a player / an opponent" box:
         { "kind": "players" }, by player name; the text-change pop-up's
-        target list ("Change the text of target …": Sleight of Mind): { "kind": "text" })
+        target list ("Change the text of target …": Sleight of Mind): { "kind": "text" };
+        who may activate an ability any player or only opponents may, and whether the site asks:
+        { "perm": "Oft-Nabbed Goat", "kind": "activators", "ability": 0, "ask": false } (a fire
+        step's "by": "p2" is the answer); the graveyard cards a "target … card in your graveyard
+        gains flashback" lists: { "kind": "zoneCard" }, by name)
     { "zoneCard": { "name": "Regal Bunnicorn", "zone": "graveyard" }, "final": { "power": 1 },
       "cdaAbilities": ["This card's power and toughness are each equal to …"] }
         (a graveyard / exile / command-zone card as the Details pop-up evaluates it, "you" being

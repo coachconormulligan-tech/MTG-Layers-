@@ -1,0 +1,30 @@
+{
+ "name": "Flailing Soldier — who activates changes nothing and is not asked",
+ "notes": "Any player may activate it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Flailing Soldier",
+   "as": "s"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Flailing Soldier",
+    "kind": "activators",
+    "ability": 0,
+    "ask": false
+   },
+   "are": [
+    "Player 1",
+    "Player 2"
+   ]
+  }
+ ]
+}

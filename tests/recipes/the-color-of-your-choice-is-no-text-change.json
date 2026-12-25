@@ -1,0 +1,48 @@
+{
+ "name": "Tidal Visionary — a color, not a color word",
+ "notes": "The unfired ability was listed as a change of text.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Tidal Visionary",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@f",
+    "Red"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "noEffect": {
+    "type": "text_change"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [
+     "R"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,589 @@
+{
+ "name": "Absolute Virtue — protection from each of your opponents",
+ "notes": "An opponent's Aura cannot enchant that player.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Absolute Virtue",
+    "as": "y"
+   },
+   {
+    "add": "Curse of Conformity",
+    "as": "c",
+    "controller": "p2"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Curse of Conformity",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2"
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "aa192912-c9ee-403f-8a46-a338c9edb4b9",
+     "oracle_id": "d4fddf20-6b3a-42c3-a245-002dacbb4725",
+     "multiverse_ids": [],
+     "resource_id": "D51B5891DE143EA8E0D5946123CFF67AA8BA2479A2C02AD80F3BA47697E94F3C",
+     "mtgo_id": 141371,
+     "arena_id": 96080,
+     "tcgplayer_id": 630988,
+     "cardmarket_id": 824156,
+     "name": "Absolute Virtue",
+     "lang": "en",
+     "released_at": "2025-06-13",
+     "uri": "https://api.scryfall.com/cards/aa192912-c9ee-403f-8a46-a338c9edb4b9",
+     "scryfall_uri": "https://scryfall.com/card/fin/212/absolute-virtue?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:36:16Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.jpg?1783906576",
+      "normal": "https://cards.scryfall.io/normal/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.jpg?1783906576",
+      "large": "https://cards.scryfall.io/large/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.jpg?1783906576",
+      "png": "https://cards.scryfall.io/png/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.png?1783906576",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.jpg?1783906576",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.jpg?1783906576",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.webp?1783906576",
+      "grid": "https://cards.scryfall.io/grid/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.webp?1783906576",
+      "display": "https://cards.scryfall.io/display/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.webp?1783906576",
+      "art": "https://cards.scryfall.io/art/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.webp?1783906576",
+      "crop": "https://cards.scryfall.io/crop/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.webp?1783906576",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/a/aa192912-c9ee-403f-8a46-a338c9edb4b9.jpg?1783906576"
+     },
+     "mana_cost": "{6}{W}{U}",
+     "cmc": 8,
+     "type_line": "Legendary Creature — Avatar Warrior",
+     "oracle_text": "This spell can't be countered.\nFlying\nYou have protection from each of your opponents. (You can't be dealt damage, enchanted, or targeted by anything controlled by your opponents.)",
+     "power": "8",
+     "toughness": "8",
+     "colors": [
+      "U",
+      "W"
+     ],
+     "color_identity": [
+      "U",
+      "W"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+     "set": "fin",
+     "set_name": "Final Fantasy",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afin&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fin?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/aa192912-c9ee-403f-8a46-a338c9edb4b9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad4fddf20-6b3a-42c3-a245-002dacbb4725&unique=prints",
+     "collector_number": "212",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Toni Infante",
+     "artist_ids": [
+      "958bbc4a-3420-439a-b261-c988b8e4b580"
+     ],
+     "illustration_id": "64707873-239f-4862-ba84-fcd3ecada763",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond",
+      "ffxi"
+     ],
+     "edhrec_rank": 3984,
+     "penny_rank": 4411,
+     "prices": {
+      "usd": "7.79",
+      "usd_foil": "10.78",
+      "usd_etched": null,
+      "eur": "8.75",
+      "eur_foil": "11.14",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAbsolute%2BVirtue",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAbsolute%2BVirtue",
+      "edhrec": "https://edhrec.com/route/?cc=Absolute+Virtue"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F630988%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=824156&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/141371?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "0a88083d-726a-4239-b849-2a4431ef1cd7",
+     "oracle_id": "71de5f9a-73e4-4a93-b199-b280687f71eb",
+     "multiverse_ids": [
+      540449
+     ],
+     "tcgplayer_id": 248583,
+     "cardmarket_id": 575352,
+     "name": "Curse of Conformity",
+     "lang": "en",
+     "released_at": "2021-09-24",
+     "uri": "https://api.scryfall.com/cards/0a88083d-726a-4239-b849-2a4431ef1cd7",
+     "scryfall_uri": "https://scryfall.com/card/mic/6/curse-of-conformity?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:49:42Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.jpg?1783925382",
+      "normal": "https://cards.scryfall.io/normal/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.jpg?1783925382",
+      "large": "https://cards.scryfall.io/large/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.jpg?1783925382",
+      "png": "https://cards.scryfall.io/png/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.png?1783925382",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.jpg?1783925382",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.jpg?1783925382",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.webp?1783925382",
+      "grid": "https://cards.scryfall.io/grid/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.webp?1783925382",
+      "display": "https://cards.scryfall.io/display/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.webp?1783925382",
+      "art": "https://cards.scryfall.io/art/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.webp?1783925382",
+      "crop": "https://cards.scryfall.io/crop/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.webp?1783925382",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/a/0a88083d-726a-4239-b849-2a4431ef1cd7.jpg?1783925382"
+     },
+     "mana_cost": "{4}{W}",
+     "cmc": 5,
+     "type_line": "Enchantment — Aura Curse",
+     "oracle_text": "Enchant player\nNonlegendary creatures enchanted player controls have base power and toughness 3/3 and lose all creature types.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "7f9a4deb-715e-47d2-afac-3843ef92f39b",
+     "set": "mic",
+     "set_name": "Midnight Hunt Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/7f9a4deb-715e-47d2-afac-3843ef92f39b",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amic&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mic?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/0a88083d-726a-4239-b849-2a4431ef1cd7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A71de5f9a-73e4-4a93-b199-b280687f71eb&unique=prints",
+     "collector_number": "6",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Whether you'll fit in isn't up to you at all.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chris Cold",
+     "artist_ids": [
+      "2622d22b-3fd8-4831-9b2b-adc5fac01b85"
+     ],
+     "illustration_id": "01c777d1-6620-4f52-95af-ab587648785e",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 16743,
+     "prices": {
+      "usd": "0.33",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.23",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=540449&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCurse%2Bof%2BConformity",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCurse%2Bof%2BConformity",
+      "edhrec": "https://edhrec.com/route/?cc=Curse+of+Conformity"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F248583%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=575352&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Curse+of+Conformity&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Absolute Virtue",
+    "final": {
+     "name": "Absolute Virtue",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Avatar",
+      "Warrior"
+     ],
+     "power": 8,
+     "toughness": 8,
+     "colors": [
+      "U",
+      "W"
+     ],
+     "abilities": [
+      "This spell can't be countered.",
+      "Flying",
+      "You have protection from each of your opponents."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Curse of Conformity",
+    "final": {
+     "name": "Curse of Conformity",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura",
+      "Curse"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Enchant player",
+      "Nonlegendary creatures enchanted player controls have base power and toughness 3/3 and lose all creature types."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Curse of Conformity"
+   ],
+   "7b": [
+    "Curse of Conformity"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Absolute Virtue",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Protection from each of your opponents",
+     "isTrait": true,
+     "playerKeyword": true,
+     "traitOnly": true
+    }
+   },
+   {
+    "source": "Curse of Conformity",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "global",
+    "params": {
+     "power": 3,
+     "toughness": 3
+    }
+   },
+   {
+    "source": "Curse of Conformity",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "global",
+    "params": {
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
+     "subtypes": []
+    }
+   }
+  ]
+ }
+}
