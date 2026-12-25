@@ -53,6 +53,11 @@ const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['n
   ['needsChosenColor', 'chosenColor'], ['needsChosenLandType', 'chosenLandType'], ['needsChosenAbilities', 'chosenAbilities'],
   ['needsChosenCardType', 'chosenCardType'], ['needsChosenSide', 'chosenSide'], ['needsChosenParity', 'chosenParity'],
   ['needsChosenPlayer', 'chosenPlayerId'], ['needsChosenForm', 'chosenForm'], ['needsChosenOption', 'chosenOption']];
+/* Whether a choice made for it is written into its text (_writeChoices). The others are read as the board is evaluated (_setLiveChoice). */
+const LIVE_CHOICES = new Set(['chosenSide', 'chosenPlayerId', 'chosenForm']);
+function _hasWrittenChoice(perm) {
+  return FACE_CHOICE_KEYS.some(([needs, value]) => perm[needs] && perm[value] && !LIVE_CHOICES.has(value));
+}
 
 const Battlefield = {
   permanents: [],
@@ -2042,19 +2047,7 @@ const Battlefield = {
     this.permanents.push(perm);
     const resolvedForParse = _resolveCardFace(processedCard, opts.faceIndex || 0);
     const newEffects = parseCardEffects(perm, resolvedForParse);
-    // Clone tokens get a COPY effect so the copy modal appears
-    if (isCloneToken && !newEffects.some(e => e.type === EFFECT_TYPE.COPY)) {
-      newEffects.push({
-        id: `${perm.id}_eff_${newEffects.length}`,
-        layer: '1', type: EFFECT_TYPE.COPY,
-        params: { copySource: null, restriction: null },
-        appliesTo: null, scope: 'targeted', selfTarget: true,
-        sourceId: perm.id, sourceName: card.name,
-        timestamp: perm.timestamp,
-        ownerId: perm.owner || 'player_0',
-        desc: 'Token clone: select a card to copy.',
-      });
-    }
+    if (isCloneToken) this._addTokenCopyEffect(perm, card.name, newEffects);
     this.effects.push(...newEffects);
     // A Room enters with both doors locked: nothing applies until one is unlocked.
     if (perm.isRoom && perm.roomFaces) this._applyRoomLocks(perm);
@@ -2067,6 +2060,21 @@ const Battlefield = {
       this._invalidate();
     }
     return perm;
+  },
+
+  /* A "Copy" token has a COPY effect, so the copy pop-up appears. */
+  _addTokenCopyEffect(perm, sourceName, effects) {
+    if (effects.some(e => e.type === EFFECT_TYPE.COPY)) return;
+    effects.push({
+      id: `${perm.id}_eff_${effects.length}`,
+      layer: '1', type: EFFECT_TYPE.COPY,
+      params: { copySource: null, restriction: null },
+      appliesTo: null, scope: 'targeted', selfTarget: true,
+      sourceId: perm.id, sourceName,
+      timestamp: perm.timestamp,
+      ownerId: perm.owner || 'player_0',
+      desc: 'Token clone: select a card to copy.',
+    });
   },
 
   /* Whether a spell's optional additional cost (kicker, bargain, …) was paid. The parsed effects read it live through their conditions, so
@@ -2147,7 +2155,7 @@ const Battlefield = {
     this._carryModalModes(oldEffects, newEffects);
     this.effects.push(...newEffects);
     // A choice already made is written into the new text again ("of the chosen color": Psychic Allergy, Riptide Replicator), as a restore does.
-    if ((rebuilt || perm.isSpell) && FACE_CHOICE_KEYS.some(([needs, value]) => perm[needs] && perm[value])) this._reparseWithChoices(perm);
+    if ((rebuilt || perm.isSpell) && _hasWrittenChoice(perm)) this._reparseWithChoices(perm);
   },
 
   /* A modal spell re-parsed for a new X or a choice keeps the modes the player picked (the parse switches on the first modes again: picking
@@ -2761,7 +2769,13 @@ const Battlefield = {
       const card = perm.scryfallData ? _resolveCardFace(perm.scryfallData, perm.activeFaceIndex || 0) : { name: perm.name, oracle_text: perm.oracleText, type_line: '', colors: perm.printedColors };
       // (A Room has the text of its open doors.)
       if (perm.isRoom && perm.roomFaces) this._applyRoomLocks(perm);
-      else this.effects.push(...parseCardEffects(perm, card));
+      else {
+        const read = parseCardEffects(perm, card);
+        if (perm.isCloneToken) this._addTokenCopyEffect(perm, card.name, read);
+        this.effects.push(...read);
+      }
+      // What was chosen as it entered is still chosen: written into the text again, as setXValue and a restore do (Vanquisher's Banner).
+      if (_hasWrittenChoice(perm)) this._reparseWithChoices(perm);
       // A Clone turned face up is the copy it was (CR 708.10).
       const was = perm._copyWhileDown, copyEff = was && this.effects.find(e => e.sourceId === id && e.type === EFFECT_TYPE.COPY);
       if (copyEff) { copyEff.params.copySource = was.card; if (was.of) copyEff.params._copyTargetPermId = was.of; }
@@ -4175,29 +4189,9 @@ const Battlefield = {
       const cached = this._inspectorCache.get(this.inspectedId);
       if (cached) return cached;
     }
-    // Cache miss — compute and store.
-    this._syncCopyFollowers();
-    const result = evaluatePermanent(perm, this.permanents, this.effects, this.inspectedId);
-    if (this._inspectorCacheVersion !== this._cacheVersion) {
-      this._inspectorCache.clear();
-      this._inspectorCacheVersion = this._cacheVersion;
-    }
-    this._inspectorCache.set(this.inspectedId, result);
-    // Also populate the finalStates cache from this run (avoids a second pipeline run).
-    if (result && result.finalStates && this._cachedFinalStatesVersion !== this._cacheVersion) {
-      const realPerms = this.permanents.filter(p => !p.isManualEffect);
-      const _fallback = (p) => ({ name: p.name, types: p.printedTypes, supertypes: p.printedSupertypes,
-        subtypes: p.printedSubtypes || [], power: p.printedPower, toughness: p.printedToughness,
-        colors: p.printedColors || [], abilities: p.printedAbilities || [], oracleText: p.oracleText || '',
-        owner: p.owner || 'player_0', controller: p.owner || 'player_0', phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
-      const map = new Map();
-      for (const p of realPerms) map.set(p.id, result.finalStates.get(p.id) || _fallback(p));
-      this._cachedFinalStates = map;
-      this._cachedFinalStatesVersion = this._cacheVersion;
-      this._playerCounterRules = result.playerCounterRules;
-      this._chapterPhases = result.chapterPhases;
-    }
-    return result;
+    // (One run gives every permanent's state and trace.)
+    this.getAllFinalStates();
+    return this._inspectorCache.get(this.inspectedId) || null;
   },
 
   /* A static ability of a card in a graveyard ("As long as this card is in your graveyard and you control a Mountain, creatures you control
@@ -4266,31 +4260,15 @@ const Battlefield = {
     if (this._cachedFinalStatesVersion === this._cacheVersion && this._cachedFinalStates !== null) return this._cachedFinalStates;
     this._syncCopyFollowers();
     const realPerms = this.permanents.filter(p => !p.isManualEffect);
-    const _fallback = (p) => ({ name: p.name, types: p.printedTypes, supertypes: p.printedSupertypes,
-      subtypes: p.printedSubtypes || [], power: p.printedPower, toughness: p.printedToughness,
-      colors: p.printedColors || [], abilities: p.printedAbilities || [], oracleText: p.oracleText || '',
-      manaValue: p.isFaceDown ? 0 : p.manaValue || 0, manaCost: p.isFaceDown ? '' : p.manaCost || '', timesAttackedThisTurn: p.timesAttackedThisTurn || 0,
-      owner: p.owner || 'player_0', controller: p.owner || 'player_0', isToken: !!p.isToken, isFaceDown: !!p.isFaceDown,
-      // ("Tap up to one untapped creature you control" — Nihiloor — reads tapped off these.)
-      tapped: !!p.tapped, traits: [...(p.traits || [])], counters: { ...(p.counters || {}) },
-      permId: p.id, attackingPlayerId: p.attackingPlayerId || null, blockingId: p.blockingId || null, pairedWith: p.pairedWith || null, ringBearerOf: p.ringBearerOf || null, turnMarks: p.turnMarks || null,
-      isCommander: this.isCommander(p.id) || (this.getStack(p.id) || []).some(id => this.isCommander(id)),
-      phasedOut: !!p.phasedOut || undefined, ..._roomPermValues(p) });
-    // (Stickers make effects of their own as the board is evaluated: a lone stickered card.)
-    const hasTraits = realPerms.some(rp => (rp.traits && rp.traits.length > 0) || (rp.stickers && rp.stickers.length > 0) || rp.enteredWith || _chosenFormOf(rp));
     this._playerCounterRules = [];
     this._chapterPhases = [];
-    const cache = (map) => { this._cachedFinalStates = map; this._cachedFinalStatesVersion = this._cacheVersion; return map; };
-    const fallbackMap = () => cache(new Map(realPerms.map(p => [p.id, _fallback(p)])));
-    if (realPerms.length === 0) return cache(new Map());
-    if (this.effects.length === 0 && !hasTraits) return fallbackMap();
-    // One pipeline run gives every permanent's final state and its inspector trace.
-    const traces = evaluateAllPermanents(realPerms, this.effects);
-    const r = traces.get(realPerms[0].id);
-    if (!r || !r.finalStates) return fallbackMap();
-    cache(new Map(realPerms.map(p => [p.id, r.finalStates.get(p.id) || _fallback(p)])));
-    this._playerCounterRules = r.playerCounterRules;
-    this._chapterPhases = r.chapterPhases;
+    // One pipeline run gives every permanent's final state and its inspector trace. (No shortcut for a board without effects: its lines under
+    // a condition, the side it chose and who controls what are the engine's to say there too: Grand Abolisher, Outpost Siege.)
+    const traces = realPerms.length ? evaluateAllPermanents(realPerms, this.effects) : new Map();
+    const r = realPerms.length ? traces.get(realPerms[0].id) : null;
+    this._cachedFinalStates = new Map(realPerms.map(p => [p.id, r.finalStates.get(p.id)]));
+    this._cachedFinalStatesVersion = this._cacheVersion;
+    if (r) { this._playerCounterRules = r.playerCounterRules; this._chapterPhases = r.chapterPhases; }
     // Keep every permanent's inspector trace so card clicks require no dependency work.
     this._inspectorCache = traces;
     this._inspectorCacheVersion = this._cacheVersion;

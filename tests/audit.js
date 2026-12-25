@@ -2596,6 +2596,77 @@ function rtOwnSetup(perm) {
   if (pairs.length) { Battlefield.setPaired(perm.id, pairs[pairs.length - 1].id); picks.push('paired with = ' + rtName(pairs[pairs.length - 1].id)); }
   return picks;
 }
+/* A card alone on the board must be what it is beside a card with an effect that reaches nothing: its state, the abilities it offers to
+   fire (a side not chosen, a line whose condition is not met), its lists. And once a player who took it has lost it again, it is its own
+   controller's as it was. (A board where nothing had an effect was not evaluated at all until 2026-12-25: Grand Abolisher, Outpost Siege,
+   Mechanized Production.) */
+const RT_IDLE = { name: 'Audit Idler', layout: 'normal', type_line: 'Enchantment', oracle_text: 'Creatures named Nobody get +1/+1.', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] };
+const RT_THIEF = { name: 'Audit Thief', layout: 'normal', type_line: 'Sorcery', oracle_text: 'Gain control of target permanent.', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] };
+function aloneAndBeside(card, faceIndex, rec, oracle) {
+  const u = { kind: 'own', index: undefined, label: 'alone', text: oracle.slice(0, 400), findings: [], infos: [] };
+  try {
+    const look = (perm) => {
+      Battlefield._invalidate();
+      const r = rtPermRecord(perm.id), abilities = (r.final && r.final.abilities) || [];
+      r.triggers = Battlefield.triggersOf(perm.id, abilities).map(t => t.effectText);
+      r.activated = Battlefield.extractActivatedAbilities(abilities).map(t => t.effectText);
+      return r;
+    };
+    // (Another permanent of each player is there, of no effect, for the lists to hold.)
+    const bare = { name: 'Audit Bear', layout: 'normal', type_line: 'Creature — Bear', oracle_text: '', mana_cost: '{1}{G}', cmc: 2, power: '2', toughness: '2', colors: ['G'], color_identity: ['G'], keywords: [] };
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    const board = () => {
+      Battlefield.clear(); Battlefield.exile = [];
+      const p2 = Battlefield.addPlayer('Opponent').id;
+      for (const who of [p2, 'player_0']) { Battlefield.activePlayerId = who; Battlefield.addPermanent(clone(bare), { suppressPrompt: true, controller: who, owner: who }); }
+      const perm = Battlefield.addPermanent(clone(card), { suppressPrompt: true, controller: 'player_0', owner: 'player_0', faceIndex });
+      return [perm, p2];
+    };
+    const [perm, p2] = board();
+    if (!perm || perm.isManualEffect || !_isPermanent(perm)) return;
+    const alone = look(perm);
+    Battlefield.activePlayerId = p2;
+    const thief = Battlefield.addSpell(clone(RT_THIEF), { suppressPrompt: true, controller: p2, owner: p2 });
+    Battlefield.setTarget(thief.id, perm.id);
+    Battlefield._invalidate(); Battlefield.getAllFinalStates();
+    Battlefield.removePermanent(thief.id);
+    Battlefield.activePlayerId = 'player_0';
+    const back = look(perm);
+    let diffs = rtDiff(alone, back, '', []);
+    if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-stolen-back', diffs });
+    Battlefield.addPermanent(clone(RT_IDLE), { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+    const beside = look(perm);
+    // (The idle enchantment itself may be listed, and counted.)
+    for (const k of Object.keys(beside.lists)) if (Array.isArray(beside.lists[k])) beside.lists[k] = beside.lists[k].filter(n => !/^Audit Idler/.test(n));
+    for (const k of Object.keys(beside.lists.equip || {})) if (Array.isArray(beside.lists.equip[k])) beside.lists.equip[k] = beside.lists.equip[k].filter(n => !/^Audit Idler/.test(n));
+    diffs = rtDiff(back, beside, '', []);
+    if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-alone', diffs });
+  } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('own ' + u.label, e) }); }
+  rec.units.push(u);
+}
+/* Turned face down and up again without a save (which would hide it: a restore reads the card afresh), the permanent must be what it was,
+   its choices still used (Vanquisher's Banner named a type and gave nothing afterwards). It keeps its timestamp here, so the order stays;
+   what it was attached to or aimed at is left out, as an Aura turned face down is no Aura. */
+function turnedAndBack(card, faceIndex, rec, oracle) {
+  const u = { kind: 'own', index: undefined, label: 'face down and up', text: oracle.slice(0, 400), findings: [], infos: [] };
+  try {
+    buildBoard();
+    const perm = addAuditedCard(card, faceIndex, false);
+    if (perm.isManualEffect || !_isPermanent(perm)) return;
+    rtOwnSetup(perm);
+    for (const e of Battlefield.effects) if (e.sourceId === perm.id && !e._isCounterEffect) { if (e.targetId) e.targetId = null; if (e.targetIds) e.targetIds = []; }
+    Battlefield.syncCombat();
+    Battlefield._invalidate();
+    const look = () => { const r = rtPermRecord(perm.id); r.board = rtBoard(); for (const k of Object.keys(r.fields)) if (/^_original/.test(k)) delete r.fields[k]; return r; };
+    const before = look(), ts = perm.timestamp;
+    Battlefield.setFaceDown(perm.id, 'plain');
+    Battlefield.setFaceDown(perm.id, null, null, { timestamp: ts });
+    Battlefield._invalidate();
+    const diffs = rtDiff(before, look(), '', []);
+    if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-turned', diffs });
+  } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('own ' + u.label, e) }); }
+  rec.units.push(u);
+}
 function roundTripOwn(card, faceIndex, rec, face) {
   const name = rec.name;
   const variants = [['', null]];
@@ -2613,6 +2684,8 @@ function roundTripOwn(card, faceIndex, rec, face) {
     } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('own ' + label, e) }); }
     rec.units.push(u);
   }
+  turnedAndBack(card, faceIndex, rec, oracle);
+  aloneAndBeside(card, faceIndex, rec, oracle);
   // Equip / Reconfigure / Fortify, Crew and Saddle.
   let abilities = [];
   try {

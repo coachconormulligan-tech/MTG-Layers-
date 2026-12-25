@@ -516,6 +516,21 @@ function sharedBoardDiffers() {
   return differs('link', back);
 }
 
+/* Everything the runner compares or asserts of the board as it stands. */
+function record(out) {
+  out.actual = summarizeBoard();
+  out.triggerConditions = triggerConditions();
+  out.zoneCards = zoneCardStates();
+  out.cdaAbilities = cdaAbilityLists();
+  out.targetCandidates = targetCandidateLists();
+  out.changeLogs = changeLogs();
+  out.playerCounterStops = playerCounterStops();
+  out.unpaidCosts = unpaidCosts();
+  out.attachNotes = attachNotes();
+  out.endedDurations = endedDurations();
+  out.choiceRows = choiceRows();
+}
+
 /* ─── Main ─── */
 (function main() {
   const scripts = JSON.parse(readFile(_args[0]));
@@ -542,18 +557,12 @@ function sharedBoardDiffers() {
         board = out.board = JSON.parse(JSON.stringify(buildFromRecipe(fx.recipe, fx.cards)));
       }
       if (!Battlefield.restore(board)) throw new Error('Battlefield.restore() rejected the board');
-      out.actual = summarizeBoard();
-      out.triggerConditions = triggerConditions();
-      out.zoneCards = zoneCardStates();
-      out.cdaAbilities = cdaAbilityLists();
-      out.targetCandidates = targetCandidateLists();
-      out.changeLogs = changeLogs();
-      out.playerCounterStops = playerCounterStops();
-      out.unpaidCosts = unpaidCosts();
-      out.attachNotes = attachNotes();
-      out.endedDurations = endedDurations();
-      out.choiceRows = choiceRows();
+      record(out);
       out.shared = sharedBoardDiffers();
+      // A recipe marked "live" is also played again step by step and judged as it then stands, never saved: what a live action leaves
+      // behind is hidden by a restore, which reads every card afresh (a choice lost as the card is turned face down and up).
+      const live = building ? fx.recipe.live && fx.cards : fx.live;
+      if (live) { buildFromRecipe(fx.recipe, live); out.live = {}; record(out.live); }
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }

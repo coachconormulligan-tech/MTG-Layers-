@@ -1,0 +1,61 @@
+{
+ "name": "A permanent another player took and lost again lists its own controller's permanents (live, without a save)",
+ "notes": "The controller was written on the permanent only while some control effect was on the board, so with Act of Treason gone Ossification still listed the opponent's lands as 'you control'.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Ossification",
+   "as": "o"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i",
+   "controller": "p2"
+  },
+  {
+   "add": "Volition Reins",
+   "as": "v",
+   "spell": true,
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@v",
+    "@o"
+   ]
+  },
+  {
+   "call": [
+    "getAllFinalStates"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@v"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Ossification",
+    "kind": "single"
+   },
+   "are": [
+    "Forest"
+   ]
+  }
+ ]
+}

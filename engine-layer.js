@@ -366,6 +366,14 @@ function _playerCounterRules(effects, allStates) {
   return out;
 }
 
+/* After layer 2, who controls each permanent is written on the permanent itself, for the lists and the UI. */
+function _writeControllersBack(allStates) {
+  for (const [pid, st] of allStates) {
+    const perm = Battlefield.getPermById(pid);
+    if (perm && perm.controller !== st.controller) perm.controller = st.controller;
+  }
+}
+
 /* The effects that apply, each a copy of its own: not those of a mode switched off, and those of a repeatable mode as often as it was picked. */
 function _switchedOnEffects(effects, allPermanents) {
   const on = [];
@@ -622,6 +630,8 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
           layerResult.orderLog.push('No effects exist in this layer.');
         }
       }
+      // (No control effect any more: a permanent someone had taken is its own controller's again.)
+      if (layerDef.id === '2') _writeControllersBack(allStates);
       if (layerDef.id === '3') workingEffects = _reParseAfterTextChange(allStates, allPermanents, workingEffects, allEffects);
       closeLayer(layerResults);
       continue;
@@ -649,16 +659,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       _reStampAttachmentTraits(workingEffects, allStates);
     }
 
-    // After Layer 2 (Control), write the computed controller back to the permanent objects for later
-    // getAllFinalStates calls and the UI.
-    if (layerDef.id === '2') {
-      for (const [pid, st] of allStates) {
-        const perm = Battlefield.getPermById(pid);
-        if (perm && perm.controller !== st.controller) {
-          perm.controller = st.controller;
-        }
-      }
-    }
+    if (layerDef.id === '2') _writeControllersBack(allStates);
 
     // After Layer 3 (Text), re-parse effects from permanents whose text was modified (changed text, changed effects). Before the layer's
     // "after" state is taken: the lines of that text under a condition are none of its abilities there either.

@@ -1,0 +1,48 @@
+{
+ "name": "Alone on the board a card has only the lines that apply: a line under an unmet condition and the triggers of a side not chosen are not offered",
+ "notes": "A board without effects was answered from the printed cards: Grand Abolisher's 'During your turn' line was an ability on the opponent's turn, and Outpost Siege offered both sides' triggers whatever was chosen.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grand Abolisher",
+   "as": "a"
+  },
+  {
+   "add": "Outpost Siege",
+   "as": "o"
+  },
+  {
+   "call": [
+    "setChosenSide",
+    "@o",
+    "Khans"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grand Abolisher",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "triggers": "Outpost Siege",
+   "are": [
+    "Exile the top card of your library. Until end of turn, you may play that card."
+   ]
+  }
+ ]
+}

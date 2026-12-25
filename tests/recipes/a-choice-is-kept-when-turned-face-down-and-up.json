@@ -1,0 +1,74 @@
+{
+ "name": "A creature type chosen as the card entered still counts after it was turned face down and up again (live, without a save)",
+ "notes": "Vanquisher's Banner, Metallic Mimic and Caged Sun: turning face up read the text again without what was chosen, so the Banner gave nothing until the board was reloaded.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Vanquisher's Banner",
+   "as": "b"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Caged Sun",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@b",
+    "Bear"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@c",
+    "green"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b",
+    "plain"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@c",
+    "plain"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "choices": "Vanquisher's Banner",
+   "chosen": {
+    "creature type": "Bear"
+   }
+  }
+ ]
+}

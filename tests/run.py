@@ -10,6 +10,8 @@
                                             Build fixtures from recipes (card names + setup steps)
 
 A recipe is { name, notes, steps, asserts }. Steps are documented in tests/harness.js.
+With "live": true its asserts are also checked on the board its steps leave, played again on every
+run and never saved (a restore reads every card afresh, which hides what a live action forgot).
 Asserts are the hand-written facts the fixture exists to protect, checked on every run:
     { "perm": "Grizzly Bears", "final": { "power": 3, "toughness": 3 } }
         (with "of": "player_1", that player's, where two players control one of the name)
@@ -536,6 +538,13 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
     return out
 
 
+def failures(asserts, r):
+    """check_asserts on a fixture's result, and for a "live" recipe on the board as its steps leave it, never saved."""
+    def of(r):
+        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'))
+    return of(r) + ['live, before any save: ' + p for p in (of(r['live']) if r.get('live') else [])]
+
+
 def cmd_build(recipe_paths):
     os.makedirs(FIXTURES, exist_ok=True)
     idx = card_index()
@@ -560,9 +569,11 @@ def cmd_build(recipe_paths):
             failed += 1
             print('ERROR  %s\n       %s' % (name, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(recipe.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'))
+        problems = failures(recipe.get('asserts'), r)
         fx = {'name': name, 'notes': recipe.get('notes', ''), 'recipe': {'steps': recipe.get('steps', [])},
               'asserts': recipe.get('asserts', []), 'board': r['board'], 'expected': r['actual']}
+        if recipe.get('live'):
+            fx['live'] = {n: idx[n] for n in recipe_card_names(recipe)}
         if recipe.get('knownFailure'):
             fx['knownFailure'] = recipe['knownFailure']
         write_fixture(rel, fx)
@@ -638,7 +649,7 @@ def main():
             failed += 1
             print('ERROR  %s\n       %s' % (label, r['error'].replace('\n', '\n       ')))
             continue
-        problems = check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'))
+        problems = failures(fx.get('asserts'), r)
         if r.get('shared'):
             problems = list(problems) + ['Not the same board after ' + r['shared']]
         if fx.get('knownFailure'):

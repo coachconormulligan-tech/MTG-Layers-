@@ -40,6 +40,9 @@ restored. A difference is a finding:
   rt-field    some other field differs
   rt-lost     the object is not on the restored board
   rt-pick-dropped  a target or other pick is gone, or other, after X was typed again or a choice was made again
+  rt-turned   turned face down and up again, without a save, it is not what it was (a choice made as it entered no longer used)
+  rt-alone    the card alone on the board is not what it is beside a card whose effect reaches nothing
+  rt-stolen-back  taken by another player and given back, it is not what it was (who "you" is in its lists)
   rt-not-applied  Crew, Saddle or an eminence ability made no pseudo-permanent
   rt-crash    serialize or restore threw
 
