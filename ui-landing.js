@@ -1,8 +1,9 @@
 /* ui-landing.js — Dedicated landing page.
 
-   The front door: a big card search where the player stages cards in timestamp order, then presses
-   "Examine final state" to enter the sandbox with those cards added. With nothing staged it restores the
-   saved board (or the bundled Default Board for a first-time visitor).
+   The front door: a big card search where the player stages cards in timestamp order, right under the box, then
+   presses "Examine" to enter the sandbox with those cards added. Only what can be done now is offered: "Examine" once
+   a card is staged, "Continue saved board" while there is one, else the bundled Default Board, and until the first card a
+   few examples. "New board" in Options comes back here (startNewBoard).
 
    Visibility is driven by `body.landing-active` (see styles.css), as `body.utility-page-open` is. The
    sandbox DOM stays in place underneath and is only rendered once we leave the landing page. */
@@ -25,15 +26,23 @@ function bindLandingUI() {
     if (_landingLastQuery.length >= 2) _doLandingSearch(_landingLastQuery);
   });
 
+  // Once someone is searching the title makes room: on a phone the keyboard takes half the screen.
+  input.addEventListener('focus', () => document.body.classList.add('landing-busy'));
+  _bindSearchClear(input, () => {
+    input.value = '';
+    _landingLastQuery = '';
+    document.getElementById('landing-search-results').innerHTML = '';
+  });
+
   input.addEventListener('input', () => {
     clearTimeout(debounce);
     debounce = setTimeout(() => {
       const q = input.value.trim();
       const results = document.getElementById('landing-search-results');
-      if (q.length < 2) { if (results) results.innerHTML = ''; return; }
+      if (q.length < 2) { if (results) results.innerHTML = ''; _landingLastQuery = ''; return; }
       _landingLastQuery = q;
       _doLandingSearch(q);
-    }, 350);
+    }, 250);
   });
 
   input.addEventListener('keydown', (e) => {
@@ -48,30 +57,40 @@ function bindLandingUI() {
   });
 }
 
+/* The board as it stands in this tab, or the one saved in this browser. */
+function _boardToContinue() {
+  if (_boardHasContent(Battlefield.serialize())) return true;
+  try { return !!localStorage.getItem(AUTOSAVE_KEY); } catch (e) { return false; }
+}
+
 function showLandingPage() {
   document.body.classList.add('landing-active');
-
-  // Offer a one-click return to the autosaved board, if there is one.
-  const cont = document.getElementById('landing-continue-btn');
-  if (cont) {
-    let hasSaved = false;
-    try { hasSaved = !!localStorage.getItem(AUTOSAVE_KEY); } catch (e) { /* ignore */ }
-    cont.hidden = !hasSaved;
-  }
-
+  document.body.classList.remove('landing-busy');
+  _renderLandingExamples();
   renderLandingStage();
+  window.scrollTo(0, 0);
+  notePlace();
   const input = document.getElementById('landing-search-input');
   if (input && !isPhoneLayout()) setTimeout(() => input.focus(), 50);   // (on a phone the keyboard would cover the page)
 }
 
 function hideLandingPage() {
   document.body.classList.remove('landing-active');
+  document.getElementById('landing-search-input').blur();
+  notePlace();
+}
+
+/* "New board" in Options: the start page again. The board there now is untouched until "Examine", and an Undo away after. */
+function startNewBoard() {
+  _landingStaged = [];
+  showPhoneView('board');
+  showLandingPage();
 }
 
 async function _doLandingSearch(query) {
   const results = document.getElementById('landing-search-results');
   if (!results) return;
-  results.innerHTML = '<div class="search-loading">Searching…</div>';
+  _searchBusy(results);
   const cards = await searchScryfall(query, { searchTokens: _landingSearchTokens });
   // Guard against an out-of-order response after the query changed.
   if (query !== _landingLastQuery) return;
@@ -83,7 +102,8 @@ function _renderLandingSearchResults(cards) {
   const results = document.getElementById('landing-search-results');
   if (!results) return;
   if (!cards.length) {
-    results.innerHTML = '<div class="search-empty">No cards found</div>';
+    _searchEmpty(results, () => _doLandingSearch(_landingLastQuery));
+    results.classList.remove('search-busy');
     return;
   }
 
@@ -111,7 +131,7 @@ function _landingAddStaged(card) {
   _landingStaged.push({ uid: 'ls_' + (++_landingStageSeq), card });
   renderLandingStage();
   const input = document.getElementById('landing-search-input');
-  if (input) input.value = '';
+  if (input) { input.value = ''; input.focus(); }   // (ready for the next card)
   const results = document.getElementById('landing-search-results');
   if (results) results.innerHTML = '';
   _landingLastQuery = '';
@@ -126,12 +146,19 @@ function renderLandingStage() {
   const list = document.getElementById('landing-stage-list');
   const wrap = document.getElementById('landing-stage');
   const btn = document.getElementById('landing-examine-btn');
+  const cont = document.getElementById('landing-continue-btn');
   if (!list) return;
 
-  if (!_landingStaged.length) {
+  const staged = _landingStaged.length, saved = _boardToContinue();
+  btn.hidden = !staged;
+  cont.hidden = !!staged && !saved;
+  cont.textContent = saved ? 'Continue saved board' : 'Open an example board';
+  document.getElementById('landing-start').hidden = !!staged;
+  document.querySelector('.landing-stage-hint').hidden = staged < 2;
+
+  if (!staged) {
     list.innerHTML = '';
     if (wrap) wrap.hidden = true;
-    if (btn) btn.textContent = 'Examine';
     return;
   }
 
@@ -148,7 +175,7 @@ function renderLandingStage() {
         <div class="landing-stage-name">${escapeHtml(card.name)}</div>
         <div class="landing-stage-type">${escapeHtml(card.type_line || '')}</div>
       </div>
-      <button class="landing-stage-remove" title="Remove" onclick="removeLandingStaged('${entry.uid}')">${uiIcon('close')}</button>
+      <button class="landing-stage-remove" title="Remove" aria-label="Remove ${escapeAttr(card.name)}" onclick="removeLandingStaged('${entry.uid}')">${uiIcon('close')}</button>
     </div>`;
   }).join('');
 
@@ -200,30 +227,65 @@ function _initLandingStageDrag(container) {
    a batch add never stops on a face-choice modal; faces can be switched in the sandbox. */
 function _addStagedCardToBattlefield(card) {
   _doAddCardToBattlefield(card, _needsFaceChoice(card) ? { faceIndex: 0 } : {});
+  _afterRender.length = 0;   // (nothing is asked over a board that was put together on the start page)
+}
+
+/* Interactions people look up, one press from the start page to the board. */
+const LANDING_EXAMPLES = [
+  ['Blood Moon', 'Urborg, Tomb of Yawgmoth'],
+  ['Humility', 'Opalescence'],
+  ['Dress Down', 'Magus of the Moon', 'Breeding Pool'],
+];
+
+function _renderLandingExamples() {
+  document.getElementById('landing-examples').innerHTML = LANDING_EXAMPLES.map((names, i) =>
+    `<button class="landing-example" onclick="openLandingExample(${i}, this)"><span>${escapeHtml(names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1])}</span>${uiIcon('chevron')}</button>`).join('');
+}
+
+async function openLandingExample(i, btn) {
+  const text = btn.querySelector('span'), names = LANDING_EXAMPLES[i];
+  btn.disabled = true;
+  const cards = await Promise.all(names.map(fetchCardByName));
+  btn.disabled = false;
+  if (!document.body.classList.contains('landing-active') || _landingStaged.length) return;   // (gone on meanwhile)
+  if (cards.some(c => !c)) { text.textContent = 'Could not reach Scryfall. Try again.'; return; }
+  _landingStaged = cards.map(card => ({ uid: 'ls_' + (++_landingStageSeq), card }));
+  examineFinalState();
 }
 
 /* The landing-page call to action. Leaves the landing page and enters the sandbox:
    - With staged cards (and not an explicit "Continue"): replace the board with exactly
-     those cards, in the staged timestamp order.
-   - Otherwise: restore the saved board, or the bundled Default Board for a first visit. */
+     those cards, in the staged timestamp order (Undo brings back the board before).
+   - Otherwise: the board as it stands in this tab, or restore the saved board, or the bundled Default Board for a first visit. */
 function examineFinalState(forceContinue) {
   const staged = _landingStaged.slice();
+  showPhoneView('board');
   hideLandingPage();
-  _zoneView = 'battlefield';
+  window.scrollTo(0, 0);
 
   if (!forceContinue && staged.length) {
+    _keepBoardForUndo();
+    _zoneView = 'battlefield';
+    _zoneSel = null;
     Battlefield.clear();
+    Battlefield.exile = [];   // (clear leaves exile alone)
     for (const entry of staged) _addStagedCardToBattlefield(entry.card);
     Battlefield.evaluate();
     renderAll();
     _landingStaged = [];
+  } else if (_boardHasContent(Battlefield.serialize())) {
+    renderAll();
   } else {
+    _zoneView = 'battlefield';
     // No staged cards (or "Continue"): no #board= here, so autosave-else-default. Both paths render on
     // their own, but renderAll() covers the synchronous autosave restore.
     _restoreFromUrlOrAutosave();
     renderAll();
   }
 
-  maybeShowWelcomePopup();
+  maybeShowFirstHint();
 }
+
+/* Back from the start page to the board, without the buttons (ui-nav.js). */
+function openBoardFromStart() { examineFinalState(true); }
 /* [END: LANDING] */

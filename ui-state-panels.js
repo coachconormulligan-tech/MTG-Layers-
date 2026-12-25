@@ -3,8 +3,8 @@ const COUNTER_PRESETS = [
   { label: '+1/+1', type: '+1/+1' },
   { label: '-1/-1', type: '-1/-1' },
   { label: 'Flying', type: 'flying' },
-  { label: 'First Strike', type: 'first strike' },
-  { label: 'Double Strike', type: 'double strike' },
+  { label: 'First strike', type: 'first strike' },
+  { label: 'Double strike', type: 'double strike' },
   { label: 'Deathtouch', type: 'deathtouch' },
   { label: 'Haste', type: 'haste' },
   { label: 'Hexproof', type: 'hexproof' },
@@ -20,6 +20,7 @@ const COUNTER_PRESETS = [
 
 /* The counters on a card, in a pop-up: a permanent (its id) or a card in exile ("ex:<id>", ui-zones.js). */
 let _counterKey = null;
+let _counterRows = new Set();   // the kinds with a row of their own: they keep it while the pop-up is open, so that no button moves under a finger
 
 /* What the pop-up needs to know of the card: { name, counters, own: the kinds its text names, stop(kind), change(kind, by) }, or null. */
 function _counterHolder(key) {
@@ -46,6 +47,7 @@ function openCounters(key) {
   const h = _counterHolder(key);
   if (!h) return;
   _counterKey = key;
+  _counterRows = new Set([...h.own, '+1/+1', '-1/-1']);
   _openDialog('counter-overlay', 'modal counter-modal', `
     <div class="modal-header"><h3>Counters on ${escapeHtml(h.name)}</h3><button class="modal-close" aria-label="Close">${uiIcon('close')}</button></div>
     <div class="modal-body" id="counter-panel"></div>`);
@@ -58,8 +60,8 @@ function _changeCounter(kind, by) {
   renderCounterPanel();
 }
 
-function _stepHtml(value, minus, plus, plusOff) {
-  return `<span class="step"><button class="step-btn" onclick="${escapeAttr(minus)}" aria-label="One less">${uiIcon('minus')}</button><span class="step-value">${value}</span><button class="step-btn" onclick="${escapeAttr(plus)}" aria-label="One more"${plusOff ? ` disabled title="${escapeAttr(plusOff)}"` : ''}>${uiIcon('plus')}</button></span>`;
+function _stepHtml(value, minus, plus, plusOff, minusOff) {
+  return `<span class="step"><button class="step-btn" onclick="${escapeAttr(minus)}" aria-label="One less"${minusOff ? ' disabled' : ''}>${uiIcon('minus')}</button><span class="step-value">${value}</span><button class="step-btn" onclick="${escapeAttr(plus)}" aria-label="One more"${plusOff ? ` disabled title="${escapeAttr(plusOff)}"` : ''}>${uiIcon('plus')}</button></span>`;
 }
 
 function renderCounterPanel() {
@@ -68,7 +70,6 @@ function renderCounterPanel() {
   const h = _counterHolder(_counterKey);
   if (!h) { _removeEl('counter-overlay'); return; }
   const kindName = (kind) => { const preset = COUNTER_PRESETS.find(c => c.type === kind); return preset ? preset.label : kind.charAt(0).toUpperCase() + kind.slice(1); };
-  const present = Object.entries(h.counters).filter(([, n]) => n > 0);
 
   // The kinds this card's text names come first, then those of every other card on the board, then the usual ones.
   const kinds = new Set(h.own);
@@ -79,10 +80,18 @@ function renderCounterPanel() {
   const stopOf = (kind) => { const s = h.stop(kind); if (s) stops.add(_counterStopText(s)); return s ? _counterStopText(s) : ''; };
   const change = (kind, by) => `_changeCounter('${String(kind).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', ${by})`;
 
-  panel.innerHTML = present.map(([kind, n]) => `<div class="counter-row"><span class="counter-type">${escapeHtml(kindName(kind))}</span>${_stepHtml(n, change(kind, -1), change(kind, 1), stopOf(kind))}</div>`).join('')
-    + `<div class="counter-kinds">${[...kinds].filter(k => !(h.counters[k] > 0)).map(k => {
-        const off = stopOf(k);
-        return `<button class="btn btn-sm" onclick="${escapeAttr(change(k, 1))}"${off ? ` disabled title="${escapeAttr(off)}"` : ''}>${escapeHtml(kindName(k))}</button>`;
+  // A keyword counter is a switch, as a second one changes nothing. Any other kind has a number.
+  const isSwitch = (k) => COUNTER_PRESETS.some(c => c.type === k) && !/\//.test(k) && k !== 'shield' && !h.own.includes(k) && !(h.counters[k] > 1);
+  for (const [k, n] of Object.entries(h.counters)) if (n > 0 && !isSwitch(k)) _counterRows.add(k);
+  const chips = [...kinds].filter(k => !_counterRows.has(k)).sort((a, b) => isSwitch(b) - isSwitch(a));
+
+  panel.innerHTML = [..._counterRows].map(k => {
+      const n = h.counters[k] || 0;
+      return `<div class="counter-row${n ? '' : ' counter-none'}"><span class="counter-type">${escapeHtml(kindName(k))}</span>${_stepHtml(n, change(k, -1), change(k, 1), stopOf(k), !n)}</div>`;
+    }).join('')
+    + `<div class="counter-kinds">${chips.map(k => {
+        const on = h.counters[k] > 0, off = on ? '' : stopOf(k);
+        return `<button class="btn btn-sm${on ? ' active' : ''}" aria-pressed="${on}" onclick="${escapeAttr(change(k, on ? -1 : 1))}"${off ? ` disabled title="${escapeAttr(off)}"` : ''}>${escapeHtml(kindName(k))}</button>`;
       }).join('')}</div>`
     + [...stops].map(text => `<div class="counter-stop">${escapeHtml(text)}</div>`).join('');
 }

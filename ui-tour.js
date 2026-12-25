@@ -1,42 +1,33 @@
-/* ui-tour.js — First-visit welcome popup + spotlight tour of the sandbox.
+/* ui-tour.js — First-visit hint + spotlight tour of the sandbox.
 
-   The welcome popup appears once, the first time a player reaches the sandbox (from examineFinalState in
-   ui-landing.js), and offers a quick tour: a spotlight walks through the major features; any click or
-   keypress advances, Escape ends. */
+   The hint is one line at the foot of the board the first time a player reaches the sandbox (from examineFinalState in
+   ui-landing.js) and offers a quick tour, which is also in Options: a spotlight walks through the major features; any
+   click or keypress advances, Escape ends. */
 
 /* [KEY: TOUR] */
 const WELCOME_KEY = 'layerInspector.welcomed.v1';
 
-/* Show the welcome popup the first time only; the flag is set at once so a refresh mid-tour doesn't re-prompt. */
-function maybeShowWelcomePopup() {
+/* The first time a player reaches the sandbox: one line at the foot of the board, beside it and not over it, which goes for
+   good once a card has been pressed (pressCard) or it is closed. */
+function maybeShowFirstHint() {
   let seen = false;
   try { seen = !!localStorage.getItem(WELCOME_KEY); } catch (e) { seen = true; }
-  if (seen) return;
-  try { localStorage.setItem(WELCOME_KEY, '1'); } catch (e) { /* ignore */ }
-  _showWelcomePopup();
+  if (seen || document.getElementById('first-hint')) return;
+  const hint = document.createElement('div');
+  hint.id = 'first-hint';
+  hint.className = 'first-hint';
+  hint.setAttribute('role', 'status');
+  hint.innerHTML = `<span>${isPhoneLayout() ? 'Press' : 'Choose'} a card to see what changes it.</span>
+    <button class="btn btn-sm" onclick="startSandboxTour()">Take the tour</button>
+    <button class="modal-close" aria-label="Close" onclick="dropFirstHint()">${uiIcon('close')}</button>`;
+  document.querySelector('.battlefield-section').appendChild(hint);
 }
 
-function _showWelcomePopup() {
-  if (document.getElementById('welcome-overlay')) return;
-
-  const { modal, close } = _openDialog('welcome-overlay', 'modal welcome-modal', `
-    <div class="modal-header">
-      <h3>Welcome to Layer Inspector</h3>
-      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
-    </div>
-    <div class="modal-body">
-      <p>This is the sandbox, where you build a board and watch every continuous effect resolve layer by layer.</p>
-      <p>Would you like a quick tour of the main features?</p>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-primary btn-sm" id="welcome-tour-btn">Yes, show me around</button>
-      <button class="btn btn-sm" id="welcome-skip-btn">No thanks</button>
-    </div>`, 'welcome-overlay');
-
-  const tourBtn = modal.querySelector('#welcome-tour-btn');
-  modal.querySelector('#welcome-skip-btn').addEventListener('click', close);
-  tourBtn.addEventListener('click', () => { close(); startSandboxTour(); });
-  tourBtn.focus();
+function dropFirstHint() {
+  const hint = document.getElementById('first-hint');
+  if (!hint) return;
+  hint.remove();
+  try { localStorage.setItem(WELCOME_KEY, '1'); } catch (e) { /* ignore */ }
 }
 
 /* Each step: a selector for the element to spotlight, the caption, and optional padding (px) around the
@@ -53,6 +44,7 @@ const TOUR_STEPS = [
 
 function startSandboxTour() {
   if (document.getElementById('tour-overlay')) return;
+  dropFirstHint();
 
   let i = 0;
   const steps = TOUR_STEPS.filter(s => s.view || !isPhoneLayout());   // (a phone hides the header here)
@@ -77,6 +69,7 @@ function startSandboxTour() {
     document.removeEventListener('keydown', onKey, true);
     showPhoneView('board');
   }
+  overlay._end = cleanup;
 
   function next() {
     i++;

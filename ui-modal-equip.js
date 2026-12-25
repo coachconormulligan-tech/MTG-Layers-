@@ -266,7 +266,6 @@ function clearEquipTarget(permId) {
 
 let _equipModalPermId = null;
 let _equipModalAbilityIdx = null;
-let _equipSelectedTargetId = null;
 
 function openEquipModal(permId, abilityIdx, ability) {
   _equipModalPermId = permId;
@@ -287,13 +286,12 @@ function openEquipModal(permId, abilityIdx, ability) {
   const isFortify = equip.isFortify;
   const isReconfigure = equip.isReconfigure;
   const currentTargetId = equip.currentTarget || '';
-  _equipSelectedTargetId = currentTargetId || null;
   const validTargets = equip.candidates.map(c => c.perm);
 
   const overlay = _createModalOverlay('equip-modal-overlay', closeEquipModal);
 
   const renderTarget = (t) => _renderPermItem(t, finalStates, {
-    onClick: `selectEquipTarget('${escapeAttr(t.id)}', this)`,
+    onClick: `applyEquipModal('${escapeAttr(t.id)}')`,
     selectedId: currentTargetId,
     selectedClass: 'bestow-target-selected',
   });
@@ -315,39 +313,26 @@ function openEquipModal(permId, abilityIdx, ability) {
     title: escapeHtml(actionLabel + ' — ' + permDisplayName),
     closeFn: 'closeEquipModal',
     body: `
-      <div class="modal-section-title">Select ${targetTypeLabel} to Attach To</div>
+      <div class="modal-section-title">Choose a ${targetTypeLabel.toLowerCase()}</div>
       ${targetsHtml}`,
     footer: `
       <button class="btn btn-sm" onclick="closeEquipModal()">Cancel</button>
-      ${unattachBtn}
-      <button class="btn-accent" onclick="applyEquipModal()">Apply ${escapeHtml(actionLabel)}</button>`,
+      ${unattachBtn}`,
   });
 
   document.body.appendChild(overlay);
-}
-
-function selectEquipTarget(targetId, el) {
-  _equipSelectedTargetId = targetId;
-  _selectOneOf('equip-modal-overlay', el, 'bestow-target-selected');
 }
 
 function closeEquipModal() {
   document.getElementById('equip-modal-overlay')?.remove();
   _equipModalPermId = null;
   _equipModalAbilityIdx = null;
-  _equipSelectedTargetId = null;
 }
 
-function applyEquipModal() {
-  if (!_equipSelectedTargetId) return alert('Please select a target.');
-  const permId = _equipModalPermId;
-  const abilityIdx = _equipModalAbilityIdx;
-  const perm = Battlefield.getPermById(permId);
-  if (!perm) { closeEquipModal(); return; }
-
-  // Shared with board restore via Battlefield
-  Battlefield.applyEquipAttachment(permId, abilityIdx, _equipSelectedTargetId);
-
+/* A press on a permanent of the list attaches to it. (applyEquipAttachment is shared with board restore.) */
+function applyEquipModal(targetId) {
+  const permId = _equipModalPermId, abilityIdx = _equipModalAbilityIdx;
+  if (Battlefield.getPermById(permId)) Battlefield.applyEquipAttachment(permId, abilityIdx, targetId);
   closeEquipModal();
   _evalAndRender();
 }

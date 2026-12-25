@@ -20,16 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
 
-    // Small floating popups (not full overlays) go first
-    const dep = document.getElementById('dep-reason-popup');
-    if (dep) { dep.remove(); return; }
-
-    if (closeCardMenu()) return;
-
-    // Any visible .modal-overlay: trigger its click-outside handler
-    const topVisible = _visibleOverlays().pop();
-    if (topVisible) { topVisible.click(); return; }
-
+    if (dismissTopmost()) return;
     if (document.getElementById('search-results')?.children.length) closeSearch();
   });
 
@@ -87,6 +78,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+/* Close what lies on top: a small floating popup, the menu, or the last pop-up opened (as a press beside it does).
+   Returns whether there was one. For Escape, and for the browser's Back (ui-nav.js). */
+function dismissTopmost() {
+  const tour = document.getElementById('tour-overlay');
+  if (tour) { tour._end(); return true; }
+  const dep = document.getElementById('dep-reason-popup');
+  if (dep) { dep.remove(); return true; }
+  if (closeCardMenu()) return true;
+  const topVisible = _visibleOverlays().pop();
+  if (topVisible) topVisible.click();
+  return !!topVisible;
+}
+
 /* Modal overlays that are showing, bottom to top. */
 function _visibleOverlays() {
   return [...document.querySelectorAll('.modal-overlay')].filter(el => getComputedStyle(el).display !== 'none');
@@ -143,13 +147,21 @@ function _doRenderAll() {
   renderGameStatePanel();
   syncSearchPlace();
   decorateTargetPicks();   // "Pick" buttons beside the target lists (ui-targeting.js)
+  markMissingTargets();
   refreshCardDrag();
+  document.getElementById('card-menu')?._draw();   // (a switch in it may have changed what the card asks)
+  _afterRender.splice(0).forEach(fn => fn());
 }
+
+/* Done once the board has next been drawn (renderAll draws a moment later). */
+const _afterRender = [];
+function afterRender(fn) { _afterRender.push(fn); }
 
 /* Lightweight selection change: refresh the inspector and timestamp panel without re-evaluating
    the board or rebuilding the battlefield grid. `zoneSel` is a selected card of another zone, { key, card }
    (selectZoneCard, ui-zones.js), and then id is null. */
 function selectInspected(id, zoneSel) {
+  if ((zoneSel ? zoneSel.key : id) !== (_zoneSel ? _zoneSel.key : Battlefield.inspectedId)) _openLayers.clear();
   Battlefield.inspectedId = id;
   _zoneSel = zoneSel || null;
   if (_undoNow && !_undoTimer) _undoNow.sel = id;   // Undo comes back to the card that was selected
@@ -315,6 +327,18 @@ function _undoNote() {
   }
   _undoNow = cur;
   _renderUndoButtons();
+}
+
+/* The board is about to be replaced from the start page: the one there now, or the saved one when none is open yet, is an Undo away. */
+function _keepBoardForUndo() {
+  if (_undoNow) { _undoNote(); return; }
+  try {
+    const data = JSON.parse(localStorage.getItem(AUTOSAVE_KEY));
+    if (!data) return;
+    const sel = data.inspectedId || null;
+    delete data.inspectedId; delete data.activePlayerId;
+    _undoNow = { json: JSON.stringify(data), sel };
+  } catch (e) { /* nothing saved, or storage blocked */ }
 }
 
 /* Called after every render: one drag or burst of clicks is one step. */
@@ -531,7 +555,7 @@ function _getBoardPayloadFromUrl() {
 
 /* Remove the #board= payload from the address bar so later edits and refreshes persist via autosave. */
 function _stripBoardHash() {
-  history.replaceState('', document.title, window.location.pathname + window.location.search);
+  history.replaceState(history.state, document.title, window.location.pathname + window.location.search);
 }
 
 /* A card of a shared board, by name (a token through the token search, else as a card). */
@@ -596,8 +620,14 @@ async function shareBoard() {
 
   if (url.length > MAX_SHARE_URL_LEN) { _showShareTooLargeDialog(); return; }
 
+  // On a phone, the phone's own share sheet
+  if (isPhoneLayout() && navigator.share) {
+    try { await navigator.share({ title: 'MTG Layer Inspector', url }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }   // (closed without sharing; anything else: copy it)
+  }
+
   _copyToClipboard(url).then(ok => {
-    if (ok) _showSBAToast('Share link copied to clipboard. Opening it re-fetches each card by name from Scryfall, so it needs an internet connection, and any custom or unmatched cards (e.g. hand-made tokens) may not carry over — use "Save to a file" for an exact, offline copy.', 'success');
+    if (ok) _showSBAToast('Link copied. It holds each card by name, so hand-made tokens may be missing: "Save to a file" keeps an exact copy.', 'success');
     else _showShareLinkFallback(url);
   });
 }
@@ -698,11 +728,26 @@ function switchPlayer(playerId) {
 }
 
 function addPlayerPrompt() {
-  const name = prompt('Enter player name:', 'Player ' + (Battlefield.players.length + 1));
-  if (!name) return;
-  Battlefield.addPlayer(name);
-  Battlefield.evaluate();
-  renderAll();
+  const { modal, close } = _openDialog('add-player-overlay', 'modal confirm-modal', `
+    <div class="modal-header">
+      <h3>Add a player</h3>
+      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
+    </div>
+    <form>
+      <div class="modal-body"><input class="add-player-name" type="text" aria-label="Name" maxlength="30" autocomplete="off" enterkeyhint="done" value="Player ${Battlefield.players.length + 1}"></div>
+      <div class="modal-footer"><button class="btn btn-primary btn-sm" type="submit">Add</button></div>
+    </form>`);
+  const input = modal.querySelector('input');
+  modal.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+    close();
+    Battlefield.addPlayer(name);
+    Battlefield.evaluate();
+    renderAll();
+  });
+  if (!isPhoneLayout()) { input.focus(); input.select(); }   // (on a phone the keyboard would cover "Add")
 }
 
 function removePlayer(playerId) {
@@ -781,11 +826,12 @@ function bindSearchUI() {
     clearTimeout(debounce);
     debounce = setTimeout(async () => {
       const q = input.value.trim();
-      if (q.length < 2) { results.innerHTML = ''; return; }
+      if (q.length < 2) { results.innerHTML = ''; _lastSearchQuery = ''; return; }
       _lastSearchQuery = q;
       doSearch(q);
-    }, 350);
+    }, 250);
   });
+  _bindSearchClear(input, closeSearch);
 
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
@@ -801,7 +847,7 @@ function bindSearchUI() {
 
 async function doSearch(query) {
   const results = document.getElementById('search-results');
-  results.innerHTML = '<div class="search-loading">Searching…</div>';
+  _searchBusy(results);
   const place = searchPlace();
   const cards = await searchScryfall(place.query ? place.query(query) : query, { searchTokens: _searchTokensMode && !place.add });
   if (query !== _lastSearchQuery) return;   // (typed on, or another zone opened, meanwhile)
@@ -811,7 +857,8 @@ async function doSearch(query) {
 function renderSearchResults(cards) {
   const results = document.getElementById('search-results');
   if (!cards.length) {
-    results.innerHTML = '<div class="search-empty">No cards found</div>';
+    _searchEmpty(results, () => doSearch(_lastSearchQuery));
+    results.classList.remove('search-busy');
     return;
   }
 
@@ -860,6 +907,7 @@ function _doAddCardToBattlefield(card, opts, done) {
     if (done) done(spell);
     Battlefield.evaluate();
     renderAll();
+    askChoices(spell.id, true);
     return;
   }
 
@@ -871,6 +919,7 @@ function _doAddCardToBattlefield(card, opts, done) {
   if (Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
     selectPermanent(perm.id);
   }
+  if ((perm.printedSubtypes || []).includes('Aura')) askChoices(perm.id);
 }
 
 let _pendingSplitCard = null, _pendingSplitDone = null;

@@ -749,6 +749,7 @@ const _SBA_MESSAGES = {
 /* A press on a card, of the battlefield or of another zone (`key`: ui-zones.js). On a phone it opens the card's menu. With a mouse
    it selects the card, and a press on the selected card opens the menu, as a right-click on any does. */
 function pressCard(event, key) {
+  dropFirstHint();
   const zone = !!zoneRef(key);
   const selected = zone ? !!zoneSelection() && _zoneSel.key === key : Battlefield.inspectedId === key;
   if (!selected) { if (zone) selectZoneCard(key); else selectPermanent(key); }

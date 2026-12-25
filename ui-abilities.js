@@ -78,7 +78,11 @@ function _fireTriggeredWithText(permId, abilityIdx, effectText, fullText, finalS
    chooses (Mirror Entity's "{X}: … X/X", Primal Adversary's "pay {1}{G} any number of times") ask for
    X now: each activation has its own X. Closing the prompt leaves X as the letter, editable in the
    timestamp panel. */
-function _finishFire(pseudo) { _evaluateAndRender(); if (pseudo && pseudo.hasXValue && pseudo.xValue == null) openXValuePopup(pseudo); }
+function _finishFire(pseudo) {
+  _evaluateAndRender();
+  if (!pseudo) return;
+  if (pseudo.hasXValue && pseudo.xValue == null) openXValuePopup(pseudo); else askChoices(pseudo.id);
+}
 
 function openXValuePopup(pseudo) {
   // Last in the body, so it sits above any popup the ability was fired from.
@@ -89,6 +93,7 @@ function openXValuePopup(pseudo) {
     if (!/^\d+$/.test(raw)) return;
     overlay.style.display = 'none';
     setXValue(pseudo.id, raw);
+    askChoices(pseudo.id);   // (its targets next)
   };
   const promptText = pseudo.abilityFullText || pseudo.originalOracleText || '';
   overlay.innerHTML = `
@@ -360,23 +365,38 @@ function _abilityFullTextShown(fullText, permId) {
   return _replaceYouControl(fullText, permId).replace(/(\u2022\s*)([a-z])/g, (_, dot, c) => dot + c.toUpperCase());
 }
 
+/* What a permanent can fire now: [{ ab, isTrigger, verb, count, limit, atLimit, run }], triggered abilities first. */
+function abilitiesToFire(permId) {
+  const perm = Battlefield.getPermById(permId), fState = Battlefield.getAllFinalStates().get(permId);
+  if (!perm || !fState) return [];
+  const has = (trait) => (perm.traits || []).includes(trait);
+  return [
+    ...Battlefield.triggersOf(permId, fState.abilities).map(ab => {
+      const count = Battlefield.getTriggerCount(permId, ab.index), limit = ab.triggerLimit;
+      return { ab, isTrigger: true, verb: 'Trigger', count, limit, atLimit: (limit !== null && count >= limit) || !!(ab.isRenown && has('Renowned')), run: () => fireTriggeredAbility(permId, ab.index) };
+    }),
+    ...Battlefield.extractActivatedAbilities(fState.abilities || []).map(ab => {
+      const count = Battlefield.getActivateCount(permId, ab.index), limit = ab.activateLimit;
+      const verb = ab.isCrew ? 'Crew' : ab.isSaddle ? 'Saddle' : ab.isReconfigure ? 'Reconfigure' : ab.isFortify ? 'Fortify' : ab.isEquip ? 'Equip' : 'Activate';
+      return { ab, isTrigger: false, verb, count, limit, atLimit: (limit !== null && count >= limit) || !!(ab.isMonstrosity && has('Monstrous')), run: () => fireActivatedAbility(permId, ab.index) };
+    }),
+  ];
+}
+
 /* One row of the ability popup: its text, a count badge when limited, and the fire button. */
-function _abilityPopupRow(permId, ab, isTrigger, count, limit, atLimit) {
-  const [kind, badge, fn, label] = isTrigger
-    ? ['trigger', 'Triggered Ability', '_fireTriggeredFromPopup', 'Trigger']
-    : ['activated', 'Activated Ability', '_fireActivatedFromPopup', 'Activate'];
+function _abilityPopupRow(permId, { ab, isTrigger, verb, count, limit, atLimit }) {
+  const kind = isTrigger ? 'trigger' : 'activated';
   const limitBadge = limit !== null
     ? `<span class="ability-popup-limit${atLimit ? ' at-limit' : ''}">${count}/${limit}</span>`
     : '';
   return `<div class="ability-popup-row">
         <div class="ability-popup-text">
-          <span class="ability-popup-type-badge ability-popup-${kind}-badge">${badge}</span>
           ${limitBadge}
-          <span class="ability-popup-ability-text">${escapeHtml(_abilityFullTextShown(ab.fullText, permId))}</span>
+          <span class="ability-popup-ability-text">${symbolsHtml(escapeHtml(_abilityFullTextShown(ab.fullText, permId)))}</span>
         </div>
         <button class="ability-popup-fire-btn ability-popup-${kind}-fire${atLimit ? ' disabled' : ''}"
-          onclick="${fn}('${escapeAttr(permId)}', ${ab.index})"
-          ${atLimit ? 'disabled' : ''}>${label}</button>
+          onclick="${isTrigger ? '_fireTriggeredFromPopup' : '_fireActivatedFromPopup'}('${escapeAttr(permId)}', ${ab.index})"
+          ${atLimit ? 'disabled' : ''}>${verb}</button>
       </div>`;
 }
 
@@ -388,32 +408,9 @@ function _updateAbilityPopupContent() {
   const perm = Battlefield.getPermById(permId);
   if (!perm) { closeAbilityPopup(); return; }
 
-  const fState = Battlefield.getAllFinalStates().get(permId);
-  if (!fState) { closeAbilityPopup(); return; }
-
-  const triggers = Battlefield.triggersOf(permId, fState.abilities);
-  const activated = Battlefield.extractActivatedAbilities(fState.abilities || []);
-
-  let rowsHtml = '';
-
-  if (triggers.length) {
-    rowsHtml += '<div class="ability-popup-section-label">Triggered Abilities</div>';
-    for (const t of triggers) {
-      const count = Battlefield.getTriggerCount(permId, t.index);
-      const atLimit = (t.triggerLimit !== null && count >= t.triggerLimit) || (t.isRenown && (perm.traits || []).includes('Renowned'));
-      rowsHtml += _abilityPopupRow(permId, t, true, count, t.triggerLimit, atLimit);
-    }
-  }
-
-  if (activated.length) {
-    rowsHtml += '<div class="ability-popup-section-label">Activated Abilities</div>';
-    for (const a of activated) {
-      const count = Battlefield.getActivateCount(permId, a.index);
-      const isMonstrous = !!(perm.traits && perm.traits.includes('Monstrous'));
-      const atLimit = (a.activateLimit !== null && count >= a.activateLimit) || (a.isMonstrosity && isMonstrous);
-      rowsHtml += _abilityPopupRow(permId, a, false, count, a.activateLimit, atLimit);
-    }
-  }
+  const all = abilitiesToFire(permId);
+  const section = (title, list) => list.length ? `<div class="ability-popup-section-label">${title}</div>` + list.map(a => _abilityPopupRow(permId, a)).join('') : '';
+  const rowsHtml = section('Triggered abilities', all.filter(a => a.isTrigger)) + section('Activated abilities', all.filter(a => !a.isTrigger));
 
   overlay.innerHTML = `
     <div class="modal ability-popup">
@@ -533,7 +530,7 @@ function openModalModePopup(permId) {
         <div class="modal-popup-modes" id="modal-mode-rows"></div>
       </div>
       <div class="modal-footer">
-        <button class="modal-popup-apply-btn" id="modal-mode-apply-btn" onclick="applyModalModePopup()" disabled>Apply</button>
+        ${perm.modalMaxActive === 1 && !repeatable ? '' : '<button class="modal-popup-apply-btn" id="modal-mode-apply-btn" onclick="applyModalModePopup()" disabled>Apply</button>'}
         <button class="modal-popup-cancel-btn" onclick="closeModalModePopup()">Cancel</button>
       </div>
     </div>`;
@@ -594,7 +591,7 @@ function _updateModalModeContent() {
     return `<div class="modal-popup-mode ${!isParsed ? 'modal-popup-mode-unparsed' : ''} ${isActive ? 'modal-popup-mode-active' : ''}" title="${escapeAttr(text)}">
         <label class="modal-popup-mode-label">
           <input type="${inputType}" ${radioName} ${isActive ? 'checked' : ''} ${!canActivate && !isActive ? 'disabled' : ''}
-            onchange="event.stopPropagation(); _modalModeToggle(${modeIdx}, this.checked, ${!isParsed}, ${isRadio})">
+            ${isRadio ? 'onclick' : 'onchange'}="event.stopPropagation(); _modalModeToggle(${modeIdx}, this.checked, ${!isParsed}, ${isRadio})">
           <span class="modal-popup-mode-text">${escapeHtml(text)}${unparsedTag}</span>
         </label>
       </div>`;
@@ -640,6 +637,8 @@ function _modalModeToggle(modeIdx, checked, isUnparseable, isRadio) {
     _modalModeTempActive.clear();
     _modalModeUnparseableActive.clear();
     (isUnparseable ? _modalModeUnparseableActive : _modalModeTempActive).add(modeIdx);
+    applyModalModePopup();   // (one mode is all there is to choose)
+    return;
   } else {
     const activeSet = isUnparseable ? _modalModeUnparseableActive : _modalModeTempActive;
     if (checked) {
@@ -678,4 +677,5 @@ function applyModalModePopup() {
   Battlefield.evaluate();
   closeModalModePopup();
   renderAll();
+  if (!_noModePicked(perm)) askChoices(permId);
 }

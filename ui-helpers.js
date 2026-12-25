@@ -73,9 +73,32 @@ function _searchResultCardHtml(card, i, addTitle) {
     </div>`;
 }
 
+/* A new search is under way: the rows of the last one stay, dimmed, until its answer is there (no flicker while typing). */
+function _searchBusy(results) {
+  const rows = !!results.querySelector('.search-result-card');
+  results.classList.toggle('search-busy', rows);
+  if (!rows) results.innerHTML = '<div class="search-loading">Searching…</div>';
+}
+
+/* No rows: no such card, or no answer from Scryfall. */
+function _searchEmpty(results, again) {
+  if (!scryfallSearchFailed()) { results.innerHTML = '<div class="search-empty">No cards found</div>'; return; }
+  results.innerHTML = '<div class="search-empty">Could not reach Scryfall.<button class="btn btn-sm search-again">Try again</button></div>';
+  results.querySelector('.search-again').addEventListener('click', again);
+}
+
+/* The button that empties a search box, there while something is in it. */
+function _bindSearchClear(input, clear) {
+  const btn = input.parentElement.querySelector('.search-clear');
+  btn.addEventListener('mousedown', (e) => e.preventDefault());   // (the box keeps the keyboard)
+  btn.addEventListener('click', () => { clear(); input.focus(); });
+}
+
 function _bindSearchRows(root, cards, add) {
+  root.classList.remove('search-busy');
   root.querySelectorAll('.search-result-card').forEach((row) => {
     const addThis = () => add(cards[parseInt(row.dataset.idx)]);
+    row.addEventListener('mousedown', (e) => e.preventDefault());   // (nor does pressing a row close it)
     row.addEventListener('click', addThis);
     row.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;

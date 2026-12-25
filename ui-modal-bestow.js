@@ -16,7 +16,7 @@ function openBestowModal(permId) {
   const targetsHtml = validTargets.length === 0
     ? '<div class="dim" style="padding:8px 0">No creatures on the battlefield to enchant.</div>'
     : `<div class="modal-perm-list">${validTargets.map(t => _renderPermItem(t, finalStates, {
-      onClick: `selectBestowTarget('${permId}', '${t.id}', this)`,
+      onClick: `applyBestowModal('${permId}', '${t.id}')`,
       selectedId: currentTargetId,
       selectedClass: 'bestow-target-selected',
     })).join('')}</div>`;
@@ -29,29 +29,18 @@ function openBestowModal(permId) {
       CR 702.102: While enchanting a creature via bestow, this card is an Aura enchantment, not a creature.
       If the enchanted creature leaves the battlefield, this card becomes a creature again.
       </p>
-      <div class="modal-section-title">Select Creature to Enchant</div>
+      <div class="modal-section-title">Choose a creature</div>
       ${targetsHtml}`,
     footer: `
-      <button class="btn btn-sm" onclick="closeBestowModal()">Cancel</button>
-      <button class="btn-accent" onclick="applyBestowModal('${permId}')">Apply Bestow</button>`,
+      <button class="btn btn-sm" onclick="closeBestowModal()">Cancel</button>`,
   });
 
   document.body.appendChild(overlay);
-
-  if (currentTargetId) _bestowSelectedTargetId = currentTargetId;
 }
 
-let _bestowSelectedTargetId = null;
-
-function selectBestowTarget(bestowPermId, targetId, el) {
-  _bestowSelectedTargetId = targetId;
-  _selectOneOf('bestow-modal-overlay', el, 'bestow-target-selected');
-}
-
-function applyBestowModal(bestowPermId) {
-  if (!_bestowSelectedTargetId) return alert('Please select a creature to enchant.');
-  Battlefield.applyBestow(bestowPermId, _bestowSelectedTargetId);
-  _bestowSelectedTargetId = null;
+/* A press on a creature of the list bestows it there. */
+function applyBestowModal(bestowPermId, targetId) {
+  Battlefield.applyBestow(bestowPermId, targetId);
   closeBestowModal();
   _evalAndRender();
   if (Battlefield.inspectedId) selectPermanent(Battlefield.inspectedId);
@@ -60,7 +49,6 @@ function applyBestowModal(bestowPermId) {
 function closeBestowModal() {
   const overlay = document.getElementById('bestow-modal-overlay');
   if (overlay) overlay.remove();
-  _bestowSelectedTargetId = null;
 }
 
 function removeBestow(permId) {

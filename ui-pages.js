@@ -13,7 +13,7 @@ const TUTORIAL_SCENARIOS = [
 
 document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('hashchange', renderUtilityRoute);
-  renderUtilityRoute();
+  renderUtilityRoute(null);
 
   document.getElementById('utility-page-shell')?.addEventListener('click', e => {
     const videoBtn = e.target.closest('.tutorial-video-btn');
@@ -21,6 +21,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const buildBtn = e.target.closest('.scenario-build-btn');
     if (buildBtn) buildScenario(buildBtn.dataset.file, buildBtn);
+
+    // "Back" is the browser's Back when the page was opened from the site
+    if (e.target.closest('.utility-back') && _pageOpenedFromSite) { e.preventDefault(); history.back(); }
   });
 });
 
@@ -29,6 +32,7 @@ async function buildScenario(file, btn) {
   if (!file) return;
   if (btn) { btn.disabled = true; btn.textContent = 'Building…'; }
   try {
+    _keepBoardForUndo();
     const res = await fetch('assets/Scenarios/' + encodeURIComponent(file), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
@@ -36,6 +40,7 @@ async function buildScenario(file, btn) {
     closeUtilityPage();              // leave the tutorial page so the built board is visible
     _zoneView = 'battlefield';
     showPhoneView('board');
+    hideLandingPage();
     renderAll();
     window.scrollTo(0, 0);
   } catch (e) {
@@ -45,9 +50,19 @@ async function buildScenario(file, btn) {
   }
 }
 
-function renderUtilityRoute() {
+let _pageOpenedFromSite = false;
+let _scrollBeforePage = 0;
+
+function renderUtilityRoute(event) {
   const pageId = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-  if (!UTILITY_PAGES.has(pageId)) return closeUtilityPage(false);
+  const wasOpen = document.body.classList.contains('utility-page-open');
+  if (!UTILITY_PAGES.has(pageId)) {
+    closeUtilityPage(false);
+    if (wasOpen) window.scrollTo(0, _scrollBeforePage);
+    return;
+  }
+  _pageOpenedFromSite = !!(event && event.oldURL);
+  if (!wasOpen) _scrollBeforePage = window.scrollY;
 
   const shell = document.getElementById('utility-page-shell');
   if (!shell) return;
@@ -59,6 +74,7 @@ function renderUtilityRoute() {
 
   if (pageId === 'contact') bindContactForm();
   shell.querySelector('.utility-page-title')?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 function closeUtilityPage(clearHash = true) {
@@ -72,6 +88,7 @@ function closeUtilityPage(clearHash = true) {
 
   if (clearHash && window.location.hash) {
     history.pushState('', document.title, window.location.pathname + window.location.search);
+    notePlace();
   }
 }
 

@@ -12,10 +12,40 @@ function _renderHighlightToggleBtn() {
     + `Highlight changes</button>`;
 }
 
-/* Alternating word / non-word tokens, so a text-changed ability (Mind Bend: "Human" -> "Vampire")
+/* Word / non-word tokens, a mana symbol being one, so a text-changed ability (Mind Bend: "Human" -> "Vampire")
    is diffed against its printed origin and only the swapped word reddens. */
 function _tokenizeForDiff(s) {
-  return s.match(/[A-Za-z0-9']+|[^A-Za-z0-9']+/g) || [];
+  return s.match(/\{[^}]*\}|[A-Za-z0-9']+|[^A-Za-z0-9'{]+|\{/g) || [];
+}
+
+/* The layers opened by hand (or from a card's menu), by id ('7' is the group, 'base' the printed card). They stay open while the
+   same card is shown, whatever changes on the board; another card starts closed (selectInspected, ui-core.js). */
+const _openLayers = new Set();
+function toggleInspLayer(head) {
+  const section = head.parentElement;
+  const closed = section.classList.toggle('collapsed');
+  if (closed) _openLayers.delete(section.dataset.layer); else _openLayers.add(section.dataset.layer);
+}
+
+/* Open a layer of the card shown and bring it into sight ('7b' opens its group too). */
+function openInspLayer(id) {
+  id = String(id);
+  if (/^7./.test(id)) _openLayers.add('7');
+  _openLayers.add(id);
+  renderInspector();
+  const section = document.querySelector(`#inspector [data-layer="${CSS.escape(id)}"]`);
+  if (section) section.scrollIntoView({ block: 'start' });
+}
+
+/* The effects of a layer that reach the card shown, by their sources' names, each once. */
+function _layerSources(layers) {
+  const names = [].concat(layers).flatMap(l => l.applicationLog).filter(a => a.changes.length || a.appliedToInspected).map(_logSourceName);
+  return [...new Set(names)];
+}
+
+function _logSourceName(entry) {
+  const perm = entry.sourceId ? Battlefield.getPermById(entry.sourceId) : null;
+  return perm && perm.label ? `${entry.source} ${perm.label}` : entry.source;
 }
 
 let _orderShowAll = false;
@@ -99,7 +129,9 @@ function _effectsSectionHtml(spellEffects, inspPerm, pickersHtml) {
 /* [KEY: INSPECTOR-UI] */
 function renderInspector() {
   _renderInspectorBody();
-  drawSymbols(document.getElementById('inspector'));   // mana symbols as pictures (ui-helpers.js)
+  const panel = document.getElementById('inspector');
+  drawSymbols(panel);   // mana symbols as pictures (ui-helpers.js)
+  addCardPicker(panel);
 }
 
 function _renderInspectorBody() {
@@ -173,8 +205,10 @@ function _renderInspectorBody() {
   }
 
   if (!result) {
+    const none = !Battlefield.permanents.some(p => !p.isEmblem);
     panel.innerHTML = `<div class="insp-empty">
-      <div>Choose a card to see its layers</div>
+      ${isPhoneLayout() ? `<button class="btn" onclick="${none ? 'startCardSearch()' : 'openCardPicker()'}">${none ? 'Add a card' : 'Choose a card'}</button>`
+        : '<div>Choose a card to see its layers</div>'}
     </div>`;
     return;
   }
@@ -258,14 +292,14 @@ function _layerSectionsHtml(result, isRulesMode) {
     // An effect can apply with no visible delta ("gain control" of a creature you control): still green
     const appliesToInspected = layer.applicationLog.some(a => a.changes.length > 0 || a.appliedToInspected);
     const statusClass = !layer.active ? 'layer-inactive' : appliesToInspected ? 'layer-changed' : 'layer-unchanged';
-    return `<div class="insp-section ${statusClass} collapsed">
-      <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
+    return `<div class="insp-section ${statusClass}${_openLayers.has(String(layer.id)) ? '' : ' collapsed'}" data-layer="${layer.id}">
+      <div class="insp-section-head" onclick="toggleInspLayer(this)">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">${layer.id}</span>
           ${escapeHtml(layer.name)}
           ${!layer.active ? '<span class="layer-tag inactive">inactive</span>' : ''}
-          ${_layerTagHtml(hasChanges, appliesToInspected)}
+          ${_layerTagHtml(hasChanges, appliesToInspected, layer)}
         </h3>
         <span class="layer-cr">${layer.cr}</span>
       </div>
@@ -284,13 +318,13 @@ function _layerSectionsHtml(result, isRulesMode) {
     const grpChanges = seventh.some(l => l.applicationLog.some(a => a.changes.length > 0));
     const grpActive = seventh.some(l => l.active);
     const grpStatus = !grpActive ? 'layer-inactive' : grpApplies ? 'layer-changed' : 'layer-unchanged';
-    html += `<div class="insp-section insp-layer-group ${grpStatus} collapsed">
-      <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
+    html += `<div class="insp-section insp-layer-group ${grpStatus}${_openLayers.has('7') ? '' : ' collapsed'}" data-layer="7">
+      <div class="insp-section-head" onclick="toggleInspLayer(this)">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">7</span>
           Power/Toughness
-          ${_layerTagHtml(grpChanges, grpApplies)}
+          ${_layerTagHtml(grpChanges, grpApplies, seventh)}
         </h3>
         <span class="layer-cr">613.4</span>
       </div>
@@ -305,8 +339,8 @@ function _layerSectionsHtml(result, isRulesMode) {
     html += renderLayerSection(layer);
   }
 
-  html += `<div class="insp-section collapsed">
-    <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
+  html += `<div class="insp-section${_openLayers.has('base') ? '' : ' collapsed'}" data-layer="base">
+    <div class="insp-section-head" onclick="toggleInspLayer(this)">
       <span class="insp-section-arrow">${uiIcon('chevron')}</span>
       <h3>Base State (Printed Characteristics)</h3>
     </div>
@@ -344,8 +378,11 @@ function _zoneInspectorHtml(ref) {
     </div>` + _layerSectionsHtml(result, isRulesMode);
 }
 
-function _layerTagHtml(hasChanges, applies) {
-  return hasChanges ? '<span class="layer-tag changed">modified</span>' : applies ? '<span class="layer-tag changed">applied</span>' : '';
+/* What reaches the card in a layer, by name: the answer to "why" before the layer is opened. */
+function _layerTagHtml(hasChanges, applies, layers) {
+  if (!hasChanges && !applies) return '';
+  const names = _layerSources(layers).join(', ');
+  return `<span class="layer-tag changed" title="${escapeAttr(`${hasChanges ? 'Modified' : 'Applied'} by ${names}`)}">${escapeHtml(names)}</span>`;
 }
 
 function renderLayerBody(layer, isRulesMode, cardName, baseState) {
@@ -357,10 +394,7 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
 
   let html = '';
   const isRelevant = a => a.changes.length > 0 || a.appliedToInspected || a.reason.includes('lost its abilities');
-  const sourceLabel = a => {
-    const perm = a.sourceId ? Battlefield.getPermById(a.sourceId) : null;
-    return perm && perm.label ? `${a.source} ${perm.label}` : a.source;
-  };
+  const sourceLabel = _logSourceName;
 
   if (layer.orderLog.length) {
     // Only orderLog entries that mention a source affecting the selected card: both its name and
@@ -684,7 +718,7 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
   const highlight = _highlightChanges && !!baseState && baseState !== state;
   const _hl = (changed, inner) => (highlight && changed) ? `<span class="state-new">${inner}</span>` : inner;
   const typeLineHtml = _buildTypeLineHtml(state, baseState, highlight);
-  const colorDisplay = state.colors.length ? state.colors.join(', ') : 'Colorless';
+  const colorDisplay = state.colors.length ? state.colors.map(c => capitalizeFirst(Object.keys(COLOR_NAMES).find(n => COLOR_NAMES[n] === c) || c)).join(', ') : 'Colorless';
   const traits = _displayTraits(state);
   const baseTraitSet = highlight ? new Set(_displayTraits(baseState)) : null;
   // Base ability strings (raw, pre-substitution), for ability-level highlighting

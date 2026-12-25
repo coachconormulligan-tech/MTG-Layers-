@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a1a20">
   <meta name="apple-mobile-web-app-title" content="Layer Inspector">
+  <meta name="description" content="Add the cards in a Magic interaction and see what each one becomes, layer by layer (CR 613).">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://api.scryfall.com" crossorigin>
+  <link rel="preconnect" href="https://cards.scryfall.io">
   <title>MTG Layer Inspector - CR 613</title>
   <link rel="icon" type="image/png" href="assets/layer-inspector-tab.png">
   <link rel="apple-touch-icon" href="assets/layer-inspector-tab.png">
-  <link rel="stylesheet" href="styles.css?v=168">
+  <link rel="stylesheet" href="styles.css?v=170">
 </head>
 <body>
 
@@ -84,18 +88,10 @@
             <path d="m5 16.4 7 4.6 7-4.6"></path>
           </svg>
         </span>
-        <input type="text" id="landing-search-input" class="landing-search-input" placeholder="Search for cards by name or Scryfall syntax" autocomplete="off">
+        <input type="text" id="landing-search-input" class="landing-search-input" placeholder="Search for a card" aria-label="Search for a card" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" class="search-clear" aria-label="Clear the search"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
         <div id="landing-search-results" class="landing-search-results"></div>
       </div>
-
-      <div class="landing-actions">
-        <button id="landing-examine-btn" class="btn btn-primary btn-lg" onclick="examineFinalState()">Examine</button>
-        <button id="landing-continue-btn" class="btn btn-lg" onclick="examineFinalState(true)" hidden>Continue saved board</button>
-        <label class="landing-toggle"><input type="checkbox" id="landing-token-toggle"> Search tokens</label>
-        <a class="landing-link" href="#tutorial">How to use</a>
-      </div>
-
-      <p class="landing-note">Search by card name, or use <a href="https://scryfall.com/docs/syntax" target="_blank" rel="noopener noreferrer">Scryfall's search syntax</a>, such as <code>t:goblin</code> or <code>o:trample</code>. Add the cards in your interaction, drag them into timestamp order, then choose Examine to go through them layer by layer.</p>
 
       <div id="landing-stage" class="landing-stage" hidden>
         <div class="landing-stage-header">
@@ -103,6 +99,19 @@
           <span class="landing-stage-hint">Earliest timestamp at the top. Drag to reorder.</span>
         </div>
         <div id="landing-stage-list" class="landing-stage-list"></div>
+      </div>
+
+      <div class="landing-actions">
+        <button id="landing-examine-btn" class="btn btn-primary btn-lg" onclick="examineFinalState()" hidden>Examine</button>
+        <button id="landing-continue-btn" class="btn btn-lg" onclick="examineFinalState(true)">Continue saved board</button>
+        <label class="landing-toggle"><input type="checkbox" id="landing-token-toggle"> Search tokens</label>
+        <a class="landing-link" href="#tutorial">How to use</a>
+      </div>
+
+      <div id="landing-start" class="landing-start">
+        <div class="landing-start-title">Examples</div>
+        <div id="landing-examples" class="landing-examples"></div>
+        <p class="landing-note">Search by card name, or use <a href="https://scryfall.com/docs/syntax" target="_blank" rel="noopener noreferrer">Scryfall's search syntax</a>, such as <code>t:goblin</code> or <code>o:trample</code>.</p>
       </div>
     </div>
   </div>
@@ -116,7 +125,8 @@
       <!-- Card search: adds to the zone showing (ui-zones.js) -->
       <div class="search-section">
         <div class="search-bar">
-          <input type="text" id="card-search-input" autocomplete="off">
+          <input type="text" id="card-search-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" class="search-clear" aria-label="Clear the search"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
         </div>
         <div class="search-toggle-row" id="search-token-row">
           <label><input type="checkbox" id="search-token-toggle"> Search tokens</label>
@@ -190,7 +200,7 @@
 
   <!-- cards (data + parsing) -->
   <script src="cards-helpers.js?v=75"></script>
-  <script src="cards-scryfall.js?v=5"></script>
+  <script src="cards-scryfall.js?v=6"></script>
   <script src="cards-types.js?v=6"></script>
   <script src="cards-permanent.js?v=35"></script>
   <script src="cards-text-utils.js?v=129"></script>
@@ -207,37 +217,39 @@
   <script src="cards-targeting.js?v=68"></script>
 
   <!-- ui -->
-  <script src="ui-helpers.js?v=15"></script>
+  <script src="ui-helpers.js?v=16"></script>
   <script src="ui-dom-builders.js?v=3"></script>
   <script src="ui-sticker-sheets.js?v=2"></script>
   <script src="ui-sticker-art.js?v=3"></script>
-  <script src="ui-phone.js?v=4"></script>
-  <script src="ui-core.js?v=60"></script>
-  <script src="ui-pages.js?v=17"></script>
-  <script src="ui-battlefield.js?v=107"></script>
-  <script src="ui-card-menu.js?v=15"></script>
+  <script src="ui-phone.js?v=6"></script>
+  <script src="ui-nav.js?v=1"></script>
+  <script src="ui-choices.js?v=1"></script>
+  <script src="ui-core.js?v=62"></script>
+  <script src="ui-pages.js?v=18"></script>
+  <script src="ui-battlefield.js?v=108"></script>
+  <script src="ui-card-menu.js?v=17"></script>
   <script src="ui-card-drag.js?v=2"></script>
   <script src="ui-live-bg.js?v=63"></script>
-  <script src="ui-timestamp.js?v=39"></script>
-  <script src="ui-zones.js?v=32"></script>
-  <script src="ui-abilities.js?v=28"></script>
+  <script src="ui-timestamp.js?v=40"></script>
+  <script src="ui-zones.js?v=33"></script>
+  <script src="ui-abilities.js?v=29"></script>
   <script src="ui-targeting.js?v=47"></script>
   <script src="ui-effect-inputs.js?v=40"></script>
-  <script src="ui-state-panels.js?v=22"></script>
-  <script src="ui-inspector.js?v=55"></script>
+  <script src="ui-state-panels.js?v=23"></script>
+  <script src="ui-inspector.js?v=56"></script>
   <script src="ui-modals.js?v=16"></script>
   <script src="ui-modal-copy.js?v=12"></script>
   <script src="ui-modal-text-change.js?v=15"></script>
   <script src="ui-modal-mutate.js?v=4"></script>
-  <script src="ui-modal-bestow.js?v=4"></script>
-  <script src="ui-modal-equip.js?v=7"></script>
+  <script src="ui-modal-bestow.js?v=5"></script>
+  <script src="ui-modal-equip.js?v=8"></script>
   <script src="ui-modal-snapshot.js?v=8"></script>
   <script src="ui-modal-sticker.js?v=9"></script>
   <script src="ui-modal-analyze.js?v=22"></script>
 
   <!-- landing page + first-visit tour -->
-  <script src="ui-landing.js?v=7"></script>
-  <script src="ui-tour.js?v=5"></script>
+  <script src="ui-landing.js?v=9"></script>
+  <script src="ui-tour.js?v=6"></script>
 
 </body>
 </html>

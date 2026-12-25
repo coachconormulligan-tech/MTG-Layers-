@@ -285,7 +285,7 @@ function buildZoneMenuItems(key) {
   const sep = () => { if (items.length && !items[items.length - 1].sep) items.push({ sep: true }); };
   const down = !!(entry && entry.isFaceDown);
 
-  if (!down) items.push(..._phoneLayersItem());
+  if (!down) items.push(..._phoneLayersItem(key));
   if (!commander || !_isCommanderOnBattlefield(commander)) {
     const isSpell = /\b(?:instant|sorcery)\b/i.test((ref.card.card_faces ? ref.card.card_faces[0].type_line : ref.card.type_line) || '');
     items.push({ label: isSpell ? 'Cast it' : 'Put onto the battlefield', run: () => putZoneCardOnBattlefield(key) });

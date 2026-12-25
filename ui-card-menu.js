@@ -9,6 +9,10 @@
      { label, children: [items] }         a submenu
      { label, on: true }                  the choice in force, in a submenu
      { label, toggle: true|false, run }   a switch: the menu stays open
+     { label, badge, ... }                a layer, its number before the label (ui-phone.js)
+     { label, img, ... }                  a card to choose, its picture before the label (ui-choices.js)
+     { ..., wide: true }                  the hint is a sentence, on lines of its own
+     { ..., words: ['Yes', 'No'] }        what a switch says instead of On and Off
      { label, value, step(by) }           a number with a minus and a plus: the menu stays open
      { html }                             a control of its own
    ========================================================================= */
@@ -28,7 +32,9 @@ function buildCardMenuItems(permId) {
     items.push({ label: 'Remove', danger: true, run: () => removePermanent(permId) });
     return items;
   };
-  items.push(..._phoneLayersItem(), ..._phoneChoicesItem(permId));
+  // (What it still asks comes before what it has done.)
+  const asks = phoneChoiceItems(permId);
+  items.push(...(asks.open ? [...asks.items, ..._phoneLayersItem(permId)] : [..._phoneLayersItem(permId), ...asks.items]));
 
   // A spell or a fired ability is no permanent.
   if (p.isManualEffect || p.isSpell || p.isEmblem) return last();
@@ -48,11 +54,10 @@ function buildCardMenuItems(permId) {
     if (traits.includes('Attacking') || _mayAttackState(cs)) items.push({ label: traits.includes('Attacking') ? 'Stop attacking' : 'Attack', key: 'A', run: () => toggleAttacking(permId) });
     if (traits.includes('Blocking') || _mayBlockState(cs, combatStates)) items.push({ label: traits.includes('Blocking') ? 'Stop blocking' : 'Block', key: 'B', run: () => toggleBlocking(permId) });
   }
-  if (fs) {
-    const n = Battlefield.triggersOf(permId, fs.abilities).length
-            + Battlefield.extractActivatedAbilities(fs.abilities || []).length;
-    if (n) items.push({ label: 'Abilities', hint: String(n), run: () => openAbilityPopup(permId) });
-  }
+  // One or two abilities are fired from here; more have a list of their own.
+  const abilities = abilitiesToFire(permId);
+  if (abilities.length > 2) items.push({ label: 'Abilities', hint: String(abilities.length), run: () => openAbilityPopup(permId) });
+  else items.push(...abilities.map(a => ({ label: a.verb, hint: _abilityHint(a, permId), wide: true, off: a.atLimit ? 'It has been used as often as it can be this turn.' : '', run: a.run })));
   for (const c of Battlefield.entryChoicesOf(permId)) items.push({ label: c.label, toggle: c.on, run: () => { Battlefield.setEntryChoice(permId, c.key, !c.on); renderAll(); } });
   for (const m of Battlefield.turnMarksOf(permId)) items.push({ label: m.label, toggle: m.on, run: () => { Battlefield.setTurnMark(permId, m.key, !m.on); renderAll(); } });
   const turns = (how) => { const stop = Battlefield.turnStop(permId, how); return { hint: stop ? stop.by : '', off: _turnStopText(stop) }; };
@@ -95,6 +100,12 @@ function buildCardMenuItems(permId) {
   return last();
 }
 
+/* An ability's words under its verb, without the verb again ("Equip" over "{1}"). */
+function _abilityHint(a, permId) {
+  const text = _abilityFullTextShown(a.ab.fullText, permId);
+  return text.startsWith(a.verb + ' ') ? capitalizeFirst(text.slice(a.verb.length + 1)) : text;
+}
+
 /* "Disguise {1}{U}" (CR 702.168a): only a card with it can be cast face down with ward {2}. */
 function _hasDisguise(p) { return /^Disguise(?:\s|\u2014)/im.test(p.oracleText || ''); }
 
@@ -111,7 +122,7 @@ function openCardMenu(event, key) {
   if (ref) selectZoneCard(key);
   else if (Battlefield.inspectedId !== key) selectInspected(key);
   const name = ref ? (ref.entry && ref.entry.isFaceDown ? 'Face-down card' : zoneCardState(ref).final.name || ref.card.name) : perm.name + (perm.label ? ' ' + perm.label : '');
-  _openMenu({ title: name, build: () => _menuItemsFor(key), x: event.clientX, y: event.clientY,
+  _openMenu({ title: name, head: () => { const answer = _cardAnswer(key); return answer ? _cardAnswerHead(answer) : ''; }, build: () => _menuItemsFor(key), x: event.clientX, y: event.clientY,
     owns: (el) => el.closest('#battlefield .bf-card')?.dataset.id === key });
 }
 
@@ -121,6 +132,8 @@ function openBoardOptions() {
   const r = btn.getBoundingClientRect();
   const page = (label, hash) => ({ label, run: () => { location.hash = hash; } });
   _openMenu({ title: 'Options', x: r.right - 236, y: r.bottom + 6, owns: (el) => btn.contains(el), build: () => [
+    { label: 'New board', run: startNewBoard },
+    { sep: true },
     { html: `<label class="card-menu-item card-menu-range"><span class="card-menu-label">Card size</span>
         <input type="range" min="100" max="300" step="10" value="${_bfCardSize}" oninput="setBfCardSize(this.value)" onchange="setBfCardSize(this.value, true)"></label>` },
     { label: 'Live text', toggle: _liveTextOn, run: toggleLiveText },
@@ -129,8 +142,9 @@ function openBoardOptions() {
     { sep: true },
     { label: 'Save to a file', run: exportBoard },
     { label: 'Open a file', run: importBoard },
-    { label: 'Copy a link to this board', run: shareBoard },
+    { label: isPhoneLayout() && navigator.share ? 'Share a link to this board' : 'Copy a link to this board', run: shareBoard },
     { sep: true },
+    { label: 'Take the tour', run: startSandboxTour },
     ...(isPhoneLayout() ? [page('How to use', 'tutorial'), page('About', 'about'), page('Report a card interaction', 'contact'),
       { label: 'Support this tool', hint: 'Ko-fi', run: () => window.open('https://ko-fi.com/mulliman', '_blank', 'noopener') }]
       : [{ label: 'Keyboard shortcuts', key: '?', run: openShortcutsHelp }]),
@@ -174,16 +188,16 @@ function _menuItemHtml(it) {
     return `<div class="card-menu-item card-menu-step">${label}<span class="step">${btn(-1, 'minus', 'One less', it.value <= (it.min || 0))}<span class="step-value">${it.value}</span>${btn(1, 'plus', 'One more', it.max != null && it.value >= it.max)}</span></div>`;
   }
   if (it.toggle !== undefined) {
-    return `<button class="card-menu-item" role="menuitemcheckbox" aria-checked="${it.toggle}" onclick="_cardMenuKeep(${add(it.run)})">${label}<span class="card-menu-key">${it.toggle ? 'On' : 'Off'}</span></button>`;
+    return `<button class="card-menu-item" role="menuitemcheckbox" aria-checked="${it.toggle}" onclick="_cardMenuKeep(${add(it.run)})">${label}<span class="card-menu-key">${(it.words || ['On', 'Off'])[it.toggle ? 0 : 1]}</span></button>`;
   }
-  return `<button class="card-menu-item${it.danger ? ' card-menu-danger' : ''}" role="menuitem" onclick="_cardMenuRun(${add(it.run)})"${it.off ? ` disabled title="${escapeAttr(it.off)}"` : ''}>
-      ${label}${it.on ? uiIcon('check') : it.key ? `<kbd class="card-menu-key">${escapeHtml(it.key)}</kbd>` : ''}
+  return `<button class="card-menu-item${it.danger ? ' card-menu-danger' : ''}${it.badge ? ' card-menu-layer' : ''}${it.wide ? ' card-menu-wide' : ''}" role="menuitem" onclick="_cardMenuRun(${add(it.run)})"${it.off ? ` disabled title="${escapeAttr(it.off)}"` : ''}>
+      ${it.img ? `<img class="card-menu-img" src="${escapeAttr(it.img)}" alt="">` : ''}${it.badge ? `<span class="layer-badge">${escapeHtml(it.badge)}</span>` : ''}${label}${it.on ? uiIcon('check') : it.key ? `<kbd class="card-menu-key">${escapeHtml(it.key)}</kbd>` : ''}
     </button>`;
 }
 
 /* Show a menu at x, y (on a phone it comes up from the foot). `build` gives its items, again after a switch or a number is
    changed; `owns(el)` says whether el is what the menu was opened from: a press there closes it and does no more. */
-function _openMenu({ title, build, x, y, owns }) {
+function _openMenu({ title, head, build, x, y, owns }) {
   closeCardMenu();
   const menu = document.createElement('div');
   menu.id = 'card-menu';
@@ -200,7 +214,7 @@ function _openMenu({ title, build, x, y, owns }) {
   menu._draw = () => {
     const open = [...menu.querySelectorAll('.card-menu-group.open > .card-menu-parent')].map(b => b.dataset.group);
     _cardMenuActions = [];
-    menu.innerHTML = `<div class="card-menu-title">${escapeHtml(title)}</div>` + build().map(_menuItemHtml).join('');
+    menu.innerHTML = `<div class="card-menu-title">${escapeHtml(title)}</div>${typeof head === 'function' ? head() : head || ''}` + build().map(_menuItemHtml).join('');
     menu.querySelectorAll('.card-menu-parent').forEach(b => { if (open.includes(b.dataset.group)) _cardMenuToggleGroup(b); });
     _cardMenuClamp(menu, menu._x, menu._y);
   };
