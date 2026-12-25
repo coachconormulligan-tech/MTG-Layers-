@@ -1,5 +1,59 @@
 [
  {
+  "cards": 10,
+  "kind": "has",
+  "template": "if it doesn't have KEYWORD, it gains KEYWORD",
+  "members": {
+   "Delay": "If it doesn't have suspend, it gains suspend.",
+   "Doom's Time Platform": "If it doesn't have suspend, it gains suspend.",
+   "Jhoira of the Ghitu": "If it doesn't have suspend, it gains suspend.",
+   "Kang Prime": "If it doesn't have suspend, it gains suspend.",
+   "Sibylline Soothsayer": "If it doesn't have suspend, it gains suspend.",
+   "Suspend": "If it doesn't have suspend, it gains suspend.",
+   "Taigam, Master Opportunist": "If it doesn't have suspend, it gains suspend.",
+   "The Eleventh Doctor": "If it doesn't have suspend, it gains suspend.",
+   "The Parting of the Ways": "If it doesn't have suspend, it gains suspend.",
+   "The Tenth Doctor": "If it doesn't have suspend, it gains suspend."
+  }
+ },
+ {
+  "cards": 4,
+  "kind": "has",
+  "template": "each TYPE card in your hand has KEYWORD {cost}",
+  "members": {
+   "Lorehold, the Historian": "Each instant and sorcery card in your hand has miracle {2}.",
+   "Rhet-Tomb Mystic": "Each creature card in your hand has cycling {1}{U}.",
+   "Satoru Umezawa": "Each creature card in your hand has ninjutsu {2}{U}{B}.",
+   "Tectonic Reformation": "Each land card in your hand has cycling {R}."
+  }
+ },
+ {
+  "cards": 2,
+  "kind": "has",
+  "template": "each nonland card in your hand without KEYWORD",
+  "members": {
+   "Bohn, Beguiling Balladeer": "Each nonland card in your hand without foretell has foretell.",
+   "Dream Devourer": "Each nonland card in your hand without foretell has foretell."
+  }
+ },
+ {
+  "cards": 2,
+  "kind": "has",
+  "template": "it gains KEYWORD",
+  "members": {
+   "Ojer Pakpatiq, Deepest Epoch": "Whenever you cast an instant spell from your hand, it gains rebound.",
+   "Rory Williams": "It gains suspend."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "has",
+  "template": "TYPE cards and COLOR TYPE cards in your hand have KEYWORD {cost}",
+  "members": {
+   "Tannuk, Steadfast Second": "Artifact cards and red creature cards in your hand have warp {2}{R}."
+  }
+ },
+ {
   "cards": 1,
   "kind": "becomes",
   "template": "as THIS enters, it becomes your choice of a N/N TYPE with KEYWORD, a N/N TYPE with KEYWORD, or a N/N TYPE with KEYWORD",
@@ -25,6 +79,62 @@
  },
  {
   "cards": 1,
+  "kind": "has",
+  "template": "each TYPE card in your hand has KEYWORD",
+  "members": {
+   "Aminatou, Veil Piercer": "Each enchantment card in your hand has miracle."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "has",
+  "template": "each card in your hand with the chosen word in its name, type line, and/or rules text has KEYWORD {cost}",
+  "members": {
+   "Bicycle Elemental": "Each card in your hand with the chosen word in its name, type line, and/or rules text has cycling {2}."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "has",
+  "template": "each historic card in your hand has KEYWORD {cost}",
+  "members": {
+   "Jo Grant": "Each historic card in your hand has cycling {2}{W}."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "control",
+  "template": "gain control of target noncreature spell",
+  "members": {
+   "Commandeer": "Gain control of target noncreature spell."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "control",
+  "template": "gain control of target spell",
+  "members": {
+   "Aethersnatch": "Gain control of target spell."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "control",
+  "template": "gain control of target spell that targets only a single permanent or player",
+  "members": {
+   "Chef's Kiss": "Gain control of target spell that targets only a single permanent or player."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "has",
+  "template": "if THIS attacked this turn, that spell gains KEYWORD",
+  "members": {
+   "Taigam, Ojutai Master": "Whenever you cast an instant or sorcery spell from your hand, if this card attacked this turn, that spell gains rebound."
+  }
+ },
+ {
+  "cards": 1,
   "kind": "becomes",
   "template": "if you do, that card becomes THIS's back face and that back face has KEYWORD",
   "members": {
@@ -33,10 +143,26 @@
  },
  {
   "cards": 1,
+  "kind": "has",
+  "template": "if you do, those spells gain KEYWORD",
+  "members": {
+   "Spinerock Tyrant": "If you do, those spells gain wither."
+  }
+ },
+ {
+  "cards": 1,
   "kind": "control",
   "template": "if you gain control of a TYPE this way, tap it, and it's attacking that player",
   "members": {
    "Midnight Crusader Shuttle": "If you gain control of a creature this way, tap it, and it's attacking that player."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "control",
+  "template": "if you win the flip, gain control of that spell and you may choose new targets for it",
+  "members": {
+   "Invert Polarity": "If you win the flip, gain control of that spell and you may choose new targets for it."
   }
  },
  {
@@ -50,9 +176,41 @@
  {
   "cards": 1,
   "kind": "has",
-  "template": "that nonland card gains QUOTED",
+  "template": "nonland cards in your hand have KEYWORD {cost}",
   "members": {
-   "Q, Stacking the Deck": "That nonland card gains \"Exile a card from your hand: Create a copy of this card. You may cast the copy. Activate only during your turn and only if this card is exiled.\""
+   "Molecule Man": "Nonland cards in your hand have miracle {0}."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "has",
+  "template": "that spell gains KEYWORD",
+  "members": {
+   "Judith, Carnage Connoisseur": "• That spell gains deathtouch and lifelink."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "has",
+  "template": "then if the exiled card doesn't have KEYWORD, it gains KEYWORD",
+  "members": {
+   "Gandalf of the Secret Fire": "Then if the exiled card doesn't have suspend, it gains suspend."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "gets",
+  "template": "until your next turn, whenever a TYPE attacks you or a TYPE you control, it gets -N/-N until end of turn",
+  "members": {
+   "Tamiyo Meets the Story Circle": "I — Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn."
+  }
+ },
+ {
+  "cards": 1,
+  "kind": "control",
+  "template": "you gain control of target opponent during that player's next turn",
+  "members": {
+   "Emrakul, the Promised End": "When you cast this spell, you gain control of target opponent during that player's next turn."
   }
  },
  {
