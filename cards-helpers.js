@@ -1219,6 +1219,13 @@ function _nameTheGroupMeant(text, perm) {
     .replace(/\bsuspect one of the other creatures\b/i, () => { perm._nonTargetingSelection = true; return 'suspect another target creature you control'; })
     // "Gain control of that creature until end of turn. If it's your turn, untap that creature and it gains haste" (Loki, God of Lies).
     .replace(/\bIf it's your turn, untap that creature and it gains (\w+) until end of turn\b/i, "That creature gains $1 until end of turn if it's your turn")
+    // "If it's suspected, it's no longer suspected" (Airtight Alibi); "Creatures your opponents control get -2/-0 …. If any of them are suspected,
+    // they're no longer suspected" (Eliminate the Impossible): the "if" changes nothing.
+    .replace(/\bIf it's (suspected|goaded), it's no longer \1\b/i, 'It is no longer $1')
+    .replace(/((?:^|\. |\n)((?:[\w-]+ )*(?:creatures|permanents) (?:you|your opponents|target \w+) controls?) gets? [^.]*\. )If any of them are (suspected|goaded), they're no longer \3\b/i, '$1$2 are no longer $3')
+    // "Untap enchanted creature. It gains hexproof until end of turn. It is no longer suspected" (Airtight Alibi): the enchanted creature, never a pick.
+    .replace(/\b((?:un)?tap (enchanted|equipped) (\w+)\. )(It (?:gains|gets|is no longer)\b[^\n]*)/i, (_, lead, how, noun, rest) =>
+      lead + rest.replace(/(^|\. )It (?=(?:gains|gets|is no longer)\b)/g, `$1${capitalizeFirst(how.toLowerCase())} ${noun} `))
     // "If you have the city's blessing, instead only creatures your opponents control get …" (Golden Demise).
     .replace(/(\bIf [^.,"]+, instead) only\b/i, '$1');
 }

@@ -1,0 +1,68 @@
+{
+ "name": "Absolving Lammasu — all suspected creatures are no longer suspected",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. The sentence did nothing. The trait goes with the menace it gave; one suspected later still is.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Barbed Servitor",
+   "as": "v"
+  },
+  {
+   "fire": "@v",
+   "trigger": 1,
+   "as": "t0"
+  },
+  {
+   "add": "Absolving Lammasu",
+   "as": "l"
+  },
+  {
+   "fire": "@l",
+   "trigger": 1,
+   "as": "t1"
+  },
+  {
+   "add": "Frantic Scapegoat",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "t2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Frantic Scapegoat",
+   "final": {
+    "traits": [
+     "Suspected"
+    ],
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  }
+ ]
+}

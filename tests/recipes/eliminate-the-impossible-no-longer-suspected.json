@@ -1,0 +1,58 @@
+{
+ "name": "Eliminate the Impossible — only your opponents' creatures are no longer suspected",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. \"If any of them are suspected, they're no longer suspected\": the group of the sentence before.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Barbed Servitor",
+   "as": "v",
+   "controller": "p2"
+  },
+  {
+   "fire": "@v",
+   "trigger": 1,
+   "as": "t0"
+  },
+  {
+   "add": "Frantic Scapegoat",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "t1"
+  },
+  {
+   "add": "Eliminate the Impossible",
+   "as": "e",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "power": -1,
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Frantic Scapegoat",
+   "final": {
+    "power": 1,
+    "traits": [
+     "Suspected"
+    ]
+   }
+  }
+ ]
+}

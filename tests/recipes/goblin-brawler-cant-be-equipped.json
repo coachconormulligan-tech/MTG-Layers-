@@ -1,0 +1,43 @@
+{
+ "name": "Goblin Brawler — the Equip list leaves it out, an Aura's does not",
+ "notes": "Memory: project_leftovers_rules_kept_2026-12-24. A card's own rule is in its text, so it is no trait.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Goblin Brawler",
+   "as": "c"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "w"
+  },
+  {
+   "add": "Holy Strength",
+   "as": "h"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Bonesplitter",
+    "kind": "equip",
+    "equip": 0
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Holy Strength"
+   },
+   "are": [
+    "Goblin Brawler",
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

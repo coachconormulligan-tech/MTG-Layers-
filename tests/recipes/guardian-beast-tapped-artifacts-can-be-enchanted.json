@@ -1,0 +1,56 @@
+{
+ "name": "Guardian Beast — tapped, they can be",
+ "notes": "Memory: project_leftovers_rules_kept_2026-12-24. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Mind Stone",
+   "as": "r2",
+   "controller": "p2"
+  },
+  {
+   "add": "Guardian Beast",
+   "as": "c"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@c"
+   ]
+  },
+  {
+   "add": "Artifact Possession",
+   "as": "w"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Artifact Possession"
+   },
+   "are": [
+    "Mind Stone",
+    "Sol Ring"
+   ]
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  }
+ ]
+}

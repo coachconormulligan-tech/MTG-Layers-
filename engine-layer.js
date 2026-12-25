@@ -573,7 +573,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     let layerEffects = workingEffects.filter(e => e.layer === layerDef.id && !e._isAttachTracker && !e._playerRule);
     if (layerDef.id === '6') {
       layer6Results = layerResults;
-      const isGameRule = (e) => !!(e.params && (e.params.cantHaveCounters || e.params.cantUntap || e.params.targetableDespite));
+      const isGameRule = (e) => !!(e.params && (e.params.cantHaveCounters || e.params.cantUntap || e.params.cantBeAttached || e.params.targetableDespite));
       gameRuleEffects = layerEffects.filter(isGameRule);
       afterPTEffects = layerEffects.filter(e => e._judgedAfterPT && !isGameRule(e));
       layerEffects = layerEffects.filter(e => !e._judgedAfterPT && !isGameRule(e));
@@ -680,12 +680,12 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       Object.assign(layer6Result.orderLogReasons, logReasons);
       layer6Result.applicationLog.push(...applicationLogs.get(id));
       // The traits now stand from layer 6 on in the inspector's before/after states.
-      const { traits = [], cantHaveCounters = null, cantUntap = null, targetableDespite = null } = allStates.get(id) || {};
+      const { traits = [], cantHaveCounters = null, cantUntap = null, cantBeAttached = null, targetableDespite = null } = allStates.get(id) || {};
       let from6 = false;
       for (const L of results.get(id).layers) {
-        if (from6 && L.stateBefore) Object.assign(L.stateBefore, { traits: traits.slice(), cantHaveCounters, cantUntap, targetableDespite });
+        if (from6 && L.stateBefore) Object.assign(L.stateBefore, { traits: traits.slice(), cantHaveCounters, cantUntap, cantBeAttached, targetableDespite });
         if (L === layer6Result) from6 = true;
-        if (from6 && L.stateAfter) Object.assign(L.stateAfter, { traits: traits.slice(), cantHaveCounters, cantUntap, targetableDespite });
+        if (from6 && L.stateAfter) Object.assign(L.stateAfter, { traits: traits.slice(), cantHaveCounters, cantUntap, cantBeAttached, targetableDespite });
       }
     }
   }

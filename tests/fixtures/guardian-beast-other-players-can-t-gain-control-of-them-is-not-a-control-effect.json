@@ -871,6 +871,7 @@
   ],
   "order": {
    "6": [
+    "Guardian Beast",
     "Guardian Beast"
    ]
   },
@@ -882,6 +883,23 @@
     "scope": "global",
     "params": {
      "ability": "Indestructible"
+    }
+   },
+   {
+    "source": "Guardian Beast",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can't be enchanted",
+     "cantBeAttached": {
+      "how": "enchanted",
+      "keeps": true,
+      "other": false
+     },
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
     }
    }
   ]

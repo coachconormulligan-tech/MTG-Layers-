@@ -260,11 +260,13 @@ function renderBattlefield() {
     // Attachment is a continuous linkage, not a one-time effect: no timestamp bypass here
     const targetPerm = Battlefield.permanents.find(pp => pp.id === attachTargetId);
     const protEntry = _isProtectedFromSource(tFs, sFs, p, targetPerm);
-    if (!protEntry) continue;
+    // (Or it now "can't be enchanted by other Auras": Anti-Magic Aura. CR 303.4c.)
+    const stop = !protEntry && _attachStop(tFs, sFs, p.id, isAura || Battlefield.getBestowTarget(p.id) ? 'enchanted' : 'equipped');
+    if (!protEntry && (!stop || stop.keeps)) continue;
     _sbaUnattach(p, true);
     // (`Battlefield.bestowTargets` is a Map: the old `bestowTargets[p.id]` delete here never touched it.)
     protectionUnattachedIds.add(p.id);
-    _sbaNotify(`"${p.name}" was illegally attached to a permanent with ${_formatProtectionEntry(protEntry)}. As a state-based action (CR 704.5n), it has become unattached.`);
+    _sbaNotify(`"${p.name}" was illegally attached to a permanent ${protEntry ? 'with ' + _formatProtectionEntry(protEntry) : `that can't be ${stop.how} because of ${stop.by}`}. As a state-based action (CR 704.5n), it has become unattached.`);
   }
 
   // CR 704.5d/e: an Aura with no legal attachment goes to the graveyard. Auras just unattached above are

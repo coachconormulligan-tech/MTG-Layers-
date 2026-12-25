@@ -1,0 +1,55 @@
+{
+ "name": "Deadly Complication — answered Yes, the target is no longer suspected",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Barbed Servitor",
+   "as": "v"
+  },
+  {
+   "fire": "@v",
+   "trigger": 1,
+   "as": "t0"
+  },
+  {
+   "add": "Deadly Complication",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@d",
+    [
+     1
+    ]
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@v"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@d",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  }
+ ]
+}

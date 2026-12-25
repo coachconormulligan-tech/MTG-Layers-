@@ -1,0 +1,63 @@
+{
+ "name": "Consecrate Land — another Aura can't be put on the enchanted land",
+ "notes": "Memory: project_leftovers_rules_kept_2026-12-24. It was kept nowhere, so every attach list still offered the land. Consecrate Land itself stays.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Mountain",
+   "as": "m"
+  },
+  {
+   "add": "Consecrate Land",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@f"
+   ]
+  },
+  {
+   "add": "Wild Growth",
+   "as": "w"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can't be enchanted by other Auras"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Wild Growth"
+   },
+   "are": [
+    "Mountain"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Consecrate Land"
+   },
+   "are": [
+    "Forest",
+    "Mountain"
+   ]
+  }
+ ]
+}

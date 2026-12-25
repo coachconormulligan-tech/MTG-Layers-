@@ -459,6 +459,11 @@ function applyEffect(state, effect, context) {
           state.cantUntap = [...(state.cantUntap || []), { by: _effectCardName(effect, effect._allStates) }];
           if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
         }
+        // "Can't be enchanted by other Auras", "can't be equipped": noted for whatever attaches (_attachStop).
+        if (P.cantBeAttached) {
+          state.cantBeAttached = [...(state.cantBeAttached || []), { how: P.cantBeAttached.how, except: P.cantBeAttached.other ? effect.sourceId : null, keeps: P.cantBeAttached.keeps, by: _effectCardName(effect, effect._allStates) }];
+          if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
+        }
         // "Can be the target … as though it didn't have hexproof": noted for the target pickers (_targetableDespite).
         if (P.targetableDespite) {
           const srcPerm = Battlefield.getPermById(effect.sourceId), { keyword, by } = P.targetableDespite;
@@ -468,11 +473,23 @@ function applyEffect(state, effect, context) {
         }
         // "Can't become suspected" (Airtight Alibi): a later suspect effect does nothing; one already suspected stays so.
         if (ab === 'Suspected' && !state.traits.includes(ab) && state.traits.includes("Can't become suspected")) { changes.push('Not suspected: it can\'t become suspected'); break; }
+        // "No longer suspected" (Absolving Lammasu): the trait goes, and the menace it gave with it, not a menace the creature has another way.
+        if (P.endsTrait) {
+          const gone = state.traits.filter(t => t === P.endsTrait || t.startsWith(P.endsTrait + ' by '));
+          state.traits = state.traits.filter(t => !gone.includes(t));
+          for (const t of gone) changes.push(`Lost trait "${t}"`);
+          if (gone.length && P.endsTrait === 'Suspected' && state.suspectedMenace) {
+            state.abilities = state.abilities.filter(a => a !== 'Menace');
+            state.suspectedMenace = false;
+            changes.push('Removed ability "Menace" (no longer suspected)');
+          }
+          break;
+        }
         const trait = _resolveTraitText(ab, effect, state);
         if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).
         if (ab === 'Suspected' && state.types.includes('Creature') && !state.abilities.includes('Menace')) {
-          _grantAbility(state, 'Menace', changes, 'Added ability "Menace" (suspected)', effect);
+          if (_grantAbility(state, 'Menace', changes, 'Added ability "Menace" (suspected)', effect)) state.suspectedMenace = true;
         }
         break;
       }
@@ -480,6 +497,7 @@ function applyEffect(state, effect, context) {
         // Granted twice, most abilities stack (activated, triggered as exalted, flanking and battle cry are, ward); a static keyword
         // that does nothing more the second time is not added again.
         const preventDuplicate = /^(?:flying|lifelink|double strike|first strike|trample|vigilance|deathtouch|hexproof|shroud|indestructible|defender|menace|reach|haste|flash|changeling|fear|intimidate|skulk|shadow|horsemanship|plainswalk|islandwalk|swampwalk|mountainwalk|forestwalk|phasing|undying|persist|infect|wither|affinity|convoke|cascade|rebuke|partner)(?:\s*$|\s*\()/i.test(ab.toLowerCase().trimStart());
+        if (state.suspectedMenace && ab === 'Menace') state.suspectedMenace = false;   // (Now it has menace from this effect too.)
         if (!preventDuplicate || !state.abilities.includes(ab)) {
           if (_grantAbility(state, ab, changes, `Added ability "${ab}"`, effect) && /\bchangeling\b/i.test(ab)) state.hasChangeling = true;
         }

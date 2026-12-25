@@ -596,7 +596,8 @@ function _singleTargetCandidates(sourceId) {
     const isAttachment = !!auraRestriction || isEquipment;
     const checkProtection = !isNonTargeting || isAttachment;
     const sourceFs = finalStates.get(sourceId);
-    const isProtected = checkProtection && !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t);
+    const isProtected = (checkProtection && !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t)) ||
+      (isAttachment && t.id !== currentTarget && !!_attachStop(fs, sourceFs, sourceId));
     // The rest of the Enchant line: colour, supertype, controller, tapped, "without flying" …
     // ("Enchant red or green creature", "Enchant creature you don't control" — buildEnchantTargetRestriction).
     const validAuraWords = !auraRestriction || ((!auraTargetRestriction ||
@@ -633,7 +634,7 @@ function _canBeAttachedTo(what, t, lookupState, states) {
   const onlyTo = _attachOnlyToRestriction(what);
   const asEquipment = subtypes.includes('Equipment') && (tState.types.includes('Creature') || _equipMayBeOnNonCreature(what, tState.types))
     && (!onlyTo || onlyTo(own, states, ctrl));
-  return (asAura || asEquipment) && !_isProtectedFromSource(fs || tState, whatFs, what, t);
+  return (asAura || asEquipment) && !_attachStop(fs, whatFs, what.id) && !_isProtectedFromSource(fs || tState, whatFs, what, t);
 }
 
 function _isEquipmentNow(permId) {
@@ -657,6 +658,8 @@ function _whyNotAttached(pseudo, picks, whatId = picks.what) {
   if (!isAura && whatFs && (whatFs.types || []).includes('Creature') && !(whatFs.abilities || []).some(a => /^reconfigure\b/i.test(String(a).trim()))) return `${whatName} is a creature`;
   const protection = _isProtectedFromSource(fs || _pickerState(fs, to), whatFs, what, to);
   if (protection) return `${toName} has protection from ${String(protection.raw || protection.value).replace(/ until .*$/i, '')}`;
+  const stop = _attachStop(fs, whatFs, what.id);
+  if (stop) return `${toName} can't be ${stop.how} because of ${stop.by}`;
   if (!isAura && fs && !(fs.types || []).includes('Creature')) return `${toName} is not a creature`;
   return `${whatName} can't be attached to ${toName}`;
 }
@@ -1036,7 +1039,7 @@ function getEquipCandidates(permId, abilityIdx) {
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) continue;
     if (_shroudStops(fs ? (fs.abilities || []) : [], fs, sourceCtrl)) continue;
-    if (_isProtectedFromSource(fs || tState, sourceFs, perm, p)) continue;
+    if (_isProtectedFromSource(fs || tState, sourceFs, perm, p) || _attachStop(fs, sourceFs, permId)) continue;
     out.candidates.push({ id: p.id, perm: p, state: fs || tState, displayName: _targetPickerName(p, fs, true) });
   }
   return out;
@@ -1077,7 +1080,7 @@ function getBestowCandidates(permId) {
     const abilities = fs ? (fs.abilities || []) : [];
     if (abilities.some(a => /\bshroud\b/i.test(a))) return false;
     if ((p.controller || p.owner || 'player_0') !== you && abilities.some(a => /\bhexproof\b/i.test(a))) return false;
-    return !_isProtectedFromSource(fs, finalStates.get(permId), perm, p);
+    return !_isProtectedFromSource(fs, finalStates.get(permId), perm, p) && !_attachStop(fs, null, permId, 'enchanted');
   }).map(p => ({ id: p.id, perm: p }));
 }
 

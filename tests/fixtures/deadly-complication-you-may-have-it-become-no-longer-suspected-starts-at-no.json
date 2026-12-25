@@ -1,0 +1,857 @@
+{
+ "name": "Deadly Complication — \"You may have it become no longer suspected\" starts at No",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. A later \"you may\" is asked.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Barbed Servitor",
+    "as": "v"
+   },
+   {
+    "fire": "@v",
+    "trigger": 1,
+    "as": "t0"
+   },
+   {
+    "add": "Deadly Complication",
+    "as": "d",
+    "spell": true
+   },
+   {
+    "call": [
+     "setModalModeSelections",
+     "@d",
+     [
+      1
+     ]
+    ]
+   },
+   {
+    "call": [
+     "setTarget",
+     "@d",
+     "@v"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "traits": [
+     "Suspected"
+    ],
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "1c34e4ae-9bf3-4098-88f1-267e7d6cfa35",
+     "oracle_id": "e3d82066-d8b9-47bf-8821-1370c506970b",
+     "multiverse_ids": [
+      646637
+     ],
+     "mtgo_id": 121636,
+     "arena_id": 88994,
+     "tcgplayer_id": 534081,
+     "cardmarket_id": 751952,
+     "name": "Barbed Servitor",
+     "lang": "en",
+     "released_at": "2024-02-09",
+     "uri": "https://api.scryfall.com/cards/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35",
+     "scryfall_uri": "https://scryfall.com/card/mkm/77/barbed-servitor?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:21:41Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+      "normal": "https://cards.scryfall.io/normal/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+      "large": "https://cards.scryfall.io/large/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+      "png": "https://cards.scryfall.io/png/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.png?1783912901",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.webp?1783912901",
+      "grid": "https://cards.scryfall.io/grid/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.webp?1783912901",
+      "display": "https://cards.scryfall.io/display/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.webp?1783912901",
+      "art": "https://cards.scryfall.io/art/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.webp?1783912901",
+      "crop": "https://cards.scryfall.io/crop/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.webp?1783912901",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901"
+     },
+     "mana_cost": "{3}{B}",
+     "cmc": 4,
+     "type_line": "Artifact Creature — Construct",
+     "oracle_text": "Indestructible\nWhen this creature enters, suspect it. (It has menace and can't block.)\nWhenever this creature deals combat damage to a player, you draw a card and you lose 1 life.\nWhenever this creature is dealt damage, target opponent loses that much life.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Indestructible",
+      "Suspect"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "2b17794b-15c3-4796-ad6f-0887a0eceeca",
+     "set": "mkm",
+     "set_name": "Murders at Karlov Manor",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/2b17794b-15c3-4796-ad6f-0887a0eceeca",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amkm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mkm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae3d82066-d8b9-47bf-8821-1370c506970b&unique=prints",
+     "collector_number": "77",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Simon Dominic",
+     "artist_ids": [
+      "b0e80135-db5a-4b88-a0bc-815a0e94faa1"
+     ],
+     "illustration_id": "b181bc34-36b4-4b47-a62f-5474774cd01f",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 5704,
+     "penny_rank": 12508,
+     "preview": {
+      "source": "TheGamer",
+      "source_uri": "https://www.thegamer.com/magic-the-gathering-mtg-murders-at-karlov-manor-reveal-exclusive-archdruids-charm-barbed-servitor/",
+      "previewed_at": "2024-01-19"
+     },
+     "prices": {
+      "usd": "0.39",
+      "usd_foil": "0.39",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "0.36",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=646637&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBarbed%2BServitor",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBarbed%2BServitor",
+      "edhrec": "https://edhrec.com/route/?cc=Barbed+Servitor"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F534081%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=751952&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/121636?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "7c68981c-037c-42e7-9b7f-6f07edab5f2e",
+     "oracle_id": "c53c75a0-c248-4e76-8d28-f7e53b2dcc49",
+     "multiverse_ids": [
+      646751
+     ],
+     "mtgo_id": 121864,
+     "arena_id": 89108,
+     "tcgplayer_id": 532902,
+     "cardmarket_id": 750909,
+     "name": "Deadly Complication",
+     "lang": "en",
+     "released_at": "2024-02-09",
+     "uri": "https://api.scryfall.com/cards/7c68981c-037c-42e7-9b7f-6f07edab5f2e",
+     "scryfall_uri": "https://scryfall.com/card/mkm/195/deadly-complication?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:20:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.jpg?1783912852",
+      "normal": "https://cards.scryfall.io/normal/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.jpg?1783912852",
+      "large": "https://cards.scryfall.io/large/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.jpg?1783912852",
+      "png": "https://cards.scryfall.io/png/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.png?1783912852",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.jpg?1783912852",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.jpg?1783912852",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.webp?1783912852",
+      "grid": "https://cards.scryfall.io/grid/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.webp?1783912852",
+      "display": "https://cards.scryfall.io/display/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.webp?1783912852",
+      "art": "https://cards.scryfall.io/art/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.webp?1783912852",
+      "crop": "https://cards.scryfall.io/crop/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.webp?1783912852",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/c/7c68981c-037c-42e7-9b7f-6f07edab5f2e.jpg?1783912852"
+     },
+     "mana_cost": "{1}{B}{R}",
+     "cmc": 3,
+     "type_line": "Sorcery",
+     "oracle_text": "Choose one or both —\n• Destroy target creature.\n• Put a +1/+1 counter on target suspected creature you control. You may have it become no longer suspected.",
+     "colors": [
+      "B",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "2b17794b-15c3-4796-ad6f-0887a0eceeca",
+     "set": "mkm",
+     "set_name": "Murders at Karlov Manor",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/2b17794b-15c3-4796-ad6f-0887a0eceeca",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amkm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mkm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/7c68981c-037c-42e7-9b7f-6f07edab5f2e/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac53c75a0-c248-4e76-8d28-f7e53b2dcc49&unique=prints",
+     "collector_number": "195",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Teysa's security was unrivaled. Etrata was locked up. Kaya was left with nothing but multiplying questions... and a dead friend.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jodie Muir",
+     "artist_ids": [
+      "b09e6cd1-0257-425a-9bbb-5cac3f803443"
+     ],
+     "illustration_id": "b1005280-2043-4acb-8ab9-b5cae30c40f5",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": true,
+     "edhrec_rank": 26303,
+     "prices": {
+      "usd": "0.12",
+      "usd_foil": "0.09",
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.10",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=646751&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDeadly%2BComplication",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDeadly%2BComplication",
+      "edhrec": "https://edhrec.com/route/?cc=Deadly+Complication"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F532902%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=750909&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/121864?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {
+     "1": "perm_1"
+    },
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": {
+     "modalDisabled": {
+      "1": false
+     }
+    },
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Barbed Servitor",
+        "types": [
+         "Artifact",
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Construct"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "Indestructible",
+         "When this creature enters, suspect it.",
+         "Whenever this creature deals combat damage to a player, you draw a card and you lose 1 life.",
+         "Whenever this creature is dealt damage, target opponent loses that much life.",
+         "Menace"
+        ],
+        "colors": [
+         "B"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{B}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Indestructible\nWhen this creature enters, suspect it.\nWhenever this creature deals combat damage to a player, you draw a card and you lose 1 life.\nWhenever this creature is dealt damage, target opponent loses that much life.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [
+         "Suspected"
+        ],
+        "suspectedMenace": true,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "ringBearerOf": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Indestructible",
+         "When this creature enters, suspect it.",
+         "Whenever this creature deals combat damage to a player, you draw a card and you lose 1 life.",
+         "Whenever this creature is dealt damage, target opponent loses that much life."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Barbed Servitor",
+       "imageUri": "https://cards.scryfall.io/small/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Construct"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "trig_perm_1_1_2",
+       "name": "Barbed Servitor (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_1_2",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 2,
+    "effectText": "Suspect it.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "fullText": "When this creature enters, suspect it.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Barbed Servitor",
+       "types": [
+        "Artifact",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Construct"
+       ],
+       "power": 1,
+       "toughness": 1,
+       "colors": [
+        "B"
+       ],
+       "abilities": [
+        "Indestructible",
+        "When this creature enters, suspect it.",
+        "Whenever this creature deals combat damage to a player, you draw a card and you lose 1 life.",
+        "Whenever this creature is dealt damage, target opponent loses that much life."
+       ],
+       "oracleText": "Indestructible\nWhen this creature enters, suspect it.\nWhenever this creature deals combat damage to a player, you draw a card and you lose 1 life.\nWhenever this creature is dealt damage, target opponent loses that much life.",
+       "manaValue": 4,
+       "manaCost": "{3}{B}",
+       "timesAttackedThisTurn": 0,
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isFaceDown": false,
+       "tapped": false,
+       "traits": [],
+       "counters": {},
+       "permId": "perm_1",
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "ringBearerOf": null,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Barbed Servitor",
+       "imageUri": "https://cards.scryfall.io/small/front/1/c/1c34e4ae-9bf3-4098-88f1-267e7d6cfa35.jpg?1783912901",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Construct"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 1
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 2,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Barbed Servitor",
+    "final": {
+     "name": "Barbed Servitor",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Construct"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Indestructible",
+      "When this creature enters, suspect it.",
+      "Whenever this creature deals combat damage to a player, you draw a card and you lose 1 life.",
+      "Whenever this creature is dealt damage, target opponent loses that much life.",
+      "Menace"
+     ],
+     "traits": [
+      "Suspected"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Barbed Servitor (trigger)"
+     ]
+    }
+   },
+   {
+    "perm": "Deadly Complication",
+    "final": {
+     "name": "Deadly Complication",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Sorcery"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B",
+      "R"
+     ],
+     "abilities": [
+      "Choose one or both —",
+      "• Destroy target creature.",
+      "• Put a +1/+1 counter on target suspected creature you control. You may have it become no longer suspected."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Barbed Servitor (trigger)",
+    "Deadly Complication"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Deadly Complication",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Barbed Servitor",
+    "params": {
+     "ability": "No longer suspected",
+     "endsTrait": "Suspected",
+     "isTrait": true,
+     "traitOnly": true
+    }
+   },
+   {
+    "source": "Barbed Servitor (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Barbed Servitor",
+    "params": {
+     "ability": "Suspected",
+     "isTrait": true,
+     "traitOnly": true
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "name": "Absolving Lammasu — a menace from Goblin War Drums stays",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. Only the menace that being suspected gave goes (CR 701.60).",
+ "steps": [
+  {
+   "add": "Barbed Servitor",
+   "as": "v"
+  },
+  {
+   "fire": "@v",
+   "trigger": 1,
+   "as": "t0"
+  },
+  {
+   "add": "Goblin War Drums",
+   "as": "w"
+  },
+  {
+   "add": "Absolving Lammasu",
+   "as": "l"
+  },
+  {
+   "fire": "@l",
+   "trigger": 1,
+   "as": "t1"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  }
+ ]
+}

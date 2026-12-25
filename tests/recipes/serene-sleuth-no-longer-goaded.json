@@ -1,0 +1,52 @@
+{
+ "name": "Serene Sleuth — your creatures are no longer goaded, the others still are",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. ",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Disrupt Decorum",
+   "as": "x",
+   "spell": true,
+   "controller": "p3"
+  },
+  {
+   "add": "Serene Sleuth",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": [
+     "Goaded by Player 3"
+    ]
+   }
+  }
+ ]
+}

@@ -1566,12 +1566,14 @@
       "This creature can't be blocked except by creatures with flying."
      ],
      "traits": [
+      "Ward abilities don't trigger",
       "Can be targeted as though it didn't have hexproof",
       "Can be targeted by Player 1 as though it didn't have hexproof"
      ]
     },
     "changedBy": {
      "6": [
+      "Nowhere to Run",
       "Nowhere to Run",
       "Kaya, Bane of the Dead"
      ]
@@ -1596,11 +1598,13 @@
      ],
      "abilities": [],
      "traits": [
+      "Ward abilities don't trigger",
       "Can be targeted as though it didn't have hexproof"
      ]
     },
     "changedBy": {
      "6": [
+      "Nowhere to Run",
       "Nowhere to Run"
      ]
     }
@@ -1683,6 +1687,7 @@
   "order": {
    "6": [
     "Nowhere to Run",
+    "Nowhere to Run",
     "Kaya, Bane of the Dead"
    ],
    "7c": [
@@ -1702,6 +1707,18 @@
       "by": null,
       "keyword": "hexproof"
      },
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Nowhere to Run",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Ward abilities don't trigger",
+     "isTrait": true,
      "traitOnly": true,
      "traitPlayers": true
     }

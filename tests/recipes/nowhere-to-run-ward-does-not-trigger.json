@@ -1,0 +1,49 @@
+{
+ "name": "Nowhere to Run — ward abilities of your opponents' creatures don't trigger",
+ "notes": "Memory: project_leftovers_rules_kept_2026-12-24. \"Those creatures\" are the creatures of the sentence before; the rule is kept as a trait on them.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Nowhere to Run",
+   "as": "n"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Ward abilities don't trigger"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

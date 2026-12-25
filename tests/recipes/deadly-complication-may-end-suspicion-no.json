@@ -1,0 +1,51 @@
+{
+ "name": "Deadly Complication — \"You may have it become no longer suspected\" starts at No",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. A later \"you may\" is asked.",
+ "steps": [
+  {
+   "add": "Barbed Servitor",
+   "as": "v"
+  },
+  {
+   "fire": "@v",
+   "trigger": 1,
+   "as": "t0"
+  },
+  {
+   "add": "Deadly Complication",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@d",
+    [
+     1
+    ]
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@v"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "traits": [
+     "Suspected"
+    ],
+    "abilities": {
+     "$includes": [
+      "Menace"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "name": "Anti-Magic Aura — no other Aura, but Equipment still goes on",
+ "notes": "Memory: project_leftovers_rules_kept_2026-12-24. ",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Anti-Magic Aura",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@b"
+   ]
+  },
+  {
+   "add": "Holy Strength",
+   "as": "w"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "q"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Holy Strength"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Bonesplitter",
+    "kind": "equip",
+    "equip": 0
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't be the target of spells",
+      "Can't be enchanted by other Auras"
+     ]
+    }
+   }
+  }
+ ]
+}

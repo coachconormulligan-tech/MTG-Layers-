@@ -1192,7 +1192,7 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   // "… noncreature artifacts you control can't be enchanted, they have indestructible, and other players can't gain control of them." (Guardian
   // Beast): the site shows the ability they have.
-  oracleRaw = oracleRaw.replace(/\b(artifacts you control) can't be enchanted, they have (indestructible), and other players can't gain control of them\b/i, '$1 have $2');
+  oracleRaw = oracleRaw.replace(/\b(artifacts you control) can't be enchanted, they have (indestructible), and other players can't gain control of them\b/i, '$1 have $2 and can\'t be enchanted');
   // "This creature has base power and toughness 4/2 until end of turn and gains first strike until end of turn" (the Mimics): one duration.
   oracleRaw = oracleRaw.replace(/(\bhas base power and toughness \d+\/\d+) until end of turn(?= and gains [^.]* until end of turn\b)/gi, '$1');
   // "Enchanted creature is a Citizen with base power and toughness 1/1. It has defender and loses all other abilities." (Spider-Man No More,
@@ -2500,7 +2500,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   if (permanent.isSpell || permanent.isManualEffect) {
     // A single permanent takes the singular verb the effect parsers look for ("you may have it become a red Dragon …" — Shadow Puppeteers —
     // reads "Target creature becomes …").
-    oracle = oracle.replace(/(^|\.\s+|\n|\],\s+|\x04\d+\x04)you may have\s+(?!(?:that|target|an|each|the) (?:player|opponent)\b)([^.\n"]*?)\s(get|gain|become|lose|have|gets|gains|becomes|loses|has)\b/gi,
+    oracle = oracle.replace(/(^|\.\s+|\n|\],\s+|\x04\d+\x04)you may have\s+(?![^.\n"]*\bno longer (?:suspected|goaded)\b)(?!(?:that|target|an|each|the) (?:player|opponent)\b)([^.\n"]*?)\s(get|gain|become|lose|have|gets|gains|becomes|loses|has)\b/gi,
       (_, pre, subject, verb) => {
         const singular = /^(?:it|this|that|another target|target|enchanted|equipped)\b/i.test(subject) && !/'s base (?:power|toughness)\b/i.test(subject) && !/s$/i.test(verb);
         const v = !singular ? verb : verb.toLowerCase() === 'have' ? 'has' : verb + 's';
@@ -7167,6 +7167,30 @@ function parseCardEffects(permanent, card, opts = {}) {
     // (Or how long it is goaded: "… are goaded for as long as you control this creature" — Kang, Suspicious Captain.)
     if (traitStateCond && (traitStateCond._toggle || traitStateCond._lasts)) eff.asLongAsCondition = traitStateCond;
   }
+  // "All suspected creatures are no longer suspected" (Absolving Lammasu), "this creature is no longer suspected" (Frantic Scapegoat), "it becomes
+  // no longer suspected" (Deadly Complication), "each creature you control is no longer goaded" (Serene Sleuth): what ended the trait, done as the
+  // spell or ability resolves (params.endsTrait; applyEffect).
+  const traitEndRegex = /(?:^|[.,\n:]\s*)(?:then\s+)?(you may have\s+)?([^.,\n:"]+?)(?:\s+(?:is|are|becomes?)|'s|'re)\s+no\s+longer\s+(suspected|goaded)\b/gi;
+  let traitEndMatch;
+  while ((permanent.isSpell || permanent.isManualEffect) && (traitEndMatch = traitEndRegex.exec(oracle)) !== null) {
+    const who = traitEndMatch[2].trim(), traitName = capitalizeFirst(traitEndMatch[3].toLowerCase());
+    const pos = traitEndMatch.index + traitEndMatch[0].indexOf(who);
+    if ((oracle.slice(0, pos).split('"').length - 1) % 2) continue;
+    const isPronoun = /^(?:it|that (?:creature|permanent))$/i.test(who), isSelf = /^(?:~|this [a-z]+)$/i.test(who);
+    const attached = /^(?:enchanted|equipped|fortified)\s+[a-z]+$/i.test(who);
+    const built = isPronoun || isSelf || attached ? {} : buildAppliesToFromText(who);
+    const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: `No longer ${traitName.toLowerCase()}`, isTrait: true, traitOnly: true, endsTrait: traitName },
+      built.fn && !built.isTargeted ? { appliesTo: built.fn, scope: 'global', selfTarget: false } : { appliesTo: null, scope: 'targeted', selfTarget: false },
+      `${capitalizeFirst(who)} is no longer ${traitName.toLowerCase()}.`, { _oraclePos: pos });
+    if (built.isTargeted) _applyTargetInfo(eff, built, built.fn);
+    // ("You may suspect another creature. If you do, this creature is no longer suspected": its own half beside the one picked.)
+    if (isSelf) eff._sourceHalf = true;
+    if (isPronoun && /\btarget\b/i.test(oracle.slice(0, pos))) { eff.targetRestriction = _pronounAntecedentRestriction(pos) || (() => true); eff._pronounTarget = true; }
+    // ("You may have it become no longer suspected", after a counter is put on it: asked.)
+    const asked = traitEndMatch[1] && _askStatic(`It becomes no longer ${traitName.toLowerCase()}`);
+    const cond = (asked && _parseCondition(asked)) || _getConditionForPos(pos);
+    if (cond) eff.asLongAsCondition = cond;
+  }
   // "Target Mount you control becomes saddled until end of turn" (Guidelight Matrix): the same Saddled trait the Saddle ability sets.
   // Only for a target of a spell or fired ability ("as long as this creature is saddled" is a condition, not a grant).
   if (permanent.isManualEffect || permanent.isSpell) {
@@ -7498,6 +7522,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     for (const m of oracle.matchAll(/\b(?:can't|cannot) (?:become|be) untapped\b/gi)) _ruleHits.push({ m, kind: 'cantUntap' });
     // "… can be the targets of spells and abilities [you control] as though they didn't have hexproof" (Nowhere to Run, Detection Tower).
     for (const m of oracle.matchAll(/\bcan be the targets? of spells and abilities( you control| controlled by target player)? as though (?:it|they) didn't have (hexproof|shroud)\b/gi)) _ruleHits.push({ m, kind: 'targetable' });
+    // "Ward abilities of those creatures don't trigger" (Nowhere to Run).
+    for (const m of oracle.matchAll(/\bward abilities of ([^.;,\n"]+?) don't trigger\b/gi)) _ruleHits.push({ m, kind: 'ward', on: m[1] });
+    // "Enchanted land … can't be enchanted by other Auras" (Consecrate Land, Anti-Magic Aura), "This creature can't be equipped" (Goblin Brawler),
+    // "noncreature artifacts you control can't be enchanted" (Guardian Beast): asked by whatever attaches (_attachStop).
+    for (const m of oracle.matchAll(/\bcan't be (enchanted|equipped)( by other (?:Auras|Equipment))?(?=[.;,\n"]|\s+and\b|\s*$)/gi)) _ruleHits.push({ m, kind: 'attach' });
     // "Activated abilities of artifacts can't be activated" (Stony Silence, Cursed Totem), "… of sources with the chosen name …" (Pithing
     // Needle), "… of the chosen permanent …" (Scheming Fence).
     for (const m of oracle.matchAll(/\b(activated|loyalty) abilities of ([^.;:\n"']+?) can't be activated( unless they(?:'re| are) mana abilities)?/gi)) {
@@ -7600,6 +7629,10 @@ function parseCardEffects(permanent, card, opts = {}) {
         rule = `Can be targeted${!cantMatch[1] ? '' : /you/i.test(cantMatch[1]) ? ' by you' : ' by the picked player'} as though it didn't have ${cantMatch[2].toLowerCase()}`;
       } else if (hit.kind === 'cantUntap') {
         rule = `Can't become untapped`;
+      } else if (hit.kind === 'ward') {
+        rule = "Ward abilities don't trigger";
+      } else if (hit.kind === 'attach') {
+        rule = `Can't be ${cantMatch[1].toLowerCase()}${cantMatch[2] || ''}`;
       } else if (hit.kind === 'activate') {
         rule = `${cantMatch[3].charAt(0).toUpperCase() + cantMatch[3].slice(1).toLowerCase()} abilities${cantMatch[4] || ''} can't be activated${cantMatch[5] ? " unless they're mana abilities" : ''}`;
       } else {
@@ -7620,7 +7653,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         const said = oracle.slice(0, contentStart);
         const tapped = said.match(hit.kind === 'untap' ? /\btap all ([^.;\n]+?)\.\s*$/i : /\bgoad all ([^.;\n]+?)\.\s*$/i)
           || (_cantFired && (said.match(/\bremove all (attacking creatures) from combat\b/i)
-            || said.match(/(?:^|[.:\n]\s*)((?:all |each |other )?(?:[a-z-]+ )?creatures (?:you control|your opponents control|an opponent controls|you don't control)) (?:gets?|gains?|have|loses?) [^.\n]*\.\s*$/i)));
+            || said.match(/(?:^|[.:\n]\s*)((?:all |each |other )?(?:[a-z-]+ )?creatures (?:you control|your opponents control|an opponent controls|you don't control)) (?:gets?|gains?|have|loses?) [^.\n]*\.\s*$/i)))
+          || (hit.kind === 'ward' && said.match(/(?:^|[.\n]\s*)([^.\n]*?\bcreatures [^.\n]*?) can be the targets? of [^.\n]*\.\s*$/i));
         // (Joven's Ferrets taps "all creatures that blocked this creature this turn": those still marked as blocking it.)
         if (tapped && /^attacking creatures$/i.test(tapped[1])) _asItResolved = true;
         if (tapped) subj = tapped[1].trim().replace(/ that blocked (this creature|it) this turn$/i, ' blocking $1');
@@ -7712,6 +7746,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       const params = { ability: rule, isTrait: true, traitOnly: true, traitPlayers: true };
       if (hit.kind === 'counters') params.cantHaveCounters = [hit.counterKind ? hit.counterKind.toLowerCase() : 'all'];
       if (hit.kind === 'cantUntap') params.cantUntap = true;
+      // ("This effect doesn't remove Auras already attached to those artifacts": Guardian Beast.)
+      if (hit.kind === 'attach') params.cantBeAttached = { how: cantMatch[1].toLowerCase(), other: !!cantMatch[2], keeps: /\bdoesn't remove Auras already attached\b/i.test(oracle) };
       if (hit.kind === 'targetable') {
         params.targetableDespite = { keyword: cantMatch[2].toLowerCase(), by: !cantMatch[1] ? null : /you/i.test(cantMatch[1]) ? 'you' : 'picked' };
         if (params.targetableDespite.by === 'picked') permanent._targetsChosenPlayer = true;
@@ -7792,7 +7828,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           const vsSource = _sourceComparedSubject(part, permanent);
           if (vsSource) b = vsSource;
           // (The counter and untap controls read theirs off the permanent's state, so the card's own is kept.)
-          if (b.isSelf && !_cantFired && hit.kind !== 'counters' && hit.kind !== 'cantUntap') continue;
+          if (b.isSelf && !_cantFired && !['counters', 'cantUntap', 'attach'].includes(hit.kind)) continue;
           if (!b.isSelf && !b.isTargeted && !b.needsTargetSelection && !b.fn) continue;
           eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, params,
             { isSelf: b.isSelf, isTargeted: b.isTargeted, fn: b.fn, selfAffect: b.isSelf ? true : detectSelfAffect(part) },

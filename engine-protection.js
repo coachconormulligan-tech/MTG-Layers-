@@ -157,6 +157,15 @@ function _protectionRealSource(sourceState, sourcePerm, allStates) {
   return { perm: realSourcePerm, state: realSourceState };
 }
 
+/* What stops an Aura (how 'enchanted') or Equipment ('equipped') going on a permanent: "can't be enchanted by other Auras" (Anti-Magic Aura,
+   except: that Aura itself), "can't be equipped" (Goblin Brawler). { how, except, keeps, by } or null. sourceState says which it is. */
+function _attachStop(targetState, sourceState, sourceId, how) {
+  const rules = targetState && targetState.cantBeAttached;
+  if (!rules || !rules.length) return null;
+  const subs = (sourceState && sourceState.subtypes) || [];
+  const as = how || (subs.includes('Aura') ? 'enchanted' : subs.includes('Equipment') ? 'equipped' : null);
+  return rules.find(r => r.how === as && r.except !== sourceId) || null;
+}
 /* CR 702.16: returns a protection entry that matches `sourceState`/`sourcePerm`,
    or null if the target isn't protected from the source.
    Manual-effect spells (instants/sorceries fired as pseudo-perms) aren't tracked

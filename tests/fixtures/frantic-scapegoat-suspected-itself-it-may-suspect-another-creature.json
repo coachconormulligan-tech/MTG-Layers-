@@ -961,15 +961,12 @@
      "abilities": [
       "Haste",
       "When this creature enters, suspect it.",
-      "Whenever one or more other creatures you control enter, if this creature is suspected, you may suspect one of the other creatures. If you do, this creature is no longer suspected.",
-      "Menace"
-     ],
-     "traits": [
-      "Suspected"
+      "Whenever one or more other creatures you control enter, if this creature is suspected, you may suspect one of the other creatures. If you do, this creature is no longer suspected."
      ]
     },
     "changedBy": {
      "6": [
+      "Frantic Scapegoat (trigger)",
       "Frantic Scapegoat (trigger)"
      ]
     }
@@ -1008,6 +1005,7 @@
   "order": {
    "6": [
     "Frantic Scapegoat (trigger)",
+    "Frantic Scapegoat (trigger)",
     "Frantic Scapegoat (trigger)"
    ]
   },
@@ -1020,6 +1018,19 @@
     "target": "Frantic Scapegoat",
     "params": {
      "ability": "Suspected",
+     "isTrait": true,
+     "traitOnly": true
+    }
+   },
+   {
+    "source": "Frantic Scapegoat (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Frantic Scapegoat",
+    "params": {
+     "ability": "No longer suspected",
+     "endsTrait": "Suspected",
      "isTrait": true,
      "traitOnly": true
     }

@@ -1,0 +1,64 @@
+{
+ "name": "Airtight Alibi — \"it\" after \"untap enchanted creature\" is the enchanted creature",
+ "notes": "Memory: project_leftovers_no_longer_suspected_2026-12-24. The hexproof waited for a pick, and \"it's no longer suspected\" did nothing.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Barbed Servitor",
+   "as": "v"
+  },
+  {
+   "fire": "@v",
+   "trigger": 1,
+   "as": "t0"
+  },
+  {
+   "add": "Airtight Alibi",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@v"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 2,
+   "as": "t2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Barbed Servitor",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    },
+    "power": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -3049,6 +3049,114 @@ function choiceFace(card, faceIndex) {
   return out;
 }
 
+/* Everything a spell's or fired ability's row asks, answered: Yes to every toggle, the opponent for a player, and in each of the site's own
+   pickers another permanent it lists (one of the opponent's when first is 'theirs'). { missed: a picker had nobody left, picked: ids } */
+function answerAndPick(p) {
+  let missed = false;
+  for (let i = 1; i <= 6; i++) if (p['additionalCostLabel' + (i > 1 ? i : '')]) Battlefield.setAdditionalCostPaid(p.id, true, i);
+  if (p._targetsOpponentPlayer) Battlefield.setTargetOpponent(p.id, Battlefield.players[1].id);
+  if (p._targetsChosenPlayer) Battlefield.setTargetPlayer(p.id, Battlefield.players[1].id);
+  Battlefield._invalidate();
+  const { kind, slots, maxTargets } = getTargetPickerKind(p.id, Battlefield.getAllFinalStates().get(p.id));
+  const used = new Set(), mine = (id) => (Battlefield.getPermById(id) || {}).controller === 'player_0';
+  const pick = (o) => { const l = (getTargetCandidates(p.id, o).candidates || []).map(c => c.id).filter(id => !used.has(id)); const id = l.find(i => mine(i)) || l[0]; if (id) used.add(id); else missed = true; return id; };
+  const n = Array.isArray(slots) ? slots.length : slots;
+  // (The picker with the shortest list first, or another takes the one creature it can have.)
+  const count = (slot) => (getTargetCandidates(p.id, { kind, slot }).candidates || []).length;
+  if (kind === 'slotted') for (const slot of [...Array(n).keys()].sort((x, y) => count(x) - count(y))) { const id = pick({ kind, slot }); if (id) Battlefield.setSlottedTarget(p.id, slot, id); }
+  else if (kind === 'multi') for (let i = 0; i < Math.min(2, maxTargets || 1); i++) { const id = pick({ kind, slotIndex: i }); if (id) Battlefield.setMultiTarget(p.id, i, id); else if (i) missed = false; }
+  else if (kind === 'single') { const id = pick({ kind }); if (id) Battlefield.setTarget(p.id, id); }
+  Battlefield._invalidate();
+  return { missed, picked: [...used], kind, maxTargets };
+}
+
+/* ─── A sentence leaves what it says on the board ───
+   Sentences no other check asks about, each with what its own words say must then be so (2026-12-24). An entry of OUTCOMES: which sentences
+   (re), what the board needs first (setUp), and holds(seen), true or what is wrong. seen: { before, after } the final states without and
+   with the sentence, { m } the match, { row } the spell or fired ability, { picked } what its pickers were given. */
+const _markWitness = (id, t) => { const p = Battlefield.getPermById(id); if (p) p.traits = [...new Set([...(p.traits || []), t])]; };
+const _traitOf = (states, id, re) => ((states.get(id) || {}).traits || []).some(t => re.test(t));
+const OUTCOMES = [
+  // "All suspected creatures are no longer suspected" (Absolving Lammasu), "it's no longer goaded" (Serene Sleuth).
+  { what: 'no longer', re: /\bno longer (suspected|goaded)\b/i,
+    setUp: (m) => { for (const p of Battlefield.permanents) if (!p.isSpell && !p.isManualEffect && (p.printedTypes || []).includes('Creature')) _markWitness(p.id, m[1].toLowerCase() === 'goaded' ? 'Goaded by Player 2' : 'Suspected'); },
+    holds: ({ before, after, m }) => {
+      const re = new RegExp('^' + m[1], 'i'), lost = [...before.keys()].filter(id => _traitOf(before, id, re) && after.has(id) && !_traitOf(after, id, re));
+      if (!lost.length) return 'nobody loses it';
+      const wrong = lost.find(id => /\b(?:creature|permanent)s? you control\b/i.test(m.input) ? after.get(id).controller !== 'player_0' : /\byour opponents control\b/i.test(m.input) && after.get(id).controller === 'player_0');
+      return wrong ? after.get(wrong).name + ' loses it' : true;
+    } },
+  // "Ward abilities of those creatures don't trigger" (Nowhere to Run), "can't be enchanted by other Auras" (Consecrate Land), "can't be equipped"
+  // (Goblin Brawler): a rule on whoever the sentence is about. A token's own is the token's (Tetravus).
+  { what: 'a rule nobody asks for', re: /\bward abilities of [^.\n]+ don't trigger\b|(?<!token )\bcan't be (?:enchanted|equipped)\b/i,
+    holds: ({ before, after, m }) => {
+      const re = /ward/i.test(m[0]) ? /^ward abilities don't trigger/i : null;
+      const has = (st) => re ? (st.traits || []).some(t => re.test(t)) : !!(st.cantBeAttached || []).length;
+      const got = [...after].filter(([, st]) => has(st));
+      if (!got.length) return 'nobody has the rule';
+      const mine = re && got.find(([, st]) => st.controller === 'player_0');
+      return mine ? mine[1].name + ' has it' : [...before.values()].some(has) ? 'it was there without the sentence' : true;
+    } },
+];
+function outcomeFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  const entries = OUTCOMES.filter(e => e.re.test(W));
+  if (!entries.length) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  witnessBoard = true;
+  try {
+    for (const e of entries) {
+      const m = W.match(e.re), without = W.replace(/[^.\n]*\.?/g, (s) => e.re.test(s) ? '' : s);
+      // (Every board is built anew, so a permanent goes by its place among the witnesses; 'card' is the card itself.)
+      let self = null;
+      const keyOf = (id) => id === self ? 'card' : witnessIds.indexOf(id);
+      const seen = () => { const out = new Map(); for (const [id, st] of Battlefield.getAllFinalStates()) if (id === self || witnessIds.includes(id)) out.set(keyOf(id), st); return out; };
+      const judge = (ctx, text, p) => {
+        const got = p ? answerAndPick(p) : { picked: [] };
+        got.picked = got.picked.map(keyOf);
+        const after = seen();
+        const mm = text.match(e.re) || m, said = e.holds({ before: judge.before, after, m: mm, row: p, picked: got.picked, kind: got.kind, maxTargets: got.maxTargets });
+        out.push({ ctx, text: text.trim(), rows: [{ k: 'outcome', what: e.what, verdict: said === true ? 'ok' : got.missed ? 'inert' : 'nobody', hit: said === true ? '' : got.missed ? 'no permanent here can be picked' : said }] });
+      };
+      const put = (text) => {
+        const c = addCard(withOracle(card, faceIndex, text), faceIndex, isSpell);
+        self = c.id;
+        if (!isSpell && /\b(?:enchanted|equipped) (?:creature|permanent|land|artifact)\b/i.test(W)) {
+          // (An Aura goes on the first permanent its own picker lists.)
+          const on = (getTargetCandidates(c.id, { kind: 'single' }).candidates || []).map(x => x.id);
+          (c.printedSubtypes || []).includes('Aura') ? Battlefield.setTarget(c.id, on.includes(witnessIds[0]) ? witnessIds[0] : on[0])
+            : Battlefield.applyEquipAttachment(c.id, (Battlefield.extractActivatedAbilities(c.printedAbilities || []).find(a => a.isEquip) || {}).index ?? 0, witnessIds[0]);
+        }
+        if (e.setUp) e.setUp(m, c);
+        Battlefield._invalidate();
+        return c;
+      };
+      if (isSpell) {
+        put('Draw a card.'); judge.before = seen();
+        const c = put(W), modes = c.modalModeTexts || [];
+        if (!modes.length) judge('spell', W, c);
+        modes.forEach((t, i) => { if (!e.re.test(t)) return; const cm = put(W); Battlefield.setModalModeSelections(cm.id, [i]); judge('spell', t, cm); });
+        continue;
+      }
+      const c = put(W);
+      const states = Battlefield.getAllFinalStates(), before = seen(), abs = (states.get(c.id) || {}).abilities || [];
+      let fired = false;
+      for (const [kind, ab] of [...Battlefield.extractTriggeredAbilities(abs).map(x => ['trigger', x]), ...Battlefield.extractActivatedAbilities(abs).map(x => ['activated', x])]) {
+        for (const unit of ab.options || [ab.effectText]) {
+          if (!unit || !e.re.test(unit)) continue;
+          fired = true; judge.before = before;
+          fireAbility(c, ab, kind, unit, states, null, (p) => { if (p) judge(kind, unit, p); });
+        }
+      }
+      if (fired || e.firedOnly) continue;
+      put(without); judge.before = seen();
+      put(W); judge('static', m[0], null);
+    }
+  } catch (err) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'outcome', verdict: 'error', msg: String(err && err.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+
 /* ─── A requirement leaves its rule on somebody ───
    "Target creature blocks target creature this turn if able" (Hunt Down), "This creature attacks that player this combat if able" (Ruhan),
    "That land doesn't untap …" (Vorinclex): a spell or fired ability with such a sentence must, once the site's own pickers have each been
@@ -3063,25 +3171,9 @@ function requirementFace(card, faceIndex) {
   const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
   witnessBoard = true;
   try {
-    const read = (p, wanted) => {
+    const read = (p) => {
       if (!p) return [];
-      let missed = false;
-      for (let i = 1; i <= 6; i++) if (p['additionalCostLabel' + (i > 1 ? i : '')]) Battlefield.setAdditionalCostPaid(p.id, true, i);
-      if (p._targetsOpponentPlayer) Battlefield.setTargetOpponent(p.id, Battlefield.players[1].id);
-      if (p._targetsChosenPlayer) Battlefield.setTargetPlayer(p.id, Battlefield.players[1].id);
-      Battlefield._invalidate();
-      const { kind, slots, maxTargets } = getTargetPickerKind(p.id, Battlefield.getAllFinalStates().get(p.id));
-      // (Each picker another permanent, of the opponent's where it lists one: nobody is made to attack themselves.)
-      const used = new Set(), mine = (id) => (Battlefield.getPermById(id) || {}).controller === 'player_0';
-      const pick = (o) => { const l = (getTargetCandidates(p.id, o).candidates || []).map(c => c.id).filter(id => !used.has(id)); const id = l.find(i => mine(i)) || l[0]; if (id) used.add(id); else missed = true; return id; };
-      const n = Array.isArray(slots) ? slots.length : slots;
-      // (The picker with the shortest list first, or another takes the one creature it can have.)
-      const count = (slot) => (getTargetCandidates(p.id, { kind, slot }).candidates || []).length;
-      if (kind === 'slotted') for (const slot of [...Array(n).keys()].sort((x, y) => count(x) - count(y))) { const id = pick({ kind, slot }); if (id) Battlefield.setSlottedTarget(p.id, slot, id); }
-      else if (kind === 'multi') { const id = pick({ kind, slot: 0 }); if (id) Battlefield.setMultiTarget(p.id, 0, id); }
-      else if (kind === 'single') { const id = pick({ kind }); if (id) Battlefield.setTarget(p.id, id); }
-      Battlefield._invalidate();
-      const all = [];
+      const { missed } = answerAndPick(p), all = [];
       for (const [, st] of Battlefield.getAllFinalStates()) all.push(...(st.traits || []));
       return { rules: all, empty: missed };
     };
@@ -4948,6 +5040,7 @@ function countsFace(card, faceIndex) {
       const after = laterFace(card, fi); if (after.length) rec.subject = (rec.subject || []).concat(after);
       const ring = ringFace(card, fi); if (ring.length) rec.subject = (rec.subject || []).concat(ring);
       const chosen = choiceFace(card, fi); if (chosen.length) rec.subject = (rec.subject || []).concat(chosen);
+      const outc = outcomeFace(card, fi); if (outc.length) rec.subject = (rec.subject || []).concat(outc);
       const req = requirementFace(card, fi); if (req.length) rec.subject = (rec.subject || []).concat(req);
       const joined = joinedFace(card, fi); if (joined.length) rec.subject = (rec.subject || []).concat(joined);
       const ifs = triggerIfFace(card, fi); if (ifs.length) rec.subject = (rec.subject || []).concat(ifs);
