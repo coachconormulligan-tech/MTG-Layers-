@@ -225,6 +225,8 @@ function sentenceParts(text) {
     while ((w = word.exec(seg))) {
       const lw = w[0].toLowerCase(), a = from + w.index, b = a + w[0].length;
       if (P_COLORS.includes(lw)) parts.push({ k: 'color', what: w[0], a, b, to: _other(P_COLORS, lower) || 'white' });
+      // ("It's an Aura enchantment with enchant creature you control": the two words and the enchant ability go together, CR 303.4a; no other word fits there.)
+      else if (/^(?:Aura )?enchantment with enchant\b/.test(text.slice(a)) && /\bAura (?:enchantment )?$/.test(text.slice(0, a) + (w[0] === 'Aura' ? 'Aura ' : ''))) continue;
       else if (P_CARD_TYPES.includes(lw)) parts.push({ k: 'card type', what: w[0], a, b, to: _other(['enchantment', 'artifact', 'planeswalker'], lower) });
       else if (/^[A-Z]/.test(w[0]) && a > 0) {
         const kind = _subtypeOf(w[0]) || _subtypeOf(w[0].replace(/s$/, ''));
@@ -443,6 +445,8 @@ function layerWords(text, ctx, star) {
   const hv = hm.search(L_VERB);
   const htail = hv >= 0 ? hm.slice(hv) : hm;
   if (/^\s*as an additional cost\b/.test(low)) return { allow: new Set(), demand: new Set() };
+  // ("Overload {4}{U}{U}", "Awaken 4\u2014{6}{R}", "Level up {1}": a line that is a keyword and its cost gives nobody that keyword.)
+  const ownLine = /^\s*[a-z' -]+?(?: \d+)?(?:\u2014| )(?:\{[^}]+\})+\s*\.?\s*$/.test(low);
   const v = ml.search(L_VERB);
   const tail = v >= 0 ? ml.slice(v) : ml;
   const tailRaw = v >= 0 ? m.slice(v) : m;
@@ -457,7 +461,7 @@ function layerWords(text, ctx, star) {
       (tailRaw.match(/\b[A-Z][\w'-]*(?:\s[A-Z][\w'-]*)?/g) || []).some(w => _isSubtypeWord(w) || w.split(' ').some(_isSubtypeWord))) allow.add('4');
   if (L_COLOR.test(tail.replace(/\b(?:protection|hexproof) from\b[^,.]*/g, '').replace(/\bfrom (?:white|blue|black|red|green|\w+ colou?rs?)\b/g, ''))) allow.add('5');
   if (/\b(?:gains?|gain|ha(?:s|ve)|loses?|lose|can't|cannot|doesn't|don't|must|with|without|attacks?|blocks?|blocked|goad(?:ed|s)?|suspect(?:ed|s)?|detain(?:ed|s)?|protection|able|phases?|untaps?|abilit(?:y|ies)|target|cast|activate|tap)\b/.test(tail) ||
-      /["\u201c]/.test(m) || tail.split(/[^a-z' -]+/).some(w => w.trim() && KEYWORD_SET.has(w.trim()))) allow.add('6');
+      /["\u201c]/.test(m) || tail.split(/[^a-z' -]+/).some((w, i) => w.trim() && KEYWORD_SET.has(w.trim()) && !(i === 0 && ownLine))) allow.add('6');
   const powerWords = /\b(?:power|toughness)\b/.test(low);
   // Words that define power or toughness are a CDA, layer 7a only, or not, layer 7b only (CR 604.3a):
   // a CDA is (2) printed on the card, given to a token by the effect that created it, or acquired by
@@ -1492,6 +1496,8 @@ function amountSetup(text, shortName, ownCard) {
       });
     }
   }
+  // "For each other attacking Pirate": everybody the board has or was given attacks. "Defending player controls": the card itself attacks.
+  const fights = ownCard && (/\battacking\b/i.test(A) ? 'attacking' : /\bdefending player\b/i.test(A) ? 'defended' : null);
   if (ownCard) {
     // (Named only when it put something on the board or in a graveyard.)
     const size = () => Battlefield.permanents.length + Battlefield.players.reduce((n, pl) => n + (pl.graveyard || []).length, 0);
@@ -1501,6 +1507,10 @@ function amountSetup(text, shortName, ownCard) {
   late.push((p) => { if (Battlefield.effects.some(e => e.sourceId === p.id && e.params && e.params.byHandCount)) { Battlefield.setCDAValue(p.id, 2); what.includes('a count of 2 typed in') || what.push('a count of 2 typed in'); } });
   const run = (fns, p) => { for (const f of fns) f(p); Battlefield._invalidate(); };
   // (A spell counts as it resolves, CR 608.2h: one already cast is cast into the board the steps make, _castInto.)
+  if (fights) {
+    what.push(fights === 'attacking' ? 'your creatures attacking' : 'the card attacking');
+    early.push((card) => { for (const p of fights === 'attacking' ? Battlefield.permanents.slice() : [card]) if (p.id === card.id || (p.controller === card.controller && (p.printedTypes || []).includes('Creature'))) attackWith(p.id); });
+  }
   const setup = (p) => { setup.early(p); run(late, p); };
   setup.early = (card) => { run(early, card); _castInto(); };
   setup.late = (p) => run(late, p);
@@ -2023,6 +2033,12 @@ function _condGraveyardCards(Q) {
   }
   return cards;
 }
+// Only the player whose turn it is attacks (Battlefield.toggleAttacking): the turn is the attacker's controller's.
+function attackWith(id) {
+  const ctl = (Battlefield.getPermById(id) || {}).controller || 'player_0';
+  if (!(Battlefield.players.find(pl => pl.id === ctl).gameState || {}).isYourTurn) Battlefield.setTurnPlayer(ctl);
+  return (Battlefield.getPermById(id).traits || []).includes('Attacking') || Battlefield.toggleAttacking(id);
+}
 function conditionSetup(text, shortName, ownCard, att, member) {
   const sc = _selfCondition(text);
   if (!sc) return null;
@@ -2030,12 +2046,6 @@ function conditionSetup(text, shortName, ownCard, att, member) {
   const gs = (id) => (Battlefield.players.find(pl => pl.id === id) || {}).gameState || {};
   const me = new RegExp("^(?:" + (att || member ? '' : 'it|') + "this \\w+|" + _reEsc(shortName || 'this') + ")(?:'s|\\s+is)?\\s*", 'i');
   const held = /^(?:it|(?:enchanted|equipped|fortified) \w+)(?:'s|\s+is)?\s*/i;
-  // Only the player whose turn it is attacks (Battlefield.toggleAttacking): the turn is the attacker's controller's.
-  const attackWith = (id) => {
-    const ctl = (Battlefield.getPermById(id) || {}).controller || 'player_0';
-    if (!(Battlefield.players.find(pl => pl.id === ctl).gameState || {}).isYourTurn) Battlefield.setTurnPlayer(ctl);
-    return (Battlefield.getPermById(id).traits || []).includes('Attacking') || Battlefield.toggleAttacking(id);
-  };
   const steps = [], what = [];
   // [order, what, fn(card) -> false when the board refused it]: whose turn first, then the rest.
   const read = (c) => {
@@ -2323,7 +2333,7 @@ function subjectFace(card, faceIndex) {
   subjectCardNames = [shortName, (_resolveCardFace(card, faceIndex).name || '').toLowerCase()];
   // Cheap look before any parsing: is there a group subject anywhere, or (on a permanent) the card itself?
   const hasSubject = (t) => { const { m, clauses } = subjectClauses(t); return clauses.some(c => subjectParts(t, m, c.a, c.v)) || (!noSelf && (!!selfHead(t, true) || !!selfAfterGroup(t))); };
-  if (!splitSentences(W).some(s => hasSubject(s.text) || hasSubject(s.text.replace(/^[^:"]*:\s*/, '')))) return out;
+  if (!splitSentences(W).some(s => hasSubject(s.text) || hasSubject(s.text.replace(/^[^:"]*:\s*/, '')) || hasSubject(s.text.replace(/^(?:[^\n\u2014"]{1,40}\u2014 )?(?:when(?:ever)?|at)\b.*?,\s*(?=(?:it|this|until|if)\b)/i, '')))) return out;
   // sigOf(t, setup): setup(perm) is run on the spell, permanent or fired ability before the board
   // is read. A sentence that reaches nobody is judged again with each thing the site asks about
   // the card answered Yes (kicked, "{G} was spent", "if you do"), one at a time and then all at
@@ -3144,6 +3154,66 @@ const OUTCOMES = [
       if (other != null) return after.get(other).name + ' changes unpicked';
       return /\bunder your control\b/i.test(m[0]) && picked.some(id => before.get(id).controller !== 'player_0') ? "an opponent's is offered" : true;
     } },
+  // "Is every creature type" (Runed Stalactite), "gains all creature types": all of them, and the ones it had.
+  { what: 'every creature type', re: /(?:\b(?:is|are|gains?|have|has|becomes?) |\band )(?:every|all) creature types?\b/i,
+    // (Omo's creature with the counter her text names, Undercover Skrull's two creature cards in your graveyard.)
+    setUp: (m) => {
+      const counter = /with an? ([\w-]+) counter on it is every/i.exec(m.input);
+      if (counter) for (const id of witnessIds) Battlefield.addCounter(id, counter[1].toLowerCase());
+      if (/in your graveyard/i.test(m.input)) Battlefield.players[0].graveyard = [1, 2].map(i => ({ name: 'Dead ' + i, type_line: 'Creature', mana_cost: '{1}', oracle_text: '', id: 'dead' + i }));
+    },
+    holds: ({ before, after }) => {
+      const all = [...TypeCatalog.officialCreatureTypes].length, has = [...after.values()].filter(st => st && st.subtypes.filter(t => TypeCatalog.officialCreatureTypes.has(t)).length >= all);
+      const lost = [...after.keys()].find(id => before.get(id) && after.get(id) && after.get(id).types.includes('Creature') && before.get(id).subtypes.some(t => !after.get(id).subtypes.includes(t)));
+      return !has.length ? 'no permanent has every creature type' : lost != null ? after.get(lost).name + ' loses a type it had' : true;
+    } },
+  // "Can't be turned face up" (Unable to Scream, Karlov Watchdog), "can't transform" (Immerwolf): the control is refused for a face-down permanent, a Werewolf.
+  { what: "can't be turned over", re: /\bcan't (be turned face up|transform)\b/i,
+    setUp: (m, c) => {
+      for (const side of [0, 1]) {
+        const p = Battlefield.addPermanent(witnessCard(['Howler', 'Creature \u2014 Werewolf', ['R'], ''], side), { suppressPrompt: true, controller: Battlefield.players[side].id, owner: Battlefield.players[side].id });
+        witnessIds.push(p.id);
+      }
+      for (const id of [witnessIds[0], witnessIds[W_N]]) Battlefield.setFaceDown(id, 'manifest');
+      if ((c.printedSubtypes || []).includes('Aura')) Battlefield.setTarget(c.id, witnessIds[0]);
+    },
+    holds: ({ before, after, m }) => {
+      const how = /up$/i.test(m[1]) ? 'up' : 'transform', stopped = [...after.keys()].filter(id => (after.get(id)?.cantTurn || []).some(e => e.how === how));
+      if (!stopped.length) return 'nothing is refused';
+      return [...before.values()].some(st => (st.cantTurn || []).length) ? 'refused without the sentence' : true;
+    } },
+  // A card another card puts there as something else is picked, and is what the words say it is: face down "a Forest land" (Yedora), "2/2 Cyberman artifact
+  // creatures" (Cybership); "a Treasure artifact with …" (Vraska, the Silencer), "a Skeleton in addition to its other types and has no abilities"
+  // (Xu-Ifit); assimilated, what the reminder text says. (Not with quoted abilities: Magar's card stays the player's to put there.)
+  { what: 'put there face down as something else', firedOnly: true,
+    re: /\b(?:return|put)\b[^.]*?\b(?:on)?to the battlefield\b[^.]*?\bface down\b[^.]*\. (?:It's|They're) (?:an? )?(?:(\d+)\/(\d+) )?([^."]+?)\./i,
+    holds: ({ before, after, m, picked }) => {
+      if (!picked.length) return 'no pick stands for it';
+      for (const id of picked) {
+        const st = after.get(id), are = [...st.types, ...st.subtypes].map(w => w.toLowerCase()).sort().join(' '), said = m[3].toLowerCase().split(/\s+/).map(w => w.replace(/s$/, '')).sort().join(' ');
+        if (!st.isFaceDown) return after.get(id).name + ' is not turned face down';
+        if (are !== said) return `it is ${are || 'nothing'}, not ${said}`;
+        if (m[1] ? !(st.power >= +m[1] && st.toughness >= +m[2]) : st.types.includes('Creature')) return `it is ${st.power}/${st.toughness}`;
+      }
+      const other = [...after.keys()].find(id => !picked.includes(id) && after.get(id)?.isFaceDown && !before.get(id)?.isFaceDown);
+      return other != null ? after.get(other).name + ' is turned face down unpicked' : true;
+    } },
+  { what: 'assimilated', firedOnly: true, re: /\bassimilates?\b[^.]*\./i,
+    holds: ({ after, picked, row }) => {
+      const its = /\bIt's an? (\S+) (\w+) creature and loses all other creature types\b/.exec(row.isSpell ? (row.scryfallData || {}).oracle_text : (Battlefield.getPermById(row.abilitySourceId)?.scryfallData || {}).oracle_text);
+      if (!picked.length) return 'no pick stands for it';
+      const st = picked.map(id => after.get(id)).find(st => st.subtypes.filter(t => TypeCatalog.isCreatureType(t)).join() !== its[1] || !st.types.map(t => t.toLowerCase()).includes(its[2]));
+      return st ? `${st.name} is ${[...st.types, ...st.subtypes].join(' ')}` : true;
+    } },
+  { what: 'a card put there is something else', firedOnly: true,
+    re: /\b(?:return|put)\b (?!it\b|this card\b|them\b)[^."]*?\bcard\b[^."]*?\b(?:on)?to the battlefield\b(?![^.]*\bface down\b)[^."]*\. It's (an? [^."]+)/i,
+    holds: ({ after, m, picked }) => {
+      if (!picked.length) return 'no pick stands for it';
+      const words = (m[1].split(/ in addition | with /)[0].match(/\b[A-Z][\w'-]+/g) || []), st = after.get(picked[0]);
+      const not = words.find(w => !st.subtypes.includes(w));
+      if (not) return `it is no ${not}`;
+      return /\bhas no abilities\b/.test(m[1]) && st.abilities.length ? 'it has abilities' : true;
+    } },
   // "When Enduring Innocence dies, if it was a creature, return it to the battlefield under its owner's control. It's an enchantment": the card, alone.
   { what: 'the card returns as something else', firedOnly: true,
     re: /\breturn (?:it|them|this card) to the battlefield\b(?![^.]*\bface down\b)[^.]*\.\s+(?:It's|They're|He's|She's) an? (?:(enchantment|artifact|land)|((?:[A-Z][\w'-]+ ?)+))/, 
@@ -3264,13 +3334,18 @@ function outcomeFace(card, faceIndex) {
    "Target creature blocks target creature this turn if able" (Hunt Down), "This creature attacks that player this combat if able" (Ruhan),
    "That land doesn't untap …" (Vorinclex): a spell or fired ability with such a sentence must, once the site's own pickers have each been
    given something they list, leave some permanent with the rule, in words that name everyone ("Blocks Hill Giant if able"). The kind of
-   rule is read off the sentence's own verb. */
-const RULE_SENTENCE = /\b(attacks? or blocks?|attacks?|blocks?|must be blocked)\b([^.\n"]*?) if able\b|\b(doesn't|don't) untap during\b/i;
+   rule is read off the sentence's own verb. So are "can block only creatures with flying" (Dense Canopy) and what others are allowed: "can attack as
+   though it didn't have defender" (Assault Formation), "can be blocked as though they didn't have plainswalk" (Great Wall), printed ones too. */
+const RULE_SENTENCE = /\b(attacks? or blocks?|attacks?|blocks?|must be blocked)\b([^.\n"]*?) if able\b|\b(doesn't|don't) untap during\b|\bcan (?:(block only)\b|(attack|block|be blocked)\b[^.\n"]*? as though )/i;
+const PERMISSION = /\bcan (?:block only\b|(?:attack|block|be blocked)\b[^.\n"]*? as though )/i;
 // (Dread Wight's lasts "for as long as it has a paralyzation counter on it", which is put on by hand.)
 const RULE_NOT_ONE = /\btokens?\b|^if [^,]*\battacks?,|\bchosen creatures\b|\bthis way\b|\bfor as long as it has an? [\w-]+ counter on it\b/i;
 function requirementFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
   if (!RULE_SENTENCE.test(W)) return out;
+  // (One that the words ask for: "target creature with defender", "Wall creatures", "creatures with landwalk abilities".)
+  const asks = W.match(/\b(?:with|has) (defender|(?:[a-z]+)walk)\b/i), wall = /\bWall\b/.test(W), wasExtra = extraW;
+  if (PERMISSION.test(W) && (asks || wall)) extraW = [['Asked for', wall ? 'Creature \u2014 Wall' : 'Creature \u2014 Human', ['W'], capitalizeFirst(asks ? asks[1].toLowerCase().replace(/^landwalk$/, 'islandwalk') : 'defender')]];
   const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
   witnessBoard = true;
   try {
@@ -3288,8 +3363,11 @@ function requirementFace(card, faceIndex) {
       if (c && !isSpell) {
         if (/\bremains tapped\b/i.test(text)) c.tapped = true;
         if (/\b(?:enchanted|equipped) creature\b/i.test(text)) { try { (c.printedSubtypes || []).includes('Aura') ? Battlefield.setTarget(c.id, witnessIds[0]) : Battlefield.applyEquipAttachment(c.id, Battlefield.extractActivatedAbilities(c.printedAbilities || []).find(x => x.isEquip || /^equip/i.test(x.fullText || '')).index, witnessIds[0]); } catch (e) { /* It stays off. */ } }
+        if (extraW.length && /\b(?:enchanted|equipped) (?:creature|Wall)\b/i.test(text)) { const on = witnessIds[W_CARDS.length]; (c.printedSubtypes || []).includes('Aura') ? Battlefield.setTarget(c.id, on) : Battlefield.applyEquipAttachment(c.id, Battlefield.extractActivatedAbilities(c.printedAbilities || []).find(a => a.isEquip).index, on); }
         if (/\bblocked this creature\b/i.test(text)) { mark(c.id, 'Attacking'); mark(witnessIds[W_N], 'Blocking'); Battlefield.getPermById(witnessIds[W_N]).blockingId = c.id; }
       }
+      if (/^tapped creatures\b/im.test(text)) Battlefield.toggleTapped(witnessIds[0]);
+      if (/^modified creatures\b/im.test(text)) Battlefield.addCounter(witnessIds[0], '+1/+1', 1);
       if (/\b5 or less life\b/i.test(text)) Battlefield.players[0].gameState.currentLife = 5;
       if (/\bin your graveyard\b/i.test(text)) Battlefield.players[0].graveyard.push(..._condGraveyardCards('two or more instant and/or sorcery cards') || []);
       for (const p of Battlefield.permanents) if (p._firedAtGraveyards) p._firedAtGraveyards = _snapshotGraveyards();
@@ -3300,7 +3378,7 @@ function requirementFace(card, faceIndex) {
       for (const sent of text.split(/(?<=\.)\s+|\n/)) {
         const m = !/"/.test(sent) && sent.match(RULE_SENTENCE);
         if (!m || RULE_NOT_ONE.test(sent)) continue;
-        const kind = m[3] ? /^doesn't untap\b/i : /^must/i.test(m[1]) ? /^must be blocked\b/i : /\bor\b/.test(m[1]) ? /^attacks or blocks\b/i : /^a/i.test(m[1]) ? /^attacks\b/i : /^blocks\b/i;
+        const kind = m[4] ? /^can block only\b/i : m[5] ? new RegExp('^can ' + m[5] + '\\b.* as though\\b', 'i') : m[3] ? /^doesn't untap\b/i : /^must/i.test(m[1]) ? /^must be blocked\b/i : /\bor\b/.test(m[1]) ? /^attacks or blocks\b/i : /^a/i.test(m[1]) ? /^attacks\b/i : /^blocks\b/i;
         const hit = (got.rules || []).filter(t => kind.test(t));
         const bad = hit.find(t => /\b(?:target|that|chosen|picked)\b/i.test(t));
         out.push({ ctx, text: sent, rows: [{ k: 'requirement', what: m[0], verdict: bad ? 'elsewhere' : hit.length ? 'ok' : got.empty ? 'inert' : 'nobody', hit: bad || (hit.length ? hit[0] : got.empty ? 'no permanent here can be picked' : 'nobody has the rule') }] });
@@ -3318,12 +3396,17 @@ function requirementFace(card, faceIndex) {
       const base = addCard(withOracle(card, faceIndex, W), faceIndex, false);
       setUp(W, base);
       const states = Battlefield.getAllFinalStates(), abs = (states.get(base.id) || {}).abilities || [];
+      // (What the card itself is allowed stays its rules text.)
+      for (const line of W.split('\n')) {
+        if (!PERMISSION.test(line) || /^(?:when|whenever|at)\b|^[^"]*?:|\u2014|\bthis (?:creature|card)\b|"/i.test(line)) continue;
+        judge('static', line, read(base));
+      }
       for (const [kind, ab] of [...Battlefield.extractTriggeredAbilities(abs).map(a => ['trigger', a]), ...Battlefield.extractActivatedAbilities(abs).map(a => ['activated', a])]) {
         for (const unit of ab.options || [ab.effectText]) if (unit && RULE_SENTENCE.test(unit)) judge(kind, unit, fireAbility(base, ab, kind, unit, states, null, read));
       }
     }
   } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'requirement', verdict: 'error', msg: String(e && e.message) }] }); }
-  finally { witnessBoard = false; }
+  finally { witnessBoard = false; extraW = wasExtra; }
   return out;
 }
 /* A quoted static ability given to permanents ('Commander creatures you own have "Creature tokens you control get +2/+2."', 'Equipped creature … has "Other
@@ -3391,6 +3474,71 @@ function quotedFace(card, faceIndex) {
       out.push({ ctx: 'static', text: line, rows: [row] });
     }
   }
+  return out;
+}
+
+/* Every keyword a sentence gives permanents ("has menace and mobilize X, where X is its power", "have outlast {2}") is given, with the number, cost
+   or words that belong to it. The names are Scryfall's catalog as saved with the card file, never the parser's list. */
+let _catalogNames = null;
+const KW_AMOUNT = /^(?:\s+(?:X, where X is [^,.;]+|X|\d+(?:\u2014.+)?|(?:\{[^}]+\})+|(?:for|with|over|onto|an?) .+)|\u2014.+)?$/i;
+function grantedKeywordFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [], tl = face.type_line || card.type_line || '';
+  if (!/\b(?:has|have|gains?|becomes?)\b/i.test(W) || /\bStickers\b/.test(tl)) return out;
+  if (!_catalogNames) _catalogNames = JSON.parse(readFile('tests/cards/type-catalogs.json')).catalogs['keyword-abilities'].map(n => n.toLowerCase())
+    .filter(n => !/^(?:max speed|protection|hexproof from|enchant)$/.test(n)).sort((a, b) => b.length - a.length);
+  const itemOf = (t) => { const k = _catalogNames.find(n => t.toLowerCase().startsWith(n) && KW_AMOUNT.test(t.slice(n.length))); return k ? t : null; };
+  // ("Create a … token. It gains haste" is about the token; "When you do" on the card waits for its ability to be fired.)
+  const given = (text) => {
+    const found = [];
+    text = text.replace(/(\bcreates?\b[^.\n]*\btokens?\b[^.\n]*\. )(?:it|they|those)\b[^.\n]*/gi, '$1').replace(/(^|[.\n] ?)When you do,[^.\n]*/g, '$1');
+    for (const s of text.replace(/"[^"]*"/g, '\u0001').split(/\n|(?<=[.;])\s+/)) {
+      const t = s.replace(/[.;]\s*$/, '').replace(/^(?:[A-Z][\w' ]*\u2014 )?(?:if|as long as|during|while|until|for as long as|when|whenever|at)\b[^,]*, /i, '').replace(/ (?:until|this turn|for as long as|as long as|if|unless)\b.*$/i, '');
+      // (A creature that has none of them, and a spell cast later, get nothing.)
+      if (/\b(?:doesn't|don't) have\b/i.test(t) || /^When you (?:next cast|spend)\b/i.test(s)) continue;
+      if (/\b(?:create|creates|tokens?|copy|copies|emblem|cards?|spells?|loses?|lose|perpetually|conjure|seek|choose|choice|chosen|instead|same is true|as though)\b|\u0001|\/\//i.test(t)) continue;
+      // ("becomes a … with base power and toughness 8/8, flying, and first strike", "a 3/3 creature with vigilance and all creature types")
+      const as = t.match(/\bbecomes? an? [^".]*? with (?:base power and toughness \d+\/\d+,? (?:and )?)?(?!base\b)([^"]+)$/i);
+      if (as) for (const item of as[1].split(/, (?:and )?| and (?!from\b)/)) {
+        const w = item.trim(), kw = /^(?:all creature types|protection from .+)$/i.test(w) ? w : itemOf(w);
+        if (!kw) break;
+        found.push([s, kw]);
+      }
+      const m = t.match(/^(.*?)\b(?:has|have|gains?) (.+)$/i);
+      if (!m || !/\b(?:creatures?|permanents?|lands?|artifacts?|enchantments?|equipment|auras?|vehicles?|planeswalkers?|it|they|[A-Z][a-z]+s?)\b/.test(m[1]) || /\b(?:you|player|opponent|opponents|players|that|who|if|when)$/i.test(m[1].trim())) continue;
+      for (const item of m[2].replace(/, where X is /g, '\u0002').split(/, (?:and )?| and /)) {
+        const kw = itemOf(item.replace('\u0002', ', where X is ').trim());
+        if (!kw) break;
+        found.push([s, kw]);
+      }
+    }
+    return found;
+  };
+  const judge = (ctx, text, perm) => {
+    const has = Battlefield.effects.filter(e => e.sourceId === perm.id || e.sourceId === perm.abilitySourceId).map(e => (String((e.params || {}).ability || '') + ((e.params || {}).xCount ? ', where X is the number of ' + e.params.xCount : '')).toLowerCase());
+    if (Battlefield.effects.some(e => (e.sourceId === perm.id || e.sourceId === perm.abilitySourceId) && (e.params || {}).gainsAllCreatureTypes)) has.push('all creature types');
+    for (const e of Battlefield.effects) if (e.sourceId === perm.id) has.push(...((e.params || {}).addAbilities || []).map(x => String(x).toLowerCase()));
+    const bare = (a) => a.toLowerCase().replace(/\bthis (?:card|creature)\b/g, 'it');
+    // (Suspend is a card's in exile, CR 702.62a: whatever gives it must reach no permanent - Epochrasite, Jhoira.)
+    if (/\bgains? suspend\b/i.test(text)) out.push({ ctx, text, rows: [{ k: 'granted keyword', what: 'suspend, for a card in exile', verdict: has.includes('suspend') ? 'elsewhere' : 'ok', hit: has.includes('suspend') ? 'a permanent is given it' : '' }] });
+    for (const [s, kw] of given(text)) {
+      if (kw.toLowerCase() === 'suspend') continue;
+      const ok = has.some(a => bare(a) === bare(kw)), part = !ok && has.find(a => a && kw.toLowerCase().startsWith(a));
+      out.push({ ctx, text: s, rows: [{ k: 'granted keyword', what: kw, verdict: ok ? 'ok' : 'nobody', hit: ok ? '' : part ? `only "${part}" is given` : 'no effect gives it' }] });
+    }
+  };
+  witnessBoard = true;
+  try {
+    if (/\b(?:Instant|Sorcery)\b/.test(tl)) { if (!/\n\s*\u2022/.test(W)) judge('spell', W, addCard(withOracle(card, faceIndex, W), faceIndex, true)); }
+    else {
+      const base = addCard(withOracle(card, faceIndex, W), faceIndex, false);
+      const lines = W.split('\n').filter(l => !/^(?:when|whenever|at)\b|^[^"]*?:|^\W|^Visit|\u2014 (?:when|at|choose)|^LEVEL|^(?:[IVX]+(?:, )?)+ \u2014|^\d/i.test(l));
+      judge('static', lines.join('\n'), base);
+      const abs = (Battlefield.getAllFinalStates().get(base.id) || {}).abilities || [];
+      for (const [kind, ab] of [...Battlefield.extractTriggeredAbilities(abs).map(a => ['trigger', a]), ...Battlefield.extractActivatedAbilities(abs).map(a => ['activated', a])])
+        for (const unit of ab.options || [ab.effectText]) if (unit && !/^[^:"]*\bwhen(?:ever)? you cast [^,]*\b(?:instant|sorcery)\b/i.test(ab.fullText || '') && !/\u2022/.test(unit)) fireAbility(base, ab, kind, unit, Battlefield.getAllFinalStates(), null, (c) => judge(kind, unit, c || base));
+    }
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'granted keyword', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
   return out;
 }
 
@@ -5207,6 +5355,7 @@ function countsFace(card, faceIndex) {
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
       const quoted = quotedFace(card, fi); if (quoted.length) rec.subject = (rec.subject || []).concat(quoted);
+      const gkw = grantedKeywordFace(card, fi); if (gkw.length) rec.subject = (rec.subject || []).concat(gkw);
       const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
       const though = asThoughFace(card, fi); if (though.length) rec.subject = (rec.subject || []).concat(though);
       const after = laterFace(card, fi); if (after.length) rec.subject = (rec.subject || []).concat(after);

@@ -1,0 +1,40 @@
+{
+ "name": "Staff of the Ages — creatures with landwalk abilities can be blocked",
+ "notes": "Neither the rule nor 'with landwalk abilities' was read.",
+ "steps": [
+  {
+   "add": "Bog Wraith",
+   "as": "b"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "c"
+  },
+  {
+   "add": "Staff of the Ages",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bog Wraith",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can be blocked as though it didn't have landwalk abilities"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can be blocked as though it didn't have landwalk abilities"
+     ]
+    }
+   }
+  }
+ ]
+}

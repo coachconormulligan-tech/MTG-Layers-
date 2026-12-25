@@ -1,0 +1,38 @@
+{
+ "name": "Xu-Ifit: the creature returned is a Skeleton besides and has no abilities",
+ "notes": "'… and has no abilities' was dropped.",
+ "steps": [
+  {
+   "add": "Xu-Ifit, Osteoharmonist",
+   "as": "y"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "b"
+  },
+  {
+   "fire": "@y",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "subtypes": [
+     "Angel",
+     "Skeleton"
+    ],
+    "abilities": []
+   }
+  }
+ ]
+}

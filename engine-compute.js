@@ -184,12 +184,14 @@ function _permanentStates(allStates) {
 
 /* [KEY: FOR-EACH-COMPUTE]  —  Auto-compute "for each" counts from battlefield state */
 function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
+  // (What a quoted static ability counts is counted for as long as a permanent has it, whatever gave it: Iron Man Armor.)
+  if (effect && effect.params && effect.params.carrierCount) return _countForEach(forEachDesc, allStates, selfState, effect);
   return _asItResolved(effect, () => _countForEach(forEachDesc, allStates, selfState, effect));
 }
 function _countForEach(forEachDesc, allStates, selfState, effect) {
   // An amount in a spell's or a fired ability's text is worked out once, as it resolves (CR 608.2h): on the board it was cast or fired on,
   // not on what entered or changed since (Might of the Masses, Overwhelming Stampede). Blockers come after the spell (Barreling Attack).
-  const kept = effect && effect.isSpellEffect && !/\bblocking\b/i.test(forEachDesc)
+  const kept = effect && effect.isSpellEffect && !(effect.params && effect.params.carrierCount) && !/\bblocking\b/i.test(forEachDesc)
     ? _resolutionStates(effect) : null;
   if (kept && kept.size) {
     allStates = kept;
@@ -755,7 +757,7 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
     const withMatch = qDesc.match(/^(.+?)\s+(?:on the battlefield\s+|you control\s+|your opponents control\s+)?with\s+([a-z ,/]+)$/);
     if (withMatch) {
       const kws = withMatch[2].split(/\s*,\s*(?:(?:and\/)?or\s+)?|\s+and\/or\s+|\s+or\s+/).filter(Boolean);
-      if (kws.length && kws.every(k => _COUNT_FILTER_KEYWORDS.has(k))) { qDesc = withMatch[1]; withKeywords = kws; }
+      if (kws.length && kws.every(k => KEYWORD_SET.has(k))) { qDesc = withMatch[1]; withKeywords = kws; }
     }
     const qWords = qDesc.split(/\s+/);
     const head = qWords[qWords.length - 1];
@@ -824,7 +826,7 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
   // "[other] creature you control with a +1/+1 counter on it" (High Sentinels of Arashin), "permanent you
   // control with an everything counter on it": the members of the group that have such a counter, not the
   // counters on the source (which the "+1/+1 counters on it" reading below would count).
-  const withCounterMatch = desc.match(/^(.+?)\s+with\s+(?:an?|one or more)\s+(?:([+-]\d+\/[+-]\d+|[a-z]+)\s+)?counters?\s+on\s+(?:it|them)$/);
+  const withCounterMatch = desc.match(/^(.+?)\s+with\s+(?!no\b)(?:(?:an?|one or more)\s+)?(?:([+-]\d+\/[+-]\d+|[a-z]+)\s+)?counters?\s+on\s+(?:it|them)$/);
   const withCounterGroup = withCounterMatch && _countGroupReader(withCounterMatch[1]);
   if (withCounterGroup) {
     const kind = withCounterMatch[2];
@@ -1103,7 +1105,7 @@ function _countGroupReaderUncached(t) {
   const kw = rest.match(/\swith ([a-z ,/]+?)\s*$/);
   if (kw) {
     const kws = kw[1].split(/\s*,\s*(?:(?:and\/)?or\s+)?|\s+and\/or\s+|\s+or\s+/).filter(Boolean);
-    if (!kws.every(k => _COUNT_FILTER_KEYWORDS.has(k))) return null;
+    if (!kws.every(k => KEYWORD_SET.has(k))) return null;
     rest = rest.slice(0, kw.index) + ' ';
   }
   const known = (w) => {
@@ -1118,14 +1120,6 @@ function _countGroupReaderUncached(t) {
   if (!g || !g.fn || g.isSelf || g.needsTargetSelection || g.isTargeted) return null;
   return g;
 }
-
-// Keywords a count may ask for with "with <keyword>" (as in buildAppliesToFromText's filters).
-const _COUNT_FILTER_KEYWORDS = new Set([
-  'flying', 'first strike', 'double strike', 'deathtouch', 'haste', 'hexproof', 'indestructible',
-  'lifelink', 'menace', 'reach', 'trample', 'vigilance', 'flash', 'defender', 'fear', 'intimidate',
-  'shroud', 'wither', 'infect', 'prowess', 'shadow', 'horsemanship', 'flanking', 'banding',
-  'undying', 'persist', 'skulk', 'changeling', 'ward', 'toxic',
-]);
 
 const _ZONE_CLAUSE_TYPE_WORDS = {
   artifact: 'Artifact', creature: 'Creature', enchantment: 'Enchantment',
@@ -1254,7 +1248,7 @@ const _PERMANENT_CARD_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 
    reads the board as it resolves), else as they are now. One { id, graveyard } per player. */
 function _graveyardsFor(effect) {
   const src = effect && effect.sourceId ? Battlefield.getPermById(effect.sourceId) : null;
-  if (src && Array.isArray(src._firedAtGraveyards)) {
+  if (src && Array.isArray(src._firedAtGraveyards) && !(effect.params && effect.params.carrierCount)) {
     return Battlefield.players.map(p => {
       const snap = src._firedAtGraveyards.find(g => g.id === p.id);
       return { id: p.id, graveyard: snap ? snap.graveyard : (p.graveyard || []) };
@@ -1267,7 +1261,7 @@ function _graveyardsFor(effect) {
    to what a count or condition reads of it. */
 function _snapshotGraveyards() {
   if (!Array.isArray(Battlefield.players)) return null;
-  const keep = ['name', 'type_line', 'mana_cost', 'cmc', 'colors', 'oracle_text', 'keywords', 'layout'];
+  const keep = ['name', 'type_line', 'mana_cost', 'cmc', 'colors', 'oracle_text', 'keywords', 'layout', 'power', 'toughness', 'stickers'];
   const slim = (c) => {
     const o = {};
     for (const k of keep) if (c[k] !== undefined) o[k] = c[k];

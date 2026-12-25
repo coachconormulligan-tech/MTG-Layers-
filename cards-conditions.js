@@ -133,6 +133,10 @@ function _readControls(ct, srcId, selfId, bearer) {
 const BOARD_CONDITION_PARSERS = [
   _readControls,
 
+  // "Enter as a copy of …. If you do, it gains haste" (The Fourteenth Doctor): its own effect, kept beside the copied card's (_withCopy).
+  (ct, srcId) => ct !== 'this card is a copy' ? null
+    : Object.assign((state, allStates) => { const s = allStates && allStates.get(srcId); return !!(s && s.copied && s.copied.entered); }, { _whileCopy: true }),
+
   // "the number of permanents is odd" (Chaos Moon).
   (ct) => {
     const m = ct.match(/^the number of (\w+) is (odd|even)$/), group = m && _conditionGroup(m[1].replace(/s$/, ''), null);

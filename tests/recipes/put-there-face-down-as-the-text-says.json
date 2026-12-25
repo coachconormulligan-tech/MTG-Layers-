@@ -1,0 +1,56 @@
+{
+ "name": "Cybership: the cards put there face down are 2/2 Cyberman artifact creatures",
+ "notes": "Up to two picks, as two cards are put there.",
+ "steps": [
+  {
+   "add": "Cybership",
+   "as": "y"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "b"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@f",
+    0,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "subtypes": [
+     "Cyberman"
+    ],
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "subtypes": [
+     "Thopter"
+    ],
+    "power": 0
+   }
+  }
+ ]
+}

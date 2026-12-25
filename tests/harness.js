@@ -68,6 +68,7 @@ function _summarizeState(st) {
   if (st.cantHave && st.cantHave.length) s.cantHave = st.cantHave.map(e => e.ability === null ? 'abilities' : e.ability);
   if (st.cantHaveCounters && st.cantHaveCounters.length) s.cantHaveCounters = st.cantHaveCounters.map(e => e.kind);
   if (st.cantUntap && st.cantUntap.length) s.cantUntap = st.cantUntap.map(e => e.by);
+  if (st.cantTurn && st.cantTurn.length) s.cantTurn = st.cantTurn.map(e => e.how + ': ' + e.by);
   if (st.traits && st.traits.length) s.traits = st.traits.slice();
   return s;
 }
@@ -481,6 +482,7 @@ function buildFromRecipe(recipe, cards) {
         : Battlefield.addActivatedAbility(id, ab.index, effectText, ab.fullText, states);
       // (fireTriggeredAbility: Exchange of Words, Gilded Drake.)
       if (isTrigger && ret) Battlefield.injectTriggeredExchange(ret, id, effectText);
+      if (isTrigger && ret) Battlefield.injectTriggeredBecomesLand(ret, id, effectText);   // (Princess Yue; a card that returns itself.)
       if (step.as && ret && ret.id) alias[step.as] = ret.id;
       if (step.asEach) {
         const made = Battlefield.permanents.filter(p => !before.has(p.id) && p.isManualEffect).map(p => p.id);

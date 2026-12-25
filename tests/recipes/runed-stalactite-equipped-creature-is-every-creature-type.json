@@ -1,0 +1,50 @@
+{
+  "name": "Runed Stalactite — equipped creature is every creature type",
+  "notes": "'Equipped creature gets +1/+1 and is every creature type.' parsed the 'is every creature type' clause as a set-types effect with an empty subtype list, which wiped the equipped creature's creature types instead of making it every creature type. Grizzly Bears A wears the Stalactite: 3/3, every creature type, still a Bear. Grizzly Bears B is the unequipped control.",
+  "steps": [
+    {
+      "add": "Grizzly Bears",
+      "as": "bearsA"
+    },
+    {
+      "add": "Grizzly Bears",
+      "as": "bearsB"
+    },
+    {
+      "add": "Runed Stalactite",
+      "as": "stal"
+    },
+    {
+      "call": [
+        "setTarget",
+        "@stal",
+        "@bearsA"
+      ]
+    }
+  ],
+  "asserts": [
+    {
+      "perm": "Grizzly Bears A",
+      "final": {
+        "power": 3,
+        "toughness": 3,
+        "isAllCreatureTypes": true,
+        "subtypes": {
+          "$includes": [
+            "Bear"
+          ]
+        }
+      }
+    },
+    {
+      "perm": "Grizzly Bears B",
+      "final": {
+        "power": 2,
+        "toughness": 2,
+        "subtypes": [
+          "Bear"
+        ]
+      }
+    }
+  ]
+}

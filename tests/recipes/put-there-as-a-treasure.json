@@ -1,0 +1,39 @@
+{
+ "name": "Vraska, the Silencer: the creature put there is a Treasure artifact and no creature",
+ "notes": "'It's a Treasure artifact with \"…\" and it loses all other card types.'",
+ "steps": [
+  {
+   "add": "Vraska, the Silencer",
+   "as": "y"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Artifact"
+    ],
+    "subtypes": [
+     "Treasure"
+    ]
+   }
+  }
+ ]
+}

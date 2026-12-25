@@ -1,0 +1,41 @@
+{
+ "name": "The Master, Transcendent: the creature put there is a green 3/3 Mutant",
+ "notes": "The card was named with 'that was milled this turn', which no reader took.",
+ "steps": [
+  {
+   "add": "The Master, Transcendent",
+   "as": "y"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "b"
+  },
+  {
+   "fire": "@y",
+   "activated": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "subtypes": [
+     "Mutant"
+    ],
+    "colors": [
+     "G"
+    ],
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

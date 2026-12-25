@@ -68,6 +68,7 @@ def _catalogs():
             if not got[kind]:
                 raise ValueError('the %s catalog is empty' % kind)
             time.sleep(0.1)
+        got['keyword-abilities'] = sorted(json.loads(rules._curl('https://api.scryfall.com/catalog/keyword-abilities'))['data'])
         return got, None, True
     except (IOError, ValueError, KeyError) as e:
         if not os.path.exists(CATALOGS):
@@ -126,7 +127,7 @@ def _wrap(items, indent):
     return '\n'.join(lines)
 
 
-def data_with_lists(src, as_of, official, unofficial):
+def data_with_lists(src, as_of, official, unofficial, keywords=None):
     """data.js's text with its generated lists replaced."""
     def put(begin, end, body):
         nonlocal src
@@ -147,6 +148,8 @@ def data_with_lists(src, as_of, official, unofficial):
     put('  unofficialSubtypes: {\n', '\n  },', '\n'.join(short(k) for k in RULE))
     put('  officialCreatureTypes: new Set([\n', '\n  ]),', _wrap(sorted(official['creature']), '    '))
     put('  silverCreatureTypes: new Set([\n', '\n  ]),', _wrap(unofficial['creature'], '    '))
+    if keywords:
+        put('  keywordAbilities: [\n', '\n  ],', _wrap(keywords, '    '))
     return src
 
 
@@ -166,6 +169,8 @@ def update(engine, card_file, meta_file, allow_removals=False):
             notes.append(said)
         now = rules.site(engine)
         cards = _read_cards(card_file)
+        # (Keyword abilities are no subtypes; a name the catalog drops stays in the list, as cards still have it.)
+        keywords = sorted(set(catalogs.pop('keyword-abilities', [])) | set(re.findall(r'"((?:[^"\\]|\\.)*)"', src[src.index('  keywordAbilities: ['):].split('\n  ],')[0])))
         found = derive(engine, cards, catalogs, now['official'], as_of)
     except (IOError, ValueError, KeyError, AttributeError, RuntimeError) as e:
         return ['The update from Scryfall could not run: %s: %s' % (type(e).__name__, e)], notes, changed
@@ -197,13 +202,13 @@ def update(engine, card_file, meta_file, allow_removals=False):
         return problems + ['Nothing was written: the lists are as they were'], notes, set()
 
     with open(DATA, 'w', encoding='utf-8') as f:
-        f.write(data_with_lists(src, as_of, official, unofficial))
+        f.write(data_with_lists(src, as_of, official, unofficial, keywords))
     with open(FOUND, 'w', encoding='utf-8') as f:
         json.dump({'asOf': as_of, 'subtypes': official}, f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')
     if live:
         with open(CATALOGS, 'w', encoding='utf-8') as f:
-            json.dump({'fetched': time.strftime('%Y-%m-%d'), 'catalogs': catalogs}, f, ensure_ascii=False, indent=1, sort_keys=True)
+            json.dump({'fetched': time.strftime('%Y-%m-%d'), 'catalogs': dict(catalogs, **{'keyword-abilities': keywords})}, f, ensure_ascii=False, indent=1, sort_keys=True)
             f.write('\n')
     print("Subtype lists from Scryfall's data of %s: %s" % (
         as_of, ', '.join('%d %s' % (len(v), k) for k, v in sorted(official.items()))))

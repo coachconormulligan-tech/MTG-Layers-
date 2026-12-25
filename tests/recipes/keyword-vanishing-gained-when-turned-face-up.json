@@ -1,0 +1,27 @@
+{
+ "name": "Maelstrom Djinn gains vanishing as it is turned face up",
+ "notes": "'Put two time counters on it and it gains vanishing.'",
+ "steps": [
+  {
+   "add": "Maelstrom Djinn",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "trigger": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Maelstrom Djinn",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vanishing"
+     ]
+    }
+   }
+  }
+ ]
+}

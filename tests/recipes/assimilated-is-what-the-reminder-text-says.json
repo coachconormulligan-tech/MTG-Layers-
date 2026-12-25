@@ -1,0 +1,43 @@
+{
+ "name": "Death Is Irrelevant: the assimilated creature is a Borg artifact creature",
+ "notes": "Assimilate was read by nothing; what it makes the card comes from the reminder text.",
+ "steps": [
+  {
+   "add": "Death Is Irrelevant",
+   "as": "y"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature",
+     "Artifact"
+    ],
+    "subtypes": [
+     "Borg"
+    ],
+    "abilities": [
+     "Indestructible"
+    ]
+   }
+  }
+ ]
+}

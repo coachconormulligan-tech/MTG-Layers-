@@ -551,10 +551,14 @@
       "Defender",
       "{2}{U}{U}: Until end of turn, target creature you control gets +1/+0, gains \"Whenever this creature deals combat damage to a player, draw cards equal to its toughness,\" and can attack as though it didn't have defender.",
       "Whenever this creature deals combat damage to a player, draw cards equal to that creature's toughness"
+     ],
+     "traits": [
+      "Can attack as though it didn't have defender"
      ]
     },
     "changedBy": {
      "6": [
+      "The Pride of Hull Clade (activated)",
       "The Pride of Hull Clade (activated)"
      ],
      "7c": [
@@ -587,6 +591,7 @@
   "order": {
    "6": [
     "The Pride of Hull Clade",
+    "The Pride of Hull Clade (activated)",
     "The Pride of Hull Clade (activated)"
    ],
    "7c": [
@@ -622,6 +627,19 @@
     "target": "The Pride of Hull Clade",
     "params": {
      "ability": "Whenever this creature deals combat damage to a player, draw cards equal to that creature's toughness"
+    }
+   },
+   {
+    "source": "The Pride of Hull Clade (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "The Pride of Hull Clade",
+    "params": {
+     "ability": "Can attack as though it didn't have defender",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
     }
    }
   ]

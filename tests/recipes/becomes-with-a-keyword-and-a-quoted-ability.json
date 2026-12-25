@@ -1,0 +1,33 @@
+{
+ "name": "Iron Man Armor: a Construct with flying that counts artifacts",
+ "notes": "The quoted ability after 'with flying and' was dropped; what it counts is counted live.",
+ "steps": [
+  {
+   "add": "Iron Man Armor",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 2,
+   "as": "f"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Iron Man Armor",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

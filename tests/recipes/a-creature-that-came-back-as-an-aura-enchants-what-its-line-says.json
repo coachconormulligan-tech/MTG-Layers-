@@ -1,0 +1,44 @@
+{
+ "name": "Harold and Bob — back as an Aura, they can be put only on a Forest you control",
+ "notes": "The attach list of the card itself read no Enchant line, as none is printed, and offered every permanent.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Harold and Bob, First Numens",
+   "as": "h"
+  },
+  {
+   "fire": "@h",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Harold and Bob, First Numens",
+    "kind": "single"
+   },
+   "are": [
+    "Forest"
+   ]
+  }
+ ]
+}

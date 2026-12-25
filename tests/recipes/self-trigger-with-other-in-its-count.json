@@ -1,0 +1,31 @@
+{
+ "name": "Skanos Dragonheart — greatest power, a Dragon card in the graveyard",
+ "notes": "'Other Dragons' in the count kept the card itself out, and a fired ability did not see the power of graveyard cards.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "player_0",
+    "card:Shivan Dragon"
+   ]
+  },
+  {
+   "add": "Skanos Dragonheart",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Skanos Dragonheart",
+   "final": {
+    "power": 9,
+    "toughness": 9
+   }
+  }
+ ]
+}

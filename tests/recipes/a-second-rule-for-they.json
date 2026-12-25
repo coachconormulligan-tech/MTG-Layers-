@@ -1,0 +1,49 @@
+{
+ "name": "Varchild: Survivors can't block, and they can't attack you either",
+ "notes": "'and they can't attack you or planeswalkers you control' had no subject.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Survivor",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Varchild, Betrayer of Kjeldor",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Survivor",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block",
+      "Can't attack Player 1 or planeswalkers Player 1 controls"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -64,9 +64,50 @@ const TypeCatalog = {
         console.warn('TypeCatalog: Scryfall fetch failed for ' + key + ', using the rules\' lists.', e);
       }
     }));
+    try {
+      const res = await fetch('https://api.scryfall.com/catalog/keyword-abilities'), data = res.ok ? await res.json() : null;
+      if (data && Array.isArray(data.data) && addKeywordAbilities(data.data) && this.onTypesChanged) this.onTypesChanged([]);
+    } catch (e) { /* The list above stands. */ }
     this.loaded = this.creatureTypes.size > 0;
     return complete && this.loaded;
   },
+
+  /* [KEY: KEYWORD-ABILITIES] — every keyword ability, Scryfall's catalog of them (WRITTEN by `python3 tests/run.py --catalog`; init() adds what is newer). What
+     "has / gains <keyword>" gives (KEYWORD_LIST, cards-parser.js). */
+  keywordAbilities: [
+    "Absorb", "Affinity", "Affinitycycling", "Afflict", "Afterlife", "Aftermath", "Amplify",
+    "Annihilator", "Ascend", "Assist", "Augment", "Aura Swap", "Awaken", "Backup", "Banding",
+    "Bargain", "Basic landcycling", "Battle Cry", "Beam me up", "Bestow", "Blitz", "Bloodthirst",
+    "Boast", "Bushido", "Buyback", "Cascade", "Casualty", "Champion", "Changeling",
+    "Choose a background", "Cipher", "Cleave", "Commander ninjutsu", "Companion", "Compleated",
+    "Conspire", "Convoke", "Craft", "Crew", "Cumulative upkeep", "Cycling", "Dash", "Daybound",
+    "Deathtouch", "Decayed", "Defender", "Delve", "Demonstrate", "Desertwalk", "Dethrone",
+    "Devoid", "Devour", "Disguise", "Disturb", "Doctor's companion", "Double agenda",
+    "Double strike", "Double team", "Dredge", "Echo", "Embalm", "Emerge", "Enchant", "Encore",
+    "Enlist", "Entwine", "Epic", "Equip", "Escalate", "Escape", "Eternalize", "Evoke", "Evolve",
+    "Exalted", "Exhaust", "Exploit", "Extort", "Fabricate", "Fading", "Fear", "Firebending",
+    "First strike", "Flanking", "Flash", "Flashback", "Flying", "For Mirrodin!", "Forecast",
+    "Forestcycling", "Forestwalk", "Foretell", "Fortify", "Freerunning", "Frenzy",
+    "Friends forever", "Fuse", "Gift", "Graft", "Gravestorm", "Halflingcycling", "Harmonize",
+    "Haste", "Haunt", "Hexproof", "Hexproof from", "Hidden agenda", "Hideaway", "Horsemanship",
+    "Impending", "Improvise", "Increment", "Indestructible", "Infect", "Ingest", "Intensity",
+    "Intimidate", "Islandcycling", "Islandwalk", "Job select", "Jump-start", "Kicker",
+    "Landcycling", "Landwalk", "Legendary landwalk", "Level Up", "Lifelink", "Living metal",
+    "Living weapon", "Madness", "Max speed", "Mayhem", "Megamorph", "Melee", "Menace", "Mentor",
+    "Miracle", "Mobilize", "Modular", "More Than Meets the Eye", "Morph", "Mountaincycling",
+    "Mountainwalk", "Multikicker", "Mutate", "Myriad", "Nightbound", "Ninjutsu",
+    "Nonbasic landwalk", "Offering", "Offspring", "Outlast", "Overload", "Paradigm", "Partner",
+    "Partner with", "Persist", "Phasing", "Plainscycling", "Plainswalk", "Poisonous", "Power-up",
+    "Protection", "Prototype", "Provoke", "Prowess", "Prowl", "Rampage", "Ravenous", "Reach",
+    "Read Ahead", "Rebound", "Reconfigure", "Recover", "Reinforce", "Renown", "Replicate",
+    "Retrace", "Riot", "Ripple", "Saddle", "Scavenge", "Shadow", "Shroud", "Skulk",
+    "Slivercycling", "Sneak", "Solved", "Soulbond", "Soulshift", "Specialize", "Spectacle",
+    "Splice", "Split second", "Spree", "Squad", "Station", "Storied", "Storm", "Sunburst", "Surge",
+    "Suspend", "Swampcycling", "Swampwalk", "Teamwork", "Tiered", "Toxic", "Training", "Trample",
+    "Transfigure", "Transmute", "Tribute", "Typecycling", "Umbra armor", "Undaunted", "Undying",
+    "Unearth", "Unleash", "Vanishing", "Vigilance", "Ward", "Warp", "Web-slinging", "Wither",
+    "Wizardcycling"
+  ],
 
   // Map from card type name to the subtype category key
   // (Tribal is Kindred's old name, still on boards saved with it.)

@@ -434,9 +434,9 @@ function classifyAt(lower, idx, end, opts) {
   const untapRules = untapRulesOf(verbAfter, opts.plural);
   if (untapRules.length && (keepsTarget || !actionVerbs.length)) for (const r of untapRules) if (!reqRules.includes(r)) reqRules.push(r);
   if (!takesControl && !pronounEffect && !traitVerb && !attaches && !switchM && !switchOf && !doubleM && !doubleOf && !faceM && !phaseOut && !reqRules.length && (ONE_SHOT_VERBS.test(clauseBefore) || !CONTINUOUS_VERBS.test(verbAfter))) return { skip: 'one-shot-action' };
-  // "Target creature can't be blocked this turn" / "can't be regenerated" / "can attack as though
-  // it didn't have defender": a rule about the target, not a change to what it is. The site does
-  // not model these, so there is no targeted effect to expect.
+  // "Target creature can't be regenerated": a rule about the target, not a change to what it is. The
+  // site does not model these, so there is no targeted effect to expect. (It does keep "can attack as
+  // though it didn't have defender", requirementRulesOf.)
   // Judged on the target's own sentence ("as though it didn't have defender" is not a "have"), plus any
   // later sentence that gives the target something through a pronoun ("It gains haste").
   {
@@ -507,6 +507,8 @@ function requirementRulesOf(verbAfter) {
   if (sentences[1] && pronoun.test(sentences[1])) words.push(sentences[1].replace(pronoun, ''));
   const out = [];
   for (const w of words) {
+    // ("Target creature with defender can attack this turn as though it didn't have defender": Assault Formation.)
+    if (/\bcan attack\b[^.;]*? as though it didn't have defender\b/.test(w)) out.push("can attack as though it didn't have defender");
     const m = w.match(REQUIREMENT_RE);
     if (!m) continue;
     const mid = m[2].replace(/\b(?:this turn|until end of turn|(?:this|that) combat|until your next turn)\b/g, '').replace(/\s+/g, ' ').trim();
@@ -2708,8 +2710,9 @@ function stolenSource(card, faceIndex, rec, oracle) {
         rtPickFirst(row.id); rtPickPlayers(row.id);
         Battlefield._invalidate();
         const r = { ...rtRecord(row.id), listed, board: rtBoard() };
-        // (A die it rolled, and the card itself, whose owner is another: its state is judged by its characteristics.)
+        // (A die it rolled, whose control a card that returned itself had been under, and the card itself, whose owner is another: its state is judged by its characteristics.)
         delete r.fields.rollResults;
+        delete r.fields._returnedUnder;
         for (const k of Object.keys(r.board.board)) if (r.board.board[k] && r.board.board[k].owner) delete r.board.board[k].owner;
         return { r, id: row.id };
       };

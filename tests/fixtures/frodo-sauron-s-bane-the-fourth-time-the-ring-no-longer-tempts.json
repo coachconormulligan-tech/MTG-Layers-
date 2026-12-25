@@ -1264,6 +1264,7 @@
      "abilities": [
       "{W/B}{W/B}: If this card is a Citizen, it becomes a Halfling Scout with base power and toughness 2/3 and lifelink.",
       "{B}{B}{B}: If this card is a Scout, it becomes a Halfling Rogue with \"Whenever this creature deals combat damage to a player, that player loses the game if the Ring has tempted you four or more times this game. Otherwise, the Ring tempts you.\"",
+      "Lifelink",
       "Whenever this creature deals combat damage to a player, that player loses the game if the Ring has tempted you four or more times this game. Otherwise, the Ring tempts you"
      ]
     },
@@ -1273,6 +1274,7 @@
       "Frodo, Sauron's Bane (activated)"
      ],
      "6": [
+      "Frodo, Sauron's Bane (activated)",
       "Frodo, Sauron's Bane (activated)"
      ],
      "7b": [
@@ -1311,6 +1313,7 @@
    ],
    "6": [
     "The Ring",
+    "Frodo, Sauron's Bane (activated)",
     "Frodo, Sauron's Bane (activated)"
    ],
    "7b": [
@@ -1369,6 +1372,16 @@
     "params": {
      "power": 2,
      "toughness": 3
+    }
+   },
+   {
+    "source": "Frodo, Sauron's Bane (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Frodo, Sauron's Bane",
+    "params": {
+     "ability": "Lifelink"
     }
    },
    {

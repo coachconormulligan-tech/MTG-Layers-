@@ -55,8 +55,9 @@ function buildCardMenuItems(permId) {
   }
   for (const c of Battlefield.entryChoicesOf(permId)) items.push({ label: c.label, toggle: c.on, run: () => { Battlefield.setEntryChoice(permId, c.key, !c.on); renderAll(); } });
   for (const m of Battlefield.turnMarksOf(permId)) items.push({ label: m.label, toggle: m.on, run: () => { Battlefield.setTurnMark(permId, m.key, !m.on); renderAll(); } });
-  if (p.isTransformable) items.push({ label: 'Transform', key: 'F', run: () => flipCard(permId) });
-  if (p.isFaceDown) items.push({ label: 'Turn face up', run: () => turnFaceUp(permId) });
+  const turns = (how) => { const stop = Battlefield.turnStop(permId, how); return { hint: stop ? stop.by : '', off: _turnStopText(stop) }; };
+  if (p.isTransformable) items.push({ label: 'Transform', key: 'F', ...turns('transform'), run: () => flipCard(permId) });
+  if (p.isFaceDown) items.push({ label: 'Turn face up', ...turns('up'), run: () => turnFaceUp(permId) });
   if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
   if (Battlefield.roomOf(permId)) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
   items.push({ label: 'Counters', hint: _counterTotal(p.counters), run: () => openCounters(permId) });

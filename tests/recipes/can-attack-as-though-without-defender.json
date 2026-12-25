@@ -1,0 +1,57 @@
+{
+ "name": "Assault Formation — can attack as though it didn't have defender",
+ "notes": "Fired, it left no mark. The line is kept on the creature; an attack is not refused without it (Conor, 2026-12-25).",
+ "steps": [
+  {
+   "add": "Wall of Omens",
+   "as": "b"
+  },
+  {
+   "add": "Wall of Air",
+   "as": "c"
+  },
+  {
+   "add": "Assault Formation",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Wall of Omens",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Defender"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can attack as though it didn't have defender"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Wall of Air",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can attack as though it didn't have defender"
+     ]
+    }
+   }
+  }
+ ]
+}

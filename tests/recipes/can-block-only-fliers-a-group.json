@@ -1,0 +1,61 @@
+{
+ "name": "Dense Canopy — creatures with flying can block only creatures with flying",
+ "notes": "The rule given to others left no line on them.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Wind Drake",
+   "as": "b"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "c"
+  },
+  {
+   "add": "Dense Canopy",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Wind Drake",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can block only creatures with flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can block only creatures with flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can block only creatures with flying"
+     ]
+    }
+   }
+  }
+ ]
+}

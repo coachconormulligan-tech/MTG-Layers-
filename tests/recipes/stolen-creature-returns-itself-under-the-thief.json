@@ -1,0 +1,48 @@
+{
+ "name": "Tom, Bert, and William — dying while stolen, they return under the thief's control",
+ "notes": "'Return them to the battlefield' puts a card under the control of the ability's controller, here the player with Mind Control (CR 110.2a), who keeps it though Mind Control has nothing to enchant.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Tom, Bert, and William",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Mind Control",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@h",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tom, Bert, and William",
+   "final": {
+    "controller": "player_0",
+    "types": [
+     "Artifact"
+    ]
+   }
+  }
+ ]
+}

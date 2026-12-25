@@ -59,6 +59,7 @@ function createBaseState(permanent) {
     targetableDespite: null, // the keywords it can be targeted in spite of, [{ keyword, by }] (_targetableDespite)
     cantBeAttached: null, // what stops an Aura or Equipment being attached, [{ how, except, keeps, by }] (_attachStop)
     cantUntap: null, // what stops it becoming untapped, [{ by }] (Battlefield.untapStop)
+    cantTurn: null, // what stops it being turned face up or transforming, [{ how, by }] (Battlefield.turnStop)
     oracleTextModified: false,
     copySource: null,
     copiableText: null, // a copy's whole rules text, with the lines oracleText leaves out: what a copy of it copies

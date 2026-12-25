@@ -55,7 +55,8 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
   const cardName = permanent.name;
   const toAdd = [];
   for (const eff of effects) {
-    if (eff.type !== EFFECT_TYPE.ADD_ABILITY) continue;
+    // (A rule kept as a trait, "Can block creatures with shadow as though they didn't have shadow", is no ability: Aether Web.)
+    if (eff.type !== EFFECT_TYPE.ADD_ABILITY || (eff.params && eff.params.traitOnly)) continue;
     const abilityText = (eff.params && eff.params.ability) || '';
     if (!abilityText || abilityText.length < 10 || !/\b(?:get[s]?|have|has|gain[s]?)\b/i.test(abilityText)) continue;
     // Only a static ability works by being there. A granted triggered or activated ability
@@ -75,7 +76,7 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
       // for a grant to a group each permanent that now has the quoted text - and only while the
       // quote's own condition holds, read on that permanent ("you" is its controller). A rest
       // other than a condition ("for each …") or a condition that cannot be read gives nothing.
-      if (/^this (?:creature|permanent|token)$/i.test(filterText) && !eff.selfTarget) {
+      if (/^this (?:creature|permanent|token)$/i.test(filterText) && (!eff.selfTarget || permanent.abilitySourceId)) {
         const rest = boostText.slice(boostInAbility[0].length).replace(/[.\s]+$/, '');
         const condM = /^\s+as long as\s+(.+)$/i.exec(rest);
         // "… for each creature card in your graveyard": counted for each permanent with the
@@ -235,33 +236,15 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
 
 /* Simple keyword list parser for _parseGrantedGlobalAbilities. */
 function _parseSimpleKeywordList(text) {
-  const SIMPLE_KWS = new Set([
-    'flying','deathtouch','lifelink','trample','vigilance','hexproof','indestructible',
-    'menace','reach','first strike','double strike','haste','flash','ward',
-    'toxic','wither','infect','undying','persist','changeling','devoid','shadow',
-    'fear','intimidate','skulk','prowess',
-  ]);
   const results = [];
   let rem = text.trim();
   rem = rem.replace(/"([^"]+)"/g, (_, inner) => { results.push(inner.trim()); return ''; });
-  rem = rem.toLowerCase();
   // Extract "hexproof from X" before splitting so "and" inside the qualifier isn't treated as a list separator.
   rem = rem.replace(
     /hexproof\s+from\s+((?:all|each)\s+\w+|\w+(?:\s+and\s+from\s+\w+)*)/gi,
-    (m, qual) => { results.push(`Hexproof from ${qual.charAt(0).toUpperCase() + qual.slice(1)}`); return ''; }
+    (m, qual) => { results.push(`Hexproof from ${qual.charAt(0).toUpperCase() + qual.slice(1).toLowerCase()}`); return ''; }
   );
-  const parts = rem.split(/,\s*|\s+and\s+/).map(s => s.trim()).filter(Boolean);
-  for (const part of parts) {
-    if (SIMPLE_KWS.has(part)) {
-      results.push(part.charAt(0).toUpperCase() + part.slice(1));
-      continue;
-    }
-    const pm = part.match(/^(\w+(?:\s+\w+)?)\s+(.+)$/);
-    if (pm && SIMPLE_KWS.has(pm[1])) {
-      const base = pm[1].split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-      results.push(`${base} ${pm[2]}`);
-    }
-  }
+  for (const part of rem.split(/,\s*|\s+and\s+/)) { const kw = _keywordItem(part); if (kw) results.push(kw); }
   return results;
 }
 
@@ -298,9 +281,9 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     // ("Protection From White", where every word of a keyword was given a capital.)
     if (e.type === EFFECT_TYPE.ADD_ABILITY && /^(?:Protection|Hexproof) From /.test(p.ability || '')) p.ability = p.ability.charAt(0) + p.ability.slice(1).toLowerCase();
     // "Has annihilator X, where X is the number of +1/+1 counters on it" (Ulamog, the Defiler; bushido X, soulshift X, ward {X}): the number it
-    // has now is part of the keyword (xCount, _keywordNumber).
+    // has now is part of the keyword (xCount, _keywordNumber). "Where X is its power" (Infantry Shield) stays in words: power is known after layer 7.
     const kwX = e.type === EFFECT_TYPE.ADD_ABILITY && /^([a-z]+) (\{X\}|X)(?:,? where X is .+)?$/i.exec(p.ability || '');
-    const kwWhere = kwX && new RegExp(`\\b(?:has|have|gains?) ${kwX[1]} \\{?X\\}?, where X is (?:the number of )?([^."\\n]+)`, 'i').exec(oracleText || '');
+    const kwWhere = kwX && new RegExp(`\\b(?:has|have|gains?) (?:[a-z ,]+ and )?${kwX[1]} \\{?X\\}?, where X is the number of ([^."\\n]+)`, 'i').exec(oracleText || '');
     if (kwWhere) { p.ability = `${kwX[1]} ${kwX[2]}`; p.xCount = kwWhere[1].trim(); }
     if (p && p.replaceWith) p.replaceWith = p.replaceWith.map(a => typeof a === 'string' ? a.replace(/([a-z\d)]),$/i, '$1.') : a);
   }

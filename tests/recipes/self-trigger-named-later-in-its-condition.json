@@ -1,0 +1,41 @@
+{
+ "name": "Knighted Myr — 'counters are put on this creature, it' is the creature",
+ "notes": "The card was known as the subject of its trigger only when named first, so this trigger asked for a creature.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Knighted Myr",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Knighted Myr",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Double strike"
+     ]
+    }
+   }
+  }
+ ]
+}

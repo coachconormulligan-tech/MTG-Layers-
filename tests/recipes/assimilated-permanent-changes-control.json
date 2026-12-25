@@ -1,0 +1,50 @@
+{
+ "name": "The Best of Both Worlds: the first chapter takes the creature and makes it a Borg",
+ "notes": "'Assimilate target nonartifact creature an opponent controls': control of it as well.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "The Best of Both Worlds",
+   "as": "y"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature",
+     "Artifact"
+    ],
+    "subtypes": [
+     "Borg"
+    ],
+    "controller": "player_0"
+   }
+  }
+ ]
+}

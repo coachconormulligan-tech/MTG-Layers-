@@ -1,0 +1,70 @@
+{
+ "name": "Karlov Watchdog: an opponent's face-down creature can't be turned face up during your turn",
+ "notes": "Your own face-down creature can.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Karlov Watchdog",
+   "as": "y"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@g",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "turnUp",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "turnUp",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [],
+    "cantTurn": [
+     "up: Karlov Watchdog"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "subtypes": [
+     "Giant"
+    ]
+   }
+  }
+ ]
+}

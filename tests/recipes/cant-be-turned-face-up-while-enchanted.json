@@ -1,0 +1,52 @@
+{
+ "name": "Unable to Scream: the enchanted face-down creature can't be turned face up",
+ "notes": "The rule stopped nothing; the menu's control now refuses and says why.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Unable to Scream",
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "turnUp",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [
+     "Toy"
+    ],
+    "traits": {
+     "$includes": [
+      "Can't be turned face up"
+     ]
+    },
+    "cantTurn": [
+     "up: Unable to Scream"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "name": "Opportunistic Dragon: the stolen permanent can't attack or block",
+ "notes": "The rule after 'it loses all abilities, and' had no subject.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Ornithopter",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Opportunistic Dragon",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "controller": "player_0",
+    "abilities": [],
+    "traits": {
+     "$includes": [
+      "Can't attack or block"
+     ]
+    }
+   }
+  }
+ ]
+}

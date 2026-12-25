@@ -460,6 +460,11 @@ function applyEffect(state, effect, context) {
           state.cantUntap = [...(state.cantUntap || []), { by: _effectCardName(effect, effect._allStates) }];
           if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
         }
+        // "Can't be turned face up", "can't transform": noted for the controls that do it.
+        if (P.cantTurn) {
+          state.cantTurn = [...(state.cantTurn || []), { how: P.cantTurn, by: _effectCardName(effect, effect._allStates) }];
+          if (effect.selfTarget && !effect.isSpellEffect) { changes.push(ab); break; }
+        }
         // "Can't be enchanted by other Auras", "can't be equipped": noted for whatever attaches (_attachStop).
         if (P.cantBeAttached) {
           state.cantBeAttached = [...(state.cantBeAttached || []), { how: P.cantBeAttached.how, except: P.cantBeAttached.other ? effect.sourceId : null, keeps: P.cantBeAttached.keeps, by: _effectCardName(effect, effect._allStates) }];

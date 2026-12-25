@@ -1,0 +1,39 @@
+{
+ "name": "Faceless Haven: vigilance and every creature type",
+ "notes": "'with vigilance and all creature types' gave only vigilance.",
+ "steps": [
+  {
+   "add": "Faceless Haven",
+   "as": "y"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "fire": "@y",
+   "activated": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Faceless Haven",
+   "final": {
+    "power": 4,
+    "toughness": 3,
+    "subtypes": {
+     "$includes": [
+      "Goblin",
+      "Elf"
+     ]
+    },
+    "abilities": {
+     "$includes": [
+      "Vigilance"
+     ]
+    }
+   }
+  }
+ ]
+}

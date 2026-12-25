@@ -1,0 +1,67 @@
+{
+ "name": "The Fourteenth Doctor — a copy of it does not have the haste it gained",
+ "notes": "'If you do, it gains haste until end of turn' is an ability gained in layer 6, no part of the copy effect (CR 707.2): Clone copying it gets none.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:The Tenth Doctor"
+   ]
+  },
+  {
+   "add": "The Fourteenth Doctor",
+   "as": "d"
+  },
+  {
+   "copyFromZone": [
+    "@d",
+    "The Tenth Doctor"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@d"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "effect": {
+    "source": "The Fourteenth Doctor",
+    "layer": "6",
+    "type": "add_ability",
+    "params": {
+     "ability": "Haste"
+    }
+   }
+  },
+  {
+   "perm": "The Fourteenth Doctor A",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Haste"
+     ]
+    },
+    "power": 3,
+    "toughness": 5
+   }
+  }
+ ]
+}

@@ -1,3 +1,28 @@
+/* The keywords "has / gains <keyword>" gives: Scryfall's catalog of keyword abilities (TypeCatalog.keywordAbilities) and a few it lacks, the longest
+   first, as "partner with" is no "partner". Not the four that are read by their own words: a player has max speed, and protection, hexproof from
+   and enchant are nothing without what follows. */
+const KEYWORD_LIST = ['totem armor', 'descend', 'discover', 'plot', 'living metal', 'for mirrodin!'], KEYWORD_SET = new Set(KEYWORD_LIST);
+const _KEYWORDS_READ_APART = /^(?:max speed|protection|hexproof from|enchant)$/;
+function addKeywordAbilities(names) {
+  const had = KEYWORD_LIST.length;
+  for (const n of names) { const k = n.toLowerCase(); if (!KEYWORD_SET.has(k) && !_KEYWORDS_READ_APART.test(k)) { KEYWORD_SET.add(k); KEYWORD_LIST.push(k); } }
+  KEYWORD_LIST.sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+  return KEYWORD_LIST.length - had;
+}
+addKeywordAbilities(TypeCatalog.keywordAbilities);
+/* What belongs to a keyword after its name: "ward {2}", "toxic 1", "awaken 2\u2014{4}", "bushido X, where X is the number of attacking creatures", "affinity for
+   artifacts", "craft with artifact {3}", "champion a creature", "trample over planeswalkers", "ward\u2014Pay 3 life". "" when nothing does. */
+const _KEYWORD_AMOUNT_RE = /^(?:\s+(?:X, where X is [^,;.]+|X(?![\w'])|\d+(?:\u2014(?:\{[^}]+\})+)?|(?:\{[^}]+\})+)|\u2014[^,;.]+|\s+(?:for|with|over|onto|an?)\s+(?!each\b)[^,;."]+?(?=\s+and\s|\s+until\s|\s*$|[,;."]))/i;
+function _keywordAmount(rest) { return ((rest || '').match(_KEYWORD_AMOUNT_RE) || [''])[0]; }
+/* One item of a list of abilities as its keyword reads ("Outlast {2}"), or null when it is none. */
+function _keywordItem(item) {
+  const s = item.trim(), low = s.toLowerCase();
+  if (KEYWORD_SET.has(low) || /^(?:(?:snow|nonbasic|legendary)\s+)?[a-z]+(?:walk|cycling)$/.test(low)) return capitalizeFirst(low);
+  const k = KEYWORD_LIST.find(x => low.startsWith(x) && /^[\s\u2014]/.test(low.slice(x.length))) || (low.match(/^[a-z]+cycling(?= \{)/) || [])[0];
+  const amount = k && _keywordAmount(s.slice(k.length));
+  return amount && amount.length === s.length - k.length ? capitalizeFirst(k) + amount : null;
+}
+
 /* cards-text-utils.js — CARD_TYPE_WORDS / LAND_SUBTYPE_WORDS, plurals, filterReferencesPermanents,
    extractTargetInfo, buildAppliesToFromText (+inner), parseBecomesType, buildAuraRestriction,
    _evaluateTriggerCondition. */
@@ -1466,6 +1491,17 @@ function buildAppliesToFromText(filterText) {
     };
     return built;
   }
+  // "Auras attached to permanents you control" (Umbra Mystic): what each is attached to fits the words after it.
+  const _onThose = /^\s*(?:each\s+|all\s+)?(auras?|equipment)\s+attached\s+to\s+((?:\w+\s+)?(?:creatures|permanents|lands|artifacts|planeswalkers)(?:\s+(?:you|your opponents|an opponent)\s+controls?)?)\s*$/i.exec(filterText);
+  if (_onThose) {
+    const built = buildAppliesToFromText(_onThose[1]), hostFits = buildAppliesToFromText(_onThose[2]).fn, inner = built.fn;
+    built.fn = (st, states, ...more) => {
+      if (inner && !inner(st, states, ...more)) return false;
+      const host = Battlefield._attachedTargetOf(st.permId || _permIdOfState(states, st)), hostFs = host && states && states.get(host);
+      return !!hostFs && (!hostFits || hostFits(hostFs, states, ...more));
+    };
+    return built;
+  }
   // "You and permanents you control gain hexproof" (Veil of Summer, Heroic Intervention-style):
   // the player half is not a layer effect, so only the permanent half is filtered on.
   filterText = filterText.replace(/^\s*you\s+and\s+(?=\S)/i, '');
@@ -1729,7 +1765,7 @@ function _isUnknownTypeWord(s) {
 /* Qualities of a group read off the whole board, each a word before the group or a phrase after it: [words, (match) => test(state, allStates,
    controller, sourceId)]. The words are taken off and the rest is read as usual, so any of them goes with any group, count or target. `srcId` is
    the permanent whose text it is. A test of power or toughness is marked _byPT (judged after layer 7: _finalizeEffects). */
-const _KEYWORD_WORDS = 'flying|first strike|double strike|deathtouch|haste|hexproof|indestructible|lifelink|menace|reach|trample|vigilance|flash|defender|fear|intimidate|shroud|wither|infect|prowess|shadow|horsemanship|flanking|(?:snow )?[a-z]+walk';
+const _KEYWORD_WORDS = KEYWORD_LIST.join('|') + '|(?:snow )?[a-z]+walk';
 const _hasKeyword = (st, kw) => (st.abilities || []).some(a => { const line = String(a).toLowerCase().trim().replace(/\s+until\b.*$/, ''); return line === kw || line.split(/,\s*/).includes(kw); });
 const _isManaAbilityLine = (l) => /^(?:[^"]*?)\S:\s[^"]*\badds?\b[^."]*(?:\{[^}]+\}|\bmana\b)/i.test(l) && !/\btarget\b/i.test(l) && !_isLoyaltyLine(l);
 const _isLoyaltyLine = (l) => /^[+\-\u2212\u2013]?(?:\d+|X)\s*:/.test(String(l).trim());
@@ -1745,6 +1781,8 @@ const GROUP_QUALITIES = [
   // turn" (Kid Loki): the board keeps no history, so the player marks them in the card's menu (Battlefield.turnMarksOf).
   [/^((?!.*\btarget\b).+?) that entered(?: the battlefield)? this turn$/, () => (st) => !!(st.turnMarks && st.turnMarks.entered), 1],
   [/^((?!.*\btarget\b).+?) that you've put (?:one or more|an?) \+1\/\+1 counters? on this turn$/, () => (st) => !!(st.turnMarks && st.turnMarks.counters), 1],
+  // "Creatures with landwalk abilities" (Staff of the Ages): any keyword of that family.
+  [/^((?!.*\btarget\b).+?) with (landwalk) abilities$/, (m) => (st) => (st.abilities || []).some(a => _isAbilityNamed(a, m[2])), 1],
   // "Your Ring-bearer", as parseCardEffects writes it.
   [/^ring-bearing (.+)$/, () => (st) => _isRingBearer(st), 1],
   // "Each creature that's a Barbarian, a Warrior, or a Berserker" (Lovisa Coldeyes).
@@ -2477,14 +2515,6 @@ function _buildAppliesToFromTextInner(filterText) {
 
   // --- Keyword ability filters: "creatures with flying", "creatures with haste" ---
   // Matches "with [keyword]" where keyword is a recognized MTG keyword ability.
-  const FILTER_KEYWORDS = new Set([
-    'flying', 'first strike', 'double strike', 'deathtouch', 'haste',
-    'hexproof', 'indestructible', 'lifelink', 'menace', 'reach',
-    'trample', 'vigilance', 'flash', 'defender', 'fear', 'intimidate',
-    'shroud', 'wither', 'infect', 'prowess', 'shadow', 'horsemanship',
-    'flanking', 'phasing', 'banding', 'undying', 'persist', 'skulk',
-    'changeling', 'partner', 'decayed', 'training', 'toxic',
-  ]);
   // A keyword with a number counts ("with toxic" and Toxic 2 — Necrogen Rotpriest).
   const hasFilterKeyword = (p, kw) => (p.abilities || []).some(a => {
     const line = a.toLowerCase().trim().replace(/\s+until\b.*$/, '');
@@ -2492,7 +2522,7 @@ function _buildAppliesToFromTextInner(filterText) {
   });
   // "creature without flying" (High-Flying Ace).
   const withoutKeywordFilter = f.match(/^(.+?)\s+without\s+(.+)$/);
-  if (withoutKeywordFilter && FILTER_KEYWORDS.has(withoutKeywordFilter[2].toLowerCase().trim())) {
+  if (withoutKeywordFilter && KEYWORD_SET.has(withoutKeywordFilter[2].toLowerCase().trim())) {
     const kw = withoutKeywordFilter[2].toLowerCase().trim();
     return narrowed(withoutKeywordFilter[1], p => !hasFilterKeyword(p, kw), `without ${kw}`);
   }
@@ -2527,7 +2557,7 @@ function _buildAppliesToFromTextInner(filterText) {
         desc: `Applies to: ${baseFilter.desc.replace('Applies to: ', '')} with a morph ability`,
       };
     }
-    if (FILTER_KEYWORDS.has(kwCandidate)) return narrowed(withKeywordFilter[1], p => hasFilterKeyword(p, kwCandidate), `with ${kwCandidate}`);
+    if (KEYWORD_SET.has(kwCandidate)) return narrowed(withKeywordFilter[1], p => hasFilterKeyword(p, kwCandidate), `with ${kwCandidate}`);
   }
 
   // --- Complex multi-qualifier: "non-human artifact enchantment creatures" ---

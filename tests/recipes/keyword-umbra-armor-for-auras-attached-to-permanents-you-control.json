@@ -1,0 +1,69 @@
+{
+ "name": "Umbra Mystic: Auras attached to permanents you control have umbra armor",
+ "notes": "The Aura on an opponent's creature has none.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Umbra Mystic",
+   "as": "m"
+  },
+  {
+   "add": "Rancor",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "add": "Pacifism",
+   "as": "q"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@q",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Rancor",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Umbra armor"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Pacifism",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Umbra armor"
+     ]
+    }
+   }
+  }
+ ]
+}

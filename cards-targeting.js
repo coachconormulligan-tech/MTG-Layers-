@@ -618,7 +618,9 @@ function _enchantOf(perm, state) {
   if (!perm) return null;
   const printed = perm._auraRestriction || Battlefield.effects.find(e => e.sourceId === perm.id && e.auraRestriction)?.auraRestriction || null;
   const own = printed && { types: printed, words: perm._auraTargetRestriction || null, otherAura: !!perm._enchantNeedsOtherAura };
-  if (!state || !state.oracleTextModified) return own;
+  // (So is the line of a permanent that is an Aura now and has none printed: a creature that came back as one, a Licid.)
+  const becameAura = !own && state && (state.subtypes || []).includes('Aura');
+  if (!state || !(state.oracleTextModified || becameAura)) return own;
   const line = (state.abilities || []).map(a => String(a).trim().match(/^enchant (.+?)\.?$/i)).find(Boolean);
   // (A changed text without the line - its text box exchanged for another's - says nothing here: the rules for that are the engine's.)
   if (!line || /^(?:player|opponent)$/i.test(line[1])) return own;

@@ -1,0 +1,45 @@
+{
+ "name": "Figure of Fable: 7/8 with protection from each opponent",
+ "notes": "'… 7/8 and protection from each of your opponents'.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Figure of Fable",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "fire": "@y",
+   "activated": 1,
+   "as": "g"
+  },
+  {
+   "fire": "@y",
+   "activated": 2,
+   "as": "h"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Figure of Fable",
+   "final": {
+    "power": 7,
+    "toughness": 8,
+    "abilities": {
+     "$includes": [
+      "Protection from Player 2"
+     ]
+    }
+   }
+  }
+ ]
+}

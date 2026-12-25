@@ -187,13 +187,14 @@ function _renderInspectorBody() {
 
   if (!spellPrefix) {
     const title = perm ? _stateName(result.final, perm) : result.final.name;
+    const noTurn = perm?.isTransformable ? _turnStopText(Battlefield.turnStop(perm.id, 'transform')) : '';
     html += `<div class="insp-header">
     <div class="insp-title-block">
       <h2 class="insp-title">${_highlightChanges && result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(title)}</span>` : escapeHtml(title)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}${_allNamesChipHtml(result.final, result.base)}</h2>
       ${perm?.illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(perm.illustrator)}</div>` : ''}
     </div>
     ${perm?.imageUri ? `<img src="${perm.imageUri}" class="insp-thumb" alt="">` : ''}
-    ${perm?.isTransformable ? `<button class="insp-flip-btn" onclick="flipCard('${perm.id}')" title="Transform / Flip">Flip</button>` : ''}
+    ${perm?.isTransformable ? `<button class="insp-flip-btn" onclick="flipCard('${perm.id}')" ${noTurn ? `disabled title="${escapeAttr(noTurn)}"` : 'title="Transform / Flip"'}>Flip</button>` : ''}
     ${perm?.isChooseableFace ? `<button class="insp-flip-btn" onclick="openDualOptionsPopup('${perm.id}')" title="Choose half">Choose half</button>` : ''}
   </div>`;
   }

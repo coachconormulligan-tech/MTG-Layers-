@@ -1,0 +1,40 @@
+{
+ "name": "Spider-Mobile — attacks or blocks, +1/+1 for each Spider",
+ "notes": "The same, with an amount.",
+ "steps": [
+  {
+   "add": "Giant Spider",
+   "as": "b"
+  },
+  {
+   "add": "Spider-Mobile",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 2,
+   "as": "c"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Spider-Mobile",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Giant Spider",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  }
+ ]
+}

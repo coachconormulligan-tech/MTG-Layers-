@@ -1,0 +1,48 @@
+{
+ "name": "Eccentric Apprentice: the target is a 1/1 Bird with flying",
+ "notes": "'… 1/1 and flying until end of turn'.",
+ "steps": [
+  {
+   "add": "Eccentric Apprentice",
+   "as": "y"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasCompletedDungeon",
+    true
+   ]
+  },
+  {
+   "fire": "@y",
+   "trigger": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [
+     "Bird"
+    ],
+    "power": 1,
+    "toughness": 1,
+    "abilities": [
+     "Flying"
+    ]
+   }
+  }
+ ]
+}

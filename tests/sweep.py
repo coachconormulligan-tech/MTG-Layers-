@@ -367,6 +367,13 @@ OUT_OF_SCOPE = {
 }
 
 
+def is_rule_for_others(s, clause):
+    """A second rule given to other permanents ("Survivors your opponents control can't block, and they can't attack you", Varchild): kept as
+    a trait, so it must change the effects. A card's own printed "and can't be blocked" gets none, nor does "can't be sacrificed"."""
+    return bool(re.match(r"(?:(?:it|they|that \w+|those \w+)\s+)?can't (?:attack|block|be blocked|be the target)", clause, re.I)
+                and not (s.get('ctx') == 'static' and re.search(r'\bthis (?:creature|card|permanent|vehicle|artifact)\b', s['text'], re.I)))
+
+
 def classify(text, kw_re):
     """Which kind of continuous effect does this sentence read like? None if it doesn't."""
     t = effect_part(text).lower()
@@ -570,6 +577,10 @@ def analyse(records, keywords):
             continue
         for s in r['sentences']:
             totals['sentences'] += 1
+            for d in s.get('dead', ()):
+                if d['k'] == 'clause' and is_rule_for_others(s, d['what']):
+                    totals['dead_parts'] += 1
+                    partial.setdefault((d['k'], tp.template(d['what'])), {'kind': d['k'], 'template': tp.template(d['what']), 'cards': {}})['cards'].setdefault(r['name'], (s['text'], d['what']))
             kind = classify(s['text'], tp.kw_re)
             if not kind:
                 continue
@@ -753,7 +764,7 @@ SUBJECT_LABEL = {'controller': 'Controller', 'other': '"Other"', 'color': 'Colou
                  'targets together: none': 'Every target at once, not picked',
                  'mode target: yours': "A mode's target, of yours", 'mode target: theirs': "A mode's target, of theirs",
                  'mode target: none': "A mode's target, not picked", 'target: not judged': 'A target not tied to one picker',
-                 'nobody else': 'Nobody else, when no group is named', 'quoted': 'A quoted ability does what it does printed on whoever has it', 'taken': 'What is taken, given the keywords said next', 'joined': 'Two subjects, against each written apart',
+                 'nobody else': 'Nobody else, when no group is named', 'granted keyword': 'Every keyword given, with its number or cost', 'quoted': 'A quoted ability does what it does printed on whoever has it', 'taken': 'What is taken, given the keywords said next', 'joined': 'Two subjects, against each written apart',
                  'unread word': 'A word of a group the reader does not know', 'both halves': 'Both halves of a sentence', 'attackers named': 'The attackers a trigger names', 'creature named': 'The other creature a trigger names', 'trigger if': 'The "if" of a trigger', 'amount': 'An amount follows the board', 'that player': 'The group of one player', 'who says X': 'X is counted, or asked for where it is needed', 'instead': 'One sentence "instead" of another', 'keyword': 'A keyword does what its reminder says', 'requirement': 'A requirement leaves its rule on somebody', 'outcome': 'A sentence leaves what it says on the board', 'as though': '"As though it didn\'t have hexproof" opens the pickers', 'choice': 'What a card chooses as it enters', 'later': 'Creatures that attack, block or enter later',
                  'error': 'Error'}
 
@@ -1187,7 +1198,7 @@ def main():
                 if kind and not s['covered']:
                     print('           template: %s' % tp.template(s['text']))
                 for d in s.get('dead', ()):
-                    if kind and (d['k'] != 'clause' or classify(d['what'], tp.kw_re)):
+                    if (kind and (d['k'] != 'clause' or classify(d['what'], tp.kw_re))) or (d['k'] == 'clause' and is_rule_for_others(s, d['what'])):
                         print('           NOT READ  %s: %s' % (PART_LABEL[d['k']].lower(), d['what']))
                         print('                     same effects from: %s' % d.get('tried', ''))
                 ly = s.get('ly')

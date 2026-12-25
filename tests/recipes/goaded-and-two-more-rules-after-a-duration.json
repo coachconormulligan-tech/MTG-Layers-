@@ -1,0 +1,50 @@
+{
+ "name": "Immortal Obligation: goaded, can't attack you, and can't block your creatures",
+ "notes": "'For as long as …' left 'For,' in front of the sentence, and the two rules had no subject.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Immortal Obligation",
+   "as": "y",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "duty"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1",
+      "Can't attack Player 1 or a permanent Player 1 controls",
+      "Can't block creatures Player 1 controls"
+     ]
+    }
+   }
+  }
+ ]
+}

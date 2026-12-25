@@ -1,0 +1,52 @@
+{
+ "name": "Stratus Walk — the enchanted creature can block only creatures with flying",
+ "notes": "The same, from an Aura.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c"
+  },
+  {
+   "add": "Stratus Walk",
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can block only creatures with flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can block only creatures with flying"
+     ]
+    }
+   }
+  }
+ ]
+}

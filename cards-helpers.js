@@ -316,6 +316,9 @@ const _KEYWORD_TRIGGERS = [
     'you may have target creature defending player controls untap and block it if able'],                                                          // CR 702.39a
   [/^rampage (\d+|X)$/i, 'Whenever this creature becomes blocked',
     n => `this creature gets +${n}/+${n} until end of turn for each creature blocking it beyond the first`],                                    // CR 702.23a
+  [/^frenzy (\d+|X)$/i, "Whenever this creature attacks and isn't blocked", n => `this creature gets +${n}/+0 until end of turn`],                 // CR 702.68a
+  // (The tokens are the player's to make.)
+  [/^mobilize (\d+|X)$/i, 'Whenever this creature attacks', n => `create ${n === '1' ? 'a' : n} tapped and attacking 1/1 red Warrior creature token${n === '1' ? '' : 's'}`], // CR 702.181a
 ];
 /* The triggered abilities the keywords of one line stand for, in order: "Flying; trample; rampage 4" has one, "Prowess, prowess" two, as
    each instance triggers separately. None for a sentence that only names a keyword ("Creatures you control have prowess"). */
@@ -1129,6 +1132,20 @@ function _nameSpellsPlayer(text) {
   return text.replace(/(\btarget (creature|permanent) an opponent controls (?!or\b)[^"\n]*?\.\s+)(Other (?:creature|permanent)s) that player controls\b/i,
     "$1$3 the picked permanent's controller controls");
 }
+/* Another permanent named in a trigger's condition, beside the card itself: "it" may then be that one. */
+const _OTHER_OBJECT_RE = /\b(?:another|other|target|enchanted|equipped|fortified|each|all)\b|\b(?:an?|one or more|two or more|that|those|any)\s+(?:[\w'-]+\s+){0,3}?(?:creatures?|permanents?|artifacts?|lands?|enchantments?|tokens?|planeswalkers?|Vehicles?|Equipment|Auras?)\b|\b(?:an?|another) [A-Z][a-z]+\b/;
+
+/* A keyword given to a card in exile ("exile it with three time counters on it and it gains suspend", Epochrasite; "If the exiled card doesn't have
+   suspend, …") or to the instant or sorcery spell just cast ("it gains rebound", Ojer Pakpatiq) reaches no permanent: that sentence is taken out. */
+function _dropGrantsElsewhere(text, fullText) {
+  const GRANT = '(?:it|that (?:card|spell)|the exiled card|(?:each )?cards? exiled this way(?: that (?:don\'t|doesn\'t) have [a-z ]+?)?) gains? [a-z ]+?';
+  if (/\bexil(?:e|ed|es)\b/i.test(text + ' ' + (fullText || '')) && /\btime counters? on\b/i.test(text)) {
+    text = text.replace(new RegExp(`(\\btime counters? on [^.\\n]*?) and ${GRANT}(?=\\.|$)`, 'gi'), '$1')
+      .replace(new RegExp(`([.,] )(?:then )?(?:if [^,.]*, )?${GRANT}(?:\\.|$)`, 'gi'), '$1');
+  }
+  if (/^[^:"]*?\bwhen(?:ever)? you cast [^,]*\b(?:instant|sorcery)\b[^,]*,/i.test(fullText || '')) text = text.replace(new RegExp(`(^|[.,] )(?:if [^,.]*, )?${GRANT}(?:\\.|$)`, 'gi'), '$1');
+  return text;
+}
 /* A group or target the text tells by something it did itself, named by what the board shows. `perm` is the spell or fired ability. */
 /* "Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -1/-0 until end of turn" (Tamiyo, Jace),
    "Whenever a creature blocks this turn, it gets +0/+1 until end of turn" (Battle Cry): a creature that attacks later is meant as well, so the
@@ -1152,6 +1169,32 @@ function _laterCombatants(text) {
     .replace(/(^|[.\n]\s*)whenever (?:a|another) creature you control enters this turn, (put an? \+1\/\+1 counter on it) and it gains ([^.\n]+)/i, '$1$2. Creatures you control that come to enter gain $3');
 }
 
+/* What a card becomes that this text puts onto the battlefield as something else, when no other words name it: the player adds the card and picks it.
+     "Return it to the battlefield face down …. It's a Forest land" (Yedora), "Put the top two cards of that player's library onto the battlefield face
+     down under your control. They're 2/2 Cyberman artifact creatures" (Cybership): "Turn target … face down. It's …", what it is while face down.
+     "… you may pay {1}. If you do, return that card to the battlefield tapped under your control. It's a Treasure artifact with "…," and it loses all
+     other card types" (Vraska, the Silencer), "Put target creature card in a graveyard that was milled this turn onto the battlefield …. It's a green
+     Mutant with base power and toughness 3/3" (The Master, Transcendent): "Target creature you control becomes …".
+     "Assimilate target creature card from a graveyard" (Death Is Irrelevant): what its reminder text says it is; the counter is the player's.
+   A manifested or cloaked card is turned over from its own menu, as before. */
+function _nameTheCardPut(text, perm, fullText, printed) {
+  const pick = (phrase) => { perm._nonTargetingSelection = true; return phrase; };
+  const cond = String(fullText || '').split(',')[0];
+  const kindOf = (what) => (/\b(?:creature|artifact|enchantment|land|planeswalker)\b(?= cards?\b)/i.exec(what) || /\b((?:non\w+ )*creature)\b[^,]*\b(?:dies|is put into)\b/i.exec(/^(?:it|that card|them|those cards)$/i.test(what.trim()) ? cond : '') || ['', 'permanent']).pop().toLowerCase() || 'permanent';
+  text = text.replace(/((?:^|[.,]\s+)(?:you may\s+)?)(return|put) ([^."]+?) ((?:on)?to the battlefield\b[^."]*?\bface down\b[^."]*)\. (It's|They're|That \w+ is|Those \w+ are) (?=[^".]*[^.])/gi, (whole, lead, verb, what, where, is) => {
+    const kind = kindOf(what), many = /^(?:They|Those)/i.test(is), n = (what.match(/^(?:the top )?(two|three|four|five) /i) || [])[1];
+    const yours = _enteredUnderYourControl(`${verb} ${what} ${where}`) ? ' you control' : '';
+    return `${lead.replace(/you may\s+$/i, '')}${/^$|\. *$/.test(lead.replace(/you may\s+$/i, '')) ? 'T' : 't'}urn ${pick(many ? `${n ? 'up to ' + n.toLowerCase() : 'any number of'} other target ${kind}s` : `another target ${kind}`)}${yours} face down. ${many ? "They're" : "It's"} `;
+  });
+  const its = /\bassimilates?\b/i.test(text) && /\bassimilate\b[^(]*\([^)]*?\bIt's an? (\S+) (\w+) creature and loses all other creature types\.\)/i.exec(printed || '');
+  if (its) text = text.replace(/((?:for each opponent, )?)\bassimilate ([^.]+)(?:\.|$)/i, (_, each, what) => {
+    const who = !/\bcards?\b/i.test(what) ? what : pick(each ? 'any number of other target creatures you control' : 'another target creature you control');
+    return `${/\bcards?\b/i.test(what) ? '' : `Gain control of ${what}. `}${who.charAt(0).toUpperCase() + who.slice(1)} become${each ? '' : 's'} ${/^[aeiou]/i.test(its[1]) ? 'an' : 'a'} ${its[1]}. ${who.charAt(0).toUpperCase() + who.slice(1)} ${each ? `are ${its[2]}s in addition to their` : `is an ${its[2]} in addition to its`} other types.`;
+  });
+  text = text.replace(/(\bIt's an? [^."]* in addition to its other types and )has no abilities\b/i, '$1loses all abilities');   // (Xu-Ifit.)
+  return text.replace(/\b((?:return|put) (?:that card|target creature card in a graveyard that was milled this turn) (?:on)?to the battlefield\b[^."]*)\. It's (an? (?![^."]*\bin addition to\b))/gi,
+    (_, moved, a) => `${moved}. ${pick(`Another target ${kindOf(/that card/i.test(moved) ? 'that card' : 'creature card').replace(/^non\w+ /, '')}`)}${_enteredUnderYourControl(moved) ? ' you control' : ''} becomes ${a}`);
+}
 function _nameTheGroupMeant(text, perm) {
   const picks = (who) => { perm._nonTargetingSelection = perm._onePickPerPlayer = true; return Math.max(1, (Battlefield.players || []).length - (who === 'opponent' ? 1 : 0)); };
   // "Each player may put two +1/+1 counters on a creature they control. Goad each creature that had counters put on it this way" (Agitator Ant).

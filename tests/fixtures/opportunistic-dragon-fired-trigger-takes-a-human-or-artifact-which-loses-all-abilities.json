@@ -959,13 +959,17 @@
       "W"
      ],
      "abilities": [],
-     "allAbilitiesRemoved": true
+     "allAbilitiesRemoved": true,
+     "traits": [
+      "Can't attack or block"
+     ]
     },
     "changedBy": {
      "2": [
       "Opportunistic Dragon (trigger)"
      ],
      "6": [
+      "Opportunistic Dragon (trigger)",
       "Opportunistic Dragon (trigger)"
      ]
     }
@@ -1000,6 +1004,7 @@
     "Opportunistic Dragon (trigger)"
    ],
    "6": [
+    "Opportunistic Dragon (trigger)",
     "Opportunistic Dragon (trigger)"
    ]
   },
@@ -1011,6 +1016,19 @@
     "scope": "targeted",
     "target": "Thraben Inspector",
     "params": {}
+   },
+   {
+    "source": "Opportunistic Dragon (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Thraben Inspector",
+    "params": {
+     "ability": "Can't attack or block",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
    },
    {
     "source": "Opportunistic Dragon (trigger)",

@@ -820,6 +820,11 @@ function _untapStopText(stop) {
   return `Can't become untapped: ${stop.by}.`;
 }
 
+/* Why a permanent can't be turned face up or transform, from Battlefield.turnStop's entry. */
+function _turnStopText(stop) {
+  return stop ? `Can't ${stop.how === 'up' ? 'be turned face up' : 'transform'}: ${stop.by}.` : '';
+}
+
 /* Why a phased-out permanent can't phase in, from Battlefield.phaseInStop's entry. */
 function _phaseInStopText(stop) {
   return `Can't phase in: ${stop.by}.`;
@@ -870,8 +875,7 @@ function toggleBlocking(id) {
 }
 
 function flipCard(id) {
-  Battlefield.flipCard(id);
-  _bfCommit();
+  if (Battlefield.transform(id)) _bfCommit();
 }
 
 function setFaceDown(permId, mode) {
@@ -886,7 +890,6 @@ function togglePhased(permId) {
 }
 
 function turnFaceUp(permId) {
-  Battlefield.setFaceDown(permId); // toggles back to face up
-  renderAll();
+  if (Battlefield.turnUp(permId)) renderAll();
 }
 /* [END: BATTLEFIELD-UI] */

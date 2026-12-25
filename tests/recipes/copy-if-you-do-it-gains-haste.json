@@ -1,0 +1,37 @@
+{
+ "name": "The Fourteenth Doctor enters as a copy of The Tenth Doctor and gains haste",
+ "notes": "'If you do, it gains haste until end of turn': the sentence after the copy was not read.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:The Tenth Doctor"
+   ]
+  },
+  {
+   "add": "The Fourteenth Doctor",
+   "as": "d"
+  },
+  {
+   "copyFromZone": [
+    "@d",
+    "The Tenth Doctor"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "The Fourteenth Doctor",
+   "final": {
+    "power": 3,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  }
+ ]
+}

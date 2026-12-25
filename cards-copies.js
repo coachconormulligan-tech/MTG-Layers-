@@ -87,6 +87,9 @@ function _copiedRoom(copied) { return copied.room ? copied.name : ''; }
 /* An attachment noted by the Equip pop-up or a fired "attach it to …", not an effect of the card's text. */
 function _isAttachmentNote(e) { return !!(e._isEquipTargetEff || e._isAttachHolder); }
 
+/* Its own copy effect, and what it has only while it is that copy ("If you do, it gains haste"). */
+function _isAboutCopying(e) { return e.type === EFFECT_TYPE.COPY || !!(e.asLongAsCondition && e.asLongAsCondition._whileCopy); }
+
 /* The effects of the card a permanent is a copy of. It is read as that card added fresh would be; what the parser writes on the
    permanent lands on the view returned with them, and the rest of the permanent is read live through it. conditions: its lines under a
    condition. text: the copied text as layer 3 changed it, if it did. */
@@ -105,7 +108,7 @@ function _parseCopied(perm, copied, text) {
     _spacecraftData: levels._spacecraftData, _sideData: levels._sideData,
   });
   const card = {
-    name: copied.name, oracle_text: oracleText, colors: copied.colors, cmc: copied.manaValue, mana_cost: copied.manaCost,
+    name: copied.name, oracle_text: oracleText, _withReminders: copied.oracleText, colors: copied.colors, cmc: copied.manaValue, mana_cost: copied.manaCost,
     type_line: [...copied.supertypes, ...copied.types].join(' ') + (copied.subtypes.length ? ' \u2014 ' + copied.subtypes.join(' ') : ''),
   };
   // (Its chapters wait for this permanent's own lore counters. Its COPY effect is layer 1's, already applied.)
@@ -228,7 +231,7 @@ Object.assign(Battlefield, {
 
   /* The effects a permanent has of its own beside a copy's: not its COPY effect, nor its counters. */
   _ownEffectsBesideCopy(perm) {
-    return this.effects.filter(e => e.sourceId === perm.id && !e._fromCopy && !e._isCounterEffect && e.type !== EFFECT_TYPE.COPY);
+    return this.effects.filter(e => e.sourceId === perm.id && !e._fromCopy && !e._isCounterEffect && !_isAboutCopying(e));
   },
 
   /* The choices it holds as the copy it is now. */
@@ -350,7 +353,7 @@ Object.assign(Battlefield, {
     const rec = perm._copied;
     // (Turned over, or read again, while a copy: those effects are its own now, not the ones set aside.)
     const own = this._ownEffectsBesideCopy(perm).filter(e => !_isAttachmentNote(e));
-    this.effects = this.effects.filter(e => e.sourceId !== perm.id || own.includes(e) || e._isCounterEffect || e.type === EFFECT_TYPE.COPY);
+    this.effects = this.effects.filter(e => e.sourceId !== perm.id || own.includes(e) || e._isCounterEffect || _isAboutCopying(e));
     this._dropCopyPicks(perm, null);
     _takeFace(perm);
     Object.assign(perm, rec.face);

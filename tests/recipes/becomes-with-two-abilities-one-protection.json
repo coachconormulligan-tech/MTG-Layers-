@@ -1,0 +1,33 @@
+{
+ "name": "Opal Guardian: flying and protection from red",
+ "notes": "'with flying and protection from red' gave only flying.",
+ "steps": [
+  {
+   "add": "Opal Guardian",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Opal Guardian",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "power": 3,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "Protection from red"
+     ]
+    }
+   }
+  }
+ ]
+}

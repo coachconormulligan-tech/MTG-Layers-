@@ -1442,8 +1442,8 @@
       "Equipment",
       "Shade"
      ],
-     "power": 0,
-     "toughness": 0,
+     "power": 1,
+     "toughness": 1,
      "colors": [
       "B"
      ],
@@ -1452,6 +1452,7 @@
       "Equipped creature gets +2/+1 and has flying.",
       "{2}: If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact creature with flying and \"This creature gets +1/+1 for each artifact you control\" until end of turn.",
       "Equip {2}",
+      "This creature gets +1/+1 for each artifact you control",
       "Flying",
       "{B}: This creature gets +1/+1 until end of turn."
      ]
@@ -1466,9 +1467,13 @@
      ],
      "6": [
       "Iron Man Armor (activated)",
+      "Iron Man Armor (activated)",
       "Shade's Breath"
      ],
      "7b": [
+      "Iron Man Armor (activated)"
+     ],
+     "7c": [
       "Iron Man Armor (activated)"
      ]
     }
@@ -1506,13 +1511,15 @@
    "6": [
     "Iron Man Armor",
     "Iron Man Armor (activated)",
+    "Iron Man Armor (activated)",
     "Shade's Breath"
    ],
    "7b": [
     "Iron Man Armor (activated)"
    ],
    "7c": [
-    "Iron Man Armor"
+    "Iron Man Armor",
+    "Iron Man Armor (activated)"
    ]
   },
   "effects": [
@@ -1605,7 +1612,33 @@
     "scope": "targeted",
     "target": "Iron Man Armor",
     "params": {
+     "ability": "This creature gets +1/+1 for each artifact you control"
+    }
+   },
+   {
+    "source": "Iron Man Armor (activated)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Iron Man Armor",
+    "params": {
      "ability": "Flying"
+    }
+   },
+   {
+    "source": "Iron Man Armor (activated)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "basePower": 1,
+     "baseToughness": 1,
+     "carrierCount": true,
+     "forEachDesc": "artifact you control",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 1,
+     "userAdjustable": false
     }
    }
   ]

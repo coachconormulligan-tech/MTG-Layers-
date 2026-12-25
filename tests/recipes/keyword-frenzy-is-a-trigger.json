@@ -1,0 +1,24 @@
+{
+ "name": "Frenzy Sliver: frenzy 1 fired is +1/+0",
+ "notes": "Whenever this creature attacks and isn't blocked (CR 702.68a).",
+ "steps": [
+  {
+   "add": "Frenzy Sliver",
+   "as": "c"
+  },
+  {
+   "fire": "@c",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Frenzy Sliver",
+   "final": {
+    "power": 2,
+    "toughness": 1
+   }
+  }
+ ]
+}

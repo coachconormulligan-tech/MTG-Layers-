@@ -1,0 +1,35 @@
+{
+ "name": "Twins of Discord: each other colorless creature you control has bloodthirst 2",
+ "notes": "The number was lost with the keyword.",
+ "steps": [
+  {
+   "add": "Twins of Discord",
+   "as": "t"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "abilities": [
+     "Flying",
+     "Bloodthirst 2"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

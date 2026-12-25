@@ -139,6 +139,7 @@ function snapshotState(state) {
     cantHave: state.cantHave ? state.cantHave.slice() : null,
     cantHaveCounters: state.cantHaveCounters ? state.cantHaveCounters.slice() : null,
     cantUntap: state.cantUntap ? state.cantUntap.slice() : null,
+    cantTurn: state.cantTurn ? state.cantTurn.slice() : null,
     cantBeAttached: state.cantBeAttached ? state.cantBeAttached.slice() : null,
     targetableDespite: state.targetableDespite ? state.targetableDespite.slice() : null,
     oracleTextModified: state.oracleTextModified || false,

@@ -1,0 +1,35 @@
+{
+ "name": "Fleetwheel Cruiser — becomes an artifact creature as it enters",
+ "notes": "'It becomes an artifact creature' was read of 'target creature', so it added only Artifact.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Fleetwheel Cruiser",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Fleetwheel Cruiser",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "subtypes": [
+     "Vehicle"
+    ],
+    "power": 5,
+    "toughness": 3
+   }
+  }
+ ]
+}

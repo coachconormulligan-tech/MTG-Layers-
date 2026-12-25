@@ -2570,10 +2570,15 @@
      "abilities": [
       "Flash",
       "Enchant creature",
-      "As long as another player controls enchanted creature, it can't attack or block. Otherwise, this Aura has umbra armor."
+      "As long as another player controls enchanted creature, it can't attack or block. Otherwise, this Aura has umbra armor.",
+      "Umbra armor"
      ]
     },
-    "changedBy": {}
+    "changedBy": {
+     "6": [
+      "Dog Umbra"
+     ]
+    }
    },
    {
     "perm": "Dog Umbra B",
@@ -2683,6 +2688,8 @@
     "Burden of Proof",
     "Dog Umbra",
     "Dog Umbra",
+    "Dog Umbra",
+    "Dog Umbra",
     "Stunning Strike",
     "Stunning Strike"
    ],
@@ -2771,12 +2778,34 @@
     "layer": "6",
     "type": "add_ability",
     "scope": "targeted",
+    "selfTarget": true,
+    "target": "Grizzly Bears",
+    "params": {
+     "ability": "Umbra armor"
+    }
+   },
+   {
+    "source": "Dog Umbra",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
     "target": "Grizzly Bears",
     "params": {
      "ability": "Can't attack or block",
      "isTrait": true,
      "traitOnly": true,
      "traitPlayers": true
+    }
+   },
+   {
+    "source": "Dog Umbra",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "target": "Craw Wurm",
+    "params": {
+     "ability": "Umbra armor"
     }
    },
    {

@@ -1,0 +1,33 @@
+{
+ "name": "Infantry Shield: menace and mobilize X, where X is its power",
+ "notes": "The keyword was read from a hand-kept list without mobilize; the comma before 'where X is' was taken for the next ability.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "b"
+  },
+  {
+   "add": "Infantry Shield",
+   "as": "e"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@e",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Menace",
+     "Mobilize X, where X is its power"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "name": "Arcus Acolyte: outlast {G/W} for each other creature without a +1/+1 counter",
+ "notes": "The cost keeps its capitals.",
+ "steps": [
+  {
+   "add": "Arcus Acolyte",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@g",
+    "+1/+1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Outlast {G/W}"
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

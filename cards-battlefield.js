@@ -504,7 +504,8 @@ const Battlefield = {
       if (eff.params && eff.params.copiesAbilitySource) continue;
       // Nor what "attach any number of Equipment you control to it" picks (Heavenly Blademaster).
       // (Nor the Equipment or the permanent chosen for it: Gilgamesh, Master-at-Arms.)
-      if (eff._attachMany || eff._attachRel || ['attachment', 'from'].includes(eff._attachMarker)) continue;
+      // (Nor what the card itself is to be attached to: Harold and Bob, back as an Aura.)
+      if (eff._attachMany || eff._attachRel || ['attach', 'attachment', 'from'].includes(eff._attachMarker)) continue;
       if (eff.scope === 'targeted' && !eff.selfTarget && !eff.targetId) {
         eff.targetId = sourcePermId;
         eff._autoTargetSource = true;
@@ -600,7 +601,7 @@ const Battlefield = {
     // Subject pronouns ("it", "that creature") become "target [type]" so "Whenever a Cat attacks, it gains trample" asks for a pick. A UI
     // convenience only: the ability does not target, flagged _nonTargetingSelection. A save replays the text as _THEN_IF_RE left it; a d20
     // result row is fired with its "10—19 | " label, which is not part of the effect.
-    let parsedEffectText = effectText.replace(_D20_ROW_RE, '').replace(/\nIf (?:on resolution )?(?=[^,.\n]+,\s*[^.\n]*\b(?:gets?|gains?|has|have|becomes?|loses?)\b)/g, ' Then if ');
+    let parsedEffectText = _dropGrantsElsewhere(effectText, fullText).replace(_D20_ROW_RE, '').replace(/\nIf (?:on resolution )?(?=[^,.\n]+,\s*[^.\n]*\b(?:gets?|gains?|has|have|becomes?|loses?)\b)/g, ' Then if ');
     // "Whenever this creature becomes blocked, each creature blocking it gets -1/-1" (Plague Wight; Bob the Claymore, "equipped creature"):
     // "it" is the creature the condition names, not the subject of "gets".
     const blockedM = kind === 'trigger' && String(fullText || '').match(/^when(?:ever)?\s+(this creature|(?:equipped|enchanted) creature)\b[^,]*\bbecomes blocked\b/i);
@@ -668,7 +669,7 @@ const Battlefield = {
     const otherAb = _otherAbilitiesOfThisCard(parsedEffectText, sourcePerm.printedAbilities, fullText);
     if (otherAb) parsedEffectText = otherAb.text;
 
-    parsedEffectText = _laterCombatants(_nameTheGroupMeant(parsedEffectText, pseudoPerm));
+    parsedEffectText = _laterCombatants(_nameTheGroupMeant(_nameTheCardPut(parsedEffectText, pseudoPerm, fullText, (sourcePerm.scryfallData || {}).oracle_text), pseudoPerm));
     // "where X is the number of [desc]": the count is frozen at fire time, in the text and in the boost.
     if (/\bX\b/.test(parsedEffectText) && firedAtStates) {
       // ("… as you activate this ability": when it is counted, Agility Bobblehead, and no part of what is. A rule's own words end before it.)
@@ -759,8 +760,13 @@ const Battlefield = {
       // Self-referential trigger ("this creature/permanent/card/token …"): "it" is the source. The leading When/Whenever/At is stripped first.
       const condCore = condText.replace(/^(?:when(?:ever)?|at)\s+/i, '');
       // "You may exert this creature as it attacks. When you do, it gets …": "it" is the exerter.
-      if (/^this\s+(?:creature|permanent|card|token)\b/i.test(condCore) || /^you may exert this\b/i.test(condCore)) {
+      // ("Whenever this Vehicle attacks", "Whenever one or more +1/+1 counters are put on this creature": the card named anywhere, by its type or
+      // subtype too, and no other permanent, as in "becomes attached to a creature".)
+      const _named = /\bthis\s+(?!turn\b|spell\b|ability\b|way\b|combat\b|phase\b|step\b|game\b)[\w'\u2019-]+\b/gi;
+      if (/^this\s+(?:creature|permanent|card|token)\b/i.test(condCore) || /^you may exert this\b/i.test(condCore)
+          || (_named.test(condCore) && !_OTHER_OBJECT_RE.test(condCore.replace(_named, '')))) {
         triggerIsSelf = true;
+        if (!/\bthis\s+(?:creature|card|token)\b/i.test(condCore)) triggerSubject = 'permanent';   // (No creature yet, perhaps: Fleetwheel Cruiser.)
       }
       // "Whenever this creature or equipped creature attacks, it gets +2/+0" (Chainflail Centipede): attached, only the equipped one can be meant.
       const _attM = condCore.match(/^(this\s+creature\s+or\s+)?((?:equipped|enchanted|fortified)\s+(?:creature|permanent|land|artifact))\b(?!'s)/i);
@@ -806,8 +812,8 @@ const Battlefield = {
     parsedEffectText = _fought;
     // "another" or "other [thing]" in the effect text also excludes the source ("another target creature", "each other creature you control").
     // Not "in addition to its other types" (Liquimetal Coating), "a creature type other than Wall" (Imagecrafter) nor an "other" in a count
-    // ("for each other attacking Goblin" — Goblin Rabblemaster).
-    const _effectTextForOther = parsedEffectText.replace(/\b(?:its|their|his|her|the|any)\s+other\b|\btypes?\s+other\s+than\b|\b(?:for each|the (?:total )?number of)\s+other\b(?!\s+target\b)/gi, '');
+    // ("for each other attacking Goblin" — Goblin Rabblemaster; "where X is the greatest power among other Dragons" — Skanos Dragonheart).
+    const _effectTextForOther = parsedEffectText.replace(/\bwhere X is [^.\n]+/gi, '').replace(/\b(?:its|their|his|her|the|any)\s+other\b|\btypes?\s+other\s+than\b|\b(?:for each|the (?:total )?number of)\s+other\b(?!\s+target\b)/gi, '');
     const effectHasAnother = /\banother\s+(?:target\s+)?[A-Za-z]/i.test(_effectTextForOther) || /\bother\s+[A-Za-z]/i.test(_effectTextForOther);
     // "Another" in the trigger condition says who caused the trigger, not who may be targeted ("Whenever this creature or another Human you
     // control enters, target creature gains double strike" — Théoden, King of Rohan). It keeps the source out only when the effect has no target.
@@ -821,7 +827,7 @@ const Battlefield = {
 
     // Whether the effect names an explicit "target" (apart from the "it" conversion below): then "It loses all abilities" is that target, so
     // a self-referential trigger must not pin it to the source (The Wondrous Wasp). "Choose any number of creatures …" (Sigarda's Vanguard) counts.
-    const _effectTextHadExplicitTarget = /\btarget\b|\bchoose (?:any number of|up to \w+|two|three|four|five|six) (?:creatures|lands|artifacts|enchantments|permanents)\b/i.test(parsedEffectText);
+    const _effectTextHadExplicitTarget = /\btarget\b|\bchoose (?:any number of|up to \w+|two|three|four|five|six) (?:creatures|lands|artifacts|enchantments|permanents)\b|\b(?:creature|land|artifact|enchantment|permanent) of your choice\b/i.test(parsedEffectText);
 
     // "At the beginning of combat on each opponent's turn, … If they don't, they can't attack you this combat" (Champions of Minas Tirith),
     // "… creatures they control can't attack Jaces you control" (Jace, Multiverse Architect): "they" are the player whose turn it is.
@@ -1645,6 +1651,11 @@ const Battlefield = {
      (lose all targeting, take a new timestamp) are no continuous effects and the rest belongs to the trigger's resolution, so the trigger
      handler injects them onto the pseudo-perm, as injectTriggeredExchange does. No-op unless the text matches.
      opts.imperative (default true): false on board restore, which re-injects only the layered effects (the saved board has the rest). */
+  _comesUnder(perm, playerId) {
+    perm.controller = playerId;
+    perm._enteredUnderControlOf = playerId !== perm.owner ? playerId : null;
+    this._invalidate();
+  },
   injectTriggeredBecomesLand(pseudo, sourcePermId, effectText, opts) {
     if (!pseudo || !effectText) return;
     // "She's / it's / this card is a land named NAME"
@@ -1670,6 +1681,12 @@ const Battlefield = {
         const newTs = this.nextTimestamp++;
         this.effects.forEach(e => { if (e.sourceId === sourcePermId) e.timestamp = newTs; });
         sourcePerm.timestamp = newTs;
+        // Under the control of whoever controls the ability, a thief too, unless it says "its owner's" (CR 110.2a).
+        const to = /\bunder (?:its|their|his|her) owner's control\b/i.test(effectText) ? sourcePerm.owner : pseudo.controller || pseudo.owner;
+        // (`controller` is a thief's while its Aura is on the card: whose it is without one is what counts.)
+        const was = sourcePerm._enteredUnderControlOf || sourcePerm.owner;
+        if (to && to !== was) pseudo._returnedUnder = { id: sourcePermId, from: was };
+        if (to) this._comesUnder(sourcePerm, to);
       }
     }
     if (!landNameMatch) return;
@@ -2474,6 +2491,9 @@ const Battlefield = {
     if (removingPerm && removingPerm._attach) this._undoFiredAttach(removingPerm);
     // And an activated ability's {T} / {Q} cost untaps (taps) its source again (_payTapCost).
     if (removingPerm && removingPerm._costTap) this._undoTapCost(removingPerm);
+    // And whose control a card that returned itself came back under (injectTriggeredBecomesLand).
+    const returned = removingPerm && removingPerm._returnedUnder, back = returned && this.getPermById(returned.id);
+    if (back) this._comesUnder(back, returned.from);
     // So does a fired "turn target … face down / up" (_applyFiredFace).
     if (removingPerm && removingPerm._face) { const recs = removingPerm._face; removingPerm._face = null; recs.forEach(r => this._undoFaceRecord(r)); }
     // And a fired "target … phases out" phases its targets back in (_applyFiredPhase); Auras and
@@ -2540,6 +2560,24 @@ const Battlefield = {
     const perm = this.getPermById(id);
     if (!perm || (perm.tapped && this.untapStop(id))) return false;
     this._flipTapped(perm);
+    return true;
+  },
+  /* What stops a permanent being turned face up ('up': Unable to Scream, Karlov Watchdog) or transforming ('transform': Immerwolf) now, { by }, or null. */
+  turnStop(permId, how) {
+    if (!this._mayStop('cantTurn')) return null;
+    const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
+    return ((st && st.cantTurn) || []).find(e => e.how === how) || null;
+  },
+  /* The two controls: false when refused (Conor, 2026-12-25). setFaceDown and flipCard themselves ignore the rule. */
+  turnUp(id) {
+    const perm = this.getPermById(id);
+    if (!perm || !perm.isFaceDown || this.turnStop(id, 'up')) return false;
+    this.setFaceDown(id);
+    return true;
+  },
+  transform(id) {
+    if (this.turnStop(id, 'transform')) return false;
+    this.flipCard(id);
     return true;
   },
   /* Turn it, whatever the rules say: for toggleTapped, and paying or taking back a cost. */
@@ -2845,7 +2883,9 @@ const Battlefield = {
         perm.printedAbilities = ['Ward {2}'];
         perm.oracleText = 'Ward {2}';
       } else {
+        // (A face-down Forest has its type's mana ability: CR 305.6.)
         perm.printedAbilities = [];
+        _addIntrinsicLandMana(perm.printedAbilities, perm.printedSubtypes);
         perm.oracleText = '';
       }
       this.effects = this.effects.filter(e => e.sourceId !== id);
@@ -3132,7 +3172,7 @@ const Battlefield = {
         const morph = (perm.printedAbilities || []).some(a => /^(?:morph|megamorph)\b/i.test(String(a)));
         this.setFaceDown(tid, morph ? 'morph' : 'plain', m.faceDownAs || null);
         if (perm.isFaceDown) keep.push({ id: tid, dir: 'down', ts });
-      } else if (m._faceMarker === 'up' && perm.isFaceDown) {
+      } else if (m._faceMarker === 'up' && perm.isFaceDown && !this.turnStop(tid, 'up')) {
         const rec = { id: tid, dir: 'up', ts: perm.timestamp, mode: perm.faceDownMode || 'morph', as: perm.faceDownAs || null };
         this.setFaceDown(tid);
         if (!perm.isFaceDown) keep.push(rec);
@@ -4621,6 +4661,8 @@ const Battlefield = {
       const slotTargets = {}, modalTargets = {}, modalTargetIds = {}, slotTs = {};
       const down = (this.getPermById(srcId) || {})._copyWhileDown;
       if (down) { copySource = down.card; copyTargetPermId = down.of; }
+      // ("It's an Aura …. Attach it to target Forest", nothing picked yet: what it says of the card itself is no pick - Old-Growth Troll.)
+      const unpicked = this.effects.some(e => e.sourceId === srcId && e._attachMarker === 'attach' && !e.targetId);
       for (const e of this.effects) {
         if (e.sourceId !== srcId) continue;
         if (e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource) copySource = e.params.copySource;
@@ -4635,7 +4677,7 @@ const Battlefield = {
         if (e._targetSlot !== undefined) { if (e.targetId) { slotTargets[e._targetSlot] = e.targetId; slotTs[e._targetSlot] = e.timestamp; } }
         else if (e.modalModeIndex !== undefined) { if (e.targetId) modalTargets[e.modalModeIndex] = e.targetId; }
         // (Not the half pinned to the ability's own source — Deadly Dancer: the picked half is the target — nor one that follows the copy picker — Gogo.)
-        else if (e.targetId && primaryTarget === null && !(e._sourceHalf && e._autoTargetSource) && !e._followsCopyTarget) { primaryTarget = e.targetId; targetTs = e.timestamp; }
+        else if (e.targetId && primaryTarget === null && !((e._sourceHalf || unpicked) && e._autoTargetSource) && !e._followsCopyTarget) { primaryTarget = e.targetId; targetTs = e.timestamp; }
       }
       // targetTs / slotTs preserve the ACTUAL layer-ordering timestamp of targeted effects (auras/equipment), which setTarget/setSlottedTarget
       // bump independently of the perm's own timestamp. Without them, restore would rebuild the order from array iteration and silently flip
@@ -4841,6 +4883,7 @@ const Battlefield = {
         phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
         // The source a {T} / {Q} cost tapped or untapped (_payTapCost).
         costTap: p._costTap ? { id: p._costTap.id, dir: p._costTap.dir } : undefined,
+        returnedUnder: p._returnedUnder ? { ...p._returnedUnder } : undefined,
         // Or could not be untapped for it (_payTapCost).
         costUnpaid: p._costUnpaid ? { ...p._costUnpaid } : undefined,
         // Which of its "for as long as …" durations have begun or ended (cards-durations.js).
@@ -5343,6 +5386,8 @@ const Battlefield = {
     for (const f of data.firedAbilities || []) {
       const pseudo = f.costTap && idMap[f.id] && this.getPermById(idMap[f.id]);
       if (pseudo && idMap[f.costTap.id]) pseudo._costTap = { id: idMap[f.costTap.id], dir: f.costTap.dir };
+      const back = f.returnedUnder && idMap[f.returnedUnder.id] && idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (back) back._returnedUnder = { id: idMap[f.returnedUnder.id], from: f.returnedUnder.from };
       const unpaid = f.costUnpaid && idMap[f.id] && this.getPermById(idMap[f.id]);
       if (unpaid) unpaid._costUnpaid = { ...f.costUnpaid };
     }

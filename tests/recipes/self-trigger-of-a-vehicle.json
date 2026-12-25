@@ -1,0 +1,45 @@
+{
+ "name": "Renegade Freighter — 'whenever this Vehicle attacks, it' is the Vehicle",
+ "notes": "'This Vehicle' was not known for the card itself, so its trigger asked for a creature.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Renegade Freighter",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 1,
+   "as": "c"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Renegade Freighter",
+   "final": {
+    "power": 5,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

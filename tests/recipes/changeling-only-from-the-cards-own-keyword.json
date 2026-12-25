@@ -1,0 +1,16 @@
+{
+  "name": "Changeling — the self effect comes only from the card's own keyword",
+  "notes": "Stalactite Dagger only makes a token 'with changeling' and grants 'is all creature types' to the equipped creature, so the Dagger itself is not every creature type. Changeling Sentinel's keyword line must survive the short-name rewrite ('Changeling' is the first word of its name, and was turned into 'This card', dropping the keyword), so Elvish Archdruid's lord reaches it.",
+  "steps": [
+    { "add": "Elvish Archdruid" },
+    { "add": "Stalactite Dagger" },
+    { "add": "Changeling Sentinel" },
+    { "add": "Amoeboid Changeling" }
+  ],
+  "asserts": [
+    { "effect": { "source": "Changeling Sentinel", "layer": "4", "type": "add_type" } },
+    { "perm": "Changeling Sentinel", "final": { "power": 4, "toughness": 3, "subtypes": { "$includes": ["Elf", "Shapeshifter", "Bear"] } } },
+    { "perm": "Amoeboid Changeling", "final": { "power": 2, "toughness": 2, "subtypes": { "$includes": ["Elf", "Shapeshifter"] } } },
+    { "perm": "Stalactite Dagger", "final": { "subtypes": ["Equipment"] } }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+ "name": "Figure of Destiny: 8/8 with flying and first strike",
+ "notes": "The keywords after 'base power and toughness 8/8,' were dropped.",
+ "steps": [
+  {
+   "add": "Figure of Destiny",
+   "as": "y"
+  },
+  {
+   "fire": "@y",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "fire": "@y",
+   "activated": 1,
+   "as": "g"
+  },
+  {
+   "fire": "@y",
+   "activated": 2,
+   "as": "h"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Figure of Destiny",
+   "final": {
+    "power": 8,
+    "toughness": 8,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

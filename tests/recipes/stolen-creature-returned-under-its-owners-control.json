@@ -1,0 +1,48 @@
+{
+ "name": "Enduring Innocence — under its owner's control, not the thief's",
+ "notes": "The card says 'under its owner's control'.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Enduring Innocence",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Mind Control",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@h",
+   "trigger": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Enduring Innocence",
+   "final": {
+    "controller": "player_1",
+    "types": [
+     "Enchantment"
+    ]
+   }
+  }
+ ]
+}
