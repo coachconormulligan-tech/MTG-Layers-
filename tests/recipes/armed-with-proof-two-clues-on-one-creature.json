@@ -1,0 +1,18 @@
+{
+  "name": "Armed with Proof — two Clue Equipment on one creature each give +2/+0",
+  "notes": "The granted 'Equipped creature gets +2/+0' is supplied by each Clue's equip attachment tracker, once per attached Clue; the single global effect built from Armed with Proof's granted text stands down for tracked Equipment (_equipTrackerSuppliesBoost). Two Clues on Bears A give 6/2 (not 4/2 from one shared effect, not 8/2 or 10/2 from both routes). The third Clue is unattached; Bears B stays 2/2.",
+  "steps": [
+    { "add": "Armed with Proof" },
+    { "add": "Clue", "as": "c1" },
+    { "add": "Clue", "as": "c2" },
+    { "add": "Clue" },
+    { "add": "Grizzly Bears", "as": "bearsA" },
+    { "add": "Grizzly Bears" },
+    { "call": ["applyEquipAttachment", "@c1", 1, "@bearsA"] },
+    { "call": ["applyEquipAttachment", "@c2", 1, "@bearsA"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears A", "final": { "power": 6, "toughness": 2 } },
+    { "perm": "Grizzly Bears B", "final": { "power": 2, "toughness": 2 } }
+  ]
+}

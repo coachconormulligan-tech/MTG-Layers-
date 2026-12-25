@@ -1,0 +1,21 @@
+{
+  "name": "Coralhelm Commander — level 4 lord boost applies once; granted activated abilities give no static boost",
+  "notes": "A level band's 'Other Merfolk creatures you control get +1/+1' is recorded both as real effects and as an ADD_ABILITY on the card. Once _parseGrantedGlobalAbilities' carrier condition started working, it built a second copy of the boost from that ADD_ABILITY and the Merfolk got +2/+2. Printed (unquoted) lines are now skipped there: Merfolk of the Pearl Trident is 2/2, and Llanowar Elves gets Joraga Treespeaker's mana ability once. Oblivion Crown's granted 'Discard a card: This creature gets +1/+1 until end of turn' is an activated ability and must not boost Grizzly Bears on its own.",
+  "steps": [
+    { "add": "Coralhelm Commander", "as": "commander" },
+    { "add": "Merfolk of the Pearl Trident" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "call": ["addCounter", "@commander", "level", 4] },
+    { "add": "Joraga Treespeaker", "as": "joraga" },
+    { "add": "Llanowar Elves" },
+    { "call": ["addCounter", "@joraga", "level", 5] },
+    { "add": "Oblivion Crown", "as": "crown" },
+    { "call": ["setTarget", "@crown", "@bears"] }
+  ],
+  "asserts": [
+    { "perm": "Coralhelm Commander", "final": { "power": 4, "toughness": 4 } },
+    { "perm": "Merfolk of the Pearl Trident", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Llanowar Elves", "final": { "abilities": ["{T}: Add {G}.", "{T}: Add {G}{G}."] } },
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2, "abilities": ["Discard a card: This creature gets +1/+1 until end of turn"] } }
+  ]
+}

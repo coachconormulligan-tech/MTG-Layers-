@@ -1,0 +1,22 @@
+{
+  "name": "Rune of Might — granted Equipment boost reaches the equipped creature once",
+  "notes": "'Equipped creature gets +1/+1 and has trample' granted to an Equipment has two possible routes: the equip attachment tracker (reads boosts off the Equipment's abilities, but stands down when the Equipment has a parsed boost of its own) and the global effect _parseGrantedGlobalAbilities builds. The global one was gated by _attachedSourceHasAbility, which compared against the nonexistent state.id and so never applied. On Bonesplitter (parsed boost, tracker idle) Hill Giant must be 3/3 +2/+0 +1/+1 = 6/4 with trample, from the global effect. On Lightning Greaves (no parsed boost, tracker active) Grizzly Bears must be 3/3, not 4/4: the global boost stands down where the tracker supplies it. Gray Ogre wears nothing.",
+  "steps": [
+    { "add": "Hill Giant", "as": "giant" },
+    { "add": "Gray Ogre" },
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Bonesplitter", "as": "axe" },
+    { "call": ["applyEquipAttachment", "@axe", 1, "@giant"] },
+    { "add": "Lightning Greaves", "as": "greaves" },
+    { "call": ["applyEquipAttachment", "@greaves", 0, "@bears"] },
+    { "add": "Rune of Might", "as": "r1" },
+    { "call": ["setTarget", "@r1", "@axe"] },
+    { "add": "Rune of Might", "as": "r2" },
+    { "call": ["setTarget", "@r2", "@greaves"] }
+  ],
+  "asserts": [
+    { "perm": "Hill Giant", "final": { "power": 6, "toughness": 4, "abilities": { "$includes": ["Trample"] } } },
+    { "perm": "Grizzly Bears", "final": { "power": 3, "toughness": 3, "abilities": { "$includes": ["Trample", "Haste"] } } },
+    { "perm": "Gray Ogre", "final": { "power": 2, "toughness": 2, "abilities": { "$excludes": ["Trample"] } } }
+  ]
+}

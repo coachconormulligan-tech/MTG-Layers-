@@ -92,9 +92,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   if (effect._isAttachTracker) return false;
   // Equipment attachment tracker: only boosts runtime-gained equipment (no parsed MODIFY_PT from this
   // source); for statically-parsed equipment (Bonesplitter, Strata Scythe) it would be an inert row. Hide it.
-  if (effect._isEquipTargetEff && Battlefield.effects) {
-    if (Battlefield.effects.some(e => e.sourceId === effect.sourceId && e.type === EFFECT_TYPE.MODIFY_PT && !e._isEquipTargetEff)) return false;
-  }
+  if (effect._isEquipTargetEff && !_equipTrackerReadsBoost(effect.sourceId)) return false;
 
   // "You" is the controller of the source permanent; "Enchant player" and "[type] target player
   // controls" effects scope to the chosen player instead.

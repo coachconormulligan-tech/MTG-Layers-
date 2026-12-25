@@ -659,3 +659,19 @@ function _statesShareName(a, b) {
   }
   return false;
 }
+
+/* The Equipment tracker (applyEquipAttachment's +0/+0) carries a boost only for Equipment that got it at runtime, read off its abilities (Armed with Proof
+   gives a Clue "Equipped creature gets +2/+0"; Bludgeon Brawl's "{mana value}"). One with a +N/+N effect of its own (Bonesplitter) is boosted by that. */
+function _equipTrackerReadsBoost(sourceId) {
+  return !Battlefield.effects.some(e => e.sourceId === sourceId && e.type === EFFECT_TYPE.MODIFY_PT && !e._isEquipTargetEff);
+}
+function _equipTrackerBoost(abilities, manaValue) {
+  const out = [0, 0], value = (v) => v.includes('{mana value}') ? (v.startsWith('-') ? -1 : 1) * (manaValue || 0) : parseInt(v, 10);
+  for (const ab of abilities) {
+    // A triggered or activated ability's boost is no continuous effect, nor is a mode's of one ("\u2022 Equipped creature gets +2/+2 until end of turn.",
+    // Umezawa's Jitte).
+    if (/^(?:Landfall\s*[\u2014-]|When(?:ever)?\s|At\s|\u2022|[^"]*:)/i.test(ab.trim())) continue;
+    for (const m of ab.matchAll(/equipped creature gets ([+-](?:\{mana value\}|\d+))\/([+-](?:\{mana value\}|\d+))/gi)) { out[0] += value(m[1]); out[1] += value(m[2]); }
+  }
+  return out;
+}

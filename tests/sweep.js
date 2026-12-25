@@ -3326,6 +3326,74 @@ function requirementFace(card, faceIndex) {
   finally { witnessBoard = false; }
   return out;
 }
+/* A quoted static ability given to permanents ('Commander creatures you own have "Creature tokens you control get +2/+2."', 'Equipped creature … has "Other
+   commanders you control get +2/+2 and have lifelink"'; 'As long as enchanted permanent is an Equipment, it has "Equipped creature gets +1/+1"') does what
+   the same words printed on each of them do: for its controller, for "other" permanents than itself, once for each that has it, and not at all while nobody
+   does. The card gives an ability that does nothing in place of the quote, and whoever has that one gets the quote as its own printed text. */
+const QUOTED_STATIC = /\b(?:has|have|gains?) (?:[^".\n]*?(?:\band |, ))?"([^"\n]+)"/i, QUOTED_NOT = /\b(?:tokens? (?:with|that)|create|creates|emblem|except|copy of|perpetually|choose|sticker)\b/i;
+function quotedFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [], INERT = '{9}: Draw a card.', bare = (a) => a.toLowerCase().replace(/[.,]$/, '').replace(/\b(it|that|you)'(s|re)\b/g, (_, w, x) => w + (x === 's' ? ' is' : ' are'));
+  const tl = face.type_line || card.type_line || '';
+  if (!/"/.test(W) || /\b(?:Instant|Sorcery|Stickers)\b/.test(tl)) return out;
+  for (const line of W.split('\n')) {
+    const m = line.match(QUOTED_STATIC);
+    if (!m || QUOTED_NOT.test(line) || /^(?:when|whenever|at)\b|^[^"]*?:|^[^"]*\u2014 (?:when|at)/i.test(line) || /^(?:when|whenever|at)\b|^[^"]*?:|^\W/i.test(m[1]) || !/\b(?:gets?|has|have|can't|is|are)\b/.test(m[1])) continue;
+    const quote = m[1].replace(/,$/, '').replace(/([^.])$/, '$1.');
+    // On an Equipment for "it has "Equipped creature …"", an Aura or Equipment on a creature of mine, then on one of theirs (on nobody, for nothing).
+    const attaches = /\b(?:Aura|Equipment|Fortification)\b/.test(tl), onGear = /\bequipped creature\b/i.test(quote);
+    for (const where of attaches ? ['yours', 'theirs', 'nobody'] : ['']) {
+      const board = (text, print) => {
+        extraW = /\bcommanders?\b/i.test(line) ? [['Commander', 'Legendary Creature \u2014 Human', ['W'], '', { commander: true }], ['Second', 'Legendary Creature \u2014 Cat', ['W'], '', { commander: true }]] : [];
+        const sub = _knownTypeWord((line.match(/^(?:Each |Other )?([A-Z][a-z]+) you control\b/) || ['', ''])[1].toLowerCase());
+        if (sub && !W_CARDS.some(w => w[1].includes(sub))) extraW.push([sub, (TypeCatalog.officialSubtypes.artifact.has(sub) ? 'Token Artifact' : 'Creature') + ' \u2014 ' + sub, [], '']);
+        const p = addCard(withOracle(card, faceIndex, text), faceIndex, false), N = W_N + extraW.length;
+        const at = (nm, off) => witnessIds[W_CARDS.concat(extraW).findIndex(w => w[0] === nm) + off];
+        const off = where === 'theirs' ? N : 0, gear = at('Gear', off), wearer = at('Ogre', off);
+        const gearLine = /\bEquipment\b/.test(tl) ? null : onGear;
+        if (onGear) for (const id of [gear, sub && !/Creature/.test((extraW[0] || [''])[1]) && at(sub, off)]) if (id) { Battlefield.setTarget(id, wearer); Battlefield._ensureEquipTracker(id).targetId = wearer; }
+        if (attaches && where !== 'nobody') {
+          const target = gearLine ? gear : at(/\bcommanders?\b/i.test(line) ? 'Commander' : 'Goblin', off);
+          const eq = Battlefield.extractActivatedAbilities(p.printedAbilities || []).find(a => a.isEquip || a.isFortify || a.isReconfigure);
+          if (eq) Battlefield.applyEquipAttachment(p.id, eq.index, target); else Battlefield.setTarget(p.id, target);
+        }
+        Battlefield._invalidate();
+        const carriers = [...Battlefield.getAllFinalStates()].filter(([id, st]) => id !== p.id && (st.abilities || []).some(a => bare(a) === bare(INERT))).map(([id]) => id);
+        if (print) for (const id of carriers) {
+          const c = Battlefield.getPermById(id), own = Object.assign({}, c, { oracleText: quote, printedAbilities: [quote] });
+          const wears = [...Battlefield.effects].find(e => e._isEquipTargetEff && e.sourceId === id);
+          for (const e of parseCardEffects(own, { name: c.name, oracle_text: quote, type_line: (c.scryfallData || {}).type_line || '' })) {
+            if (e.scope === 'targeted' && !e.selfTarget && !e.targetId) { if (!wears) continue; e.targetId = wears.targetId; }
+            Battlefield.effects.push(e);
+          }
+        }
+        Battlefield._invalidate();
+        const states = Battlefield.getAllFinalStates(), given = new Set([quote, m[1], INERT].map(bare));
+        const sig = new Map();
+        for (const id of [...witnessIds, p.id]) {
+          const st = states.get(id);
+          sig.set(id, JSON.stringify([st.types, st.subtypes, st.colors, st.power, st.toughness, [...(st.traits || [])].sort(),
+            st.abilities.filter(a => !given.has(bare(a)) && !(id === p.id && a.includes('"'))).sort()]));
+        }
+        const names = [...sig.keys()].map(id => id === p.id ? 'the card' : (witnessIds.indexOf(id) < N ? 'my ' : 'their ') + W_CARDS.concat(extraW)[witnessIds.indexOf(id) % N][0]);
+        return { sig, carriers: carriers.map(id => names[[...sig.keys()].indexOf(id)]).join(', ') || 'nobody', names };
+      };
+      const row = { k: 'quoted', what: quote };
+      witnessBoard = true;
+      try {
+        const got = board(W, false), want = board(W.replace('"' + m[1] + '"', '"' + INERT + '"'), true), none = board(W.replace('"' + m[1] + '"', '"' + INERT + '"'), false);
+        const ids = [...want.sig.keys()], other = [...got.sig.keys()].findIndex((id, i) => got.sig.get(id) !== want.sig.get(ids[i]));
+        const shows = ids.some((id, i) => want.sig.get(id) !== [...none.sig.values()][i]);
+        row.verdict = other >= 0 ? 'differs' : shows ? 'ok' : 'inert';
+        row.hit = other >= 0 ? `${got.names[other]}: ${[...got.sig.values()][other].slice(0, 160)}, printed on who has it: ${want.sig.get(ids[other]).slice(0, 160)}` : want.carriers + ' with it';
+        if (where) row.on = where;
+      } catch (e) { row.verdict = 'error'; row.msg = String(e && e.message); }
+      finally { witnessBoard = false; extraW = []; }
+      out.push({ ctx: 'static', text: line, rows: [row] });
+    }
+  }
+  return out;
+}
+
 function nobodyElseFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex);
   const typeLine = face.type_line || card.type_line || '', W = _stripReminderText(face.oracle_text || '');
@@ -5138,6 +5206,7 @@ function countsFace(card, faceIndex) {
       try { const tgt = targetFace(card, fi); if (tgt.length) rec.subject = (rec.subject || []).concat(tgt); }
       catch (e) { rec.subject = (rec.subject || []).concat([{ ctx: 'face', text: '', rows: [{ k: 'error', what: 'target', verdict: 'error', msg: String(e && e.message) }] }]); }
       const nobody = nobodyElseFace(card, fi); if (nobody.length) rec.subject = (rec.subject || []).concat(nobody);
+      const quoted = quotedFace(card, fi); if (quoted.length) rec.subject = (rec.subject || []).concat(quoted);
       const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
       const though = asThoughFace(card, fi); if (though.length) rec.subject = (rec.subject || []).concat(though);
       const after = laterFace(card, fi); if (after.length) rec.subject = (rec.subject || []).concat(after);

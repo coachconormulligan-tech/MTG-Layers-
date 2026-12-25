@@ -1,0 +1,21 @@
+{
+  "name": "Inspiring Leader — granted token boost applies once per commander, for that commander's controller",
+  "notes": "'Commander creatures you own have \"Creature tokens you control get +2/+2.\"' produced one global effect read from Inspiring Leader's point of view, with 'you control' dropped: every player's tokens got +2/+2 once, however many commanders there were. Each commander has its own copy of the ability, so the boost now applies once per permanent carrying the grant (_grantCarrierCount, MODIFY_PT _applyCount) and only to tokens of that carrier's controller. Player 1 has two commanders on the battlefield: their Grizzly Bears token is 2/2 +4/+4 = 6/6. Player 2's Gray Ogre token stays 2/2, and the nontoken Hill Giant stays 3/3.",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "call": ["addCommander", "card:Isamaru, Hound of Konda"] },
+    { "call": ["addCommander", "card:Jedit Ojanen"] },
+    { "add": "Isamaru, Hound of Konda" },
+    { "add": "Jedit Ojanen" },
+    { "add": "Grizzly Bears", "opts": { "isToken": true } },
+    { "add": "Gray Ogre", "opts": { "isToken": true }, "controller": "p2" },
+    { "add": "Hill Giant" },
+    { "add": "Inspiring Leader" }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 6, "toughness": 6 } },
+    { "perm": "Gray Ogre", "final": { "power": 2, "toughness": 2 } },
+    { "perm": "Hill Giant", "final": { "power": 3, "toughness": 3 } },
+    { "perm": "Isamaru, Hound of Konda", "final": { "power": 2, "toughness": 2, "abilities": { "$includes": ["Creature tokens you control get +2/+2."] } } }
+  ]
+}

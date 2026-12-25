@@ -1,0 +1,18 @@
+{
+  "name": "Dancer's Chakrams — granted commander boost only while attached",
+  "notes": "The global effect built from the quoted 'Other commanders you control get +2/+2 and have lifelink' was gated by _equippedToCarrier, which compared effect targets with state.id. States have no id, so the test matched any Equipment with no target: the boost applied while the Chakrams lay unattached and stopped once every Equipment was attached. Here the Chakrams are on Isamaru (a commander): Jedit Ojanen, the other commander, gets +2/+2 and lifelink; Isamaru gets only the Equipment's own +2/+2 ('other' is relative to the creature that has the ability); Grizzly Bears is not a commander and is untouched.",
+  "steps": [
+    { "call": ["addCommander", "card:Isamaru, Hound of Konda"] },
+    { "call": ["addCommander", "card:Jedit Ojanen"] },
+    { "add": "Isamaru, Hound of Konda", "as": "isamaru" },
+    { "add": "Jedit Ojanen" },
+    { "add": "Grizzly Bears" },
+    { "add": "Dancer's Chakrams", "as": "chakrams" },
+    { "call": ["applyEquipAttachment", "@chakrams", 0, "@isamaru"] }
+  ],
+  "asserts": [
+    { "perm": "Isamaru, Hound of Konda", "final": { "power": 4, "toughness": 4, "abilities": { "$includes": ["Lifelink"] } } },
+    { "perm": "Jedit Ojanen", "final": { "power": 7, "toughness": 7, "abilities": { "$includes": ["Lifelink"] } } },
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2, "abilities": { "$excludes": ["Lifelink"] } } }
+  ]
+}

@@ -669,30 +669,9 @@ function applyEffect(state, effect, context) {
         // The Equipment tracker (+0/+0) carries the boost only of Equipment gained at runtime
         // (Armed with Proof gives a Clue "Equipped creature gets +2/+0"), read off the source's
         // abilities. Parsed Equipment (Bonesplitter) has its own MODIFY_PT, which would count twice.
-        if (effect._isEquipTargetEff && effect._allStates &&
-            !Battlefield.effects.some(e => e.sourceId === effect.sourceId && e.type === EFFECT_TYPE.MODIFY_PT && !e._isEquipTargetEff)) {
+        if (effect._isEquipTargetEff && effect._allStates && _equipTrackerReadsBoost(effect.sourceId)) {
           const srcState = effect._allStates.get(effect.sourceId);
-          if (srcState && srcState.abilities) {
-            let totalPow = 0, totalTou = 0;
-            const srcMV = srcState.manaValue || 0;
-            // Numeric boosts and "{mana value}" (Bludgeon Brawl)
-            const boostRe = /equipped creature gets ([+\-](?:\{mana value\}|\d+))\/([+\-](?:\{mana value\}|\d+))/gi;
-            const parsePTVal = (v) => v.includes('{mana value}') ? (v.startsWith('-') ? -srcMV : srcMV) : parseInt(v, 10);
-            for (const ab of srcState.abilities) {
-              // A triggered ability's boost is no continuous effect.
-              if (/^(?:Landfall\s*[—\-]|When(?:ever)?\s|At\s)/i.test(ab.trim())) continue;
-              // Nor is an activated ability's, or a mode's of one ("• Equipped creature gets +2/+2 until end of turn.", Umezawa's Jitte).
-              if (/^(?:\u2022|[^"]*:)/.test(ab.trim())) continue;
-              boostRe.lastIndex = 0;
-              let m;
-              while ((m = boostRe.exec(ab)) !== null) {
-                totalPow += parsePTVal(m[1]);
-                totalTou += parsePTVal(m[2]);
-              }
-            }
-            modPow = totalPow;
-            modTou = totalTou;
-          }
+          if (srcState && srcState.abilities) [modPow, modTou] = _equipTrackerBoost(srcState.abilities, srcState.manaValue);
         }
         // Imprint: the P/T (Phyrexian Ingester) or mana value (Idris, Soul of the TARDIS) of the
         // card most recently exiled with this source.
@@ -727,6 +706,8 @@ function applyEffect(state, effect, context) {
           // ("+X/+1, where X is the number of artifacts you control": Cranial Ram.)
           if (P.fixedPart) { modPow += P.fixedPart[0]; modTou += P.fixedPart[1]; }
         }
+        // (Once for each permanent that has the granted ability: _grantCarrierCount.)
+        if (effect._applyCount && effect._allStates) { const times = effect._applyCount(state, effect._allStates); modPow *= times; modTou *= times; }
         state.power += modPow;
         state.toughness += modTou;
         // An inert boost shows no row: a "for each" count of 0 (Strata Scythe with no lands), or
@@ -1058,7 +1039,7 @@ function applyEffect(state, effect, context) {
         const _isLandWord = /^(?:plains|islands?|swamps?|mountains?|forests?)$/i.test(from);
         const word = _isColorWord ? '(?:(?<=\\bnon)|(?<![a-z]))' + escaped + '(?![a-z])'
           : _isLandWord ? '(?<![a-z])' + escaped
-          : changeType === 'creature_type' ? '(?<![a-z])' + escaped + '(?![a-z])' : escaped;
+          : changeType === 'creature_type' ? '(?<![a-z])' + escaped + '(?:(?![a-z])|(?=cycling\\b))' : escaped;   // ("Slivercycling")
         // An article right before it agrees with the new word ("an Island" → "a Swamp"); no other is touched ("an X/X", "an 8/8").
         text = text.replace(new RegExp('(?:\\b(an?)(\\s+))?' + word, 'gi'), (match, article, gap) => {
           if (!article) return caseOf(match, to);

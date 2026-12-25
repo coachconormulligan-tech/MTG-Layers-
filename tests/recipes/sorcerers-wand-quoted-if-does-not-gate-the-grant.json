@@ -1,0 +1,16 @@
+{
+  "name": "Sorcerer's Wand — 'If this creature is a Wizard' inside the quote does not gate the grant",
+  "notes": "The mid-sentence 'if' pattern reached inside the quoted ability, attached 'is a Wizard' to the whole line and left the granted text as '... planeswalker. , it deals 2 damage instead'. A non-Wizard then never received the ability. Conditions inside a quoted granted ability are now left alone: Grizzly Bears (a Bear) gets the full ability once. Veteran's Armaments on Gray Ogre checks the related rule that a granted triggered ability ('Whenever this creature attacks or blocks, it gets +1/+1 ...') produces no static boost.",
+  "steps": [
+    { "add": "Grizzly Bears", "as": "bears" },
+    { "add": "Gray Ogre", "as": "ogre" },
+    { "add": "Sorcerer's Wand", "as": "wand" },
+    { "call": ["applyEquipAttachment", "@wand", 0, "@bears"] },
+    { "add": "Veteran's Armaments", "as": "arm" },
+    { "call": ["applyEquipAttachment", "@arm", 0, "@ogre"] }
+  ],
+  "asserts": [
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2, "abilities": ["{T}: This creature deals 1 damage to target player or planeswalker. If this creature is a Wizard, it deals 2 damage instead."] } },
+    { "perm": "Gray Ogre", "final": { "power": 2, "toughness": 2 } }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Sedge Sliver — granted boost checks each Sliver's own controller for a Swamp",
+  "notes": "'All Sliver creatures have \"This creature gets +1/+1 as long as you control a Swamp.\"' used to put the Swamp condition on the grant itself. The condition now stays in the quoted ability and is evaluated for each Sliver that has it, 'you' being that Sliver's controller. Player 1 controls a Swamp: Sedge Sliver is 4/4 (2/2, +1/+1 from Muscle Sliver, +1/+1 from its own granted ability) and Muscle Sliver 3/3. Player 2's Metallic Sliver has the ability but no Swamp: 2/2 from Muscle Sliver alone. Grizzly Bears is not a Sliver.",
+  "steps": [
+    { "call": ["addPlayer", "Opponent"] },
+    { "add": "Sedge Sliver" },
+    { "add": "Muscle Sliver" },
+    { "add": "Grizzly Bears" },
+    { "add": "Swamp" },
+    { "add": "Metallic Sliver", "controller": "p2" }
+  ],
+  "asserts": [
+    { "perm": "Sedge Sliver", "final": { "power": 4, "toughness": 4 } },
+    { "perm": "Muscle Sliver", "final": { "power": 3, "toughness": 3 } },
+    { "perm": "Metallic Sliver", "final": { "power": 2, "toughness": 2, "abilities": { "$includes": ["This creature gets +1/+1 as long as you control a Swamp."] } } },
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2 } }
+  ]
+}

@@ -3,61 +3,50 @@
    These run on the effect list AFTER the main regex loop. Pure functions of
    their arguments + module-level globals (Battlefield, EFFECT_TYPE, etc.). */
 
-/* Condition: the source is currently equipped/attached to `state`. Used by
-   _parseGrantedGlobalAbilities to gate granted global effects (boost or keyword)
-   so they only fire while the carrier creature is the attachment target. */
-function _equippedToCarrier(state) {
-  return !!(Battlefield.effects.find(e =>
-    e.scope === 'targeted' && !e.selfTarget && e.requiresCreatureTarget && e.targetId === state.id));
+/* True if the permanent `carrierId` now gets `grantEff`, an ADD_ABILITY effect giving it a quoted ability. Asked of the grant itself (its target or
+   filter, and its condition) and not of the carrier's abilities, so the order within layer 6 does not matter; `abilityText`, given from layer 7 on,
+   says that the carrier must still have the ability. */
+function _receivesGrant(carrierId, allStates, grantEff, abilityText) {
+  const carrier = allStates && allStates.get(carrierId);
+  if (!carrier || grantEff.disabled || !effectAppliesToPerm(grantEff, carrier, Battlefield.getPermById(carrierId), carrierId, allStates)) return false;
+  const bare = (t) => t.toLowerCase().replace(/[.,]$/, '');
+  return !abilityText || (carrier.abilities || []).some(a => bare(a) === bare(abilityText));
 }
 
-/* True if some permanent attached to `state` (Aura/Equipment target link, including the
-   synthetic tracker applyEquipAttachment adds for runtime Equipment) currently has
-   `abilityText` among its abilities. Ties a granted "Equipped creature gets ..." ability to
-   the creature its own carrier is attached to, rather than to every creature. */
-function _attachedSourceHasAbility(state, allStates, abilityText) {
-  if (!allStates) return false;
-  // A board state carries no id of its own: find it in allStates. Comparing against a missing
-  // id made every untargeted effect (targetId undefined) count as an attachment, so with
-  // Senator Peacock + Armed with Proof any Clue "equipped" every creature (+2/+0 to Mindlink
-  // Mech after On Serra's Wings fell off it). Nothing is attached to itself.
-  let stateId = state.id;
-  if (!stateId) for (const [id, st] of allStates) if (st === state) { stateId = id; break; }
+/* How many permanents with the quoted ability reach `state` by it ("Other commanders you control get +2/+2", Dancer's Chakrams; "Creature tokens you
+   control get +2/+2", Inspiring Leader): each has the ability itself, so a boost applies once for each of them, and with none (the Equipment is on
+   nobody) not at all. "You" and "other" are read from the permanent that has it (CR 109.5, 113.7). */
+function _grantCarrierCount(state, allStates, grantEff, reach, other, abilityText) {
+  if (!allStates) return 0;
+  const reaches = (id) => {
+    const carrier = allStates.get(id);
+    return !!carrier && !(other && carrier === state) && reach(state, allStates, carrier.controller, id) && _receivesGrant(id, allStates, grantEff, abilityText);
+  };
+  if (grantEff.scope === 'targeted') return grantEff.targetId ? Number(reaches(grantEff.targetId)) : 0;
+  let n = 0;
+  for (const id of allStates.keys()) if (reaches(id)) n++;
+  return n;
+}
+
+/* True if `state` is what a permanent with the ability of `grantEff` is attached to: "Equipped creature has flying" given to an Equipment (Rune of
+   Flight) or "Equipped creature gets +2/+0" to a Clue (Armed with Proof). Read off the attachment links. With `boost`, the text of a +N/+N, only
+   where the Equipment's own tracker does not read that boost already (_equipTrackerReadsBoost). */
+function _wearsCarrierOfGrant(state, allStates, grantEff, boost) {
+  const stateId = allStates && state.permId;
   if (!stateId) return false;
-  // An Equipment attached through its Equip ability has a tracker (applyEquipAttachment) that
-  // applies the granted "Equipped creature gets ..." itself: counting it here as well gave a
-  // Clue equipped by Armed with Proof +4/+0.
-  const tracked = new Set();
-  for (const e of Battlefield.effects) if (e._isEquipTargetEff && e.targetId === stateId) tracked.add(e.sourceId);
-  return Battlefield.effects.some(e => {
-    if (!e.targetId || e.targetId !== stateId || e.selfTarget || e.sourceId === stateId) return false;
-    if (tracked.has(e.sourceId)) return false;
-    const src = allStates.get(e.sourceId);
-    return !!(src && (src.abilities || []).includes(abilityText));
-  });
-}
-
-/* True if `state` is the permanent that the recipient of `grantEff` is attached to.
-   `grantEff` gives an Equipment/Aura an ability such as "Equipped creature has flying"
-   (Rune of Flight on an Equipment); that ability reaches only what the Equipment is on, and
-   only while the grant itself applies (the Rune's "as long as enchanted permanent is an
-   Equipment"). Read from the attachment links rather than from the carrier's abilities, so
-   it does not depend on the order effects are applied within the layer. */
-function _wearsCarrierOfGrant(state, allStates, grantEff) {
-  if (!allStates) return false;
-  let stateId = null;
-  for (const [id, st] of allStates) if (st === state) { stateId = id; break; }
-  const carrierId = grantEff.targetId;
-  if (!stateId || !carrierId || carrierId === stateId) return false;
-  const carrier = allStates.get(carrierId);
-  if (!carrier) return false;
-  if (grantEff.asLongAsCondition && !grantEff.asLongAsCondition(carrier, _permanentStates(allStates))) return false;
-  return Battlefield.effects.some(e => e.sourceId === carrierId && !e.selfTarget && e.targetId === stateId);
+  const on = new Map();   // what is attached to it -> does its tracker read a boost
+  for (const e of Battlefield.effects) if (e.targetId === stateId && !e.selfTarget && e.sourceId !== stateId && !e.disabled)
+    on.set(e.sourceId, on.get(e.sourceId) || !!e._isEquipTargetEff);
+  for (const [id, tracked] of on) {
+    if (!_receivesGrant(id, allStates, grantEff, boost)) continue;
+    if (!(boost && tracked && _equipTrackerReadsBoost(id) && _equipTrackerBoost([boost], 1).some(Boolean))) return true;
+  }
+  return false;
 }
 
 /* Helper: detect ADD_ABILITY effects whose ability text itself contains global effect
    patterns (boost or keyword grant), and generate real global effects from them.
-   These are conditioned on the source having a targetId (i.e. being equipped/attached).
+   They work once for each permanent that has the ability (none while the Equipment is on nobody).
    Example: Dancer's Chakrams grants "Other commanders you control get +2/+2 and have lifelink"
    as an ability to the equipped creature. This generates a global MODIFY_PT + ADD_ABILITY. */
 function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
@@ -78,7 +67,7 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
     // '"This creature gets +X/+0, where X is the number of creature cards in your graveyard."'
     // (Criminal Past) is read as "+1/+0 for each creature card in your graveyard".
     const boostText = _normalizeWhereXIs(abilityText);
-    const boostInAbility = /^(.+?)\s+(?:you (?:control|own)\s+)?get[s]?\s+([+-]\d+)\/([+-]\d+)/i.exec(boostText);
+    const boostInAbility = /^(.+?)\s+get[s]?\s+([+-]\d+)\/([+-]\d+)/i.exec(boostText);
     if (boostInAbility) {
       const filterText = boostInAbility[1].trim();
       // 'Sliver creatures you control have "This creature gets +1/+1 as long as you control a
@@ -125,17 +114,14 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
       const built = buildAppliesToFromText(filterText);
       const desc = built.desc;
       let fn = built.fn;
-      // "Equipped creature" / "Enchanted creature" filters skip _equippedToCarrier: that
-      // condition would incorrectly reject cases where the Equipment subtype was gained
-      // dynamically (not printed). But the singular filter's fn is `() => true` (it is built
-      // for a targeted effect on the attachment itself), so gate it here instead: the state
-      // must be attached-to by a permanent that currently has this granted ability.
+      // "Equipped creature" / "enchanted creature": what a permanent with the ability is attached to (the filter itself takes anything, being made for
+      // an effect of the attachment). Any other group: reached once by each permanent that has the ability.
       const _filterGatesAttachment = /\bequipped\b|\benchanted\b/i.test(filterText);
-      if (_filterGatesAttachment) {
-        const innerFn = fn;
-        fn = (p, allStates, effectCtrl) => innerFn(p, allStates, effectCtrl) &&
-          _attachedSourceHasAbility(p, allStates, abilityText);
-      }
+      const reach = built.fn || (() => true), other = /^(?:each\s+)?other\b/i.test(filterText);
+      fn = _filterGatesAttachment ? (p, all, ctrl) => reach(p, all, ctrl) && _wearsCarrierOfGrant(p, all, eff, abilityText)
+        : (p, all) => _grantCarrierCount(p, all, eff, reach, other, abilityText) > 0;
+      const kwFn = _filterGatesAttachment ? (p, all, ctrl) => reach(p, all, ctrl) && _wearsCarrierOfGrant(p, all, eff)
+        : (p, all) => _grantCarrierCount(p, all, eff, reach, other) > 0;
       toAdd.push({
         id: `${sid}_eff_granted_${toAdd.length}a`,
         layer: '7c', type: EFFECT_TYPE.MODIFY_PT,
@@ -143,7 +129,8 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
         appliesTo: fn, scope: 'global', affectsSelf: false,
         sourceId: sid, sourceName: cardName, timestamp: ts,
         desc: `${filterText} get ${boostInAbility[2]}/${boostInAbility[3]} (from granted ability). ${desc}`,
-        asLongAsCondition: _filterGatesAttachment ? undefined : _equippedToCarrier,
+        // (Two commanders under Inspiring Leader: +2/+2 twice.)
+        _applyCount: _filterGatesAttachment ? undefined : (p, all) => _grantCarrierCount(p, all, eff, reach, other, abilityText),
       });
       const afterBoost = abilityText.substring(boostInAbility[0].length);
       const andHaveMatch = /\s+and\s+(?:have|has|gain|gains)\s+(.+)/i.exec(afterBoost);
@@ -153,16 +140,15 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
           toAdd.push({
             id: `${sid}_eff_granted_${toAdd.length}b`,
             layer: '6', type: EFFECT_TYPE.ADD_ABILITY,
-            params: { ability: kw }, appliesTo: fn, scope: 'global', affectsSelf: false,
+            params: { ability: kw }, appliesTo: kwFn, scope: 'global', affectsSelf: false,
             sourceId: sid, sourceName: cardName, timestamp: ts,
             desc: `${filterText} have ${kw} (from granted ability). ${desc}`,
-            asLongAsCondition: _filterGatesAttachment ? undefined : _equippedToCarrier,
           });
         }
       }
       continue;
     }
-    const haveInAbility = /^(.+?)\s+(?:you (?:control|own)\s+)?(?:have|has|gain|gains)\s+(.+)/i.exec(abilityText);
+    const haveInAbility = /^(.+?)\s+(?:have|has|gain|gains)\s+(.+)/i.exec(abilityText);
     if (haveInAbility) {
       const filterText = haveInAbility[1].trim();
       if (!filterReferencesPermanents(filterText)) continue;
@@ -228,6 +214,9 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
           const r = recipient(allStates);
           return !!(r && (r.abilities || []).includes(abilityText));
         };
+      } else if (!_filterGatesAttachment) {
+        const reach = fn || (() => true), other = /^(?:each\s+)?other\b/i.test(filterText);
+        fn = (p, all) => _grantCarrierCount(p, all, eff, reach, other) > 0;
       }
       for (const kw of grantedKws) {
         toAdd.push({
@@ -236,7 +225,7 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
           params: { ability: kw }, appliesTo: fn, scope: 'global', affectsSelf: false,
           sourceId: sid, sourceName: cardName, timestamp: ts,
           desc: `${filterText} have ${kw} (from granted ability). ${desc}`,
-          asLongAsCondition: _firedGrant ? _firedCond : _filterGatesAttachment ? undefined : _equippedToCarrier,
+          asLongAsCondition: _firedCond,
         });
       }
     }

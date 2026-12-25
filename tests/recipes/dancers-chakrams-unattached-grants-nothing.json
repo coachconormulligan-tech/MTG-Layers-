@@ -1,0 +1,16 @@
+{
+  "name": "Dancer's Chakrams — unattached, the granted effect does not exist",
+  "notes": "Companion to the attached case. With the Chakrams and a Bonesplitter both lying unattached, no creature has the quoted ability, so the commanders must stay at their printed size. Before the fix the unset targetId of any unattached Equipment equalled the undefined state.id and the commanders got +2/+2 and lifelink.",
+  "steps": [
+    { "call": ["addCommander", "card:Isamaru, Hound of Konda"] },
+    { "call": ["addCommander", "card:Jedit Ojanen"] },
+    { "add": "Isamaru, Hound of Konda" },
+    { "add": "Jedit Ojanen" },
+    { "add": "Dancer's Chakrams" },
+    { "add": "Bonesplitter" }
+  ],
+  "asserts": [
+    { "perm": "Isamaru, Hound of Konda", "final": { "power": 2, "toughness": 2, "abilities": { "$excludes": ["Lifelink"] } } },
+    { "perm": "Jedit Ojanen", "final": { "power": 5, "toughness": 5, "abilities": { "$excludes": ["Lifelink"] } } }
+  ]
+}

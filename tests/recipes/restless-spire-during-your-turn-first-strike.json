@@ -1,0 +1,15 @@
+{
+  "name": "Restless Spire — animated land has first strike during your turn",
+  "notes": "The animate ability grants '\"During your turn, this creature has first strike.\"'. The quoted ability reached the land as text only: the effect built from it had a nonsense filter, and as an effect of a resolved ability it was also checked against the board snapshot taken when the ability fired. 'During your turn, this creature has ...' is now read as 'this creature has ... as long as it is your turn', applied to whatever carries the grant, and treated as a static ability (not locked in at resolution). With it being the controller's turn, the Spire is a 2/1 with First strike; Grizzly Bears is untouched.",
+  "steps": [
+    { "add": "Restless Spire", "as": "spire" },
+    { "add": "Grizzly Bears" },
+    { "call": ["addActivatedAbility", "@spire", 2,
+      "Until end of turn, this land becomes a 2/1 blue and red Elemental creature with \"During your turn, this creature has first strike.\" It's still a land.",
+      "{U}{R}: Until end of turn, this land becomes a 2/1 blue and red Elemental creature with \"During your turn, this creature has first strike.\" It's still a land."] }
+  ],
+  "asserts": [
+    { "perm": "Restless Spire", "final": { "power": 2, "toughness": 1, "types": { "$includes": ["Land", "Creature"] }, "abilities": { "$includes": ["First strike", "During your turn, this creature has first strike"] } } },
+    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 2, "abilities": [] } }
+  ]
+}
