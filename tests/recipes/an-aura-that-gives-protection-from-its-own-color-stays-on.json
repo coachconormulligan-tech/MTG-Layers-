@@ -1,0 +1,52 @@
+{
+ "name": "White Ward stays on the creature it gives protection from white, and Pacifism falls off",
+ "notes": "'This effect doesn't remove this Aura' was not read: White Ward fell off as soon as it was put on.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Pacifism",
+   "as": "p"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@b"
+   ]
+  },
+  {
+   "add": "White Ward",
+   "as": "w"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@w",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "White Ward",
+   "are": []
+  },
+  {
+   "stateBased": "Pacifism",
+   "are": [
+    "falls off"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Protection from white"
+    ]
+   }
+  }
+ ]
+}

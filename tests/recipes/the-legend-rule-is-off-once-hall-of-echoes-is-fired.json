@@ -1,0 +1,31 @@
+{
+ "name": "Hall of Echoes switches the legend rule off only once its ability is activated",
+ "notes": "'… doesn't apply to permanents you control this turn' in an activated ability.",
+ "steps": [
+  {
+   "add": "Hall of Echoes",
+   "as": "h"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "a"
+  },
+  {
+   "fire": "@h",
+   "activated": 1,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Isamaru, Hound of Konda A",
+   "are": []
+  }
+ ]
+}

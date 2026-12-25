@@ -290,6 +290,7 @@ SELECTIONS = [
     ('engine-compute.js', "'valkyries':", 'irregular plurals'),
     ('cards-types.js', 'const SELF_WORD_SUBTYPES', 'the subtypes with rules of their own, whose word the parser keeps'),
     ('cards-battlefield.js', 'const _isAttachmentSource', 'the subtypes that attach (CR 301.5, 301.6, 303.4)'),
+    ('cards-sba.js', 'const ATTACHING_SUBTYPES', 'the subtypes that attach (CR 301.5, 301.6, 303.4)'),
     ('ui-battlefield.js', "t === 'Saga' || t === 'Class'", 'the subtypes with a card frame of their own'),
 ]
 

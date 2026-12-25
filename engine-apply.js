@@ -97,6 +97,7 @@ function _grantAbility(state, ability, changes, msg, effect) {
     return false;
   }
   state.abilities.push(ability);
+  if (/^protection from\b/i.test(ability)) state.protectionGrants = [...(state.protectionGrants || []), { ability, by: effect.sourceId }];   // (_protectionKeeps)
   if (msg) changes.push(msg);
   return true;
 }

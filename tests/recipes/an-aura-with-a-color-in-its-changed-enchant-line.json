@@ -1,0 +1,57 @@
+{
+ "name": "Controlled Instincts with red changed to white lists white and green creatures",
+ "notes": "Controlled Instincts enchants a red or green creature; with red changed to white it enchants a white or green one.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Controlled Instincts",
+   "as": "c"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "r"
+  },
+  {
+   "add": "White Knight",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Fugitive Wizard",
+   "as": "u"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@c",
+    [
+     {
+      "from": "red",
+      "to": "white"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Controlled Instincts",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears",
+    "White Knight"
+   ]
+  }
+ ]
+}

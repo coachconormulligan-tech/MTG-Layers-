@@ -172,6 +172,7 @@ function snapshotState(state) {
     chosenSide: state.chosenSide || null,
     form: state.form || null,
     protectedFromPlayers: state.protectedFromPlayers || null,
+    protectionGrants: state.protectionGrants || null,
     owner: state.owner || 'player_0',
     controller: state.controller || state.owner || 'player_0',
     tapped: state.tapped || false,

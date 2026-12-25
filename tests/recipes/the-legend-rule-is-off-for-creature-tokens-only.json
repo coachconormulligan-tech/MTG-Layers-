@@ -1,0 +1,30 @@
+{
+ "name": "The Master, Multiplied excuses creature tokens, not every creature",
+ "notes": "'doesn't apply to creature tokens you control' excused every creature.",
+ "steps": [
+  {
+   "add": "The Master, Multiplied",
+   "as": "m"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "a"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "b"
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Isamaru, Hound of Konda A",
+   "are": [
+    "legend"
+   ]
+  },
+  {
+   "stateBased": "The Master, Multiplied",
+   "are": []
+  }
+ ]
+}

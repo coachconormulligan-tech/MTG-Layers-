@@ -1,0 +1,55 @@
+{
+ "name": "White Ward stays beside a Benevolent Blessing that names white, which falls off",
+ "notes": "Both give protection from white. The Blessing leaves your Auras on; White Ward leaves only itself on.",
+ "steps": [
+  {
+   "add": "White Knight",
+   "as": "k"
+  },
+  {
+   "add": "White Ward",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@w",
+    "@b"
+   ]
+  },
+  {
+   "add": "Benevolent Blessing",
+   "as": "x"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@x",
+    "white"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Benevolent Blessing",
+   "are": [
+    "falls off"
+   ]
+  },
+  {
+   "stateBased": "White Ward",
+   "are": []
+  }
+ ]
+}

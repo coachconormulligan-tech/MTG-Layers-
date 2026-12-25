@@ -234,6 +234,12 @@ creature-equip-not-blocked (CR 301.5c / 704.5p, also tried with the Equipment ma
 creature), changes-with-no-target, target-changes-others, attach-changes-nothing, grant-not-applied
 (the first two not when a static line gives a group a continuous effect, as for an Aura).
 
+The state-based actions (Battlefield.judgeStateBased, CR 704.5) are judged with both: an Aura or
+Equipment must stay on each permanent its line allows (falls-off-at-once) and an Aura must fall off
+every other one it is put on by force (stays-on). A card that switches the "legend rule" off (kind
+"legend", auditLegendRule) is put beside two legendary creatures, tokens, artifacts and creatures of the
+subtype it names of each player: exactly those its words name may stay (legend-rule).
+
 A "Crew N" or "Saddle N" line names no target and is a unit of its own (kind "crew" / "saddle",
 auditCrew in tests/audit.js), read from the card's own lines: it is fired as the site fires it
 (applyCrew / applySaddle) on the fixed board and its pseudo-permanent then removed as the timeline's

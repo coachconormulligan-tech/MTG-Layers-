@@ -403,8 +403,7 @@ function _graveyardEnchantCandidates(sourceId) {
   const fs = Battlefield.getAllFinalStates().get(sourceId);
   const line = ((fs && fs.abilities) || []).map(a => String(a).trim().match(_ENCHANT_GRAVEYARD_CARD_RE)).find(Boolean);
   if (!line) return null;
-  const auraRestriction = Battlefield.effects.find(e => e.sourceId === sourceId && e.auraRestriction)?.auraRestriction
-    || perm._auraRestriction;
+  const auraRestriction = (_enchantOf(perm, fs) || {}).types;
   const ctrl = perm.controller || perm.owner || Battlefield.activePlayerId;
   const whose = line[2].toLowerCase();
   const current = Battlefield.getGraveyardEnchant(sourceId);
@@ -496,11 +495,6 @@ function _singleTargetCandidates(sourceId) {
     return true;
   });
 
-  // Get aura restriction from the source's effects (parsed from "Enchant [type]")
-  const auraRestriction = current?.auraRestriction
-    || Battlefield.effects.find(e => e.sourceId === sourceId && e.auraRestriction)?.auraRestriction
-    || Battlefield.getPermById(sourceId)?._auraRestriction;
-  const auraTargetRestriction = sourcePerm?._auraTargetRestriction || null;
 
   // Get spell target restriction (from "target creature" parsing)
   const firstRestriction = current?.targetRestriction
@@ -522,6 +516,10 @@ function _singleTargetCandidates(sourceId) {
 
   // Use final computed states for validation so copies/tokens show correctly
   const finalStates = Battlefield.getAllFinalStates();
+  // What its "Enchant …" line lets it be on, as it reads now
+  const enchant = _enchantOf(sourcePerm, finalStates.get(sourceId));
+  const auraRestriction = enchant ? enchant.types : null;
+  const auraTargetRestriction = enchant ? enchant.words : null;
   // For spells / triggered / activated abilities, prefer the snapshot captured at fire/cast time
   // so target restrictions are checked against what each candidate WAS, not what it is now.
   const snapStates = _castTimeStates(sourcePerm);
@@ -602,7 +600,7 @@ function _singleTargetCandidates(sourceId) {
     // ("Enchant red or green creature", "Enchant creature you don't control" — buildEnchantTargetRestriction).
     const validAuraWords = !auraRestriction || ((!auraTargetRestriction ||
       auraTargetRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl)) &&
-      (!sourcePerm?._enchantNeedsOtherAura || _hasOtherAuraAttached(t.id, sourceId, finalStates)));
+      (!(enchant && enchant.otherAura) || _hasOtherAuraAttached(t.id, sourceId, finalStates)));
     // Dual Aura+Equipment: accept if valid for either attachment type; otherwise AND both.
     const validAttach = (auraRestriction && isEquipment) ? ((validAura && validAuraWords) || validEquip) : (validAura && validAuraWords && validEquip);
     if (putOntoOnly && t.id !== putOntoOnly) continue;
@@ -611,6 +609,21 @@ function _singleTargetCandidates(sourceId) {
     }
   }
   return { candidates, currentTarget, currentTargets: currentTarget ? [currentTarget] : [], isNonTargeting, isAttached };
+}
+
+/* What an Aura's "Enchant …" line lets it be on, as the line reads now: { types, words, otherAura }, or null for a permanent without one.
+   The parser noted it on the permanent from its printed line; one that layer 3 changed is read again ("Enchant Forest" bent to "Enchant
+   Island": Utopia Sprawl, the Genju, Mind Harness). */
+function _enchantOf(perm, state) {
+  if (!perm) return null;
+  const printed = perm._auraRestriction || Battlefield.effects.find(e => e.sourceId === perm.id && e.auraRestriction)?.auraRestriction || null;
+  const own = printed && { types: printed, words: perm._auraTargetRestriction || null, otherAura: !!perm._enchantNeedsOtherAura };
+  if (!state || !state.oracleTextModified) return own;
+  const line = (state.abilities || []).map(a => String(a).trim().match(/^enchant (.+?)\.?$/i)).find(Boolean);
+  // (A changed text without the line - its text box exchanged for another's - says nothing here: the rules for that are the engine's.)
+  if (!line || /^(?:player|opponent)$/i.test(line[1])) return own;
+  const types = buildAuraRestriction(line[1]);
+  return types ? { types, words: buildEnchantTargetRestriction(line[1]), otherAura: ENCHANT_OTHER_AURA_RE.test(line[1]) } : own;
 }
 
 /* Can an Aura or Equipment be attached to this permanent now (CR 301.5c, 303.4, 702.16c-d, 704.5p)? For an attaching that targets nothing
@@ -624,13 +637,13 @@ function _canBeAttachedTo(what, t, lookupState, states) {
   const subtypes = whatFs ? (whatFs.subtypes || []) : (what.printedSubtypes || []);
   if ((whatFs ? (whatFs.types || []) : (what.printedTypes || [])).includes('Creature')
       && !((whatFs && whatFs.abilities) || []).some(a => /^reconfigure\b/i.test(String(a).trim()))) return false;
-  const enchant = what._auraRestriction || Battlefield.effects.find(e => e.sourceId === what.id && e.auraRestriction)?.auraRestriction;
+  const enchant = _enchantOf(what, whatFs);
   // (An Aura that enchants a player or a card in a graveyard goes on no permanent; one cast bestowed enchants a creature.)
   const offBoard = what._isEnchantPlayer || ((whatFs && whatFs.abilities) || []).some(a => _ENCHANT_GRAVEYARD_CARD_RE.test(String(a).trim()));
-  const asAura = subtypes.includes('Aura') && !offBoard && (!enchant || enchant(tState))
+  const asAura = subtypes.includes('Aura') && !offBoard && (!enchant || enchant.types(tState))
     && (!Battlefield.getBestowTarget(what.id) || tState.types.includes('Creature'))
-    && (!what._auraTargetRestriction || what._auraTargetRestriction(own, states, ctrl))
-    && (!what._enchantNeedsOtherAura || _hasOtherAuraAttached(t.id, what.id, states));
+    && (!(enchant && enchant.words) || enchant.words(own, states, ctrl))
+    && (!(enchant && enchant.otherAura) || _hasOtherAuraAttached(t.id, what.id, states));
   const onlyTo = _attachOnlyToRestriction(what);
   const asEquipment = subtypes.includes('Equipment') && (tState.types.includes('Creature') || _equipMayBeOnNonCreature(what, tState.types))
     && (!onlyTo || onlyTo(own, states, ctrl));
@@ -1015,8 +1028,7 @@ function getEquipCandidates(permId, abilityIdx) {
   out.currentTarget = (existingDirectEff?.targetId || existingSynth?.targetId) || null;
 
   // For Aura-Equipment hybrids, the equip target must also satisfy the Enchant restriction.
-  const auraRestriction = Battlefield.effects.find(e => e.sourceId === permId && e.auraRestriction)?.auraRestriction
-    || perm._auraRestriction;
+  const auraRestriction = (_enchantOf(perm, sourceFs) || {}).types;
   const words = _equipTargetWords(ability, isFortify, perm);
   out.targetWords = words;
   const restriction = _equipTargetRestriction(words);

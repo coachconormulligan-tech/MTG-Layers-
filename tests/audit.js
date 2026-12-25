@@ -2527,6 +2527,8 @@ function roundTripUnit(u, id, opts) {
     Battlefield.syncDurations();
     Battlefield.syncRing();
     Battlefield.syncPairs();
+    Battlefield.syncLabels();
+    Battlefield.syncAttached();
     Battlefield.syncCombat();
     const before = rtFull(id);
     const ts = me.timestamp;
@@ -2634,7 +2636,11 @@ function aloneAndBeside(card, faceIndex, rec, oracle) {
     const back = look(perm);
     let diffs = rtDiff(alone, back, '', []);
     if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-stolen-back', diffs });
-    Battlefield.addPermanent(clone(RT_IDLE), { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+    Battlefield.activePlayerId = p2;
+    const idler = Battlefield.addPermanent(clone(RT_IDLE), { suppressPrompt: true, controller: p2, owner: p2 });
+    Battlefield.activePlayerId = 'player_0';
+    // (The opponent's and of no card type, so that nobody counts it.)
+    idler.printedTypes = [];
     const beside = look(perm);
     // (The idle enchantment itself may be listed, and counted.)
     for (const k of Object.keys(beside.lists)) if (Array.isArray(beside.lists[k])) beside.lists[k] = beside.lists[k].filter(n => !/^Audit Idler/.test(n));
@@ -2643,6 +2649,132 @@ function aloneAndBeside(card, faceIndex, rec, oracle) {
     if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-alone', diffs });
   } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('own ' + u.label, e) }); }
   rec.units.push(u);
+}
+/* An ability of a permanent someone has taken is theirs (CR 113.8): fired by the thief it must be, do and offer what it does fired from a
+   copy of the card they own, and be the same after a save. (Craterhoof Behemoth under Mind Control gave the owner's creatures +X/+X.) */
+function stolenSource(card, faceIndex, rec, oracle) {
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const setUp = (stolen) => {
+    buildBoard();
+    const perm = addAuditedCard(clone(card), faceIndex, false), p2 = Battlefield.players[1].id;
+    if (!perm || perm.isManualEffect || !_isPermanent(perm)) return null;
+    // (Their own: the same permanent, theirs from the start, and the Sorcery there all the same, aimed at nothing.)
+    if (!stolen) perm.owner = perm.controller = p2;
+    if (!stolen) for (const e of Battlefield.effects) if (e.sourceId === perm.id) e.ownerId = p2;
+    if (perm.needsChosenPlayer) Battlefield.setChosenPlayer(perm.id, 'player_0');
+    Battlefield.activePlayerId = p2;
+    const thief = Battlefield.addSpell(clone(RT_THIEF), { suppressPrompt: true, controller: p2, owner: p2 });
+    if (stolen) Battlefield.setTarget(thief.id, perm.id);
+    Battlefield._invalidate();
+    Battlefield.syncLabels();
+    return perm;
+  };
+  const listOf = (perm) => {
+    const ab = (Battlefield.getAllFinalStates().get(perm.id) || {}).abilities || [];
+    return [...Battlefield.triggersOf(perm.id, ab).map(a => ['trigger', a]), ...Battlefield.extractActivatedAbilities(ab).filter(a => !(a.isCrew || a.isSaddle || a.isEquip || a.isReconfigure || a.isFortify || a.isMonstrosity)).map(a => ['activated', a])]
+      .filter(([, a]) => !a.isRenown).flatMap(([kind, a]) => (a.options && a.options.length ? a.options : [a.effectText]).map((t, o) => ({ kind, index: a.index, o, text: t, full: a.fullText })));
+  };
+  let units;
+  try { const p = setUp(true); units = p ? listOf(p) : []; } catch (e) { rec.errors.push(errInfo('stolen source', e)); return; }
+  for (const unit of units) {
+    const u = { kind: 'stolen', index: unit.index, label: unit.kind + (unit.o ? ' option ' + (unit.o + 1) : ''), text: unit.text.slice(0, 400), findings: [], infos: [] };
+    try {
+      const fire = (stolen) => {
+        const perm = setUp(stolen), states = Battlefield.getAllFinalStates();
+        const text = unit.text.replace(/the\s+color\s+of\s+your\s+choice/i, 'red');
+        const row = unit.kind === 'trigger' ? fireTriggeredWithText(perm.id, unit.index, text, unit.full, states) : Battlefield.addActivatedAbility(perm.id, unit.index, text, unit.full, states);
+        if (!row) return null;
+        finishPseudo(row);
+        Battlefield._invalidate();
+        const listed = rtRecord(row.id).lists;
+        rtPickFirst(row.id); rtPickPlayers(row.id);
+        Battlefield._invalidate();
+        const r = { ...rtRecord(row.id), listed, board: rtBoard() };
+        // (A die it rolled, and the card itself, whose owner is another: its state is judged by its characteristics.)
+        delete r.fields.rollResults;
+        for (const k of Object.keys(r.board.board)) if (r.board.board[k] && r.board.board[k].owner) delete r.board.board[k].owner;
+        return { r, id: row.id };
+      };
+      const own = fire(false), taken = fire(true);
+      if (own && taken) {
+        // (Words about who owns what do tell the two apart: "return it to the battlefield under its owner's control", "you control but don't own".)
+        const diffs = /\b(?:owners?|own|owned)\b/i.test(_stripReminderText(oracle)) ? [] : rtDiff(own.r, taken.r, '', []);
+        if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-stolen-source', diffs });
+        roundTripUnit(u, taken.id, { pick: false });
+      } else if (!!own !== !!taken) u.findings.push({ check: 'roundtrip', code: 'rt-stolen-source', diffs: [{ path: 'fired', before: !!own, after: !!taken }] });
+    } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('stolen ' + u.label, e) }); }
+    rec.units.push(u);
+  }
+}
+/* A card whose text was changed is what the card printed with the other word would be (CR 612.1): its abilities, what it offers to fire,
+   its lists and what it does to the board, an Aura or Equipment put on the first permanent it lists after the change. (Utopia Sprawl bent to
+   Islands listed Forests; Lair of the Hydra lost "If you control two or more other lands, …".) One colour, one basic land type and one
+   creature type named in the text, each changed alone. */
+const TX_COLORS = ['white', 'blue', 'black', 'red', 'green'], TX_LANDS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
+const TX_TYPES = ['Goblin', 'Elf', 'Zombie', 'Human', 'Dragon', 'Soldier', 'Merfolk', 'Vampire', 'Wizard', 'Warrior', 'Spirit', 'Angel', 'Beast',
+  'Elemental', 'Knight', 'Cleric', 'Rogue', 'Sliver', 'Cat', 'Wolf', 'Dinosaur', 'Pirate', 'Bird', 'Giant'];
+const txPlural = (t) => ({ Elf: 'Elves', Wolf: 'Wolves', Merfolk: 'Merfolk', Plains: 'Plains' })[t] || t + 's';
+function txSwap(text, names, from, to) {
+  names.forEach((h, i) => { text = text.split(h).join('\u0001' + i + '\u0001'); });
+  const cap = (w) => w[0].toUpperCase() + w.slice(1);
+  text = text.replace(new RegExp('\\b' + txPlural(from) + '\\b', 'g'), txPlural(to)).replace(new RegExp('\\b' + from + '\\b', 'g'), to)
+    .replace(new RegExp('\\b' + cap(from) + '\\b', 'g'), cap(to)).replace(new RegExp('\\bnon' + from + '\\b', 'g'), 'non' + to)
+    .replace(/\b([Aa]) (?=(?:Island|Elf|Elemental|Angel)\b)/g, '$1n ').replace(/\b([Aa])n (?=(?:Swamp|Goblin|Forest|Plains|Mountain)\b)/g, '$1 ');
+  names.forEach((h, i) => { text = text.split('\u0001' + i + '\u0001').join(h); });
+  return text;
+}
+function changedText(card, faceIndex, rec, oracle) {
+  const face = card.card_faces && card.card_faces[faceIndex] || card, name = face.name || card.name, text = _stripReminderText(oracle), tl = face.type_line || card.type_line || '';
+  const names = [name, name.split(',')[0]].filter((x, i, l) => x.length > 3 && l.indexOf(x) === i), bare = names.reduce((t, n) => t.split(n).join(''), text);
+  const jobs = [];
+  const c = TX_COLORS.find(w => new RegExp('\\b' + w + '\\b', 'i').test(bare)), l = TX_LANDS.find(w => new RegExp('\\b' + w + 's?\\b').test(bare)),
+    t = TX_TYPES.find(w => new RegExp('\\b(?:' + w + '|' + txPlural(w) + ')\\b').test(bare));
+  if (c) jobs.push([c, c === 'red' ? 'green' : 'red', false]);
+  if (l) jobs.push([l, l === 'Forest' ? 'Island' : 'Forest', false]);
+  if (t) jobs.push([t, t === 'Goblin' ? 'Elf' : 'Goblin', true]);
+  for (const [from, to, creature] of jobs) {
+    const u = { kind: 'own', index: undefined, label: from + ' changed to ' + to, text: oracle.slice(0, 400), findings: [], infos: [] };
+    try {
+      const printed = withOracle(card, faceIndex, txSwap(text, names, from, to));
+      if (creature || TX_LANDS.includes(from)) {
+        const f2 = printed.card_faces && printed.card_faces[faceIndex] && printed.card_faces[faceIndex].type_line ? printed.card_faces[faceIndex] : printed;
+        const line = txSwap(f2.type_line || '', names, from, to);
+        if (printed.type_line && f2 !== printed) printed.type_line = printed.type_line.split(f2.type_line).join(line);
+        f2.type_line = line;
+      }
+      const spell = { name: 'Audit Bend', layout: 'normal', type_line: 'Instant', mana_cost: '{U}', cmc: 1, colors: ['U'], color_identity: ['U'], keywords: [],
+        oracle_text: creature ? "Change the text of target spell or permanent by replacing all instances of one creature type with another. The new creature type can't be Wall. (This effect lasts indefinitely.)"
+          : 'Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another. (This effect lasts indefinitely.)' };
+      const say = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v).replace(/this (?:card|creature)\b/gi, 'this'));
+      const run = (what, bend) => {
+        buildBoard();
+        const perm = addAuditedCard(what, faceIndex, false);
+        if (!perm || perm.isManualEffect || !_isPermanent(perm)) return null;
+        const spellRow = Battlefield.addSpell(spell, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+        if (bend) Battlefield.setTextChangeConfig(spellRow.id, perm.id, [{ from, to }]);
+        for (const n of [1, 2, 3, 4, 5, 6]) if (perm['additionalCostLabel' + (n > 1 ? n : '')]) Battlefield.setAdditionalCostPaid(perm.id, true, n);
+        Battlefield._invalidate();
+        const lists = () => { const r = rtPermRecord(perm.id).lists; delete r.info; return r; };
+        const listed = lists();
+        rtPickFirst(perm.id);
+        const eq = Battlefield.extractActivatedAbilities((Battlefield.getAllFinalStates().get(perm.id) || {}).abilities || []).find(a => a.isEquip || a.isReconfigure || a.isFortify);
+        const on = eq && getEquipCandidates(perm.id, eq.index).candidates;
+        if (on && on.length) Battlefield.applyEquipAttachment(perm.id, eq.index, on[0].id);
+        Battlefield._invalidate();
+        const st = Battlefield.getAllFinalStates().get(perm.id), ab = st.abilities || [], o = {};
+        for (const k of ['types', 'supertypes', 'subtypes', 'colors', 'power', 'toughness', 'abilities', 'traits', 'controller']) o[k] = st[k];
+        const board = rtBoard();
+        delete board.board[rtName(perm.id)];
+        return say({ listed, lists: lists(), own: o, triggers: Battlefield.triggersOf(perm.id, ab).map(a => a.options || a.effectText),
+          activated: Battlefield.extractActivatedAbilities(ab).map(a => a.options || a.effectText), board });
+      };
+      const a = run(printed, false), b = run(withOracle(card, faceIndex, text), true);
+      if (!a || !b) return;
+      const diffs = rtDiff(a, b, '', []);
+      if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-changed-text', diffs });
+    } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('own ' + u.label, e) }); }
+    rec.units.push(u);
+  }
 }
 /* Turned face down and up again without a save (which would hide it: a restore reads the card afresh), the permanent must be what it was,
    its choices still used (Vanquisher's Banner named a type and gave nothing afterwards). It keeps its timestamp here, so the order stays;
@@ -2686,6 +2818,8 @@ function roundTripOwn(card, faceIndex, rec, face) {
   }
   turnedAndBack(card, faceIndex, rec, oracle);
   aloneAndBeside(card, faceIndex, rec, oracle);
+  stolenSource(card, faceIndex, rec, oracle);
+  changedText(card, faceIndex, rec, oracle);
   // Equip / Reconfigure / Fortify, Crew and Saddle.
   let abilities = [];
   try {
@@ -4135,6 +4269,10 @@ function plainEnchantedGrant(text, word) {
   return null;
 }
 
+/* Do the state-based actions take this Aura or Equipment off what it is attached to? */
+function fallsOffNow(id) {
+  return Battlefield.judgeStateBased().fallsOff.some(f => f.id === id);
+}
 function auditAttach(card, faceIndex, rec, face) {
   const typeLine = face.type_line || card.type_line || '';
   if (!/\bAura\b/.test(typeLine)) return;
@@ -4239,7 +4377,7 @@ function auditAttach(card, faceIndex, rec, face) {
     const tryIds = siteIds && siteIds.length ? siteIds : (expectedIds || []);
     u.check1.via = siteIds && siteIds.length ? 'picker' : 'text';
     const grant = plainEnchantedGrant(text);
-    const othersSeen = [], noOp = [], traitOnly = [];
+    const othersSeen = [], noOp = [], traitOnly = [], fell = [], stays = [];
     for (const tid of tryIds.slice(0, 16)) {
       let changed = [];
       try {
@@ -4247,6 +4385,7 @@ function auditAttach(card, faceIndex, rec, face) {
           Battlefield.setTarget(perm.id, tid);   // setEffectTarget in ui-targeting.js
           Battlefield._invalidate();
           changed = diffSummaries(ctx.before, summarizeBoard());
+          if (fallsOffNow(perm.id)) fell.push(roleName(tid));
         });
       } catch (e) { finding('check1', 'crash', { error: errInfo('attach', e) }); break; }
       const role = roleName(tid);
@@ -4261,6 +4400,20 @@ function auditAttach(card, faceIndex, rec, face) {
       const others = mixed.group ? [] : changed.filter(c => c.id !== tid && !(mixed.source && c.id === perm.id));
       if (others.length) othersSeen.push({ target: role, others: others.map(c => ({ role: c.role, what: c.what })) });
     }
+    // Check 3: the state-based actions (CR 704.5m) leave it on each of those and take it off every other (hexproof and shroud stop no attachment).
+    if (expectedIds) for (const p of ctx.universe) {
+      const st = ctx.preStates.get(p.id);
+      if (!st || p.id === perm.id || expectedIds.includes(p.id) || interp.test(st, p, ctx)) continue;
+      withRestore(() => {
+        for (const e of Battlefield.effects) if (e.sourceId === perm.id && e.scope === 'targeted' && !e.selfTarget) e.targetId = p.id;
+        Battlefield._invalidate();
+        // (What the Aura itself makes of it may fit: a creature under Spreading Seas is a land.)
+        const now = Battlefield.getAllFinalStates().get(p.id);
+        if (Battlefield.attachedToOf(perm.id) === p.id && !interp.test(now, p, ctx) && !fallsOffNow(perm.id)) stays.push(roleName(p.id));
+      });
+    }
+    if (fell.length) finding('check3', 'falls-off-at-once', { roles: fell });
+    if (stays.length) finding('check3', 'stays-on', { roles: stays });
     if (othersSeen.length) finding('check1', 'target-changes-others', { examples: othersSeen.slice(0, 3), count: othersSeen.length });
     if (noOp.length) finding('check1', 'attach-changes-nothing', { roles: noOp });
     if (traitOnly.length) finding('check1', 'grant-not-applied', { roles: traitOnly, what: grant.pt ? 'gets ' + grant.pt.join('/') : 'has ' + grant.kws.join(', ') });
@@ -4474,7 +4627,7 @@ function auditEquip(card, faceIndex, rec, face) {
       // Check 1: attached to each listed permanent (or, with an empty list, each one the line allows).
       const tryIds = siteIds.length ? siteIds : (expectedIds || []);
       u.check1.via = siteIds.length ? 'picker' : 'text';
-      const othersSeen = [], noOp = [], traitOnly = [];
+      const othersSeen = [], noOp = [], traitOnly = [], fell = [];
       for (const tid of tryIds.slice(0, 16)) {
         let changed = [];
         try {
@@ -4482,6 +4635,7 @@ function auditEquip(card, faceIndex, rec, face) {
             Battlefield.applyEquipAttachment(perm.id, ab.index, tid);   // applyEquipModal
             Battlefield._invalidate();
             changed = diffSummaries(ctx.before, summarizeBoard());
+            if (fallsOffNow(perm.id)) fell.push(roleName(tid));
           });
         } catch (e) { finding('check1', 'crash', { error: errInfo('equip', e) }); break; }
         const role = roleName(tid);
@@ -4496,6 +4650,7 @@ function auditEquip(card, faceIndex, rec, face) {
         const others = group ? [] : changed.filter(c => c.id !== tid && c.id !== perm.id);
         if (others.length) othersSeen.push({ target: role, others: others.map(c => ({ role: c.role, what: c.what })) });
       }
+      if (fell.length) finding('check3', 'falls-off-at-once', { roles: fell });
       if (othersSeen.length) finding('check1', 'target-changes-others', { examples: othersSeen.slice(0, 3), count: othersSeen.length });
       if (noOp.length) finding('check1', 'attach-changes-nothing', { roles: noOp });
       if (traitOnly.length) finding('check1', 'grant-not-applied', { roles: traitOnly, what: grant.pt ? 'gets ' + grant.pt.join('/') : 'has ' + grant.kws.join(', ') });
@@ -4542,6 +4697,34 @@ function crewLines(oracle) {
     if (m) out.push({ kind: m[1].toLowerCase(), n: parseInt(m[2], 10), line });
   }
   return out;
+}
+
+/* "The "legend rule" doesn't apply [to <these>]": two legendary permanents of one name for each player, a creature, a creature token, an artifact and
+   one of the subtype named; exactly those the words name may stay (CR 704.5j; Battlefield.judgeStateBased). */
+function auditLegendRule(card, faceIndex, rec, face) {
+  const text = stripReminder(face.oracle_text || card.oracle_text || '');
+  const m = text.match(/(^|\n)the ["“]legend rule["”] doesn['’]t apply(?: to (.+?))?\./i);
+  if (!m) return;
+  const who = (m[2] || '').toLowerCase(), u = { kind: 'legend', index: undefined, label: 'legend rule', text: m[0].trim(), findings: [], infos: [], check1: { perTarget: [], noTarget: [] } };
+  const only = who.replace(/ you control$/, ''), sub = !who || /\b(?:permanent|creature|token|artifact)s?$/.test(only) ? null : cap1(only.replace(/s$/, ''));
+  buildBoard();
+  const perm = addAuditedCard(card, faceIndex, false);
+  if (!perm) return;
+  const want = new Map(), p2 = Battlefield.players[1].id;
+  for (const pl of ['player_0', p2]) for (const [name, line, token] of [['Audit Queen', 'Legendary Creature — Noble'], ['Audit Copy', 'Legendary Creature — Noble', true],
+    ['Audit Crown', 'Legendary Artifact'], ...(sub ? [['Audit ' + sub, 'Legendary Creature — ' + sub]] : [])]) for (let i = 0; i < 2; i++) {
+    Battlefield.activePlayerId = pl;
+    const p = Battlefield.addPermanent({ name, layout: token ? 'token' : 'normal', type_line: (token ? 'Token ' : '') + line, oracle_text: '', mana_cost: '', cmc: 0, power: '2', toughness: '2', colors: [], color_identity: [], keywords: [] },
+      { suppressPrompt: true, controller: pl, owner: pl, isToken: !!token });
+    const named = !who || /^permanents?$/.test(only) || (/^creatures?$/.test(only) && /Creature/.test(line)) || (/^tokens?$/.test(only) && token) || (/^creature tokens?$/.test(only) && token) || (sub && line.endsWith(sub));
+    want.set(p.id, !(named && (pl === 'player_0' || !/ you control$/.test(who))));
+  }
+  Battlefield.activePlayerId = 'player_0';
+  Battlefield._invalidate();
+  const marks = Battlefield.judgeStateBased().marks, wrong = [...want].filter(([id, w]) => (marks.get(id) || []).includes('legend') !== w).map(([id, w]) => {
+    const p = Battlefield.getPermById(id); return p.name + (p.controller === p2 ? " (opponent's)" : '') + (w ? ' not marked' : ' marked'); });
+  if (wrong.length) u.findings.push({ check: 'check3', code: 'legend-rule', roles: [...new Set(wrong)] });
+  rec.units.push(u);
 }
 
 function auditCrew(card, faceIndex, rec, face) {
@@ -5234,6 +5417,8 @@ function auditFace(card, faceIndex) {
   /* An Equipment's equip lists, on a board of their own. */
   try { auditEquip(card, faceIndex, rec, face); }
   catch (e) { rec.errors.push(errInfo('equip', e)); }
+  try { auditLegendRule(card, faceIndex, rec, face); }
+  catch (e) { rec.errors.push(errInfo('legend rule', e)); }
   /* Crew and Saddle, on a board of their own. */
   try { auditCrew(card, faceIndex, rec, face); }
   catch (e) { rec.errors.push(errInfo('crew', e)); }

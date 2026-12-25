@@ -260,11 +260,7 @@ function closeLinkedCardModal() {
 }
 
 function clearEquipTarget(permId) {
-  Battlefield.setTarget(permId, null);
-  const synth = Battlefield.effects.find(e => e.sourceId === permId && e._isEquipTargetEff);
-  if (synth) synth.targetId = null;
-  const pseudo = Battlefield.permanents.find(p => p._isEquipEffect && p._equipSourceId === permId);
-  if (pseudo) Battlefield.removePermanent(pseudo.id);
+  Battlefield.unattach(permId);
   _evalAndRender();
 }
 
@@ -359,11 +355,7 @@ function applyEquipModal() {
 function unattachEquipFromModal() {
   const permId = _equipModalPermId;
   if (!permId) { closeEquipModal(); return; }
-  Battlefield.setTarget(permId, null);
-  const synth = Battlefield.effects.find(e => e.sourceId === permId && e._isEquipTargetEff);
-  if (synth) synth.targetId = null;
-  const pseudo = Battlefield.permanents.find(p => p._isEquipEffect && p._equipSourceId === permId);
-  if (pseudo) Battlefield.removePermanent(pseudo.id);
+  Battlefield.unattach(permId);
   closeEquipModal();
   _evalAndRender();
 }

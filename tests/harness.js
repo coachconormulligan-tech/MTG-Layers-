@@ -173,6 +173,13 @@ function changeLogs() {
   return out;
 }
 
+// What the state-based actions ask of each permanent (Battlefield.judgeStateBased): 'legend', 'toughness', …, and 'falls off'. "stateBased" asserts read it.
+function stateBased() {
+  const { marks, fallsOff } = Battlefield.judgeStateBased();
+  return Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''),
+    asks: [...(marks.get(p.id) || []), ...(fallsOff.some(f => f.id === p.id) ? ['falls off'] : [])] })).filter(n => n.asks.length);
+}
+
 // The "Not attached: …" note on the row of a spell or fired ability (Battlefield.attachNote). "notAttached" asserts read it.
 function attachNotes() {
   return Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''), note: Battlefield.attachNote(p.id) })).filter(n => n.note);
@@ -527,6 +534,7 @@ function record(out) {
   out.playerCounterStops = playerCounterStops();
   out.unpaidCosts = unpaidCosts();
   out.attachNotes = attachNotes();
+  out.stateBased = stateBased();
   out.endedDurations = endedDurations();
   out.choiceRows = choiceRows();
 }

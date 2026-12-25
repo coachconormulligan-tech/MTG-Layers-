@@ -1,0 +1,44 @@
+{
+ "name": "Mirror Gallery switches the legend rule off for everybody",
+ "notes": "'The \"legend rule\" doesn't apply.' with nothing after it was not read.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Mirror Gallery",
+   "as": "m"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "a"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "b"
+  },
+  {
+   "add": "Jhoira of the Ghitu",
+   "as": "c",
+   "controller": "p2"
+  },
+  {
+   "add": "Jhoira of the Ghitu",
+   "as": "d",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Isamaru, Hound of Konda A",
+   "are": []
+  },
+  {
+   "stateBased": "Jhoira of the Ghitu A",
+   "are": []
+  }
+ ]
+}

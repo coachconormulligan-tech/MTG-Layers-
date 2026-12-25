@@ -46,7 +46,8 @@ function _computeAmount(words, allStates, modified, effect, probe) {
   const srcId = effect && effect.sourceId, srcPerm = srcId ? Battlefield.getPermById(srcId) : null;
   const cardId = (srcPerm && srcPerm.abilitySourceId) || srcId;
   const cardState = (cardId && allStates.get(cardId)) || (srcPerm && srcPerm._firedAtStates && srcPerm._firedAtStates.get(cardId)) || null;
-  const you = (srcPerm && srcPerm.controller) || (cardState && cardState.controller) || (effect && effect.controller) || (modified && modified.controller) || 'player_0';
+  // (A fired ability or spell is its own controller's; a card's is whoever controls it on this board: at fire time perhaps a thief.)
+  const you = (srcPerm && srcPerm.abilitySourceId && srcPerm.controller) || (cardState && cardState.controller) || (srcPerm && srcPerm.controller) || (effect && effect.controller) || (modified && modified.controller) || 'player_0';
   const stat = (st, k) => k === 'mana value' ? (st.manaValue || 0) : (st[k] || 0);
   if (w === 'your life total') return probe ? 0 : _computeLifeExpression(w, you);
   m = w.match(/^(its|that (?:creature|permanent)'s|creature's|this [a-z]+'s) (power|toughness|mana value)$/);
@@ -597,7 +598,7 @@ function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
   }
 
   // Melee, "for each opponent you attacked with a creature this combat": the different players your attackers are attacking.
-  if (/^opponents? you attacked with a creature this combat$/.test(desc)) {
+  if (/^(?:opponent|player)s? you attacked(?: with a creature)? this combat$/.test(desc)) {
     return new Set([...combatStates.values()].filter(st => st && st.controller === ctrlId).map(_attackedPlayerId).filter(Boolean)).size;
   }
 

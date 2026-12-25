@@ -59,6 +59,7 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         (a fired ability whose {Q} cost could not be paid, and what stopped it; "by": null when it was)
     { "ended": "Seasinger (activated)", "says": ["Ended: Seasinger became untapped."], "over": true }
   the row's note on an Aura or Equipment that was picked but not attached (null: no note):
+    { "stateBased": "Bonesplitter", "are": ["falls off"] }     (what the state-based actions ask of it: legend, toughness, loyalty, saga, aura-unattached, falls off)
     { "notAttached": "Cloud, Ex-SOLDIER (trigger)", "says": "Not attached: Cloud, Ex-SOLDIER has protection from artifacts." }
         (what its row says of a "for as long as …" effect that is over; "over": the row is dimmed)
     { "choices": "Clone", "chosen": { "creature type": "Elf" }, "note": "", "level": null }
@@ -351,8 +352,7 @@ def record_changed_types(changed):
             continue
         if diff(without(fx.get('expected')), without(r['actual'])):
             continue
-        if check_asserts(fx.get('asserts'), r['actual'], r.get('triggerConditions'), r.get('targetCandidates'),
-                         r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes')):
+        if failures(fx.get('asserts'), r):
             continue
         fx['expected'] = r['actual']
         write_fixture(p, fx)
@@ -421,7 +421,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -482,6 +482,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             if got != a.get('says'):
                 out.append('assert on the not-attached note of %s: expected %s, got %s' % (a['notAttached'], short(a.get('says')), short(got)))
             continue
+        if 'stateBased' in a:
+            got = next((c['asks'] for c in state_based or [] if c['perm'] == a['stateBased']), [])
+            if got != a.get('are'):
+                out.append('assert on state-based actions on %s: expected %s, got %s' % (a['stateBased'], short(a.get('are')), short(got)))
+            continue
         if 'ended' in a:
             got = next((c for c in ended_durations or [] if c['perm'] == a['ended']), None) or {'lines': [], 'over': False}
             if got['lines'] != a.get('says', []) or got['over'] != a.get('over', got['over']):
@@ -541,7 +546,7 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
 def failures(asserts, r):
     """check_asserts on a fixture's result, and for a "live" recipe on the board as its steps leave it, never saved."""
     def of(r):
-        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'))
+        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'))
     return of(r) + ['live, before any save: ' + p for p in (of(r['live']) if r.get('live') else [])]
 
 

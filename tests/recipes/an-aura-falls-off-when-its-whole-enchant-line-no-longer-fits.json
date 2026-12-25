@@ -1,0 +1,67 @@
+{
+ "name": "An Aura falls off when the permanent no longer fits any word of its enchant line: Glimmerdust Nap on an untapped creature",
+ "notes": "Enchant tapped creature (CR 704.5m): only the card type was looked at.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@b"
+   ]
+  },
+  {
+   "add": "Glimmerdust Nap",
+   "as": "n"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@n",
+    "@b"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@g"
+   ]
+  },
+  {
+   "add": "Glimmerdust Nap",
+   "as": "n2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@n2",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Glimmerdust Nap A",
+   "are": []
+  },
+  {
+   "stateBased": "Glimmerdust Nap B",
+   "are": [
+    "falls off"
+   ]
+  }
+ ]
+}

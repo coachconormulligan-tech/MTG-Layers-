@@ -1,0 +1,53 @@
+{
+ "name": "Player 2's Bonesplitter falls off when March of the Machines makes it a creature, with player 1's tab open",
+ "notes": "State-based actions look at the whole board (CR 704.3): only the open player's cards were judged, so the bear stayed 4/2 until player 2's tab was opened.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "e",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@e",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "add": "March of the Machines",
+   "as": "m"
+  },
+  {
+   "call": [
+    "syncAttached"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "stateBased": "Bonesplitter",
+   "are": []
+  }
+ ]
+}

@@ -43,6 +43,8 @@ restored. A difference is a finding:
   rt-turned   turned face down and up again, without a save, it is not what it was (a choice made as it entered no longer used)
   rt-alone    the card alone on the board is not what it is beside a card whose effect reaches nothing
   rt-stolen-back  taken by another player and given back, it is not what it was (who "you" is in its lists)
+  rt-stolen-source  fired by a player who took the card, an ability is not what it is fired from that player's own card
+  rt-changed-text  with one word of its text changed (Mind Bend), it is not what the card printed with the other word is ("before")
   rt-not-applied  Crew, Saddle or an eminence ability made no pseudo-permanent
   rt-crash    serialize or restore threw
 

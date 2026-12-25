@@ -59,24 +59,6 @@ function _bfCardImage(uri) {
 }
 
 /* [KEY: BATTLEFIELD-UI] */
-// A state-based action changed the board: toast it, and draw again once this render is done.
-function _sbaNotify(message) {
-  _showSBAToast(message);
-  if (!renderBattlefield._sbaRerender) {
-    renderBattlefield._sbaRerender = true;
-    setTimeout(() => { renderBattlefield._sbaRerender = false; Battlefield._invalidate(); renderAll(); }, 0);
-  }
-}
-
-// Unattaches an Aura / Equipment / Fortification by clearing the targets of its own targeted effects.
-function _sbaUnattach(p, clearTargetIds) {
-  Battlefield.effects.forEach(e => {
-    if (e.sourceId !== p.id || e.scope !== 'targeted' || e.selfTarget) return;
-    e.targetId = null;
-    if (clearTargetIds && Array.isArray(e.targetIds)) e.targetIds = [];
-  });
-}
-
 function renderBattlefield() {
   const container = document.getElementById('battlefield');
   // Compute final states first so Layer 2 control-changing effects are reflected in the display
@@ -110,194 +92,8 @@ function renderBattlefield() {
   // A targeted effect that is currently attached to something
   const isAttachEff = (e) => e.scope === 'targeted' && !e.selfTarget && e.targetId;
 
-  // Detect legend-rule-exempt permanent types from oracle text
-  const legendExemptTypes = new Set();
-  for (const [, st] of finalStates) {
-    const txt = st.oracleText || '';
-    const m = txt.match(/the\s+[\u201c"\'"]legend rule[\u201d"\'"]?\s+doesn'?t\s+apply\s+to\s+(.+)/i);
-    if (m) {
-      const raw = m[1].replace(/you control\.?/i, '').replace(/[.,;]+$/, '').trim().toLowerCase();
-      // (A plural contains its singular, so the singular alone finds both.)
-      const typeWords = { creature: 'Creature', permanent: 'Permanent', artifact: 'Artifact',
-        enchantment: 'Enchantment', land: 'Land', planeswalker: 'Planeswalker' };
-      for (const [word, type] of Object.entries(typeWords)) {
-        if (raw.includes(word)) legendExemptTypes.add(type);
-      }
-      if (/\btokens?\b/i.test(raw)) legendExemptTypes.add('Token');
-    }
-  }
-
-  const legendaries = [];
-  for (const p of perms) {
-    // Legend rule only checks final states, and a mutate stack counts as ONE card.
-    // Only the top card of a mutate stack participates in the legend rule check.
-    const myStack = Battlefield.getStack(p.id);
-    if (myStack && myStack.length >= 2 && myStack[0] !== p.id) continue;
-    const st = finalStates.get(p.id);
-    if (!st) continue;
-    if (st.supertypes && st.supertypes.includes('Legendary')) {
-      const isExempt = (st.types && st.types.some(t => legendExemptTypes.has(t)))
-        || legendExemptTypes.has('Permanent')
-        || (legendExemptTypes.has('Token') && p.isToken);
-      // A phased-out legend does not count against one on the battlefield (CR 702.26b).
-      if (!isExempt && !p.phasedOut) legendaries.push([p.id, st]);
-    }
-  }
-  // Two legendary permanents with the same name (CR 704.5j): one of the names of one is one of
-  // the names of the other (Spy Kit), and one with no name shares it with nothing
-  // (Fear of Forgetting Names). _statesShareName is the test.
-  const legendViolationIds = new Set();
-  for (let i = 0; i < legendaries.length; i++) {
-    for (let j = i + 1; j < legendaries.length; j++) {
-      if (!_statesShareName(legendaries[i][1], legendaries[j][1])) continue;
-      legendViolationIds.add(legendaries[i][0]);
-      legendViolationIds.add(legendaries[j][0]);
-    }
-  }
-
-  // The ids of the permanents (with a final state) that pass test(perm, finalState)
-  const idsWhere = (test) => new Set(perms.filter(p => { const st = finalStates.get(p.id); return st && test(p, st); }).map(p => p.id));
-
-  const zeroToughnessIds = idsWhere((p, st) => st.types && st.types.includes('Creature') && st.toughness != null && st.toughness <= 0
-    && !(p.needsChosenForm && !p.chosenForm && !p.formChoices[0].cast));   // (Primal Clay, until what it enters as is chosen)
-  const noLoyaltyIds = idsWhere((p, st) => st.types && st.types.includes('Planeswalker') && ((p.counters && p.counters['loyalty']) || 0) <= 0);
-  const sagaFinishedIds = idsWhere((p, st) => st.subtypes && st.subtypes.includes('Saga') && p._sagaMaxChapter
-    && ((p.counters && p.counters['lore']) || 0) >= p._sagaMaxChapter);
-
-  // CR 704.5p: a creature attached to an object or player becomes unattached: equipment that is a creature
-  // and has a target (reconfigure is exempt: it loses Creature when equipping), and Auras that became creatures.
-  const creatureAttachedIds = new Set();
-  for (const p of perms) {
-    const st = finalStates.get(p.id);
-    if (!st) continue;
-    if (!st.types || !st.types.includes('Creature')) continue;
-
-    // Equipment that is now also a creature: by Equipment subtype in the final state (animated equipment) or by
-    // requiresCreatureTarget (standard equip abilities).
-    const stSubs = st.subtypes || [];
-    const isEquipmentBySubtype = stSubs.includes('Equipment');
-    const isEquipping = (isEquipmentBySubtype || creatureTargetSourceIds.has(p.id))
-      && effectsOf(p).some(e => isAttachEff(e) && (e.requiresCreatureTarget || isEquipmentBySubtype));
-    if (isEquipping) {
-      creatureAttachedIds.add(p.id);
-      _sbaUnattach(p);
-      _sbaNotify(`"${p.name}" is a creature and was attached to another object. As a state-based action (rule 704.5p), it has become unattached and remains on the battlefield.`);
-    }
-
-    // Aura that has become a creature while enchanting a permanent
-    if (!creatureAttachedIds.has(p.id) && stSubs.includes('Aura')) {
-      const isEnchanting = effectsOf(p).some(isAttachEff);
-      if (isEnchanting) {
-        creatureAttachedIds.add(p.id);
-        _sbaUnattach(p);
-        _sbaNotify(`"${p.name}" is an Aura that became a creature while attached. As a state-based action, it has become unattached and remains on the battlefield.`);
-      }
-    }
-  }
-
-  // Aura enchant restriction no longer satisfied.
-  // e.g., "Enchant creature" aura whose target lost the Creature type via another continuous effect.
-  const illegalAuraAttachIds = new Set();
-  for (const p of perms) {
-    if (creatureAttachedIds.has(p.id) || illegalAuraAttachIds.has(p.id)) continue;
-    const pFs = finalStates.get(p.id);
-    if (!pFs || !(pFs.subtypes || []).includes('Aura')) continue;
-    const auraEffWithRestriction = effectsOf(p).find(e => isAttachEff(e) && e.auraRestriction);
-    if (!auraEffWithRestriction) continue;
-    const targetFs = finalStates.get(auraEffWithRestriction.targetId);
-    if (!targetFs) continue;
-    if (auraEffWithRestriction.auraRestriction(targetFs)) continue; // still legal
-    // Attachment is now illegal — auto-unattach
-    _sbaUnattach(p, true);
-    if (Battlefield.bestowTargets instanceof Map) Battlefield.bestowTargets.delete(p.id);
-    illegalAuraAttachIds.add(p.id);
-    _sbaNotify(`"${p.name}"'s enchant restriction is no longer satisfied. As a state-based action, it has become unattached.`);
-  }
-
-  // CR 704.5q: Equipment attached to a non-creature becomes unattached. The engine already enforces it
-  // (requiresCreatureTarget in effectAppliesToPerm); here the targetId is cleared so it shows unattached.
-  const equipNonCreatureIds = new Set();
-  for (const p of perms) {
-    if (creatureAttachedIds.has(p.id) || illegalAuraAttachIds.has(p.id)) continue;
-    const pFs = finalStates.get(p.id);
-    if (!pFs) continue;
-    const pSubs = pFs.subtypes || [];
-    const isEquipment = pSubs.includes('Equipment') || creatureTargetSourceIds.has(p.id);
-    if (!isEquipment) continue;
-    const equipEff = effectsOf(p).find(e => isAttachEff(e) && e.requiresCreatureTarget);
-    if (!equipEff) continue;
-    const targetFs = finalStates.get(equipEff.targetId);
-    if (!targetFs) continue;
-    if (targetFs.types && targetFs.types.includes('Creature')) continue;
-    // Aura+Equipment dual: valid if it can still legally enchant the target as an aura
-    if (pSubs.includes('Aura') && (!equipEff.auraRestriction || equipEff.auraRestriction(targetFs))) continue;
-    const targetPerm = Battlefield.permanents.find(pp => pp.id === equipEff.targetId);
-    const targetName = targetPerm ? targetPerm.name : 'a permanent';
-    _sbaUnattach(p);
-    equipNonCreatureIds.add(p.id);
-    _sbaNotify(`"${p.name}" is attached to "${targetName}" which is not a creature. As a state-based action (CR 704.5q), the Equipment has become unattached.`);
-  }
-
-  // CR 704.5n: Aura/Equipment/Fortification (and bestow) whose target now has protection from the source.
-  const protectionUnattachedIds = new Set();
-  for (const p of perms) {
-    const sFs = finalStates.get(p.id);
-    if (!sFs) continue;
-    const subs = sFs.subtypes || [];
-    const isAura = subs.includes('Aura');
-    const isEquipment = subs.includes('Equipment') || creatureTargetSourceIds.has(p.id);
-    const isFort = subs.includes('Fortification');
-    if (!isAura && !isEquipment && !isFort) continue;
-    // Find bestow target or first targeted-effect target
-    let attachTargetId = Battlefield.getBestowTarget(p.id);
-    if (!attachTargetId) {
-      const eff = effectsOf(p).find(isAttachEff);
-      if (eff) attachTargetId = eff.targetId;
-    }
-    if (!attachTargetId) continue;
-    const tFs = finalStates.get(attachTargetId);
-    if (!tFs) continue;
-    // Attachment is a continuous linkage, not a one-time effect: no timestamp bypass here
-    const targetPerm = Battlefield.permanents.find(pp => pp.id === attachTargetId);
-    const protEntry = _isProtectedFromSource(tFs, sFs, p, targetPerm);
-    // (Or it now "can't be enchanted by other Auras": Anti-Magic Aura. CR 303.4c.)
-    const stop = !protEntry && _attachStop(tFs, sFs, p.id, isAura || Battlefield.getBestowTarget(p.id) ? 'enchanted' : 'equipped');
-    if (!protEntry && (!stop || stop.keeps)) continue;
-    _sbaUnattach(p, true);
-    // (`Battlefield.bestowTargets` is a Map: the old `bestowTargets[p.id]` delete here never touched it.)
-    protectionUnattachedIds.add(p.id);
-    _sbaNotify(`"${p.name}" was illegally attached to a permanent ${protEntry ? 'with ' + _formatProtectionEntry(protEntry) : `that can't be ${stop.how} because of ${stop.by}`}. As a state-based action (CR 704.5n), it has become unattached.`);
-  }
-
-  // CR 704.5d/e: an Aura with no legal attachment goes to the graveyard. Auras just unattached above are
-  // left out (their targetId was just cleared); the next render catches them.
-  const unattachedAuraIds = new Set();
-  for (const p of perms) {
-    if (illegalAuraAttachIds.has(p.id) || creatureAttachedIds.has(p.id)) continue;
-    const st = finalStates.get(p.id);
-    if (!st) continue;
-    const subs = st.subtypes || [];
-    if (!subs.includes('Aura')) continue;
-    const hasBestowTarget = Battlefield.getBestowTarget(p.id);
-    const hasEffectTarget = effectsOf(p).some(isAttachEff);
-    const hasEnchantPlayer = p._isEnchantPlayer && p._enchantedPlayerId;
-    // (On a card in a graveyard: Animate Dead before its trigger is fired.)
-    const onGraveyardCard = !!Battlefield.getGraveyardEnchant(p.id);
-    if (!hasBestowTarget && !hasEffectTarget && !hasEnchantPlayer && !onGraveyardCard) {
-      unattachedAuraIds.add(p.id);
-    }
-  }
-
-  // A phased-out permanent is treated as though it doesn't exist (CR 702.26b): no state-based action looks at it.
-  {
-    const phased = new Set(perms.filter(p => p.phasedOut).map(p => p.id));
-    if (phased.size) {
-      for (const set of [legendViolationIds, zeroToughnessIds, noLoyaltyIds, sagaFinishedIds, creatureAttachedIds, protectionUnattachedIds, illegalAuraAttachIds, equipNonCreatureIds, unattachedAuraIds]) {
-        for (const id of phased) set.delete(id);
-      }
-    }
-  }
-  const sbaIds = new Set([...legendViolationIds, ...zeroToughnessIds, ...noLoyaltyIds, ...sagaFinishedIds, ...creatureAttachedIds, ...protectionUnattachedIds, ...illegalAuraAttachIds, ...equipNonCreatureIds, ...unattachedAuraIds]);
+  // What the state-based actions ask of each card (cards-sba.js)
+  const sbaMarks = Battlefield.judgeStateBased(finalStates).marks;
 
   // Determine which perms are in mutate stacks
   const stackedIds = new Set();
@@ -374,9 +170,8 @@ function renderBattlefield() {
     const isSelected = p.id === Battlefield.inspectedId;
     const _cardFs = finalStates.get(p.id);
     const isCreature = _cardFs ? _cardFs.types.includes('Creature') : p.printedTypes.includes('Creature');
-    const hasSBA = sbaIds.has(p.id);
-    const sbaReasons = [[legendViolationIds, 'legend'], [zeroToughnessIds, 'toughness'], [noLoyaltyIds, 'loyalty'], [sagaFinishedIds, 'saga'],
-      [creatureAttachedIds, 'creature-attached'], [unattachedAuraIds, 'aura-unattached']].filter(([ids]) => ids.has(p.id)).map(([, reason]) => reason);
+    const sbaReasons = sbaMarks.get(p.id) || [];
+    const hasSBA = sbaReasons.length > 0;
     // Live text is cut from Scryfall's "normal" image, so a card that has any is
     // drawn with that same image: the patch and the card are then the same pixels.
     const _live = renderLivePatches(p, _cardFs);

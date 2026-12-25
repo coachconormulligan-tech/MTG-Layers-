@@ -1,0 +1,44 @@
+{
+ "name": "Darksteel Garrison stays on the land it fortifies",
+ "notes": "It was judged as an Equipment, which only a creature can carry, and fell off at once.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Darksteel Garrison",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@g",
+    0,
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "syncAttached"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Darksteel Garrison",
+   "are": []
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  }
+ ]
+}

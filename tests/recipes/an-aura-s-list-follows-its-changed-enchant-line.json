@@ -1,0 +1,48 @@
+{
+ "name": "Utopia Sprawl bent to Islands may be put on an Island and on no Forest",
+ "notes": "Its 'Enchant Forest' line was read once, as printed: after Mind Bend the list still offered Forests.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Utopia Sprawl",
+   "as": "u"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@u",
+    [
+     {
+      "from": "Forest",
+      "to": "Island"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Utopia Sprawl",
+    "kind": "single"
+   },
+   "are": [
+    "Island"
+   ]
+  }
+ ]
+}

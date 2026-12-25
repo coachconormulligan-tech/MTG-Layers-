@@ -1,0 +1,60 @@
+{
+ "name": "The ability a thief fired is still theirs once the creature has gone back to its owner: Sneak Attack",
+ "notes": "Sneak Attack fired by the player who took it offers that player's creatures, and still does after the control effect is gone.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Sneak Attack",
+   "as": "s"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Volition Reins",
+   "as": "v",
+   "spell": true,
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@v",
+    "@s"
+   ]
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@v"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Sneak Attack (activated)"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  }
+ ]
+}

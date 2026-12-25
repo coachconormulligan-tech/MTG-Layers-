@@ -722,6 +722,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   for (const p of phasedTraced) {
     const snap = snapshotState(createBaseState(p));
     snap.phasedOut = true;
+    snap.controller = p.controller || snap.controller;   // (Phasing changes no control, CR 702.26d: a stolen one stays with its thief.)
     finalStates.set(p.id, snap);
     results.set(p.id, { base: snap, layers: [], final: snap, phasedOut: true });
   }

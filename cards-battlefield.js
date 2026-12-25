@@ -557,8 +557,10 @@ const Battlefield = {
       name: sourceBaseName + ' (' + label + ')'
         + (opts.forPlayerId && this.players.length > 2 ? ' for ' + this.getPlayerName(opts.forPlayerId) : ''),
       timestamp: ts,
-      owner: sourcePerm.owner || 'player_0',
-      controller: sourcePerm.controller || sourcePerm.owner || 'player_0',
+      // An ability has a controller and no owner (CR 113.8): "you" is who controls its source as it is fired, whoever owns the card
+      // (Mind Control on Craterhoof Behemoth). A restore says who that was (opts.controller).
+      owner: opts.controller || sourcePerm.controller || sourcePerm.owner || 'player_0',
+      controller: opts.controller || sourcePerm.controller || sourcePerm.owner || 'player_0',
       printedTypes: [], printedSupertypes: [], printedSubtypes: [],
       printedPower: null, printedToughness: null,
       printedAbilities: [], printedColors: [],
@@ -1498,6 +1500,20 @@ const Battlefield = {
     if (pseudo) pseudo._isSaddleEffect = true;
     return pseudo;
   },
+  /* Takes an Aura, Equipment or Fortification off what it is attached to, with the row of its Equip ability (which would attach it again as a
+     saved board is opened). */
+  unattach(permId) {
+    for (const e of this.effects) {
+      if (e.sourceId !== permId || e.scope !== 'targeted' || e.selfTarget) continue;
+      e.targetId = null;
+      if (Array.isArray(e.targetIds)) e.targetIds = [];
+    }
+    this.bestowTargets.delete(permId);
+    const pseudo = this.permanents.find(p => p._isEquipEffect && p._equipSourceId === permId);
+    if (pseudo) this.removePermanent(pseudo.id);
+    this._invalidate();
+  },
+
 
   /* Equip / Reconfigure / Fortify attachment: point the equipment's own effects at the target, maintain the synthetic Equipped-trait
      tracker, and build/update the equip pseudo-perm shown in the timeline. Mirrors applyEquipModal(). */
@@ -2838,8 +2854,20 @@ const Battlefield = {
 
   /* Assign unique letter labels (A, B, …, Z, AA, AB, …) to permanents that share a name (others get null). Called after any
      add/remove/reorder — AFTER parsing, so labels never influence the parser. Labels are display-only identifiers. */
+  /* As the board is drawn: a permanent another player took may share its name with one of theirs. */
+  syncLabels() {
+    const was = this.permanents.map(p => p.label);
+    this.getAllFinalStates();   // (Writes each permanent's controller on it.)
+    this._setLabels();
+    if (this.permanents.some((p, i) => p.label !== was[i])) this._invalidate();
+  },
+
   updateLabels() {
     this._invalidate();
+    this._setLabels();
+  },
+
+  _setLabels() {
     // Group by controller + name so different players' same-named permanents are not labeled unnecessarily
     const nameGroups = new Map();
     for (const p of this.permanents) {
@@ -2857,8 +2885,7 @@ const Battlefield = {
     this._invalidate();
     // Validate attachment restriction before setting target
     if (targetPermId) {
-      const auraR = this.effects.find(e => e.sourceId === effectSourceId && e.auraRestriction)?.auraRestriction
-        || this.getPermById(effectSourceId)?._auraRestriction;
+      const auraR = (_enchantOf(this.getPermById(effectSourceId), this.getAllFinalStates().get(effectSourceId)) || {}).types;
       const isEquipment = this.effects.some(e => e.sourceId === effectSourceId && e.requiresCreatureTarget);
 
       // CR 704.5p: Equipment that is currently a creature cannot equip unless it has reconfigure.
@@ -4768,6 +4795,7 @@ const Battlefield = {
         xValue: p.hasXValue ? (p.xValue ?? null) : null,
         hasXValue: !!p.hasXValue,
         cdaUserValue: p.cdaUserValue ?? null,
+        name: p.name,   // (With the label its source had as it was fired.)
         rollResults: p.rollResults ? p.rollResults.slice() : undefined,
         linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
         fullText: p.abilityFullText || '',
@@ -5032,6 +5060,27 @@ const Battlefield = {
       }
     }
 
+    // What the board was as an ability was fired: its states and the picture of the whole board (camera popup), under the new ids, as the next save writes it under those: until 2026-12-24 it
+    // kept the old ones, and a board opened, saved and opened again (every Undo) had lost what its spells saw. A permanent gone since keeps its place
+    // in both under an id nothing else has ("the number of creatures you control" as the spell was cast).
+    // (A board saved before states carried their counters has them on the picture's permanents.)
+    const pictureUnderNewIds = (entries, snap) => {
+      const ids = { ...idMap };
+      for (const id of [...(entries || []).map(e => e[0]), ...((snap && snap.perms) || []).map(p => p.id)]) if (!ids[id]) ids[id] = /^gone_/.test(id) ? id : 'gone_' + id;
+      const walk = (v) => {
+        if (typeof v === 'string') return ids[v] || v;
+        if (Array.isArray(v)) return v.map(walk);
+        if (!v || typeof v !== 'object') return v;
+        const o = {};
+        for (const k of Object.keys(v)) o[ids[k] || k] = walk(v[k]);
+        return o;
+      };
+      const kept = (snap && snap.perms) || [];
+      const states = new Map((entries || []).map(([id, st]) => [ids[id],
+        Object.assign({ counters: { ...((kept.find(p => p.id === id) || {}).counters || {}) } }, walk(st), { permId: ids[id] })]));
+      const { states: _s, ...rest } = snap || {};
+      return { perms: [], mutateStacks: [], bestowTargets: {}, players: [], ...walk(rest), states };
+    };
     // Replay fired abilities in timestamp order. Their sources now exist (real perms, emblems, commanders), so each pseudo-perm is recreated
     // through the code path the live UI uses, then slotted back to its saved timestamp. Targets and choices are re-applied in the final pass.
     const sortedFired = (data.firedAbilities || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
@@ -5042,7 +5091,16 @@ const Battlefield = {
       const left = !srcId && (f.pseudoKind || 'ability') === 'ability' && f.leftSource && f.leftSource.card ? f.leftSource : null;
       const stand = left ? this.addPermanent(left.card, { faceIndex: left.faceIndex, isToken: left.isToken, owner: left.owner, controller: left.controller, suppressPrompt: true }) : null;
       if (stand) srcId = stand.id;
-      const states = this.getAllFinalStates();
+      // Fired on the board it was fired on, not on the board of now: X, its "if" and whom it means are read off that (the amount a stolen
+      // creature's ability counted was its owner's while the theft was not yet put back).
+      const now = this.getAllFinalStates();
+      let states = now;
+      if (f.firedAtStates) {
+        if (stand) idMap[f.sourceId] = stand.id;
+        states = pictureUnderNewIds(f.firedAtStates, f.firedAtSnapshot).states;
+        if (stand) delete idMap[f.sourceId];
+        if (srcId && !states.has(srcId) && now.has(srcId)) states.set(srcId, now.get(srcId));
+      }
       let pseudo;
       if (f.pseudoKind === 'crew') {
         if (!srcId) continue;
@@ -5059,7 +5117,7 @@ const Battlefield = {
       } else {
         if (!srcId) continue;
         pseudo = this._addAbilityPseudo(srcId, f.abilityIndex, f.effectText, f.fullText, f.kind, states, f.guessedTargetSubjects || null,
-          { forPlayerId: f.forPlayerId || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, onePickPerPlayer: !!f.onePickPerPlayer, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
+          { forPlayerId: f.forPlayerId || null, controller: f.controller || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, onePickPerPlayer: !!f.onePickPerPlayer, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
         // Re-inject exchange-text / exchange-control effects (no-op for other text).
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).
@@ -5071,6 +5129,7 @@ const Battlefield = {
       }
       if (!pseudo) continue;
       idMap[f.id] = pseudo.id;
+      if (f.name) pseudo.name = f.name;
       pseudo.timestamp = f.timestamp;
       // Controlled by whoever controlled its source as it was fired, not by who controls the source now ("Target opponent gains control of
       // this artifact": Wishclaw Talisman's ability stays yours, and its "target opponent" is still the opponent).
@@ -5291,6 +5350,7 @@ const Battlefield = {
       const np = r.phasedOut && idMap[r.id] && this.getPermById(idMap[r.id]);
       if (!np) continue;
       np.phasedOut = true;
+      np.controller = r.controller || np.controller;   // (A thief's stays the thief's.)
       np.phasedOutBy = (r.phasedOutBy && idMap[r.phasedOutBy]) || null;
       np.phasedOutWith = (r.phasedOutWith && idMap[r.phasedOutWith]) || null;
       this._invalidate();
@@ -5305,27 +5365,6 @@ const Battlefield = {
     // Restore each fired ability's fire-time snapshot (CR 611.2c locked set): replaying the ability recomputed _firedAtStates from the CURRENT
     // board, which is wrong whenever the board changed after it fired. Overwrite it with the saved snapshot, translating perm-id keys through
     // idMap and dropping entries for perms that no longer exist.
-    // The picture of the whole board (camera popup) goes with it, under the same new ids, as the next save writes it under those: until 2026-12-24 it
-    // kept the old ones, and a board opened, saved and opened again (every Undo) had lost what its spells saw. A permanent gone since keeps its place
-    // in both under an id nothing else has ("the number of creatures you control" as the spell was cast).
-    // (A board saved before states carried their counters has them on the picture's permanents.)
-    const pictureUnderNewIds = (entries, snap) => {
-      const ids = { ...idMap };
-      for (const id of [...(entries || []).map(e => e[0]), ...((snap && snap.perms) || []).map(p => p.id)]) if (!ids[id]) ids[id] = /^gone_/.test(id) ? id : 'gone_' + id;
-      const walk = (v) => {
-        if (typeof v === 'string') return ids[v] || v;
-        if (Array.isArray(v)) return v.map(walk);
-        if (!v || typeof v !== 'object') return v;
-        const o = {};
-        for (const k of Object.keys(v)) o[ids[k] || k] = walk(v[k]);
-        return o;
-      };
-      const kept = (snap && snap.perms) || [];
-      const states = new Map((entries || []).map(([id, st]) => [ids[id],
-        Object.assign({ counters: { ...((kept.find(p => p.id === id) || {}).counters || {}) } }, walk(st), { permId: ids[id] })]));
-      const { states: _s, ...rest } = snap || {};
-      return { perms: [], mutateStacks: [], bestowTargets: {}, players: [], ...walk(rest), states };
-    };
     for (const f of data.firedAbilities || []) {
       const nsId = idMap[f.id];
       if (!nsId || !f.firedAtStates) continue;
@@ -5363,6 +5402,7 @@ const Battlefield = {
     for (const c of zoneCards) for (const s of ((c && c.stickers) || [])) if ((s.timestamp || 0) > maxTs) maxTs = s.timestamp;
     this.nextTimestamp = maxTs + 1;
     this.updateLabels();
+    this.syncLabels();   // (Now with every theft in place.)
     this._invalidate();
     this.evaluate();
     return true;

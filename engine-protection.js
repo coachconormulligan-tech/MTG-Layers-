@@ -166,6 +166,19 @@ function _attachStop(targetState, sourceState, sourceId, how) {
   const as = how || (subs.includes('Aura') ? 'enchanted' : subs.includes('Equipment') ? 'equipped' : null);
   return rules.find(r => r.how === as && r.except !== sourceId) || null;
 }
+/* "Enchanted creature has protection from white. This effect doesn't remove this Aura" (White Ward; "Auras", Spectra Ward; "Auras and Equipment you
+   control that are already attached to it", Benevolent Blessing): may an Aura or Equipment already on the permanent stay there in spite of this
+   protection entry? Only if everything that gives the protection says so. */
+function _protectionKeeps(entry, targetState, targetPerm, sourceState, sourceId, states) {
+  if (((targetPerm && targetPerm.printedAbilities) || []).some(ab => _parseProtectionAbility(ab).some(q => q.kind === entry.kind && q.value === entry.value))) return false;
+  const grants = (targetState.protectionGrants || []).filter(g => _parseProtectionAbility(g.ability).some(q => q.kind === entry.kind && q.value === entry.value));
+  return grants.length > 0 && grants.every(g => {
+    const by = states.get(g.by), m = by && (by.abilities || []).join('\n').match(/\bprotection from [^\n]*\bThis effect doesn['\u2019]t remove ([^.\n]+)/i);
+    if (!m) return false;
+    if (/^this\b/i.test(m[1])) return g.by === sourceId;
+    return sourceState.subtypes.some(t => new RegExp('\\b' + t + 's?\\b', 'i').test(m[1])) && (!/\byou control\b/i.test(m[1]) || sourceState.controller === by.controller);
+  });
+}
 /* CR 702.16: returns a protection entry that matches `sourceState`/`sourcePerm`,
    or null if the target isn't protected from the source.
    Manual-effect spells (instants/sorceries fired as pseudo-perms) aren't tracked
@@ -185,7 +198,7 @@ function _attachStop(targetState, sourceState, sourceId, how) {
    Battlefield.getAllFinalStates() mid-evaluation re-enters the pipeline before the
    cache is populated and recurses until the stack overflows. UI callers, which run
    outside evaluation, may omit it. */
-function _isProtectedFromSource(targetState, sourceState, sourcePerm, targetPerm, allStates) {
+function _isProtectedFromSource(targetState, sourceState, sourcePerm, targetPerm, allStates, except) {
   const prots = _getStateProtection(targetState);
   if (!prots.length) return null;
   const { perm: realSourcePerm, state: realSourceState } = _protectionRealSource(sourceState, sourcePerm, allStates);
@@ -196,6 +209,7 @@ function _isProtectedFromSource(targetState, sourceState, sourcePerm, targetPerm
   if (sourcePerm && sourcePerm.isManualEffect && targetPerm && sourceTs != null) {
     activeProts = prots.filter(p => _protectionGrantTimestamp(targetPerm, p) <= sourceTs);
   }
+  if (except) activeProts = activeProts.filter(p => !except(p));
   if (!activeProts.length) return null;
   // (From a player: a spell or ability is that player's by its own controller, CR 702.16k.)
   return activeProts.find(p => p.kind === 'player' && sourcePerm && sourcePerm.isManualEffect && sourcePerm.controller

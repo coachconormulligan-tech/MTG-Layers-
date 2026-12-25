@@ -1,0 +1,52 @@
+{
+ "name": "Mirror Box switches the legend rule off for its controller's permanents only",
+ "notes": "Its 'you control' was not read: player 2's two Isamarus were not marked either.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Mirror Box",
+   "as": "m"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "a"
+  },
+  {
+   "add": "Isamaru, Hound of Konda",
+   "as": "b"
+  },
+  {
+   "add": "Jhoira of the Ghitu",
+   "as": "c",
+   "controller": "p2"
+  },
+  {
+   "add": "Jhoira of the Ghitu",
+   "as": "d",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Isamaru, Hound of Konda A",
+   "are": []
+  },
+  {
+   "stateBased": "Jhoira of the Ghitu A",
+   "are": [
+    "legend"
+   ]
+  },
+  {
+   "stateBased": "Jhoira of the Ghitu B",
+   "are": [
+    "legend"
+   ]
+  }
+ ]
+}
