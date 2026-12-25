@@ -1,0 +1,62 @@
+{
+ "name": "Ward Sliver evolved to Goblins keeps 'choose a color' and its Goblins are protected from red",
+ "notes": "The line 'As this creature enters, choose a color.' was gone from its abilities, and the color stood in the other line.",
+ "steps": [
+  {
+   "add": "Ward Sliver",
+   "as": "n"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@n",
+    "red"
+   ]
+  },
+  {
+   "add": "Goblin Piker",
+   "as": "g"
+  },
+  {
+   "add": "Artificial Evolution",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@n",
+    [
+     {
+      "from": "Sliver",
+      "to": "Goblin"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ward Sliver",
+   "final": {
+    "abilities": [
+     "As this creature enters, choose a color.",
+     "All Goblins have protection from the chosen color.",
+     "Protection from red"
+    ],
+    "subtypes": [
+     "Goblin"
+    ]
+   }
+  },
+  {
+   "perm": "Goblin Piker",
+   "final": {
+    "abilities": [
+     "Protection from red"
+    ]
+   }
+  }
+ ]
+}

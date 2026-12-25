@@ -1099,7 +1099,6 @@ function statValue(st, p, stat) {
 /* ═════════════════════════ Firing, as the site does it ═════════════════════════ */
 
 const COLOR_NAME = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
-const PROTECTION_CHOICE = /gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i;
 
 function finishPseudo(pseudo) {
   if (!pseudo) return;
@@ -1163,8 +1162,8 @@ function triggerPlans(permId, t) {
     return [{ label: 'vote ' + vote.options[0], text, fire: () => fireTriggeredWithText(permId, t.index, text, t.fullText, Battlefield.getAllFinalStates()) }];
   }
   // fireTriggeredAbility: "gains protection from the color of your choice" -> openColorChoicePopup; red is chosen.
-  if (PROTECTION_CHOICE.test(t.effectText)) {
-    const text = t.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, COLOR_NAME.R);
+  if (_colorQuestion(t.effectText)) {
+    const text = _colorQuestion(t.effectText)(COLOR_NAME.R);
     return [{ label: '', text, fire: () => fireTriggeredWithText(permId, t.index, text, t.fullText, Battlefield.getAllFinalStates()) }];
   }
   // fireTriggeredAbility: "protection from each of that spell's colors" -> openSpellColorsPopup; red is ticked.
@@ -1205,20 +1204,14 @@ function activatedPlans(permId, a) {
   if (a.options && a.options.length >= 2) {
     // (_chooseActivateOption: an option that still says "the color of your choice" -> openColorChoicePopup; red.)
     return a.options.map((opt, i) => {
-      const text = PROTECTION_CHOICE.test(opt) ? opt.replace(/the\s+color\s+of\s+your\s+choice/i, COLOR_NAME.R) : opt;
+      const text = _colorQuestion(opt) ? _colorQuestion(opt)(COLOR_NAME.R) : opt;
       return { label: 'option ' + (i + 1), text,
         fire: () => Battlefield.addActivatedAbility(permId, a.index, text, a.fullText, Battlefield.getAllFinalStates()) };
     });
   }
   // fireActivatedAbility: "gains protection from the color of your choice" -> openColorChoicePopup. Red is chosen.
-  // NOTE the site calls addActivatedAbility with NO final states here (the other branches pass them).
-  if (PROTECTION_CHOICE.test(a.effectText)) {
-    const text = a.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, COLOR_NAME.R);
-    return [{ label: '', text, fire: () => Battlefield.addActivatedAbility(permId, a.index, text, a.fullText) }];
-  }
-  // fireActivatedAbility: "Choose a color. …" -> openColorChoicePopup, with final states.
-  if (/^choose a color\./i.test(a.effectText)) {
-    const text = a.effectText.replace(/^choose a color\.\s*/i, '').replace(/\bthat color\b/gi, COLOR_NAME.R);
+  if (_colorQuestion(a.effectText)) {
+    const text = _colorQuestion(a.effectText)(COLOR_NAME.R);
     return [{ label: '', text, fire: () => Battlefield.addActivatedAbility(permId, a.index, text, a.fullText, Battlefield.getAllFinalStates()) }];
   }
   // fireActivatedAbility: a vote decided by most votes -> openVotePopup. The first option is taken as the winner.
@@ -2505,6 +2498,29 @@ function rtChooseAgain(id) {
   }
   return out;
 }
+/* What a spell or fired ability gave is worked out once, as it resolves (CR 608.2c, 608.2h, 611.2c): with everything gone but the permanents it changed and
+   the card it came from, the graveyards, hands and counters of the players emptied, each of them must keep it. (Primal Bellow's +2/+2 went with the
+   last Forest, Odric's first strike with the creature that had it.) A permanent the change of board itself changes is not judged, nor a duration
+   ("for as long as …"), nor an "if" about what the same words have the player make by hand first. The board is the restored one, thrown away after. */
+const LATER_SKIP = /\bfor as long as\b|\bas long as you control\b|\buntil this .* leaves\b|\bcreates?\b[^]*\bif you control\b|\bcounters? on\b[^]*\bif (?:it|that \w+|this \w+) has\b/i;
+const laterSig = (st) => JSON.stringify(['name', 'controller', 'supertypes', 'types', 'subtypes', 'colors', 'power', 'toughness', 'abilities', 'traits'].map(k => st[k]));
+function laterBoard(u, row) {
+  if (LATER_SKIP.test(u.text || '')) return;
+  const sigs = (ids) => { Battlefield._invalidate(); const st = Battlefield.getAllFinalStates(); return ids.map(id => st.get(id) ? laterSig(st.get(id)) : 'none'); };
+  const without = (ids) => { const all = Battlefield.effects; Battlefield.effects = all.filter(e => e.sourceId !== row.id); try { return sigs(ids); } finally { Battlefield.effects = all; } };
+  const ids = Battlefield.permanents.filter(p => _isPermanent(p) && p.id !== row.abilitySourceId).map(p => p.id);
+  const had = sigs(ids), bare = without(ids);
+  const keep = ids.filter((id, i) => had[i] !== bare[i]).slice(0, 3);
+  if (!keep.length) return;
+  const stays = new Set([...keep, row.id, row.abilitySourceId]);
+  for (const e of Battlefield.effects) if (e.type === EFFECT_TYPE.CONTROL && stays.has(e.targetId)) stays.add(e.sourceId);   // (Whoever took the card keeps it.)
+  Battlefield.permanents = Battlefield.permanents.filter(p => stays.has(p.id));
+  Battlefield.effects = Battlefield.effects.filter(e => stays.has(e.sourceId));
+  for (const pl of Battlefield.players) { pl.graveyard = []; pl.gameState = { ...DEFAULT_GAME_STATE, isYourTurn: pl.gameState.isYourTurn, handSize: 0, customCounters: {} }; }
+  const has = sigs(keep), bare2 = without(keep), diffs = [];
+  keep.forEach((id, i) => { const j = ids.indexOf(id); if (bare2[i] === bare[j] && has[i] !== had[j]) diffs.push({ path: 'later.' + rtName(id), before: had[j], after: has[i] }); });
+  if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-later', diffs });
+}
 function roundTripUnit(u, id, opts) {
   opts = opts || {};
   const picks = [];
@@ -2553,6 +2569,7 @@ function roundTripUnit(u, id, opts) {
           : diffs.some(d => /^board\b/.test(d.path)) ? 'rt-board' : 'rt-field';
         u.findings.push({ check: 'roundtrip', code: area, diffs });
       }
+      if (wantPseudo) laterBoard(u, np);
     }
   } catch (e) { u.findings.push({ check: 'roundtrip', code: 'rt-crash', error: errInfo('roundtrip', e) }); }
   finally {
@@ -2602,7 +2619,7 @@ function rtOwnSetup(perm) {
    fire (a side not chosen, a line whose condition is not met), its lists. And once a player who took it has lost it again, it is its own
    controller's as it was. (A board where nothing had an effect was not evaluated at all until 2026-12-25: Grand Abolisher, Outpost Siege,
    Mechanized Production.) */
-const RT_IDLE = { name: 'Audit Idler', layout: 'normal', type_line: 'Enchantment', oracle_text: 'Creatures named Nobody get +1/+1.', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] };
+const RT_IDLE = { name: 'Audit Idler', layout: 'normal', type_line: 'Enchantment', oracle_text: 'Creatures named Audit Nobody At All get +1/+1.', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] };
 const RT_THIEF = { name: 'Audit Thief', layout: 'normal', type_line: 'Sorcery', oracle_text: 'Gain control of target permanent.', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] };
 function aloneAndBeside(card, faceIndex, rec, oracle) {
   const u = { kind: 'own', index: undefined, label: 'alone', text: oracle.slice(0, 400), findings: [], infos: [] };
@@ -2639,8 +2656,9 @@ function aloneAndBeside(card, faceIndex, rec, oracle) {
     Battlefield.activePlayerId = p2;
     const idler = Battlefield.addPermanent(clone(RT_IDLE), { suppressPrompt: true, controller: p2, owner: p2 });
     Battlefield.activePlayerId = 'player_0';
-    // (The opponent's and of no card type, so that nobody counts it.)
+    // (The opponent's and of no card type and tapped, so that nobody counts it.)
     idler.printedTypes = [];
+    idler.tapped = true;
     const beside = look(perm);
     // (The idle enchantment itself may be listed, and counted.)
     for (const k of Object.keys(beside.lists)) if (Array.isArray(beside.lists[k])) beside.lists[k] = beside.lists[k].filter(n => !/^Audit Idler/.test(n));
@@ -2717,8 +2735,10 @@ const txPlural = (t) => ({ Elf: 'Elves', Wolf: 'Wolves', Merfolk: 'Merfolk', Pla
 function txSwap(text, names, from, to) {
   names.forEach((h, i) => { text = text.split(h).join('\u0001' + i + '\u0001'); });
   const cap = (w) => w[0].toUpperCase() + w.slice(1);
+  if (txPlural(from) === from) text = text.replace(new RegExp('\\b([Ee]nchant|[Aa]n?|[Tt]arget|[Aa]nother|[Ee]nchanted) ' + from + '\\b', 'g'), '$1 ' + to);
   text = text.replace(new RegExp('\\b' + txPlural(from) + '\\b', 'g'), txPlural(to)).replace(new RegExp('\\b' + from + '\\b', 'g'), to)
-    .replace(new RegExp('\\b' + cap(from) + '\\b', 'g'), cap(to)).replace(new RegExp('\\bnon' + from + '\\b', 'g'), 'non' + to)
+    .replace(new RegExp('\\b' + cap(from) + '\\b', 'g'), cap(to)).replace(new RegExp('\\b([Nn])on' + from + '\\b', 'g'), '$1on' + to)
+    .replace(new RegExp('\\b' + from + '(?=walk\\b|cycling\\b)', 'g'), to).replace(new RegExp('\\b' + from.toLowerCase() + '(?=walk\\b|cycling\\b)', 'g'), to.toLowerCase())
     .replace(/\b([Aa]) (?=(?:Island|Elf|Elemental|Angel)\b)/g, '$1n ').replace(/\b([Aa])n (?=(?:Swamp|Goblin|Forest|Plains|Mountain)\b)/g, '$1 ');
   names.forEach((h, i) => { text = text.split('\u0001' + i + '\u0001').join(h); });
   return text;
@@ -2731,21 +2751,25 @@ function changedText(card, faceIndex, rec, oracle) {
     t = TX_TYPES.find(w => new RegExp('\\b(?:' + w + '|' + txPlural(w) + ')\\b').test(bare));
   if (c) jobs.push([c, c === 'red' ? 'green' : 'red', false]);
   if (l) jobs.push([l, l === 'Forest' ? 'Island' : 'Forest', false]);
-  if (t) jobs.push([t, t === 'Goblin' ? 'Elf' : 'Goblin', true]);
+  if (t && !/^Summon\b/.test(tl)) jobs.push([t, t === 'Goblin' ? 'Elf' : 'Goblin', true]);
   for (const [from, to, creature] of jobs) {
     const u = { kind: 'own', index: undefined, label: from + ' changed to ' + to, text: oracle.slice(0, 400), findings: [], infos: [] };
     try {
       const printed = withOracle(card, faceIndex, txSwap(text, names, from, to));
+      // (A Room is both its halves.)
+      if (/\bRoom\b/.test(tl)) (printed.card_faces || []).forEach((f, i) => { if (i !== faceIndex) f.oracle_text = txSwap(f.oracle_text || '', names, from, to); });
       if (creature || TX_LANDS.includes(from)) {
         const f2 = printed.card_faces && printed.card_faces[faceIndex] && printed.card_faces[faceIndex].type_line ? printed.card_faces[faceIndex] : printed;
-        const line = txSwap(f2.type_line || '', names, from, to);
+        const line = txSwap(f2.type_line || '', [], from, to).replace(new RegExp('\\b' + txPlural(to) + '\\b', 'g'), to);
         if (printed.type_line && f2 !== printed) printed.type_line = printed.type_line.split(f2.type_line).join(line);
         f2.type_line = line;
       }
-      const spell = { name: 'Audit Bend', layout: 'normal', type_line: 'Instant', mana_cost: '{U}', cmc: 1, colors: ['U'], color_identity: ['U'], keywords: [],
+      // (Colorless, or protection from blue would stop it.)
+      const spell = { name: 'Audit Bend', layout: 'normal', type_line: 'Instant', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [],
         oracle_text: creature ? "Change the text of target spell or permanent by replacing all instances of one creature type with another. The new creature type can't be Wall. (This effect lasts indefinitely.)"
           : 'Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another. (This effect lasts indefinitely.)' };
-      const say = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v).replace(/this (?:card|creature)\b/gi, 'this'));
+      // ("Merfolk" and "Plains" are one word for one and for many, so the plural is not judged.)
+      const say = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v).replace(/this (?:card|creature)\b/gi, 'this').replace(new RegExp('\\b' + txPlural(to) + '\\b', 'g'), to));
       const run = (what, bend) => {
         buildBoard();
         const perm = addAuditedCard(what, faceIndex, false);

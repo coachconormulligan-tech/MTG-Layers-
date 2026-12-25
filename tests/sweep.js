@@ -589,6 +589,9 @@ function checkEffects(effs, out) {
     // A keyword that took the words after it: "First strike until end of turn. other creatures … get +1/+0" (Crown of Fury), "Protection from red until end of turn".
     const ab = e.type === 'add_ability' && e.params && typeof e.params.ability === 'string' ? e.params.ability.replace(/"[^"]*"/g, '') : '';
     if (/[a-z]\. [a-z]/.test(ab)) out.push(tag + 'an ability runs on into the next sentence');
+    // A keyword cut out of a longer word ("gains flashback" as "Flash").
+    const said = KEYWORD_SET.has(ab.toLowerCase()) && !e._fromCopy && Battlefield.getPermById(e.sourceId);
+    if (said && new RegExp('\\b' + ab + '[a-z]', 'i').test(said.oracleText || '') && !new RegExp('\\b' + ab + '\\b', 'i').test(said.oracleText || '')) out.push(tag + '"' + ab + '" is only part of a word of the text');
     else if (!/^(?:when|at |if |this |[^:]*:)|,/i.test(ab) && ab.split(' ').length < 9 && !/\b(?:gets?|gains?|has|have|can't|is|are|becomes?|attacks?|blocks?|deals?)\b/i.test(ab) && /\buntil (?:end of turn|your next turn)\.?$/i.test(ab))
       out.push(tag + 'an ability keeps its duration');
   }
@@ -614,12 +617,15 @@ function checkStates(out) {
       who + 'state', out, 0);
     // "Protection from each of its colors" left as it stands protects from nothing: the quality must be one the board can have.
     for (const a of st.abilities || []) {
-      if (!/^protection from /i.test(a) || (p.printedAbilities || []).includes(a)) continue;
+      if (!/^(?:protection|hexproof) from /i.test(a) || (p.printedAbilities || []).includes(a)) continue;
       if (/\bmost votes\b|\brandom\b/i.test(a)) continue;   // (A vote's or a die's result: the site asks as it is fired.)
       const lost = /\bfrom (?:each of )?(?:that|those|its|their|the) /i.test(a) && !/\bchosen\b/i.test(a)
-        || _parseProtectionAbility(a).some(q => q && q.kind === 'subtype' && !_knownTypeWord(String(q.value).toLowerCase()));
+        || _parseProtectionAbility(a).some(q => q && q.kind === 'subtype' && !_knownTypeWord(String(q.value).toLowerCase()))
+        || /^hexproof/i.test(a) && _parseHexproofEntries([a]).some(q => q.kind === 'all');   // (An unread quality counts as all of hexproof.)
       if (lost) out.push(who + 'no such quality: ' + a);
     }
+    // A color nobody was asked for, or written in where a color can't stand ("creatures of red").
+    for (const a of st.traits || []) if (/\bof (?:that color|(?:white|blue|black|red|green)\b(?! or \w+ (?:spells|sources|abilities)| (?:spells|sources|abilities|creatures|permanents)))/i.test(a)) out.push(who + 'no such quality: ' + a);
     // "Can't be blocked … except by creatures with haste, where X is the number of Bobbleheads you control": the words of a count are no rule's.
     for (const a of (st.traits || []).concat(st.abilities || [])) {
       if (/\bwhere (?:X|\d+) is\b/i.test(a.replace(/["\u201c][^"\u201d]*["\u201d]/g, '')) && !/[:.\u2014]|^(?:when|whenever|at)\b/i.test(a.slice(0, -1)) && !(p.printedAbilities || []).includes(a)) out.push(who + 'a rule with a count in it: ' + a);
@@ -764,11 +770,8 @@ function fireAbility(perm, ab, kind, effectText, states, check, read) {
   let effs = [];
   try {
     let text = effectText;
-    if (kind === 'activated') {
-      // Mirrors fireActivatedAbility's colour-choice substitutions (choosing red).
-      if (/gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i.test(text)) text = text.replace(/the\s+color\s+of\s+your\s+choice/i, 'red');
-      else if (/^choose a color\./i.test(text)) text = text.replace(/^choose a color\.\s*/i, '').replace(/\bthat color\b/gi, 'red');
-    }
+    // The site asks for a colour as it is fired: red.
+    if (_colorQuestion(text)) text = _colorQuestion(text)('red');
     if (_SPELL_COLORS_RE.test(text)) text = _writeSpellColors(text, ['red']);
     const pseudo = kind === 'trigger'
       ? Battlefield.addTriggeredAbility(perm.id, ab.index, text, ab.fullText, states)
@@ -3076,7 +3079,38 @@ function answerAndPick(p) {
    with the sentence, { m } the match, { row } the spell or fired ability, { picked } what its pickers were given. */
 const _markWitness = (id, t) => { const p = Battlefield.getPermById(id); if (p) p.traits = [...new Set([...(p.traits || []), t])]; };
 const _traitOf = (states, id, re) => ((states.get(id) || {}).traits || []).some(t => re.test(t));
+/* The cards a graveyard is given for "each instant and sorcery card in your graveyard has flashback", and which of them the words mean (a closed
+   vocabulary; null for a word it does not have). */
+const GY_CARDS = [['Gy Bolt', 'Instant', '{R}'], ['Gy Rite', 'Sorcery', '{1}{U}'], ['Gy Bear', 'Legendary Creature \u2014 Sliver Dinosaur Rogue Druid', '{1}{G}'], ['Gy Charm', 'Instant', '{U}{R}'], ['Gy Golem', 'Artifact Creature \u2014 Golem', '{3}'],
+  ['Gy Relic', 'Artifact', '{2}'], ['Gy Aura', 'Enchantment', '{W}'], ['Gy Land', 'Land', '']];
+function _gyMeant(words) {
+  const ws = words.toLowerCase().replace(/^.*?\b(?:each|every|target)\b/, '').split(/[^a-z-]+/).filter(w => w && !/^(?:and|or|card|cards)$/.test(w));
+  const tests = ws.map(w => /^(?:instant|sorcery|creature|artifact|enchantment|land|legendary|sliver|dinosaur|druid)$/.test(w) ? (t) => t.toLowerCase().includes(w)
+    : /^non(?:land|creature)$/.test(w) ? (t) => !t.toLowerCase().includes(w.slice(3)) : w === 'permanent' ? (t) => !/Instant|Sorcery/.test(t) : null);
+  if (tests.includes(null)) return null;
+  return /\b(?:and|or)\b/i.test(words) ? (t) => tests.some(f => f(t)) : (t) => tests.every(f => f(t));
+}
 const OUTCOMES = [
+  // "Each instant and sorcery card in your graveyard has flashback" (Lier), "target … card in your graveyard gains flashback" (Snapcaster Mage: its list).
+  { what: 'graveyard cards gain a keyword', re: /(?<!"[^"\n]*)(?<=^|[.,;\n\u2014:\u2022] *)((?:(?!\bif\b)[^.,;:\n"\u2014\u2022])*\bcards?) in your graveyard( that[^.\n"]*?)? (?:has|have|gains?) (?!the |an? |all |its |mana value)([a-z][a-z-]*)(?=[^.\n]*(?:\.|$))/im,
+    setUp: () => { Battlefield.players[0].graveyard = GY_CARDS.map(([name, type_line, mana_cost], i) => ({ name, type_line, mana_cost, oracle_text: '', id: 'gy' + i,
+      colors: ['W', 'U', 'B', 'R', 'G'].filter(c => mana_cost.includes(c)), cmc: _cmcFromManaCost(mana_cost) || 0, power: '2', toughness: '2', layout: 'normal' })); },
+    holds: ({ m, row }) => {
+      const meant = m[2] ? null : _gyMeant(m[1]), type = new Map(GY_CARDS), gy = Battlefield.players[0].graveyard;
+      const has = () => { Battlefield._invalidate(); return gy.filter(c => (computeZoneCardState(c, 'graveyard', 'player_0').final.abilities || []).some(a => a.toLowerCase().startsWith(m[3].toLowerCase()))).map(c => c.name); };
+      const names = (l) => l.join(', ') || 'none', want = meant && gy.filter(c => meant(type.get(c.name))).map(c => c.name);
+      let got;
+      if (/\btarget\b/i.test(m[1])) {
+        const list = getZoneCardCandidates(row.id).map(c => c.name);
+        if (!list.length || want && list.join() !== want.join()) return 'its list is ' + names(list);
+        if (has().length) return 'given with none picked';
+        Battlefield.setZoneCardPick(row.id, list[0]);
+        got = has();
+        return got.join() === list[0] || 'with ' + list[0] + ' picked, given to ' + names(got);
+      }
+      got = has();
+      return got.length && (!want || got.join() === want.join()) ? true : 'given to ' + names(got);
+    } },
   // "All suspected creatures are no longer suspected" (Absolving Lammasu), "it's no longer goaded" (Serene Sleuth).
   { what: 'no longer', re: /\bno longer (suspected|goaded)\b/i,
     setUp: (m) => { for (const p of Battlefield.permanents) if (!p.isSpell && !p.isManualEffect && (p.printedTypes || []).includes('Creature')) _markWitness(p.id, m[1].toLowerCase() === 'goaded' ? 'Goaded by Player 2' : 'Suspected'); },
@@ -3155,6 +3189,8 @@ const OUTCOMES = [
 function recast(spell) {
   if (!spell || !spell._castStates) return;
   Battlefield._invalidate();
+  if (spell._firedAtGraveyards) spell._firedAtGraveyards = _snapshotGraveyards();
+  if (spell._firedAtPlayers) spell._firedAtPlayers = _snapshotPlayers();
   spell._castStates = new Map([...Battlefield.getAllFinalStates()].filter(([id]) => id !== spell.id).map(([id, st]) => [id, snapshotState(st)]));
   // ("Remove all attacking creatures from combat": the player has done so by now, so only the cast states still say who they were.)
   if (/\bremove all attacking creatures from combat\b/i.test(spell.scryfallData && spell.scryfallData.oracle_text || spell.oracleText || '')) {

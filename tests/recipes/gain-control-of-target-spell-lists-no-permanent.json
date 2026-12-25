@@ -1,0 +1,23 @@
+{
+ "name": "Commandeer has no list and no control effect",
+ "notes": "A spell on the stack is no permanent; the row had an empty list.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Commandeer",
+   "as": "s",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  }
+ ]
+}

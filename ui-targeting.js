@@ -114,6 +114,16 @@ function renderRefPermSelect(sourceId) {
     ${options.map(t => `<option value="${t.id}" ${t.id === current ? 'selected' : ''}>${escapeHtml(_refPermDisplayName(t, finalStates))}</option>`).join('')}
   </select>`;
 }
+/* The card in your graveyard a spell or fired ability gives a keyword (cards-zone-keywords.js). */
+function renderZoneCardSelect(sourceId) {
+  const options = getZoneCardCandidates(sourceId), pick = (Battlefield.getPermById(sourceId) || {})._zoneCardPick;
+  const chosen = pick && options.find(c => c.name === pick.name);
+  return `<select class="ts-target-select" onchange="setZoneCardPick('${sourceId}', this.value)" onclick="event.stopPropagation()">
+    <option value="">Target\u2026</option>
+    ${options.map(c => `<option value="${escapeAttr(c.value)}" ${c === chosen ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+  </select>`;
+}
+function setZoneCardPick(sourceId, value) { Battlefield.setZoneCardPick(sourceId, value); _evaluateAndRender(); }
 /* Soulbond: the creature this one is paired with. */
 function renderPairSelect(permId) {
   const options = getPairCandidates(permId), perm = Battlefield.getPermById(permId);

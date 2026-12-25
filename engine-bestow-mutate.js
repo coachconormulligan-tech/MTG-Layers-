@@ -135,7 +135,8 @@ function _stackPartOf(state) {
     const at = state.conditionalAbilityIndices && state.conditionalAbilityIndices.has(i) ? -1 : left.indexOf(line);
     if (at < 0) out.add(i); else left.splice(at, 1);
   });
-  return { text: state.oracleText, was: state.oracleText, lines, out, conditions: state.conditionalAbilityConditions || null, cda: state.cdaAbilities || [],
+  const text = state.plainText || state.oracleText;
+  return { text, was: text, lines, out, conditions: state.conditionalAbilityConditions || null, cda: state.cdaAbilities || [],
     chosenSide: state.chosenSide || null };
 }
 
@@ -291,7 +292,9 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
   const partOf = (st) => st.fullTextFromZone ? null : st.stackPart;
   const textOf = (st) => partOf(st) ? partOf(st).text : st.oracleText;
   // What a permanent has of no text: its counters, its stickers, what it is attached to.
-  const ofNoText = (e) => e._isCounterEffect || e._isStickerEffect || _isAttachmentNote(e);
+  // (An attached Equipment with reconfigure is no creature: no words of its own that a changed word touches, but gone with a text box exchanged away.)
+  const ofNoText = (e) => e._isCounterEffect || e._isStickerEffect || _isAttachmentNote(e) ||
+    (e._isReconfigureEffect && allStates.has(e.sourceId) && allStates.get(e.sourceId).textExchangedTo == null);
   const readBefore = (id, copy) => allEffects.filter(e => e.sourceId === id && !!e._fromCopy === copy && !ofNoText(e));
   for (const id of [...modifiedSources]) {
     const st = allStates.get(id), perm = Battlefield.getPermById(id);
@@ -364,21 +367,30 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
     // The parser reads the lines and levels of the text off the permanent, and notes on it which lines are conditional or
     // characteristic-defining. Its printed ones are put back: the next evaluation starts from those (Volrath's Shapeshifter lost its
     // printed "{2}: Discard a card." for good once Murasa Behemoth had been on top of the graveyard).
+    // Its own text is read on a view of it, so that nothing the parser notes stays on it, what it asks is numbered as on the card (an answer
+    // given stays: Swordsworn Cavalier) and the choices made for it are written in after the change, no word of the text themselves.
     const levels = foreign ? _copiedLevels({ ...state, oracleText: text }, _abilityLines(text)) : perm;
-    const own = {};
+    const own = {}, isSaga = (state.subtypes || []).includes('Saga');
     const during = { printedAbilities: _textLines(text).filter(l => _stripReminderText(l)), _conditionalAbilityIndices: undefined,
       _conditionalAbilityConditions: undefined, _cdaAbilities: undefined, _classLevelThresholds: levels._classLevelThresholds,
       _levelerData: levels._levelerData, _spacecraftData: levels._spacecraftData, _sideData: levels._sideData };
     for (const k of Object.keys(during)) own[k] = perm[k];
+    const viewOf = (t) => {
+      const view = Object.create(perm);
+      for (const k in perm) if (_isParserNote(k)) view[k] = undefined;
+      return Object.assign(view, during, { oracleText: t });
+    };
     let newEffects;
     const wasChosen = TypeCatalog.chosenType;
     TypeCatalog.chosenType = perm.chosenCreatureType || null;
     try {
-      Object.assign(perm, during);
+      if (foreign) Object.assign(perm, during);
+      const view = foreign ? perm : viewOf(text), written = foreign ? text : _stripReminderText(Battlefield._writeChoices(perm, text));
       // A copy of a Saga reads its chapters as a Saga's, gated by its own lore counters.
-      newEffects = parseCardEffects(perm, fakeCard, { isSaga: (state.subtypes || []).includes('Saga') });
-      _setChangedLines(state, part, text, perm._conditionalAbilityConditions || new Map(), levels, perm._cdaAbilities, true);
-    } finally { Object.assign(perm, own); TypeCatalog.chosenType = wasChosen; }
+      newEffects = parseCardEffects(view, fakeCard, { isSaga });
+      _setChangedLines(state, part, text, view._conditionalAbilityConditions || new Map(), levels, view._cdaAbilities, true);
+      if (written !== text) newEffects = parseCardEffects(viewOf(written), { ...fakeCard, oracle_text: written }, { isSaga });
+    } finally { if (foreign) Object.assign(perm, own); TypeCatalog.chosenType = wasChosen; }
     // Its own text, with other words: the modes and targets picked are still picked. (Another's text box has only what the permanent is attached to.)
     let carried = false;
     if (!foreign) {

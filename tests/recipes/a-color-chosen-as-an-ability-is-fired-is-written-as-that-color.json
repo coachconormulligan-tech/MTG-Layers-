@@ -1,0 +1,41 @@
+{
+ "name": "Skrelv: hexproof from red, and can't be blocked by red creatures",
+ "notes": "'Choose a color. … hexproof from that color … creatures of that color' is asked in a pop-up as the ability is fired; the rule read 'by creatures of red'.",
+ "steps": [
+  {
+   "add": "Skrelv, Defector Mite",
+   "as": "n"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@n",
+   "activated": 2,
+   "as": "f",
+   "color": "red"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Toxic 1",
+     "Hexproof from red"
+    ],
+    "traits": [
+     "Can't be blocked by red creatures"
+    ]
+   }
+  }
+ ]
+}

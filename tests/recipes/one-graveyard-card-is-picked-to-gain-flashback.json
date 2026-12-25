@@ -1,0 +1,80 @@
+{
+ "name": "Snapcaster Mage: the picked card gains flashback",
+ "notes": "'Target instant or sorcery card in your graveyard' lists those cards on the row of the ability.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Lightning Bolt"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Lightning Helix"
+   ]
+  },
+  {
+   "add": "Snapcaster Mage",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setZoneCardPick",
+    "@f",
+    "Lightning Bolt"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Lightning Bolt",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": [
+     "This card deals 3 damage to any target.",
+     "Flashback {R}"
+    ]
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Lightning Helix",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flashback {R}{W}"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Snapcaster Mage (trigger)",
+    "kind": "zoneCard"
+   },
+   "are": [
+    "Lightning Bolt",
+    "Lightning Helix"
+   ]
+  }
+ ]
+}

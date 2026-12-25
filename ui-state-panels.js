@@ -123,6 +123,7 @@ function openPlayerPanel() {
 function closePlayerPanel() { _removeEl('player-overlay'); }
 
 function _gsCommit() {
+  Battlefield._notePlayers();
   Battlefield._invalidate();
   Battlefield.evaluate();
   renderAll();

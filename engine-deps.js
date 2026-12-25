@@ -51,6 +51,10 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // Zone-card-only effects (Yixlid Jailer "Cards in graveyards lose all abilities") never reach battlefield permanents.
   if (effect.zoneCardsOnly && permanent && !permanent.isZoneCard) return false;
 
+  // (A fired ability's snapshot of the board has no zone cards: which were there is in its graveyards.)
+  if (effect.zoneCards) return !!permanent && _reachesZoneCard(effect, permanent, permState, allStates) &&
+    (!effect.asLongAsCondition || !!_asItResolved(effect, () => effect.asLongAsCondition(permState, _permanentStates((_readsOnce(effect) && _resolutionStates(effect)) || allStates))));
+
   // Imprint preconditions: an effect whose value comes from an imprinted exile entry is inactive (and not
   // shown) without a valid entry (no imprint, missing card data, or with requireCreature no creature card
   // among those exiled with it): Duplicant (fromImprintedCard*), Phyrexian Ingester (fromExiledCardPT).
@@ -209,7 +213,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     if (effect.isSpellEffect && effect._firedAtStates && effect._abilityTargetRestriction &&
         !(effect._sourceHalf && effect._autoTargetSource)) {
       const snapState = effect._firedAtStates.get(permId);
-      if (snapState && !effect._abilityTargetRestriction(snapState, allStates, ctrlForFilter, effect.sourceId)) {
+      if (snapState && !effect._abilityTargetRestriction(snapState, effect._firedAtStates, ctrlForFilter, effect.sourceId)) {
         return false;
       }
     }
@@ -253,7 +257,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       // A rider checked once as the ability resolves ("If it's a Vampire, it also gains
       // lifelink") reads the fire-time snapshot, not the board as it is now.
       // (A spell's: the board it was cast into.)
-      const resolvedAt = effect.asLongAsCondition._onResolution ? _resolutionStates(effect) : null;
+      const resolvedAt = _readsOnce(effect) ? _resolutionStates(effect) : null;
       let snapState = resolvedAt ? resolvedAt.get(permId) : null;
       // A power/toughness test ("if its toughness is 2 or less") reads the object as the spell
       // or ability resolved: a spell's cast-time states, plus what this same spell or ability
@@ -265,7 +269,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
         snapState = _stateAsResolved(snapState, permId, effect);
       }
       if (snapState) {
-        if (!effect.asLongAsCondition(snapState, _permanentStates(resolvedAt || effect._firedAtStates))) return false;
+        if (!_asItResolved(effect, () => effect.asLongAsCondition(snapState, _permanentStates(resolvedAt || effect._firedAtStates)))) return false;
       } else if (!groupAlreadyAppliedTargeted) {
         if (!effect.asLongAsCondition(permState, _permanentStates(allStates))) return false;
       }
@@ -425,10 +429,10 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   if (effect.asLongAsCondition) {
     // A condition checked once as the ability resolves ("each other creature you control gets
     // +1/+1 if it has flying" — Akroma, Vision of Ixidor) reads the fire-time snapshot.
-    const resolvedAt = effect.asLongAsCondition._onResolution && !effect.asLongAsCondition._finalPT ? _resolutionStates(effect) : null;
+    const resolvedAt = _readsOnce(effect) && !effect.asLongAsCondition._finalPT ? _resolutionStates(effect) : null;
     const snapState = resolvedAt ? resolvedAt.get(permId) : null;
     if (snapState) {
-      if (!effect.asLongAsCondition(snapState, _permanentStates(resolvedAt))) return false;
+      if (!_asItResolved(effect, () => effect.asLongAsCondition(snapState, _permanentStates(resolvedAt)))) return false;
     } else if (!effect.asLongAsCondition(permState, _permanentStates(allStates))) return false;
   }
 
@@ -565,6 +569,9 @@ function _permWhereBStopsGrant(A, B, allStates, realPerms) {
   }) || null;
 }
 
+// "Cards in graveyards lose all abilities" (Yixlid Jailer) takes none from a source that is a permanent.
+function _missesPermanents(B, sourceId, realPerms) { return !!B.zoneCardsOnly && !(_findRealPerm(realPerms, sourceId) || {}).isZoneCard; }
+
 /* bReach and aReach, when given, are the sets of permanent ids B and A apply to on allStates
    (see detectDependenciesGlobal): a permanent B does not reach is the same with B and without it. */
 function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bReach, aReach) {
@@ -697,7 +704,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       const srcWith = isGlobalB && statesWithB && statesWithB.has(A.sourceId)
         ? snapshotState(statesWithB.get(A.sourceId))
         : snapshotState(srcState);
-      if (!isGlobalB && effectAppliesToPerm(B, srcWith, null, A.sourceId, allStates)) {
+      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && effectAppliesToPerm(B, srcWith, null, A.sourceId, allStates)) {
         applyEffect(srcWith, B);
       }
       // A "lose all abilities" B that strips A's source (Frogify; Humility on Lord of Atlantis) kills the
@@ -833,7 +840,7 @@ function getDependencyReason(A, B, allStates, realPerms) {
       const srcWith    = isGlobalB && statesWithB && statesWithB.has(A.sourceId)
         ? snapshotState(statesWithB.get(A.sourceId))
         : snapshotState(srcState);
-      if (!isGlobalB && effectAppliesToPerm(B, srcWith, null, A.sourceId, allStates)) {
+      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && effectAppliesToPerm(B, srcWith, null, A.sourceId, allStates)) {
         applyEffect(srcWith, B);
       }
       const srcName = A.sourceName || 'the source permanent';

@@ -4,6 +4,7 @@ function _cardPickersHtml(p, info, finalState) {
   return {
     lists: `${renderTargetPickers(p.id, getTargetPickerKind(p.id, finalState, info))}
       ${p._refPick && !p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}
+      ${p._zoneCardTarget ? renderZoneCardSelect(p.id) : ''}
       ${p._needsChosenExileCard ? renderChosenExileSelect(p.id) : ''}
       ${p._targetsOpponentPlayer ? renderTargetOpponentSelect(p.id) : ''}
       ${p._refPick && p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}

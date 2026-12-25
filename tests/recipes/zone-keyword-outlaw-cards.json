@@ -1,0 +1,48 @@
+{
+ "name": "Graywater's Fixer: an outlaw creature card in the graveyard has encore",
+ "notes": "An outlaw is an Assassin, Mercenary, Pirate, Rogue or Warlock (CR 700.12).",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Kitesail Freebooter"
+   ]
+  },
+  {
+   "add": "Graywater's Fixer",
+   "as": "n"
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Grizzly Bears",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Kitesail Freebooter",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Encore {2}"
+     ]
+    }
+   }
+  }
+ ]
+}

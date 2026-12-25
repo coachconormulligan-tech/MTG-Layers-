@@ -269,6 +269,8 @@ function targetCandidateLists() {
     }
     // The reference picker ("choose…", getRefCandidates): "kind": "ref", by name.
     if (p._refPick) out.push({ perm: label, kind: 'ref', candidates: getRefCandidates(p.id).map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
+    // The graveyard cards a "target … card in your graveyard gains flashback" lists (getZoneCardCandidates): "kind": "zoneCard", by name.
+    if (p._zoneCardTarget) out.push({ perm: label, kind: 'zoneCard', candidates: getZoneCardCandidates(p.id).map(c => c.name).sort() });
     // Soulbond's "Paired with" list (getPairCandidates): "kind": "pair", by name.
     const pairs = _isPermanent(p) ? getPairCandidates(p.id) : [];
     if (pairs.length) out.push({ perm: label, kind: 'pair', candidates: pairs.map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
@@ -464,7 +466,10 @@ function buildFromRecipe(recipe, cards) {
         effectText = ab.options[step.mode];
       }
       // "color": the colour picked in the site's pop-up for "protection from the color of your choice".
-      if (step.color) effectText = effectText.replace(/the\s+color\s+of\s+your\s+choice/i, step.color);
+      // (Not said in the step: an error, or the site would show a pop-up that the recipe skips.)
+      const withColor = _colorQuestion(effectText);
+      if (step.color) effectText = withColor ? withColor(step.color) : effectText.replace(/the\s+color\s+of\s+your\s+choice/i, step.color);
+      else if (withColor) throw new Error('fire step: the site asks for a color: say "color"');
       // "colors": those ticked in the pop-up for "protection from each of that spell's colors".
       if (step.colors) effectText = _writeSpellColors(effectText, step.colors);
       const before = new Set(Battlefield.permanents.map(p => p.id));

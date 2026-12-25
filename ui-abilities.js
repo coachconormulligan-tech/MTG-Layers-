@@ -1,7 +1,6 @@
 /* --- Triggered / Activated Ability Handlers --- */
 
 const _COLOR_WORDS = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
-const _PROT_COLOR_CHOICE_RE = /gains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i;
 
 function _colorWord(code) { return _COLOR_WORDS[code] || code.toLowerCase(); }
 
@@ -52,11 +51,9 @@ function fireTriggeredAbility(permId, abilityIdx) {
     });
     return;
   }
-  // CR 702.16 "protection from the color of your choice" (Pristine Skywise): ask the color, put it in the text.
-  if (_PROT_COLOR_CHOICE_RE.test(t.effectText)) {
-    openColorChoicePopup(t.fullText, (chosen) => {
-      _fireTriggeredWithText(permId, abilityIdx, t.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, _colorWord(chosen)), t.fullText, finalStates);
-    });
+  const withColor = _colorQuestion(t.effectText);
+  if (withColor) {
+    openColorChoicePopup(t.fullText, (chosen) => _fireTriggeredWithText(permId, abilityIdx, withColor(_colorWord(chosen)), t.fullText, finalStates));
     return;
   }
   // "Protection from each of that spell's colors" (Opal Titan): the spell is not on the board, so its colors are asked.
@@ -165,20 +162,9 @@ function fireActivatedAbility(permId, abilityIdx) {
     openActivateOptionsPopup(permId, abilityIdx, a);
     return;
   }
-  // CR 702.16 "protection from the color of your choice": ask the color, put it in the text.
-  if (_PROT_COLOR_CHOICE_RE.test(a.effectText)) {
-    openColorChoicePopup(a.fullText, (chosen) => {
-      const newText = a.effectText.replace(/the\s+color\s+of\s+your\s+choice/i, _colorWord(chosen));
-      _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, newText, a.fullText));
-    });
-    return;
-  }
-  // "Choose a color. … from that color": ask the color, put it in the text.
-  if (/^choose a color\./i.test(a.effectText)) {
-    openColorChoicePopup(a.fullText, (chosen) => {
-      const newText = a.effectText.replace(/^choose a color\.\s*/i, '').replace(/\bthat color\b/gi, _colorWord(chosen));
-      _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, newText, a.fullText, finalStates));
-    });
+  const withColor = _colorQuestion(a.effectText);
+  if (withColor) {
+    openColorChoicePopup(a.fullText, (chosen) => _finishFire(Battlefield.addActivatedAbility(permId, abilityIdx, withColor(_colorWord(chosen)), a.fullText, finalStates)));
     return;
   }
   const vote = parseVoteOptions(a.effectText);
@@ -326,8 +312,9 @@ function _chooseActivateOption(permId, abilityIdx, optionIdx) {
   };
   // "…gains protection from colorless or from the color of your choice" (Giver of Runes): the
   // second option still needs its color.
-  if (_PROT_COLOR_CHOICE_RE.test(chosen)) {
-    openColorChoicePopup(a.fullText, (color) => fire(chosen.replace(/the\s+color\s+of\s+your\s+choice/i, _colorWord(color))));
+  const withColor = _colorQuestion(chosen);
+  if (withColor) {
+    openColorChoicePopup(a.fullText, (color) => fire(withColor(_colorWord(color))));
     return;
   }
   fire(chosen);

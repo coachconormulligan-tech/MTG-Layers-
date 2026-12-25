@@ -1,0 +1,50 @@
+{
+ "name": "Niv-Mizzet, Supreme: only cards of exactly two colors have jump-start",
+ "notes": "'… card in your graveyard that's exactly two colors has jump-start.'",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Lightning Bolt"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Lightning Helix"
+   ]
+  },
+  {
+   "add": "Niv-Mizzet, Supreme",
+   "as": "n"
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Lightning Helix",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Jump-start"
+     ]
+    }
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Lightning Bolt",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": [
+     "This card deals 3 damage to any target."
+    ]
+   }
+  }
+ ]
+}

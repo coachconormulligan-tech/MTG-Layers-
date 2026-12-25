@@ -1,0 +1,57 @@
+{
+ "name": "Secret Tunnel: both creatures still can't be blocked when one of them has left",
+ "notes": "'Two target creatures you control that share a creature type' is asked as they are targeted, not on the board of now.",
+ "steps": [
+  {
+   "add": "Secret Tunnel",
+   "as": "n"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c"
+  },
+  {
+   "fire": "@n",
+   "activated": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@f",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@f",
+    1,
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  }
+ ]
+}

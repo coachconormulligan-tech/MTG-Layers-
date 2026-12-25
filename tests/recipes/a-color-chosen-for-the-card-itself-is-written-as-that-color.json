@@ -1,0 +1,43 @@
+{
+ "name": "Sungold Sentinel: hexproof from blue, and can't be blocked by blue creatures",
+ "notes": "The same wording about the card itself (Coven).",
+ "steps": [
+  {
+   "add": "Sungold Sentinel",
+   "as": "n"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "e"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "fire": "@n",
+   "activated": 1,
+   "as": "f",
+   "color": "blue"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Sungold Sentinel",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof from blue"
+     ]
+    },
+    "traits": [
+     "Can't be blocked by blue creatures"
+    ]
+   }
+  }
+ ]
+}

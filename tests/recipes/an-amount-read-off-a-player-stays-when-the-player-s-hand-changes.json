@@ -1,0 +1,56 @@
+{
+ "name": "Become the Avalanche keeps its +3/+3 when the hand is emptied",
+ "notes": "Cards in hand, life and counters on players are read as the spell was cast, as the graveyards are; one that has its caster draw first, which is done by hand, reads the hand until something else is put on the board.",
+ "steps": [
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    2
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Become the Avalanche",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    3
+   ]
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    0
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

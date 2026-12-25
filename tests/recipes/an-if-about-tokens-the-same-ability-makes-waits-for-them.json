@@ -1,0 +1,44 @@
+{
+ "name": "Ogre Chitterlord sees the Rats made by hand after its ability was fired",
+ "notes": "The player makes the two tokens by hand, after firing: 'Then if you control five or more Rats' waits for them.",
+ "steps": [
+  {
+   "add": "Ogre Chitterlord",
+   "as": "o"
+  },
+  {
+   "add": "Typhoid Rats",
+   "as": "r0"
+  },
+  {
+   "add": "Typhoid Rats",
+   "as": "r1"
+  },
+  {
+   "add": "Typhoid Rats",
+   "as": "r2"
+  },
+  {
+   "fire": "@o",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "add": "Typhoid Rats",
+   "as": "r4"
+  },
+  {
+   "add": "Typhoid Rats",
+   "as": "r5"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Typhoid Rats A",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  }
+ ]
+}

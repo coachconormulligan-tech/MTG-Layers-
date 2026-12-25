@@ -195,7 +195,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
         (effect.type === EFFECT_TYPE.SET_PT && p.useCountOf !== undefined) ||
         (effect.type === EFFECT_TYPE.COPY && p._copyTargetPermId) ||
         (effect.type === EFFECT_TYPE.MODIFY_PT && p.forEachDesc !== undefined) ||
-        (effect.type === EFFECT_TYPE.ADD_ABILITY && (p.xSource || p.xCount || p.traitOnly || p.variantsFromExile || /^protection from each\b/i.test(p.ability || ''))) ||
+        (effect.type === EFFECT_TYPE.ADD_ABILITY && (p.xSource || p.xCount || p.zoneKeyword || p.traitOnly || p.variantsFromExile || /^protection from each\b/i.test(p.ability || ''))) ||
         (effect.type === EFFECT_TYPE.REMOVE_ABILITIES && p.cantHave) ||
         effect._isEquipTargetEff) {
       effect._allStates = allStates;
@@ -769,7 +769,7 @@ function computeZoneCardState(card, zone, ownerId) {
     let selfEffects = [];
     try {
       selfEffects = (parseCardEffects(perm, card) || [])
-        .filter(e => e.appliesToNonBattlefieldZones || (_isCdaEffect(e) && e.selfTarget && e.sourceId === perm.id))
+        .filter(e => !e.zoneCards && e.appliesToNonBattlefieldZones || (_isCdaEffect(e) && e.selfTarget && e.sourceId === perm.id))
         .map(e => e.appliesToNonBattlefieldZones ? e : Object.assign({}, e, { appliesToNonBattlefieldZones: true, zoneCardsOnly: true, inZone: z }));
     } catch (e) { selfEffects = []; }
     const realPerms = Battlefield.permanents ? Battlefield.permanents.filter(p => !p.isManualEffect) : [];

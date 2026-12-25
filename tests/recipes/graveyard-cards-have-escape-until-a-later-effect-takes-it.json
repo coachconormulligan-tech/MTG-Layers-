@@ -1,0 +1,32 @@
+{
+ "name": "Underworld Breach's escape goes when Yixlid Jailer comes after it",
+ "notes": "Both apply in layer 6 in timestamp order. The Jailer was taken for something that strips the Breach itself, so the Breach waited for it.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "add": "Underworld Breach",
+   "as": "n"
+  },
+  {
+   "add": "Yixlid Jailer",
+   "as": "j"
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Craw Wurm",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

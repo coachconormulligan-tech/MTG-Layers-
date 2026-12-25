@@ -1,0 +1,32 @@
+{
+ "name": "Undercity Upheaval: creatures you control gain vigilance",
+ "notes": "The sentence before counts creature cards in a graveyard; the group is the creatures on the battlefield.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "add": "Undercity Upheaval",
+   "as": "f",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Vigilance"
+    ]
+   }
+  }
+ ]
+}

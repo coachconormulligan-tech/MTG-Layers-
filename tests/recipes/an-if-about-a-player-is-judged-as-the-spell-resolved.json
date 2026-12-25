@@ -1,0 +1,60 @@
+{
+ "name": "Golden Demise spares its caster's creatures though the city's blessing is taken away afterwards",
+ "notes": "'If you have the city's blessing' was read off the player all the time.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasCityBlessing",
+    true
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "add": "Golden Demise",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasCityBlessing",
+    false
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  }
+ ]
+}

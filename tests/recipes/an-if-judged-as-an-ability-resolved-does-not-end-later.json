@@ -1,0 +1,39 @@
+{
+ "name": "Odric's creatures keep first strike when the creature that had it is gone",
+ "notes": "'If a creature you control has first strike' is asked once, as the ability resolves; it was asked again all the time.",
+ "steps": [
+  {
+   "add": "Odric, Lunarch Marshal",
+   "as": "o"
+  },
+  {
+   "add": "White Knight",
+   "as": "k"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@o",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@k"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "First strike"
+    ]
+   }
+  }
+ ]
+}

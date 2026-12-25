@@ -47,7 +47,7 @@ const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', 
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalMinActive', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
-  '_needsChosenExileCard', '_oneTargetUnpaid', '_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
+  '_needsChosenExileCard', '_oneTargetUnpaid', '_zoneCardTarget', '_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
 /* The choices a face asks for as it enters (_setFaceChoices): each flag with the value chosen. */
 const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['needsChosenCardName', 'chosenCardName'],
   ['needsChosenColor', 'chosenColor'], ['needsChosenLandType', 'chosenLandType'], ['needsChosenAbilities', 'chosenAbilities'],
@@ -57,6 +57,13 @@ const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['n
 const LIVE_CHOICES = new Set(['chosenSide', 'chosenPlayerId', 'chosenForm']);
 function _hasWrittenChoice(perm) {
   return FACE_CHOICE_KEYS.some(([needs, value]) => perm[needs] && perm[value] && !LIVE_CHOICES.has(value));
+}
+
+/* Its text as printed, without what _writeChoices puts in. */
+function _plainTextOf(perm) {
+  const text = perm.originalOracleText;
+  if (!text) return null;
+  return _replaceProperNounSelfRef(perm.name, _stripReminderText(perm.hasXValue && perm.xValue != null ? _fixNumberArticle(text.replace(/\bX\b/g, String(perm.xValue))) : text), perm.isToken);
 }
 
 const Battlefield = {
@@ -575,6 +582,7 @@ const Battlefield = {
     pseudoPerm._firedAtSnapshot = this._buildFiredAtSnapshot(firedAtStates);
     // The graveyards as the ability resolves, for its counts and conditions to read (Conor, 2026-11-22).
     if (/\bgraveyards?\b/i.test(effectText)) pseudoPerm._firedAtGraveyards = _snapshotGraveyards();
+    pseudoPerm._firedAtPlayers = _snapshotPlayers();
     if (opts.forPlayerId) pseudoPerm._forPlayerId = opts.forPlayerId;
     this.permanents.push(pseudoPerm);
     // Used from the graveyard (Venom, Evil Unleashed; Renew): the card is not on the battlefield to be targeted.
@@ -1739,6 +1747,7 @@ const Battlefield = {
     if (firedAtStates) pseudoPerm._firedAtStates = firedAtStates;
     pseudoPerm._firedAtSnapshot = this._buildFiredAtSnapshot(firedAtStates);
     if (/\bgraveyards?\b/i.test(effectText)) pseudoPerm._firedAtGraveyards = _snapshotGraveyards();
+    pseudoPerm._firedAtPlayers = _snapshotPlayers();
     this.permanents.push(pseudoPerm);
     // "it" subject pronouns become "target creature": a UI convenience, the ability does not target (so it bypasses shroud/hexproof).
     let parsedCmdEffectText = effectText;
@@ -1871,9 +1880,17 @@ const Battlefield = {
     return this.bestowTargets.get(bestowPermId) || null;
   },
 
+  /* The newest thing on the board, when it is a spell or fired ability that has the player change a value first ("Draw a card for each … . Then …"),
+     reads the players as they are now (_TYPED_BY_HAND_FIRST, engine-helpers.js). */
+  _notePlayers() {
+    const last = this.permanents.reduce((a, p) => !a || p.timestamp > a.timestamp ? p : a, null);
+    if (last && last._firedAtPlayers && _byHandFirst(_TYPED_BY_HAND_FIRST, _wordsResolved(last))) last._firedAtPlayers = _snapshotPlayers();
+  },
+
   updateGameState(key, value) {
     this._invalidate();
     if (key in this.gameState) this.gameState[key] = value;
+    this._notePlayers();
     this.evaluate();
     if (typeof renderAll === 'function') renderAll();
   },
@@ -4334,6 +4351,7 @@ const Battlefield = {
     perm._castStates = firedAtSnapshot.states;
     // The graveyards as the spell resolves (cast), for its graveyard counts and conditions.
     if (/\bgraveyards?\b/i.test(perm.oracleText || '')) perm._firedAtGraveyards = _snapshotGraveyards();
+    perm._firedAtPlayers = _snapshotPlayers();
     // "Creatures the active player controls attack this turn if able" (Siren's Call): whose turn it is as the spell is cast.
     if (/\bthe active player controls\b/i.test(perm.oracleText || '')) perm._chosenPlayerAtFire = opts.activePlayerAtCast || _activePlayerFor('', perm.controller) || undefined;
     this.permanents.push(perm);
@@ -4652,6 +4670,7 @@ const Battlefield = {
         }
       }
       const rolledFor = this.getPermById(srcId);
+      if (rolledFor && rolledFor._zoneCardPick) c.zoneCard = { ...rolledFor._zoneCardPick };
       if (rolledFor && rolledFor._rolledControllers) c.rolledControllers = { ...rolledFor._rolledControllers };
       const modalEffs = this.effects.filter(e => e.sourceId === srcId && e.modalModeIndex !== undefined);
       // (Also when none is disabled: a mode off by default and the only one with effects — Masterful Replication's copy mode — would come back off.)
@@ -4741,6 +4760,7 @@ const Battlefield = {
         // A spell's graveyards as it was cast (_firedAtGraveyards): what its counts read.
         activePlayerAtCast: p.isSpell && p._chosenPlayerAtFire ? p._chosenPlayerAtFire : undefined,
         firedAtGraveyards: p.isSpell && p._firedAtGraveyards ? p._firedAtGraveyards : undefined,
+        firedAtPlayers: p.isSpell ? p._firedAtPlayers : undefined,
         // Which of its "for as long as …" durations have begun or ended (cards-durations.js).
         durations: p._durations && p._durations.length ? p._durations.map(d => ({ ...d })) : undefined,
         // Camera/board-snapshot popup for a SPELL on the stack: the cast-time board picture. addSpell rebuilds it from the CURRENT board on
@@ -4839,6 +4859,7 @@ const Battlefield = {
         firedAtStates: p._firedAtStates ? [...p._firedAtStates.entries()] : null,
         // The graveyards as it resolved, for its graveyard counts and conditions.
         firedAtGraveyards: p._firedAtGraveyards || undefined,
+        firedAtPlayers: p._firedAtPlayers || undefined,
         // Camera/board-snapshot popup: the rest of the fire-time board picture (perms, mutate stacks, bestow links, players). Persisted like
         // firedAtStates; .states is omitted (same data as firedAtStates, rebuilt from it verbatim on restore).
         firedAtSnapshot: p._firedAtSnapshot ? {
@@ -5248,6 +5269,7 @@ const Battlefield = {
       const nsId = idMap[r.id];
       const c = r.choices;
       if (!nsId || !c) return;
+      if (c.zoneCard) this.getPermById(nsId)._zoneCardPick = { ...c.zoneCard };
       const tr = (id) => id ? (idMap[id] || null) : null;
       if (c.exchangeText) { const a = tr(c.exchangeText.a), b = tr(c.exchangeText.b); if (a && b) this.setExchangeTargets(nsId, a, b); }
       if (c.deadpool) { const t = tr(c.deadpool); if (t) this.setDeadpoolTarget(nsId, t); }
@@ -5375,11 +5397,11 @@ const Battlefield = {
       if (pseudo && f.firedAtSnapshot) pseudo._firedAtSnapshot = picture;
     }
 
-    // The graveyards a spell or fired ability saw: replaying it read the graveyards of now.
+    // The graveyards and players a spell or fired ability saw: replaying it read those of now.
     for (const r of [...(data.perms || []), ...(data.firedAbilities || [])]) {
-      const nsId = r.firedAtGraveyards && idMap[r.id];
-      const pseudo = nsId && this.getPermById(nsId);
-      if (pseudo) pseudo._firedAtGraveyards = r.firedAtGraveyards;
+      const pseudo = idMap[r.id] && this.getPermById(idMap[r.id]);
+      if (pseudo && r.firedAtGraveyards) pseudo._firedAtGraveyards = r.firedAtGraveyards;
+      if (pseudo && (pseudo.isSpell || pseudo.isManualEffect)) pseudo._firedAtPlayers = r.firedAtPlayers;   // (None on an older board: the players as they are.)
     }
 
     // Same for spells: addSpell pictured the board of now.
@@ -5420,7 +5442,7 @@ const Battlefield = {
     this.nextTimestamp = 1;
     this.inspectedId = null;
     this.mutateStacks = [];
-    this._cacheVersion = 0;
+    this._cacheVersion++;   // (Never back to 0: what is kept by version must not answer for the board before.)
     this._cachedFinalStates = null;
     this._cachedFinalStatesVersion = -1;
     this._inspectorCache = new Map();

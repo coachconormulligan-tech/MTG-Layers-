@@ -1,0 +1,31 @@
+{
+ "name": "Scotty, Miracle Worker: each card in the graveyard has beam me up",
+ "notes": "The words before the comma are no part of which cards are meant.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Divination"
+   ]
+  },
+  {
+   "add": "Scotty, Miracle Worker",
+   "as": "n"
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Divination",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": [
+     "Draw two cards.",
+     "Beam me up {2}{U}"
+    ]
+   }
+  }
+ ]
+}

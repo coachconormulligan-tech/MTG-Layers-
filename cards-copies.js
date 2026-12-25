@@ -17,6 +17,8 @@
 const COPY_PICK_FIELDS = ['_targetOpponentPlayerId', '_targetPlayerId', '_enchantedPlayerId', '_chosenRefPermId', '_chosenExileId', '_graveyardEnchant', 'cdaUserValue'];
 // Notes about the lines a card prints: a copy's abilities are not its printed ones.
 const COPY_LINE_NOTES = new Set(['_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
+/* What the parser writes on the permanent whose text it reads. */
+const _isParserNote = (k) => PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k);
 const _isCopyFlag = (k) => (PARSER_PERM_FLAGS.has(k) && !COPY_LINE_NOTES.has(k)) || /^additionalCostLabel\d*$/.test(k);
 
 /* Choices and levels. The copied card's "as this enters, choose …" is asked of the copy, never copied (CR 707.6), and its Class, leveler
@@ -95,7 +97,7 @@ function _parseCopied(perm, copied, text) {
   const levels = _copiedLevels(copied, _textLines(printed));
   const oracleText = _stripReminderText(Battlefield._writeChoices(chooser, printed));
   const view = Object.create(perm);
-  for (const k in perm) if (PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k)) view[k] = undefined;
+  for (const k in perm) if (_isParserNote(k)) view[k] = undefined;
   Object.assign(view, {
     printedTypes: copied.types, printedSupertypes: copied.supertypes, printedSubtypes: copied.subtypes,
     printedPower: copied.power, printedToughness: copied.toughness, printedAbilities: _textLines(printed), oracleText,

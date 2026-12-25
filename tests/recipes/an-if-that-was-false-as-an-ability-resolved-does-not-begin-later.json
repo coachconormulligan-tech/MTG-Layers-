@@ -1,0 +1,31 @@
+{
+ "name": "Odric gives no first strike for a creature that came later",
+ "notes": "The answer as the ability resolved was no, and stays no.",
+ "steps": [
+  {
+   "add": "Odric, Lunarch Marshal",
+   "as": "o"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@o",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "add": "White Knight",
+   "as": "k"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

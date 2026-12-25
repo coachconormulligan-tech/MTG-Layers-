@@ -1,0 +1,51 @@
+{
+ "name": "Primal Bellow keeps its +2/+2 when the Forests are gone",
+ "notes": "The amount is worked out once, as the spell resolves (CR 608.2h). When the live count fell to 0 the whole effect vanished.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Forest",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Primal Bellow",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

@@ -47,6 +47,7 @@ function createBaseState(permanent) {
     isEmblem:   permanent.isEmblem || false, // an emblem's state: no permanent, so no count sees it (CR 114.5)
     isZoneCard: permanent.isZoneCard || false, // a graveyard / exile / command-zone card on computeZoneCardState's board: no permanent either
     oracleText: permanent.oracleText || '',
+    plainText: _hasWrittenChoice(permanent) && !permanent.isFaceDown ? _plainTextOf(permanent) : null, // its text without the choices written into it: what a text change changes
     hasChangeling: abilities.some(a => /\bchangeling\b/i.test(a)),
     isAllCreatureTypes: false, // computed at Layer 4 based on whether changeling is present at that point
     isAllLandTypes: false,

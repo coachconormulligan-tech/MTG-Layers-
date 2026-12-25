@@ -184,9 +184,12 @@ function _permanentStates(allStates) {
 
 /* [KEY: FOR-EACH-COMPUTE]  —  Auto-compute "for each" counts from battlefield state */
 function _computeForEachCount(forEachDesc, allStates, selfState, effect) {
+  return _asItResolved(effect, () => _countForEach(forEachDesc, allStates, selfState, effect));
+}
+function _countForEach(forEachDesc, allStates, selfState, effect) {
   // An amount in a spell's or a fired ability's text is worked out once, as it resolves (CR 608.2h): on the board it was cast or fired on,
   // not on what entered or changed since (Might of the Masses, Overwhelming Stampede). Blockers come after the spell (Barreling Attack).
-  const kept = effect && effect.isSpellEffect && effect._allStates === allStates && !/\bblocking\b/i.test(forEachDesc)
+  const kept = effect && effect.isSpellEffect && !/\bblocking\b/i.test(forEachDesc)
     ? _resolutionStates(effect) : null;
   if (kept && kept.size) {
     allStates = kept;
@@ -1342,6 +1345,7 @@ function _graveyardCardQuality(words) {
     if (word === 'multicolored') return (card) => (card.colors || []).length > 1;
     if (word === 'monocolored') return (card) => (card.colors || []).length === 1;
     if (COLOR_NAMES[word]) return (card) => (card.colors || []).includes(COLOR_NAMES[word]);
+    if (/^outlaws?$/.test(word)) return (card, owner) => OUTLAW_CREATURE_TYPES.some(t => _zoneCardHasSubtype(card, t, owner));   // (CR 700.12)
     const subtype = _knownTypeWord(word);
     if (subtype) return (card, owner) => _zoneCardHasSubtype(card, subtype, owner);
     const not = word.match(/^non-?(.+)$/);

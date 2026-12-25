@@ -395,7 +395,7 @@ function applyEffect(state, effect, context) {
         }
         break;
       }
-      let ab = P.ability;
+      let ab = P.zoneKeyword ? _zoneKeywordText(P, effect, state) : P.ability;
       // xSource: {X} in the granted text is a value read now.
       if (ab && P.xSource === 'target_mana_value') {
         ab = ab.replace('{X}', `{${state.manaValue || 0}}`);   // Bludgeon Brawl: its own mana value
@@ -1025,7 +1025,7 @@ function applyEffect(state, effect, context) {
       const caseOf = (match, word) => match[0] === match[0].toUpperCase() ? capitalizeFirst(word) : word.toLowerCase();
       // (In a mutate stack, the text of its own card is changed with it: that alone is read again, _reParseAfterTextChange.)
       const part = state.stackPart, between = '\n\u0000\n';
-      const before = state.oracleText + (part ? between + part.text : ''), subtypesBefore = state.subtypes.join();
+      const before = (state.plainText || state.oracleText) + (part ? between + part.text : ''), subtypesBefore = state.subtypes.join();
       let text = before;
       for (const { from, to, pluralTo } of reps) {
         if (!from || !to) continue;
@@ -1067,6 +1067,7 @@ function applyEffect(state, effect, context) {
         part.textChange = true;
       }
       state.oracleText = text;
+      if (state.plainText) state.plainText = text;
       // Abilities from the new text, plus the intrinsic mana abilities of its basic land
       // subtypes (CR 305.6), which live in the type line.
       const tcAbilities = _abilityLines(text);

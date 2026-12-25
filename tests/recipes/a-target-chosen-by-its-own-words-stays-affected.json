@@ -1,0 +1,51 @@
+{
+ "name": "Goma Fada Vanguard's target still can't block when the Warriors are gone",
+ "notes": "The target's words ('power less than or equal to the number of Warriors you control') were judged again on the board of now.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Goma Fada Vanguard",
+   "as": "g"
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "e",
+   "controller": "p2"
+  },
+  {
+   "fire": "@g",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@e"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  }
+ ]
+}

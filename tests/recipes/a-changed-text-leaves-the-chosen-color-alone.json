@@ -1,0 +1,47 @@
+{
+ "name": "Ward Sliver bent from red to blue still gives protection from the red its player chose",
+ "notes": "The choice was written into the text and then changed with it. A choice is no word of the card (CR 612.2).",
+ "steps": [
+  {
+   "add": "Ward Sliver",
+   "as": "n"
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@n",
+    "red"
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@n",
+    [
+     {
+      "from": "red",
+      "to": "blue"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ward Sliver",
+   "final": {
+    "abilities": [
+     "As this creature enters, choose a color.",
+     "All Slivers have protection from the chosen color.",
+     "Protection from red"
+    ]
+   }
+  }
+ ]
+}

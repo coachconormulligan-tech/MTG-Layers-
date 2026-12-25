@@ -1,0 +1,68 @@
+{
+ "name": "Blade of the Oni bent to red stays on the Bears and is no creature",
+ "notes": "Reading its changed text again dropped 'while attached, this isn't a creature'.",
+ "steps": [
+  {
+   "add": "Blade of the Oni",
+   "as": "n"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@n",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@n",
+    [
+     {
+      "from": "black",
+      "to": "red"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Blade of the Oni",
+   "final": {
+    "types": [
+     "Artifact"
+    ],
+    "subtypes": [
+     "Equipment"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [
+     "G",
+     "R"
+    ],
+    "subtypes": [
+     "Bear",
+     "Demon"
+    ],
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "name": "Six gives retrace on its controller's turn only",
+ "notes": "'During your turn, nonland permanent cards in your graveyard have retrace.'",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "add": "Six",
+   "as": "n"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Craw Wurm",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

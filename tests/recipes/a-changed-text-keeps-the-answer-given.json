@@ -1,0 +1,50 @@
+{
+ "name": "Swordsworn Cavalier's Yes still counts once Knight reads Goblin",
+ "notes": "The changed words were asked as a new question, numbered after the old one, so the Yes given was lost.",
+ "steps": [
+  {
+   "add": "Swordsworn Cavalier",
+   "as": "n"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@n",
+    true,
+    1
+   ]
+  },
+  {
+   "add": "Artificial Evolution",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@n",
+    [
+     {
+      "from": "Knight",
+      "to": "Goblin"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Swordsworn Cavalier",
+   "final": {
+    "abilities": [
+     "First strike"
+    ],
+    "subtypes": [
+     "Human",
+     "Goblin"
+    ]
+   }
+  }
+ ]
+}

@@ -1398,7 +1398,13 @@ function parseCardEffects(permanent, card, opts = {}) {
   // creature you control attacks" (Ekundu Cyclops): something that happens, not a state of the board. Read as a condition by the
   // "you control" in it, it left a line that is always there out of the card's abilities.
   const _EVENT_CLAUSE_RE = /\b(?:would|causes|triggers)\b|\bis tapped for mana\b|\battacks$/;
+  // (Its words stay on it: _readsOnce, engine-helpers.js, asks what the condition is about.)
   function _parseCondition(condText) {
+    const cond = _readCondition(condText);
+    if (cond && cond._words === undefined) cond._words = condText.toLowerCase().trim();
+    return cond;
+  }
+  function _readCondition(condText) {
     const ct = condText.toLowerCase().trim();
     if (_EVENT_CLAUSE_RE.test(ct)) return null;
     // "it is not true that [condition]" — the negation _splitConditionalBranches writes for an "Otherwise, …" branch. Unreadable inner
@@ -2267,6 +2273,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const both = (state, allStates) => cond(state, allStates) && prev(state, allStates);
     if (asked || prev._toggle) both._toggle = true;
     if (cond._lasts || prev._lasts) both._lasts = true;
+    both._words = `${prev._words || ''} and ${cond._words || ''}`;
     eff.asLongAsCondition = both;
   };
   // "Max speed — This creature gets +1/+1 and has menace." (Gastal Raider), "Max speed — If a source you control would deal damage …" (Far
@@ -5642,10 +5649,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     return keywords;
   }
 
+  parseZoneKeywords(oracle, permanent, pushEff, pos => _isInActivatedEffect(pos) || _isInTriggeredSentence(pos), _getConditionOfOwnSentence);
+
   // Keyword abilities: "Creatures you control have trample"; "[filter] get +X/+Y and have [keyword]" (the "and" prefix is
   // stripped); comma-separated keywords: "have flying, vigilance, and first strike".
   const haveAbilityRegex = new RegExp(
-    `(?:^|\\.|;)\\s*(.+?)\\s+(?:you (?:control|own)\\s+)?(?:have|has|gain|gains)\\s+(${kwPattern})`,
+    `(?:^|\\.|;)\\s*(.+?)\\s+(?:you (?:control|own)\\s+)?(?:have|has|gain|gains)\\s+(${kwPattern})(?![a-z])`,
     'gmi'
   );
   let haveMatch;
@@ -5658,6 +5667,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_isInActivatedEffect(_checkPos)) continue;
     if (_isInTriggeredSentence(_checkPos)) continue;
     let filterText = haveMatch[1].trim();
+    if (_isAboutZoneCards(filterText)) continue;   // (cards-zone-keywords.js)
     const firstAbility = haveMatch[2].charAt(0).toUpperCase() + haveMatch[2].slice(1);
     // "... as though it didn't have defender" / "... doesn't have flying": a negated "have" is a rules permission, not a grant
     // (the filter ends with the negation word). (Pride of Hull Clade.)
@@ -7983,6 +7993,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (/^[^:]*\{[^}]+\}[^:]*:/.test(fullLine)) continue;
       // Loyalty abilities ("−8: Gain control of …") are activated abilities as well.
       if (/^\s*[+\u2212-]?(?:\d+|X):/.test(fullLine)) continue;
+      // "Gain control of target spell / opponent": no permanent, so no list and no control effect.
+      if (/^target (?:(?:non[\w-]+|instant|sorcery|creature|artifact|enchantment|planeswalker|permanent|legendary|white|blue|black|red|green|colorless|multicolored|activated|triggered|or|and),? )*(?:spell|opponent|player|ability)(?!['\u2019\w])/i.test(oracle.slice(gcMatch.index).replace(/^gains? control of /i, ''))) continue;
       // Skip "target player gains control of ..." — handled above with dropdown
       if (/\btarget player gains control of target (?:.+?) you control\b/i.test(lineText)) continue;
 

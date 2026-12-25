@@ -1071,6 +1071,16 @@ function _foughtBy(permId, kind, states) {
   return out;
 }
 
+/* The color a fired ability asks for in a pop-up before it goes on the timeline: "protection from the color of your choice" (Mother of Runes),
+   "Choose a color. … hexproof from that color … creatures of that color" (Skrelv). Returns what writes the picked color word into the text, or
+   null when none is asked. (Asked on the row instead: "becomes the color of your choice", Mondo Gecko.) The site and the checks all go by this. */
+function _colorQuestion(text) {
+  if (/\bgains?\s+protection\s+from\s+the\s+color\s+of\s+your\s+choice/i.test(text)) return (word) => text.replace(/the\s+color\s+of\s+your\s+choice/i, word);
+  if (/^choose a color\./i.test(text) && /\bthat color\b/i.test(text)) return (word) => text.replace(/^choose a color\.\s*/i, '')
+    .replace(/\b(\w+) of that color\b/gi, `${word} $1`).replace(/\bthat color\b/gi, word);
+  return null;
+}
+
 /* "Protection from each of that spell's colors" (Opal Titan): the spell is not on the board, so its colors are asked as the ability is fired
    and written in; none for a colorless spell. */
 const _SPELL_COLORS_RE = /\s+with protection from each of that spell's colors\b/i;

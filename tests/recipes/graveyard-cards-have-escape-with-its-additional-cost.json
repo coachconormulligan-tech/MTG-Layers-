@@ -1,0 +1,50 @@
+{
+ "name": "Yixlid Jailer, then Underworld Breach: escape with its additional cost",
+ "notes": "The keyword is given after the abilities were taken.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  },
+  {
+   "add": "Yixlid Jailer",
+   "as": "j"
+  },
+  {
+   "add": "Underworld Breach",
+   "as": "n"
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Craw Wurm",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": [
+     "Escape—{4}{G}{G}, Exile three other cards from your graveyard"
+    ]
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Forest",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

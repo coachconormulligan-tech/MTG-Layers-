@@ -173,6 +173,7 @@ function snapshotState(state) {
     form: state.form || null,
     protectedFromPlayers: state.protectedFromPlayers || null,
     protectionGrants: state.protectionGrants || null,
+    plainText: state.plainText || null,
     owner: state.owner || 'player_0',
     controller: state.controller || state.owner || 'player_0',
     tapped: state.tapped || false,
@@ -362,6 +363,62 @@ function _controllerAtResolution(effect, permId) {
 function _resolutionStates(effect) {
   const src = Battlefield.getPermById(effect.sourceId);
   return effect._firedAtStates || (src && (src._firedAtStates || src._castStates)) || null;
+}
+/* Is this effect's "if …" judged once, as its spell or ability resolves (CR 608.2c), and so on the board and the players it was cast or fired with? Not
+   a duration ("for as long as …"), nor an "if" about what the same words have the player make first by hand: "Create two Rat tokens. Then if you
+   control five or more Rats, …", "Put a quest counter on it. If it has four or more quest counters, …". */
+const _MADE_BY_HAND_FIRST = [
+  [/\b(?:creates?|incubates?|amass(?:es)?|onto the battlefield|to the battlefield|sacrifices?|destroys?|exiles?|gains? control)\b/i, /\bcontrols?\b/i],
+  [/\bcounters? on\b/i, /\bcounters?\b/i],
+];
+/* The same for a player's own values ("Draw a card …. Then creatures you control get +X/+X, where X is the number of cards in your hand", "Each
+   opponent gets a poison counter. Then …"): the player types them after casting, so the spell reads them until something else is put on the
+   board (Battlefield._notePlayers). */
+const _TYPED_BY_HAND_FIRST = [
+  [/\b(?:draws?|discards?|into (?:your|their|its owner's) hand)\b/i, /\bhands?\b/i],
+  [/\b(?:gains?|loses?|pays?) [^.]*?\blife\b|\bdeals? [^.]*?\bdamage\b/i, /\blife\b/i],
+  [/\bpoison counters?\b/i, /\bpoison(?:ed)?\b/i], [/\bexperience counters?\b/i, /\bexperience\b/i],
+  [/\bbecomes? the monarch\b/i, /\bmonarch\b/i], [/\btakes? the initiative\b/i, /\binitiative\b/i], [/\bascend\b/i, /\bcity's blessing\b/i],
+];
+function _byHandFirst(kinds, text) {
+  // (A trigger's own condition, "Whenever you draw a card, …", does nothing.)
+  const t = String(text || '').replace(/^\s*(?:when(?:ever)?|at)\b[^,]*,/i, '');
+  return kinds.some(([done, about]) => { const m = t.match(done); return !!m && about.test(t.slice(m.index + m[0].length)); });
+}
+function _wordsResolved(src) {
+  return !src ? '' : src.isManualEffect ? src.abilityFullText || '' : _stripReminderText(src.oracleText || '');
+}
+function _readsOnce(effect) {
+  const cond = effect.asLongAsCondition;
+  if (!effect.isSpellEffect || !cond || cond._lasts) return false;
+  if (cond._onResolution) return true;
+  if (cond._words === undefined) return false;   // (Not the text's own "if": what holds while a permanent has the ability it was given, cards-parser-post.js.)
+  if (cond._readsOnce === undefined) {
+    const text = _wordsResolved(Battlefield.getPermById(effect.sourceId)), at = text.toLowerCase().indexOf(cond._words);
+    cond._readsOnce = !_byHandFirst(_MADE_BY_HAND_FIRST, at < 0 ? text : text.slice(0, at + cond._words.length));
+  }
+  return cond._readsOnce;
+}
+/* Read something of a spell or fired ability with the players as they were when it was cast or fired: life, cards in hand, the monarch, whose turn
+   it is (`_firedAtPlayers`, beside the graveyards of _snapshotGraveyards). */
+function _asItResolved(effect, read) {
+  const src = effect && effect.isSpellEffect && effect.sourceId ? Battlefield.getPermById(effect.sourceId) : null;
+  if (!src || !src._firedAtPlayers) return read();
+  const players = Battlefield.players || [], now = players.map(pl => pl.gameState);
+  try {
+    for (const pl of players) {
+      const kept = src._firedAtPlayers.find(k => k.id === pl.id);
+      if (kept) pl.gameState = { ...DEFAULT_GAME_STATE, ...kept.gameState };
+    }
+    return read();
+  } finally {
+    players.forEach((pl, i) => { pl.gameState = now[i]; });
+  }
+}
+/* What differs from a new player's values, for each player. */
+function _snapshotPlayers() {
+  return (Battlefield.players || []).map(pl => ({ id: pl.id, gameState: JSON.parse(JSON.stringify(Object.fromEntries(
+    Object.entries(pl.gameState || {}).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(DEFAULT_GAME_STATE[k]))))) }));
 }
 
 /* A permanent as a spell or ability had left it just before `effect`: its snapshot state plus

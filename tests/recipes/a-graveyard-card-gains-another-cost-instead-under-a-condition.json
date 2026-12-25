@@ -1,0 +1,47 @@
+{
+ "name": "Archmage's Newt, saddled: the picked card gains flashback {0}",
+ "notes": "'That card gains flashback {0} until end of turn instead if this creature is saddled.'",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Lightning Bolt"
+   ]
+  },
+  {
+   "add": "Archmage's Newt",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "activated": 1
+  },
+  {
+   "fire": "@n",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setZoneCardPick",
+    "@f",
+    "Lightning Bolt"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Lightning Bolt",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": [
+     "This card deals 3 damage to any target.",
+     "Flashback {0}"
+    ]
+   }
+  }
+ ]
+}
