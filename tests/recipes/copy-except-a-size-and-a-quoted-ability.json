@@ -1,0 +1,37 @@
+{
+ "name": "Cephalid Facetaker: 1/4 and can't be blocked",
+ "notes": "'Except it's 1/4 and has \"…\"': the second part has no 'it' of its own.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "b"
+  },
+  {
+   "add": "Cephalid Facetaker",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Cephalid Facetaker",
+   "final": {
+    "power": 1,
+    "toughness": 4,
+    "abilities": [
+     "This creature can't be blocked."
+    ]
+   }
+  }
+ ]
+}

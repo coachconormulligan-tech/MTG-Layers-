@@ -265,7 +265,7 @@ function targetCandidateLists() {
       out.push({ perm: label, kind: 'copy', candidates: getCopyCandidates(p.id).candidates.map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort() });
     } else if (copyEff) {
       // A copy of a card in a graveyard or exile: the zone cards the picker lists, by card name.
-      out.push({ perm: label, kind: 'copy', candidates: _gatherCopyZoneCards(copyEff, p.id).map(zc => zc.name).sort() });
+      out.push({ perm: label, kind: 'copy', candidates: [...getCopyCandidates(p.id).candidates.map(c => c.perm.name), ..._gatherCopyZoneCards(copyEff, p.id).map(zc => zc.name)].sort() });
     }
     // The reference picker ("choose…", getRefCandidates): "kind": "ref", by name.
     if (p._refPick) out.push({ perm: label, kind: 'ref', candidates: getRefCandidates(p.id).map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });

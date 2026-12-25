@@ -1,0 +1,33 @@
+{
+ "name": "Vizier of Many Faces, not embalmed, is no Zombie",
+ "notes": "'If this creature was embalmed, the token has no mana cost, it's white, and it's a Zombie': the 'if' holds for all of it.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Vizier of Many Faces",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Vizier of Many Faces",
+   "final": {
+    "colors": [
+     "G"
+    ],
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  }
+ ]
+}

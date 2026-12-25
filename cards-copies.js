@@ -397,3 +397,107 @@ for (const name of ['flipCard', 'switchSplitFace', 'setFaceDown', 'setXValue']) 
     return perm && perm._copied ? this._onOwnFace(perm, () => act.call(this, id, ...args)) : act.call(this, id, ...args);
   };
 }
+
+/* What follows "as a copy of …, except" (CR 707.9), part by part, as the params of the COPY effect. `text` starts after "except" and runs on
+   to whatever comes after it; a quoted ability may hold periods. Parts: a name, "is …" (types, colours, a size, "in addition to its other …"
+   or instead of them, "with <abilities>"), "isn't …", "has …" (keywords with their number or cost, quotes, "this ability", its other
+   abilities, no mana cost), "loses all other card types", "doesn't copy that creature's color". Counters it enters with are put on by hand.
+   An "if …," before a part holds for all the parts after it, one behind a part for that part alone: those go in copyIf, judged as the copy is
+   made (_copyExceptions). Every word of a type list that is no other word is a subtype, so no type is named here. */
+const _CX_SUBJECT = "(?:it|he|she|they|(?:this|that) [a-z]+|the (?:token|copy)|those [a-z]+|(?:up to one )?(?:other )?target [\\w-]+)";
+const _CX_VERB = '(?:is|has|have|gains?|loses?|enters?|does)';
+function parseCopyExceptions(text, permanent, card) {
+  const quotes = [], out = {};
+  const held = text.replace(/"([^"]*)"/g, (_, q) => '\u0001' + (quotes.push(q.trim()) - 1) + '\u0001')
+    .replace(/\n[^]*$/, '').replace(/\.(?:\s[^]*)?$/, '').replace(/\u2019/g, "'")
+    .replace(new RegExp('\\b(' + _CX_SUBJECT + ")'s\\b(?! (?:colou?r|power|name|other|toughness))", 'gi'), '$1 is')
+    .replace(/\b(is|are|does|do)n't\b/gi, '$1 not').replace(/\bare\b/g, 'is').trim();
+  const parts = held.replace(/(^|,\s+(?:and,?\s+)?|\s+and,?\s+)if ([^,]+),\s+/gi, '$1if $2\u0002').split(new RegExp(',?\\s+and,?\\s+(?=(?:if [^\u0002]+\u0002)?(?:' + _CX_SUBJECT + '\\s+)?' + _CX_VERB + '\\b|(?:its|his|her|their) (?:name|power)\\b)' +
+    '|,\\s+(?=(?:if [^\u0002]+\u0002)?(?:' + _CX_SUBJECT + '\\s+)?' + _CX_VERB + '\\b|(?:its|his|her|their) (?:name|power)\\b)', 'i'));
+  const into = (P, key, v) => { if (!(P[key] ||= []).includes(v)) P[key].push(v); };
+  let ahead = null;
+  for (let part of parts) {
+    const lead = part.match(/^if ([^\u0002]+)\u0002/i);
+    if (lead) { ahead = lead[1]; part = part.slice(lead[0].length); }
+    const own = part.match(/\s+if (.+)$/i);
+    if (own) part = part.slice(0, own.index);
+    const when = [ahead, own && own[1]].filter(Boolean).map(_copyConditionOf), P = {};
+    part = part.replace(new RegExp('^' + _CX_SUBJECT + '\\s+(?=' + _CX_VERB + '\\b)', 'i'), '').trim();
+    _readCopyException(part, P, into, quotes, permanent, card);
+    if (!Object.keys(P).length) continue;
+    if (when.length) (out.copyIf ||= []).push({ when, params: P });
+    else for (const [k, v] of Object.entries(P)) Array.isArray(v) ? v.forEach(x => into(out, k, x)) : (out[k] = v);
+  }
+  return out;
+}
+
+const _CX_TYPES = { artifact: 'Artifact', creature: 'Creature', enchantment: 'Enchantment', land: 'Land', planeswalker: 'Planeswalker', battle: 'Battle' };
+const _CX_SUPERTYPES = { legendary: 'Legendary', basic: 'Basic', snow: 'Snow', world: 'World' };
+function _readCopyException(part, P, into, quotes, permanent, card) {
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+  let m;
+  const has = (list) => {
+    for (const item of list.split(/,\s*(?:and\s+)?|\s+and\s+/).map(x => x.trim()).filter(Boolean)) {
+      const q = item.match(/^\u0001(\d+)\u0001$/);
+      if (q) into(P, 'addAbilities', quotes[q[1]]);
+      else if (/^no mana cost$/i.test(item)) P.noManaCost = true;
+      // (On a fired ability, its whole text with its cost or condition.)
+      else if (/^this ability$/i.test(item)) { if (permanent.abilityFullText) into(P, 'addAbilities', permanent.abilityFullText); }
+      else if (/\bother abilities$/i.test(item)) {
+        for (const l of _textLines(_stripReminderText(card.oracle_text || ''))) if (!/enters?\s+(?:the battlefield\s+)?(?:tapped\s+)?as\s+a\s+copy\s+of/i.test(l)) into(P, 'addAbilities', l);
+      } else if (/^[a-z][a-z' -]*?(?: \d+| (?:\{[^}]+\})+| from .+)?$/i.test(item) && !/\bcounters?\b/i.test(item)) into(P, 'addAbilities', cap(item));
+    }
+  };
+  if (/^(?:its|his|her|their) name is\b/i.test(part)) P.keepName = true;
+  else if ((m = part.match(/^(?:its|his|her|their) power and toughness is (?:(\d+)\/(\d+)|equal to this [a-z]+'s power and toughness)$/i))) {
+    if (m[1]) P.setPT = { power: Number(m[1]), toughness: Number(m[2]) };
+    else P.keepPT = true;
+  } else if (/^does not copy that [a-z]+'s colou?r$/i.test(part)) P.keepColors = true;
+  else if (/^loses all other card types$/i.test(part)) P.onlyNamedTypes = true;
+  else if ((m = part.match(/^(?:has|have|gains?)\s+(.+)$/i))) has(m[1]);
+  else if ((m = part.match(/^is (not|still) (?:an? )?(\w+)$/i))) {
+    const sup = _CX_SUPERTYPES[m[2].toLowerCase()], type = _CX_TYPES[m[2].toLowerCase()];
+    if (sup === 'Legendary') P[/not/i.test(m[1]) ? 'notLegendary' : 'keepLegendary'] = true;
+    else if (/not/i.test(m[1])) { if (sup || type) into(P, 'removeTypes', sup || type); } else if (sup || type) into(P, sup ? 'addSupertypes' : 'addTypes', sup || type);
+  } else if (/^is the colou?rs? of your choice in addition to\b/i.test(part)) P.addColorsOfChoice = true;
+  else if ((m = part.match(/^is (also )?(?:an? )?(.+?)( in addition to (?:its|his|her|their) other (.+))?$/i))) {
+    let body = m[2];
+    const added = !!(m[1] || m[3]), addsColors = /\bcolou?rs?\b/i.test(m[4] || ''), types = [], subs = [], sups = [], colors = [];
+    const w = body.match(/\s+with\s+(.+)$/i);
+    if (w) { has(w[1]); body = body.slice(0, w.index); }
+    body = body.replace(/\b(\d+)\/(\d+)\b/, (_, p, t) => { P.setPT = { power: Number(p), toughness: Number(t) }; return ' '; });
+    const rest = [];
+    for (const word of body.split(/[\s,]+/).filter(x => x && !/^(?:and|an?)$/i.test(x))) {
+      const lw = word.toLowerCase();
+      if (_CX_SUPERTYPES[lw]) sups.push(_CX_SUPERTYPES[lw]);
+      else if (_CX_TYPES[lw]) types.push(_CX_TYPES[lw]);
+      else if (COLOR_NAMES[lw]) colors.push(COLOR_NAMES[lw]);
+      else rest.push(cap(word));
+    }
+    subs.push(..._splitSubtypes(rest.join(' ')));
+    sups.forEach(x => into(P, 'addSupertypes', x));
+    colors.forEach(x => into(P, addsColors ? 'addColors' : 'setColors', x));
+    if (!types.length && !subs.length) return;
+    if (added) { types.forEach(x => into(P, 'addTypes', x)); subs.forEach(x => into(P, 'addSubtypes', x)); }
+    else { if (types.length) P.setTypes = types; if (subs.length) P.setSubtypes = subs; }
+  }
+}
+// The "if …" of an exception, as data: "it's a creature", "that creature doesn't have vanishing", "this creature was embalmed".
+function _copyConditionOf(words) {
+  let m;
+  if ((m = words.match(/^(?:it|this \w+|that \w+|target \w+)(?:'s| is) an? (\w+)$/i)) && _CX_TYPES[m[1].toLowerCase()]) return { is: _CX_TYPES[m[1].toLowerCase()] };
+  if ((m = words.match(/^that \w+ does(?: not|n't) have ([\w ]+)$/i))) return { without: m[1].toLowerCase() };
+  if ((m = words.match(/^this \w+ was (\w+)$/i))) return { was: m[1].toLowerCase() };
+  return { unread: words };
+}
+/* The exceptions that hold for this copy: those behind no "if", and those whose "if" is so. `src` the copied card, `types` what the copy is. */
+function _copyExceptions(P, src, types, perm) {
+  if (!P.copyIf) return P;
+  const out = { ...P };
+  const holds = (c) => c.is ? types.includes(c.is) || (P.addTypes || []).includes(c.is)
+    : c.without ? !_abilityLines(_stripReminderText(src.oracle_text || '')).some(a => _isAbilityNamed(a, c.without))
+      // (An embalmed card is a token copy of itself, CR 702.128a.)
+      : c.was ? !!perm && !!perm.isToken && !!(perm.printedAbilities || []).some(a => _isAbilityNamed(a, c.was.replace(/ed$/, ''))) : false;
+  for (const { when, params } of P.copyIf) if (when.every(holds)) for (const [k, v] of Object.entries(params)) out[k] = Array.isArray(v) ? [...new Set([...(out[k] || []), ...v])] : v;
+  return out;
+}

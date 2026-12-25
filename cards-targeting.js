@@ -133,7 +133,7 @@ function getPlayerCandidates(sourceId, which) {
    Returns { candidates: [{ id, perm, state, displayName }], currentTarget }. */
 function getCopyCandidates(sourceId) {
   const effect = Battlefield.effects.find(e => e.sourceId === sourceId && e.type === EFFECT_TYPE.COPY);
-  if (!effect || effect.params.copyTargetZone) return { candidates: [], currentTarget: '' };
+  if (!effect || (effect.params.copyTargetZone && !effect.params.copyTargetBoardToo)) return { candidates: [], currentTarget: '' };
   const restriction = effect.params.restriction;
   // Mana value cap (e.g. Mockingbird: MV <= mana spent to cast)
   let spentToCast = null;

@@ -2635,6 +2635,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   // condition here would put the trigger line in _conditionalAbilityIndices and the engine's base state would filter the triggered ability
   // out entirely.
   oracle = oracle.replace(/[ \t]+if\s+([^.,;\n]+)(?=[.,;\n]|$)/gi, (match, condText, offset, full) => {
+    // (An "if" of what a copy has besides, "except … if it's a creature, it … has changeling", Moritte of the Frost: parseCopyExceptions reads it.)
+    if (/\b(?:as|becomes?) (?:a copy|copies) of [^.\n"]*\bexcept\b[^.\n]*$/i.test(full.slice(0, offset))) return match;
     let sentStart = 0;
     for (let k = offset - 1; k >= 0; k--) {
       const ch = full[k];
@@ -3056,6 +3058,11 @@ function parseCardEffects(permanent, card, opts = {}) {
       const c = _getConditionOfOwnSentence(copyMatch.index);
       if (c && c._lasts) _cpLasts = c;
     }
+    // "Exile another nontoken artifact creature you control: … becomes a copy of the exiled creature" (Curie): what the cost says. It is picked
+    // on the board, the player exiling it by hand.
+    const _cpCost = !_massCopy && isBecomesCopy && /^the exiled (?:creature|artifact|permanent)\b/.test(targetDescRaw) &&
+      String(permanent.abilityFullText || '').match(/^[^:"]*\bexile ((?:an?|another) [^:,"]+ you control)[:,]/i);
+    if (_cpCost) targetDescRaw = targetDescRaw.replace(/^the exiled \w+/, _cpCost[1].toLowerCase());
     const _cpThat = !_massCopy && isBecomesCopy && targetDescRaw.match(/^(?:that (?:creature|permanent|artifact|spell)|it)(\s+until\s+.+)?$/);
     if (_cpThat) {
       const _cpLine = oracle.lastIndexOf('\n', copyMatch.index - 1) + 1;
@@ -3110,9 +3117,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _copyTypeList = [];
     for (const [re, t] of [[/creature/, 'Creature'], [/artifact/, 'Artifact'], [/enchantment/, 'Enchantment'],
       [/planeswalker/, 'Planeswalker'], [/\bland\b/, 'Land']]) if (re.test(targetDesc)) _copyTypeList.push(t);
+    const _copyBothTypes = _copyTypeList.length === 2 && /\b(?:artifact|enchantment|land) creature\b/.test(targetDesc);
     if (_copyTypeList.length) {
       restriction = (p) => {
-        if (!_copyTypeList.some(t => p.types.includes(t))) return false;
+        // ("An artifact creature" is both.)
+        if (!_copyTypeList[_copyBothTypes ? 'every' : 'some'](t => p.types.includes(t))) return false;
         // "non-Aura enchantment" — reject an Aura.
         if (isNonAuraRestriction && (p.subtypes || []).includes('Aura')) return false;
         if (isNonlegendaryRestriction && p.supertypes.includes('Legendary')) return false;
@@ -3191,6 +3200,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         permanent._linkedCardSlot = { label: 'Revealed card', max: 1 };
       }
     }
+    // ("Target creature on the battlefield or creature card in a graveyard", Taskmaster, Mercenary Mimic: both lists.)
+    if (copyTargetZone && /\bon the battlefield or\b/.test(targetDesc)) copyParams.copyTargetBoardToo = true;
     if (copyTargetZone) { copyParams.copyTargetZone = copyTargetZone; copyParams.copyTargetZoneOwner = copyTargetZoneOwner; }
     if (_copyExiledWith) copyParams.copyExiledWithSource = true;
     // "…a copy of another target artifact or creature you control" (Saheeli, Sublime Artificer), "a creature an opponent controls" (Mocking
@@ -3207,131 +3218,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const _isExiledCardCopy = /^the\s+(?:exiled|imprinted)\s+cards?$/.test(targetDesc.trim());
     if (_isExiledCardCopy) copyParams.copyFromExiledCard = true;
     if (exceptClause) {
-      // "except he's a legendary 4/4 Human Villain creature in addition to his other types" (Absorbing Man) — a compound copy modification
-      // mixing a supertype, an embedded P/T, a card type, and subtypes, all added on top of the copied characteristics. Gendered pronouns
-      // ("he's"/"he has") are normalized to "this card is/has" earlier in parseCardEffects, so the subject here is it/this
-      // card/permanent/creature/token; the body can also contain a P/T whose "/" breaks the simpler [\w\s]+ capture used by alsoMatch
-      // below.
-      let inAdditionHandled = false;
-      const addnMatch = exceptClause.match(/(?:it|this (?:card|permanent|creature|token))(?:'s| is| are)\s+(?:an?\s+)?(.+?)\s+in addition to (?:its|his|her|their) other types/i);
-      if (addnMatch) {
-        inAdditionHandled = true;
-        let body = addnMatch[1].trim();
-        const ptm = body.match(/\b(\d+)\/(\d+)\b/);
-        if (ptm) {
-          copyParams.setPT = { power: parseInt(ptm[1]), toughness: parseInt(ptm[2]) };
-          body = (body.slice(0, ptm.index) + body.slice(ptm.index + ptm[0].length)).replace(/\s+/g, ' ').trim();
-        }
-        // "except it's 4/3, it's a Vehicle artifact in addition to its other types" (Mindlink Mech): the lazy capture starts at the first
-        // "it's", so the types are the words after the last subject ("it's" and "a" are no subtypes).
-        body = body.replace(/^.*\b(?:it|this (?:card|permanent|creature|token))(?:'s| is| are)\s+(?:an?\s+)?/i, '').replace(/^[\s,]*(?:and\s+)?/i, '').trim();
-        const SUPERTYPE_WORDS = { legendary: 'Legendary', basic: 'Basic', snow: 'Snow', world: 'World' };
-        const TYPE_WORDS = { artifact: 'Artifact', creature: 'Creature', enchantment: 'Enchantment', land: 'Land', planeswalker: 'Planeswalker', battle: 'Battle' };
-        for (const w of body.split(/[\s,]+/)) {
-          const lw = w.toLowerCase();
-          if (!lw) continue;
-          if (SUPERTYPE_WORDS[lw]) (copyParams.addSupertypes ||= []).push(SUPERTYPE_WORDS[lw]);
-          else if (TYPE_WORDS[lw]) (copyParams.addTypes ||= []).push(TYPE_WORDS[lw]);
-          else (copyParams.addSubtypes ||= []).push(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
-        }
-      }
-      // "except it's also an artifact" / "except it's an artifact in addition to its other types" -> addTypes/addSubtypes Multi-word
-      // capture handles "vehicle artifact" (Mindlink Mech) — split words and bin each into types vs subtypes.
-      const CARD_TYPES = ['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker', 'Battle'];
-      const alsoMatch = exceptClause.match(/it(?:'s| is) also an? ([\w\s]+?)(?:\.|,|$)/i)
-        || (!inAdditionHandled && exceptClause.match(/it(?:'s| is) an? ([\w\s]+?) in addition to/i));
-      if (alsoMatch) {
-        const words = alsoMatch[1].trim().split(/\s+/);
-        for (const w of words) {
-          const cap = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-          (copyParams[CARD_TYPES.includes(cap) ? 'addTypes' : 'addSubtypes'] ||= []).push(cap);
-        }
-      }
-      // "except it's X/Y" or "except it is X/Y" -> setPT (Mindlink Mech: "it's 4/3") "he's 4/4" (Hulkling, Young Avenger) arrives here as
-      // "this card is 4/4".
-      const itPTMatch = exceptClause.match(/\b(?:it|this (?:card|permanent|creature|token))(?:'s| is)\s+(\d+)\/(\d+)\b/i);
-      if (itPTMatch) copyParams.setPT = { power: parseInt(itPTMatch[1]), toughness: parseInt(itPTMatch[2]) };
-      // "except its name is still [X]" / "his name is [X]" -> keepName. Pronoun may be its/his/her/their (Marvel cards use gendered
-      // pronouns).
-      if (/(?:its|his|her|their) name is/i.test(exceptClause)) copyParams.keepName = true;
-      // "except … it's the colors of your choice in addition to its other colors" (Higher Level Zone Monster): perm.copyColors, setCopyColors.
-      if (/\bthe colors? of your choice in addition to its other colors\b/.test(exceptClause)) copyParams.addColorsOfChoice = true;
-      // "except it's [color]" -> setColors
-      for (const [cName, cCode] of Object.entries(COLOR_NAMES)) {
-        if (exceptClause.includes(cName) && /it(?:'s| is)\s/.test(exceptClause)) (copyParams.setColors ||= []).push(cCode);
-      }
-      // "except it has this card's other abilities" -> addAbilities from all other oracle lines
-      if (/it (?:has|gains?)\s+this (?:card|token)'s other abilities/i.test(exceptClause)) {
-        // Gather all other ability lines from the original card's oracle text, excluding the copy line itself
-        const allLines = _stripReminderText(card.oracle_text || '').split('\n').map(l => l.trim()).filter(Boolean);
-        const copyLineRegex = /enters?\s+(?:the battlefield\s+)?(?:tapped\s+)?as\s+a\s+copy\s+of/i;
-        copyParams.addAbilities = allLines.filter(l => !copyLineRegex.test(l));
-      }
-      // "except it has [ability]" / "except it gains [ability]" / "and it has flying" -> addAbilities
-      // Note: in triggered-ability text, "it" may have been converted to "target creature"
-      // by _addAbilityPseudo, so accept either subject. Split on commas/and to capture each ability separately (e.g. "..., and it has
-      // flying").
-      else {
-        const KEYWORD_RE = /\b(?:flying|trample|haste|vigilance|deathtouch|lifelink|reach|menace|first strike|double strike|hexproof|indestructible|defender|shroud|protection from \w+|prowess|skulk|fear|intimidate|flash|unblockable)\b/gi;
-        const abilities = [];
-        let kmatch;
-        while ((kmatch = KEYWORD_RE.exec(exceptClause)) !== null) abilities.push(kmatch[0].toLowerCase().replace(/\b\w/g, c => c.toUpperCase()));
-        // Any other keyword named after "it has" / "it gains" ("…, and has myriad" — Auton Soldier).
-        const hasKwRe = /\bit\s+(?:has|gains?)\s+([^".]+?)(?=,\s+it\s|\s+and\s+it\s|\s+in addition\b|\.|$)/gi;
-        while ((kmatch = hasKwRe.exec(exceptClause)) !== null) {
-          for (const k of kmatch[1].toLowerCase().split(/,\s*(?:and\s+)?|\s+and\s+/).map(x => x.trim()).filter(Boolean)) {
-            const kw = k.charAt(0).toUpperCase() + k.slice(1);
-            if (KEYWORD_SET.has(k) && !abilities.some(a => a.toLowerCase() === k)) abilities.push(kw);
-          }
-        }
-        if (abilities.length) copyParams.addAbilities = abilities;
-      }
-      // "except it has this ability" (Volrath, the Shapestealer) — self-reference to the activated/triggered ability currently resolving.
-      // Not a named keyword, so KEYWORD_RE above never catches it; without this the copy would silently lose the very ability that turned
-      // it into a copy. _addAbilityPseudo's "it"->"target X" pronoun conversion (cards-battlefield.js) may have rewritten the subject, so
-      // accept any of them. permanent.abilityFullText carries the original "{cost}: ..." text (parsedEffectText/ exceptClause only has the
-      // post-colon body, which can't reconstruct the cost). "he has flying and this ability" (Hulkling, Young Avenger): keywords may come
-      // first.
-      if (/\b(?:it|target\s+\w+|this card|this permanent)\s+(?:has|gains?)\s+(?:[a-z ,]+?\s+and\s+)?this ability\b/i.test(exceptClause) && permanent.abilityFullText) {
-        (copyParams.addAbilities ||= []).push(permanent.abilityFullText);
-      }
-      // "except ... it has '<quoted ability>'" — Sakashima the Impostor grants the copy a full quoted activated ability ("{2}{U}{U}: Return
-      // this card to its owner's hand ..."). copyRegex truncates exceptClause at the first period (which lives inside the quotes), so scan
-      // the original-case oracle to capture the ability verbatim (preserving mana symbols / casing).
-      const quotedAbilityRe = /\b(?:it|this card|this creature|this permanent)\s+(?:has|gains?)\s+"([^"]+)"/gi;
-      let qMatch;
-      while ((qMatch = quotedAbilityRe.exec(oracle)) !== null) {
-        const quotedAb = qMatch[1].trim();
-        if (quotedAb) (copyParams.addAbilities ||= []).push(quotedAb);
-      }
-      // "except its power and toughness are X/Y" -> setPT
-      const ptMatch = exceptClause.match(/power and toughness (?:are|is) (\d+)\/(\d+)/i);
-      if (ptMatch) copyParams.setPT = { power: parseInt(ptMatch[1]), toughness: parseInt(ptMatch[2]) };
-      // "except it's a [type]" -> setTypes (but not "if it's a X" conditional clauses)
-      const typeMatch = exceptClause.match(/(?<!if )it(?:'s| is) (?:a |an )?(\w+)\b(?! also)/i);
-      if (typeMatch && !alsoMatch && !inAdditionHandled) {
-        const typeCap = typeMatch[1].charAt(0).toUpperCase() + typeMatch[1].slice(1);
-        if (['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker'].includes(typeCap)) copyParams.setTypes = [typeCap];
-      }
-      // "except it's not legendary" / "except it isn't legendary" -> notLegendary General form: "except it's not [type]" removes the
-      // specified type from the copy
-      const NOT_TYPE_MAP = { legendary: 'Legendary', artifact: 'Artifact', creature: 'Creature',
-        enchantment: 'Enchantment', land: 'Land', planeswalker: 'Planeswalker' };
-      // "except it's still legendary" / "except it is still [type]" -> keepLegendary / addSupertypes
-      const stillMatch = exceptClause.match(/it(?:'s| is)\s+still\s+(\w+)/i);
-      if (stillMatch) {
-        const kept = NOT_TYPE_MAP[stillMatch[1].toLowerCase()];
-        if (kept === 'Legendary') copyParams.keepLegendary = true;
-        else if (kept) (copyParams.addSupertypes ||= []).push(kept);
-      }
-      // "except it's legendary in addition to its other types" -> keepLegendary (Sakashima pattern)
-      if (/it(?:'s| is)\s+legendary\s+in addition to/i.test(exceptClause)) copyParams.keepLegendary = true;
-      const notTypeMatch = exceptClause.match(/it(?:'s| is)n?'?t?\s+(?:not\s+)?(\w+)/i);
-      if (notTypeMatch && notTypeMatch[1].toLowerCase() !== 'still' && !/it(?:'s| is)\s+legendary\s+in addition/i.test(exceptClause)) {
-        const removed = NOT_TYPE_MAP[notTypeMatch[1].toLowerCase()];
-        if (removed === 'Legendary') copyParams.notLegendary = true;
-        else if (removed) (copyParams.removeTypes ||= []).push(removed);
-      }
+      const _exAt = oracle.toLowerCase().indexOf('except', copyMatch.index);
+      Object.assign(copyParams, parseCopyExceptions(oracle.slice(_exAt + 6), permanent, card));
     }
     // Also check full oracle for "that copy/it isn't legendary" (Spark Double pattern)
     if (!copyParams.notLegendary && (/(?:that copy|the copy|it(?:'s)?) (?:is not|isn'?t) legendary/i.test(oracle) ||
@@ -3361,9 +3249,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     } else if (!_isInActivatedEffect(copyMatch.index)) {
       const _cpEff = pushEff('1', EFFECT_TYPE.COPY, copyParams,
-        // ("As this artifact enters, you may have it become a copy of …", Cursed Mirror, is the card itself: with no target it copied nothing.)
+        // ("As this artifact enters, you may have it become a copy of …", Cursed Mirror; "As this creature transforms …", Olag: is the card itself: with no target it copied nothing.)
         { appliesTo: null, scope: 'targeted', selfTarget: !isBecomesCopy || _isExiledCardCopy ||
-          /^as this \w+ enters\b[^.]*$/i.test(oracle.slice(_sentStartBefore(copyMatch.index), copyMatch.index).trim()) },
+          /^as this \w+ (?:enters|transforms)\b[^.]*$/i.test(oracle.slice(_sentStartBefore(copyMatch.index), copyMatch.index).trim()) },
         `${isBecomesCopy ? 'Becomes' : 'Enter as'} a copy of ${targetDesc}${exceptClause ? ', except ' + exceptClause : ''}.`);
       // "Equipped creature becomes a copy of …": its row, and _pinAboutAttached, name it.
       const _cpAttached = isBecomesCopy && oracle.slice(0, copyMatch.index).match(/(?:^|[\n.,]\s*)((?:equipped|enchanted) [a-z]+)\s*$/i);
@@ -7205,7 +7093,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY,
       { ability: traitName, isTrait: true, traitOnly: true },
       attachedSubject ? { appliesTo: null, scope: 'targeted', selfTarget: false }
-        : { appliesTo: fn, scope: fn ? 'global' : 'targeted', selfTarget: !fn },
+        // ("Other creatures with the same name as this creature are goaded", Mocking Doppelganger: not the card itself.)
+        : { appliesTo: fn, scope: fn ? 'global' : 'targeted', selfTarget: !fn, ...(fn && !detectSelfAffect(traitStateMatch[1]) ? { affectsSelf: false } : {}) },
       `${traitStateDesc} ${filterDesc}`,
       { _oraclePos: traitStateMatch.index });
     if (vsSource) eff._judgedAfterPT = true;

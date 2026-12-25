@@ -16,9 +16,11 @@ function renderCopyTargetSelect(sourceId) {
     const zoneCards = _gatherCopyZoneCards(effect, sourceId);
     // After a board restore (_copyTargetZoneRef is not persisted) re-select by the stored copySource name.
     const currentVal = effect.params._copyTargetZoneRef
-      || (currentCopyName ? (zoneCards.find(zc => zc.name === currentCopyName)?.value || '') : '');
+      || (currentCopyName && !effect.params._copyTargetPermId ? (zoneCards.find(zc => zc.name === currentCopyName)?.value || '') : '');
+    const onBoard = effect.params.copyTargetBoardToo ? getCopyCandidates(sourceId) : { candidates: [] };
     return `<select class="ts-target-select" onchange="setCopyTargetFromZone('${sourceId}', this.value)" onclick="event.stopPropagation()">
       <option value="">Copy…</option>
+      ${onBoard.candidates.map(c => `<option value="${c.id}" ${c.id === onBoard.currentTarget ? 'selected' : ''}>${escapeHtml(c.displayName)}</option>`).join('')}
       ${zoneCards.map(zc => `<option value="${escapeAttr(zc.value)}" ${zc.value === currentVal ? 'selected' : ''}>${escapeHtml(zc.name)}</option>`).join('')}
     </select>`;
   }
@@ -64,6 +66,9 @@ function setCopyTargetFromBattlefield(sourceId, targetPermId) {
 function setCopyTargetFromZone(sourceId, value) {
   const eff = _copyEffectOf(sourceId);
   if (!eff) return;
+  // (A permanent of the same list, or a card after one was picked.)
+  if (Battlefield.getPermById(value)) { delete eff.params._copyTargetZoneRef; setCopyTargetFromBattlefield(sourceId, value); return; }
+  delete eff.params._copyTargetPermId;
   if (!value) {
     delete eff.params._copyTargetZoneRef;
     Battlefield.setCopySource(sourceId, null);

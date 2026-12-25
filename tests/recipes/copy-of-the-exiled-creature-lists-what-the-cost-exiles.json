@@ -1,0 +1,53 @@
+{
+ "name": "Curie, Emergent Intelligence offers another nontoken artifact creature you control",
+ "notes": "Her list offered herself; the copy lacked the quoted ability.",
+ "steps": [
+  {
+   "add": "Ornithopter",
+   "as": "b"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Curie, Emergent Intelligence",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "activated": 1,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Curie, Emergent Intelligence (activated)",
+    "kind": "copy"
+   },
+   "are": [
+    "Ornithopter"
+   ]
+  },
+  {
+   "perm": "Curie, Emergent Intelligence",
+   "final": {
+    "abilities": [
+     "Flying",
+     "Whenever this creature deals combat damage to a player, draw cards equal to its base power."
+    ]
+   }
+  }
+ ]
+}

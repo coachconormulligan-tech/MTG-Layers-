@@ -1,0 +1,56 @@
+{
+ "name": "Mocking Doppelganger goads the other Bears and not itself",
+ "notes": "'Other creatures with the same name as this creature are goaded.'",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o",
+   "controller": "p2"
+  },
+  {
+   "add": "Mocking Doppelganger",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "traits": null
+   }
+  },
+  {
+   "perm": "Mocking Doppelganger",
+   "final": {
+    "traits": null
+   }
+  }
+ ]
+}

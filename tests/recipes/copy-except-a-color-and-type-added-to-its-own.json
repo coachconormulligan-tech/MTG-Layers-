@@ -1,0 +1,43 @@
+{
+ "name": "Lazotep Convert: green and black, a Bear Zombie",
+ "notes": "'In addition to its other colors and types.'",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Invasion of Amonkhet // Lazotep Convert",
+   "as": "n",
+   "opts": {
+    "faceIndex": 1
+   }
+  },
+  {
+   "copyFromZone": [
+    "@n",
+    "Grizzly Bears"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Lazotep Convert",
+   "final": {
+    "colors": [
+     "G",
+     "B"
+    ],
+    "subtypes": [
+     "Bear",
+     "Zombie"
+    ],
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

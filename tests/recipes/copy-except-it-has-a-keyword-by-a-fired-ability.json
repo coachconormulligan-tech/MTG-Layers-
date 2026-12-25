@@ -1,0 +1,35 @@
+{
+ "name": "Muddle, the Ever-Changing has myriad",
+ "notes": "The fired text says 'target creature has myriad'.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Muddle, the Ever-Changing",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Muddle, the Ever-Changing",
+   "final": {
+    "abilities": [
+     "Myriad"
+    ]
+   }
+  }
+ ]
+}

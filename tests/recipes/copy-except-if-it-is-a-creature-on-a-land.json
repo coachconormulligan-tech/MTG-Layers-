@@ -1,0 +1,35 @@
+{
+ "name": "Moritte of the Frost as a Forest is no changeling",
+ "notes": "'If it's a creature, it … has changeling.'",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "b"
+  },
+  {
+   "add": "Moritte of the Frost",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Moritte of the Frost",
+   "final": {
+    "supertypes": [
+     "Basic",
+     "Legendary",
+     "Snow"
+    ],
+    "subtypes": [
+     "Forest"
+    ]
+   }
+  }
+ ]
+}

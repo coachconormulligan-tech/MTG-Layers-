@@ -1,0 +1,44 @@
+{
+ "name": "Imposter Mech: a Vehicle artifact with crew 3 and no creature",
+ "notes": "What follows 'except' was read for a few wordings only: it stayed a creature and had no crew.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Imposter Mech",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Imposter Mech",
+   "final": {
+    "types": [
+     "Artifact"
+    ],
+    "subtypes": [
+     "Vehicle"
+    ],
+    "abilities": [
+     "Crew 3"
+    ],
+    "power": 2
+   }
+  }
+ ]
+}

@@ -437,6 +437,83 @@ else {
     }
   }
 
+  /* What a card says after "a copy of …, except" must be so of the copy (CR 707.9), read here from the words alone: each quoted ability, color,
+     size, type, name and "has …" there, "this ability", what it is not or loses, and nothing else ("Snow and" is no creature type). The card is
+     made a copy of a legendary green 3/3 Bear with reach and a mana cost; a triggered or activated ability is fired first. */
+  let excepted = 0;
+  const COLOR_WORDS = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }, CARD_TYPES = ['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker'], SUPER = ['Legendary', 'Snow', 'Basic'];
+  const ORIGINAL = { name: 'Audit Original', layout: 'normal', type_line: 'Legendary Creature \u2014 Bear', oracle_text: 'Reach', mana_cost: '{1}{G}', cmc: 2, colors: ['G'], color_identity: ['G'], keywords: ['Reach'], power: '3', toughness: '3' };
+  function exceptChecks(card, faceIndex) {
+    const out = (detail) => print('@@F ' + JSON.stringify(['except', card.name, detail]));
+    const face = (card.card_faces || [])[faceIndex] || card, text = (face.oracle_text || '').replace(/\s*\([^)]*\)/g, '');
+    const line = text.split('\n').find(l => /\b(?:as|become|becomes) (?:a copy|copies) of [^"]*?\bexcept\b/i.test(l.replace(/"[^"]*"/g, '""')));
+    if (!line || /\bcreate |\btokens? (?:that's|that are|becomes?|you control becomes)/i.test(line.split(/\bexcept\b/)[0])) return;
+    const quotes = [];
+    // (An "if" about the copy itself is not so here, but "it's a creature" and "that creature doesn't have …" are.)
+    const said = line.slice(line.search(/\bexcept\b/) + 6).replace(/"([^"]*)"/g, (_, q) => { quotes.push(q); return '#'; }).replace(/\.\s.*$/, '').replace(/\.$/, '')
+      .replace(/ if [^,]+ was \w+,.*$/, '').replace(/\bif [^,.]*?(?:,|$)/g, '').replace(/,? ?(?:and )?(?:it |she |he )?enters with [^,.]*? counters? on it/g, '');
+    const [p1] = Battlefield.players.map(p => p.id);
+    Battlefield.clear(); Battlefield.exile = [];
+    const orig = add(ORIGINAL, p1), active = Battlefield.activePlayerId;
+    Battlefield.activePlayerId = p1;
+    const c = Battlefield.addPermanent(clone(card), { suppressPrompt: true, controller: p1, owner: p1, ...((card.card_faces || []).length > 1 ? { faceIndex } : {}) });
+    Battlefield.activePlayerId = active;
+    if (!c || c.isManualEffect) return;
+    const ownColors = [...(states().get(c.id).colors || [])];
+    let row = c, ability = null;
+    const abs = states().get(c.id).abilities || [], about = (a) => /\b(?:copy|copies) of\b.*\bexcept\b/s.test(a.fullText) && !/^[^"]*"[^"]*\bcopy of/.test(a.fullText);
+    const t = Battlefield.triggersOf(c.id, abs).find(about), act = !t && Battlefield.extractActivatedAbilities(abs).find(about);
+    if (t || act) {
+      ability = (t || act).fullText;
+      row = t ? Battlefield.addTriggeredAbility(c.id, t.index, t.effectText, t.fullText, states()) : Battlefield.addActivatedAbility(c.id, act.index, act.effectText, act.fullText, states());
+    }
+    if (!row) return out('its ability cannot be fired');
+    for (const n of [1, 2, 3]) if (row['additionalCostLabel' + (n > 1 ? n : '')]) Battlefield.setAdditionalCostPaid(row.id, true, n);
+    const eff = Battlefield.effects.find(e => e.sourceId === row.id && e.type === EFFECT_TYPE.COPY);
+    if (!eff) return;   // (a copy the site leaves to the player: not this check's)
+    excepted++;
+    eff.params._copyTargetPermId = orig.id;
+    Battlefield.setCopySource(row.id, clone(Battlefield.copiableCardOf(orig.id)));
+    Battlefield.syncCopies();
+    // (A group that becomes copies, "each other creature", is seen on none of these.)
+    const st = Battlefield.getPostLayer1State(c.id);
+    if (st.name !== 'Audit Original' && !/\bname is\b/.test(said)) return;
+    const miss = [], plain = (x) => plainText({ name: face.name }, x.replace(/\bthat's\b/g, 'that is')).replace(/\bthis (?:card|creature|artifact|permanent|enchantment|equipment|vehicle|land|he|she|it)\b|\b(?:he|she|it)\b/g, 'this'), has = st.abilities.map(plain);
+    for (const q of quotes) if (!has.some(a => a === plain(q))) miss.push('"' + q + '"');
+    if (/\bname is\b/.test(said) && st.name !== face.name) miss.push('its name');
+    const m = said.replace(/\bname is .*?(?=,? (?:and )?(?:he|she|it)(?:'s| has| is)\b|$)/, '');
+    const colors = (m.replace(/\bdoesn't copy.*$/, '').match(/\b(?:white|blue|black|red|green)\b/g) || []).map(w => COLOR_WORDS[w]);
+    for (const x of colors) if (!st.colors.includes(x)) miss.push('color ' + x);
+    if (colors.length && st.colors.includes('G') !== (colors.includes('G') || /in addition to (?:its|his|her) other colors/.test(m))) miss.push('its other colors');
+    if (/doesn't copy that creature's color/.test(m) && st.colors.join() !== ownColors.join()) miss.push('its own color');
+    const size = m.match(/\b(\d+)\/(\d+)\b/);
+    if (size && (String(st.power) !== size[1] || String(st.toughness) !== size[2])) miss.push('its size');
+    if (/no mana cost/.test(m) && st.manaCost) miss.push('no mana cost');
+    const named = [], words = (m.match(/\b(?:'s|is|are) (?!not\b)(?:also )?(?:an? )?(?!the colou?rs?\b)[^,#]*/g) || []).join(' ').replace(/\bin addition to .*?(?=\b(?:'s|is)\b|$)/g, ' ').replace(/\b(?:and )?(?:has|have|with|loses)\b.*?(?=\b(?:'s|is) |$)/g, ' ').match(/[A-Za-z'-]+/g) || [];
+    for (const w of words) {
+      const W = w[0].toUpperCase() + w.slice(1);
+      if (CARD_TYPES.includes(W)) { named.push(W); if (!st.types.includes(W)) miss.push('type ' + W); }
+      else if (SUPER.includes(W)) { if (!st.supertypes.includes(W)) miss.push(W); }
+      else if (w === W && w !== "'s") { if (!st.subtypes.includes(W)) miss.push('type ' + W); }
+    }
+    if (named.length && !/in addition to|\balso\b/.test(m) || /loses all other card types/.test(m)) {
+      if (st.types.some(x => !named.includes(x))) miss.push('no other card type');
+      if (!st.types.includes('Creature') && st.subtypes.includes('Bear')) miss.push('no creature type');
+    }
+    if (/(?:isn't|not|aren't) legendary/.test(m) && st.supertypes.includes('Legendary')) miss.push('not legendary');
+    const extra = st.subtypes.filter(x => x !== 'Bear' && !new RegExp('\\b' + x + '\\b').test(line));
+    if (extra.length && !st.abilities.some(a => /^changeling/i.test(a))) miss.push('no type ' + extra.join(', '));
+    for (const x of (m.match(/\b(?:has|gains|with) [^#.]*/g) || []).join(',').replace(/\b(?:has|gains|with|and|it|he|she)\b/g, ',').split(',').map(x => x.trim())) {
+      if (!x || /counter|mana cost|other abilities|^'s|in addition|^loses|isn't|name|^is\b/.test(x)) continue;
+      if (/^this ability$/.test(x) ? !ability || !has.some(a => a === plain(ability)) : !has.some(a => a.split(', ').includes(x.toLowerCase()))) miss.push(x);
+    }
+    if (miss.length) out(`${line.slice(line.search(/\bexcept\b/))} -> the copy lacks: ${miss.join('; ')} [${st.supertypes.join(' ')} ${st.types.join(' ')} - ${st.subtypes.slice(0, 6).join(' ')} ${st.power}/${st.toughness} ${st.colors.join('')} ${st.manaCost} | ${st.abilities.join(' / ').slice(0, 160)}]`);
+  }
+
+  for (const card of cards) for (let i = 0; i < Math.max(1, (card.card_faces || []).length); i++) {
+    try { exceptChecks(card, i); } catch (e) { print('@@F ' + JSON.stringify(['crash', card.name, 'except: ' + e + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' ')])); }
+  }
+  print('@@EXCEPT ' + excepted);
   for (const card of cards) {
     try { roomChecks(card); } catch (e) { print('@@F ' + JSON.stringify(['crash', card.name, 'rooms: ' + e + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' ')])); }
   }

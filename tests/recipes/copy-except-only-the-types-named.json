@@ -1,0 +1,56 @@
+{
+ "name": "Taskmaster, Mercenary Mimic keeps his own creature types and offers both zones",
+ "notes": "'He's a legendary Human Mercenary Villain creature', with nothing in addition; the list had only the graveyards.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "add": "Taskmaster, Mercenary Mimic",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "copy": [
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Taskmaster, Mercenary Mimic",
+   "final": {
+    "subtypes": [
+     "Human",
+     "Mercenary",
+     "Villain"
+    ],
+    "power": 2
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Taskmaster, Mercenary Mimic (trigger)",
+    "kind": "copy"
+   },
+   "are": [
+    "Craw Wurm",
+    "Grizzly Bears",
+    "Taskmaster, Mercenary Mimic"
+   ]
+  }
+ ]
+}

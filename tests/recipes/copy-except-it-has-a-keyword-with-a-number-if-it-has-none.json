@@ -1,0 +1,30 @@
+{
+ "name": "Flesh Duplicate: vanishing 3 on a copy of a creature without vanishing",
+ "notes": "The 'if' of an exception is asked of the copied card.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Flesh Duplicate",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Flesh Duplicate",
+   "final": {
+    "abilities": [
+     "Vanishing 3"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "name": "Moritte of the Frost as Grizzly Bears: legendary, snow and a changeling",
+ "notes": "'Snow and' made a creature type And; the 'if' was taken out of the text.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Moritte of the Frost",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Moritte of the Frost",
+   "final": {
+    "supertypes": [
+     "Legendary",
+     "Snow"
+    ],
+    "abilities": [
+     "Changeling"
+    ]
+   }
+  }
+ ]
+}

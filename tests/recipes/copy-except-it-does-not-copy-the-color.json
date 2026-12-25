@@ -1,0 +1,30 @@
+{
+ "name": "Vesuvan Doppelganger stays blue",
+ "notes": "'It doesn't copy that creature's color' was not read.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Vesuvan Doppelganger",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Vesuvan Doppelganger",
+   "final": {
+    "colors": [
+     "U"
+    ]
+   }
+  }
+ ]
+}

@@ -157,7 +157,7 @@ const _zoneLosesAbilities = (zone) => Battlefield.effects.some(e => e.type === E
 /* [KEY: APPLY-EFFECT]  —  Apply a single effect to a mutable state. Returns description of what changed. */
 function applyEffect(state, effect, context) {
   const changes = [];
-  const P = effect.params;
+  let P = effect.params;
   switch (effect.type) {
     case EFFECT_TYPE.ADD_TYPE:
       if (P.gainsAllLandTypes && P.nonbasicOnly) {
@@ -803,7 +803,9 @@ function applyEffect(state, effect, context) {
       // Cytoshape).
       if (state.isFaceDown) break;
       const srcTypes = parseTypeLine(src.type_line || '');
-      const oldName = state.name;
+      const oldName = state.name, own = { colors: [...(state.colors || [])], power: state.power, toughness: state.toughness };
+      // (The exceptions whose "if" is so for this card.)
+      P = _copyExceptions(P, src, srcTypes.types, Battlefield.getPermById(state.permId));
       // A Room is copied with both halves, but the open doors are the copy's own (CR 709.5): none if it was no Room before.
       const srcRoom = _roomOfCard(src);
       state.room = srcRoom ? { ...srcRoom, extra: [...srcRoom.extra, ...(P.addAbilities || [])] } : null;
@@ -849,8 +851,22 @@ function applyEffect(state, effect, context) {
       // Student adds Ninja), and the "except" clauses of the generic copy parser.
       for (const t of (P.addTypes || [])) _pushNew(state.types, t);
       for (const st of (P.addSubtypes || [])) _pushNew(state.subtypes, st, changes, `Added subtype "${st}" (copy exception)`);
-      if (P.setTypes) state.types = [...P.setTypes];
+      // "It's an artifact" (Machine God's Effigy), "a Vehicle artifact … and it loses all other card types": the subtypes of a type it lost go
+      // with it (CR 205.1a).
+      if (P.setTypes || P.onlyNamedTypes) {
+        const had = state.types;
+        state.types = [...(P.setTypes || P.addTypes || [])];
+        const ofTypes = (ts, s) => ts.some(t => (TypeCatalog.getSubtypeCategory(t.toLowerCase()) || new Set()).has(s));
+        state.subtypes = state.subtypes.filter(s => ofTypes(state.types, s) || !ofTypes(had, s));
+        // ("A legendary Human Mercenary Villain creature", with nothing "in addition": those subtypes and no others of the kind.)
+        if (P.setSubtypes) state.subtypes = [...state.subtypes.filter(s => !ofTypes(state.types, s)), ...P.setSubtypes];
+        if (had.some(t => !state.types.includes(t))) changes.push(`Is only ${state.types.join(' ')} (copy exception)`);
+      }
+      if (P.keepColors) state.colors = own.colors;
       if (P.setColors) state.colors = [...P.setColors];
+      for (const c of (P.addColors || [])) _pushNew(state.colors, c, changes, `Added color "${c}" (copy exception)`);
+      if (P.noManaCost) { state.manaCost = ''; state.manaValue = 0; }
+      if (P.keepPT) { state.power = own.power; state.toughness = own.toughness; }
       if (P.addColorsOfChoice) for (const c of _colorCodesOf((Battlefield.getPermById(effect.sourceId) || {}).copyColors)) _pushNew(state.colors, c, changes, `Added color "${c}" (copy exception)`);
       if (P.setPT) { state.power = P.setPT.power; state.toughness = P.setPT.toughness; }
       if (P.addAbilities && !opened) {

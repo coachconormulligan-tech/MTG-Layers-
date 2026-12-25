@@ -1,0 +1,32 @@
+{
+ "name": "Flesh Duplicate as Keldon Marauders keeps vanishing 2",
+ "notes": "No vanishing 3 beside the copied vanishing 2.",
+ "steps": [
+  {
+   "add": "Keldon Marauders",
+   "as": "b"
+  },
+  {
+   "add": "Flesh Duplicate",
+   "as": "n"
+  },
+  {
+   "copy": [
+    "@n",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Flesh Duplicate",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Vanishing 3"
+     ]
+    }
+   }
+  }
+ ]
+}
