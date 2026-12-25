@@ -1,0 +1,24 @@
+{
+ "name": "Zurgo, Thunder's Decree asks whether it is the end step",
+ "notes": "'During your end step, Warrior tokens you control have …': the same wording as Scotty's main phase; it always applied.",
+ "steps": [
+  {
+   "add": "Zurgo, Thunder's Decree",
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "asks": "Zurgo, Thunder's Decree",
+   "are": [
+    "It is the end step"
+   ]
+  },
+  {
+   "conditional": "Zurgo, Thunder's Decree",
+   "lines": {
+    "During your end step": false
+   }
+  }
+ ]
+}

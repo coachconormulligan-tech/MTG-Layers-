@@ -1,6 +1,6 @@
 {
  "name": "Scotty, Miracle Worker: each card in the graveyard has beam me up",
- "notes": "The words before the comma are no part of which cards are meant.",
+ "notes": "The words before the comma are no part of which cards are meant. (Its main phase is asked since 2026-12-25: Yes here.)",
  "steps": [
   {
    "call": [
@@ -12,6 +12,14 @@
   {
    "add": "Scotty, Miracle Worker",
    "as": "n"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@n",
+    true,
+    1
+   ]
   }
  ],
  "asserts": [

@@ -153,7 +153,7 @@ function choiceRows() {
     return [...(s && s.conditionalAbilityIndices) || []].map(i => ({ text: s.allPrintedAbilities[i], met: !!(s.conditionalAbilitiesMet && s.conditionalAbilitiesMet.has(i)),
       listed: [s, ...layers.map(l => l.stateAfter)].some(x => x.abilities.includes(s.allPrintedAbilities[i])) }));
   };
-  return Battlefield.permanents.map(p => ({ conditional: conditional(p), perm: p.name + (p.label ? ' ' + p.label : ''),
+  return Battlefield.permanents.map(p => ({ conditional: conditional(p), asks: Battlefield.questionsOf(p.id).map(q => q.label), perm: p.name + (p.label ? ' ' + p.label : ''),
     chosen: Object.fromEntries(FACE_CHOICE_KEYS.filter(([needs]) => p[needs]).map(([, value]) => [CHOICE_WORDS[value], p[value] || null])),
     note: Battlefield.copyChoiceNote(p.id), level: p._classLevelThresholds ? p.classLevel || 1 : null }));
 }

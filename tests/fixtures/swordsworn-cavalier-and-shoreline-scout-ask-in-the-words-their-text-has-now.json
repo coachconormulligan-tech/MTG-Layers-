@@ -1,0 +1,1656 @@
+{
+ "name": "Swordsworn Cavalier and Shoreline Scout ask in the words their text has now",
+ "notes": "Conor, 2026-12-25: after a text change a Yes / No question uses the new words. The row still said Knight, and Island.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Swordsworn Cavalier",
+    "as": "n"
+   },
+   {
+    "add": "Shoreline Scout",
+    "as": "s"
+   },
+   {
+    "add": "Artificial Evolution",
+    "as": "m",
+    "spell": true
+   },
+   {
+    "call": [
+     "setTextChangeConfig",
+     "@m",
+     "@n",
+     [
+      {
+       "from": "Knight",
+       "to": "Goblin"
+      }
+     ]
+    ]
+   },
+   {
+    "add": "Mind Bend",
+    "as": "b",
+    "spell": true
+   },
+   {
+    "call": [
+     "setTextChangeConfig",
+     "@b",
+     "@s",
+     [
+      {
+       "from": "Island",
+       "to": "Swamp"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "asks": "Swordsworn Cavalier",
+   "are": [
+    "Another Goblin entered the battlefield under your control this turn"
+   ]
+  },
+  {
+   "asks": "Shoreline Scout",
+   "are": [
+    "Another Merfolk or a Swamp entered the battlefield under your control this turn"
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "aa0461fc-4298-45b9-90a0-939093cf2544",
+     "oracle_id": "18aa69d5-9611-49fe-8aa4-7b91d5980dbc",
+     "multiverse_ids": [
+      607061
+     ],
+     "mtgo_id": 109894,
+     "arena_id": 84297,
+     "tcgplayer_id": 491740,
+     "cardmarket_id": 704747,
+     "name": "Swordsworn Cavalier",
+     "lang": "en",
+     "released_at": "2023-04-21",
+     "uri": "https://api.scryfall.com/cards/aa0461fc-4298-45b9-90a0-939093cf2544",
+     "scryfall_uri": "https://scryfall.com/card/mom/42/swordsworn-cavalier?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:30:46Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "normal": "https://cards.scryfall.io/normal/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "large": "https://cards.scryfall.io/large/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "png": "https://cards.scryfall.io/png/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.png?1783917046",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "grid": "https://cards.scryfall.io/grid/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "display": "https://cards.scryfall.io/display/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "art": "https://cards.scryfall.io/art/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "crop": "https://cards.scryfall.io/crop/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Creature — Human Knight",
+     "oracle_text": "This creature has first strike as long as another Knight entered the battlefield under your control this turn.",
+     "power": "3",
+     "toughness": "1",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set": "mom",
+     "set_name": "March of the Machine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/aa0461fc-4298-45b9-90a0-939093cf2544/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A18aa69d5-9611-49fe-8aa4-7b91d5980dbc&unique=prints",
+     "collector_number": "42",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "The Royal Knights of Belenon are equally practiced in courtesy and combat.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Stella Spente",
+     "artist_ids": [
+      "6ca6dae9-715e-4e57-b7b9-7eed475fa14a"
+     ],
+     "illustration_id": "afce6564-1cd4-4991-8090-2913a392dcab",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28304,
+     "prices": {
+      "usd": "0.08",
+      "usd_foil": "0.14",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.03",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=607061&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSwordsworn%2BCavalier",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSwordsworn%2BCavalier",
+      "edhrec": "https://edhrec.com/route/?cc=Swordsworn+Cavalier"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F491740%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=704747&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/109894?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "40cc6b1c-8f3d-4128-97ac-33381868ddd2",
+     "oracle_id": "3c11111d-a651-4c7d-ad94-0688d63f6ebb",
+     "multiverse_ids": [
+      534591
+     ],
+     "arena_id": 79370,
+     "name": "Shoreline Scout",
+     "lang": "en",
+     "released_at": "2021-08-26",
+     "uri": "https://api.scryfall.com/cards/40cc6b1c-8f3d-4128-97ac-33381868ddd2",
+     "scryfall_uri": "https://scryfall.com/card/j21/12/shoreline-scout?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-07-13T06:58:11Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891",
+      "large": "https://cards.scryfall.io/large/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891",
+      "png": "https://cards.scryfall.io/png/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.png?1783925891",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.webp?1783925891",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.webp?1783925891",
+      "display": "https://cards.scryfall.io/display/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.webp?1783925891",
+      "art": "https://cards.scryfall.io/art/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.webp?1783925891",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.webp?1783925891",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891"
+     },
+     "mana_cost": "{U}",
+     "cmc": 1,
+     "type_line": "Creature — Merfolk Scout",
+     "oracle_text": "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Island into your hand.\nAs long as another Merfolk or an Island entered the battlefield under your control this turn, Shoreline Scout gets +1/+0.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Conjure"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "40cc6b1c-8f3d-4128-97ac-33381868ddd2",
+       "component": "combo_piece",
+       "name": "Shoreline Scout",
+       "type_line": "Creature — Merfolk Scout",
+       "uri": "https://api.scryfall.com/cards/40cc6b1c-8f3d-4128-97ac-33381868ddd2"
+      },
+      {
+       "object": "related_card",
+       "id": "af57b2e6-75d8-4508-8f1c-36e1238d3d45",
+       "component": "combo_piece",
+       "name": "Tropical Island",
+       "type_line": "Land — Forest Island",
+       "uri": "https://api.scryfall.com/cards/af57b2e6-75d8-4508-8f1c-36e1238d3d45"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1cc23bd-379b-4f2c-a4e0-83fc1e7be023",
+     "set": "j21",
+     "set_name": "Jumpstart: Historic Horizons",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/e1cc23bd-379b-4f2c-a4e0-83fc1e7be023",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj21&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j21?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/40cc6b1c-8f3d-4128-97ac-33381868ddd2/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3c11111d-a651-4c7d-ad94-0688d63f6ebb&unique=prints",
+     "collector_number": "12",
+     "digital": true,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Shreya Shetty",
+     "artist_ids": [
+      "1d175ae2-a9bd-492d-8ce0-fa07c8963c5c"
+     ],
+     "illustration_id": "786c96d3-66d8-495f-ae36-fe6b02ab0df5",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=534591&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DShoreline%2BScout",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DShoreline%2BScout",
+      "edhrec": "https://edhrec.com/route/?cc=Shoreline+Scout"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "f46894d1-2503-43fa-938e-7bbf19101d13",
+     "oracle_id": "c5ab6dc9-34af-434f-ae8e-b2389ee6c5ae",
+     "multiverse_ids": [
+      39923
+     ],
+     "mtgo_id": 17869,
+     "mtgo_foil_id": 17870,
+     "tcgplayer_id": 10422,
+     "cardmarket_id": 1698,
+     "name": "Artificial Evolution",
+     "lang": "en",
+     "released_at": "2002-10-07",
+     "uri": "https://api.scryfall.com/cards/f46894d1-2503-43fa-938e-7bbf19101d13",
+     "scryfall_uri": "https://scryfall.com/card/ons/67/artificial-evolution?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:18:08Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.jpg?1783945088",
+      "normal": "https://cards.scryfall.io/normal/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.jpg?1783945088",
+      "large": "https://cards.scryfall.io/large/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.jpg?1783945088",
+      "png": "https://cards.scryfall.io/png/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.png?1783945088",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.jpg?1783945088",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.jpg?1783945088",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.webp?1783945088",
+      "grid": "https://cards.scryfall.io/grid/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.webp?1783945088",
+      "display": "https://cards.scryfall.io/display/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.webp?1783945088",
+      "art": "https://cards.scryfall.io/art/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.webp?1783945088",
+      "crop": "https://cards.scryfall.io/crop/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.webp?1783945088",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.jpg?1783945088"
+     },
+     "mana_cost": "{U}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Change the text of target spell or permanent by replacing all instances of one creature type with another. The new creature type can't be Wall. (This effect lasts indefinitely.)",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "914a6c6d-cb3b-45e8-a2db-9978a2339faf",
+     "set": "ons",
+     "set_name": "Onslaught",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/914a6c6d-cb3b-45e8-a2db-9978a2339faf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aons&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ons?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/f46894d1-2503-43fa-938e-7bbf19101d13/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac5ab6dc9-34af-434f-ae8e-b2389ee6c5ae&unique=prints",
+     "collector_number": "67",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Greg Staples",
+     "artist_ids": [
+      "93d65564-bf00-447b-8406-e2031f03b6b1"
+     ],
+     "illustration_id": "aeef1567-e276-4899-b0a0-6191d781a09f",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 12173,
+     "penny_rank": 16829,
+     "prices": {
+      "usd": "5.14",
+      "usd_foil": "38.62",
+      "usd_etched": null,
+      "eur": "1.49",
+      "eur_foil": "14.68",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=39923&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DArtificial%2BEvolution",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DArtificial%2BEvolution",
+      "edhrec": "https://edhrec.com/route/?cc=Artificial+Evolution"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F10422%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=1698&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/17869?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 3,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": {
+     "textChange": {
+      "targetId": "perm_1",
+      "replacements": [
+       {
+        "from": "Knight",
+        "to": "Goblin"
+       }
+      ]
+     }
+    },
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Swordsworn Cavalier",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Human",
+         "Knight"
+        ],
+        "power": 3,
+        "toughness": 1,
+        "basePower": 3,
+        "baseToughness": 1,
+        "abilities": [],
+        "colors": [
+         "W"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{W}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "This creature has first strike as long as another Knight entered the battlefield under your control this turn.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "This creature has first strike as long as another Knight entered the battlefield under your control this turn."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": {},
+        "conditionalAbilityConditions": {},
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Shoreline Scout",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Merfolk",
+         "Scout"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Island into your hand."
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 1,
+        "manaCost": "{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Island into your hand.\nAs long as another Merfolk or an Island entered the battlefield under your control this turn, this card gets +1/+0.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Island into your hand.",
+         "As long as another Merfolk or an Island entered the battlefield under your control this turn, this card gets +1/+0."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": {},
+        "conditionalAbilityConditions": {},
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Swordsworn Cavalier",
+       "imageUri": "https://cards.scryfall.io/small/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Knight"
+       ],
+       "printedPower": 3,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Shoreline Scout",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Merfolk",
+        "Scout"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "692a5bfa-9a50-4610-acd7-19fc0a53f798",
+     "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a",
+     "multiverse_ids": [
+      129644
+     ],
+     "mtgo_id": 27024,
+     "mtgo_foil_id": 27025,
+     "tcgplayer_id": 15216,
+     "cardmarket_id": 16257,
+     "name": "Mind Bend",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/692a5bfa-9a50-4610-acd7-19fc0a53f798",
+     "scryfall_uri": "https://scryfall.com/card/10e/93/mind-bend?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:44:14Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "large": "https://cards.scryfall.io/large/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "png": "https://cards.scryfall.io/png/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.png?1783943054",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "display": "https://cards.scryfall.io/display/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "art": "https://cards.scryfall.io/art/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.webp?1783943054",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/692a5bfa-9a50-4610-acd7-19fc0a53f798.jpg?1783943054"
+     },
+     "mana_cost": "{U}",
+     "cmc": 1,
+     "type_line": "Instant",
+     "oracle_text": "Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another. (For example, you may change \"nonblack creature\" to \"nongreen creature\" or \"forestwalk\" to \"islandwalk.\" This effect lasts indefinitely.)",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/692a5bfa-9a50-4610-acd7-19fc0a53f798/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad8377869-f8f7-4b4b-93ad-3ad3c4826b1a&unique=prints",
+     "collector_number": "93",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mike Dringenberg",
+     "artist_ids": [
+      "a1407afa-0f54-43f8-938b-88b268074f91"
+     ],
+     "illustration_id": "f4abcb52-e241-4b96-a6ac-6066fe665f93",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 15741,
+     "penny_rank": 15285,
+     "prices": {
+      "usd": "3.28",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.12",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129644&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMind%2BBend",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMind%2BBend",
+      "edhrec": "https://edhrec.com/route/?cc=Mind+Bend"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15216%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16257&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27024?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 4,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": {
+     "textChange": {
+      "targetId": "perm_2",
+      "replacements": [
+       {
+        "from": "Island",
+        "to": "Swamp"
+       }
+      ]
+     }
+    },
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Swordsworn Cavalier",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Human",
+         "Goblin"
+        ],
+        "power": 3,
+        "toughness": 1,
+        "basePower": 3,
+        "baseToughness": 1,
+        "abilities": [],
+        "colors": [
+         "W"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{W}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "This creature has first strike as long as another Goblin entered the battlefield under your control this turn.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "oracleTextModified": true,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": [
+         {
+          "slot": 1,
+          "label": "Another Goblin entered the battlefield under your control this turn"
+         }
+        ],
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "This creature has first strike as long as another Goblin entered the battlefield under your control this turn."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": {},
+        "conditionalAbilityConditions": {},
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Shoreline Scout",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Merfolk",
+         "Scout"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Island into your hand."
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 1,
+        "manaCost": "{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Island into your hand.\nAs long as another Merfolk or an Island entered the battlefield under your control this turn, this card gets +1/+0.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Island into your hand.",
+         "As long as another Merfolk or an Island entered the battlefield under your control this turn, this card gets +1/+0."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": {},
+        "conditionalAbilityConditions": {},
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_3",
+       {
+        "name": "Artificial Evolution",
+        "types": [
+         "Instant"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Change the text of target spell or permanent by replacing all instances of one creature type with another. The new creature type can't be Wall."
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 1,
+        "manaCost": "{U}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Change the text of target spell or permanent by replacing all instances of one creature type with another. The new creature type can't be Wall.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_3",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Change the text of target spell or permanent by replacing all instances of one creature type with another. The new creature type can't be Wall."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Swordsworn Cavalier",
+       "imageUri": "https://cards.scryfall.io/small/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Human",
+        "Knight"
+       ],
+       "printedPower": 3,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Shoreline Scout",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/40cc6b1c-8f3d-4128-97ac-33381868ddd2.jpg?1783925891",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Merfolk",
+        "Scout"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Artificial Evolution",
+       "imageUri": "https://cards.scryfall.io/small/front/f/4/f46894d1-2503-43fa-938e-7bbf19101d13.jpg?1783945088",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Swordsworn Cavalier",
+    "final": {
+     "name": "Swordsworn Cavalier",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Goblin"
+     ],
+     "power": 3,
+     "toughness": 1,
+     "colors": [
+      "W"
+     ],
+     "abilities": [],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "3": [
+      "Artificial Evolution"
+     ]
+    }
+   },
+   {
+    "perm": "Shoreline Scout",
+    "final": {
+     "name": "Shoreline Scout",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Merfolk",
+      "Scout"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "When this creature enters, you may exile a Merfolk card or a land card from your hand. If you do, conjure a card named Tropical Swamp into your hand."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "3": [
+      "Mind Bend"
+     ]
+    }
+   },
+   {
+    "perm": "Artificial Evolution",
+    "final": {
+     "name": "Artificial Evolution",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Change the text of target spell or permanent by replacing all instances of one creature type with another. The new creature type can't be Wall."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Mind Bend",
+    "final": {
+     "name": "Mind Bend",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Change the text of target permanent by replacing all instances of one color word with another or one basic land type with another."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "3": [
+    "Artificial Evolution",
+    "Mind Bend"
+   ],
+   "6": [
+    "Swordsworn Cavalier"
+   ],
+   "7c": [
+    "Shoreline Scout"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Swordsworn Cavalier",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "First strike"
+    }
+   },
+   {
+    "source": "Shoreline Scout",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 1,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Artificial Evolution",
+    "layer": "3",
+    "type": "text_change",
+    "scope": "targeted",
+    "target": "Swordsworn Cavalier",
+    "params": {
+     "changeType": "creature_type",
+     "excludeTypes": [
+      "Wall"
+     ],
+     "replacements": [
+      {
+       "from": "Knight",
+       "to": "Goblin"
+      }
+     ]
+    }
+   },
+   {
+    "source": "Mind Bend",
+    "layer": "3",
+    "type": "text_change",
+    "scope": "targeted",
+    "target": "Shoreline Scout",
+    "params": {
+     "changeType": "color_or_land",
+     "replacements": [
+      {
+       "from": "Island",
+       "to": "Swamp"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

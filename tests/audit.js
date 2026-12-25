@@ -2623,6 +2623,22 @@ function rtOwnSetup(perm) {
    Mechanized Production.) */
 const RT_IDLE = { name: 'Audit Idler', layout: 'normal', type_line: 'Enchantment', oracle_text: 'Creatures named Audit Nobody At All get +1/+1.', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] };
 const RT_THIEF = { name: 'Audit Thief', layout: 'normal', type_line: 'Sorcery', oracle_text: 'Gain control of target permanent.', mana_cost: '{1}', cmc: 1, colors: [], color_identity: [], keywords: [] };
+/* A card that works from the graveyard (Anger), put there between two other things: saved and opened again it has the same place in timestamp order. */
+function fromTheGraveyard(card, faceIndex, rec, oracle) {
+  if (faceIndex || !/\bas long as this card is in your graveyard\b/i.test(oracle.split(rec.name).join('this card').split(rec.name.split(',')[0]).join('this card'))) return;
+  const u = { kind: 'own', index: undefined, label: 'in the graveyard', text: oracle.slice(0, 400), findings: [], infos: [] };
+  try {
+    buildBoard();
+    Battlefield.addToGraveyard('player_0', JSON.parse(JSON.stringify(card)));
+    Battlefield.addPermanent(JSON.parse(JSON.stringify(RT_IDLE)), { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+    const look = () => { Battlefield._invalidate(); Battlefield.getAllFinalStates(); return { order: Battlefield.permanents.slice().sort((a, b) => a.timestamp - b.timestamp).map(p => p.name), board: rtBoard() }; };
+    const a = look();
+    Battlefield.restore(JSON.parse(JSON.stringify(Battlefield.serialize())));
+    const diffs = rtDiff(a, look(), '', []);
+    if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-graveyard', diffs });
+  } catch (e) { u.findings.push({ check: 'roundtrip', code: 'crash', error: errInfo('own ' + u.label, e) }); }
+  rec.units.push(u);
+}
 function aloneAndBeside(card, faceIndex, rec, oracle) {
   const u = { kind: 'own', index: undefined, label: 'alone', text: oracle.slice(0, 400), findings: [], infos: [] };
   try {
@@ -2792,7 +2808,7 @@ function changedText(card, faceIndex, rec, oracle) {
         for (const k of ['types', 'supertypes', 'subtypes', 'colors', 'power', 'toughness', 'abilities', 'traits', 'controller']) o[k] = st[k];
         const board = rtBoard();
         delete board.board[rtName(perm.id)];
-        return say({ listed, lists: lists(), own: o, triggers: Battlefield.triggersOf(perm.id, ab).map(a => a.options || a.effectText),
+        return say({ asks: Battlefield.questionsOf(perm.id).map(q => q.label), listed, lists: lists(), own: o, triggers: Battlefield.triggersOf(perm.id, ab).map(a => a.options || a.effectText),
           activated: Battlefield.extractActivatedAbilities(ab).map(a => a.options || a.effectText), board });
       };
       const a = run(printed, false), b = run(withOracle(card, faceIndex, text), true);
@@ -2845,6 +2861,7 @@ function roundTripOwn(card, faceIndex, rec, face) {
   }
   turnedAndBack(card, faceIndex, rec, oracle);
   aloneAndBeside(card, faceIndex, rec, oracle);
+  fromTheGraveyard(card, faceIndex, rec, oracle);
   stolenSource(card, faceIndex, rec, oracle);
   changedText(card, faceIndex, rec, oracle);
   // Equip / Reconfigure / Fortify, Crew and Saddle.

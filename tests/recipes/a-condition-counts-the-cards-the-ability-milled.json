@@ -1,0 +1,72 @@
+{
+ "name": "Sigil of Myrkul: the fourth creature card is the one it mills",
+ "notes": "'Mill a card. When you do, if there are four or more creature cards in your graveyard, … it gains deathtouch': three creature cards as it is fired, the fourth put there after.",
+ "steps": [
+  {
+   "add": "Sigil of Myrkul",
+   "as": "s"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Goblin Guide"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@f",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Deathtouch"
+    ]
+   }
+  }
+ ]
+}

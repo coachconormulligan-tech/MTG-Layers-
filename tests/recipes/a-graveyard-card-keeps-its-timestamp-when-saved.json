@@ -1,0 +1,43 @@
+{
+ "name": "Anger was in the graveyard before Sudden Spoiling: the creature has no haste, saved or not",
+ "notes": "What a card does from the graveyard got a new, latest timestamp each time the board was saved and opened (each Undo), so Grizzly Bears had haste again (CR 613.7).",
+ "steps": [
+  {
+   "add": "Mountain",
+   "as": "m"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Anger"
+   ]
+  },
+  {
+   "add": "Sudden Spoiling",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@s",
+    "p1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [],
+    "power": 0,
+    "toughness": 2
+   }
+  }
+ ]
+}

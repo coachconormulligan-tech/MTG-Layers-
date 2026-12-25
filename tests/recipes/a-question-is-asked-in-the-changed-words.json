@@ -1,0 +1,64 @@
+{
+ "name": "Swordsworn Cavalier and Shoreline Scout ask in the words their text has now",
+ "notes": "Conor, 2026-12-25: after a text change a Yes / No question uses the new words. The row still said Knight, and Island.",
+ "steps": [
+  {
+   "add": "Swordsworn Cavalier",
+   "as": "n"
+  },
+  {
+   "add": "Shoreline Scout",
+   "as": "s"
+  },
+  {
+   "add": "Artificial Evolution",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@n",
+    [
+     {
+      "from": "Knight",
+      "to": "Goblin"
+     }
+    ]
+   ]
+  },
+  {
+   "add": "Mind Bend",
+   "as": "b",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@b",
+    "@s",
+    [
+     {
+      "from": "Island",
+      "to": "Swamp"
+     }
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "asks": "Swordsworn Cavalier",
+   "are": [
+    "Another Goblin entered the battlefield under your control this turn"
+   ]
+  },
+  {
+   "asks": "Shoreline Scout",
+   "are": [
+    "Another Merfolk or a Swamp entered the battlefield under your control this turn"
+   ]
+  }
+ ]
+}

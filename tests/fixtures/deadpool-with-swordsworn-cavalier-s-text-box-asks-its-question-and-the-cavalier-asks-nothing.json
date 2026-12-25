@@ -1,0 +1,588 @@
+{
+ "name": "Deadpool with Swordsworn Cavalier's text box asks its question, and the Cavalier asks nothing",
+ "notes": "The question goes with the text box, and Deadpool's answer counts.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Swordsworn Cavalier",
+    "as": "n"
+   },
+   {
+    "add": "Deadpool, Trading Card",
+    "as": "d"
+   },
+   {
+    "call": [
+     "setDeadpoolTarget",
+     "@d",
+     "@n"
+    ]
+   },
+   {
+    "call": [
+     "setAdditionalCostPaid",
+     "@d",
+     true,
+     1
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "asks": "Deadpool, Trading Card",
+   "are": [
+    "Another Knight entered the battlefield under your control this turn"
+   ]
+  },
+  {
+   "asks": "Swordsworn Cavalier",
+   "are": []
+  },
+  {
+   "perm": "Deadpool, Trading Card",
+   "final": {
+    "abilities": [
+     "First strike"
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "aa0461fc-4298-45b9-90a0-939093cf2544",
+     "oracle_id": "18aa69d5-9611-49fe-8aa4-7b91d5980dbc",
+     "multiverse_ids": [
+      607061
+     ],
+     "mtgo_id": 109894,
+     "arena_id": 84297,
+     "tcgplayer_id": 491740,
+     "cardmarket_id": 704747,
+     "name": "Swordsworn Cavalier",
+     "lang": "en",
+     "released_at": "2023-04-21",
+     "uri": "https://api.scryfall.com/cards/aa0461fc-4298-45b9-90a0-939093cf2544",
+     "scryfall_uri": "https://scryfall.com/card/mom/42/swordsworn-cavalier?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:30:46Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "normal": "https://cards.scryfall.io/normal/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "large": "https://cards.scryfall.io/large/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "png": "https://cards.scryfall.io/png/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.png?1783917046",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "grid": "https://cards.scryfall.io/grid/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "display": "https://cards.scryfall.io/display/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "art": "https://cards.scryfall.io/art/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "crop": "https://cards.scryfall.io/crop/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.webp?1783917046",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/a/aa0461fc-4298-45b9-90a0-939093cf2544.jpg?1783917046"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Creature — Human Knight",
+     "oracle_text": "This creature has first strike as long as another Knight entered the battlefield under your control this turn.",
+     "power": "3",
+     "toughness": "1",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set": "mom",
+     "set_name": "March of the Machine",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/392f7315-dc53-40a3-a2cc-5482dbd498b3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/aa0461fc-4298-45b9-90a0-939093cf2544/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A18aa69d5-9611-49fe-8aa4-7b91d5980dbc&unique=prints",
+     "collector_number": "42",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "The Royal Knights of Belenon are equally practiced in courtesy and combat.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Stella Spente",
+     "artist_ids": [
+      "6ca6dae9-715e-4e57-b7b9-7eed475fa14a"
+     ],
+     "illustration_id": "afce6564-1cd4-4991-8090-2913a392dcab",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 28304,
+     "prices": {
+      "usd": "0.08",
+      "usd_foil": "0.14",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.03",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=607061&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSwordsworn%2BCavalier",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSwordsworn%2BCavalier",
+      "edhrec": "https://edhrec.com/route/?cc=Swordsworn+Cavalier"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F491740%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=704747&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/109894?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "3a14d6c5-cfd1-4860-834a-5a0dc9df0320",
+     "oracle_id": "4b96c22a-0d5b-44fd-b326-5f3ffcc3917b",
+     "multiverse_ids": [],
+     "tcgplayer_id": 625925,
+     "cardmarket_id": 820170,
+     "name": "Deadpool, Trading Card",
+     "lang": "en",
+     "released_at": "2025-04-01",
+     "uri": "https://api.scryfall.com/cards/3a14d6c5-cfd1-4860-834a-5a0dc9df0320",
+     "scryfall_uri": "https://scryfall.com/card/sld/1753/deadpool-trading-card?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:50:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.jpg?1783907438",
+      "normal": "https://cards.scryfall.io/normal/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.jpg?1783907438",
+      "large": "https://cards.scryfall.io/large/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.jpg?1783907438",
+      "png": "https://cards.scryfall.io/png/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.png?1783907438",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.jpg?1783907438",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.jpg?1783907438",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.webp?1783907438",
+      "grid": "https://cards.scryfall.io/grid/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.webp?1783907438",
+      "display": "https://cards.scryfall.io/display/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.webp?1783907438",
+      "art": "https://cards.scryfall.io/art/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.webp?1783907438",
+      "crop": "https://cards.scryfall.io/crop/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.webp?1783907438",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/a/3a14d6c5-cfd1-4860-834a-5a0dc9df0320.jpg?1783907438"
+     },
+     "mana_cost": "{2}{B}{R}",
+     "cmc": 4,
+     "type_line": "Legendary Creature — Mutant Mercenary Hero",
+     "oracle_text": "As Deadpool enters, you may exchange his text box and another creature's.\nAt the beginning of your upkeep, you lose 3 life.\n{3}, Sacrifice this creature: Each other player draws a card.",
+     "power": "5",
+     "toughness": "3",
+     "colors": [
+      "B",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+     "set": "sld",
+     "set_name": "Secret Lair Drop",
+     "set_type": "box",
+     "set_uri": "https://api.scryfall.com/sets/4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asld&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/sld?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3a14d6c5-cfd1-4860-834a-5a0dc9df0320/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A4b96c22a-0d5b-44fd-b326-5f3ffcc3917b&unique=prints",
+     "collector_number": "1753",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "\"Draw me like one of your French cards.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Justine Cruz",
+     "artist_ids": [
+      "4d6acc42-7bac-42cb-ac57-a56355292e89"
+     ],
+     "illustration_id": "194c6f28-197c-49ea-91e3-5312dc2b0a0b",
+     "border_color": "borderless",
+     "frame": "2015",
+     "frame_effects": [
+      "inverted",
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 2617,
+     "prices": {
+      "usd": "16.87",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "16.86",
+      "eur_foil": "18.50",
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDeadpool%252C%2BTrading%2BCard",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDeadpool%252C%2BTrading%2BCard",
+      "edhrec": "https://edhrec.com/route/?cc=Deadpool%2C+Trading+Card"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F625925%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=820170&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Deadpool%2C+Trading+Card&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": true,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": {
+     "deadpool": "perm_1"
+    },
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Swordsworn Cavalier",
+    "final": {
+     "name": "Swordsworn Cavalier",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Knight"
+     ],
+     "power": 3,
+     "toughness": 1,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "As this card enters, you may exchange his text box and another creature's.",
+      "At the beginning of your upkeep, you lose 3 life.",
+      "{3}, Sacrifice this creature: Each other player draws a card."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "3": [
+      "Swordsworn Cavalier"
+     ]
+    }
+   },
+   {
+    "perm": "Deadpool, Trading Card",
+    "final": {
+     "name": "Deadpool, Trading Card",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Mutant",
+      "Mercenary",
+      "Hero"
+     ],
+     "power": 5,
+     "toughness": 3,
+     "colors": [
+      "B",
+      "R"
+     ],
+     "abilities": [
+      "First strike"
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "3": [
+      "Swordsworn Cavalier"
+     ],
+     "6": [
+      "Deadpool, Trading Card"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "3": [
+    "Swordsworn Cavalier"
+   ],
+   "6": [
+    "Deadpool, Trading Card"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Swordsworn Cavalier",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "First strike"
+    }
+   },
+   {
+    "source": "Deadpool, Trading Card",
+    "layer": "3",
+    "type": "text_change",
+    "scope": "targeted",
+    "params": {
+     "changeType": "exchange_text",
+     "exchangeTargetId": "@Swordsworn Cavalier",
+     "snapshotAbilitiesA": [
+      "As this card enters, you may exchange his text box and another creature's.",
+      "At the beginning of your upkeep, you lose 3 life.",
+      "{3}, Sacrifice this creature: Each other player draws a card."
+     ],
+     "snapshotAbilitiesB": [
+      "This creature has first strike as long as another Knight entered the battlefield under your control this turn."
+     ],
+     "snapshotTextA": "As this card enters, you may exchange his text box and another creature's.\nAt the beginning of your upkeep, you lose 3 life.\n{3}, Sacrifice this creature: Each other player draws a card.",
+     "snapshotTextB": "This creature has first strike as long as another Knight entered the battlefield under your control this turn."
+    }
+   }
+  ]
+ }
+}

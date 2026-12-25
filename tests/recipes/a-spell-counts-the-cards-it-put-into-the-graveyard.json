@@ -1,0 +1,63 @@
+{
+ "name": "Drown in Filth counts the lands milled after it was cast, until something else is on the board",
+ "notes": "Conor, 2026-12-25: a spell that fills a graveyard and then counts it counts the cards it just added; the player puts them there after casting. Anger among them makes a hidden source of its own, which is not 'something else'. The Forest put there after Grizzly Bears came is not the spell's: Craw Wurm gets -2/-2, not -3/-3.",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Drown in Filth",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Anger"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  }
+ ]
+}

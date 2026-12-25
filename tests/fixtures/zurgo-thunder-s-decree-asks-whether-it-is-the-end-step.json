@@ -1,0 +1,340 @@
+{
+ "name": "Zurgo, Thunder's Decree asks whether it is the end step",
+ "notes": "'During your end step, Warrior tokens you control have …': the same wording as Scotty's main phase; it always applied.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Zurgo, Thunder's Decree",
+    "as": "z"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "asks": "Zurgo, Thunder's Decree",
+   "are": [
+    "It is the end step"
+   ]
+  },
+  {
+   "conditional": "Zurgo, Thunder's Decree",
+   "lines": {
+    "During your end step": false
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "bd93fb95-4268-45dc-8f0d-590c481a526d",
+     "oracle_id": "393d0bf8-5f2e-4eaa-91a1-9132429a7371",
+     "multiverse_ids": [
+      693717
+     ],
+     "resource_id": "CE617A9173FB7F87D10E8BFE0CCEE8ADDB17E3ACC979BF66DF6CC63391557704",
+     "mtgo_id": 139443,
+     "arena_id": 95765,
+     "tcgplayer_id": 624408,
+     "cardmarket_id": 818283,
+     "name": "Zurgo, Thunder's Decree",
+     "lang": "en",
+     "released_at": "2025-04-11",
+     "uri": "https://api.scryfall.com/cards/bd93fb95-4268-45dc-8f0d-590c481a526d",
+     "scryfall_uri": "https://scryfall.com/card/tdm/237/zurgo-thunders-decree?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-07-13T01:48:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.jpg?1783907290",
+      "normal": "https://cards.scryfall.io/normal/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.jpg?1783907290",
+      "large": "https://cards.scryfall.io/large/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.jpg?1783907290",
+      "png": "https://cards.scryfall.io/png/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.png?1783907290",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.jpg?1783907290",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.jpg?1783907290",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.webp?1783907290",
+      "grid": "https://cards.scryfall.io/grid/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.webp?1783907290",
+      "display": "https://cards.scryfall.io/display/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.webp?1783907290",
+      "art": "https://cards.scryfall.io/art/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.webp?1783907290",
+      "crop": "https://cards.scryfall.io/crop/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.webp?1783907290",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/d/bd93fb95-4268-45dc-8f0d-590c481a526d.jpg?1783907290"
+     },
+     "mana_cost": "{R}{W}{B}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Orc Warrior",
+     "oracle_text": "Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)\nDuring your end step, Warrior tokens you control have \"This token can't be sacrificed.\"",
+     "power": "2",
+     "toughness": "4",
+     "colors": [
+      "B",
+      "R",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "R",
+      "W"
+     ],
+     "keywords": [
+      "Mobilize"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "d899dde2-68e6-4807-b0e9-3f4e28824822",
+       "component": "combo_piece",
+       "name": "Zurgo, Thunder's Decree",
+       "type_line": "Legendary Creature — Orc Warrior",
+       "uri": "https://api.scryfall.com/cards/d899dde2-68e6-4807-b0e9-3f4e28824822"
+      },
+      {
+       "object": "related_card",
+       "id": "7edc0515-a130-45a7-aa09-0e23bba41587",
+       "component": "token",
+       "name": "Warrior",
+       "type_line": "Token Creature — Warrior",
+       "uri": "https://api.scryfall.com/cards/7edc0515-a130-45a7-aa09-0e23bba41587"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set": "tdm",
+     "set_name": "Tarkir: Dragonstorm",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bd93fb95-4268-45dc-8f0d-590c481a526d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A393d0bf8-5f2e-4eaa-91a1-9132429a7371&unique=prints",
+     "collector_number": "237",
+     "digital": false,
+     "rarity": "rare",
+     "watermark": "mardu",
+     "flavor_text": "\"Hear me, Mardu! Our freedom is only beginning!\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Steve Prescott",
+     "artist_ids": [
+      "a1139fb8-41f5-4a9e-9a74-f662e1a23b35"
+     ],
+     "illustration_id": "f2c2ca20-caaa-4e0d-9905-91912881ad17",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 4908,
+     "preview": {
+      "source": "The Spike Feeders",
+      "source_uri": "https://bsky.app/profile/spikefeeders.com/post/3lksvxaevhc2h",
+      "previewed_at": "2025-03-20"
+     },
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": "0.38",
+      "usd_etched": null,
+      "eur": "0.32",
+      "eur_foil": "0.50",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693717&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DZurgo%252C%2BThunder%2527s%2BDecree",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DZurgo%252C%2BThunder%2527s%2BDecree",
+      "edhrec": "https://edhrec.com/route/?cc=Zurgo%2C+Thunder%27s+Decree"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F624408%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=818283&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/139443?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Zurgo, Thunder's Decree",
+    "final": {
+     "name": "Zurgo, Thunder's Decree",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Orc",
+      "Warrior"
+     ],
+     "power": 2,
+     "toughness": 4,
+     "colors": [
+      "B",
+      "R",
+      "W"
+     ],
+     "abilities": [
+      "Mobilize 2"
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Zurgo, Thunder's Decree"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Zurgo, Thunder's Decree",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "This token can't be sacrificed."
+    }
+   }
+  ]
+ }
+}

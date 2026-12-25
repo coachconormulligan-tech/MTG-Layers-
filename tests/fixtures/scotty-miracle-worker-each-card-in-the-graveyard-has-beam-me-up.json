@@ -1,6 +1,6 @@
 {
  "name": "Scotty, Miracle Worker: each card in the graveyard has beam me up",
- "notes": "The words before the comma are no part of which cards are meant.",
+ "notes": "The words before the comma are no part of which cards are meant. (Its main phase is asked since 2026-12-25: Yes here.)",
  "recipe": {
   "steps": [
    {
@@ -13,6 +13,14 @@
    {
     "add": "Scotty, Miracle Worker",
     "as": "n"
+   },
+   {
+    "call": [
+     "setAdditionalCostPaid",
+     "@n",
+     true,
+     1
+    ]
    }
   ]
  },
@@ -198,7 +206,7 @@
     "classLevel": null,
     "hasXValue": false,
     "xValue": null,
-    "additionalCostPaid": false,
+    "additionalCostPaid": true,
     "additionalCostPaid2": false,
     "additionalCostPaidMore": [],
     "chosenCreatureType": null,
@@ -427,9 +435,7 @@
      "colors": [
       "U"
      ],
-     "abilities": [
-      "During your main phase, each card in your graveyard has beam me up. The beam me up cost is equal to that spell's mana cost. This card can't be beamed up to cast a spell this way."
-     ]
+     "abilities": []
     },
     "changedBy": {}
    }

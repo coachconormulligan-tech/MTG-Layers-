@@ -1,0 +1,49 @@
+{
+ "name": "Deadpool with Swordsworn Cavalier's text box asks its question, and the Cavalier asks nothing",
+ "notes": "The question goes with the text box, and Deadpool's answer counts.",
+ "steps": [
+  {
+   "add": "Swordsworn Cavalier",
+   "as": "n"
+  },
+  {
+   "add": "Deadpool, Trading Card",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setDeadpoolTarget",
+    "@d",
+    "@n"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@d",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "asks": "Deadpool, Trading Card",
+   "are": [
+    "Another Knight entered the battlefield under your control this turn"
+   ]
+  },
+  {
+   "asks": "Swordsworn Cavalier",
+   "are": []
+  },
+  {
+   "perm": "Deadpool, Trading Card",
+   "final": {
+    "abilities": [
+     "First strike"
+    ]
+   }
+  }
+ ]
+}

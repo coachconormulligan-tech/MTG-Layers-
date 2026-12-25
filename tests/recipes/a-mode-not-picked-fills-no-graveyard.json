@@ -1,0 +1,62 @@
+{
+ "name": "Will of the Jeskai with only its second mode reaches the cards that were there as it was cast",
+ "notes": "Its first mode has each player discard, but was not picked: Shock was in the graveyard as it was cast and gains flashback, Divination put there afterwards does not.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  },
+  {
+   "add": "Will of the Jeskai",
+   "as": "j",
+   "spell": true
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@j",
+    [
+     1
+    ]
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Divination"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Shock",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flashback {R}"
+     ]
+    }
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Divination",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flashback {2}{U}"
+     ]
+    }
+   }
+  }
+ ]
+}

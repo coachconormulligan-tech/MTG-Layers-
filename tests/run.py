@@ -69,6 +69,8 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
     { "choices": "Clone", "chosen": { "creature type": "Elf" }, "note": "", "level": null }
         (the choice boxes on a permanent's row with what is chosen, null when nothing is; what the row
         says a copy never chose; and its Class level, null when it is no Class. Each key is optional)
+    { "asks": "Scotty, Miracle Worker", "are": ["It is a main phase"] }
+        (what its row asks with Yes / No, in order, in the words its text has now)
     { "conditional": "Clone", "lines": { "As long as you control three": false } }
         (every line of a permanent the inspector treats as conditional, by how it starts, and whether
         its condition is met; none may be among its abilities too)
@@ -500,6 +502,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = next((c for c in choice_rows or [] if c['perm'] == a['choices']), None) or {}
             if any(got.get(k) != a[k] for k in ('chosen', 'note', 'level') if k in a):
                 out.append('assert on choices of %s: expected %s, got %s' % (a['choices'], short(a), short(got)))
+            continue
+        if 'asks' in a:
+            got = (next((c for c in choice_rows or [] if c['perm'] == a['asks']), None) or {}).get('asks')
+            if got != a.get('are'):
+                out.append('assert on what the row of %s asks: expected %s, got %s' % (a['asks'], short(a.get('are')), short(got)))
             continue
         if 'conditional' in a:
             got = (next((c for c in choice_rows or [] if c['perm'] == a['conditional']), None) or {}).get('conditional') or []

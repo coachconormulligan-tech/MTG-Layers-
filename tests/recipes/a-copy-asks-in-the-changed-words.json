@@ -1,0 +1,68 @@
+{
+ "name": "A Clone of Swordsworn Cavalier asks in its own changed words, the Cavalier in the printed ones",
+ "notes": "The copy's text is changed, not the card's; the answer given to the copy counts.",
+ "steps": [
+  {
+   "add": "Swordsworn Cavalier",
+   "as": "n"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@n"
+   ]
+  },
+  {
+   "add": "Artificial Evolution",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTextChangeConfig",
+    "@m",
+    "@c",
+    [
+     {
+      "from": "Knight",
+      "to": "Goblin"
+     }
+    ]
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@c",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "asks": "Clone",
+   "are": [
+    "Another Goblin entered the battlefield under your control this turn"
+   ]
+  },
+  {
+   "asks": "Swordsworn Cavalier",
+   "are": [
+    "Another Knight entered the battlefield under your control this turn"
+   ]
+  },
+  {
+   "perm": "Clone",
+   "final": {
+    "abilities": [
+     "First strike"
+    ]
+   }
+  }
+ ]
+}

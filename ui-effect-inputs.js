@@ -55,18 +55,18 @@ function setXValue(permId, rawValue) {
 
 /* Toggle for a spell's optional additional cost ("Kicked", "Bargained", "Mayhem cost paid").
    A spell with two cast conditions (Cankerous Thirst: "{B} spent", "{G} spent") gets two. */
-function renderAdditionalCostToggle(perm) {
-  const button = (slot) => {
+function renderAdditionalCostToggle(perm, questions) {
+  const button = ({ slot, label: words }) => {
     const suffix = slot > 1 ? String(slot) : '';
     const paid = !!perm['additionalCostPaid' + suffix];
     // ("Opponent #2 does", Orzhov Advokist: the second of the controller's opponents, by name.)
-    const label = perm['additionalCostLabel' + suffix].replace(/^Opponent #(\d)/, (m, n) => (Battlefield.players.filter(p => p.id !== perm.controller)[n - 1] || { name: m }).name);
+    const label = words.replace(/^Opponent #(\d)/, (m, n) => (Battlefield.players.filter(p => p.id !== perm.controller)[n - 1] || { name: m }).name);
     return `<button class="ts-action-btn configure mutate-btn${paid ? ' mutate-active' : ''}"
             onclick="event.stopPropagation(); toggleAdditionalCostPaid('${perm.id}', ${slot})"
             title="${perm.isSpell || perm.isManualEffect ? 'Whether this was true when the spell or ability resolved' : 'Whether this is true of the permanent right now'}">${escapeHtml(label)}: ${paid ? 'Yes' : 'No'}</button>`;
   };
   return `<div class="cda-counter-row" onclick="event.stopPropagation()">
-    ${[1, 2, 3, 4, 5, 6].filter(n => perm['additionalCostLabel' + (n > 1 ? n : '')]).map(button).join('')}
+    ${questions.map(button).join('')}
   </div>`;
 }
 

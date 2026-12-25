@@ -1,0 +1,45 @@
+{
+ "name": "Anger put into the graveyard after Sudden Spoiling: the creature has haste",
+ "notes": "The other order.",
+ "steps": [
+  {
+   "add": "Mountain",
+   "as": "m"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Sudden Spoiling",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@s",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Anger"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Haste"
+    ],
+    "power": 0,
+    "toughness": 2
+   }
+  }
+ ]
+}

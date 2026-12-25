@@ -1,0 +1,117 @@
+{
+ "name": "Wick's Patrol, Stubborn Burrowfiend and Ursine Monstrosity count what their own ability milled",
+ "notes": "Each is fired with an empty graveyard, then the milled cards are put there: greatest mana value 4 (Hill Giant), then one creature card, then two card types (creature, instant) for the last fired.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "add": "Wick's Patrol",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@f",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Hill Giant"
+   ]
+  },
+  {
+   "add": "Stubborn Burrowfiend",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "g"
+  },
+  {
+   "call": [
+    "removeFromGraveyard",
+    "p1",
+    0
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Ursine Monstrosity",
+   "as": "u"
+  },
+  {
+   "fire": "@u",
+   "trigger": 1,
+   "as": "h"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 2,
+    "toughness": 0
+   }
+  },
+  {
+   "perm": "Stubborn Burrowfiend",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Ursine Monstrosity",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  }
+ ]
+}

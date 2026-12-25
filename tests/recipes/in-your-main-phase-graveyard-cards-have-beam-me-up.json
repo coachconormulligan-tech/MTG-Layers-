@@ -1,0 +1,46 @@
+{
+ "name": "Scotty, Miracle Worker with Yes: Shock has beam me up {R}",
+ "notes": "The other half of a-main-phase-is-asked.",
+ "steps": [
+  {
+   "add": "Scotty, Miracle Worker",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@s",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "conditional": "Scotty, Miracle Worker",
+   "lines": {
+    "During your main phase, each card": true
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Shock",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Beam me up {R}"
+     ]
+    }
+   }
+  }
+ ]
+}

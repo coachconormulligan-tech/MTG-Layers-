@@ -2324,6 +2324,14 @@ function parseCardEffects(permanent, card, opts = {}) {
   // handle it; "During your turn, as long as [X], …" reads "As long as it is your turn and [X], …". "During your turn, <A>. During
   // turns other than yours, <B>." (Angry Mob) is two conditions, so two lines: a condition belongs to every effect of its line.
   oracle = oracle.replace(/^(During your turn,[^.\n]*\.)[ \t]+(?=During turns other than yours,)/gim, '$1\n');
+  // "During your main phase, each card in your graveyard has …" (Scotty, Miracle Worker), "During your end step, Warrior tokens you control have …"
+  // (Zurgo, Thunder's Decree): the board shows whose turn it is, and the phase or step is asked (Conor, 2026-12-25).
+  if (!permanent.isSpell && !permanent.isManualEffect) {
+    oracle = oracle.replace(/^During your ((?:(?:pre|post)combat )?main phase|upkeep|draw step|combat(?: phase)?|end step), (?!you\b|players?\b)(?=[^.\n"]*?\b(?:has|have|gets?|is|are|can't|loses?)\b)/gim, (whole, when) => {
+      const w = when.toLowerCase(), token = _askStatic(`It is ${/main/.test(w) ? 'a ' : /^combat$/.test(w) ? '' : 'the '}${w}`);
+      return token ? `As long as it is your turn and ${token}, ` : whole;
+    });
+  }
   oracle = oracle.replace(/^During your turn,\s*as long as\s+/gim, 'As long as it is your turn and ');
   oracle = oracle.replace(/^During your turn,\s*/gim, 'As long as it is your turn, ');
   oracle = oracle.replace(/^During turns other than yours,\s*/gim, 'As long as it is not your turn, ');

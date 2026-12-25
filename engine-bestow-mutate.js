@@ -343,7 +343,8 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
 
     // A copy: read as the copied card, with the picks made on its effects.
     if (state.copied) {
-      const { effects: read, conditions } = _readCopied(perm, state.copied, textOf(state));
+      const { effects: read, conditions, view } = _readCopied(perm, state.copied, textOf(state));
+      state.changedQuestions = _questionsOn(view);
       if (textOf(state) !== state.copied.oracleText) _setChangedLines(state, partOf(state), textOf(state), conditions,
         _copiedLevels({ ...state.copied, oracleText: textOf(state) }, _abilityLines(textOf(state))), null, false);
       const pick = _carryCopyPicks(readBefore(id, true), read) ? null : removedTargetIds.get(id);
@@ -381,16 +382,21 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
       return Object.assign(view, during, { oracleText: t });
     };
     let newEffects;
-    const wasChosen = TypeCatalog.chosenType;
+    const asked = {}, wasChosen = TypeCatalog.chosenType;
     TypeCatalog.chosenType = perm.chosenCreatureType || null;
     try {
-      if (foreign) Object.assign(perm, during);
+      // (What another's text asks is that text's own question, none of the card's.)
+      if (foreign) { for (const k of Object.keys(perm)) if (/^additionalCostLabel\d*$/.test(k)) { asked[k] = perm[k]; delete perm[k]; } Object.assign(perm, during); }
       const view = foreign ? perm : viewOf(text), written = foreign ? text : _stripReminderText(Battlefield._writeChoices(perm, text));
       // A copy of a Saga reads its chapters as a Saga's, gated by its own lore counters.
       newEffects = parseCardEffects(view, fakeCard, { isSaga });
       _setChangedLines(state, part, text, view._conditionalAbilityConditions || new Map(), levels, view._cdaAbilities, true);
-      if (written !== text) newEffects = parseCardEffects(viewOf(written), { ...fakeCard, oracle_text: written }, { isSaga });
-    } finally { if (foreign) Object.assign(perm, own); TypeCatalog.chosenType = wasChosen; }
+      const last = written !== text ? viewOf(written) : view;
+      if (last !== view) newEffects = parseCardEffects(last, { ...fakeCard, oracle_text: written }, { isSaga });
+      state.changedQuestions = _questionsOn(last);
+    } finally {
+      if (foreign) { for (const k of Object.keys(perm)) if (/^additionalCostLabel\d*$/.test(k)) delete perm[k]; Object.assign(perm, own, asked); }
+      TypeCatalog.chosenType = wasChosen; }
     // Its own text, with other words: the modes and targets picked are still picked. (Another's text box has only what the permanent is attached to.)
     let carried = false;
     if (!foreign) {

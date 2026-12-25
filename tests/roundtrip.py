@@ -41,6 +41,7 @@ restored. A difference is a finding:
   rt-lost     the object is not on the restored board
   rt-pick-dropped  a target or other pick is gone, or other, after X was typed again or a choice was made again
   rt-turned   turned face down and up again, without a save, it is not what it was (a choice made as it entered no longer used)
+  rt-graveyard  what a card does from the graveyard (Anger) has another place in timestamp order
   rt-alone    the card alone on the board is not what it is beside a card whose effect reaches nothing
   rt-stolen-back  taken by another player and given back, it is not what it was (who "you" is in its lists)
   rt-stolen-source  fired by a player who took the card, an ability is not what it is fired from that player's own card

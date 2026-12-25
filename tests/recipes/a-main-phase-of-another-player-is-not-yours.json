@@ -1,0 +1,52 @@
+{
+ "name": "Scotty, Miracle Worker with Yes on another player's turn: no beam me up",
+ "notes": "The turn is still read off the board.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Scotty, Miracle Worker",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@s",
+    true,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "zoneCard": {
+    "name": "Shock",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Beam me up {R}"
+     ]
+    }
+   }
+  }
+ ]
+}

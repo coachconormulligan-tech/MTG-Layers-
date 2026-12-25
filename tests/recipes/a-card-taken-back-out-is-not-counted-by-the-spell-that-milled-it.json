@@ -1,0 +1,52 @@
+{
+ "name": "Drown in Filth: a land taken out of the graveyard again is not counted",
+ "notes": "A card put there by mistake, or one the spell itself returns, is not in the graveyard as it counts.",
+ "steps": [
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Drown in Filth",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  },
+  {
+   "call": [
+    "removeFromGraveyard",
+    "p1",
+    0
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  }
+ ]
+}

@@ -157,6 +157,7 @@ function snapshotState(state) {
     attackingPlayerId: state.attackingPlayerId || null,
     blockingId: state.blockingId || null,
     pairedWith: state.pairedWith || null,
+    changedQuestions: state.changedQuestions || null,
     ringBearerOf: state.ringBearerOf || null,
     turnMarks: state.turnMarks || null,
     permId: state.permId,
@@ -382,13 +383,27 @@ const _TYPED_BY_HAND_FIRST = [
   [/\bpoison counters?\b/i, /\bpoison(?:ed)?\b/i], [/\bexperience counters?\b/i, /\bexperience\b/i],
   [/\bbecomes? the monarch\b/i, /\bmonarch\b/i], [/\btakes? the initiative\b/i, /\binitiative\b/i], [/\bascend\b/i, /\bcity's blessing\b/i],
 ];
+/* And for the graveyards ("Mill four cards, then that creature gets -1/-1 … for each land card in your graveyard", "Discard a card: … if there are
+   four or more creature cards in your graveyard"): the cards it puts there are put there by the player, after casting (Conor, 2026-12-25: they
+   count; Battlefield._noteGraveyards). */
+const _FILLED_BY_HAND_FIRST = [
+  [/\b(?:mills?|surveils?|discards?|dredges?|manifests? dread|explores?|connives?|learns?|sacrifices?|destroys?|into (?:your|their|its owner's|that player's|his or her|an?) graveyards?)\b/i, /\bgraveyards?\b/i],
+];
 function _byHandFirst(kinds, text) {
   // (A trigger's own condition, "Whenever you draw a card, …", does nothing.)
-  const t = String(text || '').replace(/^\s*(?:when(?:ever)?|at)\b[^,]*,/i, '');
+  const t = _stripAbilityWord(String(text || '')).replace(/^\s*(?:when(?:ever)?|at)\b[^,]*,/i, '');
   return kinds.some(([done, about]) => { const m = t.match(done); return !!m && about.test(t.slice(m.index + m[0].length)); });
 }
 function _wordsResolved(src) {
   return !src ? '' : src.isManualEffect ? src.abilityFullText || '' : _stripReminderText(src.oracleText || '');
+}
+/* The same without the modes of a modal spell that were not picked. (A mode with no effect on the board, "Target player mills three cards", is not
+   known to be picked: it may have been when the spell has more than one mode.) */
+function _wordsCarriedOut(src) {
+  const text = _wordsResolved(src), modes = (src && src.isModalSpell && src.modalModeTexts) || [];
+  const of = (i) => Battlefield.effects.filter(e => e.sourceId === src.id && e.modalModeIndex === i);
+  const picked = (i) => of(i).length ? of(i).some(e => !e.disabled) : src.modalMaxActive !== 1;
+  return modes.reduce((t, mode, i) => picked(i) ? t : t.replace(mode, ''), text);
 }
 function _readsOnce(effect) {
   const cond = effect.asLongAsCondition;

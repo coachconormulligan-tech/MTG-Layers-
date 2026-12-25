@@ -19,6 +19,10 @@ const COPY_PICK_FIELDS = ['_targetOpponentPlayerId', '_targetPlayerId', '_enchan
 const COPY_LINE_NOTES = new Set(['_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
 /* What the parser writes on the permanent whose text it reads. */
 const _isParserNote = (k) => PARSER_PERM_FLAGS.has(k) || /^additionalCostLabel\d*$/.test(k);
+/* What the parser found to ask with Yes / No on a permanent (or a view of it): [{ slot, label }]. */
+function _questionsOn(perm) {
+  return Array.from({ length: MAX_BRANCH_TOGGLES }, (_, i) => ({ slot: i + 1, label: perm['additionalCostLabel' + (i ? i + 1 : '')] })).filter(q => q.label);
+}
 const _isCopyFlag = (k) => (PARSER_PERM_FLAGS.has(k) && !COPY_LINE_NOTES.has(k)) || /^additionalCostLabel\d*$/.test(k);
 
 /* Choices and levels. The copied card's "as this enters, choose …" is asked of the copy, never copied (CR 707.6), and its Class, leveler

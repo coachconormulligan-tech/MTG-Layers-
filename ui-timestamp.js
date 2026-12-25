@@ -144,7 +144,7 @@ function renderTimestampPanel() {
       </div>
       ${pickers ? pickers.inputs : ''}
       ${p.hasXValue && !p.isFaceDown ? renderXValueInput(p) : ''}
-      ${p.additionalCostLabel ? renderAdditionalCostToggle(p) : ''}
+      ${(asked => asked.length ? renderAdditionalCostToggle(p, asked) : '')(Battlefield.questionsOf(p.id, finalStates.get(p.id)))}
       ${holder ? _choiceInputsHtml(p) + (holder !== p ? _choiceInputsHtml(holder) : '') : ''}
       ${p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length > 0 ? renderModalModeToggles(p.id) : ''}
       ${_manualTapNoteHtml(p)}

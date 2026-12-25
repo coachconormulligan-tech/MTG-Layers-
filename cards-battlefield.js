@@ -1908,8 +1908,17 @@ const Battlefield = {
   /* The newest thing on the board, when it is a spell or fired ability that has the player change a value first ("Draw a card for each … . Then …"),
      reads the players as they are now (_TYPED_BY_HAND_FIRST, engine-helpers.js). */
   _notePlayers() {
-    const last = this.permanents.reduce((a, p) => !a || p.timestamp > a.timestamp ? p : a, null);
-    if (last && last._firedAtPlayers && _byHandFirst(_TYPED_BY_HAND_FIRST, _wordsResolved(last))) last._firedAtPlayers = _snapshotPlayers();
+    const last = this._newestRow();
+    if (last && last._firedAtPlayers && _byHandFirst(_TYPED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtPlayers = _snapshotPlayers();
+  },
+  /* The same for one that puts cards into a graveyard first ("Mill four cards, then …"; _FILLED_BY_HAND_FIRST). */
+  _noteGraveyards() {
+    const last = this._newestRow();
+    if (last && last._firedAtGraveyards && _byHandFirst(_FILLED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtGraveyards = _snapshotGraveyards();
+  },
+  // (Not what a card works from the graveyard it was just put into, Anger, nor an emblem: those come with what the spell does.)
+  _newestRow() {
+    return this.permanents.reduce((a, p) => !p.isEmblem && (!a || p.timestamp > a.timestamp) ? p : a, null);
   },
 
   updateGameState(key, value) {
@@ -2135,12 +2144,20 @@ const Battlefield = {
     });
   },
 
+  /* What a row asks with Yes / No: [{ slot, label }], in the words the text has now ("Another Goblin entered …" once Knight reads Goblin; Conor,
+     2026-12-25). */
+  questionsOf(permId, state = this.getAllFinalStates().get(permId)) {
+    const perm = this.getPermById(permId);
+    return perm ? (state && state.changedQuestions) || _questionsOn(perm) : [];
+  },
+
   /* Whether a spell's optional additional cost (kicker, bargain, …) was paid. The parsed effects read it live through their conditions, so
      nothing is re-parsed. slot 2 is the second toggle of a spell with two cast conditions (Cankerous Thirst: {B} spent, {G} spent). */
   setAdditionalCostPaid(permId, paid, slot = 1) {
     const perm = this.getPermById(permId);
     const suffix = slot > 1 ? String(slot) : '';
-    if (!perm || !perm['additionalCostLabel' + suffix]) return;
+    // (As a board is opened, the text box it was asked by may not be exchanged yet: Deadpool.)
+    if (!perm || (!perm['additionalCostLabel' + suffix] && !this._restoringBoard && !this.questionsOf(permId).some(q => q.slot === slot))) return;
     perm['additionalCostPaid' + suffix] = !!paid;
     this._invalidate();
     // (Not kicked, Divine Resilience has one target: the first picked.)
@@ -3734,6 +3751,8 @@ const Battlefield = {
     if (!player.graveyard) player.graveyard = [];
     player.graveyard.push(card);
     player.gameState.graveyardCount = player.graveyard.length;
+    this._noteGraveyards();
+    this._syncGraveyardSources();
     this.evaluate();
   },
 
@@ -3743,6 +3762,8 @@ const Battlefield = {
     if (!player || !player.graveyard) return;
     player.graveyard.splice(index, 1);
     player.gameState.graveyardCount = player.graveyard.length;
+    this._noteGraveyards();
+    this._syncGraveyardSources();
     this.evaluate();
   },
 
@@ -4330,6 +4351,37 @@ const Battlefield = {
      have haste" — Anger, Brawn, Wonder, Filth, Valor; Riftstone Portal) works from there (CR 113.6b): each such card has a source of its own,
      like an emblem's (no permanent, never a target or counted; isGraveyardSource), controlled by the graveyard's owner, made from those
      lines alone and kept in step with the graveyards. Its timestamp is when it was put there (CR 613.7d). Not saved: a restore rebuilds them. */
+  _graveyardTimestamps(pl) {
+    const at = {};
+    (pl.graveyard || []).forEach((card, i) => {
+      const source = this._gySources && this.getPermById(this._gySources.get(card));
+      if (source && at[i] === undefined && (pl.graveyard || []).indexOf(card) === i) at[i] = source.timestamp;
+    });
+    return Object.keys(at).length ? at : undefined;
+  },
+
+  /* The board opened again: each of them where it was in timestamp order, on the lists too. One with no time saved (an older board) is the newest. */
+  _restoreGraveyardSources(data) {
+    this._syncGraveyardSources();
+    let last = Math.max(0, ...this.permanents.filter(p => !p.isGraveyardSource).map(p => p.timestamp || 0), ...this.effects.map(e => e.timestamp || 0));
+    for (const [card, id] of this._gySources) {
+      const source = this.getPermById(id), pl = source && this.getPlayer(source.owner);
+      if (!pl) continue;
+      const saved = ((data.players || []).find(x => x.id === pl.id) || {}).graveyardTimestamps || {};
+      const ts = source.timestamp = saved[pl.graveyard.indexOf(card)] || ++last;
+      const own = this.effects.filter(e => e.sourceId === id);
+      for (const e of own) e.timestamp = ts;
+      const later = (p) => !!p && p !== source && p.timestamp > ts;
+      const putBefore = (list, mine, isLater) => {
+        const rest = list.filter(x => !mine.includes(x)), at = rest.findIndex(isLater);
+        return at < 0 ? [...rest, ...mine] : [...rest.slice(0, at), ...mine, ...rest.slice(at)];
+      };
+      this.effects = putBefore(this.effects, own, e => later(this.getPermById(e.sourceId)));
+      this.permanents = putBefore(this.permanents, [source], later);
+    }
+    this._invalidate();
+  },
+
   _syncGraveyardSources() {
     if (!this._gySources) this._gySources = new Map();   // card object → source id
     const live = new Set();
@@ -4974,6 +5026,8 @@ const Battlefield = {
       // (linkedPermId: the commander's permanent when put onto the battlefield from the command zone; translated through idMap on restore.)
       commanders: (pl.commanders || []).map(c => ({ card: c.card, castCount: c.castCount || 0, linkedPermId: c.linkedPermId || null })),
       graveyard: (pl.graveyard || []).slice(),
+      // When each card that works from there (Anger) was put there, by its place: its effects keep that place in timestamp order.
+      graveyardTimestamps: this._graveyardTimestamps(pl),
       libraryTop: pl.libraryTop || null,
       // (id and timestamp: an ability fired from the emblem names it as its source, and its effects keep their place in timestamp order.)
       emblems: (pl.emblems || []).map(em => {
@@ -5075,6 +5129,7 @@ const Battlefield = {
       if (r.additionalCostPaid && !np.additionalCostLabel && /^Max speed [\u2014—]/im.test(text || '')) {
         const pl = this.getPlayer(r.controller || r.owner);
         if (pl) pl.gameState.hasMaxSpeed = true;
+        np.additionalCostPaid = false;
       }
     };
 
@@ -5511,6 +5566,7 @@ const Battlefield = {
     this.activePlayerId = this.getPlayer(savedActive) ? savedActive : this.players[0].id;
     this.inspectedId = (data.inspectedId && idMap[data.inspectedId]) ? idMap[data.inspectedId] : null;
     // Recompute nextTimestamp above all restored timestamps, effects' included: a re-targeted aura's effect can carry a higher one than any permanent.
+    this._restoreGraveyardSources(data);
     let maxTs = 0;
     for (const p of this.permanents) if ((p.timestamp || 0) > maxTs) maxTs = p.timestamp;
     for (const e of this.effects) if ((e.timestamp || 0) > maxTs) maxTs = e.timestamp;

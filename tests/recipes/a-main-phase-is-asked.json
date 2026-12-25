@@ -1,0 +1,44 @@
+{
+ "name": "Scotty, Miracle Worker asks whether it is a main phase, and starts at No",
+ "notes": "Conor, 2026-12-25: 'During your main phase, each card in your graveyard has beam me up' always showed. The board shows whose turn it is, not the phase.",
+ "steps": [
+  {
+   "add": "Scotty, Miracle Worker",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "asks": "Scotty, Miracle Worker",
+   "are": [
+    "It is a main phase"
+   ]
+  },
+  {
+   "conditional": "Scotty, Miracle Worker",
+   "lines": {
+    "During your main phase, each card": false
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Shock",
+    "zone": "graveyard"
+   },
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Beam me up {R}"
+     ]
+    }
+   }
+  }
+ ]
+}

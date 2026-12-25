@@ -3373,7 +3373,9 @@ function outcomeFace(card, faceIndex) {
       }
       if (fired || e.firedOnly) continue;
       put(without); judge.before = seen();
-      put(W); judge('static', m[0], null);
+      // (What its row asks is answered Yes: Scotty's main phase.)
+      const asked = put(W); for (const q of Battlefield.questionsOf(asked.id)) Battlefield.setAdditionalCostPaid(asked.id, true, q.slot);
+      judge('static', m[0], null);
     }
   } catch (err) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'outcome', verdict: 'error', msg: String(err && err.message) }] }); }
   finally { witnessBoard = false; }
@@ -3531,6 +3533,67 @@ function quotedFace(card, faceIndex) {
    (Commander Mustard's grant worked unfired; Liquimetal Torque's stood in the timestamp list reaching nobody; Gollum's Bite tempted you as it was
    cast, by the ability it has in the graveyard). And one ability is given once to one subject, not by two readers (Vronos). */
 const INERT_MARKS = ['_isAttachTracker', '_isAttachHolder', '_attachMarker', '_phaseMarker', '_faceMarker', '_tapMarker'];
+/* A spell or fired ability that has cards put into a graveyard and then reads one ("Mill four cards, then that creature gets -1/-1 … for each land card in
+   your graveyard") counts the cards put there after it was cast, as the player puts them there by hand: the board must be the one it makes when cast on
+   that graveyard. Any other keeps the graveyard it was cast into. Whether it fills one is read here off its own words, a trigger's condition left out.
+   (A modal spell's modes are not judged: the site does not know whether a mode of no effect was picked.) */
+const GY_FILLERS = /\b(?:mill|surveil|discard|dredge|manifest dread|explore|connive|learn|sacrifice|destroy|put[^.]*? into [^.]*?graveyard)s?\b/i;
+const GY_ADDED = [['Creature \u2014 Goblin', 3], ['Creature \u2014 Elf', 5], ['Basic Land \u2014 Forest', 0], ['Instant \u2014 Lesson', 1], ['Sorcery', 2], ['Artifact', 4], ['Enchantment', 3], ['Creature \u2014 Zombie', 6]]
+  .map(([type_line, cmc], i) => ({ name: 'Sweep Milled ' + i, layout: 'normal', type_line, oracle_text: '', mana_cost: cmc ? `{${cmc}}` : '', cmc, colors: [], color_identity: [], keywords: [], ...(/Creature/.test(type_line) ? { power: '2', toughness: '2' } : {}) }));
+function graveyardFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (!/\bgraveyards?\b/i.test(W) || /^\s*\u2022/m.test(W)) return out;
+  const isSpell = /\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '');
+  const look = (srcId) => { Battlefield._invalidate(); return boardSig(srcId) + JSON.stringify(GY_ADDED.map(c => (computeZoneCardState(c, 'graveyard', 'player_0') || { final: {} }).final.abilities)); };
+  const judge = (ctx, text, row, srcId) => {
+    if (!row || !row._firedAtGraveyards) return;
+    answerAndPick(row);
+    const said = _stripAbilityWord(text).replace(/^\s*(?:when(?:ever)?|at)\b[^,]*,/i, ''), m = GY_FILLERS.exec(said);
+    const fills = !!m && /\bgraveyards?\b/i.test(said.slice(m.index + m[0].length));
+    const before = look(srcId), kept = JSON.stringify(row._firedAtGraveyards);
+    for (const pl of Battlefield.players) for (const c of GY_ADDED) Battlefield.addToGraveyard(pl.id, JSON.parse(JSON.stringify(c)));
+    const after = look(srcId), follows = JSON.stringify(row._firedAtGraveyards) !== kept;
+    row._firedAtGraveyards = _snapshotGraveyards();
+    const cast = look(srcId), shows = cast !== before;
+    const bad = fills && after !== cast ? 'the cards it put there are not counted' : !fills && follows ? 'cards put there later are counted' : '';
+    out.push({ ctx, text: text.trim(), rows: [{ k: 'milled', what: fills ? m[0] : 'nothing put there', verdict: bad ? (fills ? 'nobody' : 'elsewhere') : fills && !shows ? 'inert' : 'ok', hit: bad }] });
+  };
+  witnessBoard = true;
+  try {
+    const c = addCard(withOracle(card, faceIndex, W), faceIndex, isSpell);
+    if (isSpell) { judge('spell', W, c, c.id); return out; }
+    const states = Battlefield.getAllFinalStates(), abs = (states.get(c.id) || {}).abilities || [];
+    const fire = [...Battlefield.extractTriggeredAbilities(abs).map(x => ['trigger', x]), ...Battlefield.extractActivatedAbilities(abs).map(x => ['activated', x])];
+    fire.forEach(([kind, ab], n) => {
+      if (!/\bgraveyards?\b/i.test(ab.effectText || '') || (ab.options && ab.options.length > 1)) return;
+      const src = n ? addCard(withOracle(card, faceIndex, W), faceIndex, false) : c;
+      fireAbility(src, ab, kind, ab.effectText, Battlefield.getAllFinalStates(), null, (p) => judge(kind, ab.fullText || ab.effectText, p, src.id));
+    });
+  } catch (e) { out.push({ ctx: 'card', text: W, rows: [{ k: 'error', what: 'milled', verdict: 'error', msg: String(e && e.message) }] }); }
+  finally { witnessBoard = false; }
+  return out;
+}
+/* "During your main phase, …", "During your end step, …": the board shows whose turn it is and not the phase, so a static line under one asks, does nothing
+   until the answer is Yes, and nothing on another player's turn. */
+function phaseFace(card, faceIndex) {
+  const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [];
+  if (/\b(?:instant|sorcery)\b/i.test(face.type_line || card.type_line || '')) return out;
+  const lines = W.split('\n').filter(l => /^(?:[A-Z][\w' ]* \u2014 )?During your (?!turn\b)[a-z ]*\b(?:phase|step|upkeep|combat), (?!you\b|players?\b)/i.test(l) && !/\brandom\b/.test(l));
+  for (const line of lines) {
+    try {
+      const p = addCard(withOracle(card, faceIndex, line), faceIndex, false), own = Battlefield.effects.filter(e => e.sourceId === p.id);
+      const holds = () => { Battlefield._invalidate(); const st = Battlefield.getAllFinalStates(); return own.some(e => !e.asLongAsCondition || e.asLongAsCondition(st.get(p.id), st)); };
+      const asks = Battlefield.questionsOf(p.id).length, no = holds();
+      for (const q of Battlefield.questionsOf(p.id)) Battlefield.setAdditionalCostPaid(p.id, true, q.slot);
+      const yes = holds();
+      Battlefield.setTurnPlayer(Battlefield.addPlayer('Sweep Other').id);
+      const theirs = holds();
+      const bad = !own.length ? '' : !asks ? 'the phase is not asked' : no ? 'it applies with the answer No' : !yes ? 'it does not apply with the answer Yes' : theirs ? "it applies on another player's turn" : '';
+      out.push({ ctx: 'static', text: line, rows: [{ k: 'phase', what: line.slice(0, line.indexOf(',')), verdict: bad ? 'nobody' : own.length ? 'ok' : 'inert', hit: bad }] });
+    } catch (e) { out.push({ ctx: 'card', text: line, rows: [{ k: 'error', what: 'phase', verdict: 'error', msg: String(e && e.message) }] }); }
+  }
+  return out;
+}
 function unfiredFace(card, faceIndex) {
   const face = _resolveCardFace(card, faceIndex), W = _stripReminderText(face.oracle_text || ''), out = [], tl = face.type_line || card.type_line || '';
   if (!W.trim() || /\b(?:Stickers|Saga|Class)\b/.test(tl) || /^(?:LEVEL|STATION|\d+\+ \|)/m.test(W)) return out;
@@ -5453,6 +5516,7 @@ function countsFace(card, faceIndex) {
       const taken = takenFace(card, fi); if (taken.length) rec.subject = (rec.subject || []).concat(taken);
       const though = asThoughFace(card, fi); if (though.length) rec.subject = (rec.subject || []).concat(though);
       const after = laterFace(card, fi); if (after.length) rec.subject = (rec.subject || []).concat(after);
+      const milled = graveyardFace(card, fi).concat(phaseFace(card, fi)); if (milled.length) rec.subject = (rec.subject || []).concat(milled);
       const sag = sagaFace(card, fi); if (sag.length) rec.subject = (rec.subject || []).concat(sag);
       const ring = ringFace(card, fi); if (ring.length) rec.subject = (rec.subject || []).concat(ring);
       const chosen = choiceFace(card, fi); if (chosen.length) rec.subject = (rec.subject || []).concat(chosen);
