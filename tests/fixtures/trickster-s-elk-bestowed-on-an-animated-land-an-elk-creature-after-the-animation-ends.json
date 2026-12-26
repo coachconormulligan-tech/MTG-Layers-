@@ -1,0 +1,615 @@
+{
+ "name": "Trickster's Elk bestowed on an animated land: an Elk creature after the animation ends",
+ "notes": "Ruling on Trickster's Elk.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Mutavault",
+    "as": "vault"
+   },
+   {
+    "fire": "@vault",
+    "activated": 1,
+    "as": "awake"
+   },
+   {
+    "add": "Trickster's Elk",
+    "as": "te"
+   },
+   {
+    "call": [
+     "applyBestow",
+     "@te",
+     "@vault"
+    ]
+   },
+   {
+    "call": [
+     "removePermanent",
+     "@awake"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Mutavault",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Elk"
+    ],
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "064a2fe8-0867-420f-b35c-71c3231a73ed",
+     "oracle_id": "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b",
+     "multiverse_ids": [],
+     "resource_id": "B057BD9146D2F5C302886BF054B6BF4F482ACC7942EADA7DBA4C6FEE8A2B3F15",
+     "mtgo_id": 157302,
+     "tcgplayer_id": 727696,
+     "cardmarket_id": 920274,
+     "name": "Mutavault",
+     "flavor_name": "Galactic Menagerie",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/064a2fe8-0867-420f-b35c-71c3231a73ed",
+     "scryfall_uri": "https://scryfall.com/card/trc/542/mutavault?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-29T13:44:28Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.jpg?1793281468",
+      "normal": "https://cards.scryfall.io/normal/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.jpg?1793281468",
+      "large": "https://cards.scryfall.io/large/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.jpg?1793281468",
+      "png": "https://cards.scryfall.io/png/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.png?1793281468",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.jpg?1793281468",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.jpg?1793281468",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.webp?1793281468",
+      "grid": "https://cards.scryfall.io/grid/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.webp?1793281468",
+      "display": "https://cards.scryfall.io/display/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.webp?1793281468",
+      "art": "https://cards.scryfall.io/art/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.webp?1793281468",
+      "crop": "https://cards.scryfall.io/crop/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.webp?1793281468",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/6/064a2fe8-0867-420f-b35c-71c3231a73ed.jpg?1793281468"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land",
+     "oracle_text": "{T}: Add {C}.\n{1}: This land becomes a 2/2 creature with all creature types until end of turn. It's still a land.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "produced_mana": [
+      "C"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set": "trc",
+     "set_name": "Star Trek Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/064a2fe8-0867-420f-b35c-71c3231a73ed/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b&unique=prints",
+     "collector_number": "542",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Menageries are always capturing humans and then turning them back over to Starfleet. We'll be in and out. No biggie.\"\n—Lieutenant junior grade Beckett Mariner",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Pace Wilder",
+     "artist_ids": [
+      "bcbb825f-cf39-4b6e-8298-62b278fe0c12"
+     ],
+     "illustration_id": "110e8f2b-74c8-469a-b2be-0beeb303d761",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 1888,
+     "preview": {
+      "source": "Good Luck High Five",
+      "source_uri": "https://www.youtube.com/watch?v=io9Eaz6kBP0",
+      "previewed_at": "2026-10-29"
+     },
+     "prices": {
+      "usd": "0.50",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.48",
+      "eur_foil": null,
+      "tix": "0.20"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMutavault",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMutavault",
+      "edhrec": "https://edhrec.com/route/?cc=Mutavault"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F727696%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=920274&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/157302?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "812af562-853a-48a3-b428-ad891c54be5c",
+     "oracle_id": "5bca05c1-1c0a-45f4-aa20-69f68b99cd7e",
+     "multiverse_ids": [
+      662327
+     ],
+     "mtgo_id": 126367,
+     "arena_id": 91025,
+     "tcgplayer_id": 552281,
+     "cardmarket_id": 771202,
+     "name": "Trickster's Elk",
+     "lang": "en",
+     "released_at": "2024-06-14",
+     "uri": "https://api.scryfall.com/cards/812af562-853a-48a3-b428-ad891c54be5c",
+     "scryfall_uri": "https://scryfall.com/card/mh3/175/tricksters-elk?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:54:15Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "normal": "https://cards.scryfall.io/normal/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "large": "https://cards.scryfall.io/large/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "png": "https://cards.scryfall.io/png/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.png?1783911255",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "grid": "https://cards.scryfall.io/grid/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "display": "https://cards.scryfall.io/display/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "art": "https://cards.scryfall.io/art/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "crop": "https://cards.scryfall.io/crop/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255"
+     },
+     "mana_cost": "{2}{G}",
+     "cmc": 3,
+     "type_line": "Enchantment Creature — Elk",
+     "oracle_text": "Bestow {1}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nEnchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Bestow"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set": "mh3",
+     "set_name": "Modern Horizons 3",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh3&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh3?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/812af562-853a-48a3-b428-ad891c54be5c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5bca05c1-1c0a-45f4-aa20-69f68b99cd7e&unique=prints",
+     "collector_number": "175",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"Wait. Is *that* one Dad?\"\n—Rowan Kenrith, to Will",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Karl Kopinski",
+     "artist_ids": [
+      "0fad2c48-a56e-4a0b-b512-224f6f238f20"
+     ],
+     "illustration_id": "5002a04b-05a6-448b-b342-4138d827a100",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6359,
+     "prices": {
+      "usd": "0.30",
+      "usd_foil": "0.32",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.24",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=662327&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTrickster%2527s%2BElk",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTrickster%2527s%2BElk",
+      "edhrec": "https://edhrec.com/route/?cc=Trickster%27s+Elk"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F552281%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=771202&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/126367?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [
+   [
+    "perm_2",
+    "perm_1"
+   ]
+  ],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Mutavault",
+    "final": {
+     "name": "Mutavault",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land",
+      "Creature"
+     ],
+     "subtypes": [
+      "Elk"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "allAbilitiesRemoved": true,
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Trickster's Elk"
+     ],
+     "5": [
+      "Trickster's Elk"
+     ],
+     "6": [
+      "Trickster's Elk"
+     ],
+     "7b": [
+      "Trickster's Elk"
+     ]
+    }
+   },
+   {
+    "perm": "Trickster's Elk",
+    "final": {
+     "name": "Trickster's Elk",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Bestow {1}{G}",
+      "Enchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3.",
+      "Enchant creature"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Bestow (enchanting Mutavault)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Trickster's Elk"
+   ],
+   "5": [
+    "Trickster's Elk"
+   ],
+   "6": [
+    "Trickster's Elk"
+   ],
+   "7b": [
+    "Trickster's Elk"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Trickster's Elk",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "params": {
+     "addTypes": [
+      "Creature"
+     ],
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
+     "subtypes": [
+      "Elk"
+     ]
+    }
+   },
+   {
+    "source": "Trickster's Elk",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "targeted",
+    "params": {
+     "colors": [
+      "G"
+     ]
+    }
+   },
+   {
+    "source": "Trickster's Elk",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "params": {}
+   },
+   {
+    "source": "Trickster's Elk",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 3,
+     "toughness": 3
+    }
+   }
+  ]
+ }
+}

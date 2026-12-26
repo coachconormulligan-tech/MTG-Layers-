@@ -1,0 +1,55 @@
+{
+ "name": "Polymorphist's Jest: a God asleep as it is cast is no creature it reaches",
+ "notes": "CR 611.2c: the creatures are those there are as the spell resolves; Purphoros with too little devotion is none.",
+ "steps": [
+  {
+   "add": "Purphoros, God of the Forge",
+   "as": "god"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "bears"
+  },
+  {
+   "add": "Polymorphist's Jest",
+   "as": "jest",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@jest",
+    "player_0"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Purphoros, God of the Forge",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [],
+    "colors": [
+     "R"
+    ],
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [
+     "Frog"
+    ],
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "name": "Polymorphist's Jest: a God that falls asleep later is no creature and no Frog",
+ "notes": "CR 205.3d: a permanent that is no creature can't have a creature type. Rulings on Polymorphist's Jest and Turn to Frog.",
+ "steps": [
+  {
+   "add": "Purphoros, God of the Forge",
+   "as": "god"
+  },
+  {
+   "add": "Inferno Titan",
+   "as": "t1"
+  },
+  {
+   "add": "Inferno Titan",
+   "as": "t2"
+  },
+  {
+   "add": "Polymorphist's Jest",
+   "as": "jest",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@jest",
+    "player_0"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@t1"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@t2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Purphoros, God of the Forge",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [],
+    "colors": [
+     "U"
+    ]
+   }
+  }
+ ]
+}

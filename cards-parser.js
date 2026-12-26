@@ -4191,13 +4191,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     } else if (parsed.gainsAllCreatureTypes && (parsed.types.length > 0 || parsed.subtypes.length > 0)) {
       // "becomes a 2/2 creature with all creature types. It's still a land." (Mutavault): every creature type, and the card type it names
       // along with the one it keeps.
-      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _stCtx, `${filterText} are every creature type. ${desc}`);
+      // (The card type first: only a creature has creature types.)
       const allTypes = [...new Set([...parsed.types, ..._stKeepTypes])];
       const keeps = _stKeepTypes.length > 0;
       _stKeepTypes.length = 0;
       pushEff('4', keeps ? EFFECT_TYPE.ADD_TYPE : EFFECT_TYPE.SET_TYPE,
         keeps ? { types: allTypes, subtypes: parsed.subtypes } : { types: allTypes, subtypes: parsed.subtypes, keepSupertypes: true },
         _stCtx, `${filterText} are ${becomesText}. ${desc}`);
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, _stCtx, `${filterText} are every creature type. ${desc}`);
     } else if (parsed.gainsAllCreatureTypes) {
       // The standalone self/targeted "all creature types" parser above already emits the correctly-scoped effect for self subjects (e.g.
       // Undercover Skrull's compound "this creature gets +2/+2 and is all creature types"). Skip here to avoid a second effect built from
@@ -6718,8 +6719,9 @@ function parseCardEffects(permanent, card, opts = {}) {
           // Ashaya's Land type/Forest subtype). "Enchant permanent" + "loses all card types" replaces the full type line (Song of the Dryads).
           const useCreatureOnlySemantics = enchantTargetIsCreatureOnly && !hasLoseCardTypes
             && !isLandSubtype && extractedTypes.every(t => t === 'Creature');
+          // (It makes it a creature all the same, also once the crewing or animation that first did has ended: rulings on Kenrith's Transformation.)
           const params = useCreatureOnlySemantics
-            ? { subtypes: extractedSubtypes, replaceSubtypeCategory: 'creature', keepSupertypes: true, keepTypes: true }
+            ? { subtypes: extractedSubtypes, replaceSubtypeCategory: 'creature', keepSupertypes: true, keepTypes: true, addTypes: ['Creature'] }
             : { types: extractedTypes, subtypes: extractedSubtypes, keepSupertypes: true };
           pushEff('4', EFFECT_TYPE.SET_TYPE, params, _enchCtx,
             `Enchanted permanent becomes ${[...extractedTypes, ...extractedSubtypes].join(' ')}.`);

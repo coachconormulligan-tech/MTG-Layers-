@@ -397,6 +397,11 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
           const baseMatches = effect.appliesTo(baseState, allStates, ctrlForFilter, effect.sourceId);
           const currentMatches = effect.appliesTo(permState, allStates, ctrlForFilter, effect.sourceId);
           if (!baseMatches && !currentMatches) return false;
+          // (One printed a creature that was none as the spell was cast, a God asleep or a creature under Song of the Dryads: not of the group, CR 611.2c.)
+          if (baseMatches && !currentMatches) {
+            const src = Battlefield.getPermById(effect.sourceId), cast = src && src._castStates && src._castStates.get(permId);
+            if (cast && !effect.appliesTo(cast, src._castStates, ctrlForFilter, effect.sourceId)) return false;
+          }
           // Only the current state matches, so some effect changed the permanent: allow only if an effect with
           // an earlier timestamp that could change types/subtypes/colors applies to it (earlier spells count
           // too: Artificial Evolution changing creature types).

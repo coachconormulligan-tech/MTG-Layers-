@@ -15,6 +15,8 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
          the same creature, all picked in the order of the rows and in the opposite one.
   modes  How many modes each modal spell and trigger lets one choose, against its header as the probe reads it, with its
          "If …, choose both instead" met and not; and each mode of a trigger with several does what its words alone do.
+  ends   One effect ends while another holds: an Aura on a land that is no creature any more stays if its own words make it
+         one and falls off if not, saved boards too; and nothing has a creature type without being a creature.
 """
 import json
 import os

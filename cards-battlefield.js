@@ -3106,7 +3106,8 @@ const Battlefield = {
   setTarget(effectSourceId, targetPermId, moved) {
     this._invalidate();
     // Validate attachment restriction before setting target
-    if (targetPermId) {
+    // (Not on a saved board: what the Aura is on may be a creature only through the Aura itself, Darksteel Mutation on a land once animated.)
+    if (targetPermId && !this._restoringTargets) {
       const auraR = (_enchantOf(this.getPermById(effectSourceId), this.getAllFinalStates().get(effectSourceId)) || {}).types;
       const isEquipment = this.effects.some(e => e.sourceId === effectSourceId && e.requiresCreatureTarget);
 

@@ -1,0 +1,53 @@
+{
+ "name": "Darksteel Mutation: on a land that was animated it stays, also on a saved board",
+ "notes": "Ruling: the Aura makes what it enchants an artifact creature, whatever ends later. The saved board refused the target, as the land is no creature without the Aura.",
+ "steps": [
+  {
+   "add": "Mutavault",
+   "as": "vault"
+  },
+  {
+   "fire": "@vault",
+   "activated": 1,
+   "as": "awake"
+  },
+  {
+   "add": "Darksteel Mutation",
+   "as": "dm"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@dm",
+    "@vault"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@awake"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mutavault",
+   "final": {
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Insect"
+    ],
+    "power": 0,
+    "toughness": 1,
+    "abilities": [
+     "Indestructible"
+    ]
+   }
+  }
+ ]
+}

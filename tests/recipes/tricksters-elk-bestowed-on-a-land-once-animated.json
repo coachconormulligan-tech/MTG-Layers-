@@ -1,0 +1,49 @@
+{
+ "name": "Trickster's Elk bestowed on an animated land: an Elk creature after the animation ends",
+ "notes": "Ruling on Trickster's Elk.",
+ "steps": [
+  {
+   "add": "Mutavault",
+   "as": "vault"
+  },
+  {
+   "fire": "@vault",
+   "activated": 1,
+   "as": "awake"
+  },
+  {
+   "add": "Trickster's Elk",
+   "as": "te"
+  },
+  {
+   "call": [
+    "applyBestow",
+    "@te",
+    "@vault"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@awake"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mutavault",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Elk"
+    ],
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

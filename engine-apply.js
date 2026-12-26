@@ -212,6 +212,7 @@ function applyEffect(state, effect, context) {
         break;
       }
       if (P.gainsAllCreatureTypes) {
+        if (!['Creature', 'Kindred', 'Tribal'].some(t => state.types.includes(t))) break;   // (CR 205.3d)
         if (!state.isAllCreatureTypes) { state.isAllCreatureTypes = true; changes.push('Gained all creature types'); }
         // Every creature type is written into subtypes, so REMOVE_TYPE can strip one
         // (Werewolf Pack Leader's "isn't a Human") and filters need only `subtypes.includes`.
@@ -321,8 +322,11 @@ function applyEffect(state, effect, context) {
       if (P.replaceSubtypeCategory) {
         const cat = P.replaceSubtypeCategory;
         const catSet = TypeCatalog.getSubtypeCategory(cat);
-        state.subtypes = [...new Set([...state.subtypes.filter(s => !catSet.has(s)), ...(P.subtypes || [])])];
         if (!P.keepTypes) state.types = [...new Set(P.types || [])];
+        for (const t of P.addTypes || []) if (!state.types.includes(t)) { state.types.push(t); changes.push(`Added type "${t}"`); }
+        // CR 205.3d: a creature type only for a creature or kindred. Purphoros turned to a Frog while your devotion is too low is no Frog.
+        const fits = cat !== 'creature' || ['Creature', 'Kindred', 'Tribal'].some(t => state.types.includes(t));
+        state.subtypes = [...new Set([...state.subtypes.filter(s => !catSet.has(s)), ...(fits ? P.subtypes || [] : [])])];
         changes.push(`Replaced ${cat} subtypes: [${oldSub.join(', ')}] → [${state.subtypes.join(', ')}]`);
         // Replacing the creature subtypes ("becomes an Elk") also ends "is every creature type",
         // or the type line would still say "All Creature Types except N types".

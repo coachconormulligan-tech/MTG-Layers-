@@ -1,0 +1,53 @@
+{
+ "name": "Kenrith's Transformation: a land it enchanted while animated stays an Elk creature when the animation ends",
+ "notes": "Rulings on Kenrith's Transformation (2019-10-04), Frogify, Reprobation: the Aura itself makes the permanent a creature, so it stays one after the effect that first did has ended. The land type stays by the owner's ruling of 2026-10-05.",
+ "steps": [
+  {
+   "add": "Mutavault",
+   "as": "vault"
+  },
+  {
+   "fire": "@vault",
+   "activated": 1,
+   "as": "awake"
+  },
+  {
+   "add": "Kenrith's Transformation",
+   "as": "kt"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@kt",
+    "@vault"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@awake"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mutavault",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature",
+      "Land"
+     ]
+    },
+    "subtypes": [
+     "Elk"
+    ],
+    "colors": [
+     "G"
+    ],
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}
