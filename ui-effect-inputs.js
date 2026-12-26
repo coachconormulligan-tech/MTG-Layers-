@@ -352,6 +352,11 @@ function renderChosenFormInput(perm) {
   return _pickSelectRow(cast ? 'Cast as:' : 'Enters as:', cast ? 'The full-size card' : 'Choose what it enters as', 'setChosenForm', perm.id, _plainOptions((perm.formChoices || []).map(f => f.words), perm.chosenForm || ''));
 }
 
+function setChosenForm(permId, words) {
+  Battlefield.setChosenForm(permId, words || null);
+  _evalAndRender();
+}
+
 /* "As this enchantment enters, choose Jeskai or Temur" (Frostcliff Siege). */
 function renderChosenSideInput(perm) {
   const words = perm._sideData ? perm._sideData.words : [];
