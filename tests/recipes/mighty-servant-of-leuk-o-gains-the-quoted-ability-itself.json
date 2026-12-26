@@ -1,0 +1,38 @@
+{
+ "name": "Mighty Servant of Leuk-o — crewed by exactly two",
+ "notes": "\"For the first time each turn\" names no other permanent.",
+ "steps": [
+  {
+   "add": "Mighty Servant of Leuk-o",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "trigger": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@f",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mighty Servant of Leuk-o",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever this creature deals combat damage to a player, draw two cards"
+     ]
+    }
+   }
+  }
+ ]
+}

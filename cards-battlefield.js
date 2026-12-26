@@ -517,6 +517,9 @@ const Battlefield = {
         any = true;
       }
     }
+    // One pick after all, not one for each time the text says "it" ("The same is true for first strike, …": Thunderous Orator).
+    const slotted = effects.filter(e => e._targetSlot !== undefined);
+    if (any && slotted.every(e => e._autoTargetSource)) for (const e of slotted) delete e._targetSlot;
     return any;
   },
 
@@ -822,8 +825,9 @@ const Battlefield = {
     parsedEffectText = _fought;
     // "another" or "other [thing]" in the effect text also excludes the source ("another target creature", "each other creature you control").
     // Not "in addition to its other types" (Liquimetal Coating), "a creature type other than Wall" (Imagecrafter) nor an "other" in a count
-    // ("for each other attacking Goblin" — Goblin Rabblemaster; "where X is the greatest power among other Dragons" — Skanos Dragonheart).
-    const _effectTextForOther = parsedEffectText.replace(/\bwhere X is [^.\n]+/gi, '').replace(/\b(?:its|their|his|her|the|any)\s+other\b|\btypes?\s+other\s+than\b|\b(?:for each|the (?:total )?number of)\s+other\b(?!\s+target\b)/gi, '');
+    // ("for each other attacking Goblin" — Goblin Rabblemaster; "where X is the greatest power among other Dragons" — Skanos Dragonheart;
+    // X may be written out by now: Tuya Bearclaw).
+    const _effectTextForOther = parsedEffectText.replace(/\bwhere (?:X|-?\d+) is [^.\n]+/gi, '').replace(/\b(?:its|their|his|her|the|any)\s+other\b|\btypes?\s+other\s+than\b|\b(?:for each|the (?:total )?number of)\s+other\b(?!\s+target\b)/gi, '');
     const effectHasAnother = /\banother\s+(?:target\s+)?[A-Za-z]/i.test(_effectTextForOther) || /\bother\s+[A-Za-z]/i.test(_effectTextForOther);
     // "Another" in the trigger condition says who caused the trigger, not who may be targeted ("Whenever this creature or another Human you
     // control enters, target creature gains double strike" — Théoden, King of Rohan). It keeps the source out only when the effect has no target.
@@ -1019,7 +1023,7 @@ const Battlefield = {
     parsedEffectText = parsedEffectText.replace(
       /\b(on|untap|tap) (this (?:creature|vehicle|permanent|artifact|land|enchantment|card)) and it (?=(?:gains?|gets?|has|becomes?|loses?)\b)/gi,
       '$1 $2 and $2 ');
-    parsedEffectText = _resolveItToAbilitySource(parsedEffectText);
+    parsedEffectText = _resolveItToAbilitySource(parsedEffectText, kind === 'activated' ? (/^([^"\n]*?): /.exec(fullText || '') || [])[1] : null);
     // "Target creature …. If it's a Vampire, it also gains lifelink": the rider is about that target.
     parsedEffectText = _resolveRiderSubjectToTarget(parsedEffectText);
     // "… onto the battlefield. It enters tapped and attacking and gains indestructible" (Nick Fury, Spymaster): the card put there, not every
@@ -1324,8 +1328,9 @@ const Battlefield = {
     // pronoun is a card the ability put onto the battlefield (Hellkite Courser's commander, Arbiter of the Ideal's revealed card).
     // (On a restore the text names "target creature" where "it" was: the save says it was pinned, _selfTriggerPinned.)
     if ((triggerIsSelf && !triggerHasAnother && !_effectTextHadExplicitTarget && !pickForPutCard) || savedFlags.selfTriggerPinned) {
-      // (With an X still to be typed there is nothing to pin yet: Razorfield Ripper.)
-      if (this._pinToTriggerSource(newEffects, sourcePermId) || pseudoPerm.hasXValue) pseudoPerm._selfTriggerPinned = true;
+      // (With an X still to be typed or a type to be chosen there is nothing to pin yet: Razorfield Ripper, Proteus Machine.)
+      const later = pseudoPerm.hasXValue || Object.keys(pseudoPerm).some(k => /^needsChosen/.test(k) && pseudoPerm[k]);
+      if (this._pinToTriggerSource(newEffects, sourcePermId) || later) pseudoPerm._selfTriggerPinned = true;
     }
     // A source Aura/Equipment/Fortification attached to something: redirect effects on "Enchanted/Equipped/Fortified <perm>" (auto-pinned to
     // the source by _pinAbilityEffectsToSource) to the attached permanent. setTarget() stamps effects, not the permanent, so it is looked up

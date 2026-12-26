@@ -1,0 +1,44 @@
+{
+ "name": "Proteus Machine — the creature type of your choice",
+ "notes": "Turned face up, \"it\" is the card; only the type is asked for.",
+ "steps": [
+  {
+   "add": "Proteus Machine",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@f",
+    "Goblin"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Proteus Machine",
+   "final": {
+    "subtypes": [
+     "Goblin"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  }
+ ]
+}

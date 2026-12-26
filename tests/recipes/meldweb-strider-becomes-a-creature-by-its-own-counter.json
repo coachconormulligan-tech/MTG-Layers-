@@ -1,0 +1,27 @@
+{
+ "name": "Meldweb Strider — it becomes an artifact creature",
+ "notes": "The Vehicle, no creature yet, is what \"it\" means.",
+ "steps": [
+  {
+   "add": "Meldweb Strider",
+   "as": "a"
+  },
+  {
+   "fire": "@a",
+   "activated": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Meldweb Strider",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    }
+   }
+  }
+ ]
+}

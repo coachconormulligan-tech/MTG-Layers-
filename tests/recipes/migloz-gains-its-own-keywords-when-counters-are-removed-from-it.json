@@ -1,0 +1,44 @@
+{
+ "name": "Migloz, Maze Crusher — \"It\" is what the cost names",
+ "notes": "\"Remove an oil counter from Migloz: It gains vigilance and menace\": nothing is picked (CR 608.2k).",
+ "steps": [
+  {
+   "add": "Migloz, Maze Crusher",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "activated": 1,
+   "as": "f"
+  },
+  {
+   "fire": "@a",
+   "activated": 2,
+   "as": "g"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Migloz, Maze Crusher",
+   "final": {
+    "power": 6,
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Menace"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  }
+ ]
+}

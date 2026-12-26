@@ -1,0 +1,34 @@
+{
+ "name": "Tuya Bearclaw — X among other creatures",
+ "notes": "\"Other\" is in the count; the bonus is Tuya's.",
+ "steps": [
+  {
+   "add": "Tuya Bearclaw",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tuya Bearclaw",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  }
+ ]
+}

@@ -60,7 +60,13 @@ const _ABILITY_SELF_PHRASE_RE = /\bthis\s+(?:creature|permanent|card|token|land|
 const _ABILITY_IT_RIVAL_RE = /\b(?:target|creates?|tokens?|cards?|cop(?:y|ies)|creatures?|permanents?|artifacts?|lands?|enchantments?|planeswalkers?|spells?|auras?|equipment|vehicles?|them)\b/i;
 // Case-sensitive on purpose: a capitalised word after an article is a subtype ("a Goblin").
 const _ABILITY_IT_SUBTYPE_RIVAL_RE = /\b(?:[Aa]n?|[Aa]nother|[Ee]ach|[Tt]hat|[Tt]hose|[Tt]he|[Oo]ther)\s+[A-Z][a-z]+/;
-function _resolveItToAbilitySource(text) {
+// cost: what is paid for an activated ability. "Remove two oil counters from this creature: It gets +2/+2" (Migloz): "it" is what the cost names, when
+// nothing else is (CR 608.2k).
+function _resolveItToAbilitySource(text, cost) {
+  if (cost && /\bthis\b/i.test(cost)) {
+    const lead = cost + ': ', whole = _resolveItToAbilitySource(lead + text);
+    return whole.startsWith(lead) ? whole.slice(lead.length) : text;
+  }
   // ("Put a +1/+1 counter on this card. He gains hexproof …" — Ultimate Spider-Man: a legendary
   // character's "he" / "she" is the same pronoun.)
   if (!/\b(?:it|he|she)\b/i.test(text) || !/\bthis\b/i.test(text)) return text;
@@ -1214,7 +1220,7 @@ function _nameSpellsPlayer(text) {
     "$1$3 the picked permanent's controller controls");
 }
 /* Another permanent named in a trigger's condition, beside the card itself: "it" may then be that one. */
-const _OTHER_OBJECT_RE = /\b(?:another|other|target|enchanted|equipped|fortified|each|all)\b|\b(?:an?|one or more|two or more|that|those|any)\s+(?:[\w'-]+\s+){0,3}?(?:creatures?|permanents?|artifacts?|lands?|enchantments?|tokens?|planeswalkers?|Vehicles?|Equipment|Auras?)\b|\b(?:an?|another) [A-Z][a-z]+\b/;
+const _OTHER_OBJECT_RE = /\b(?:another|other|target|enchanted|equipped|fortified|each(?! (?:turn|combat)\b)|all)\b|\b(?:an?|one or more|two or more|that|those|any)\s+(?:[\w'-]+\s+){0,3}?(?:creatures?|permanents?|artifacts?|lands?|enchantments?|tokens?|planeswalkers?|Vehicles?|Equipment|Auras?)\b|\b(?:an?|another) [A-Z][a-z]+\b/;
 
 /* A keyword given to a card in exile ("exile it with three time counters on it and it gains suspend", Epochrasite; "If the exiled card doesn't have
    suspend, …") or to the instant or sorcery spell just cast ("it gains rebound", Ojer Pakpatiq) reaches no permanent: that sentence is taken out. */

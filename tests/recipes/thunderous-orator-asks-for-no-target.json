@@ -1,0 +1,41 @@
+{
+ "name": "Thunderous Orator — the same is true for eight keywords",
+ "notes": "All of them are the card's own: no list at all.",
+ "steps": [
+  {
+   "add": "Thunderous Orator",
+   "as": "a"
+  },
+  {
+   "add": "Wind Drake",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Thunderous Orator",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Thunderous Orator",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}
