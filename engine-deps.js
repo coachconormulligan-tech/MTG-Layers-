@@ -27,6 +27,11 @@ function _massCopyCastStates(effect) {
   return (src && src._castStates && src._castStates.size) ? src._castStates : null;
 }
 
+/* Is the group of a spell's or fired ability's effect read off the board as it is now, and not off the one it resolved on? What changes no
+   characteristic and no controller is a rule of the game, and reaches what comes later too (CR 611.2c): "Creatures without flying can't block this
+   turn" (Falter; _liveRule, cards-parser.js). So do the creatures of a delayed trigger (_liveGroup). */
+const _groupIsLive = (effect) => !!(effect._liveRule || (effect.appliesTo && effect.appliesTo._liveGroup));
+
 /* Does an effect apply to a specific permanent given its current state?
    `permId` is the permanent being tested (not necessarily the inspected one). */
 function effectAppliesToPerm(effect, permState, permanent, permId, allStates, abilityGroupAffectedPerms) {
@@ -349,14 +354,15 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     // CR 613: If another part of the same ability already applied to this permanent
     // in an earlier layer, bypass the appliesTo filter — all parts of a continuous
     // effect apply to the same set of permanents.
-    const groupAlreadyApplied = abilityGroupAffectedPerms && effect.abilityGroupId
+    // (Not a rule beside them: "Creatures you control gain hexproof … and can't be blocked", Glaring Spotlight, is read on its own.)
+    const groupAlreadyApplied = !effect._liveRule && abilityGroupAffectedPerms && effect.abilityGroupId
       && abilityGroupAffectedPerms.has(effect.abilityGroupId)
       && abilityGroupAffectedPerms.get(effect.abilityGroupId).has(permId);
     if (!groupAlreadyApplied) {
       // Spell effects check the filter against the permanent as it was at resolution: later-timestamped
       // type/subtype/color changes don't count. Check the base (printed) state; if only the accumulated
       // state matches, an earlier-timestamped effect on THIS permanent must have caused it.
-      if (effect.isSpellEffect && permanent && !effect.appliesTo._liveGroup) {
+      if (effect.isSpellEffect && permanent && !_groupIsLive(effect)) {
         if (effect._judgedOnSnapshot) {
           // "Each creature you control with power less than or equal to that land's power gains …"
           // (Earthshape): the group is fixed as the spell resolves (CR 611.2c), on the board it
@@ -423,7 +429,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
           }
         }
       } else {
-        if (!effect.appliesTo(permState, allStates, ctrlForFilter, effect.sourceId)) return false;
+        const reaches = () => effect.appliesTo(permState, allStates, ctrlForFilter, effect.sourceId);
+        if (!(effect._liveRule ? _whoWasAttacked(_resolutionStates(effect), reaches) : reaches())) return false;
       }
     }
   }
@@ -433,7 +440,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     // A condition checked once as the ability resolves ("each other creature you control gets
     // +1/+1 if it has flying" — Akroma, Vision of Ixidor) reads the fire-time snapshot.
     const resolvedAt = _readsOnce(effect) && !effect.asLongAsCondition._finalPT ? _resolutionStates(effect) : null;
-    const snapState = resolvedAt ? resolvedAt.get(permId) : null;
+    // (A creature that came after a rule was made: the "if" was judged without it, "If you're the monarch, creatures can't block".)
+    const snapState = resolvedAt ? resolvedAt.get(permId) || (effect._liveRule ? permState : null) : null;
     if (snapState) {
       if (!_asItResolved(effect, () => effect.asLongAsCondition(snapState, _permanentStates(resolvedAt)))) return false;
     } else if (!effect.asLongAsCondition(permState, _permanentStates(allStates))) return false;
@@ -441,7 +449,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
 
   // Spell effects (instants/sorceries) only affect permanents that existed before the
   // spell was cast — i.e., permanents with a strictly earlier timestamp. (A delayed trigger's "a creature that attacks" may be a later one.)
-  if (effect.isSpellEffect && permanent && !_cameBefore(permanent, effect) && !(effect.appliesTo && effect.appliesTo._liveGroup)) {
+  if (effect.isSpellEffect && permanent && !_cameBefore(permanent, effect) && !_groupIsLive(effect)) {
     return false;
   }
 

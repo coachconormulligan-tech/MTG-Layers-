@@ -1327,7 +1327,8 @@ function _nameTheGroupMeant(text, perm) {
     // way can't block this turn" (Huatli), "… to each creature target player controls. Each creature dealt damage this way attacks …" (Aggravate).
     .replace(/\b(deals? [^.]*?\bdamage (?:[^.]*? )?to )any target(\b[^.]*\.\s+)(?:If a creature is dealt damage this way, it|A creature dealt damage this way) (?=(?:gets|gains|loses|becomes)\b|can't (?:attack|block)\b)/i, '$1target creature$2That creature ')
     .replace(/\b(deals? [^.]*?\bdamage [^.]*?\bany number of )(target creatures)\.\s+Creatures dealt damage this way (?=can't (?:attack|block)\b|gain\b|get\b|lose\b)/i, '$1creatures. Any number of $2 ')
-    .replace(/\b(deals? [^.]*?\bdamage to )each (creature target (?:player|opponent) controls)\.\s+Each creature dealt damage this way (?=attacks\b|can't\b|gains\b|gets\b|loses\b)/i, '$1creatures. Each $2 ')
+    .replace(/\b(deals? [^.]*?\bdamage to )each (creature target (?:player|opponent) controls)\.\s+Each creature dealt damage this way (?=attacks\b|can't\b|gains\b|gets\b|loses\b)/i, 
+      (_, lead, who) => { perm._ruleOfThose = true; return `${lead}creatures. Each ${who} `; })
     // "Target opponent chooses a creature they control. You gain control of it" (Sakashima's Will), "Each opponent chooses a creature they
     // control. You gain control of those creatures" (Riches): whatever they choose, and no target.
     .replace(/\bTarget opponent chooses a (creature|permanent|artifact|land) they control\. You gain control of it\b/i, (_, noun) => { perm._nonTargetingSelection = true; return `Gain control of target ${noun} an opponent controls`; })

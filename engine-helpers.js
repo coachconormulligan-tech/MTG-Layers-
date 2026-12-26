@@ -550,7 +550,13 @@ function _permIdOfState(allStates, state) {
 // those that `ctrl`'s attackers on `allStates` are attacking, else those anyone's attackers are
 // attacking (Yare cast while you are attacked), else, with no combat on the board, every player
 // but `ctrl` (CR 506.2: the nonactive player of a two-player game). A Set of player ids.
+let _attacksAsResolved = null;   // (The board on which a rule read live was made: whom it names is settled then, "creatures that player controls", The Motherlode.)
+function _whoWasAttacked(states, read) {
+  _attacksAsResolved = states;
+  try { return read(); } finally { _attacksAsResolved = null; }
+}
 function _defendingPlayerIds(allStates, ctrl) {
+  if (_attacksAsResolved) allStates = _attacksAsResolved;
   const states = allStates && allStates.values ? [...allStates.values()] : [];
   const attackers = states.filter(s => s && (s.traits || []).includes('Attacking'));
   const mine = attackers.filter(s => (s.controller || s.owner || 'player_0') === ctrl);

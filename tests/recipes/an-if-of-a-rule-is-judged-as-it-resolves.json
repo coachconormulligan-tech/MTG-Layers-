@@ -1,0 +1,52 @@
+{
+ "name": "Aragorn, King of Gondor: the \"if\" of a rule is settled as the ability resolves",
+ "notes": "If you're the monarch as it resolves, no creature can block, later ones included, whoever is the monarch then.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Aragorn, King of Gondor",
+   "as": "a"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isMonarch",
+    true
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isMonarch",
+    false
+   ]
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  }
+ ]
+}

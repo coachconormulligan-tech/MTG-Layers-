@@ -1,0 +1,79 @@
+{
+ "name": "Magmatic Chasm: a creature that gains flying may block, one that enters without it may not",
+ "notes": "\"The set of creatures affected is constantly updated\" (ruling).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Magmatic Chasm",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c",
+   "controller": "p2"
+  },
+  {
+   "add": "Wind Drake",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "add": "Flight",
+   "as": "fl"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@fl",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    },
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Wind Drake",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  }
+ ]
+}

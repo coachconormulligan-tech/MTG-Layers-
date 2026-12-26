@@ -1,0 +1,101 @@
+{
+ "name": "Temur Charm: power 3 or less as it is now",
+ "notes": "The rule is read after layer 7: a Giant Growth afterwards lets the creature block.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Balduvian Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Temur Charm",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@m",
+    [
+     2
+    ]
+   ]
+  },
+  {
+   "add": "Giant Growth",
+   "as": "g",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@a"
+   ]
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "w",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Balduvian Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "name": "Glaring Spotlight, Magmatic Chasm and Temur Charm: a rule reaches what comes later",
+ "notes": "\"Can't be blocked\" changes no characteristic, so it is a rule and its group is read as the board is now (CR 611.2c; rulings on Glaring Spotlight and Magmatic Chasm). What is gained stays with what was there.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Glaring Spotlight",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "fire": "@g",
+   "activated": 1,
+   "as": "f"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c"
+  },
+  {
+   "add": "Balduvian Bears",
+   "as": "d",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "abilities": [],
+    "traits": {
+     "$includes": [
+      "Can't be blocked"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Balduvian Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

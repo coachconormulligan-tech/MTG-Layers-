@@ -1,0 +1,63 @@
+{
+ "name": "Taunt from the Rampart and Sleep: \"those creatures\" are the ones goaded or tapped",
+ "notes": "A later creature is none of those, so the rule does not reach it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Taunt from the Rampart",
+   "as": "t",
+   "spell": true
+  },
+  {
+   "add": "Sleep",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@s",
+    "p2"
+   ]
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block",
+      "Doesn't untap during Player 2's next untap step"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block",
+      "Doesn't untap during Player 2's next untap step"
+     ]
+    }
+   }
+  }
+ ]
+}

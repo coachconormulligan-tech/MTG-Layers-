@@ -389,6 +389,9 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     // "Creatures with power 3 or greater don't untap" (Meekstone): by the power layer 7 leaves them.
     for (const e of effects) if (e.layer === '6' && e.scope === 'global' && e.appliesTo && e.appliesTo._byPT) e._judgedAfterPT = true;
   }
+  // (A rule is read off the board as it is now, a spell's or a fired ability's too, once every layer is done, CR 613.11: "Creatures with power 3 or
+  // less can't block this turn", Temur Charm; "creatures without flying", Magmatic Chasm, but not one that gains it afterwards.)
+  for (const e of effects) if (e._liveRule) e._judgedAfterPT = true;
   // "…, loses all abilities, and gains flying" (Dance of the Skywise, Dragonshift): effects of
   // one source apply in list order, so the loss must stand before the grant it leaves alone.
   // ('gains equip {3} and "Equipped creature gets +3/+3" and loses all other abilities' — The

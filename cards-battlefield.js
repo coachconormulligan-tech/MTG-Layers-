@@ -47,7 +47,7 @@ function _yourChoiceOfOptions(effectText) {
 
 /* What parseCardEffects writes on the permanent it reads (cards-parser.js, cards-parser-post.js, cards-text-utils.js): dropped before the other
    face of a turned card is parsed (_setFaceData), so nothing of the face it was is left. */
-const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_youControlRequired',
+const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_youControlRequired',
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalRule', '_modalInstead', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',

@@ -7555,7 +7555,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       const sentStart = Math.max(before.lastIndexOf('\n') + 1, _cantStop < 0 ? 0 : _cantStop + 2, before.lastIndexOf(';') + 1);
       const contentStart = sentStart + (oracle.slice(sentStart).match(/^\s*/)[0].length);
       // ("Remove all attacking creatures from combat …. Each of those creatures attacks that combat if able", Illusionist's Gambit: _nameTheGroupMeant.)
-      let rule, about = null, _asItResolved = permanent.isSpell && /\bRemove them from combat\./.test(oracle);
+      let rule, about = null, _asItResolved = permanent.isSpell && /\bRemove them from combat\./.test(oracle), _thoseNamed = !!permanent._ruleOfThose;
       if (hit.kind === 'cant') {
         const after = oracle.slice(cantMatch.index + cantMatch[0].length);
         const sentEnd = after.search(/[.;\n"]/);
@@ -7660,6 +7660,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           || (hit.kind === 'ward' && said.match(/(?:^|[.\n]\s*)([^.\n]*?\bcreatures [^.\n]*?) can be the targets? of [^.\n]*\.\s*$/i));
         // (Joven's Ferrets taps "all creatures that blocked this creature this turn": those still marked as blocking it.)
         if (tapped && /^attacking creatures$/i.test(tapped[1])) _asItResolved = true;
+        if (tapped) _thoseNamed = true;
         if (tapped) subj = tapped[1].trim().replace(/ that blocked (this creature|it) this turn$/i, ' blocking $1');
       }
       // "You may have target creature block it this turn if able" (Giant Ambush Beetle).
@@ -7853,6 +7854,9 @@ function parseCardEffects(permanent, card, opts = {}) {
           if (b.judgedAfterPT) eff._judgedAfterPT = true;
           if (cantCond) eff.asLongAsCondition = cantCond;
           if (_asItResolved) eff._groupAtCast = true;
+          // A rule reaches what comes later too (CR 611.2c, _groupIsLive), but not where it is said of those the same words tapped, goaded or dealt
+          // damage, nor of the creatures attacking or blocking as it resolves ("Each attacking creature doesn't untap …": Tangle).
+          if (_cantFired && eff.scope === 'global' && !_thoseNamed && !_asItResolved && !(hit.kind === 'untap' && /\b(?:attacking|blocking)\b/i.test(part))) eff._liveRule = true;
         }
         continue;
       }
