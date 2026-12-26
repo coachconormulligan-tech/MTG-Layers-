@@ -858,26 +858,14 @@ function applyEffect(state, effect, context) {
       // The copied card's name (or the part before a comma, "Deadpool, Trading Card") reads
       // "this card" in its text, so its self-references work on the copy.
       let copyOracleText = opened ? opened.text : src.oracle_text || '';
-      if (src.name && copyOracleText) {
-        const srcName = src.name.replace(/’/g, "'");
-        const commaIdx = srcName.indexOf(',');
-        const candidates = [_escapeRegex(srcName)];
-        if (commaIdx > 0) candidates.push(_escapeRegex(srcName.slice(0, commaIdx).trim()));
-        copyOracleText = copyOracleText.replace(/’/g, "'");
-        for (const cand of candidates) {
-          const nameRe = new RegExp('(?<!\\bnamed |\\bnon-)\\b' + cand + '\\b', 'g');   // "named X" is a name to match (CR 201.4), "non-Gideon" a type
-          if (nameRe.test(copyOracleText)) {
-            copyOracleText = copyOracleText.replace(nameRe, 'this card');
-            break;
-          }
-        }
-      }
+      if (src.name && copyOracleText) copyOracleText = _nameAsSelf(copyOracleText, src.name);
       // CR 707.2: the copied object's "enter ... as a copy of ..." ability (Sakashima, Clone,
       // Spark Double) is part of its copiable values, so the copy has that text; it does nothing
       // on a permanent already on the battlefield. It is kept out of oracleText only so the
       // post-copy re-parse builds no second COPY effect from it.
       // (Its reminder text is no ability, but stays in the text: a Spacecraft's says when it is a creature.)
-      const copyLines = _textLines(copyOracleText);
+      const copyLines = opened ? _textLines(copyOracleText)
+        : _withoutDefining(_textLines(copyOracleText), { pt: P.setPT || P.keepPT, colors: P.setColors || P.keepColors, subtypes: P.setSubtypes });
       state.copySource = src;
       state.copiedBy = effect.sourceId; // the last copy effect: it, or the ability that made it a copy (_settleCopies)
       state.oracleTextModified = true; // signals re-parse needed

@@ -1,0 +1,58 @@
+{
+ "name": "Quicksilver Gargantuan as Tarmogoyf — 7/7",
+ "notes": "CR 707.9d: the copy does not take the ability that defines its power and toughness. A Clone of it is 7/7 too; a Clone of the Tarmogoyf counts.",
+ "steps": [
+  {
+   "add": "Tarmogoyf",
+   "as": "t"
+  },
+  {
+   "add": "Quicksilver Gargantuan",
+   "as": "q"
+  },
+  {
+   "copy": [
+    "@q",
+    "@t"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@q"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tarmogoyf",
+   "final": {
+    "power": 0,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Quicksilver Gargantuan A",
+   "final": {
+    "power": 7,
+    "toughness": 7,
+    "abilities": {
+     "$excludes": [
+      "This card's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "power": 7,
+    "toughness": 7
+   }
+  }
+ ]
+}

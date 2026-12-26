@@ -234,7 +234,14 @@ function applyCopyFromEditor() {
 
   const powerStr = document.getElementById('copy-ed-power')?.value?.trim();
   const toughStr = document.getElementById('copy-ed-toughness')?.value?.trim();
-  const oracle = document.getElementById('copy-ed-oracle')?.value?.trim() || '';
+  let oracle = document.getElementById('copy-ed-oracle')?.value?.trim() || '';
+  // "Except it's 1/1" typed here: the copy does not take the ability that counts its power, unless its words were changed too (CR 707.9d).
+  const was = _copyModalSelectedCard, differs = (typed, printed) => !!typed && typed !== String(printed ?? '');
+  if (was && oracle === _stripReminderText(was.oracle_text || '').trim()) {
+    const text = _withoutDefining(_textLines(_nameAsSelf(oracle, was.name)), { pt: differs(powerStr, was.power) || differs(toughStr, was.toughness),
+      colors: [...colors].sort().join() !== [...(was.colors || [])].sort().join() });
+    if (text.length < _textLines(oracle).length) oracle = text.join('\n');
+  }
 
   const syntheticCard = {
     name,

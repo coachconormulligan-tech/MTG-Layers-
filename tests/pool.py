@@ -26,6 +26,7 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
   targets   "Can't be the target of …" keeps a permanent out of the lists of those spells and abilities, and of no others.
   turning   A double-faced permanent can't be turned face down nor transform while face down (CR 712); any other card turned down and up is itself.
   itself    Where a condition or cost names only the card itself, "it" is the card: no list, and nothing left without its target.
+  except    A copy "except it's 7/7" or "except it's black" does not take the ability that defines that (CR 707.9d).
 """
 import json
 import os

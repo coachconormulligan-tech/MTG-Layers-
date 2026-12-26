@@ -106,6 +106,42 @@ function _cdaAbilityTexts(abilities, effects) {
   return out;
 }
 
+/* A card's text with its own name, or the part before a comma ("Deadpool, Trading Card"), as "this card". */
+function _nameAsSelf(text, name) {
+  const srcName = name.replace(/’/g, "'"), commaIdx = srcName.indexOf(',');
+  const candidates = [_escapeRegex(srcName)];
+  if (commaIdx > 0) candidates.push(_escapeRegex(srcName.slice(0, commaIdx).trim()));
+  text = text.replace(/’/g, "'");
+  for (const cand of candidates) {
+    const nameRe = new RegExp('(?<!\\bnamed |\\bnon-)\\b' + cand + '\\b', 'g');   // "named X" is a name to match (CR 201.4), "non-Gideon" a type
+    if (nameRe.test(text)) return text.replace(nameRe, 'this card');
+  }
+  return text;
+}
+
+/* The lines a copy takes when the copy effect says what a characteristic is, or keeps the copy's own: without the abilities that define it
+   (CR 707.9d: Quicksilver Gargantuan as Tarmogoyf is 7/7 and counts nothing). "In addition to its other colors / types" takes them all.
+   defines: { pt, colors, subtypes }. */
+function _withoutDefining(lines, defines) {
+  if (!defines.pt && !defines.colors && !defines.subtypes) return lines;
+  const out = [];
+  for (const line of lines) {
+    let left = line;
+    const bare = line.replace(/"[^"]*"|“[^”]*”/g, '""').trim();
+    if (defines.pt && _CDA_LINE_RE['7'].test(bare)) continue;
+    if (defines.colors && (_CDA_LINE_RE['5'].test(bare) || _CDA_DEVOID_RE.test(bare))) left = _withoutKeyword(line, 'devoid');
+    if (defines.subtypes && _CDA_LINE_RE['4'].test(bare)) left = _withoutKeyword(left, 'changeling');
+    if (left) out.push(left);
+  }
+  return out;
+}
+/* A keyword line without one of them ("Changeling, flying"); a line that is no such list is gone whole. */
+function _withoutKeyword(line, word) {
+  const words = _stripReminderText(line).split(/,\s*/);
+  const rest = words.filter(w => w.trim().toLowerCase() !== word);
+  return rest.length < words.length ? rest.join(', ') : '';
+}
+
 function snapshotState(state) {
   return {
     name:       state.name,

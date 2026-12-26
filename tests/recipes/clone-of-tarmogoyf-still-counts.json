@@ -1,0 +1,29 @@
+{
+ "name": "Clone as Tarmogoyf — still counts",
+ "notes": "No exception, so the counting ability is copied.",
+ "steps": [
+  {
+   "add": "Tarmogoyf",
+   "as": "t"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@t"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "power": 0,
+    "toughness": 1
+   }
+  }
+ ]
+}
