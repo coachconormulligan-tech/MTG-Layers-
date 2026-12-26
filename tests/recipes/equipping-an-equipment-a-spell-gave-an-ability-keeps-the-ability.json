@@ -1,0 +1,53 @@
+{
+ "name": "Tamiyo's Safekeeping on Bonesplitter stays when the Equipment is equipped later",
+ "notes": "Equipping gives the Equipment a new timestamp (CR 613.7e), but the spell resolved while it was already there (CR 611.2c).",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Tamiyo's Safekeeping",
+   "as": "k",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    0,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Bonesplitter",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Indestructible"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  }
+ ]
+}

@@ -337,7 +337,7 @@ function targetCandidateLists() {
 function summarizeBoard() {
   const finalStates = Battlefield.getAllFinalStates();
   const realPerms = Battlefield.permanents.filter(p => !p.isManualEffect)
-    .slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    .slice().sort((a, b) => (_cameAt(a) || 0) - (_cameAt(b) || 0));
   const nameOf = (id) => {
     const p = Battlefield.getPermById(id);
     return p ? p.name + (p.label ? ' ' + p.label : '') : id;

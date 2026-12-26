@@ -15,7 +15,7 @@ resetBoard = function () {
   Battlefield.activePlayerId = WHO;
 };
 const PID = (i) => (Battlefield.players[i] || {}).id;
-const otherOf = (w) => Battlefield.players.find(p => p.id !== w).id;
+const otherOf = (w) => (Battlefield.players.find(p => p.id !== w) || {}).id;
 function addAs(card, fi, isSpell, who) {
   WHO = who || 'player_0';
   // (the second player's id is made anew on every board, so it is read after the reset)

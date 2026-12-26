@@ -1,0 +1,44 @@
+{
+ "name": "Giant Growth on a face-down Blistering Firecat stays when it is turned face up",
+ "notes": "Turning face up gives a new timestamp (CR 613.7f), but the spell still affects the permanent (CR 708.8): 7/1 and +3/+3.",
+ "steps": [
+  {
+   "add": "Blistering Firecat",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@c",
+    "morph"
+   ]
+  },
+  {
+   "add": "Giant Growth",
+   "as": "gg",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@gg",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Blistering Firecat",
+   "final": {
+    "power": 10,
+    "toughness": 4
+   }
+  }
+ ]
+}

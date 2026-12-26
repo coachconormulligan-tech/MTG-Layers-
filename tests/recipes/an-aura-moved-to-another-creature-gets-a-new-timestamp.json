@@ -1,0 +1,64 @@
+{
+ "name": "Frogify moved onto a creature after Kenrith's Transformation is the later one, and its row moves",
+ "notes": "CR 613.7e: an Aura receives a new timestamp each time it becomes attached. On the Bears first, then moved to the Giant: 1/1 Frog. Magic Damper, cast before, does not matter.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Frogify",
+   "as": "frog"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@frog",
+    "@b"
+   ]
+  },
+  {
+   "add": "Kenrith's Transformation",
+   "as": "elk"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@elk",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@frog",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "subtypes": {
+     "$includes": [
+      "Frog"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

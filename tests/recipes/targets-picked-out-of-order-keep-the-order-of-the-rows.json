@@ -1,0 +1,54 @@
+{
+ "name": "Magic Damper then Turn to Frog — the later spell's target picked first changes nothing",
+ "notes": "The rows are the timestamps (CR 613.7b): the Giant gains hexproof, then loses all abilities and is a 1/1 (2/2 with the +1/+1 of layer 7c), whichever target is picked first.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Magic Damper",
+   "as": "damper",
+   "spell": true
+  },
+  {
+   "add": "Turn to Frog",
+   "as": "frog",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@frog",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@damper",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Frog"
+    ],
+    "abilities": []
+   }
+  },
+  {
+   "order": {
+    "7b": [
+     "Turn to Frog"
+    ]
+   }
+  }
+ ]
+}

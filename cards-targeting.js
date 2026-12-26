@@ -270,7 +270,7 @@ function getRefCandidates(sourceId) {
   return Battlefield.permanents.filter(p => {
     if (!_isPermanent(p)) return false;
     if (pick.excludeSource && p.id === (sourcePerm.abilitySourceId || sourcePerm.id)) return false;
-    if (p.timestamp >= sourcePerm.timestamp && p.id !== current) return false;
+    if (!_cameBefore(p, sourcePerm) && p.id !== current) return false;
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
     const fs = (snapStates && snapStates.get(p.id)) || finalStates.get(p.id);
@@ -508,7 +508,7 @@ function _singleTargetCandidates(sourceId) {
     // Spell effects only affect permanents that existed before the spell (earlier timestamp),
     // but always include a permanent that is already the current target — targeting persists
     // even if the card is later moved to a timestamp after the spell.
-    if (sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && p.timestamp >= sourcePerm.timestamp && p.id !== currentTarget) return false;
+    if (sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && !_cameBefore(p, sourcePerm) && p.id !== currentTarget) return false;
     // "target creature an opponent controls" — exclude permanents the source's controller controls
     // (Unless it is the current target, as with the timestamp rule above: "I — … target creature an
     // opponent controls. … gain control of that creature" (The Wrath of Khan) is on the board with
@@ -753,7 +753,7 @@ function _attachAllMembers(pseudo, marker) {
   const states = Battlefield.getAllFinalStates(), ctrl = pseudo.controller || pseudo.owner || 'player_0';
   return Battlefield.permanents.filter(p => {
     const fs = states.get(p.id);
-    return fs && _isPermanent(p) && p.timestamp < pseudo.timestamp && marker.appliesTo(_restrictionState(_pickerState(fs, p), fs, p), states, ctrl, pseudo.id);
+    return fs && _isPermanent(p) && _cameBefore(p, pseudo) && marker.appliesTo(_restrictionState(_pickerState(fs, p), fs, p), states, ctrl, pseudo.id);
   }).map(p => p.id);
 }
 
@@ -776,7 +776,7 @@ function _attachManyCandidates(sourceId, slotIndex) {
     if (!_isPermanent(t, sourceId) || (chosen.includes(t.id) && !current)) continue;
     const stack = Battlefield.getStack(t.id);
     if (stack && stack.length >= 2 && stack[0] !== t.id) continue;
-    if (t.timestamp >= pseudo.timestamp && !current) continue;
+    if (!_cameBefore(t, pseudo) && !current) continue;
     const fs = lookup(t.id), tState = _pickerState(fs, t);
     if (!current) {
       if (mark.targetRestriction && !mark.targetRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, ctrl, sourceId)) continue;
@@ -834,7 +834,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
     // A spell too, as in the single and slotted pickers: the engine never applies a spell's
     // effect to a later permanent (effectAppliesToPerm), so listing one ("X target creatures
     // gain protection …" — Prismatic Boon) offered a pick that did nothing.
-    if (sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && !sourcePerm._pickFromLiveBoard && p.timestamp >= sourcePerm.timestamp && !currentTargetIds.includes(p.id)) return false;
+    if (sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && !sourcePerm._pickFromLiveBoard && !_cameBefore(p, sourcePerm) && !currentTargetIds.includes(p.id)) return false;
     return true;
   });
   const spellRestriction = effs.find(e => e.targetRestriction)?.targetRestriction;
@@ -901,7 +901,7 @@ function _slottedTargetCandidates(sourceId, slot) {
     if (!_isPermanent(p, sourceId) || p.id === sourceId) return false;
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
-    return !(sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && p.timestamp >= sourcePerm.timestamp && p.id !== currentTarget);
+    return !(sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && !_cameBefore(p, sourcePerm) && p.id !== currentTarget);
   });
 
   const spellRestriction = slotEff?.targetRestriction || null;
@@ -932,8 +932,8 @@ function _slottedTargetCandidates(sourceId, slot) {
     pickLabel: notTargeted ? (slotEff._pickLabel || (slotEff._attachMarker === 'attach' ? 'Creature' : 'Equipment')) : null };
 }
 
-/* One active targeted mode of a modal spell (Twisted Reflection with Entwine). No timestamp rule,
-   no protection check, and the player's name is not added to the permanent's. A mode with no
+/* One active targeted mode of a modal spell (Twisted Reflection with Entwine). No
+   protection check, and the player's name is not added to the permanent's. A mode with no
    targeted effect has no picker: { noEffect: true }. */
 function _modalTargetCandidates(sourceId, modeIdx, slotIndex) {
   const sourcePerm = Battlefield.getPermById(sourceId);
@@ -943,13 +943,14 @@ function _modalTargetCandidates(sourceId, modeIdx, slotIndex) {
   const lookupState = (id) => (snapStates && snapStates.has(id)) ? snapStates.get(id) : finalStates.get(id);
   const isNonTargeting = sourcePerm && sourcePerm._nonTargetingSelection;
   const sourceCtrl = sourcePerm?.controller || sourcePerm?.owner || Battlefield.activePlayerId;
+  const pickedNow = allEffs.filter(e => e.modalModeIndex === modeIdx).flatMap(e => [e.targetId, ...(e.targetIds || [])]);
   const targets = Battlefield.permanents.filter(p => {
     if (!_isPermanent(p, sourceId) || p.id === sourceId) return false;
     if (sourcePerm?._excludeAbilitySource && sourcePerm.abilitySourceId && p.id === sourcePerm.abilitySourceId) return false;
     if (_isAttachedOfAbilitySource(sourcePerm, p.id)) return false;
     const stack = Battlefield.getStack(p.id);
     if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
-    return true;
+    return !sourcePerm || !(sourcePerm.isManualEffect || sourcePerm.isSpell) || _cameBefore(p, sourcePerm) || pickedNow.includes(p.id);
   });
 
   const modeEff = allEffs.find(e => e.modalModeIndex === modeIdx);

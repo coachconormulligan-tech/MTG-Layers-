@@ -363,6 +363,10 @@ function _controllerAtResolution(effect, permId) {
 
 /* The board a spell or fired ability resolved against: the states kept when it was added to the
    timeline (a fired ability's fire-time states, a spell's cast-time states), or null. */
+/* Was a permanent on the battlefield before this spell, ability or other row? Its timestamp says so, unless it was given a new one since (an Aura or
+   Equipment moved, CR 613.7e; a card turned face up, 613.7f): then what it had as it came counts (`_arrived`, Battlefield._retime). */
+const _cameAt = (perm) => perm._arrived != null ? Math.min(perm._arrived, perm.timestamp) : perm.timestamp;
+const _cameBefore = (perm, row) => _cameAt(perm) < row.timestamp;
 function _resolutionStates(effect) {
   const src = Battlefield.getPermById(effect.sourceId);
   return effect._firedAtStates || (src && (src._firedAtStates || src._castStates)) || null;

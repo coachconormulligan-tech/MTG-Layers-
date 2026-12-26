@@ -1550,6 +1550,7 @@ const Battlefield = {
     let pseudo = this.permanents.find(p => p._isEquipEffect && p._equipSourceId === permId);
     if (pseudo) {
       pseudo.name = equipName;
+      if (pseudo._equipTargetId !== targetId) pseudo.timestamp = this.nextTimestamp++;   // (Activated again.)
       pseudo._equipTargetId = targetId;
     } else {
       const fState = this.getAllFinalStates().get(permId);
@@ -1688,6 +1689,7 @@ const Battlefield = {
         const newTs = this.nextTimestamp++;
         this.effects.forEach(e => { if (e.sourceId === sourcePermId) e.timestamp = newTs; });
         sourcePerm.timestamp = newTs;
+        sourcePerm._arrived = null;
         // Under the control of whoever controls the ability, a thief too, unless it says "its owner's" (CR 110.2a).
         const to = /\bunder (?:its|their|his|her) owner's control\b/i.test(effectText) ? sourcePerm.owner : pseudo.controller || pseudo.owner;
         // (`controller` is a thief's while its Aura is on the card: whose it is without one is what counts.)
@@ -1889,9 +1891,11 @@ const Battlefield = {
   bestowTargets: new Map(),
 
   /* Set a bestow creature to enchant a target creature. */
-  applyBestow(bestowPermId, targetPermId) {
+  applyBestow(bestowPermId, targetPermId, moved) {
     this._invalidate();
+    const perm = this.getPermById(bestowPermId), was = this.getBestowTarget(bestowPermId);
     this.bestowTargets.set(bestowPermId, targetPermId);
+    if (perm) this._retimeAttachment(perm, was, this.getPermById(targetPermId), moved);
   },
 
   /* Remove bestow enchantment (card reverts to creature). */
@@ -2859,8 +2863,8 @@ const Battlefield = {
       perm.printedAbilities = [...(perm._originalAbilities || perm.printedAbilities)];
       perm.printedColors = [...(perm._originalColors || perm.printedColors)];
       perm.oracleText = perm._originalOracleText || perm.oracleText;
-      // Turning face up gives a new timestamp (CR 613.7d)
-      perm.timestamp = opts && opts.timestamp != null ? opts.timestamp : this.nextTimestamp++;
+      // Turning face up gives a new timestamp (CR 613.7f). A spell cast while it was face down still affects it (708.8).
+      this._retime(perm, opts && opts.timestamp);
       this.effects = this.effects.filter(e => e.sourceId !== id);
       // (Of a card with two faces, the one it has up: Sage of Ancient Lore.)
       const card = perm.scryfallData ? _resolveCardFace(perm.scryfallData, perm.activeFaceIndex || 0) : { name: perm.name, oracle_text: perm.oracleText, type_line: '', colors: perm.printedColors };
@@ -2926,13 +2930,42 @@ const Battlefield = {
   },
 
   reorderTimestamps(orderedIds) {
+    // (A row moved since it came, _retime, still came after the same rows.)
+    const rows = orderedIds.map(id => this.getPermById(id)), was = rows.map(p => p && p.timestamp);
+    for (const p of rows) if (p && p._arrived != null) p._arrived = Math.max(0, ...was.map((ts, i) => ts != null && rows[i] !== p && ts < p._arrived ? i + 1 : 0)) + 0.5;
     for (let i = 0; i < orderedIds.length; i++) {
       const perm = this.getPermById(orderedIds[i]);
       if (!perm) continue;
-      for (const e of this.effects) if (e.sourceId === perm.id) e.timestamp = i + 1;
+      if (perm._attach) perm._attach = perm._attach.map(({ ts, ...r }) => r);
+      for (const e of this.effects) if (e.sourceId === perm.id) e.timestamp = perm._arrived != null && e.type === EFFECT_TYPE.COPY && e.selfTarget ? perm._arrived : i + 1;
       perm.timestamp = i + 1;
     }
     this.updateLabels();
+  },
+
+  /* Give a permanent a new timestamp, its row in the timestamp list with it (an Aura, Equipment or Fortification each time it becomes attached, CR
+     613.7e). What it had as it came stays noted: a spell cast before it moved had it before its eyes all the same (_cameBefore). What made it a
+     copy keeps its moment, whatever the Aura it is now is moved to (CR 707.2b). With an older `ts` it goes back to where it was. */
+  _retime(perm, ts) {
+    if (perm._arrived == null) perm._arrived = perm.timestamp;
+    const copied = this.effects.find(e => e.sourceId === perm.id && e.type === EFFECT_TYPE.COPY && e.selfTarget);
+    perm.timestamp = ts != null ? ts : this.nextTimestamp++;
+    if (perm.timestamp <= perm._arrived) perm._arrived = null;
+    for (const e of this.effects) if (e.sourceId === perm.id && !e._isCounterEffect && e !== copied) e.timestamp = perm.timestamp;
+    this._invalidate();
+  },
+  /* Is this permanent of the kind that is attached to others: an Aura, Equipment or Fortification, or bestowed, or a Licid? */
+  _attaches(perm) {
+    if (!perm || perm.isSpell || perm.isManualEffect || perm.isEmblem) return false;
+    const now = (this.getAllFinalStates().get(perm.id) || {}).subtypes || [], own = perm._copied ? perm._copied.card.subtypes : perm.printedSubtypes || [];
+    return [...now, ...own].some(s => ATTACHING_SUBTYPES.includes(s)) || this.bestowTargets.has(perm.id) || this.effects.some(e => e.sourceId === perm.id && e._isAttachHolder);
+  },
+  /* An attachment goes from `host` (null: none) to `target`. An Aura is put onto the battlefield attached, so its first pick, among what was there
+     before it, is where it entered and moves no row; `moved` is for one a spell or ability attaches. */
+  _retimeAttachment(perm, host, target, moved) {
+    if (this._restoringBoard || !target || host === target.id || !this._attaches(perm)) return;
+    const entered = !moved && !host && _cameBefore(target, perm) && !((this.getAllFinalStates().get(perm.id) || {}).subtypes || perm.printedSubtypes || []).some(s => s !== 'Aura' && ATTACHING_SUBTYPES.includes(s));
+    if (!entered) this._retime(perm);
   },
 
   /* Assign unique letter labels (A, B, …, Z, AA, AB, …) to permanents that share a name (others get null). Called after any
@@ -2960,11 +2993,13 @@ const Battlefield = {
     }
     for (const [, group] of nameGroups) {
       if (group.length <= 1) group[0].label = null;
-      else [...group].sort((a, b) => a.timestamp - b.timestamp).forEach((p, i) => { p.label = _permLabelString(i); });
+      else [...group].sort((a, b) => _cameAt(a) - _cameAt(b)).forEach((p, i) => { p.label = _permLabelString(i); });
     }
   },
 
-  setTarget(effectSourceId, targetPermId) {
+  /* A spell's or ability's effect has the timestamp of its row whenever its target is picked (CR 613.7b); an Aura or Equipment put on another
+     permanent gets a new one, and its row goes with it (_retimeAttachment; `moved`: attached by a spell or ability). */
+  setTarget(effectSourceId, targetPermId, moved) {
     this._invalidate();
     // Validate attachment restriction before setting target
     if (targetPermId) {
@@ -3002,7 +3037,8 @@ const Battlefield = {
     }
     // (An Aura on a graveyard card is moved off it: Animate Dead — setGraveyardEnchant.)
     { const sp = this.getPermById(effectSourceId); if (sp && sp._graveyardEnchant) sp._graveyardEnchant = null; }
-    const newTs = this.nextTimestamp++;
+    const row = this.getPermById(effectSourceId);
+    if (row && targetPermId) this._retimeAttachment(row, this._attachedTargetOf(effectSourceId), this.getPermById(targetPermId), moved);
     const hasModalTargets = this.effects.some(e => e.sourceId === effectSourceId && e.modalModeIndex !== undefined);
     // "This creature and another target creature each get +1/+0" (Deadly Dancer): the half pinned to the source (_sourceHalf) stays; only the other follows the choice.
     this.effects.forEach(e => {
@@ -3014,7 +3050,7 @@ const Battlefield = {
         // (A copy keeps the moment it became one, whatever the Aura it is now is moved to: CR 613.7, 707.2b.)
         if (e.type === EFFECT_TYPE.COPY && e.selfTarget) return;
         e.targetId = targetPermId;
-        e.timestamp = newTs;
+        if (row) e.timestamp = row.timestamp;
       }
     });
     // "All Equipment that were attached to it" (Murderous Spoils): note what is attached to the target now; it is about to leave.
@@ -3048,14 +3084,14 @@ const Battlefield = {
      setTarget turns away a target it cannot be attached to. */
   _attachPermTo(permId, targetId) {
     // (A creature cast bestowed is an Aura on what it is bestowed on: applyBestow.)
-    if (targetId && this.getBestowTarget(permId)) { this.applyBestow(permId, targetId); return; }
+    if (targetId && this.getBestowTarget(permId)) { this.applyBestow(permId, targetId, true); return; }
     // (An Equipment with no targeted effect of its own is attached through its tracker.)
     const perm = this.getPermById(permId);
     if (targetId && perm && (perm._copied ? perm._copied.card.subtypes : perm.printedSubtypes || []).includes('Equipment') &&
         !this.effects.some(e => e.sourceId === permId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect)) {
       this._ensureEquipTracker(permId);
     }
-    this.setTarget(permId, targetId || null);
+    this.setTarget(permId, targetId || null, true);
   },
 
   /* What a fired ability's or spell's _attachMarker effects attach, and to what, as picked now: { whats, what, to, mark } (what: the first of
@@ -3080,7 +3116,7 @@ const Battlefield = {
     const fromEff = marks.find(e => e._attachMarker === 'from');
     if (fromEff) {
       const moved = pseudo._attach || [], kinds = fromEff._attachKinds;
-      const whats = !fromEff.targetId ? [] : this.permanents.filter(p => _isPermanent(p) && p.timestamp < pseudo.timestamp && (p.printedSubtypes || []).some(t => kinds.includes(t)) &&
+      const whats = !fromEff.targetId ? [] : this.permanents.filter(p => _isPermanent(p) && _cameBefore(p, pseudo) && (p.printedSubtypes || []).some(t => kinds.includes(t)) &&
         ((moved.find(r => r.what === p.id) || {}).prev || this._attachedTargetOf(p.id)) === fromEff.targetId).map(p => p.id);
       return { whats, what: whats[0] || null, to: (fromEff._attachToSource ? pseudo.abilitySourceId : to) || null, mark: fromEff };
     }
@@ -3155,10 +3191,10 @@ const Battlefield = {
       if (prev === to) continue;
       // A picked Aura or Equipment that can't go there stays where it is (CR 701.3b): attachNote says why.
       if (mark && _whyNotAttached(pseudo, picks, what)) continue;
-      const was = stat();
+      const was = stat(), ts = this.getPermById(what).timestamp;
       this._attachPermTo(what, to);
       if (this._attachedTargetOf(what) !== to) continue;
-      pseudo._attach = [...(pseudo._attach || []), { what, to, prev: prev || null }];
+      pseudo._attach = [...(pseudo._attach || []), { what, to, prev: prev || null, ts }];
       if (pseudo._attachX) this._readAttachX(pseudo, stat() - was);
     }
   },
@@ -3169,7 +3205,9 @@ const Battlefield = {
     const kept = pseudo._attach.filter(r => !undo.includes(r));
     pseudo._attach = kept.length ? kept : null;
     for (const r of undo.reverse()) {
-      if (this.getPermById(r.what) && this._attachedTargetOf(r.what) === r.to) this._attachPermTo(r.what, r.prev && this.getPermById(r.prev) ? r.prev : null);
+      if (!this.getPermById(r.what) || this._attachedTargetOf(r.what) !== r.to) continue;
+      this._attachPermTo(r.what, r.prev && this.getPermById(r.prev) ? r.prev : null);
+      if (r.ts != null) this._retime(this.getPermById(r.what), r.ts);
     }
     return true;
   },
@@ -3210,7 +3248,7 @@ const Battlefield = {
     const perm = rec && this.getPermById(rec.id);
     if (!perm) return;
     if (rec.dir === 'down' && perm.isFaceDown) this.setFaceDown(rec.id, null, null, { timestamp: rec.ts });
-    else if (rec.dir === 'up' && !perm.isFaceDown) { perm.timestamp = rec.ts; this.setFaceDown(rec.id, rec.mode, rec.as); }
+    else if (rec.dir === 'up' && !perm.isFaceDown) { this._retime(perm, rec.ts); this.setFaceDown(rec.id, rec.mode, rec.as); }
   },
 
   /* Phasing (CR 702.26). A phased-out permanent is treated as though it doesn't exist (_evaluateBoard, _isPermanent); it keeps its counters,
@@ -3477,11 +3515,9 @@ const Battlefield = {
      (e.g. Seeds of Strength where each "Target creature" line is its own slot). */
   setSlottedTarget(sourceId, slot, targetPermId) {
     this._invalidate();
-    const newTs = this.nextTimestamp++;
     for (const e of this.effects) {
       if (e.sourceId === sourceId && e.scope === 'targeted' && e._targetSlot === slot) {
         e.targetId = targetPermId || null;
-        e.timestamp = newTs;
         // ("Gain control of all Auras and Equipment that were attached to it": Fumble, which may have moved them already.)
         if (e.params && e.params.attachedToTarget) {
           const moved = ((this.getPermById(sourceId) || {})._attach || []).filter(r => targetPermId && r.prev === targetPermId).map(r => r.what);
@@ -4759,8 +4795,8 @@ const Battlefield = {
 
     // Capture target intents from a given source's effects (real permanents and fired ability pseudo-perms alike).
     const captureTargets = (srcId) => {
-      let primaryTarget = null, multiTarget = null, copySource = null, targetTs = null, copyTargetPermId = null, refPermId = null;
-      const slotTargets = {}, modalTargets = {}, modalTargetIds = {}, slotTs = {};
+      let primaryTarget = null, multiTarget = null, copySource = null, copyTargetPermId = null, refPermId = null;
+      const slotTargets = {}, modalTargets = {}, modalTargetIds = {};
       const down = (this.getPermById(srcId) || {})._copyWhileDown;
       if (down) { copySource = down.card; copyTargetPermId = down.of; }
       // ("It's an Aura …. Attach it to target Forest", nothing picked yet: what it says of the card itself is no pick - Old-Growth Troll.)
@@ -4776,16 +4812,13 @@ const Battlefield = {
           if (e.modalModeIndex !== undefined) modalTargetIds[e.modalModeIndex] = e.targetIds.slice();
           else multiTarget = e.targetIds.slice();
         }
-        if (e._targetSlot !== undefined) { if (e.targetId) { slotTargets[e._targetSlot] = e.targetId; slotTs[e._targetSlot] = e.timestamp; } }
+        if (e._targetSlot !== undefined) { if (e.targetId) slotTargets[e._targetSlot] = e.targetId; }
         else if (e.modalModeIndex !== undefined) { if (e.targetId) modalTargets[e.modalModeIndex] = e.targetId; }
         // (Not the half pinned to the ability's own source — Deadly Dancer: the picked half is the target — nor one that follows the copy picker — Gogo.)
-        else if (e.targetId && primaryTarget === null && !((e._sourceHalf || unpicked) && e._autoTargetSource) && !e._followsCopyTarget) { primaryTarget = e.targetId; targetTs = e.timestamp; }
+        else if (e.targetId && primaryTarget === null && !((e._sourceHalf || unpicked) && e._autoTargetSource) && !e._followsCopyTarget) primaryTarget = e.targetId;
       }
-      // targetTs / slotTs preserve the ACTUAL layer-ordering timestamp of targeted effects (auras/equipment), which setTarget/setSlottedTarget
-      // bump independently of the perm's own timestamp. Without them, restore would rebuild the order from array iteration and silently flip
-      // last-timestamp-wins effects (CR 613.7).
       if (!refPermId) refPermId = (this.getPermById(srcId) || {})._chosenRefPermId || null;   // (Tyrannical Pitlord's chosen creature.)
-      return { primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, targetTs, slotTs, copyTargetPermId, refPermId };
+      return { primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, copyTargetPermId, refPermId };
     };
 
     // Capture per-effect user choices that re-parse alone won't reproduce: exchange text/control targets, swirl color, standard text-change
@@ -4826,7 +4859,7 @@ const Battlefield = {
     };
 
     const perms = this.permanents.filter(isRealPerm).map(p => {
-      const { primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, targetTs, slotTs, copyTargetPermId, refPermId } = captureTargets(p.id);
+      const { primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, copyTargetPermId, refPermId } = captureTargets(p.id);
       return {
         id: p.id,
         // The card as printed: with an X, scryfallData has the value written in (addPermanent), which a restore would read as no X at all.
@@ -4837,6 +4870,7 @@ const Battlefield = {
         owner: p.owner || 'player_0',
         controller: p.controller || p.owner || 'player_0',
         timestamp: p.timestamp,
+        arrived: p._arrived != null ? p._arrived : undefined,
         tapped: !!p.tapped,
         traits: Array.isArray(p.traits) ? p.traits.slice() : [],
         attackingPlayerId: p.attackingPlayerId || undefined,
@@ -4899,7 +4933,7 @@ const Battlefield = {
         targetPlayerId: p._targetPlayerId || null,
         enchantedPlayerId: p._enchantedPlayerId || null,
         modalModeCounts: p.modalModeCounts || null,
-        primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, targetTs, slotTs, copyTargetPermId, refPermId,
+        primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, copyTargetPermId, refPermId,
         choices: captureChoices(p.id),
         // A spell's graveyards as it was cast (_firedAtGraveyards): what its counts read.
         activePlayerAtCast: p.isSpell && p._chosenPlayerAtFire ? p._chosenPlayerAtFire : undefined,
@@ -5134,7 +5168,8 @@ const Battlefield = {
     };
 
     // Re-add permanents in timestamp order so labels/ordering match the original board.
-    const sortedPerms = (data.perms || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    const cameAt = (r) => r.arrived != null ? r.arrived : r.timestamp || 0;
+    const sortedPerms = (data.perms || []).slice().sort((a, b) => cameAt(a) - cameAt(b));
     for (const r of sortedPerms) {
       this.activePlayerId = r.owner;   // createPermanent reads activePlayerId for owner/controller
       let np;
@@ -5151,6 +5186,7 @@ const Battlefield = {
       idMap[r.id] = np.id;
 
       np.timestamp = r.timestamp;
+      if (r.arrived != null) np._arrived = r.arrived;
       // Apply chosen values (each re-parses effects from the original oracle text).
       if (r.chosenCreatureType) this.setChosenCreatureType(np.id, r.chosenCreatureType);
       if (r.chosenColor) this.setChosenColor(np.id, r.chosenColor);
@@ -5361,21 +5397,13 @@ const Battlefield = {
       if (nb && nt) this.applyBestow(nb, nt);
     }
 
-    // The timestamps the targeted effects of a source were saved with (below); put back after each pick too, as copies apply in that order.
+    // Put back after each pick, as copies apply in this order: what made a permanent a copy keeps the moment it came (_retime). A board saved before
+    // 2026-12-26 has in targetTs the timestamp the pick was given: an Aura's or Equipment's row takes it, a spell's or ability's row is its place.
     const restoreEffTimestamps = (r) => {
-      const nsId = idMap[r.id];
-      if (!nsId) return;
-      if (r.targetTs != null) {
-        for (const e of this.effects) {
-          // (Not what the ability does to its own card, which a pick leaves as it was: setTarget; Old-Growth Troll.)
-          if (e.sourceId === nsId && e.scope === 'targeted' && !e.selfTarget && !(e._sourceHalf && e._autoTargetSource) && e._targetSlot === undefined && e.modalModeIndex === undefined) {
-            e.timestamp = r.targetTs;
-          }
-        }
-      }
-      for (const [slot, ts] of Object.entries(r.slotTs || {})) {
-        for (const e of this.effects) if (e.sourceId === nsId && e._targetSlot === Number(slot)) e.timestamp = ts;
-      }
+      const np = this.getPermById(idMap[r.id]);
+      if (!np) return;
+      if (r.targetTs != null && r.targetTs > np.timestamp && this._attaches(np)) this._retime(np, r.targetTs);
+      if (np._arrived != null) for (const e of this.effects) if (e.sourceId === np.id && e.type === EFFECT_TYPE.COPY && e.selfTarget) e.timestamp = np._arrived;
     };
     // What each copy copies comes first: the picks below may be for the card it is a copy of, whose effects syncCopies then gives it.
     const reapplyCopySource = (r) => {
@@ -5486,7 +5514,7 @@ const Battlefield = {
       const tr = (id) => id ? (idMap[id] || null) : null;
       if (pseudo && f.attachHost !== undefined) pseudo._attachHost = tr(f.attachHost);
       // (One record, not a list, on a board saved before 2026-12-24.)
-      const made = f.attach ? [].concat(f.attach).filter(r => tr(r.what) && tr(r.to)).map(r => ({ what: tr(r.what), to: tr(r.to), prev: tr(r.prev) })) : [];
+      const made = f.attach ? [].concat(f.attach).filter(r => tr(r.what) && tr(r.to)).map(r => ({ what: tr(r.what), to: tr(r.to), prev: tr(r.prev), ...(r.ts != null ? { ts: r.ts } : {}) })) : [];
       if (pseudo && made.length) pseudo._attach = made;
     }
     for (const f of data.firedAbilities || []) {

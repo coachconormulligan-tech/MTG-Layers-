@@ -1,19 +1,78 @@
 {
-  "name": "Giant's Amulet — quoted 'as long as it's untapped' gates only the hexproof",
-  "notes": "The trailing 'as long as it's untapped' inside the quoted ability was lifted out as a condition on the whole line and 'untapped' was read as a creature subtype, so the equipped creature got neither +0/+1 nor hexproof and the line vanished from the Amulet's own abilities. A condition inside a quoted granted ability now stays in the quoted text; _parseGrantedGlobalAbilities reads 'This creature has hexproof as long as ...' and applies it to whichever permanent carries the grant. Bears (untapped) wear one Amulet: 2/3 with hexproof. Gray Ogre (tapped) wears another: 2/3, has the quoted ability but not hexproof. Hill Giant wears nothing.",
-  "steps": [
-    { "add": "Grizzly Bears", "as": "bears" },
-    { "add": "Gray Ogre", "as": "ogre" },
-    { "add": "Hill Giant" },
-    { "add": "Giant's Amulet", "as": "a1" },
-    { "call": ["applyEquipAttachment", "@a1", 1, "@bears"] },
-    { "add": "Giant's Amulet", "as": "a2" },
-    { "call": ["applyEquipAttachment", "@a2", 1, "@ogre"] },
-    { "call": ["toggleTapped", "@ogre"] }
-  ],
-  "asserts": [
-    { "perm": "Grizzly Bears", "final": { "power": 2, "toughness": 3, "abilities": ["Hexproof", "This creature has hexproof as long as it is untapped."] } },
-    { "perm": "Gray Ogre", "final": { "power": 2, "toughness": 3, "abilities": ["This creature has hexproof as long as it is untapped."] } },
-    { "perm": "Hill Giant", "final": { "power": 3, "toughness": 3, "abilities": [] } }
-  ]
+ "name": "Giant's Amulet — quoted 'as long as it's untapped' gates only the hexproof",
+ "notes": "The trailing 'as long as it's untapped' inside the quoted ability was lifted out as a condition on the whole line and 'untapped' was read as a creature subtype, so the equipped creature got neither +0/+1 nor hexproof and the line vanished from the Amulet's own abilities. A condition inside a quoted granted ability now stays in the quoted text; _parseGrantedGlobalAbilities reads 'This creature has hexproof as long as ...' and applies it to whichever permanent carries the grant. Bears (untapped) wear one Amulet: 2/3 with hexproof. Gray Ogre (tapped) wears another: 2/3, has the quoted ability but not hexproof. Hill Giant wears nothing.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "bears"
+  },
+  {
+   "add": "Gray Ogre",
+   "as": "ogre"
+  },
+  {
+   "add": "Hill Giant"
+  },
+  {
+   "add": "Giant's Amulet",
+   "as": "a1"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@a1",
+    1,
+    "@bears"
+   ]
+  },
+  {
+   "add": "Giant's Amulet",
+   "as": "a2"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@a2",
+    1,
+    "@ogre"
+   ]
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@ogre"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 3,
+    "abilities": [
+     "This creature has hexproof as long as it is untapped.",
+     "Hexproof"
+    ]
+   }
+  },
+  {
+   "perm": "Gray Ogre",
+   "final": {
+    "power": 2,
+    "toughness": 3,
+    "abilities": [
+     "This creature has hexproof as long as it is untapped."
+    ]
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": []
+   }
+  }
+ ]
 }

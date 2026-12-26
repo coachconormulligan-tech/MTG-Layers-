@@ -303,7 +303,7 @@ function _resolutionBoard(effect, allPermanents, allEffects) {
   const snaps = _resolutionStates(effect);
   const perms = [];
   for (const p of allPermanents) {
-    if (p.id !== src.id && !(p.timestamp < src.timestamp)) continue;
+    if (p.id !== src.id && !_cameBefore(p, src)) continue;
     const snap = !p.isManualEffect && snaps && snaps.get(p.id);
     perms.push(snap ? { ...p, counters: { ...(snap.counters || {}) } } : p);
   }

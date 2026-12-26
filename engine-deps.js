@@ -436,7 +436,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
 
   // Spell effects (instants/sorceries) only affect permanents that existed before the
   // spell was cast — i.e., permanents with a strictly earlier timestamp. (A delayed trigger's "a creature that attacks" may be a later one.)
-  if (effect.isSpellEffect && permanent && permanent.timestamp >= effect.timestamp && !(effect.appliesTo && effect.appliesTo._liveGroup)) {
+  if (effect.isSpellEffect && permanent && !_cameBefore(permanent, effect) && !(effect.appliesTo && effect.appliesTo._liveGroup)) {
     return false;
   }
 

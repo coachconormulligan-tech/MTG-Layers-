@@ -1,0 +1,44 @@
+{
+ "name": "Frogify then Kenrith's Transformation — the later Aura attached first is still the later one",
+ "notes": "Each Aura entered attached, so its timestamp is its row's (CR 613.7e): 3/3 Elk.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Frogify",
+   "as": "frog"
+  },
+  {
+   "add": "Kenrith's Transformation",
+   "as": "elk"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@elk",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@frog",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "subtypes": [
+     "Elk"
+    ]
+   }
+  }
+ ]
+}
