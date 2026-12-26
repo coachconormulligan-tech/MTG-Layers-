@@ -1,0 +1,1089 @@
+{
+ "name": "Bumi, King of Three Trials — up to as many modes as Lesson cards in your graveyard",
+ "notes": "X is counted as the ability is fired.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addToGraveyard",
+     "player_0",
+     "card:Abandon Attachments"
+    ]
+   },
+   {
+    "add": "Bumi, King of Three Trials",
+    "as": "b"
+   },
+   {
+    "add": "Forest",
+    "as": "l"
+   },
+   {
+    "fire": "@b",
+    "trigger": 0,
+    "as": "f",
+    "modes": [
+     2
+    ]
+   },
+   {
+    "call": [
+     "setTarget",
+     "@f",
+     "@l"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "modes": "Bumi, King of Three Trials (trigger)",
+   "most": "0-1",
+   "on": [
+    2
+   ]
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "a268697b-22b0-4e1b-a5b6-d9be95025e57",
+     "oracle_id": "f7493bcf-5c17-4562-a759-37082ec49ff8",
+     "multiverse_ids": [],
+     "resource_id": "6407B124D81619FCDD535A94DF9FF7395B9424FDD32B07DB4EF779018F7915C8",
+     "mtgo_id": 144822,
+     "arena_id": 97446,
+     "tcgplayer_id": 662047,
+     "cardmarket_id": 857738,
+     "name": "Bumi, King of Three Trials",
+     "lang": "en",
+     "released_at": "2025-11-21",
+     "uri": "https://api.scryfall.com/cards/a268697b-22b0-4e1b-a5b6-d9be95025e57",
+     "scryfall_uri": "https://scryfall.com/card/tla/169/bumi-king-of-three-trials?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:09:08Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.jpg?1783904948",
+      "normal": "https://cards.scryfall.io/normal/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.jpg?1783904948",
+      "large": "https://cards.scryfall.io/large/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.jpg?1783904948",
+      "png": "https://cards.scryfall.io/png/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.png?1783904948",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.jpg?1783904948",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.jpg?1783904948",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.webp?1783904948",
+      "grid": "https://cards.scryfall.io/grid/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.webp?1783904948",
+      "display": "https://cards.scryfall.io/display/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.webp?1783904948",
+      "art": "https://cards.scryfall.io/art/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.webp?1783904948",
+      "crop": "https://cards.scryfall.io/crop/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.webp?1783904948",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.jpg?1783904948"
+     },
+     "mana_cost": "{5}{G}",
+     "cmc": 6,
+     "type_line": "Legendary Creature — Human Noble Ally",
+     "oracle_text": "When Bumi enters, choose up to X, where X is the number of Lesson cards in your graveyard —\n• Put three +1/+1 counters on Bumi.\n• Target player scries 3.\n• Earthbend 3. (Target land you control becomes a 0/0 creature with haste that's still a land. Put three +1/+1 counters on it. When it dies or is exiled, return it to the battlefield tapped.)",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Earthbend",
+      "Scry"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+     "set": "tla",
+     "set_name": "Avatar: The Last Airbender",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atla&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tla?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a268697b-22b0-4e1b-a5b6-d9be95025e57/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af7493bcf-5c17-4562-a759-37082ec49ff8&unique=prints",
+     "collector_number": "169",
+     "digital": false,
+     "rarity": "uncommon",
+     "watermark": "earthkingdom",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Thomas Chamberlain-Keen",
+     "artist_ids": [
+      "0ff7b311-8dc5-4151-9ef0-143557dfd8fd"
+     ],
+     "illustration_id": "395a8d7a-167c-452b-b36c-1a84ba43f39f",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 10114,
+     "penny_rank": 6734,
+     "preview": {
+      "source": "Screen Rant",
+      "source_uri": "https://screenrant.com/magic-gathering-atla-exclusive-card-reveal-mtg/",
+      "previewed_at": "2025-11-03"
+     },
+     "prices": {
+      "usd": "0.22",
+      "usd_foil": "0.32",
+      "usd_etched": null,
+      "eur": "0.15",
+      "eur_foil": "0.19",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBumi%252C%2BKing%2Bof%2BThree%2BTrials",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBumi%252C%2BKing%2Bof%2BThree%2BTrials",
+      "edhrec": "https://edhrec.com/route/?cc=Bumi%2C+King+of+Three+Trials"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F662047%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=857738&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/144822?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
+     "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+     "multiverse_ids": [],
+     "tcgplayer_id": 723327,
+     "name": "Forest",
+     "lang": "en",
+     "released_at": "2027-04-09",
+     "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311",
+     "scryfall_uri": "https://scryfall.com/card/mdd/301/forest?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-09T20:38:37Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "normal": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "large": "https://cards.scryfall.io/large/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "png": "https://cards.scryfall.io/png/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.png?1791578317",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "grid": "https://cards.scryfall.io/grid/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "display": "https://cards.scryfall.io/display/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "art": "https://cards.scryfall.io/art/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "crop": "https://cards.scryfall.io/crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Basic Land — Forest",
+     "oracle_text": "({T}: Add {G}.)",
+     "colors": [],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
+       "component": "combo_piece",
+       "name": "Forest",
+       "type_line": "Basic Land — Forest",
+       "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311"
+      },
+      {
+       "object": "related_card",
+       "id": "aed8ae06-ae54-4a16-8830-6547164ce6ae",
+       "component": "combo_piece",
+       "name": "Gilt-Leaf Alchemist",
+       "type_line": "Creature — Elf Druid",
+       "uri": "https://api.scryfall.com/cards/aed8ae06-ae54-4a16-8830-6547164ce6ae"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set": "mdd",
+     "set_name": "Marvel: Darkhold Destiny",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amdd&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mdd?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6&unique=prints",
+     "collector_number": "301",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"You have only one mission, minions: protect me with your lives. In order to do this, you need to wear down Captain Britain's psyche. In order to do *that*, you need to burn down her precious lands. Am I understood?\"\n—Morgan Le Fay",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Samuele Bandini",
+     "artist_ids": [
+      "f16f5903-990f-4ffe-88fb-fd54d0d8752b"
+     ],
+     "illustration_id": "8257a642-c33f-4926-b2b1-0617a2ef48c2",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "preview": {
+      "source": "TheGamer",
+      "source_uri": "https://www.thegamer.com/mtg-marvel-darkhold-destiny-universes-beyond-reveal/",
+      "previewed_at": "2026-10-09"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DForest",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DForest",
+      "edhrec": "https://edhrec.com/route/?cc=Forest"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F723327%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Forest&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Forest&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_0_3",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 3,
+    "effectText": "Choose up to X, where X is the number of Lesson cards in your graveyard.\n• Put three +1/+1 counters on this card.\n• Target player scries 3.\n• Target land you control becomes a 0/0 creature with haste that's still a land.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Bumi, King of Three Trials (trigger)",
+    "linkedCards": null,
+    "fullText": "When this card enters, choose up to X, where X is the number of Lesson cards in your graveyard —\n• Put three +1/+1 counters on this card.\n• Target player scries 3.\n• Earthbend 3.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Bumi, King of Three Trials",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Human",
+        "Noble",
+        "Ally"
+       ],
+       "power": 4,
+       "toughness": 4,
+       "basePower": 4,
+       "baseToughness": 4,
+       "abilities": [
+        "When this card enters, choose up to X, where X is the number of Lesson cards in your graveyard —",
+        "• Put three +1/+1 counters on this card.",
+        "• Target player scries 3.",
+        "• Earthbend 3."
+       ],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 6,
+       "manaCost": "{5}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "When this card enters, choose up to X, where X is the number of Lesson cards in your graveyard —\n• Put three +1/+1 counters on this card.\n• Target player scries 3.\n• Earthbend 3.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "When this card enters, choose up to X, where X is the number of Lesson cards in your graveyard —",
+        "• Put three +1/+1 counters on this card.",
+        "• Target player scries 3.",
+        "• Earthbend 3."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Forest",
+       "types": [
+        "Land"
+       ],
+       "supertypes": [
+        "Basic"
+       ],
+       "subtypes": [
+        "Forest"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "{T}: Add {G}."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{T}: Add {G}."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtGraveyards": [
+     {
+      "id": "player_0",
+      "graveyard": [
+       {
+        "name": "Abandon Attachments",
+        "type_line": "Instant — Lesson",
+        "mana_cost": "{1}{U/R}",
+        "cmc": 2,
+        "colors": [
+         "R",
+         "U"
+        ],
+        "oracle_text": "You may discard a card. If you do, draw two cards.",
+        "keywords": [],
+        "layout": "normal"
+       }
+      ]
+     }
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "graveyardCount": 1,
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Bumi, King of Three Trials",
+       "imageUri": "https://cards.scryfall.io/small/front/a/2/a268697b-22b0-4e1b-a5b6-d9be95025e57.jpg?1783904948",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Human",
+        "Noble",
+        "Ally"
+       ],
+       "printedPower": 4,
+       "printedToughness": 4,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Forest",
+       "imageUri": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Land"
+       ],
+       "printedSupertypes": [
+        "Basic"
+       ],
+       "printedSubtypes": [
+        "Forest"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {
+     "2": "perm_2"
+    },
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": {
+     "modalDisabled": {
+      "2": false
+     }
+    }
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 1,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [
+     {
+      "object": "card",
+      "id": "74ca45a4-97ab-4255-9129-884e8b42b984",
+      "oracle_id": "82333385-631f-4abf-b159-bb367f1c6fd9",
+      "multiverse_ids": [],
+      "resource_id": "05DB6E3F63EC1EDA95583EBB01EA0C496D10497D94AB2AA642EA27FBCEA142FA",
+      "mtgo_id": 144900,
+      "arena_id": 97485,
+      "tcgplayer_id": 649367,
+      "cardmarket_id": 844433,
+      "name": "Abandon Attachments",
+      "lang": "en",
+      "released_at": "2025-11-21",
+      "uri": "https://api.scryfall.com/cards/74ca45a4-97ab-4255-9129-884e8b42b984",
+      "scryfall_uri": "https://scryfall.com/card/tla/205/abandon-attachments?utm_source=api",
+      "layout": "normal",
+      "highres_image": true,
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T01:08:53Z",
+      "image_uris": {
+       "small": "https://cards.scryfall.io/small/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.jpg?1783904933",
+       "normal": "https://cards.scryfall.io/normal/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.jpg?1783904933",
+       "large": "https://cards.scryfall.io/large/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.jpg?1783904933",
+       "png": "https://cards.scryfall.io/png/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.png?1783904933",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.jpg?1783904933",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.jpg?1783904933",
+       "thumb": "https://cards.scryfall.io/thumb/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.webp?1783904933",
+       "grid": "https://cards.scryfall.io/grid/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.webp?1783904933",
+       "display": "https://cards.scryfall.io/display/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.webp?1783904933",
+       "art": "https://cards.scryfall.io/art/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.webp?1783904933",
+       "crop": "https://cards.scryfall.io/crop/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.webp?1783904933",
+       "jpeg": "https://cards.scryfall.io/normal/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.jpg?1783904933"
+      },
+      "mana_cost": "{1}{U/R}",
+      "cmc": 2,
+      "type_line": "Instant — Lesson",
+      "oracle_text": "You may discard a card. If you do, draw two cards.",
+      "colors": [
+       "R",
+       "U"
+      ],
+      "color_identity": [
+       "R",
+       "U"
+      ],
+      "keywords": [],
+      "legalities": {
+       "standard": "legal",
+       "future": "legal",
+       "historic": "legal",
+       "timeless": "legal",
+       "gladiator": "legal",
+       "pioneer": "legal",
+       "modern": "legal",
+       "legacy": "legal",
+       "pauper": "legal",
+       "vintage": "legal",
+       "penny": "not_legal",
+       "commander": "legal",
+       "oathbreaker": "legal",
+       "standardbrawl": "legal",
+       "brawl": "legal",
+       "competitivebrawl": "legal",
+       "alchemy": "legal",
+       "paupercommander": "legal",
+       "duel": "legal",
+       "oldschool": "not_legal",
+       "premodern": "not_legal",
+       "predh": "not_legal",
+       "tlr": "legal"
+      },
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "reserved": false,
+      "game_changer": false,
+      "foil": true,
+      "nonfoil": true,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "oversized": false,
+      "promo": false,
+      "reprint": false,
+      "variation": false,
+      "set_id": "118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+      "set": "tla",
+      "set_name": "Avatar: The Last Airbender",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atla&unique=prints",
+      "scryfall_set_uri": "https://scryfall.com/sets/tla?utm_source=api",
+      "rulings_uri": "https://api.scryfall.com/cards/74ca45a4-97ab-4255-9129-884e8b42b984/rulings",
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A82333385-631f-4abf-b159-bb367f1c6fd9&unique=prints",
+      "collector_number": "205",
+      "digital": false,
+      "rarity": "common",
+      "flavor_text": "\"Learn to let her go, or you cannot let the pure cosmic energy flow in from the universe.\"\n—Guru Pathik",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "artist": "Shahab Alizadeh",
+      "artist_ids": [
+       "0bab3964-6224-4a02-acb3-f46d92dfc45d"
+      ],
+      "illustration_id": "d6b24cf2-4d62-4b72-8e01-6fdc92e5fcf5",
+      "border_color": "black",
+      "frame": "2015",
+      "frame_effects": [
+       "lesson"
+      ],
+      "full_art": false,
+      "textless": false,
+      "booster": true,
+      "story_spotlight": false,
+      "promo_types": [
+       "universesbeyond"
+      ],
+      "edhrec_rank": 3417,
+      "penny_rank": 383,
+      "prices": {
+       "usd": "0.30",
+       "usd_foil": "0.37",
+       "usd_etched": null,
+       "eur": "0.35",
+       "eur_foil": "1.17",
+       "tix": "0.03"
+      },
+      "related_uris": {
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAbandon%2BAttachments",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAbandon%2BAttachments",
+       "edhrec": "https://edhrec.com/route/?cc=Abandon+Attachments"
+      },
+      "purchase_uris": {
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F649367%3Fpage%3D1",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=844433&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "cardhoarder": "https://www.cardhoarder.com/cards/144900?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      }
+     }
+    ],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Bumi, King of Three Trials",
+    "final": {
+     "name": "Bumi, King of Three Trials",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Noble",
+      "Ally"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "When this card enters, choose up to X, where X is the number of Lesson cards in your graveyard —",
+      "• Put three +1/+1 counters on this card.",
+      "• Target player scries 3.",
+      "• Earthbend 3."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Forest",
+    "final": {
+     "name": "Forest",
+     "controller": "player_0",
+     "supertypes": [
+      "Basic"
+     ],
+     "types": [
+      "Land",
+      "Creature"
+     ],
+     "subtypes": [
+      "Forest"
+     ],
+     "power": 0,
+     "toughness": 0,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {G}.",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Bumi, King of Three Trials (trigger)"
+     ],
+     "6": [
+      "Bumi, King of Three Trials (trigger)"
+     ],
+     "7b": [
+      "Bumi, King of Three Trials (trigger)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Bumi, King of Three Trials (trigger)"
+   ],
+   "6": [
+    "Bumi, King of Three Trials (trigger)"
+   ],
+   "7b": [
+    "Bumi, King of Three Trials (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Bumi, King of Three Trials (trigger)",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "target": "Forest",
+    "params": {
+     "subtypes": [],
+     "types": [
+      "Creature",
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "Bumi, King of Three Trials (trigger)",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Forest",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Bumi, King of Three Trials (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Forest",
+    "params": {
+     "ability": "Haste"
+    }
+   }
+  ]
+ }
+}

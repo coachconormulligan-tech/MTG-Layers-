@@ -1,0 +1,55 @@
+{
+ "name": "Bumi, King of Three Trials — up to as many modes as Lesson cards in your graveyard",
+ "notes": "X is counted as the ability is fired.",
+ "steps": [
+  {
+   "call": [
+    "addToGraveyard",
+    "player_0",
+    "card:Abandon Attachments"
+   ]
+  },
+  {
+   "add": "Bumi, King of Three Trials",
+   "as": "b"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "fire": "@b",
+   "trigger": 0,
+   "as": "f",
+   "modes": [
+    2
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@l"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "modes": "Bumi, King of Three Trials (trigger)",
+   "most": "0-1",
+   "on": [
+    2
+   ]
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    }
+   }
+  }
+ ]
+}

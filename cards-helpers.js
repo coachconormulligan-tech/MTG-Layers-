@@ -375,6 +375,63 @@ function _modalActivatedHeader(text) {
     ? t.replace(/\s*\u2014$/, '') : null;
 }
 
+/* How many modes a modal spell or ability lets one choose (CR 700.2), read off its header: { min, max, words, repeat, budget, note, instead }. max: a number,
+   Infinity, or the words of an amount ("x", "that many", "the number of Lesson cards in your graveyard"), read by Battlefield.modalLimit. budget: how many {P}
+   its modes may cost together (pawprint, CR 700.2i). note: what the header says besides ("Each mode must target a different player."). instead: "If you control a
+   commander as you cast this spell, you may choose both instead" is { if, may, min, max, words }. */
+function _modalRule(header) {
+  const said = String(header || '').trim(), t = said.toLowerCase();
+  const amount = (w) => WORD_TO_NUM[w] || (/^\d+$/.test(w) ? Number(w) : w === 'x' ? ((said.match(/\bwhere X is ([^.\u2014]+)/i) || [])[1] || 'x').trim() : null);
+  const read = (s) => {
+    let m;
+    if (/^one or both\b/.test(s)) return { min: 1, max: 2, words: 'one or both' };
+    if (/^one or more\b/.test(s)) return { min: 1, max: Infinity, words: 'one or more' };
+    if (/^both\b/.test(s)) return { min: 0, max: 2, words: 'both' };
+    if (/^any number\b/.test(s)) return { min: 0, max: Infinity, words: 'any number' };
+    if (/^up to that many\b/.test(s)) return { min: 0, max: 'that many', words: 'up to that many' };
+    if ((m = s.match(/^up to (\w+)(?: (\{p\}) worth)?/)) && amount(m[1]) !== null) return m[2] ? { min: 0, max: Infinity, budget: amount(m[1]), words: `up to ${m[1]} {P} worth of modes` } : { min: 0, max: amount(m[1]), words: `up to ${m[1].replace(/^x$/, 'X')}` };
+    if ((m = s.match(/^(\w+)/)) && amount(m[1]) !== null) return { min: 0, max: amount(m[1]), words: m[1].replace(/^x$/, 'X') };
+    return null;
+  };
+  // (Spree is one or more of its modes, each for its cost, CR 702.172a; Tiered exactly one, 702.183a.)
+  const first = /^spree\b/.test(t) ? read('one or more') : read((t.match(/\bchoose ([^.\u2014]*)/) || [])[1] || '');
+  if (!first) return { min: 0, max: 1, words: 'one' };
+  const rule = { ...first, repeat: /\bchoose the same mode more than once\b/.test(t) };
+  const m = t.match(/\bif ([^.]+?), (you may |you )?choose ([^.]*?) instead\b/), other = m && read(m[3]);
+  if (other && other.max !== 1) rule.instead = { ...other, if: m[1].replace(/\s+as you cast this spell\b/, ''), may: m[2] === 'you may ' };
+  const note = said.match(/\bchoose [^.\u2014]*[.\u2014]\s*(\S[^]*)$/i);
+  if (note) rule.note = note[1].replace(/\s*\u2014$/, '').replace(/^./, c => c.toUpperCase());
+  return rule;
+}
+/* The header of a modal trigger from "choose" on ("Whenever you attack, you may choose two. Each mode must target a different player." -> "Choose two. Each …"),
+   when it may be more than one mode: such a trigger is fired once, with all the modes chosen for it (CR 700.2, 603.3c). Else null. */
+function _severalModesOf(head) {
+  const m = String(head || '').match(/\bchoose\s+(?!one at random\b)[^\n]*$/i), rule = m && _modalRule(m[0]);
+  return rule && (rule.max !== 1 || rule.instead) ? 'C' + m[0].slice(1).replace(/\s*[.\u2014]?$/, '.') : null;
+}
+/* Its text as fired, header and "• …" lines: { head, modes }, else null. */
+function _severalModesText(text) {
+  const lines = String(text || '').split('\n');
+  return lines.length > 1 && /^choose\b/i.test(lines[0]) && lines.slice(1).every(l => /^\u2022 /.test(l)) ? { head: lines[0], modes: lines.slice(1).map(l => l.slice(2)) } : null;
+}
+/* Put a modal header's rule on a spell or fired ability. "If …, you may choose both instead": read off the board as it is cast or fired (perm._modalInstead),
+   or, when the board does not show it ("if this spell was kicked"), a question on its row (rule.instead.slot). `reads`: the words as a condition, or null. */
+function _setModalRule(perm, header, reads) {
+  const rule = perm.modalRule = _modalRule(header);
+  if (!rule.instead) return rule;
+  const words = rule.instead.if;
+  const cond = /\b(?:kicked|teamwork|additional cost)\b/.test(words) ? null : reads(words);
+  if (cond) { perm._modalInstead = cond; return rule; }
+  const label = /\bkicked\b/.test(words) ? 'Kicked' : /\bteamwork\b/.test(words) ? 'Cast using teamwork' : /\badditional cost was paid\b/.test(words) ? 'Additional cost paid' : capitalizeFirst(words);
+  for (let n = 1; n <= 6; n++) {
+    const key = 'additionalCostLabel' + (n > 1 ? n : '');
+    if (perm[key] && perm[key] !== label) continue;
+    perm[key] = label; rule.instead.slot = n;
+    break;
+  }
+  return rule;
+}
+
 /* A d20 table: an ability that says "roll a d20" followed by its result rows, each a line of its
    own — "1—9 | This creature gains deathtouch until end of turn.", "10—19 | It gets +1/+0 …",
    "20 | …" (Lightfoot Rogue). The rows are the ability's outcomes: they are offered as its

@@ -1,0 +1,46 @@
+{
+ "name": "Akroma's Will — cast without a commander one mode, also when a commander comes later",
+ "notes": "The condition is about the moment the spell is cast.",
+ "steps": [
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Akroma's Will",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "call": [
+    "addCommander",
+    "card:Isamaru, Hound of Konda"
+   ]
+  },
+  {
+   "call": [
+    "putCommanderOnBattlefield",
+    0
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "modes": "Akroma's Will",
+   "most": "0-1",
+   "on": [
+    0
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  }
+ ]
+}

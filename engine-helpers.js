@@ -406,7 +406,7 @@ function _wordsResolved(src) {
 function _wordsCarriedOut(src) {
   const text = _wordsResolved(src), modes = (src && src.isModalSpell && src.modalModeTexts) || [];
   const of = (i) => Battlefield.effects.filter(e => e.sourceId === src.id && e.modalModeIndex === i);
-  const picked = (i) => of(i).length ? of(i).some(e => !e.disabled) : src.modalMaxActive !== 1;
+  const picked = (i) => of(i).length ? of(i).some(e => !e.disabled) : src.modalMaxActive !== 1 || !!(src.modalRule && src.modalRule.instead);
   return modes.reduce((t, mode, i) => picked(i) ? t : t.replace(mode, ''), text);
 }
 function _readsOnce(effect) {

@@ -71,6 +71,9 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         says a copy never chose; and its Class level, null when it is no Class. Each key is optional)
     { "asks": "Scotty, Miracle Worker", "are": ["It is a main phase"] }
         (what its row asks with Yes / No, in order, in the words its text has now)
+    { "modes": "Akroma's Will", "most": "1-2", "on": [0] }
+        (how few and how many modes the Modes pop-up lets one choose now, "0-5 {P}" where they have costs, "1-any" with no limit known; and
+        the modes picked, 0-based, one that is picked twice twice)
     { "conditional": "Clone", "lines": { "As long as you control three": false } }
         (every line of a permanent the inspector treats as conditional, by how it starts, and whether
         its condition is met; none may be among its abilities too)
@@ -503,6 +506,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = next((c for c in choice_rows or [] if c['perm'] == a['choices']), None) or {}
             if any(got.get(k) != a[k] for k in ('chosen', 'note', 'level') if k in a):
                 out.append('assert on choices of %s: expected %s, got %s' % (a['choices'], short(a), short(got)))
+            continue
+        if 'modes' in a:
+            got = (next((c for c in choice_rows or [] if c['perm'] == a['modes']), None) or {}).get('modes') or {}
+            if any(got.get(k) != a[k] for k in ('most', 'on') if k in a):
+                out.append('assert on the modes of %s: expected %s, got %s' % (a['modes'], short(a), short(got)))
             continue
         if 'asks' in a:
             got = (next((c for c in choice_rows or [] if c['perm'] == a['asks']), None) or {}).get('asks')

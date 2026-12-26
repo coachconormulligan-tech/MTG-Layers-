@@ -13,6 +13,8 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
          haste": 1,159 cards print one), must fare alike under every card, and be in the same target lists.
   order  The order in which targets are picked decides nothing: each card with a target beside a spell and an Aura on
          the same creature, all picked in the order of the rows and in the opposite one.
+  modes  How many modes each modal spell and trigger lets one choose, against its header as the probe reads it, with its
+         "If …, choose both instead" met and not; and each mode of a trigger with several does what its words alone do.
 """
 import json
 import os

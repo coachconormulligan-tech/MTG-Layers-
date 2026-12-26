@@ -1,0 +1,31 @@
+{
+ "name": "Inscription of Abundance — any number of modes once Kicked is Yes",
+ "notes": "CR 702.33: whether it was kicked is asked on its row, and the pop-up's limit follows. (Its counters are put on by hand, so the first mode does nothing here.)",
+ "steps": [
+  {
+   "add": "Inscription of Abundance",
+   "as": "i",
+   "spell": true
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@i",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "modes": "Inscription of Abundance",
+   "most": "0-3",
+   "on": []
+  },
+  {
+   "asks": "Inscription of Abundance",
+   "are": [
+    "Kicked"
+   ]
+  }
+ ]
+}

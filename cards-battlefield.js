@@ -49,7 +49,7 @@ function _yourChoiceOfOptions(effectText) {
 const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_youControlRequired',
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
-  'modalRepeatable', 'modalModeTexts', 'modalMinActive', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
+  'modalRepeatable', 'modalModeTexts', 'modalRule', '_modalInstead', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
   '_needsChosenExileCard', '_oneTargetUnpaid', '_zoneCardTarget', '_conditionalAbilityIndices', '_conditionalAbilityConditions', '_cdaAbilities']);
 /* The choices a face asks for as it enters (_setFaceChoices): each flag with the value chosen. */
 const FACE_CHOICE_KEYS = [['needsChosenCreatureType', 'chosenCreatureType'], ['needsChosenCardName', 'chosenCardName'],
@@ -217,8 +217,10 @@ const Battlefield = {
           // shows the modes as printed (optionLabels).
           const pre = _modalTriggerPreamble(ab);
           const fired = pre ? options.map(o => pre.charAt(0).toUpperCase() + pre.slice(1) + '. ' + o) : options;
+          // ("Choose two —", "choose one or more —": one ability with all the modes chosen for it, _addSeveralModes. `options` is each mode alone.)
+          const several = options.length > 1 && !pre ? _severalModesOf(modalHead) : null;
           result.push({ index: i, fullText: [abilities[i].trim(), ...options.map(o => '\u2022 ' + o)].join('\n'),
-                        effectText: fired[0], triggerLimit: limitM ? _parseWordNumber(limitM[1]) : null, options: fired,
+                        ...(several ? { severalText: [several, ...options.map(o => '\u2022 ' + o)].join('\n') } : {}), effectText: fired[0], triggerLimit: limitM ? _parseWordNumber(limitM[1]) : null, options: fired,
                         ...(pre ? { optionLabels: options } : {}), ...(chapters ? { chapters } : {}) });
         }
         continue;
@@ -557,7 +559,9 @@ const Battlefield = {
   _addAbilityPseudo(sourcePermId, abilityIdx, effectText, fullText, kind, firedAtStates, savedGuesses, opts = {}) {
     const sourcePerm = this.getPermById(sourcePermId);
     if (!sourcePerm) return null;
-    this._countAbilityUse(kind, sourcePermId, abilityIdx);
+    const several = _severalModesText(effectText);
+    if (several) return this._addSeveralModes(several, sourcePermId, abilityIdx, fullText, kind, firedAtStates, savedGuesses, opts);
+    if (!opts.mode) this._countAbilityUse(kind, sourcePermId, abilityIdx);
     const ts = this.nextTimestamp++;
     const prefix = kind === 'trigger' ? 'trig' : 'act';
     const label = kind === 'trigger' ? 'trigger' : 'activated';
@@ -1362,11 +1366,106 @@ const Battlefield = {
     if (metIds.length === 1 && pseudoPerm._refPick) this.setRefPerm(pseudoPerm.id, metIds[0]);   // ("… that creature's power and toughness": Shape Stealer.)
     else if (metIds.length === 1 && newEffects.some(e => e.scope === 'targeted' && !e.targetId && !e.selfTarget)) this.setTarget(pseudoPerm.id, metIds[0]);
     // "This creature phases out", "All permanents you control phase out": done as it resolves.
-    if (newEffects.some(e => e._phaseWho)) this._applyFiredPhase(pseudoPerm.id);
+    if (newEffects.some(e => e._phaseWho) && opts.mode === undefined) this._applyFiredPhase(pseudoPerm.id);
     // "… attacks alone, … attach this Equipment to it" (Ancestral Katana): likewise. (A restore has the attachment and its record saved.)
-    if (newEffects.some(e => e._attachGroup || e._attachAll) && !this._restoringBoard) this._applyFiredAttach(pseudoPerm.id);
+    if (newEffects.some(e => e._attachGroup || e._attachAll) && !this._restoringBoard && opts.mode === undefined) this._applyFiredAttach(pseudoPerm.id);
     return pseudoPerm;
   },
+
+  /* A modal trigger that may have several modes ("choose two —", "choose one or more —": _severalModesOf), as one row, as a modal spell has: each mode is
+     read as it would be fired alone, and none is on until it is picked (setModalModeSelections). */
+  _addSeveralModes({ head, modes }, sourcePermId, abilityIdx, fullText, kind, firedAtStates, savedGuesses, opts) {
+    const parts = modes.map((text, mode) => this._addAbilityPseudo(sourcePermId, abilityIdx, text, fullText, kind, firedAtStates, savedGuesses, { ...opts, mode }));
+    const row = parts[0], states = firedAtStates || this.getAllFinalStates();
+    parts.forEach((part, mode) => {
+      for (const e of this.effects) if (e.sourceId === part.id) Object.assign(e, { sourceId: row.id, timestamp: row.timestamp, modalModeIndex: mode, disabled: true });
+      // (What a mode's reading noted on its row, a player to pick or an X, is the one row's.)
+      if (mode) for (const [k, v] of Object.entries(part)) if (row[k] === undefined || row[k] === null || row[k] === false) row[k] = v;
+    });
+    this.permanents = this.permanents.filter(p => p === row || !parts.includes(p));
+    const joined = (textOf) => [head, ...parts.map(p => '\u2022 ' + textOf(p).replace(/\n/g, ' '))].join('\n');
+    if (row.originalOracleText) {
+      const text = joined(p => p === row ? p._plain || p.originalOracleText : p.originalOracleText || p.oracleText);
+      row.originalCard = { ...row.originalCard, oracle_text: text };
+      row.oracleText = joined(p => p.oracleText);
+      row.originalOracleText = text;
+    } else row.oracleText = joined(p => p.oracleText);
+    row.isModalSpell = true;
+    if (/\bgraveyards?\b/i.test(head) && !row._firedAtGraveyards) row._firedAtGraveyards = _snapshotGraveyards();
+    if (parts.some(p => p._guessedTargetSubjects)) row._guessedTargetSubjects = [...new Set(parts.flatMap(p => p._guessedTargetSubjects || []))];
+    const printed = (fullText || '').split('\n').filter(l => /^\s*\u2022/.test(l)).map(l => l.replace(/^\s*\u2022\s*/, ''));
+    row.modalModeTexts = printed.length === modes.length ? printed : modes;
+    // "If you have no cards in hand, choose one or more instead": what the board shows of it, as a trigger's own "if" is read.
+    const rule = _setModalRule(row, head, (words) => {
+      const now = triggerIf(sourcePermId, `When this creature enters, if ${words}, draw a card.`, states);
+      return now && now.holds !== null ? () => (triggerIf(sourcePermId, `When this creature enters, if ${words}, draw a card.`, this._statesAtResolution(row)) || {}).holds : null;
+    });
+    row.modalMaxActive = typeof rule.max === 'number' ? rule.max : Infinity;
+    row.modalRepeatable = rule.repeat;
+    this._invalidate();
+    this.updateLabels();
+    return row;
+  },
+
+  /* How many modes may be picked now: { min, max, words, repeat, budget, costs, note }. The amount and the condition of a header ("choose up to X, where X is the
+     number of Lesson cards in your graveyard", "If you control a commander as you cast this spell, …") are read as the spell was cast or the ability fired, a
+     question of its row as it is answered. */
+  modalLimit(permId) {
+    const perm = this.getPermById(permId), rule = perm && perm.modalRule;
+    if (!rule) return { min: 0, max: 1, words: 'one', costs: [] };
+    const limit = { ...rule, costs: rule.costs || [] }, other = rule.instead, count = (perm.modalModeTexts || []).length;
+    if (other && (other.slot ? !!perm['additionalCostPaid' + (other.slot > 1 ? other.slot : '')] : this._modalInsteadHolds(perm))) {
+      Object.assign(limit, { max: other.max, min: other.may ? 1 : other.min });
+      limit.words = !other.may ? other.words : other.max === 2 ? (count === 2 ? 'one or both' : 'one or two') : other.words;
+    }
+    if (typeof limit.max === 'string') {
+      const typed = perm.hasXValue && perm.xValue != null ? Number(perm.xValue) : null;
+      const states = this._statesAtResolution(perm), srcId = perm.abilitySourceId || permId;
+      const n = limit.max === 'x' ? typed : limit.max === 'that many' ? null
+        : _computeForEachCount(limit.max.replace(/^the number of\s+/i, ''), states, states.get(srcId), { sourceId: permId, isSpellEffect: true, _firedAtStates: states, params: { isGraveyardCount: /\bgraveyards?\b/i.test(limit.max) } });
+      limit.max = Number.isFinite(n) ? n : Infinity;
+      if (limit.max !== Infinity) limit.words = limit.words.replace(/\bX\b/, limit.max);
+    }
+    if (!limit.repeat) limit.max = Math.min(limit.max, count);
+    return limit;
+  },
+  /* The board as a spell was cast or an ability fired. */
+  _statesAtResolution(perm) { return perm._firedAtStates || perm._castStates || this.getAllFinalStates(); },
+  _modalInsteadHolds(perm) {
+    const cond = perm._modalInstead;
+    if (!cond) return false;
+    const who = perm.controller || perm.owner, states = this._statesAtResolution(perm);
+    const own = { types: [], subtypes: [], abilities: [], ...(states.get(perm.id) || {}), controller: who };
+    return !!_asItResolved({ sourceId: perm.id, isSpellEffect: true }, () => cond(own, _permanentStates(states), { sourceId: perm.id }));
+  },
+  /* The modes picked of a spell or ability, those with no effect here included (_unparseableActive, _unparseableCounts): { mode: times }. */
+  modesPicked(permId) {
+    const perm = this.getPermById(permId), on = {};
+    if (!perm) return on;
+    if (perm.modalRepeatable && perm.modalModeCounts) Object.assign(on, perm.modalModeCounts);
+    else for (const e of this.effects) if (e.sourceId === permId && e.modalModeIndex !== undefined && !e.disabled) on[e.modalModeIndex] = 1;
+    for (const [m, n] of Object.entries(perm._unparseableCounts || {})) if (n) on[m] = n;
+    for (const m of perm._unparseableActive || []) on[m] = 1;
+    for (const m of Object.keys(on)) if (!on[m]) delete on[m];
+    return on;
+  },
+  /* The modes that fit in the limit, of those picked, in order (a new X, "not kicked"). With `start`, the ones a spell just cast has on until others are
+     picked: the first it may have, and all it must when its "instead" leaves no choice ("If this spell was cast using teamwork, choose both instead"). */
+  fitModes(permId, start) {
+    const perm = this.getPermById(permId);
+    if (!perm || !perm.modalRule || perm.isD20Spell) return;
+    const limit = this.modalLimit(permId), most = limit.budget || limit.max, was = start ? null : this.modesPicked(permId), now = {};
+    let left = most;
+    const cost = (m) => limit.budget ? limit.costs[m] || 1 : 1;
+    (perm.modalModeTexts || []).forEach((_, m) => {
+      for (let n = was ? was[m] || 0 : 1; n > 0 && cost(m) <= left; n--) { now[m] = (now[m] || 0) + 1; left -= cost(m); }
+    });
+    if (was && JSON.stringify(was) === JSON.stringify(now)) return;
+    if (perm.modalRepeatable) this.setModalModeCounts(permId, now);
+    else this.setModalModeSelections(permId, new Set(Object.keys(now).map(Number)));
+  },
+  /* What the picked modes take of the limit: one each, or their {P}. */
+  modesTaken(picked, limit) { return Object.entries(picked).reduce((s, [m, n]) => s + n * (limit.budget ? limit.costs[m] || 1 : 1), 0); },
 
   /* What an Aura, Equipment or Fortification is attached to, as its fired abilities read it: the target of its own targeted effects
      (the _isEquipTargetEff tracker included: Adventuring Gear), or null. */
@@ -2164,6 +2263,9 @@ const Battlefield = {
     if (!perm || (!perm['additionalCostLabel' + suffix] && !this._restoringBoard && !this.questionsOf(permId).some(q => q.slot === slot))) return;
     perm['additionalCostPaid' + suffix] = !!paid;
     this._invalidate();
+    // (Not kicked, Inscription of Ruin has one mode: the first picked. Cast using teamwork, HULK SMASH! has both.)
+    const instead = perm.modalRule && perm.modalRule.instead;
+    if (instead && instead.slot === slot && !this._restoringBoard) this.fitModes(permId, !!paid && !instead.may && instead.max === (perm.modalModeTexts || []).length);
     // (Not kicked, Divine Resilience has one target: the first picked.)
     if (perm._oneTargetUnpaid && !paid) for (const e of this.effects) if (e.sourceId === permId && e.targetIds) e.targetIds = e.targetIds.slice(0, 1);
     // (What a phasing marker phases out may hang on it: Galadriel's Dismissal kicked.)
@@ -2235,6 +2337,8 @@ const Battlefield = {
     this.effects.push(...newEffects);
     // A choice already made is written into the new text again ("of the chosen color": Psychic Allergy, Riptide Replicator), as a restore does.
     if ((rebuilt || perm.isSpell) && _hasWrittenChoice(perm)) this._reparseWithChoices(perm);
+    // ("Choose X": no more than the new X.)
+    if (perm.isSpell && perm.modalRule && !this._restoringBoard) this.fitModes(permId);
   },
 
   /* A modal spell re-parsed for a new X or a choice keeps the modes the player picked (the parse switches on the first modes again: picking
@@ -3599,22 +3703,32 @@ const Battlefield = {
 
   /* Set modal mode counts for repeatable modal spells. counts: modeIndex → count (e.g. {0: 2, 1: 0, 2: 1}). Effects are disabled/enabled
      by count > 0; the engine duplicates effects per count. */
+  _modesWithoutEffect(permId, modes) {
+    const does = new Set(this.effects.filter(e => e.sourceId === permId && e.modalModeIndex !== undefined).map(e => e.modalModeIndex));
+    return [...modes].map(Number).filter(m => !does.has(m));
+  },
   setModalModeCounts(permId, counts) {
     this._invalidate();
     const perm = this.getPermById(permId);
     if (!perm) return;
     perm.modalModeCounts = counts;
+    // (Those with no effect here count toward how many there are, all the same.)
+    perm._unparseableCounts = this._modesWithoutEffect(permId, Object.keys(counts)).reduce((o, m) => ({ ...o, [m]: counts[m] }), {});
     // Enable/disable effects based on count
     const effs = this.effects.filter(e => e.sourceId === permId && e.modalModeIndex !== undefined);
     for (const e of effs) e.disabled = (counts[e.modalModeIndex] ?? 0) === 0;
+    this._applyFiredMarkers(permId, true);
   },
 
   /* Set modal mode selections for non-repeatable modal spells. activeIndices: Set of active mode indices (a list from a recipe). */
   setModalModeSelections(permId, activeIndices) {
     this._invalidate();
     const effs = this.effects.filter(e => e.sourceId === permId && e.modalModeIndex !== undefined);
-    const active = new Set(activeIndices);
+    const active = new Set(activeIndices), perm = this.getPermById(permId), without = this._modesWithoutEffect(permId, active);
+    if (perm && (without.length || perm._unparseableActive)) perm._unparseableActive = new Set(without);
     for (const e of effs) e.disabled = !active.has(e.modalModeIndex);
+    // (A mode switched on or off attaches, turns or phases out what it says, or no longer does.)
+    this._applyFiredMarkers(permId, true);
   },
 
   /* The card a copy of this permanent would be built from: its copiable values (CR 707.2).
@@ -4576,6 +4690,9 @@ const Battlefield = {
     }
     this.updateLabels();
     this._invalidate();
+    // (The parse has the first modes on. Of modes with costs or that may repeat, those that fit; and all of them where nothing is left to choose.)
+    const instead = perm.modalRule && perm.modalRule.instead;
+    if (!this._restoringBoard && (perm.modalRepeatable || (instead && !instead.may && instead.max !== Infinity && this._modalInsteadHolds(perm)))) this.fitModes(perm.id, true);
     // "All permanents you control phase out." (Teferi's Protection): done as it resolves.
     if (this.effects.some(e => e.sourceId === perm.id && e._phaseWho)) this._applyFiredPhase(perm.id);
     return perm;
@@ -4855,6 +4972,10 @@ const Battlefield = {
         c.modalDisabled = {};
         for (const e of modalEffs) c.modalDisabled[e.modalModeIndex] = !!e.disabled;
       }
+      // Modes picked that do nothing here ("Draw two cards"): they count toward how many may be.
+      const without = rolledFor && [...(rolledFor._unparseableActive || [])], times = rolledFor && Object.fromEntries(Object.entries(rolledFor._unparseableCounts || {}).filter(([, n]) => n));
+      if (without && without.length) c.modesWithoutEffect = without;
+      if (times && Object.keys(times).length) c.modeCountsWithoutEffect = times;
       return Object.keys(c).length ? c : null;
     };
 
@@ -5474,6 +5595,8 @@ const Battlefield = {
         if (sided && sided.needsChosenSide && !sided.chosenSide) this.setChosenSide(nsId, sided._sideData.words[[...active][0] || 0]);
         this.setModalModeSelections(nsId, active);
       }
+      if (c.modesWithoutEffect) this.getPermById(nsId)._unparseableActive = new Set(c.modesWithoutEffect);
+      if (c.modeCountsWithoutEffect) this.getPermById(nsId)._unparseableCounts = { ...c.modeCountsWithoutEffect };
     };
     // (A fired "attach … to target …" gets its targets back without attaching anything: each Aura and Equipment already has the target it was
     // saved with, which may be a later one.)

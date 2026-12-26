@@ -2023,7 +2023,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (m && choices.length >= 2 && choices.every(isChoiceItem)) {
         if (onTheCard && (_isTriggeredSentence(line.trim()) || /:/.test(m[1].replace(/"[^"]*"/g, '')))) { rebuilt.push(line); continue; }
         // m[1] = prefix ending with "choose ", m[4] = rest of the sentence (the actual effect)
-        const modes = ['Choose one —'];
+        // (A mode of Season of Gathering's own: each choice is that mode, for its {P}.)
+        const paws = (m[1].match(/^(?:\{P\})+\s*—\s*/) || [])[0];
+        const modes = paws ? [] : ['Choose one —'];
         const rest = m[4].trim();
         for (const choice of choices) {
           // Substitute the choice into the rest of the sentence: "that ability" / "gain it" / "gains it"
@@ -2031,7 +2033,7 @@ function parseCardEffects(permanent, card, opts = {}) {
             .replace(/\bget\s+it\b/gi, `get ${choice}`);
           // If none of the above matched, just append the choice
           if (modeLine === rest) modeLine = rest + ' (' + choice + ')';
-          modes.push('• ' + modeLine);
+          modes.push((paws || '• ') + modeLine);
         }
         if (onTheCard) { rebuilt.push(''); appended.push(...modes); } else rebuilt.push(...modes);
         didRewrite = true;
@@ -2109,36 +2111,26 @@ function parseCardEffects(permanent, card, opts = {}) {
     const oLines = oracle.split('\n');
     // Detect modal header: "Choose one/two/three/N", "Choose one or both", "Spree", "Tiered", or pawprint "Choose up to N {P}".
     // "Choose up to one other target creature. …" (Glamer Gifter) picks objects, not modes.
-    const isModalHeader = (l) => /^(?:choose\s+(?:one|two|three|four|five|six|any number|up to\b|one or (?:both|more)\b)|spree\b|tiered\b)/i.test(l.trim())
-      && !/^choose\s+(?:up to\s+)?(?:\w+|any number of)\s+(?:(?:other|another)\s+)?target\b/i.test(l.trim())
+    // ("Delirium — Choose one. If there are …": Let's Play a Game.)
+    const headOf = (l) => /^choose\b/i.test(l.trim()) ? l.trim() : _stripAbilityWord(l.trim());
+    const isModalHeader = (l) => /^(?:choose\s+(?:one|two|three|four|five|six|x|\d+|any number|up to\b|one or (?:both|more)\b)|spree\b|tiered\b)/i.test(headOf(l))
+      && !/^choose\s+(?:up to\s+)?(?:\w+|any number of)\s+(?:(?:other|another)\s+)?target\b/i.test(headOf(l))
       // "Choose any number of creatures target player controls. …" (Cultural Exchange) likewise.
-      && !/^choose\s+(?:up to\s+)?(?:\w+|any number of)\s+(?:(?:other|another)\s+)?(?:[\w-]+\s+)?(?:creatures?|permanents?|lands?|artifacts?|enchantments?|planeswalkers?|players?|opponents?)\b/i.test(l.trim());
+      && !/^choose\s+(?:up to\s+)?(?:\w+|any number of)\s+(?:(?:other|another)\s+)?(?:[\w-]+\s+)?(?:creatures?|permanents?|lands?|artifacts?|enchantments?|planeswalkers?|players?|opponents?)\b/i.test(headOf(l));
     const hasModalHeader = oLines.some(l => isModalHeader(l));
     // Also detect by bullet/mode prefix patterns even without explicit header
     const hasModePrefixes = oLines.some(l => /^\s*(?:\u2022|(?:\+\s*)?{[^}]*}\s*[\u2014—])/m.test(l));
     if (hasModalHeader || hasModePrefixes) {
       _isModalSpell = true;
       permanent.isModalSpell = true;
-      // Determine modal type and max active modes from the header
-      // Default: choose-one (1 mode active)
-      let modalMaxActive = 1;
-      let modalMinActive = 0; // minimum modes required (0 = no minimum enforced)
+      // How many may be chosen: _modalRule. "If …, you may choose both instead" is seen to below, once the condition readers are there.
       const headerLine = oLines.find(l => isModalHeader(l)) || '';
-      const hLower = headerLine.trim().toLowerCase();
-      const chooseMatch = hLower.match(/^choose\s+(one|two|three|four|five|six)\b/);
-      if (/^choose\s+one or both\b/.test(hLower)) { modalMaxActive = 2; modalMinActive = 1; }   // at least one
-      else if (/^choose\s+one or more\b/.test(hLower)) { modalMaxActive = Infinity; modalMinActive = 1; }
-      else if (chooseMatch) modalMaxActive = WORD_TO_NUM[chooseMatch[1]] || 1;
-      // Any number, Spree (one or more) and pawprint ("up to") are open; Tiered is exactly one.
-      else if (/^choose\s+any number\b|^spree\b|^choose\s+up to\b/.test(hLower)) modalMaxActive = Infinity;
-      // Check for "You may choose the same mode more than once" → repeatable
-      const fullOracle = (card.oracle_text || '').toLowerCase();
-      const modalRepeatable = /you may choose the same mode more than once/i.test(fullOracle);
-      // Check for Entwine — allows all modes regardless
-      if (/\bentwine\b/.test(fullOracle)) modalMaxActive = Infinity;
-      permanent.modalMaxActive = modalMaxActive;
-      permanent.modalMinActive = modalMinActive;
-      permanent.modalRepeatable = modalRepeatable;
+      const rule = permanent.modalRule = _modalRule(headerLine);
+      // Entwine lets one choose every mode (CR 702.42a).
+      if (/\bentwine\b/i.test(card.oracle_text || '')) Object.assign(rule, { min: 1, max: Infinity, words: 'one or more' });
+      permanent.modalMaxActive = typeof rule.max === 'number' ? rule.max : Infinity;
+      permanent.modalRepeatable = rule.repeat;
+      rule.costs = [];
       const _modalModeTexts = []; // raw mode text for popup display
       const cleaned = [];
       let modeIdx = 0;
@@ -2162,8 +2154,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
         // Strip pawprint mode prefix: "{P}+ — effect" (one or more {P} then em-dash)
         if (!modeText) {
-          const pawprintMatch = trimmed.match(/^(?:\{P\})+\s*[\u2014—]\s*(.*)/);
-          if (pawprintMatch) modeText = pawprintMatch[1];
+          const pawprintMatch = trimmed.match(/^((?:\{P\})+)\s*[\u2014—]\s*(.*)/);
+          if (pawprintMatch) { modeText = pawprintMatch[2]; rule.costs[modeIdx] = pawprintMatch[1].length / 3; }
         }
         // Strip Tiered non-bullet format: "ModeName — {cost} — effect"
         if (!modeText && hasModalHeader) {
@@ -2204,6 +2196,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     return null;
   };
+  if (permanent.modalRule && permanent.modalRule.instead) _setModalRule(permanent, _modalHeaderLines[0], _parseCondition);
   const _askUnread = (line, li) => {
     if (!/\bas long as\b/i.test(line) || _sagaLineThresholds.has(li)) return line;
     if (_isTriggeredSentence(line.trim()) || /:/.test(line.replace(/"[^"]*"/g, '').replace(/\{[^}]+\}/g, ''))) return line;

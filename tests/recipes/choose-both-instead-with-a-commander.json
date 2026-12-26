@@ -1,0 +1,54 @@
+{
+ "name": "Akroma's Will — both modes with a commander, one without",
+ "notes": "CR 700.2, read as the spell is cast: a commander on the battlefield then lets both be chosen. The first is on until others are picked, as for any modal spell.",
+ "steps": [
+  {
+   "call": [
+    "addCommander",
+    "card:Isamaru, Hound of Konda"
+   ]
+  },
+  {
+   "call": [
+    "putCommanderOnBattlefield",
+    0
+   ]
+  },
+  {
+   "add": "Akroma's Will",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "call": [
+    "setModalModeSelections",
+    "@w",
+    [
+     0,
+     1
+    ]
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "modes": "Akroma's Will",
+   "most": "1-2",
+   "on": [
+    0,
+    1
+   ]
+  },
+  {
+   "perm": "Isamaru, Hound of Konda",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike",
+      "Lifelink"
+     ]
+    }
+   }
+  }
+ ]
+}

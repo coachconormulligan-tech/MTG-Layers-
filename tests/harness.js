@@ -153,7 +153,12 @@ function choiceRows() {
     return [...(s && s.conditionalAbilityIndices) || []].map(i => ({ text: s.allPrintedAbilities[i], met: !!(s.conditionalAbilitiesMet && s.conditionalAbilitiesMet.has(i)),
       listed: [s, ...layers.map(l => l.stateAfter)].some(x => x.abilities.includes(s.allPrintedAbilities[i])) }));
   };
-  return Battlefield.permanents.map(p => ({ conditional: conditional(p), asks: Battlefield.questionsOf(p.id).map(q => q.label), perm: p.name + (p.label ? ' ' + p.label : ''),
+  const modes = (p) => {
+    if (!p.isModalSpell || !p.modalRule) return undefined;
+    const l = Battlefield.modalLimit(p.id), on = Battlefield.modesPicked(p.id);
+    return { most: `${l.min}-${l.budget ? l.budget + ' {P}' : l.max === Infinity ? 'any' : l.max}`, on: Object.keys(on).flatMap(m => Array(on[m]).fill(Number(m))) };
+  };
+  return Battlefield.permanents.map(p => ({ modes: modes(p), conditional: conditional(p), asks: Battlefield.questionsOf(p.id).map(q => q.label), perm: p.name + (p.label ? ' ' + p.label : ''),
     chosen: Object.fromEntries(FACE_CHOICE_KEYS.filter(([needs]) => p[needs]).map(([, value]) => [CHOICE_WORDS[value], p[value] || null])),
     note: Battlefield.copyChoiceNote(p.id), level: p._classLevelThresholds ? p.classLevel || 1 : null }));
 }
@@ -392,7 +397,7 @@ function summarizeBoard() {
    effect text from extractTriggeredAbilities / extractActivatedAbilities as the site's ability
    popup does — use it when the fix is in how an ability line is split into condition and effect.
    "vote" lists the option(s) that got the most votes, as picked in the site's vote pop-up.
-   "mode" is the 0-based mode picked in the site's pop-up for a "choose one —" trigger.
+   "mode" is the 0-based mode picked in the site's pop-up for a "choose one —" trigger; "modes": [0, 2] the ones ticked for a trigger that may have several.
    A Saga's chapter with modes ("I, II — Choose one —") is a trigger once its first lore counter is on it.
    "color" is the colour picked in the site's pop-up for "protection from the color of your choice", "colors" the list ticked for "that spell's colors".
    "asEach" names every ability one fire makes, in order: a "for each opponent" ability fires once
@@ -474,6 +479,11 @@ function buildFromRecipe(recipe, cards) {
         if (!ab.options || !ab.options[step.mode]) throw new Error('fire step: no mode ' + step.mode + ' in ' + JSON.stringify(ab.options));
         effectText = ab.options[step.mode];
       }
+      // "modes": those ticked in the pop-up of a trigger that may have several ("choose two —"), 0-based; [] is none yet.
+      if (step.modes) {
+        if (!ab.severalText) throw new Error('fire step: not a trigger of several modes: ' + ab.fullText);
+        effectText = ab.severalText;
+      } else if (ab.severalText) throw new Error('fire step: the site asks for the modes of this one at once: say "modes"');
       // "color": the colour picked in the site's pop-up for "protection from the color of your choice".
       // (Not said in the step: an error, or the site would show a pop-up that the recipe skips.)
       const withColor = _colorQuestion(effectText);
@@ -491,6 +501,7 @@ function buildFromRecipe(recipe, cards) {
       // (fireTriggeredAbility: Exchange of Words, Gilded Drake.)
       if (isTrigger && ret) Battlefield.injectTriggeredExchange(ret, id, effectText);
       if (isTrigger && ret) Battlefield.injectTriggeredBecomesLand(ret, id, effectText);   // (Princess Yue; a card that returns itself.)
+      if (step.modes && step.modes.length) Battlefield.setModalModeSelections(ret.id, new Set(step.modes));
       if (step.as && ret && ret.id) alias[step.as] = ret.id;
       if (step.asEach) {
         const made = Battlefield.permanents.filter(p => !before.has(p.id) && p.isManualEffect).map(p => p.id);

@@ -38,6 +38,11 @@ function fireTriggeredAbility(permId, abilityIdx) {
     _showSBAToast(`This ability triggers only if ${_replaceYouControl(cond.words, permId)}.`);
     return;
   }
+  // "Choose two —", "choose one or more —" (Black Market Connections): fired once, and asked for all its modes at once.
+  if (t.severalText) {
+    _fireTriggeredWithText(permId, abilityIdx, t.severalText, t.fullText, finalStates);
+    return;
+  }
   // "…, choose one —" with "• …" modes (Bill Ferny): ask which mode, fire that one.
   if (t.options && t.options.length >= 2) {
     openActivateOptionsPopup(permId, abilityIdx, t, '_chooseTriggerMode');
@@ -81,6 +86,7 @@ function _fireTriggeredWithText(permId, abilityIdx, effectText, fullText, finalS
 function _finishFire(pseudo) {
   _evaluateAndRender();
   if (!pseudo) return;
+  if (_noModePicked(pseudo)) { openModalModePopup(pseudo.id); return; }   // (then its X and its targets: applyModalModePopup)
   if (pseudo.hasXValue && pseudo.xValue == null) openXValuePopup(pseudo); else askChoices(pseudo.id);
 }
 
@@ -441,21 +447,8 @@ function closeAbilityPopup() {
 function renderModalModeToggles(sourceId) {
   const perm = Battlefield.getPermById(sourceId);
   if (!perm) return '';
-  const maxActive = perm.modalMaxActive ?? Infinity;
-  let activeCount = 0;
-  // Count active modes (including unparseable selections)
-  if (perm.modalRepeatable && perm.modalModeCounts) {
-    activeCount = Object.values(perm.modalModeCounts).reduce((s, v) => s + v, 0);
-    if (perm._unparseableCounts) activeCount += Object.values(perm._unparseableCounts).reduce((s, v) => s + v, 0);
-  } else {
-    const activeIndices = new Set();
-    for (const e of Battlefield.effects) {
-      if (e.sourceId === sourceId && e.modalModeIndex !== undefined && !e.disabled) activeIndices.add(e.modalModeIndex);
-    }
-    activeCount = activeIndices.size;
-    if (perm._unparseableActive) activeCount += perm._unparseableActive.size;
-  }
-  const label = `Modes: ${activeCount}/${maxActive === Infinity ? '∞' : maxActive}`;
+  const limit = Battlefield.modalLimit(sourceId);
+  const label = `Modes: ${Battlefield.modesTaken(Battlefield.modesPicked(sourceId), limit)}/${_modesMostWords(limit)}`;
   return `<div class="modal-mode-summary" onclick="event.stopPropagation()">
     <button class="ts-action-btn configure modal-mode-btn" onclick="event.stopPropagation(); openModalModePopup('${escapeAttr(sourceId)}')" title="Configure modes">${escapeHtml(label)}</button>
   </div>`;
@@ -467,21 +460,6 @@ let _modalModeTempCounts = {};              // repeatable: temp counts while edi
 let _modalModeTempActive = new Set();       // non-repeatable: temp active set while editing
 let _modalModeUnparseableActive = new Set(); // selections that count toward N but have no game effect
 let _modalModeUnparseableCounts = {};       // the same, repeatable
-let _modalModeInitialState = null;          // snapshot for change detection
-
-function _snapshotModalState(repeatable) {
-  if (repeatable) {
-    return JSON.stringify({ c: _modalModeTempCounts, u: _modalModeUnparseableCounts });
-  }
-  return JSON.stringify({ a: [..._modalModeTempActive].sort(), u: [..._modalModeUnparseableActive].sort() });
-}
-
-function _modalStateChanged() {
-  if (!_modalModePopupPermId || !_modalModeInitialState) return false;
-  const perm = Battlefield.getPermById(_modalModePopupPermId);
-  if (!perm) return false;
-  return _snapshotModalState(!!perm.modalRepeatable) !== _modalModeInitialState;
-}
 
 function openModalModePopup(permId) {
   _modalModePopupPermId = permId;
@@ -515,8 +493,6 @@ function openModalModePopup(permId) {
     }
   }
 
-  _modalModeInitialState = _snapshotModalState(repeatable);
-
   // Build the shell once, then populate the inner content
   const overlay = _showPopupOverlay('modal-mode-overlay', closeModalModePopup);
   overlay.innerHTML = `
@@ -527,137 +503,121 @@ function openModalModePopup(permId) {
         <button class="modal-close" onclick="closeModalModePopup()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
+        <div id="modal-mode-note"></div>
         <div class="modal-popup-modes" id="modal-mode-rows"></div>
       </div>
-      <div class="modal-footer">
-        ${perm.modalMaxActive === 1 && !repeatable ? '' : '<button class="modal-popup-apply-btn" id="modal-mode-apply-btn" onclick="applyModalModePopup()" disabled>Apply</button>'}
-        <button class="modal-popup-cancel-btn" onclick="closeModalModePopup()">Cancel</button>
-      </div>
+      <div class="modal-footer" id="modal-mode-footer"></div>
     </div>`;
   _updateModalModeContent();
+}
+
+/* The most a header lets one choose, as the count shows it. */
+function _modesMostWords(limit) { return limit.budget || (limit.max === Infinity ? '\u221e' : limit.max); }
+/* One mode and no more: a press on it is the whole choice. */
+function _picksOneMode(perm, limit) { return limit.max === 1 && !limit.repeat && !limit.budget; }
+/* What the pop-up has picked so far, { mode: times }. */
+function _modesInPopup(repeatable) {
+  const on = {};
+  if (repeatable) for (const c of [_modalModeTempCounts, _modalModeUnparseableCounts]) for (const [m, n] of Object.entries(c)) if (n) on[m] = n;
+  if (!repeatable) for (const m of [..._modalModeTempActive, ..._modalModeUnparseableActive]) on[m] = 1;
+  return on;
 }
 
 function _updateModalModeContent() {
   const permId = _modalModePopupPermId;
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
-  const maxActive = perm.modalMaxActive ?? Infinity;
-  const minActive = perm.modalMinActive ?? 0;
-  const repeatable = !!perm.modalRepeatable;
+  const limit = Battlefield.modalLimit(permId), repeatable = !!perm.modalRepeatable, isRadio = _picksOneMode(perm, limit);
   const modeTexts = perm.modalModeTexts || [];
   const parsedModeIndices = new Set(
     Battlefield.effects.filter(e => e.sourceId === permId && e.modalModeIndex !== undefined).map(e => e.modalModeIndex));
-
-  // Total active count (parsed + unparseable)
-  let totalActive = 0;
-  if (repeatable) {
-    for (const v of Object.values(_modalModeTempCounts)) totalActive += v;
-    for (const v of Object.values(_modalModeUnparseableCounts)) totalActive += v;
-  } else {
-    totalActive = _modalModeTempActive.size + _modalModeUnparseableActive.size;
-  }
-
-  const maxLabel = maxActive === Infinity ? '∞' : maxActive;
-  const constraintLabel = perm.isD20Spell ? 'Pick the d20 roll'
-    : maxActive === 1 ? 'Choose one'
-    : minActive === 1 && maxActive === 2 ? 'Choose one or both'
-    : minActive === 1 ? 'Choose one or more'
-    : `Choose ${maxLabel}`;
-  const repeatLabel = repeatable ? ' (may repeat)' : '';
+  const taken = Battlefield.modesTaken(_modesInPopup(repeatable), limit), most = limit.budget || limit.max;
+  const costOf = (m) => limit.budget ? limit.costs[m] || 1 : 1;
 
   const rows = modeTexts.map((text, modeIdx) => {
     const isParsed = parsedModeIndices.has(modeIdx);
-    const unparsedTag = !isParsed ? ' <span class="modal-popup-unparsed-tag">(no game effect)</span>' : '';
+    const said = (limit.budget ? `<span class="modal-popup-mode-cost">${symbolsHtml('{P}'.repeat(costOf(modeIdx)))}</span> ` : '') + escapeHtml(text)
+      + (!isParsed ? ' <span class="modal-popup-unparsed-tag">(no game effect)</span>' : '');
+    const canAdd = taken + costOf(modeIdx) <= most;
 
     if (repeatable) {
       const count = (isParsed ? _modalModeTempCounts : _modalModeUnparseableCounts)[modeIdx] ?? 0;
-      const canInc = maxActive === Infinity || totalActive < maxActive;
-      const canDec = count > 0;
       return `<div class="modal-popup-mode ${!isParsed ? 'modal-popup-mode-unparsed' : ''}" title="${escapeAttr(text)}">
-        <div class="modal-popup-mode-text">${escapeHtml(text)}${unparsedTag}</div>
+        <div class="modal-popup-mode-text">${said}</div>
         <div class="modal-popup-counter">
-          <button class="modal-popup-counter-btn" ${!canDec ? 'disabled' : ''} onclick="event.stopPropagation(); _modalModeAdjust(${modeIdx}, -1, ${!isParsed})">−</button>
+          <button class="modal-popup-counter-btn" aria-label="One less" ${count > 0 ? '' : 'disabled'} onclick="event.stopPropagation(); _modalModeAdjust(${modeIdx}, -1, ${!isParsed})">−</button>
           <span class="modal-popup-counter-val">${count}</span>
-          <button class="modal-popup-counter-btn" ${!canInc ? 'disabled' : ''} onclick="event.stopPropagation(); _modalModeAdjust(${modeIdx}, 1, ${!isParsed})">+</button>
+          <button class="modal-popup-counter-btn" aria-label="One more" ${canAdd ? '' : 'disabled'} onclick="event.stopPropagation(); _modalModeAdjust(${modeIdx}, 1, ${!isParsed})">+</button>
         </div>
       </div>`;
     }
     // Checkbox/radio for non-repeatable
     const isActive = isParsed ? _modalModeTempActive.has(modeIdx) : _modalModeUnparseableActive.has(modeIdx);
-    const isRadio = (maxActive === 1);
-    const canActivate = isRadio || isActive || maxActive === Infinity || totalActive < maxActive;
-    const inputType = isRadio ? 'radio' : 'checkbox';
-    const radioName = isRadio ? `name="modal_popup_radio"` : '';
     return `<div class="modal-popup-mode ${!isParsed ? 'modal-popup-mode-unparsed' : ''} ${isActive ? 'modal-popup-mode-active' : ''}" title="${escapeAttr(text)}">
         <label class="modal-popup-mode-label">
-          <input type="${inputType}" ${radioName} ${isActive ? 'checked' : ''} ${!canActivate && !isActive ? 'disabled' : ''}
+          <input type="${isRadio ? 'radio' : 'checkbox'}" ${isRadio ? 'name="modal_popup_radio"' : ''} ${isActive ? 'checked' : ''} ${isRadio || isActive || canAdd ? '' : 'disabled'}
             ${isRadio ? 'onclick' : 'onchange'}="event.stopPropagation(); _modalModeToggle(${modeIdx}, this.checked, ${!isParsed}, ${isRadio})">
-          <span class="modal-popup-mode-text">${escapeHtml(text)}${unparsedTag}</span>
+          <span class="modal-popup-mode-text">${said}</span>
         </label>
       </div>`;
   }).join('');
 
   // Update only the inner content (no overlay recreation = no flicker)
-  const titleEl = document.getElementById('modal-mode-title');
-  const badgeEl = document.getElementById('modal-mode-badge');
-  const rowsEl = document.getElementById('modal-mode-rows');
-  const applyBtn = document.getElementById('modal-mode-apply-btn');
-  if (titleEl) titleEl.textContent = `${perm.name} — ${constraintLabel}${repeatLabel}`;
-  if (badgeEl) badgeEl.textContent = `${totalActive}/${maxLabel}`;
-  if (rowsEl) drawInto(rowsEl, rows);
-
+  const el = (id) => document.getElementById(id);
+  // (The title is the count alone; what else the header says stands under it in the card's own words.)
+  if (el('modal-mode-title')) el('modal-mode-title').innerHTML = symbolsHtml(escapeHtml(`${perm.name} — ${perm.isD20Spell ? 'Pick the d20 roll' : 'Choose ' + limit.words}`)) + (repeatable && !limit.note ? ' (may repeat)' : '');
+  if (el('modal-mode-badge')) el('modal-mode-badge').textContent = `${taken}/${_modesMostWords(limit)}`;
+  // ("If this spell was kicked, choose any number instead": answered here, as the choice hangs on it.)
+  const slot = limit.instead && limit.instead.slot, paid = slot && !!perm['additionalCostPaid' + (slot > 1 ? slot : '')];
+  if (el('modal-mode-note')) drawInto(el('modal-mode-note'), (limit.note ? `<p class="modal-popup-note">${symbolsHtml(escapeHtml(limit.note))}</p>` : '')
+    + (slot ? `<button class="modal-popup-switch" role="switch" aria-checked="${paid}" onclick="_modalModeInstead(${slot}, ${!paid})"><span>${escapeHtml(perm['additionalCostLabel' + (slot > 1 ? slot : '')] || '')}</span>${SWITCH_HTML}</button>` : ''));
+  if (el('modal-mode-rows')) drawInto(el('modal-mode-rows'), rows);
   // Apply is enabled whenever the minimum is met: the user can always confirm a valid selection.
-  if (applyBtn) applyBtn.disabled = !(minActive === 0 || totalActive >= minActive);
+  if (el('modal-mode-footer')) drawInto(el('modal-mode-footer'), (isRadio ? '' : `<button class="modal-popup-apply-btn" onclick="applyModalModePopup()" ${taken >= limit.min ? '' : 'disabled'}>Apply</button>`)
+    + '<button class="modal-popup-cancel-btn" onclick="closeModalModePopup()">Cancel</button>');
+}
+
+/* The header's "if" answered in the pop-up: what no longer fits is no longer picked. */
+function _modalModeInstead(slot, paid) {
+  const permId = _modalModePopupPermId;
+  Battlefield.setAdditionalCostPaid(permId, paid, slot);
+  const { max } = Battlefield.modalLimit(permId);
+  while (_modalModeTempActive.size + _modalModeUnparseableActive.size > max) {
+    const pool = _modalModeUnparseableActive.size ? _modalModeUnparseableActive : _modalModeTempActive;
+    pool.delete([...pool].pop());
+  }
+  _updateModalModeContent();
+  renderAll();
 }
 
 function _modalModeAdjust(modeIdx, delta, isUnparseable) {
   const perm = Battlefield.getPermById(_modalModePopupPermId);
   if (!perm) return;
-  const maxActive = perm.modalMaxActive ?? Infinity;
+  const limit = Battlefield.modalLimit(perm.id);
+  // The total must not exceed the most.
+  if (delta > 0 && Battlefield.modesTaken({ ..._modesInPopup(true) }, limit) + (limit.budget ? limit.costs[modeIdx] || 1 : 1) > (limit.budget || limit.max)) return;
   const counts = isUnparseable ? _modalModeUnparseableCounts : _modalModeTempCounts;
-  const newVal = Math.max(0, (counts[modeIdx] ?? 0) + delta);
-  // The total must not exceed the max
-  if (delta > 0 && maxActive < Infinity) {
-    let total = 0;
-    for (const v of Object.values(_modalModeTempCounts)) total += v;
-    for (const v of Object.values(_modalModeUnparseableCounts)) total += v;
-    if (total >= maxActive) return;
-  }
-  counts[modeIdx] = newVal;
+  counts[modeIdx] = Math.max(0, (counts[modeIdx] ?? 0) + delta);
   _updateModalModeContent();
 }
 
 function _modalModeToggle(modeIdx, checked, isUnparseable, isRadio) {
-  const perm = Battlefield.getPermById(_modalModePopupPermId);
-  if (!perm) return;
-  const maxActive = perm.modalMaxActive ?? Infinity;
-
+  if (!Battlefield.getPermById(_modalModePopupPermId)) return;
+  const activeSet = isUnparseable ? _modalModeUnparseableActive : _modalModeTempActive;
   if (isRadio) {
     // Radio: clear all, select this one
     _modalModeTempActive.clear();
     _modalModeUnparseableActive.clear();
-    (isUnparseable ? _modalModeUnparseableActive : _modalModeTempActive).add(modeIdx);
+    activeSet.add(modeIdx);
     applyModalModePopup();   // (one mode is all there is to choose)
     return;
-  } else {
-    const activeSet = isUnparseable ? _modalModeUnparseableActive : _modalModeTempActive;
-    if (checked) {
-      // At max: remove the oldest to make room
-      if (maxActive < Infinity && _modalModeTempActive.size + _modalModeUnparseableActive.size >= maxActive) {
-        const pool = _modalModeTempActive.size > 0 ? _modalModeTempActive : _modalModeUnparseableActive;
-        if (pool.size > 0) pool.delete(pool.values().next().value);
-      }
-      activeSet.add(modeIdx);
-    } else {
-      activeSet.delete(modeIdx);
-    }
   }
+  if (checked) activeSet.add(modeIdx); else activeSet.delete(modeIdx);
   _updateModalModeContent();
 }
 
 function closeModalModePopup() {
   _modalModePopupPermId = null;
-  _modalModeInitialState = null;
   const overlay = document.getElementById('modal-mode-overlay');
   if (overlay) overlay.style.display = 'none';
 }
@@ -668,14 +628,13 @@ function applyModalModePopup() {
   if (!perm) { closeModalModePopup(); return; }
 
   if (perm.modalRepeatable) {
-    Battlefield.setModalModeCounts(permId, { ..._modalModeTempCounts });
-    perm._unparseableCounts = { ..._modalModeUnparseableCounts };
+    Battlefield.setModalModeCounts(permId, _modesInPopup(true));
   } else {
-    Battlefield.setModalModeSelections(permId, new Set(_modalModeTempActive));
-    perm._unparseableActive = new Set(_modalModeUnparseableActive);
+    Battlefield.setModalModeSelections(permId, new Set([..._modalModeTempActive, ..._modalModeUnparseableActive]));
   }
   Battlefield.evaluate();
   closeModalModePopup();
   renderAll();
-  if (!_noModePicked(perm)) askChoices(permId);
+  if (_noModePicked(perm)) return;
+  if (perm.abilitySourceId && perm.hasXValue && perm.xValue == null) openXValuePopup(perm); else askChoices(permId);
 }

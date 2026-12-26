@@ -3998,6 +3998,9 @@ function keywordFace(card, faceIndex) {
     lines.forEach((line, li) => {
       if (isSpell && !(/^Awaken\b/.test(line) || (/^Overload\b/.test(line) && OVERLOAD_SHOWS.test(_stripReminderText(full))))) return;
       const kw = line.match(/^([^("]*?)\s*\(([^)]+)\)\s*$/), solved = /^Solved [\u2014-] /.test(line);
+      // ("It gains haste" on a card that has haste anyway, Hell's Thunder: nothing to see.)
+      const gains = kw && (kw[2].match(/\bit gains (\w+)\./i) || [])[1];
+      if (gains && lines.some((l, i) => i !== li && l.split('(')[0].split(/\s*[,;]\s*/).some(w => w.trim().toLowerCase() === gains.toLowerCase()))) return;
       if (!solved && !(kw && !/[.:]/.test(kw[1]) && !KEYWORD_BUTTONS.test(kw[1]) && !/\{TK\}/.test(kw[1]) && KEYWORD_SAYS.test(kw[2]))) return;
       const kinds = kw ? [...new Set((kw[2].match(/(?<=^|\s)[\w+/-]+ counters?\b/gi) || []).map(m => m.split(' ')[0]).filter(k => !/^(?:more|a|the|that|many|counters?)$/i.test(k)))] : [];
       const without = lines.filter((_, i) => i !== li).join('\n');

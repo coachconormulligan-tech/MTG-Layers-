@@ -1,0 +1,67 @@
+{
+ "name": "Storvald, Frost Giant Jarl — both modes of one trigger, each with its own target",
+ "notes": "One ability, all its modes chosen as it goes on the stack (CR 603.3c, 700.2b): one row, a target for each mode.",
+ "steps": [
+  {
+   "add": "Storvald, Frost Giant Jarl",
+   "as": "s"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "f",
+   "modes": [
+    0,
+    1
+   ]
+  },
+  {
+   "call": [
+    "setModalModeTarget",
+    "@f",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setModalModeTarget",
+    "@f",
+    1,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "modes": "Storvald, Frost Giant Jarl (trigger)",
+   "most": "1-2",
+   "on": [
+    0,
+    1
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 7,
+    "toughness": 7
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

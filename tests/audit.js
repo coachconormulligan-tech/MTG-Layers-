@@ -1153,6 +1153,16 @@ function triggerPlans(permId, t) {
   }
   // fireTriggeredAbility: "choose one —" modes -> openActivateOptionsPopup -> _chooseTriggerMode, which
   // fires t.options[i] with t.fullText and freshly read final states.
+  // (Several modes may be chosen, t.severalText: one row for them all, the modes picked in the Modes pop-up.)
+  if (t.severalText) {
+    const fireWith = (picked) => () => {
+      const row = fireTriggeredWithText(permId, t.index, t.severalText, t.fullText, Battlefield.getAllFinalStates());
+      pickModes(row, picked);
+      return row;
+    };
+    const plans = t.options.map((opt, i) => ({ label: 'option ' + (i + 1), text: opt, mode: i, fireWith, fire: fireWith([i]) }));
+    return ROUNDTRIP ? [...plans, ...t.options.slice(1).map((opt, i) => ({ label: `options ${i + 1}+${i + 2}`, text: t.options[i] + ' + ' + opt, fire: fireWith([i, i + 1]) }))] : plans;
+  }
   if (t.options && t.options.length >= 2) {
     return t.options.map((opt, i) => ({ label: 'option ' + (i + 1), text: opt,
       fire: () => fireTriggeredWithText(permId, t.index, opt, t.fullText, Battlefield.getAllFinalStates()) }));
@@ -5506,6 +5516,7 @@ function auditFace(card, faceIndex) {
   } catch (e) { rec.errors.push(errInfo('extract abilities', e)); return rec; }
 
   const unitsFor = (kind, ab, plans) => {
+    const oneTarget = [];   // (the modes of one row that each name one target: two at once below)
     for (const plan of plans) {
       if (plan.skip) { skip(kind, ab.index, '', stripReminder(ab.effectText), plan.skip); continue; }
       const text = stripReminder(plan.text);
@@ -5529,8 +5540,11 @@ function auditFace(card, faceIndex) {
       // card and when this creature dies".
       if (kind === 'activated' && /\b(?:discard this|reveal this \w+ from your hand)\b/i.test(ab.costText || '')) u.excludeSource = true;
       if (kind === 'trigger' && offBattlefieldTrigger(ab.fullText)) u.excludeSource = true;
+      if (plan.fireWith && cls.singular) oneTarget.push({ mi: plan.mode, text, phrase: cls.phrase, targetIndex: cls.targetIndex, excludeSource: cls.excludeSource || u.excludeSource, max: 1, fireWith: plan.fireWith });
       run(u, plan.fire);
     }
+    oneTarget.forEach((a, i) => oneTarget.slice(i + 1).forEach(b => run({ kind, index: ab.index, label: `options ${a.mi + 1}+${b.mi + 1}`, text: a.text + ' + ' + b.text, findings: [], infos: [],
+      phrase: a.phrase + ' / ' + b.phrase, modePair: [a, b], expectKind: 'modal' }, a.fireWith([a.mi, b.mi]))));
   };
   for (const t of triggers) {
     try { unitsFor('trigger', t, triggerPlans(perm.id, t)); }

@@ -1,0 +1,66 @@
+{
+ "name": "Mishra, Lost to Phyrexia — three modes of one trigger, two of them on the board",
+ "notes": "Menace and trample for your creatures, -1/-1 for the others; the third mode picked does nothing here but counts.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Mishra, Lost to Phyrexia",
+   "as": "m"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "fire": "@m",
+   "trigger": 0,
+   "as": "f",
+   "modes": [
+    0,
+    3,
+    4
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "modes": "Mishra, Lost to Phyrexia (trigger)",
+   "most": "0-3",
+   "on": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Menace",
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

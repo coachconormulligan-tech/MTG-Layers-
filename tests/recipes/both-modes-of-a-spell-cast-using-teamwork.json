@@ -1,0 +1,28 @@
+{
+ "name": "HULK SMASH! — cast using teamwork it has both modes",
+ "notes": "\"Choose both instead\" leaves nothing to choose: both go on with the answer.",
+ "steps": [
+  {
+   "add": "HULK SMASH!",
+   "as": "h",
+   "spell": true
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@h",
+    true
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "modes": "HULK SMASH!",
+   "most": "0-2",
+   "on": [
+    0,
+    1
+   ]
+  }
+ ]
+}
