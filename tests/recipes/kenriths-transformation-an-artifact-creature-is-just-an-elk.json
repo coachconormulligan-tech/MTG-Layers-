@@ -1,0 +1,120 @@
+{
+ "name": "Kenrith's Transformation: an artifact creature, an enchantment creature and a land creature are just green Elk creatures",
+ "notes": "CR 205.1a and the rulings on Kenrith's Transformation (2019-10-04): it loses any other card types it has (such as artifact), and keeps supertypes. Conor, 2026-12-26: follow the rules.",
+ "steps": [
+  {
+   "add": "Solemn Simulacrum",
+   "as": "a"
+  },
+  {
+   "add": "Kenrith's Transformation",
+   "as": "k1"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k1",
+    "@a"
+   ]
+  },
+  {
+   "add": "Courser of Kruphix",
+   "as": "b"
+  },
+  {
+   "add": "Trickster's Elk",
+   "as": "k2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k2",
+    "@b"
+   ]
+  },
+  {
+   "add": "Dryad Arbor",
+   "as": "c"
+  },
+  {
+   "add": "Eaten by Piranhas",
+   "as": "k3"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k3",
+    "@c"
+   ]
+  },
+  {
+   "add": "Karn, Legacy Reforged",
+   "as": "d"
+  },
+  {
+   "add": "Frogify",
+   "as": "k4"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k4",
+    "@d"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Solemn Simulacrum",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Elk"
+    ],
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Courser of Kruphix",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Elk"
+    ]
+   }
+  },
+  {
+   "perm": "Dryad Arbor",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Skeleton"
+    ],
+    "colors": [
+     "B"
+    ]
+   }
+  },
+  {
+   "perm": "Karn, Legacy Reforged",
+   "final": {
+    "supertypes": [
+     "Legendary"
+    ],
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Frog"
+    ]
+   }
+  }
+ ]
+}

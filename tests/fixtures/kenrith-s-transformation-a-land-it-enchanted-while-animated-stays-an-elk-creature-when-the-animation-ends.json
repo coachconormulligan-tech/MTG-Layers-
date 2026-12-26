@@ -1,6 +1,6 @@
 {
  "name": "Kenrith's Transformation: a land it enchanted while animated stays an Elk creature when the animation ends",
- "notes": "Rulings on Kenrith's Transformation (2019-10-04), Frogify, Reprobation: the Aura itself makes the permanent a creature, so it stays one after the effect that first did has ended. The land type stays by the owner's ruling of 2026-10-05.",
+ "notes": "Rulings on Kenrith's Transformation (2019-10-04), Frogify, Reprobation: the Aura itself makes the permanent a creature, so it stays one after the effect that first did has ended, and it is just an Elk: the land type goes (CR 205.1a; Conor, 2026-12-26: follow the rules).",
  "recipe": {
   "steps": [
    {
@@ -35,12 +35,9 @@
   {
    "perm": "Mutavault",
    "final": {
-    "types": {
-     "$includes": [
-      "Creature",
-      "Land"
-     ]
-    },
+    "types": [
+     "Creature"
+    ],
     "subtypes": [
      "Elk"
     ],
@@ -450,7 +447,7 @@
      "hasCityBlessing": false,
      "hasEnduringStory": false,
      "hasMaxSpeed": false,
-     "hasCompletedDungeon": false,
+     "hasCompletedDungeon": 0,
      "ringTempts": 0,
      "poisonCounters": 0,
      "experienceCounters": 0,
@@ -479,7 +476,6 @@
      "controller": "player_0",
      "supertypes": [],
      "types": [
-      "Land",
       "Creature"
      ],
      "subtypes": [
@@ -559,14 +555,12 @@
     "scope": "targeted",
     "target": "Mutavault",
     "params": {
-     "addTypes": [
-      "Creature"
-     ],
      "keepSupertypes": true,
-     "keepTypes": true,
-     "replaceSubtypeCategory": "creature",
      "subtypes": [
       "Elk"
+     ],
+     "types": [
+      "Creature"
      ]
     }
    },

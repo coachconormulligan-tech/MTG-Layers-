@@ -1,0 +1,1964 @@
+{
+ "name": "Peacewalker Colossus, Guardian Idol: what becomes an artifact creature stays an enchantment",
+ "notes": "CR 205.1b: an effect that says \"becomes an artifact creature\" lets the object keep all its prior card types and the subtypes other than creature types.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Enchanted Evening",
+    "as": "e"
+   },
+   {
+    "add": "Smuggler's Copter",
+    "as": "m"
+   },
+   {
+    "add": "Peacewalker Colossus",
+    "as": "k"
+   },
+   {
+    "fire": "@k",
+    "activated": 0,
+    "as": "f"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@f",
+     "@m"
+    ]
+   },
+   {
+    "add": "Guardian Idol",
+    "as": "i"
+   },
+   {
+    "fire": "@i",
+    "activated": 2,
+    "as": "g"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Smuggler's Copter",
+   "final": {
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Enchantment",
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Vehicle"
+    ]
+   }
+  },
+  {
+   "perm": "Guardian Idol",
+   "final": {
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Enchantment",
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Golem"
+    ],
+    "power": 2
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "5033a7b0-39b0-4c49-b332-7ea62d85455d",
+     "oracle_id": "c56ea5ce-c8de-46c2-a8dd-bdd41467a28c",
+     "multiverse_ids": [
+      151979
+     ],
+     "mtgo_id": 29587,
+     "mtgo_foil_id": 29588,
+     "tcgplayer_id": 18621,
+     "cardmarket_id": 19154,
+     "name": "Enchanted Evening",
+     "lang": "en",
+     "released_at": "2008-05-02",
+     "uri": "https://api.scryfall.com/cards/5033a7b0-39b0-4c49-b332-7ea62d85455d",
+     "scryfall_uri": "https://scryfall.com/card/shm/140/enchanted-evening?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:38:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737",
+      "normal": "https://cards.scryfall.io/normal/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737",
+      "large": "https://cards.scryfall.io/large/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737",
+      "png": "https://cards.scryfall.io/png/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.png?1783942737",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.webp?1783942737",
+      "grid": "https://cards.scryfall.io/grid/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.webp?1783942737",
+      "display": "https://cards.scryfall.io/display/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.webp?1783942737",
+      "art": "https://cards.scryfall.io/art/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.webp?1783942737",
+      "crop": "https://cards.scryfall.io/crop/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.webp?1783942737",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737"
+     },
+     "mana_cost": "{3}{W/U}{W/U}",
+     "cmc": 5,
+     "type_line": "Enchantment",
+     "oracle_text": "All permanents are enchantments in addition to their other types.",
+     "colors": [
+      "U",
+      "W"
+     ],
+     "color_identity": [
+      "U",
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set": "shm",
+     "set_name": "Shadowmoor",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/c18c0ba1-2081-4808-9b2e-549bc3a666f3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ashm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/shm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5033a7b0-39b0-4c49-b332-7ea62d85455d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac56ea5ce-c8de-46c2-a8dd-bdd41467a28c&unique=prints",
+     "collector_number": "140",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "In the reflection, she saw the rough shell of the world sloughing away, revealing the truth shining underneath.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Rebecca Guay",
+     "artist_ids": [
+      "f8f662fa-d597-46a3-afb2-91d6e13243e2"
+     ],
+     "illustration_id": "0ce3e4e3-f5f0-4e40-8928-40dc60e05687",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8643,
+     "penny_rank": 8310,
+     "prices": {
+      "usd": "7.39",
+      "usd_foil": "60.45",
+      "usd_etched": null,
+      "eur": "2.63",
+      "eur_foil": "20.33",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=151979&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEnchanted%2BEvening",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEnchanted%2BEvening",
+      "edhrec": "https://edhrec.com/route/?cc=Enchanted+Evening"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F18621%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=19154&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/29587?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "2680ed41-da35-475a-9d80-ae2f4686feed",
+     "oracle_id": "49136bdc-bc50-49a2-999a-1ef9c16ea130",
+     "multiverse_ids": [
+      554242
+     ],
+     "mtgo_id": 97700,
+     "tcgplayer_id": 263086,
+     "cardmarket_id": 608974,
+     "name": "Smuggler's Copter",
+     "lang": "en",
+     "released_at": "2022-02-18",
+     "uri": "https://api.scryfall.com/cards/2680ed41-da35-475a-9d80-ae2f4686feed",
+     "scryfall_uri": "https://scryfall.com/card/nec/160/smugglers-copter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:25:37Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "normal": "https://cards.scryfall.io/normal/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "large": "https://cards.scryfall.io/large/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "png": "https://cards.scryfall.io/png/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.png?1783923937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "grid": "https://cards.scryfall.io/grid/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "display": "https://cards.scryfall.io/display/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "art": "https://cards.scryfall.io/art/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "crop": "https://cards.scryfall.io/crop/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937"
+     },
+     "mana_cost": "{2}",
+     "cmc": 2,
+     "type_line": "Artifact — Vehicle",
+     "oracle_text": "Flying\nWhenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+     "power": "3",
+     "toughness": "3",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Flying",
+      "Crew"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5b4d929d-bdf9-4bbf-858e-e248f53325ad",
+     "set": "nec",
+     "set_name": "Neon Dynasty Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/5b4d929d-bdf9-4bbf-858e-e248f53325ad",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Anec&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/nec?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2680ed41-da35-475a-9d80-ae2f4686feed/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A49136bdc-bc50-49a2-999a-1ef9c16ea130&unique=prints",
+     "collector_number": "160",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Florian de Gesincourt",
+     "artist_ids": [
+      "f28c54ff-bbe3-485d-81a4-b2cb49430a52"
+     ],
+     "illustration_id": "d7a7b98f-125c-41bc-bded-eae1ed4e57b4",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1954,
+     "penny_rank": 147,
+     "prices": {
+      "usd": "1.54",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.39",
+      "eur_foil": null,
+      "tix": "0.40"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=554242&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSmuggler%2527s%2BCopter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSmuggler%2527s%2BCopter",
+      "edhrec": "https://edhrec.com/route/?cc=Smuggler%27s+Copter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F263086%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=608974&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/97700?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "e66a27a1-f15d-46d6-8247-f098603957f1",
+     "oracle_id": "f89f7c7d-6eb3-4335-b9df-0ccaa9c50558",
+     "multiverse_ids": [
+      554237
+     ],
+     "tcgplayer_id": 263083,
+     "cardmarket_id": 608969,
+     "name": "Peacewalker Colossus",
+     "lang": "en",
+     "released_at": "2022-02-18",
+     "uri": "https://api.scryfall.com/cards/e66a27a1-f15d-46d6-8247-f098603957f1",
+     "scryfall_uri": "https://scryfall.com/card/nec/155/peacewalker-colossus?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:25:39Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+      "normal": "https://cards.scryfall.io/normal/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+      "large": "https://cards.scryfall.io/large/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+      "png": "https://cards.scryfall.io/png/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.png?1783923939",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.webp?1783923939",
+      "grid": "https://cards.scryfall.io/grid/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.webp?1783923939",
+      "display": "https://cards.scryfall.io/display/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.webp?1783923939",
+      "art": "https://cards.scryfall.io/art/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.webp?1783923939",
+      "crop": "https://cards.scryfall.io/crop/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.webp?1783923939",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939"
+     },
+     "mana_cost": "{3}",
+     "cmc": 3,
+     "type_line": "Artifact — Vehicle",
+     "oracle_text": "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.\nCrew 4 (Tap any number of creatures you control with total power 4 or more: This Vehicle becomes an artifact creature until end of turn.)",
+     "power": "6",
+     "toughness": "6",
+     "colors": [],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Crew"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5b4d929d-bdf9-4bbf-858e-e248f53325ad",
+     "set": "nec",
+     "set_name": "Neon Dynasty Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/5b4d929d-bdf9-4bbf-858e-e248f53325ad",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Anec&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/nec?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e66a27a1-f15d-46d6-8247-f098603957f1/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af89f7c7d-6eb3-4335-b9df-0ccaa9c50558&unique=prints",
+     "collector_number": "155",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Peace? Its sole purpose is fear.\"\n—Saheeli Rai",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Vincent Proce",
+     "artist_ids": [
+      "d82b1138-76d3-49f7-9d8c-bc2e2d3e0b0a"
+     ],
+     "illustration_id": "91c9f624-c6d3-4c4c-b07f-82e006763606",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 4868,
+     "penny_rank": 7504,
+     "prices": {
+      "usd": "0.33",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=554237&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DPeacewalker%2BColossus",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DPeacewalker%2BColossus",
+      "edhrec": "https://edhrec.com/route/?cc=Peacewalker+Colossus"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F263083%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=608969&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Peacewalker+Colossus&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "1537f377-64c3-4c3b-a276-28d8234c029b",
+     "oracle_id": "829d2e11-192f-4093-99f8-e13767b321a2",
+     "multiverse_ids": [
+      683995
+     ],
+     "arena_id": 93311,
+     "tcgplayer_id": 589849,
+     "cardmarket_id": 796926,
+     "name": "Guardian Idol",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/1537f377-64c3-4c3b-a276-28d8234c029b",
+     "scryfall_uri": "https://scryfall.com/card/j25/753/guardian-idol?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:10:07Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.jpg?1783908607",
+      "normal": "https://cards.scryfall.io/normal/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.jpg?1783908607",
+      "large": "https://cards.scryfall.io/large/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.jpg?1783908607",
+      "png": "https://cards.scryfall.io/png/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.png?1783908607",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.jpg?1783908607",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.jpg?1783908607",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.webp?1783908607",
+      "grid": "https://cards.scryfall.io/grid/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.webp?1783908607",
+      "display": "https://cards.scryfall.io/display/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.webp?1783908607",
+      "art": "https://cards.scryfall.io/art/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.webp?1783908607",
+      "crop": "https://cards.scryfall.io/crop/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.webp?1783908607",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.jpg?1783908607"
+     },
+     "mana_cost": "{2}",
+     "cmc": 2,
+     "type_line": "Artifact",
+     "oracle_text": "This artifact enters tapped.\n{T}: Add {C}.\n{2}: This artifact becomes a 2/2 Golem artifact creature until end of turn.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "produced_mana": [
+      "C"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+     "set": "j25",
+     "set_name": "Foundations Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1537f377-64c3-4c3b-a276-28d8234c029b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A829d2e11-192f-4093-99f8-e13767b321a2&unique=prints",
+     "collector_number": "753",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Igor Kieryluk",
+     "artist_ids": [
+      "9c3e9d17-509f-485c-9360-46d897ce716b"
+     ],
+     "illustration_id": "94514ce9-58cd-4aa3-ad90-a189ff11aa5d",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 8339,
+     "penny_rank": 5168,
+     "prices": {
+      "usd": "0.38",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.25",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=683995&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGuardian%2BIdol",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGuardian%2BIdol",
+      "edhrec": "https://edhrec.com/route/?cc=Guardian+Idol"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F589849%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796926&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Guardian+Idol&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_3_0_4",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 4,
+    "effectText": "Another target Vehicle you control becomes an artifact creature until end of turn.",
+    "excludeAbilitySource": true,
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Peacewalker Colossus (activated)",
+    "linkedCards": null,
+    "fullText": "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Enchanted Evening",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "All permanents are enchantments in addition to their other types."
+       ],
+       "colors": [
+        "U",
+        "W"
+       ],
+       "manaValue": 5,
+       "manaCost": "{3}{W/U}{W/U}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "All permanents are enchantments in addition to their other types.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "All permanents are enchantments in addition to their other types."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Smuggler's Copter",
+       "types": [
+        "Artifact",
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Flying",
+        "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+        "Crew 1"
+       ],
+       "colors": [],
+       "manaValue": 2,
+       "manaCost": "{2}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying\nWhenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.\nCrew 1",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying",
+        "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+        "Crew 1"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Peacewalker Colossus",
+       "types": [
+        "Artifact",
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 6,
+       "toughness": 6,
+       "basePower": 6,
+       "baseToughness": 6,
+       "abilities": [
+        "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.",
+        "Crew 4"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.\nCrew 4",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.",
+        "Crew 4"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Enchanted Evening",
+       "imageUri": "https://cards.scryfall.io/small/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Smuggler's Copter",
+       "imageUri": "https://cards.scryfall.io/small/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Peacewalker Colossus",
+       "imageUri": "https://cards.scryfall.io/small/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 6,
+       "printedToughness": 6,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "act_perm_4_2_6",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_4",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 6,
+    "effectText": "This artifact becomes a 2/2 Golem artifact creature until end of turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Guardian Idol (activated)",
+    "linkedCards": null,
+    "fullText": "{2}: This artifact becomes a 2/2 Golem artifact creature until end of turn.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Enchanted Evening",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "All permanents are enchantments in addition to their other types."
+       ],
+       "colors": [
+        "U",
+        "W"
+       ],
+       "manaValue": 5,
+       "manaCost": "{3}{W/U}{W/U}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "All permanents are enchantments in addition to their other types.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "All permanents are enchantments in addition to their other types."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Smuggler's Copter",
+       "types": [
+        "Artifact",
+        "Enchantment",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Flying",
+        "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+        "Crew 1"
+       ],
+       "colors": [],
+       "manaValue": 2,
+       "manaCost": "{2}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying\nWhenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.\nCrew 1",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying",
+        "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+        "Crew 1"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Peacewalker Colossus",
+       "types": [
+        "Artifact",
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 6,
+       "toughness": 6,
+       "basePower": 6,
+       "baseToughness": 6,
+       "abilities": [
+        "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.",
+        "Crew 4"
+       ],
+       "colors": [],
+       "manaValue": 3,
+       "manaCost": "{3}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.\nCrew 4",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.",
+        "Crew 4"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Guardian Idol",
+       "types": [
+        "Artifact",
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "This artifact enters tapped.",
+        "{T}: Add {C}.",
+        "{2}: This artifact becomes a 2/2 Golem artifact creature until end of turn."
+       ],
+       "colors": [],
+       "manaValue": 2,
+       "manaCost": "{2}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "This artifact enters tapped.\n{T}: Add {C}.\n{2}: This artifact becomes a 2/2 Golem artifact creature until end of turn.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "This artifact enters tapped.",
+        "{T}: Add {C}.",
+        "{2}: This artifact becomes a 2/2 Golem artifact creature until end of turn."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Enchanted Evening",
+       "imageUri": "https://cards.scryfall.io/small/front/5/0/5033a7b0-39b0-4c49-b332-7ea62d85455d.jpg?1783942737",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Smuggler's Copter",
+       "imageUri": "https://cards.scryfall.io/small/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Peacewalker Colossus",
+       "imageUri": "https://cards.scryfall.io/small/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 6,
+       "printedToughness": 6,
+       "timestamp": 3
+      },
+      {
+       "id": "act_perm_3_0_4",
+       "name": "Peacewalker Colossus (activated)",
+       "imageUri": "https://cards.scryfall.io/small/front/e/6/e66a27a1-f15d-46d6-8247-f098603957f1.jpg?1783923939",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isActivatedAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_3",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_4",
+       "name": "Guardian Idol",
+       "imageUri": "https://cards.scryfall.io/small/front/1/5/1537f377-64c3-4c3b-a276-28d8234c029b.jpg?1783908607",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Enchanted Evening",
+    "final": {
+     "name": "Enchanted Evening",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U",
+      "W"
+     ],
+     "abilities": [
+      "All permanents are enchantments in addition to their other types."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Smuggler's Copter",
+    "final": {
+     "name": "Smuggler's Copter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Enchantment",
+      "Creature"
+     ],
+     "subtypes": [
+      "Vehicle"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [],
+     "abilities": [
+      "Flying",
+      "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+      "Crew 1"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Enchanted Evening",
+      "Peacewalker Colossus (activated)"
+     ]
+    }
+   },
+   {
+    "perm": "Peacewalker Colossus",
+    "final": {
+     "name": "Peacewalker Colossus",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Vehicle"
+     ],
+     "power": 6,
+     "toughness": 6,
+     "colors": [],
+     "abilities": [
+      "{1}{W}: Another target Vehicle you control becomes an artifact creature until end of turn.",
+      "Crew 4"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Enchanted Evening"
+     ]
+    }
+   },
+   {
+    "perm": "Guardian Idol",
+    "final": {
+     "name": "Guardian Idol",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Enchantment",
+      "Creature"
+     ],
+     "subtypes": [
+      "Golem"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [],
+     "abilities": [
+      "This artifact enters tapped.",
+      "{T}: Add {C}.",
+      "{2}: This artifact becomes a 2/2 Golem artifact creature until end of turn."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Enchanted Evening",
+      "Guardian Idol (activated)"
+     ],
+     "7b": [
+      "Guardian Idol (activated)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Enchanted Evening",
+    "Peacewalker Colossus (activated)",
+    "Guardian Idol (activated)"
+   ],
+   "7b": [
+    "Guardian Idol (activated)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Enchanted Evening",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [],
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ]
+    }
+   },
+   {
+    "source": "Peacewalker Colossus (activated)",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "target": "Smuggler's Copter",
+    "params": {
+     "subtypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Guardian Idol (activated)",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Guardian Idol",
+    "params": {
+     "addTypes": [
+      "Artifact",
+      "Creature"
+     ],
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
+     "subtypes": [
+      "Golem"
+     ]
+    }
+   },
+   {
+    "source": "Guardian Idol (activated)",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Guardian Idol",
+    "params": {
+     "power": 2,
+     "toughness": 2
+    }
+   }
+  ]
+ }
+}

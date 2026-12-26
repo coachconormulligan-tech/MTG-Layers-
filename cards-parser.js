@@ -4051,6 +4051,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // not type-change text. Strip before skipWords check.
     const _stGrantAbilities = [];
     if (_afterPT) _stGrantAbilities.push(...parseKeywordList(_afterPT));
+    // ("… artifact creature that's no longer an Equipment", Haunted Plate Mail: the one subtype it does lose, and no type it gets.)
+    let _stNoLonger = null;
+    becomesText = becomesText.replace(/\s+that(?:['\u2019]s| is) no longer an? ([A-Z][\w'-]+)$/i, (_, t) => { _stNoLonger = t; return ''; });
     const withKWMatch = becomesText.match(/\s+with\s+(.+)$/i);
     if (withKWMatch) {
       const withText = withKWMatch[1].trim();
@@ -4255,6 +4258,18 @@ function parseCardEffects(permanent, card, opts = {}) {
       const allTypes = [...new Set([...parsed.types, ..._stKeepTypes])];
       _stKeepTypes.length = 0; // mark as merged so the legacy safety push below doesn't duplicate
       pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: allTypes, subtypes: parsed.subtypes }, _stCtx, `${filterText} are ${becomesText}. ${desc}`);
+    } else if (parsed.types.includes('Artifact') && parsed.types.includes('Creature')) {
+      // CR 205.1b: what becomes "a [creature type] artifact creature" keeps every card type it had and the subtypes of those; only its
+      // creature types are replaced, if a new one is named (a Vehicle under Enchanted Evening; a Golem that becomes a Construct, Vronos).
+      if (parsed.subtypes.length === 0) {
+        pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: filterTypes.includes('Artifact') ? parsed.types.filter(t => t !== 'Artifact') : parsed.types, subtypes: [] },
+          _stCtx, `${filterText} are ${becomesText}. ${desc}`);
+      } else {
+        pushEff('4', EFFECT_TYPE.SET_TYPE,
+          { subtypes: parsed.subtypes, replaceSubtypeCategory: 'creature', keepSupertypes: true, keepTypes: true, addTypes: parsed.types },
+          _stCtx, `${filterText} are ${becomesText}. ${desc}`);
+      }
+      if (_stNoLonger) pushEff('4', EFFECT_TYPE.REMOVE_TYPE, { types: [], subtypes: [_stNoLonger] }, _stCtx, `${filterText} is no longer ${_stNoLonger}. ${desc}`);
     } else {
       // Filter "noncreature artifact" + becomes "artifact creature" → ADD_TYPE for new types only.
       const newTypes = parsed.types.filter(t => !filterTypes.includes(t));
@@ -6745,14 +6760,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       } else {
         // "is a [Type]" with explicit type = SET_TYPE (full replacement, supertypes preserved).
         if (!hasTargetedEffect(EFFECT_TYPE.SET_TYPE, '4')) {
-          // "Enchant creature" + only Creature type → scope to creature characteristics only (Kenrith's Transformation preserves
-          // Ashaya's Land type/Forest subtype). "Enchant permanent" + "loses all card types" replaces the full type line (Song of the Dryads).
-          const useCreatureOnlySemantics = enchantTargetIsCreatureOnly && !hasLoseCardTypes
-            && !isLandSubtype && extractedTypes.every(t => t === 'Creature');
-          // (It makes it a creature all the same, also once the crewing or animation that first did has ended: rulings on Kenrith's Transformation.)
-          const params = useCreatureOnlySemantics
-            ? { subtypes: extractedSubtypes, replaceSubtypeCategory: 'creature', keepSupertypes: true, keepTypes: true, addTypes: ['Creature'] }
-            : { types: extractedTypes, subtypes: extractedSubtypes, keepSupertypes: true };
+          // CR 205.1a: "is a green Elk creature" replaces every card type it had, and the subtypes of those go too; what sets a type
+          // after it adds its own again (rulings on Kenrith's Transformation, Eaten by Piranhas; Conor, 2026-12-26).
+          const params = { types: extractedTypes, subtypes: extractedSubtypes, keepSupertypes: true };
           pushEff('4', EFFECT_TYPE.SET_TYPE, params, _enchCtx,
             `Enchanted permanent becomes ${[...extractedTypes, ...extractedSubtypes].join(' ')}.`);
         }
@@ -8797,7 +8807,7 @@ function parseCardEffects(permanent, card, opts = {}) {
               if (e.scope !== 'targeted' || e.selfTarget || e._faceMarker) continue;
               const pr = e.params || {};
               const typeEff = (e.type === EFFECT_TYPE.ADD_TYPE || e.type === EFFECT_TYPE.SET_TYPE || e.type === 'set_types') &&
-                same(pr.subtypes, subtypes) && same((pr.types || []).filter(t => t !== 'Creature'), types.filter(t => t !== 'Creature'));
+                same(pr.subtypes, subtypes) && same((pr.types || pr.addTypes || []).filter(t => t !== 'Creature'), types.filter(t => t !== 'Creature'));
               const ptEff = am[1] && e.type === EFFECT_TYPE.SET_PT && pr.power === as.power && pr.toughness === as.toughness;
               if (typeEff || ptEff) effects.splice(i, 1);
             }

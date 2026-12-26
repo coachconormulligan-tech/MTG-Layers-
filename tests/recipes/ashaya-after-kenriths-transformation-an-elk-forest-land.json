@@ -1,0 +1,54 @@
+{
+ "name": "Ashaya after Kenrith's Transformation: the Elk is a Forest land too",
+ "notes": "CR 613.7: Ashaya's effect is the later one and adds its types to what the Aura left.",
+ "steps": [
+  {
+   "add": "Solemn Simulacrum",
+   "as": "b"
+  },
+  {
+   "add": "Kenrith's Transformation",
+   "as": "k"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@b"
+   ]
+  },
+  {
+   "add": "Ashaya, Soul of the Wild",
+   "as": "a"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Solemn Simulacrum",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature",
+      "Land"
+     ]
+    },
+    "subtypes": {
+     "$includes": [
+      "Elk",
+      "Forest"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Solemn Simulacrum",
+   "final": {
+    "types": {
+     "$excludes": [
+      "Artifact"
+     ]
+    }
+   }
+  }
+ ]
+}

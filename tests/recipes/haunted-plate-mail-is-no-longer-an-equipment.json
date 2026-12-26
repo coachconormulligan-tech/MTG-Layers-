@@ -1,0 +1,31 @@
+{
+ "name": "Haunted Plate Mail: a 4/4 Spirit artifact creature that is no longer an Equipment",
+ "notes": "\"Until end of turn, this permanent becomes a 4/4 Spirit artifact creature that's no longer an Equipment.\"",
+ "steps": [
+  {
+   "add": "Haunted Plate Mail",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "activated": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Haunted Plate Mail",
+   "final": {
+    "types": [
+     "Artifact",
+     "Creature"
+    ],
+    "subtypes": [
+     "Spirit"
+    ],
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

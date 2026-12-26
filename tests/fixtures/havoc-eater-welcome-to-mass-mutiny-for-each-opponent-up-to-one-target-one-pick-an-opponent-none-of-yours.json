@@ -4641,17 +4641,21 @@
    {
     "source": "Welcome to . . .",
     "layer": "4",
-    "type": "add_type",
+    "type": "set_types",
     "scope": "targeted",
     "targets": [
      "Mind Stone"
     ],
     "params": {
+     "addTypes": [
+      "Artifact",
+      "Creature"
+     ],
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
      "subtypes": [
       "Wall"
-     ],
-     "types": [
-      "Creature"
      ]
     }
    },

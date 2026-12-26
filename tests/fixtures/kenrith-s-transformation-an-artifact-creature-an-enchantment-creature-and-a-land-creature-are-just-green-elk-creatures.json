@@ -1,0 +1,2170 @@
+{
+ "name": "Kenrith's Transformation: an artifact creature, an enchantment creature and a land creature are just green Elk creatures",
+ "notes": "CR 205.1a and the rulings on Kenrith's Transformation (2019-10-04): it loses any other card types it has (such as artifact), and keeps supertypes. Conor, 2026-12-26: follow the rules.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Solemn Simulacrum",
+    "as": "a"
+   },
+   {
+    "add": "Kenrith's Transformation",
+    "as": "k1"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@k1",
+     "@a"
+    ]
+   },
+   {
+    "add": "Courser of Kruphix",
+    "as": "b"
+   },
+   {
+    "add": "Trickster's Elk",
+    "as": "k2"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@k2",
+     "@b"
+    ]
+   },
+   {
+    "add": "Dryad Arbor",
+    "as": "c"
+   },
+   {
+    "add": "Eaten by Piranhas",
+    "as": "k3"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@k3",
+     "@c"
+    ]
+   },
+   {
+    "add": "Karn, Legacy Reforged",
+    "as": "d"
+   },
+   {
+    "add": "Frogify",
+    "as": "k4"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@k4",
+     "@d"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Solemn Simulacrum",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Elk"
+    ],
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Courser of Kruphix",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Elk"
+    ]
+   }
+  },
+  {
+   "perm": "Dryad Arbor",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Skeleton"
+    ],
+    "colors": [
+     "B"
+    ]
+   }
+  },
+  {
+   "perm": "Karn, Legacy Reforged",
+   "final": {
+    "supertypes": [
+     "Legendary"
+    ],
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Frog"
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "daafd816-f7c1-4630-9e5c-a1e5db570a35",
+     "oracle_id": "00c0543c-2a1f-4425-8283-4062d74a1637",
+     "multiverse_ids": [],
+     "resource_id": "90A644E2DF7EB7F16EB89124CC0253DDDE9A4F8D08A451BC8732A33BC55F87F0",
+     "mtgo_id": 150899,
+     "tcgplayer_id": 698217,
+     "cardmarket_id": 892724,
+     "name": "Solemn Simulacrum",
+     "lang": "en",
+     "released_at": "2026-06-26",
+     "uri": "https://api.scryfall.com/cards/daafd816-f7c1-4630-9e5c-a1e5db570a35",
+     "scryfall_uri": "https://scryfall.com/card/msc/215/solemn-simulacrum?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:40:12Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212",
+      "normal": "https://cards.scryfall.io/normal/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212",
+      "large": "https://cards.scryfall.io/large/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212",
+      "png": "https://cards.scryfall.io/png/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.png?1783903212",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.webp?1783903212",
+      "grid": "https://cards.scryfall.io/grid/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.webp?1783903212",
+      "display": "https://cards.scryfall.io/display/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.webp?1783903212",
+      "art": "https://cards.scryfall.io/art/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.webp?1783903212",
+      "crop": "https://cards.scryfall.io/crop/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.webp?1783903212",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/a/daafd816-f7c1-4630-9e5c-a1e5db570a35.jpg?1783903212"
+     },
+     "mana_cost": "{4}",
+     "cmc": 4,
+     "type_line": "Artifact Creature — Golem",
+     "oracle_text": "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nWhen this creature dies, you may draw a card.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set": "msc",
+     "set_name": "Marvel Super Heroes Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/9d739461-c5ac-43a1-af41-3d5a585b5c8d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/msc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/daafd816-f7c1-4630-9e5c-a1e5db570a35/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A00c0543c-2a1f-4425-8283-4062d74a1637&unique=prints",
+     "collector_number": "215",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Flavio Greco Paglia",
+     "artist_ids": [
+      "9c5d82ee-a27b-47e4-8226-cd8647cc0b05"
+     ],
+     "illustration_id": "73964dc6-12ad-49e9-b947-7eb8f2e37c3b",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 45,
+     "penny_rank": 1110,
+     "prices": {
+      "usd": "0.34",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.25",
+      "eur_foil": null,
+      "tix": "0.13"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSolemn%2BSimulacrum",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSolemn%2BSimulacrum",
+      "edhrec": "https://edhrec.com/route/?cc=Solemn+Simulacrum"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F698217%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=892724&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/150899?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "44d60a41-3f5e-4559-b18c-22c0fe15235e",
+     "oracle_id": "a492a323-df8a-40fd-bff0-50091baa7700",
+     "multiverse_ids": [
+      532549
+     ],
+     "mtgo_id": 92272,
+     "tcgplayer_id": 244015,
+     "cardmarket_id": 572336,
+     "name": "Kenrith's Transformation",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/44d60a41-3f5e-4559-b18c-22c0fe15235e",
+     "scryfall_uri": "https://scryfall.com/card/afc/162/kenriths-transformation?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:03:10Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190",
+      "normal": "https://cards.scryfall.io/normal/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190",
+      "large": "https://cards.scryfall.io/large/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190",
+      "png": "https://cards.scryfall.io/png/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.png?1783926190",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.webp?1783926190",
+      "grid": "https://cards.scryfall.io/grid/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.webp?1783926190",
+      "display": "https://cards.scryfall.io/display/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.webp?1783926190",
+      "art": "https://cards.scryfall.io/art/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.webp?1783926190",
+      "crop": "https://cards.scryfall.io/crop/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.webp?1783926190",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/4/44d60a41-3f5e-4559-b18c-22c0fe15235e.jpg?1783926190"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3. (It loses all other card types and creature types.)",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "db1b46f9-893c-4623-9465-985ff6e4472c",
+     "set": "afc",
+     "set_name": "Forgotten Realms Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/db1b46f9-893c-4623-9465-985ff6e4472c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/44d60a41-3f5e-4559-b18c-22c0fe15235e/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa492a323-df8a-40fd-bff0-50091baa7700&unique=prints",
+     "collector_number": "162",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kimonas Theodossiou",
+     "artist_ids": [
+      "fa058291-5283-4b33-a65e-d4911cb319bb"
+     ],
+     "illustration_id": "5ad8f262-7145-41ea-91dc-3042bea30729",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 761,
+     "penny_rank": 5877,
+     "prices": {
+      "usd": "1.06",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.11",
+      "eur_foil": null,
+      "tix": "0.08"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=532549&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKenrith%2527s%2BTransformation",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKenrith%2527s%2BTransformation",
+      "edhrec": "https://edhrec.com/route/?cc=Kenrith%27s+Transformation"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F244015%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=572336&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/92272?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "dc63d2ea-a980-466e-9ebb-f28008f84c3d",
+     "oracle_id": "46779609-4fa7-4fd2-b5b4-7d4d749339e6",
+     "multiverse_ids": [
+      625293
+     ],
+     "resource_id": "ED482E072BA0FA2F9FC00AA4C220D3A151BB58FB093C4FEBBA43AB1DDC92392B",
+     "mtgo_id": 114117,
+     "tcgplayer_id": 505990,
+     "cardmarket_id": 723085,
+     "name": "Courser of Kruphix",
+     "lang": "en",
+     "released_at": "2023-08-04",
+     "uri": "https://api.scryfall.com/cards/dc63d2ea-a980-466e-9ebb-f28008f84c3d",
+     "scryfall_uri": "https://scryfall.com/card/cmm/888/courser-of-kruphix?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:03:46Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.jpg?1783915426",
+      "normal": "https://cards.scryfall.io/normal/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.jpg?1783915426",
+      "large": "https://cards.scryfall.io/large/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.jpg?1783915426",
+      "png": "https://cards.scryfall.io/png/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.png?1783915426",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.jpg?1783915426",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.jpg?1783915426",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.webp?1783915426",
+      "grid": "https://cards.scryfall.io/grid/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.webp?1783915426",
+      "display": "https://cards.scryfall.io/display/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.webp?1783915426",
+      "art": "https://cards.scryfall.io/art/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.webp?1783915426",
+      "crop": "https://cards.scryfall.io/crop/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.webp?1783915426",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/c/dc63d2ea-a980-466e-9ebb-f28008f84c3d.jpg?1783915426"
+     },
+     "mana_cost": "{1}{G}{G}",
+     "cmc": 3,
+     "type_line": "Enchantment Creature — Centaur",
+     "oracle_text": "Play with the top card of your library revealed.\nYou may play lands from the top of your library.\nLandfall — Whenever a land you control enters, you gain 1 life.",
+     "power": "2",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Landfall"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set": "cmm",
+     "set_name": "Commander Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/dc63d2ea-a980-466e-9ebb-f28008f84c3d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A46779609-4fa7-4fd2-b5b4-7d4d749339e6&unique=prints",
+     "collector_number": "888",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Eric Deschamps",
+     "artist_ids": [
+      "37970e22-9cee-44c1-af44-5ee27cf26b76"
+     ],
+     "illustration_id": "9c9cbfac-2ba7-4570-acf2-d0d1dd6b560d",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1393,
+     "penny_rank": 723,
+     "prices": {
+      "usd": "2.14",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.60",
+      "eur_foil": null,
+      "tix": "0.07"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=625293&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCourser%2Bof%2BKruphix",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCourser%2Bof%2BKruphix",
+      "edhrec": "https://edhrec.com/route/?cc=Courser+of+Kruphix"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F505990%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=723085&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/114117?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "812af562-853a-48a3-b428-ad891c54be5c",
+     "oracle_id": "5bca05c1-1c0a-45f4-aa20-69f68b99cd7e",
+     "multiverse_ids": [
+      662327
+     ],
+     "mtgo_id": 126367,
+     "arena_id": 91025,
+     "tcgplayer_id": 552281,
+     "cardmarket_id": 771202,
+     "name": "Trickster's Elk",
+     "lang": "en",
+     "released_at": "2024-06-14",
+     "uri": "https://api.scryfall.com/cards/812af562-853a-48a3-b428-ad891c54be5c",
+     "scryfall_uri": "https://scryfall.com/card/mh3/175/tricksters-elk?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:54:15Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "normal": "https://cards.scryfall.io/normal/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "large": "https://cards.scryfall.io/large/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "png": "https://cards.scryfall.io/png/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.png?1783911255",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "grid": "https://cards.scryfall.io/grid/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "display": "https://cards.scryfall.io/display/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "art": "https://cards.scryfall.io/art/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "crop": "https://cards.scryfall.io/crop/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.webp?1783911255",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/1/812af562-853a-48a3-b428-ad891c54be5c.jpg?1783911255"
+     },
+     "mana_cost": "{2}{G}",
+     "cmc": 3,
+     "type_line": "Enchantment Creature — Elk",
+     "oracle_text": "Bestow {1}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nEnchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Bestow"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set": "mh3",
+     "set_name": "Modern Horizons 3",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh3&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh3?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/812af562-853a-48a3-b428-ad891c54be5c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5bca05c1-1c0a-45f4-aa20-69f68b99cd7e&unique=prints",
+     "collector_number": "175",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"Wait. Is *that* one Dad?\"\n—Rowan Kenrith, to Will",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Karl Kopinski",
+     "artist_ids": [
+      "0fad2c48-a56e-4a0b-b512-224f6f238f20"
+     ],
+     "illustration_id": "5002a04b-05a6-448b-b342-4138d827a100",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6359,
+     "prices": {
+      "usd": "0.30",
+      "usd_foil": "0.32",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.24",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=662327&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTrickster%2527s%2BElk",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTrickster%2527s%2BElk",
+      "edhrec": "https://edhrec.com/route/?cc=Trickster%27s+Elk"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F552281%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=771202&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/126367?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_3",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "e3ddbebf-72cd-4d1b-ba0d-d94934654ab7",
+     "oracle_id": "e996cd67-739c-40f4-b276-0042acf26c71",
+     "multiverse_ids": [
+      676146
+     ],
+     "mtgo_id": 131171,
+     "tcgplayer_id": 579308,
+     "cardmarket_id": 789011,
+     "name": "Dryad Arbor",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7",
+     "scryfall_uri": "https://scryfall.com/card/dsc/273/dryad-arbor?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:26:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "normal": "https://cards.scryfall.io/normal/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "large": "https://cards.scryfall.io/large/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "png": "https://cards.scryfall.io/png/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.png?1783909577",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "grid": "https://cards.scryfall.io/grid/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "display": "https://cards.scryfall.io/display/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "art": "https://cards.scryfall.io/art/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "crop": "https://cards.scryfall.io/crop/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land Creature — Forest Dryad",
+     "oracle_text": "(This land isn't a spell, it's affected by summoning sickness, and it has \"{T}: Add {G}.\")",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_indicator": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "4c822528-83c3-42c7-8708-dd1d37166819",
+     "set": "dsc",
+     "set_name": "Duskmourn: House of Horror Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/4c822528-83c3-42c7-8708-dd1d37166819",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae996cd67-739c-40f4-b276-0042acf26c71&unique=prints",
+     "collector_number": "273",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Touch no tree, break no branch, and speak only the question you wish answered.\"\n—Von Yomm, elder druid, to her initiates",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Eric Fortune",
+     "artist_ids": [
+      "c5562592-3387-495a-96fb-618a6a424a45"
+     ],
+     "illustration_id": "80a2053e-3199-4ff4-968c-a3d30b419afa",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 795,
+     "prices": {
+      "usd": "4.08",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "3.59",
+      "eur_foil": null,
+      "tix": "6.77"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=676146&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDryad%2BArbor",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDryad%2BArbor",
+      "edhrec": "https://edhrec.com/route/?cc=Dryad+Arbor"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F579308%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=789011&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/131171?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "475e28bb-1333-45e1-b6fd-83121c2f1ab9",
+     "oracle_id": "c37eae65-1afe-4242-b677-24dd40e6f401",
+     "multiverse_ids": [
+      677946
+     ],
+     "resource_id": "1F454B112F1E751194929F10A1D4B3089B825D02B21BD4AFC02048265542410F",
+     "mtgo_id": 134786,
+     "arena_id": 93656,
+     "tcgplayer_id": 591713,
+     "cardmarket_id": 797860,
+     "name": "Eaten by Piranhas",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/475e28bb-1333-45e1-b6fd-83121c2f1ab9",
+     "scryfall_uri": "https://scryfall.com/card/fdn/507/eaten-by-piranhas?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:16:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.jpg?1783908964",
+      "normal": "https://cards.scryfall.io/normal/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.jpg?1783908964",
+      "large": "https://cards.scryfall.io/large/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.jpg?1783908964",
+      "png": "https://cards.scryfall.io/png/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.png?1783908964",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.jpg?1783908964",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.jpg?1783908964",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.webp?1783908964",
+      "grid": "https://cards.scryfall.io/grid/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.webp?1783908964",
+      "display": "https://cards.scryfall.io/display/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.webp?1783908964",
+      "art": "https://cards.scryfall.io/art/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.webp?1783908964",
+      "crop": "https://cards.scryfall.io/crop/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.webp?1783908964",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/7/475e28bb-1333-45e1-b6fd-83121c2f1ab9.jpg?1783908964"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Flash (You may cast this spell any time you could cast an instant.)\nEnchant creature\nEnchanted creature loses all abilities and is a black Skeleton creature with base power and toughness 1/1. (It loses all other colors, card types, and creature types.)",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Enchant",
+      "Flash"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/475e28bb-1333-45e1-b6fd-83121c2f1ab9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac37eae65-1afe-4242-b677-24dd40e6f401&unique=prints",
+     "collector_number": "507",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Abz J Harding",
+     "artist_ids": [
+      "2e541c44-40bb-4883-a578-3dcc2af41888"
+     ],
+     "illustration_id": "a758337e-7b58-41ea-b4d0-28213ff2c2e0",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "beginnerbox"
+     ],
+     "edhrec_rank": 4089,
+     "penny_rank": 9979,
+     "prices": {
+      "usd": "0.32",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.40",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=677946&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEaten%2Bby%2BPiranhas",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEaten%2Bby%2BPiranhas",
+      "edhrec": "https://edhrec.com/route/?cc=Eaten+by+Piranhas"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591713%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=797860&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134786?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_5",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_7",
+    "scryfallData": {
+     "object": "card",
+     "id": "4219b5ea-a252-4d76-a60a-9674340e8ed3",
+     "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4",
+     "multiverse_ids": [
+      615442
+     ],
+     "mtgo_id": 109220,
+     "arena_id": 85105,
+     "tcgplayer_id": 495612,
+     "cardmarket_id": 710186,
+     "name": "Karn, Legacy Reforged",
+     "lang": "en",
+     "released_at": "2023-05-12",
+     "uri": "https://api.scryfall.com/cards/4219b5ea-a252-4d76-a60a-9674340e8ed3",
+     "scryfall_uri": "https://scryfall.com/card/mat/49/karn-legacy-reforged?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:21:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.jpg?1783916509",
+      "normal": "https://cards.scryfall.io/normal/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.jpg?1783916509",
+      "large": "https://cards.scryfall.io/large/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.jpg?1783916509",
+      "png": "https://cards.scryfall.io/png/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.png?1783916509",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.jpg?1783916509",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.jpg?1783916509",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.webp?1783916509",
+      "grid": "https://cards.scryfall.io/grid/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.webp?1783916509",
+      "display": "https://cards.scryfall.io/display/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.webp?1783916509",
+      "art": "https://cards.scryfall.io/art/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.webp?1783916509",
+      "crop": "https://cards.scryfall.io/crop/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.webp?1783916509",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/2/4219b5ea-a252-4d76-a60a-9674340e8ed3.jpg?1783916509"
+     },
+     "mana_cost": "{5}",
+     "cmc": 5,
+     "type_line": "Legendary Artifact Creature — Golem",
+     "oracle_text": "Karn's power and toughness are each equal to the greatest mana value among artifacts you control.\nAt the beginning of your upkeep, add {C} for each artifact you control. This mana can't be spent to cast nonartifact spells. Until end of turn, you don't lose this mana as steps and phases end.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "produced_mana": [
+      "C"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "6727e43d-31b6-45b0-ae05-7a811ba72f70",
+     "set": "mat",
+     "set_name": "March of the Machine: The Aftermath",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/6727e43d-31b6-45b0-ae05-7a811ba72f70",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amat&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mat?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4219b5ea-a252-4d76-a60a-9674340e8ed3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Abc8802db-8c94-4eb4-817f-5f4f5408b7a4&unique=prints",
+     "collector_number": "49",
+     "digital": false,
+     "rarity": "mythic",
+     "watermark": "desparked",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Grzegorz Rutkowski",
+     "artist_ids": [
+      "b5f49d0d-8056-48e3-b614-090e656b4f9c"
+     ],
+     "illustration_id": "4a78b833-6938-48c9-b907-9af23a7f0aee",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2530,
+     "penny_rank": 9454,
+     "prices": {
+      "usd": "19.48",
+      "usd_foil": "20.98",
+      "usd_etched": null,
+      "eur": "13.73",
+      "eur_foil": "10.57",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=615442&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKarn%252C%2BLegacy%2BReforged",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKarn%252C%2BLegacy%2BReforged",
+      "edhrec": "https://edhrec.com/route/?cc=Karn%2C+Legacy+Reforged"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F495612%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=710186&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/109220?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_8",
+    "scryfallData": {
+     "object": "card",
+     "id": "d89be5f5-75d4-42a0-81e9-5da5bf868e73",
+     "oracle_id": "32249228-e300-4865-b977-5e1f285d02f2",
+     "multiverse_ids": [
+      489725
+     ],
+     "mtgo_id": 82138,
+     "tcgplayer_id": 219568,
+     "cardmarket_id": 486329,
+     "name": "Frogify",
+     "lang": "en",
+     "released_at": "2020-08-07",
+     "uri": "https://api.scryfall.com/cards/d89be5f5-75d4-42a0-81e9-5da5bf868e73",
+     "scryfall_uri": "https://scryfall.com/card/2xm/52/frogify?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:09:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.jpg?1783930197",
+      "normal": "https://cards.scryfall.io/normal/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.jpg?1783930197",
+      "large": "https://cards.scryfall.io/large/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.jpg?1783930197",
+      "png": "https://cards.scryfall.io/png/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.png?1783930197",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.jpg?1783930197",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.jpg?1783930197",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.webp?1783930197",
+      "grid": "https://cards.scryfall.io/grid/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.webp?1783930197",
+      "display": "https://cards.scryfall.io/display/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.webp?1783930197",
+      "art": "https://cards.scryfall.io/art/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.webp?1783930197",
+      "crop": "https://cards.scryfall.io/crop/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.webp?1783930197",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/8/d89be5f5-75d4-42a0-81e9-5da5bf868e73.jpg?1783930197"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nEnchanted creature loses all abilities and is a blue Frog creature with base power and toughness 1/1. (It loses all other card types and creature types.)",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set": "2xm",
+     "set_name": "Double Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2xm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2xm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d89be5f5-75d4-42a0-81e9-5da5bf868e73/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A32249228-e300-4865-b977-5e1f285d02f2&unique=prints",
+     "collector_number": "52",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "That gnat was still hovering by the venison, and now both looked delicious.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chris Seaman",
+     "artist_ids": [
+      "b9c49463-6f55-4039-9d32-c02a658af100"
+     ],
+     "illustration_id": "d19379db-f76c-447f-a01b-ec27331bbcae",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 4807,
+     "penny_rank": 8230,
+     "prices": {
+      "usd": "0.20",
+      "usd_foil": "0.36",
+      "usd_etched": null,
+      "eur": "0.04",
+      "eur_foil": "0.26",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489725&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrogify",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrogify",
+      "edhrec": "https://edhrec.com/route/?cc=Frogify"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F219568%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=486329&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/82138?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 8,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_7",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Solemn Simulacrum",
+    "final": {
+     "name": "Solemn Simulacrum",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elk"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "allAbilitiesRemoved": true,
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Kenrith's Transformation"
+     ],
+     "5": [
+      "Kenrith's Transformation"
+     ],
+     "6": [
+      "Kenrith's Transformation"
+     ],
+     "7b": [
+      "Kenrith's Transformation"
+     ]
+    }
+   },
+   {
+    "perm": "Kenrith's Transformation",
+    "final": {
+     "name": "Kenrith's Transformation",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "When this Aura enters, draw a card.",
+      "Enchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Courser of Kruphix",
+    "final": {
+     "name": "Courser of Kruphix",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elk"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "allAbilitiesRemoved": true
+    },
+    "changedBy": {
+     "4": [
+      "Trickster's Elk"
+     ],
+     "5": [
+      "Trickster's Elk"
+     ],
+     "6": [
+      "Trickster's Elk"
+     ],
+     "7b": [
+      "Trickster's Elk"
+     ]
+    }
+   },
+   {
+    "perm": "Trickster's Elk",
+    "final": {
+     "name": "Trickster's Elk",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment",
+      "Creature"
+     ],
+     "subtypes": [
+      "Elk"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Bestow {1}{G}",
+      "Enchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Dryad Arbor",
+    "final": {
+     "name": "Dryad Arbor",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Skeleton"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [],
+     "allAbilitiesRemoved": true,
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Eaten by Piranhas"
+     ],
+     "5": [
+      "Eaten by Piranhas"
+     ],
+     "6": [
+      "Eaten by Piranhas"
+     ],
+     "7b": [
+      "Eaten by Piranhas"
+     ]
+    }
+   },
+   {
+    "perm": "Eaten by Piranhas",
+    "final": {
+     "name": "Eaten by Piranhas",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Flash",
+      "Enchant creature",
+      "Enchanted creature loses all abilities and is a black Skeleton creature with base power and toughness 1/1."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Karn, Legacy Reforged",
+    "final": {
+     "name": "Karn, Legacy Reforged",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Frog"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "U"
+     ],
+     "abilities": [],
+     "allAbilitiesRemoved": true,
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Frogify"
+     ],
+     "5": [
+      "Frogify"
+     ],
+     "6": [
+      "Frogify"
+     ],
+     "7b": [
+      "Frogify"
+     ]
+    }
+   },
+   {
+    "perm": "Frogify",
+    "final": {
+     "name": "Frogify",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "Enchanted creature loses all abilities and is a blue Frog creature with base power and toughness 1/1."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Kenrith's Transformation",
+    "Trickster's Elk",
+    "Eaten by Piranhas",
+    "Frogify"
+   ],
+   "5": [
+    "Kenrith's Transformation",
+    "Trickster's Elk",
+    "Eaten by Piranhas",
+    "Frogify"
+   ],
+   "6": [
+    "Kenrith's Transformation",
+    "Trickster's Elk",
+    "Eaten by Piranhas",
+    "Frogify"
+   ],
+   "7a": [
+    "Karn, Legacy Reforged"
+   ],
+   "7b": [
+    "Kenrith's Transformation",
+    "Trickster's Elk",
+    "Eaten by Piranhas",
+    "Frogify"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Kenrith's Transformation",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Solemn Simulacrum",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Elk"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Kenrith's Transformation",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "targeted",
+    "target": "Solemn Simulacrum",
+    "params": {
+     "colors": [
+      "G"
+     ]
+    }
+   },
+   {
+    "source": "Kenrith's Transformation",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "target": "Solemn Simulacrum",
+    "params": {}
+   },
+   {
+    "source": "Kenrith's Transformation",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Solemn Simulacrum",
+    "params": {
+     "power": 3,
+     "toughness": 3
+    }
+   },
+   {
+    "source": "Trickster's Elk",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Courser of Kruphix",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Elk"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Trickster's Elk",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "targeted",
+    "target": "Courser of Kruphix",
+    "params": {
+     "colors": [
+      "G"
+     ]
+    }
+   },
+   {
+    "source": "Trickster's Elk",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "target": "Courser of Kruphix",
+    "params": {}
+   },
+   {
+    "source": "Trickster's Elk",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Courser of Kruphix",
+    "params": {
+     "power": 3,
+     "toughness": 3
+    }
+   },
+   {
+    "source": "Eaten by Piranhas",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Dryad Arbor",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Skeleton"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Eaten by Piranhas",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "targeted",
+    "target": "Dryad Arbor",
+    "params": {
+     "colors": [
+      "B"
+     ]
+    }
+   },
+   {
+    "source": "Eaten by Piranhas",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "target": "Dryad Arbor",
+    "params": {}
+   },
+   {
+    "source": "Eaten by Piranhas",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Dryad Arbor",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Karn, Legacy Reforged",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "forEachDesc": "artifacts",
+     "greatestMVController": true,
+     "greatestMVFilter": "artifacts",
+     "isGreatestMV": true
+    }
+   },
+   {
+    "source": "Frogify",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Karn, Legacy Reforged",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Frog"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Frogify",
+    "layer": "5",
+    "type": "set_color",
+    "scope": "targeted",
+    "target": "Karn, Legacy Reforged",
+    "params": {
+     "colors": [
+      "U"
+     ]
+    }
+   },
+   {
+    "source": "Frogify",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "target": "Karn, Legacy Reforged",
+    "params": {}
+   },
+   {
+    "source": "Frogify",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Karn, Legacy Reforged",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   }
+  ]
+ }
+}

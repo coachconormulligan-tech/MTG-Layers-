@@ -843,15 +843,19 @@
    {
     "source": "Vronos, Masked Inquisitor (activated)",
     "layer": "4",
-    "type": "add_type",
+    "type": "set_types",
     "scope": "targeted",
     "target": "Sol Ring",
     "params": {
+     "addTypes": [
+      "Artifact",
+      "Creature"
+     ],
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
      "subtypes": [
       "Construct"
-     ],
-     "types": [
-      "Creature"
      ]
     }
    },

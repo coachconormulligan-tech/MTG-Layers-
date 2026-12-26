@@ -371,8 +371,9 @@ function _aaDescribeEffect(eff) {
       return parts ? `Loses the ${parts} type` : 'Loses a type';
     }
     case EFFECT_TYPE.SET_TYPE: {
-      const parts = [...(p.supertypes || []), ...(p.subtypes || []), ...(p.types || [])].join(' ');
-      return parts ? `Becomes ${_aaArticle(parts)}${parts} (loses its other types)` : 'Type is set';
+      const parts = [...(p.supertypes || []), ...(p.subtypes || []), ...(p.types || p.addTypes || [])].join(' ');
+      // (What only replaces the creature or land types leaves the card types alone.)
+      return parts ? `Becomes ${_aaArticle(parts)}${parts} (loses its other ${p.keepTypes && p.replaceSubtypeCategory ? p.replaceSubtypeCategory + ' ' : ''}types)` : 'Type is set';
     }
     case EFFECT_TYPE.ADD_ABILITY:
       if (p.cantHaveCounters || p.cantUntap || p.cantTurn || p.cantBeAttached || p.targetableDespite) return p.ability;   // a rule about counters or untapping, no ability it gains

@@ -1,0 +1,43 @@
+{
+ "name": "Vronos: a Golem that becomes a Construct artifact creature is no Golem any more",
+ "notes": "CR 205.1b: \"becomes a [creature type] artifact creature\" replaces the creature types.",
+ "steps": [
+  {
+   "add": "Solemn Simulacrum",
+   "as": "m"
+  },
+  {
+   "add": "Vronos, Masked Inquisitor",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "activated": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@m"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Solemn Simulacrum",
+   "final": {
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Construct"
+    ],
+    "power": 9
+   }
+  }
+ ]
+}

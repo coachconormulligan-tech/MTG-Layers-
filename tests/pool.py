@@ -29,6 +29,7 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
   amount    "+X/+X", "-X/-Y": every amount has a number, a count or a box behind it.
   says      What an opened layer says of an effect is the card's own sentence, and the one that makes it: without it that effect is gone.
   itself    Where a condition or cost names only the card itself, "it" is the card: no list, and nothing left without its target.
+  types     "Is a green Elk creature" leaves no other card type (CR 205.1a), "becomes an artifact creature" leaves them all (CR 205.1b).
   except    A copy "except it's 7/7" or "except it's black" does not take the ability that defines that (CR 707.9d).
 """
 import json

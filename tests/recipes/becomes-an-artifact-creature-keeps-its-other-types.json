@@ -1,0 +1,72 @@
+{
+ "name": "Peacewalker Colossus, Guardian Idol: what becomes an artifact creature stays an enchantment",
+ "notes": "CR 205.1b: an effect that says \"becomes an artifact creature\" lets the object keep all its prior card types and the subtypes other than creature types.",
+ "steps": [
+  {
+   "add": "Enchanted Evening",
+   "as": "e"
+  },
+  {
+   "add": "Smuggler's Copter",
+   "as": "m"
+  },
+  {
+   "add": "Peacewalker Colossus",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@m"
+   ]
+  },
+  {
+   "add": "Guardian Idol",
+   "as": "i"
+  },
+  {
+   "fire": "@i",
+   "activated": 2,
+   "as": "g"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Smuggler's Copter",
+   "final": {
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Enchantment",
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Vehicle"
+    ]
+   }
+  },
+  {
+   "perm": "Guardian Idol",
+   "final": {
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Enchantment",
+      "Creature"
+     ]
+    },
+    "subtypes": [
+     "Golem"
+    ],
+    "power": 2
+   }
+  }
+ ]
+}
