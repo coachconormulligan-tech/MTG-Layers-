@@ -93,7 +93,7 @@ function getZoneCardCandidates(sourceId) {
   if (!src || !effect) return [];
   const states = Battlefield.getAllFinalStates(), you = getEffectControllerId(effect, states), pl = Battlefield.players.find(p => p.id === you);
   return ((pl && pl.graveyard) || []).map((card, i) => ({ value: `gy:${you}:${i}`, name: _zoneCardFront(card).name || card.name, card, owner: you }))
-    .filter(c => _zoneCardFits(c.card, you, effect.zoneCards, effect, null));
+    .filter(c => _zoneCardFits(c.card, you, effect.zoneCards, effect, null) && !Battlefield.graveyardTargetStop(c.card, sourceId));
 }
 
 Object.assign(Battlefield, {

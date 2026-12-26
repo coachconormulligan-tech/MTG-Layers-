@@ -58,6 +58,7 @@ function createBaseState(permanent) {
     cantHave: null, // what it can't have or gain, [{ ability, by }] (CR 113.11, _cantHaveEntry in engine-apply.js)
     cantHaveCounters: null, // the counters that can't be put on it, [{ kind, by }]; kind 'all' is every kind (_cantHaveCounterEntry in engine-apply.js)
     targetableDespite: null, // the keywords it can be targeted in spite of, [{ keyword, by }] (_targetableDespite)
+    cantBeTargeted: null, // the rules that keep it from being a target, [{ words, you }] (_targetStop)
     cantBeAttached: null, // what stops an Aura or Equipment being attached, [{ how, except, keeps, by }] (_attachStop)
     cantUntap: null, // what stops it becoming untapped, [{ by }] (Battlefield.untapStop)
     cantTurn: null, // what stops it being turned face up or transforming, [{ how, by }] (Battlefield.turnStop)

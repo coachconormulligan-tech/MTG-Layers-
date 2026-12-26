@@ -1,0 +1,62 @@
+{
+ "name": "Autumn's Veil — blue and black spells",
+ "notes": "A creature that can't be the target of blue or black spells is still one for a green spell.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Autumn's Veil",
+   "as": "v",
+   "spell": true
+  },
+  {
+   "add": "Giant Growth",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "add": "Unsummon",
+   "as": "u",
+   "spell": true
+  },
+  {
+   "add": "Cloak of Feathers",
+   "as": "k",
+   "spell": true
+  },
+  {
+   "add": "Fists of the Anvil",
+   "as": "r",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Cloak of Feathers",
+    "kind": "single"
+   },
+   "are": []
+  },
+  {
+   "targetCandidates": {
+    "perm": "Fists of the Anvil",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

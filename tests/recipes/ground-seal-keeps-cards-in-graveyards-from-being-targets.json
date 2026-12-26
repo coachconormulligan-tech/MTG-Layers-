@@ -1,0 +1,35 @@
+{
+ "name": "Ground Seal — no card in a graveyard is a target",
+ "notes": "Snapcaster Mage's trigger can't target a card in a graveyard while Ground Seal is there.",
+ "steps": [
+  {
+   "add": "Ground Seal",
+   "as": "g"
+  },
+  {
+   "add": "Snapcaster Mage",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Snapcaster Mage (trigger)",
+    "kind": "zoneCard"
+   },
+   "are": []
+  }
+ ]
+}

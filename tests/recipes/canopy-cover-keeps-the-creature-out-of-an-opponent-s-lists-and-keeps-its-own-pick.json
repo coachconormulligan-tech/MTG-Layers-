@@ -1,0 +1,59 @@
+{
+ "name": "Canopy Cover — no target for an opponent",
+ "notes": "Player 2's Bears can't be the target of player 1's Shock-like spell; Canopy Cover itself still shows what it is on.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Raging Goblin",
+   "as": "g"
+  },
+  {
+   "add": "Canopy Cover",
+   "as": "c",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@b"
+   ]
+  },
+  {
+   "add": "Giant Growth",
+   "as": "s",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Raging Goblin"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Canopy Cover",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Raging Goblin"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "Giant Growth on a creature that gains shroud later — still picked",
+ "notes": "The list keeps the pick though the creature is no target any more.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Raging Goblin",
+   "as": "g"
+  },
+  {
+   "add": "Giant Growth",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "add": "Whispersilk Cloak",
+   "as": "w"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@w",
+    2,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Raging Goblin"
+   ]
+  }
+ ]
+}

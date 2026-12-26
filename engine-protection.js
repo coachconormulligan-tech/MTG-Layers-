@@ -342,6 +342,60 @@ function _hexproofFromSource(targetAbilities, targetState, sourceState, sourcePe
   return null;
 }
 
+/* What a spell or ability is to a rule about targeting: 'spell' (an Aura, a bestowed or a mutating card too, as those are cast at their target), or
+   'activated' or 'triggered' (CR 113.3), a Saga's chapter being the second. */
+function _targeterKind(sourcePerm) {
+  if (!sourcePerm) return 'spell';
+  if (sourcePerm.isActivatedAbility) return 'activated';
+  if (sourcePerm.isTriggeredAbility) return 'triggered';
+  return sourcePerm.isSpell || sourcePerm.isManualEffect || (sourcePerm.printedSubtypes || []).includes('Aura') ? 'spell' : 'triggered';
+}
+
+/* "Can't be the target of <words>" (CR 115, 601.2c): does it keep this source out? "Spells or abilities your opponents control" (Canopy Cover), "blue or
+   black spells" (Autumn's Veil), "nongreen spells your opponents control or abilities from nongreen sources your opponents control" (Thrun), "Aura
+   spells" (Bartel Runeaxe). `you`: the player "your" is about. Words not read here ("spells that can target only Walls") keep nothing out. */
+function _targetRuleStops(words, you, kind, byPlayer, source) {
+  let text = String(words).toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[.\s]+$/, '').replace(/\s+this turn$/, '');
+  if (/ unless it attacked or blocked$/.test(text)) return false;   // (Lurker, once it is in combat: asked by the caller.)
+  const clauses = text.split(/ or (?:of )?(?=(?:activated |triggered )?abilities\b)/).map(c => /^(?:(.+?) )?(spells|abilities)(?: from (.+?) sources)?( your opponents control)?$/.exec(c));
+  if (clauses.some(c => !c)) return false;
+  const lastTheirs = clauses[clauses.length - 1][4], real = source();
+  const hasQuality = (q) => {
+    const word = q.replace(/^non-?/, ''), no = word !== q, entry = _parseOneProtectionClause(/^(?:white|blue|black|red|green|colorless|multicolored|monocolored)$/.test(word) ? word : word + 's') || _parseOneProtectionClause(word);
+    const subtypes = (real.state && real.state.subtypes) || (real.perm && real.perm.printedSubtypes) || [];
+    return no !== (entry && entry.kind !== 'subtype' ? _sourceHasQuality(entry, real.perm, real.state) : subtypes.some(s => s.toLowerCase() === word));
+  };
+  return clauses.some(([, before, what, from, theirs]) => {
+    if ((what === 'spells') !== (kind === 'spell')) return false;
+    if ((theirs || lastTheirs) && byPlayer === you) return false;
+    if (/^(?:activated|triggered)$/.test(before || '')) return before === kind && (!from || from.split(' or ').some(hasQuality));
+    const quality = before || from;
+    return !quality || quality.split(' or ').some(hasQuality);
+  });
+}
+
+/* What keeps a permanent from being the target of this spell or ability, in words ("shroud", "hexproof from black", "can't be the target of blue or
+   black spells"), or null: shroud, hexproof when another player controls it, and rules about targeting, its own and those put on it
+   (state.cantBeTargeted). Protection is asked for on its own (_isProtectedFromSource), as it stops more than targeting. Every list of targets asks this. */
+function _targetStop(perm, state, sourceState, sourcePerm, playerId, allStates, kind = _targeterKind(sourcePerm)) {
+  if (!state) return null;
+  const abilities = state.abilities || [], ctrl = state.controller || perm.controller || perm.owner || 'player_0';
+  if (_shroudStops(abilities, state, playerId)) return 'shroud';
+  const hexproof = ctrl !== playerId && _hexproofFromSource(abilities, state, sourceState, sourcePerm, allStates);
+  if (hexproof) return hexproof.words;
+  const source = () => _protectionRealSource(sourceState, sourcePerm, allStates);
+  for (const a of abilities) {
+    const own = /^(?:this [a-z]+|it) can't be the targets? of ([^.]+)/i.exec(a);
+    if (!own) continue;
+    // (Lurker: "unless it attacked or blocked this turn" is read off the combat marks.)
+    const rule = own[1].replace(/ unless it attacked or blocked this turn$/i, '');
+    if (rule !== own[1] && (state.attacking || state.blocking || perm.attacking || perm.blocking)) continue;
+    if (_targetRuleStops(rule, ctrl, kind, playerId, source)) return `can't be the target of ${rule}`;
+  }
+  for (const r of state.cantBeTargeted || []) if (_targetRuleStops(r.words, r.you, kind, playerId, source)) return `can't be the target of ${r.words}`;
+  return null;
+}
+
 function _formatProtectionEntry(p) {
   if (p.noName) return `${_formatProtectionEntry(Object.assign({}, p, { noName: false }))} with no names`;
   switch (p.kind) {

@@ -1,0 +1,60 @@
+{
+ "name": "Thrun, Breaker of Silence — nongreen spells",
+ "notes": "Its own rule: a green spell of an opponent may target it, a red one may not, and its controller's may.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Thrun, Breaker of Silence",
+   "as": "t",
+   "controller": "p2"
+  },
+  {
+   "add": "Giant Growth",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "add": "Fists of the Anvil",
+   "as": "r",
+   "spell": true
+  },
+  {
+   "add": "Jump",
+   "as": "j",
+   "spell": true,
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Giant Growth",
+    "kind": "single"
+   },
+   "are": [
+    "Thrun, Breaker of Silence"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Fists of the Anvil",
+    "kind": "single"
+   },
+   "are": []
+  },
+  {
+   "targetCandidates": {
+    "perm": "Jump",
+    "kind": "single"
+   },
+   "are": [
+    "Thrun, Breaker of Silence"
+   ]
+  }
+ ]
+}

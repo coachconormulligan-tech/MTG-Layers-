@@ -4252,6 +4252,31 @@ const Battlefield = {
     return _cantHaveCounterEntry((this._playerCounterRules || []).filter(r => r.playerId === playerId && r.kind), counterType);
   },
 
+  /* A rule that keeps players, or cards in graveyards, from being targets of the spell or ability `sourceId`: "Cards in graveyards can't be the targets of
+     spells or abilities" (Ground Seal), "… and land cards in graveyards …" (Tomik). As for a permanent, only one that was there as it was cast or
+     fired. { words, by, timestamp, sourceId } or null. */
+  _targetRulesFor(whom, sourceId) {
+    const src = this.getPermById(sourceId);
+    if (!src || !this.permanents.some(p => /can't be the targets of/i.test(p.oracleText || ''))) return null;
+    const states = this.getAllFinalStates(), kind = _targeterKind(src), by = src.controller || src.owner;
+    for (const p of this.permanents) {
+      if (p.id === sourceId || !_cameBefore(p, src)) continue;
+      const st = states.get(p.id), lines = _isPermanent(p) ? (st && st.abilities) || [] : p.isSpell || p.isManualEffect ? String(p.oracleText || '').split('\n') : [];
+      for (const l of lines) {
+        const m = /^(.+?) can't be the targets of ([^.]+)/i.exec(l);
+        if (m && whom.test(m[1]) && _targetRuleStops(m[2], p.controller || p.owner, kind, by, () => _protectionRealSource(states.get(sourceId), src, states))) {
+          return { words: m[2], by: p.name, timestamp: p.timestamp, sourceId: p.id };
+        }
+      }
+    }
+    return null;
+  },
+  /* What stops that card in a graveyard from being a target of the spell or ability `sourceId`, or null. */
+  graveyardTargetStop(card, sourceId) {
+    return this._targetRulesFor(/^cards in graveyards$/i, sourceId)
+      || (/\bLand\b/.test(String(card.type_line || '').split(' // ')[0]) ? this._targetRulesFor(/\bland cards in graveyards$/i, sourceId) : null);
+  },
+
   /* A player's hexproof, shroud and protection ("You have hexproof": Leyline of Sanctity): [{ keyword, by, timestamp, sourceId }]. */
   playerKeywords(playerId) {
     if (!this._mayStop('playerKeyword')) return [];
@@ -4262,6 +4287,9 @@ const Battlefield = {
      permanent, only what the player had already as it was cast or fired. */
   playerTargetStop(playerId, sourceId) {
     const src = this.getPermById(sourceId);
+    // "Players and permanents can't be the targets of spells or activated abilities" (Peace Talks).
+    const stop = src && this._targetRulesFor(/^(?:.*, and )?players(?: and permanents)?$/i, sourceId);
+    if (stop) return { keyword: `can't be the target of ${stop.words}`, by: stop.by, timestamp: stop.timestamp, sourceId: stop.sourceId };
     const rules = src ? this.playerKeywords(playerId).filter(r => r.timestamp <= src.timestamp) : [];
     if (!rules.length) return null;
     const states = this.getAllFinalStates(), srcState = states.get(sourceId), by = src.controller || src.owner;

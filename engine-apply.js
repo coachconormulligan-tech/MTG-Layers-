@@ -526,6 +526,12 @@ function applyEffect(state, effect, context) {
           }
           break;
         }
+        // "Can't be the target of blue or black spells": noted for the lists of targets (_targetStop), with whose opponents "your opponents" are.
+        const noTarget = /^Can't be the targets? of (.+)$/i.exec(ab);
+        if (noTarget) {
+          const srcPerm = Battlefield.getPermById(effect.sourceId);
+          state.cantBeTargeted = [...(state.cantBeTargeted || []), { words: noTarget[1], you: (srcPerm && srcPerm.controller) || getEffectControllerId(effect, effect._allStates) }];
+        }
         const trait = _resolveTraitText(ab, effect, state);
         if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).
