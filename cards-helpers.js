@@ -1230,6 +1230,9 @@ function _dropGrantsElsewhere(text, fullText) {
     text = text.replace(new RegExp(`(\\btime counters? on [^.\\n]*?) and ${GRANT}(?=\\.|$)`, 'gi'), '$1')
       .replace(new RegExp(`([.,] )(?:then )?(?:if [^,.]*, )?${GRANT}(?:\\.|$)`, 'gi'), '$1');
   }
+  // "Exile a card from your hand and put three refine counters on it. It gains "At the beginning of your upkeep, if this card is exiled, …" and "…""
+  // (Uvilda, Alaundo the Seer): the card in exile. Not one put back onto the battlefield, nor a target named beside it.
+  text = text.replace(/(\bexiles? (?:an?|one|that|the top|up to \w+|\w+) (?:(?!\b(?:target|return|battlefield|token)\b)[^."])*?\bcards?\b(?:(?!\b(?:target|return|battlefield|token)\b)[^."])*\.) (?:it|they|that card|those cards|each of them|each of those cards) (?:gains?|has|have) ("[^"]*"|[a-z][a-z ,]*)(?:,? and "[^"]*")*\.?/gi, '$1');
   if (/^[^:"]*?\bwhen(?:ever)? you cast [^,]*\b(?:instant|sorcery)\b[^,]*,/i.test(fullText || '')) text = text.replace(new RegExp(`(^|[.,] )(?:if [^,.]*, )?${GRANT}(?:\\.|$)`, 'gi'), '$1');
   return text;
 }

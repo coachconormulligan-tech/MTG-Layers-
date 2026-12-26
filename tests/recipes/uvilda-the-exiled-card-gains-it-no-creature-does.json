@@ -1,0 +1,31 @@
+{
+ "name": "Uvilda, Dean of Perfection — \"It gains\" is the exiled card",
+ "notes": "Nothing on the board is given the quoted abilities, and nothing is picked.",
+ "steps": [
+  {
+   "add": "Uvilda, Dean of Perfection",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "changes": "Uvilda, Dean of Perfection (activated)",
+   "are": []
+  }
+ ]
+}

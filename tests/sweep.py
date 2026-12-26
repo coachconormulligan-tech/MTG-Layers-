@@ -392,6 +392,9 @@ def classify(text, kw_re):
     if re.search(r'\bcast (?:an? )?[a-z ]*\bspell\b[^.]*, it gains\b', t) or \
             re.match(r'if you do, it gains "(?:when|if) this permanent\b', text.strip().lower()):
         return None
+    # "It gains "At the beginning of your upkeep, if this card is exiled, …"" (Uvilda, Alaundo the Seer): a card in exile.
+    if re.match(r'(?:it|they) gains? "[^"]*\b(?:this card is|if it\'s) exiled\b', text.strip().lower().replace('\u2019', "'")):
+        return None
     # "Those lands become the land types chosen this way" (Lydari Druid) acts on the lands on the
     # battlefield when the trigger is fired; the sweep's board has none. A recipe covers it.
     if re.search(r'\bbecome the land types chosen this way\b', t):

@@ -3677,8 +3677,14 @@ function grantedKeywordFace(card, faceIndex) {
     const bare = (a) => a.toLowerCase().replace(/\bthis (?:card|creature)\b/g, 'it');
     // (Suspend is a card's in exile, CR 702.62a: whatever gives it must reach no permanent - Epochrasite, Jhoira.)
     if (/\bgains? suspend\b/i.test(text)) out.push({ ctx, text, rows: [{ k: 'granted keyword', what: 'suspend, for a card in exile', verdict: has.includes('suspend') ? 'elsewhere' : 'ok', hit: has.includes('suspend') ? 'a permanent is given it' : '' }] });
+    // ("Exile a card from your hand and put three refine counters on it. It gains "…"", Uvilda, Alaundo: the same.)
+    const inExile = (text.match(/[^\n.]*\bexiles? (?:an?|one|the top) [^."\n]*\bcards?\b[^."\n]*\. (?:It|They|That card|Those cards) (?:gains?|has|have) (?:"[^"]*"|[^."\n]*)/gi) || []).find(s => !/\b(?:target|return|battlefield|token|suspend)\b/i.test(s.split('"')[0]));
+    if (inExile) {
+      const hit = Battlefield.effects.find(e => e.sourceId === perm.id && e.type === EFFECT_TYPE.ADD_ABILITY);
+      out.push({ ctx, text: inExile.trim(), rows: [{ k: 'granted keyword', what: 'an ability, for a card in exile', verdict: hit ? 'elsewhere' : 'ok', hit: hit ? 'a permanent is given it' : '' }] });
+    }
     for (const [s, kw] of given(text)) {
-      if (kw.toLowerCase() === 'suspend') continue;
+      if (kw.toLowerCase() === 'suspend' || (inExile && inExile.includes(s))) continue;
       const ok = has.some(a => bare(a) === bare(kw)), part = !ok && has.find(a => a && kw.toLowerCase().startsWith(a));
       out.push({ ctx, text: s, rows: [{ k: 'granted keyword', what: kw, verdict: ok ? 'ok' : 'nobody', hit: ok ? '' : part ? `only "${part}" is given` : 'no effect gives it' }] });
     }
