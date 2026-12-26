@@ -1,0 +1,828 @@
+{
+ "name": "Archetype of Imagination — an opponent's Aurelia loses only the flying of Flying, vigilance, haste",
+ "notes": "The Moat it stands under then stops it: it has no flying any more (layer 6 grants and rules read each keyword).",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Aurelia, the Warleader",
+    "as": "aurelia",
+    "controller": "p2"
+   },
+   {
+    "add": "Archetype of Imagination",
+    "as": "a"
+   },
+   {
+    "add": "Moat",
+    "as": "m"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Aurelia, the Warleader",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance, haste"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can't attack"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "bc6ffc1c-575b-4116-83c9-d13b29886c35",
+     "oracle_id": "0f5a3a09-2f07-4774-9e0f-e99d9a444166",
+     "multiverse_ids": [
+      680790
+     ],
+     "resource_id": "5D5761601A339C3752B69DF771F6EF7B6FD55ADB0BAAEC4A03EF2CDA26D53A4E",
+     "mtgo_id": 134638,
+     "arena_id": 94079,
+     "tcgplayer_id": 591055,
+     "cardmarket_id": 796075,
+     "name": "Aurelia, the Warleader",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/bc6ffc1c-575b-4116-83c9-d13b29886c35",
+     "scryfall_uri": "https://scryfall.com/card/fdn/651/aurelia-the-warleader?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:15:15Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "normal": "https://cards.scryfall.io/normal/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "large": "https://cards.scryfall.io/large/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "png": "https://cards.scryfall.io/png/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.png?1783908915",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "grid": "https://cards.scryfall.io/grid/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "display": "https://cards.scryfall.io/display/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "art": "https://cards.scryfall.io/art/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "crop": "https://cards.scryfall.io/crop/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915"
+     },
+     "mana_cost": "{2}{R}{R}{W}{W}",
+     "cmc": 6,
+     "type_line": "Legendary Creature — Angel",
+     "oracle_text": "Flying, vigilance, haste\nWhenever Aurelia attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase.",
+     "power": "3",
+     "toughness": "4",
+     "colors": [
+      "R",
+      "W"
+     ],
+     "color_identity": [
+      "R",
+      "W"
+     ],
+     "keywords": [
+      "Flying",
+      "Vigilance",
+      "Haste"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bc6ffc1c-575b-4116-83c9-d13b29886c35/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A0f5a3a09-2f07-4774-9e0f-e99d9a444166&unique=prints",
+     "collector_number": "651",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "Where Razia was aloof and untouchable, Aurelia is on the frontlines, calling for war.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Slawomir Maniak",
+     "artist_ids": [
+      "d887bc66-2779-416c-a1ff-d8720242063e"
+     ],
+     "illustration_id": "edc12370-7de5-4bdc-9313-afdbe13c8461",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 806,
+     "penny_rank": 3996,
+     "prices": {
+      "usd": "5.40",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "4.53",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680790&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAurelia%252C%2Bthe%2BWarleader",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAurelia%252C%2Bthe%2BWarleader",
+      "edhrec": "https://edhrec.com/route/?cc=Aurelia%2C+the+Warleader"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591055%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796075&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134638?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "204972f7-8111-4e7d-97c4-53bcdc222230",
+     "oracle_id": "a5458de0-0f61-49a3-a013-d90f92559809",
+     "multiverse_ids": [
+      675984
+     ],
+     "mtgo_id": 130845,
+     "tcgplayer_id": 578951,
+     "cardmarket_id": 788632,
+     "name": "Archetype of Imagination",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/204972f7-8111-4e7d-97c4-53bcdc222230",
+     "scryfall_uri": "https://scryfall.com/card/dsc/111/archetype-of-imagination?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:27:08Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.jpg?1783909628",
+      "normal": "https://cards.scryfall.io/normal/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.jpg?1783909628",
+      "large": "https://cards.scryfall.io/large/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.jpg?1783909628",
+      "png": "https://cards.scryfall.io/png/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.png?1783909628",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.jpg?1783909628",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.jpg?1783909628",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.webp?1783909628",
+      "grid": "https://cards.scryfall.io/grid/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.webp?1783909628",
+      "display": "https://cards.scryfall.io/display/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.webp?1783909628",
+      "art": "https://cards.scryfall.io/art/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.webp?1783909628",
+      "crop": "https://cards.scryfall.io/crop/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.webp?1783909628",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.jpg?1783909628"
+     },
+     "mana_cost": "{4}{U}{U}",
+     "cmc": 6,
+     "type_line": "Enchantment Creature — Human Wizard",
+     "oracle_text": "Creatures you control have flying.\nCreatures your opponents control lose flying and can't have or gain flying.",
+     "power": "3",
+     "toughness": "2",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "4c822528-83c3-42c7-8708-dd1d37166819",
+     "set": "dsc",
+     "set_name": "Duskmourn: House of Horror Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/4c822528-83c3-42c7-8708-dd1d37166819",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/204972f7-8111-4e7d-97c4-53bcdc222230/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa5458de0-0f61-49a3-a013-d90f92559809&unique=prints",
+     "collector_number": "111",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"Is it not the embodiment of our aspirations?\"\n—Prokopios, astronomer of Meletis",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Robbie Trevino",
+     "artist_ids": [
+      "34f236c4-d646-4e48-9723-9df5f507754d"
+     ],
+     "illustration_id": "b217afa7-245f-4bee-9bd4-217df87c5ba0",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1928,
+     "penny_rank": 12171,
+     "prices": {
+      "usd": "0.95",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.79",
+      "eur_foil": null,
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=675984&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DArchetype%2Bof%2BImagination",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DArchetype%2Bof%2BImagination",
+      "edhrec": "https://edhrec.com/route/?cc=Archetype+of+Imagination"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F578951%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=788632&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130845?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "e2dffeb3-c858-4b8c-ae1f-109721f7d2da",
+     "oracle_id": "42208fea-8c24-451f-861d-6d70c0a7a502",
+     "multiverse_ids": [
+      159308
+     ],
+     "mtgo_id": 28139,
+     "mtgo_foil_id": 28140,
+     "name": "Moat",
+     "lang": "en",
+     "released_at": "2007-09-10",
+     "uri": "https://api.scryfall.com/cards/e2dffeb3-c858-4b8c-ae1f-109721f7d2da",
+     "scryfall_uri": "https://scryfall.com/card/me1/21/moat?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:42:43Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.jpg?1783942963",
+      "normal": "https://cards.scryfall.io/normal/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.jpg?1783942963",
+      "large": "https://cards.scryfall.io/large/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.jpg?1783942963",
+      "png": "https://cards.scryfall.io/png/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.png?1783942963",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.jpg?1783942963",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.jpg?1783942963",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.webp?1783942963",
+      "grid": "https://cards.scryfall.io/grid/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.webp?1783942963",
+      "display": "https://cards.scryfall.io/display/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.webp?1783942963",
+      "art": "https://cards.scryfall.io/art/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.webp?1783942963",
+      "crop": "https://cards.scryfall.io/crop/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.webp?1783942963",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/2/e2dffeb3-c858-4b8c-ae1f-109721f7d2da.jpg?1783942963"
+     },
+     "mana_cost": "{2}{W}{W}",
+     "cmc": 4,
+     "type_line": "Enchantment",
+     "oracle_text": "Creatures without flying can't attack.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "mtgo"
+     ],
+     "reserved": true,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "407d388d-1abf-4c1d-b0c6-f56280898a1a",
+     "set": "me1",
+     "set_name": "Masters Edition",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/407d388d-1abf-4c1d-b0c6-f56280898a1a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ame1&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/me1?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e2dffeb3-c858-4b8c-ae1f-109721f7d2da/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42208fea-8c24-451f-861d-6d70c0a7a502&unique=prints",
+     "collector_number": "21",
+     "digital": true,
+     "rarity": "rare",
+     "flavor_text": "The purpose of any moat is to impede attack. Some are filled with water, some with thistles. Some are filled with things best left unseen.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jeff A. Menges",
+     "artist_ids": [
+      "14a1de4b-1237-4e7b-8868-b71e87c9a46e"
+     ],
+     "illustration_id": "d43ec945-8b09-47c8-ac16-c43423ddc062",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 13334,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": "0.89"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=159308&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMoat",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMoat",
+      "edhrec": "https://edhrec.com/route/?cc=Moat"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DMoat%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Moat&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/28139?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Aurelia, the Warleader",
+    "final": {
+     "name": "Aurelia, the Warleader",
+     "controller": "player_1",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Angel"
+     ],
+     "power": 3,
+     "toughness": 4,
+     "colors": [
+      "R",
+      "W"
+     ],
+     "abilities": [
+      "Vigilance, haste",
+      "Whenever this card attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase."
+     ],
+     "cantHave": [
+      "Flying"
+     ],
+     "traits": [
+      "Can't attack"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Archetype of Imagination",
+      "Moat"
+     ]
+    }
+   },
+   {
+    "perm": "Archetype of Imagination",
+    "final": {
+     "name": "Archetype of Imagination",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment",
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Wizard"
+     ],
+     "power": 3,
+     "toughness": 2,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Creatures you control have flying.",
+      "Creatures your opponents control lose flying and can't have or gain flying.",
+      "Flying"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Archetype of Imagination"
+     ]
+    }
+   },
+   {
+    "perm": "Moat",
+    "final": {
+     "name": "Moat",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Creatures without flying can't attack."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Archetype of Imagination",
+    "Archetype of Imagination",
+    "Moat"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Archetype of Imagination",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Archetype of Imagination",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "global",
+    "params": {
+     "cantHave": [
+      "Flying"
+     ],
+     "specificAbilities": [
+      "Flying"
+     ]
+    }
+   },
+   {
+    "source": "Moat",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Can't attack",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   }
+  ]
+ }
+}

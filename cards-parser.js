@@ -3435,7 +3435,7 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   // Changeling keyword ability → Layer 4 self-effect granting all creature types. (The keyword on a line of its own or in a keyword list —
   // not "create a … token with changeling", which left Maskwood Nexus itself every creature type and its creatures not.)
-  if (/^(?:[a-z ]+,\s*)*changeling\s*(?:,|$)/im.test(oracle) &&
+  if (/^(?:[a-z0-9{} ]+[,;]\s*)*changeling\s*(?:[,;]|$)/im.test(oracle) &&
       !effects.some(e => e.type === EFFECT_TYPE.ADD_TYPE && e.params.gainsAllCreatureTypes && e.selfTarget && e.sourceId === permanent.id)) {
     pushEff('4', EFFECT_TYPE.ADD_TYPE, { gainsAllCreatureTypes: true }, { appliesTo: null, scope: 'targeted', selfTarget: true },
       'Changeling — this permanent is every creature type.',

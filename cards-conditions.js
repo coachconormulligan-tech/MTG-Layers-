@@ -25,7 +25,7 @@ function _conditionGroup(text, srcId) {
   if (m) return and(_conditionGroup(m[1], srcId), s => { const c = _chosenColorCode(srcId); return !!c && (s.colors || []).includes(c); });
   m = t.match(/^(.+?) with protection from any color$/);
   if (m) {
-    return and(_conditionGroup(m[1], srcId), s => (s.abilities || []).some(a =>
+    return and(_conditionGroup(m[1], srcId), s => (s.abilities || []).flatMap(_abilitiesOnLine).some(a =>
       /^protection from\b/i.test(a) && /\b(?:white|blue|black|red|green|each color|all colors|everything)\b/i.test(a)));
   }
   m = t.match(/^commander(?: that is (?:an? )?(.+))?$/);
@@ -42,7 +42,7 @@ function _conditionGroup(text, srcId) {
   const g = _countGroupReader(t);
   // "creatures with decayed" (Jadar): a keyword the counts have no word for.
   m = !g && t.match(/^(.+?) with ([a-z]+)$/);
-  if (m) return and(_conditionGroup(m[1], srcId), s => (s.abilities || []).some(a => new RegExp('^' + m[2] + '\\b', 'i').test(a)));
+  if (m) return and(_conditionGroup(m[1], srcId), s => (s.abilities || []).flatMap(_abilitiesOnLine).some(a => new RegExp('^' + m[2] + '\\b', 'i').test(a)));
   return g ? (s, all, who) => { try { return !!g.fn(s, all, who); } catch (e) { return false; } } : null;
 }
 function _countersOn(s, kind) {

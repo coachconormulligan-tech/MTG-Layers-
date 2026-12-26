@@ -294,7 +294,7 @@ function getRefCandidates(sourceId) {
    with a third. None for a creature without soulbond, unless it is paired and neither has soulbond any more (the pair stands). */
 function getPairCandidates(permId) {
   const states = Battlefield.getAllFinalStates(), st = states.get(permId), perm = Battlefield.getPermById(permId);
-  const bonds = (s) => !!s && (s.abilities || []).some(a => /^soulbond\b/i.test(a));
+  const bonds = (s) => !!s && (s.abilities || []).some(a => _isAbilityNamed(a, 'soulbond'));
   if (!st || !perm || perm.phasedOut || !(st.types || []).includes('Creature')) return [];
   if (!bonds(st) && (!perm.pairedWith || bonds(states.get(perm.pairedWith)))) return [];
   return Battlefield.permanents.filter(p => {

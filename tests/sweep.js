@@ -1140,9 +1140,10 @@ const W_CARDS = [
   ['Goblin', 'Creature — Goblin', ['R'], ''],
   ['Elf', 'Creature — Elf', ['G'], ''],
   ['Zombie', 'Creature — Zombie', ['B'], ''],
-  ['Bird', 'Creature — Bird', ['U'], 'Flying'],
+  // (The two keywords in one line, as 1,159 cards print theirs: "with flying" must see the second.)
+  ['Bird', 'Creature — Bird', ['U'], 'Banding, flying'],
   ['Human', 'Creature — Human Soldier', ['W'], ''],
-  ['Spider', 'Creature — Spider', ['G'], 'Reach'],
+  ['Spider', 'Creature — Spider', ['G'], 'Banding, reach'],
   ['Golem', 'Artifact Creature — Golem', [], ''],
   ['Eldrazi', 'Creature — Eldrazi', [], ''],
   ['Nymph', 'Enchantment Creature — Nymph', ['U'], ''],
@@ -1175,7 +1176,7 @@ let levelerFace = false;
 function witnessCard(w, side) {
   const free = /Land|Token/.test(w[1]), creature = /Creature/.test(w[1]);
   const c = { name: 'Witness ' + w[0] + ' ' + side, layout: /Token/.test(w[1]) ? 'token' : 'normal', type_line: w[1], oracle_text: w[3],
-    mana_cost: free ? '' : creature ? '{3}' : '{2}', cmc: free ? 0 : creature ? 3 : 2, colors: w[2], color_identity: w[2], keywords: w[3] ? [w[3]] : [] };
+    mana_cost: free ? '' : creature ? '{3}' : '{2}', cmc: free ? 0 : creature ? 3 : 2, colors: w[2], color_identity: w[2], keywords: w[3] ? w[3].split(', ') : [] };
   if (creature) { c.power = String((w[5] || [2, 2])[0]); c.toughness = String((w[5] || [2, 2])[1]); }
   if (/Planeswalker/.test(w[1])) c.loyalty = '3';
   return c;

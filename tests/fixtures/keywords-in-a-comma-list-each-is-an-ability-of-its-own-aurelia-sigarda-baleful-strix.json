@@ -1,0 +1,2294 @@
+{
+ "name": "Keywords in a comma list — each is an ability of its own (Aurelia, Sigarda, Baleful Strix)",
+ "notes": "Flying, vigilance, haste on one line are three abilities (CR 702.1b). Favorable Winds reaches Aurelia; Arcane Lighthouse takes Sigarda's hexproof and leaves her flying; Colossus Hammer takes only the flying from Baleful Strix, so Favorable Winds no longer counts it.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Aurelia, the Warleader",
+    "as": "aurelia"
+   },
+   {
+    "add": "Baleful Strix",
+    "as": "strix"
+   },
+   {
+    "add": "Favorable Winds",
+    "as": "w"
+   },
+   {
+    "add": "Sigarda, Host of Herons",
+    "as": "sigarda",
+    "controller": "p2"
+   },
+   {
+    "add": "Colossus Hammer",
+    "as": "hammer"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@hammer",
+     "@strix"
+    ]
+   },
+   {
+    "add": "Arcane Lighthouse",
+    "as": "house"
+   },
+   {
+    "fire": "@house",
+    "activated": 1,
+    "as": "f"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Aurelia, the Warleader",
+   "final": {
+    "power": 4,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Baleful Strix",
+   "final": {
+    "power": 11,
+    "toughness": 11,
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Baleful Strix",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying, deathtouch",
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sigarda, Host of Herons",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sigarda, Host of Herons",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying, hexproof",
+      "Hexproof"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "bc6ffc1c-575b-4116-83c9-d13b29886c35",
+     "oracle_id": "0f5a3a09-2f07-4774-9e0f-e99d9a444166",
+     "multiverse_ids": [
+      680790
+     ],
+     "resource_id": "5D5761601A339C3752B69DF771F6EF7B6FD55ADB0BAAEC4A03EF2CDA26D53A4E",
+     "mtgo_id": 134638,
+     "arena_id": 94079,
+     "tcgplayer_id": 591055,
+     "cardmarket_id": 796075,
+     "name": "Aurelia, the Warleader",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/bc6ffc1c-575b-4116-83c9-d13b29886c35",
+     "scryfall_uri": "https://scryfall.com/card/fdn/651/aurelia-the-warleader?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:15:15Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "normal": "https://cards.scryfall.io/normal/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "large": "https://cards.scryfall.io/large/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "png": "https://cards.scryfall.io/png/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.png?1783908915",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "grid": "https://cards.scryfall.io/grid/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "display": "https://cards.scryfall.io/display/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "art": "https://cards.scryfall.io/art/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "crop": "https://cards.scryfall.io/crop/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.webp?1783908915",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915"
+     },
+     "mana_cost": "{2}{R}{R}{W}{W}",
+     "cmc": 6,
+     "type_line": "Legendary Creature — Angel",
+     "oracle_text": "Flying, vigilance, haste\nWhenever Aurelia attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase.",
+     "power": "3",
+     "toughness": "4",
+     "colors": [
+      "R",
+      "W"
+     ],
+     "color_identity": [
+      "R",
+      "W"
+     ],
+     "keywords": [
+      "Flying",
+      "Vigilance",
+      "Haste"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bc6ffc1c-575b-4116-83c9-d13b29886c35/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A0f5a3a09-2f07-4774-9e0f-e99d9a444166&unique=prints",
+     "collector_number": "651",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "Where Razia was aloof and untouchable, Aurelia is on the frontlines, calling for war.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Slawomir Maniak",
+     "artist_ids": [
+      "d887bc66-2779-416c-a1ff-d8720242063e"
+     ],
+     "illustration_id": "edc12370-7de5-4bdc-9313-afdbe13c8461",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "startercollection"
+     ],
+     "edhrec_rank": 806,
+     "penny_rank": 3996,
+     "prices": {
+      "usd": "5.40",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "4.53",
+      "eur_foil": null,
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=680790&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAurelia%252C%2Bthe%2BWarleader",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAurelia%252C%2Bthe%2BWarleader",
+      "edhrec": "https://edhrec.com/route/?cc=Aurelia%2C+the+Warleader"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F591055%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796075&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/134638?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "be8439e6-f779-49f0-806a-b04995697a6a",
+     "oracle_id": "37688720-03de-4eca-a82d-a0afe8d58adc",
+     "multiverse_ids": [
+      658659
+     ],
+     "mtgo_id": 124889,
+     "tcgplayer_id": 545192,
+     "cardmarket_id": 764934,
+     "name": "Baleful Strix",
+     "lang": "en",
+     "released_at": "2024-04-19",
+     "uri": "https://api.scryfall.com/cards/be8439e6-f779-49f0-806a-b04995697a6a",
+     "scryfall_uri": "https://scryfall.com/card/otc/215/baleful-strix?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:05:02Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",
+      "normal": "https://cards.scryfall.io/normal/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",
+      "large": "https://cards.scryfall.io/large/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",
+      "png": "https://cards.scryfall.io/png/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.png?1783911902",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.webp?1783911902",
+      "grid": "https://cards.scryfall.io/grid/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.webp?1783911902",
+      "display": "https://cards.scryfall.io/display/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.webp?1783911902",
+      "art": "https://cards.scryfall.io/art/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.webp?1783911902",
+      "crop": "https://cards.scryfall.io/crop/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.webp?1783911902",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902"
+     },
+     "mana_cost": "{U}{B}",
+     "cmc": 2,
+     "type_line": "Artifact Creature — Bird",
+     "oracle_text": "Flying, deathtouch\nWhen this creature enters, draw a card.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "B",
+      "U"
+     ],
+     "color_identity": [
+      "B",
+      "U"
+     ],
+     "keywords": [
+      "Deathtouch",
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set": "otc",
+     "set_name": "Outlaws of Thunder Junction Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/otc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/be8439e6-f779-49f0-806a-b04995697a6a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A37688720-03de-4eca-a82d-a0afe8d58adc&unique=prints",
+     "collector_number": "215",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Its beak rends flesh and bone, exposing the tender marrow of dream.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Nils Hamm",
+     "artist_ids": [
+      "c540d1fc-1500-457f-93cf-d6069ee66546"
+     ],
+     "illustration_id": "ae7b0c5c-5425-4806-a74e-728d4c2b8ad4",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 368,
+     "prices": {
+      "usd": "6.95",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "8.07",
+      "eur_foil": null,
+      "tix": "5.99"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=658659&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBaleful%2BStrix",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBaleful%2BStrix",
+      "edhrec": "https://edhrec.com/route/?cc=Baleful+Strix"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F545192%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=764934&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/124889?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "1de89026-13a6-4ae3-9059-460bdd657285",
+     "oracle_id": "2361ca87-6352-4ba3-8d91-b3d71242914d",
+     "multiverse_ids": [
+      456541
+     ],
+     "tcgplayer_id": 180392,
+     "cardmarket_id": 366562,
+     "name": "Favorable Winds",
+     "lang": "en",
+     "released_at": "2018-11-16",
+     "uri": "https://api.scryfall.com/cards/1de89026-13a6-4ae3-9059-460bdd657285",
+     "scryfall_uri": "https://scryfall.com/card/gnt/21/favorable-winds?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:13:05Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.jpg?1783933985",
+      "normal": "https://cards.scryfall.io/normal/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.jpg?1783933985",
+      "large": "https://cards.scryfall.io/large/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.jpg?1783933985",
+      "png": "https://cards.scryfall.io/png/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.png?1783933985",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.jpg?1783933985",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.jpg?1783933985",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.webp?1783933985",
+      "grid": "https://cards.scryfall.io/grid/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.webp?1783933985",
+      "display": "https://cards.scryfall.io/display/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.webp?1783933985",
+      "art": "https://cards.scryfall.io/art/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.webp?1783933985",
+      "crop": "https://cards.scryfall.io/crop/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.webp?1783933985",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.jpg?1783933985"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Enchantment",
+     "oracle_text": "Creatures you control with flying get +1/+1.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "cdbedc27-4f24-4d89-ace1-8da1b36ac78e",
+     "set": "gnt",
+     "set_name": "Game Night",
+     "set_type": "box",
+     "set_uri": "https://api.scryfall.com/sets/cdbedc27-4f24-4d89-ace1-8da1b36ac78e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Agnt&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/gnt?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1de89026-13a6-4ae3-9059-460bdd657285/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A2361ca87-6352-4ba3-8d91-b3d71242914d&unique=prints",
+     "collector_number": "21",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"Like ribbons of wind and wisdom the coatls fly, twisting mystery into truth, shaping the clouds to suit their inscrutable will.\"\n—Huatli",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Shreya Shetty",
+     "artist_ids": [
+      "1d175ae2-a9bd-492d-8ce0-fa07c8963c5c"
+     ],
+     "illustration_id": "41937e4e-f845-4c81-a6bf-0409990a32e6",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 3252,
+     "penny_rank": 3256,
+     "prices": {
+      "usd": "0.52",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.36",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=456541&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFavorable%2BWinds",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFavorable%2BWinds",
+      "edhrec": "https://edhrec.com/route/?cc=Favorable+Winds"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F180392%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=366562&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Favorable+Winds&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "8f7a6f6d-dfe3-40d3-90dc-58baa8924baf",
+     "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e",
+     "multiverse_ids": [
+      686097
+     ],
+     "mtgo_id": 135924,
+     "tcgplayer_id": 609834,
+     "cardmarket_id": 805854,
+     "name": "Sigarda, Host of Herons",
+     "lang": "en",
+     "released_at": "2025-01-24",
+     "uri": "https://api.scryfall.com/cards/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf",
+     "scryfall_uri": "https://scryfall.com/card/inr/247/sigarda-host-of-herons?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:01:14Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.jpg?1783908074",
+      "normal": "https://cards.scryfall.io/normal/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.jpg?1783908074",
+      "large": "https://cards.scryfall.io/large/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.jpg?1783908074",
+      "png": "https://cards.scryfall.io/png/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.png?1783908074",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.jpg?1783908074",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.jpg?1783908074",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.webp?1783908074",
+      "grid": "https://cards.scryfall.io/grid/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.webp?1783908074",
+      "display": "https://cards.scryfall.io/display/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.webp?1783908074",
+      "art": "https://cards.scryfall.io/art/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.webp?1783908074",
+      "crop": "https://cards.scryfall.io/crop/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.webp?1783908074",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.jpg?1783908074"
+     },
+     "mana_cost": "{2}{G}{W}{W}",
+     "cmc": 5,
+     "type_line": "Legendary Creature — Angel",
+     "oracle_text": "Flying, hexproof\nSpells and abilities your opponents control can't cause you to sacrifice permanents.",
+     "power": "5",
+     "toughness": "5",
+     "colors": [
+      "G",
+      "W"
+     ],
+     "color_identity": [
+      "G",
+      "W"
+     ],
+     "keywords": [
+      "Flying",
+      "Hexproof"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set": "inr",
+     "set_name": "Innistrad Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/b9618c8c-9f31-4b42-9798-2991893c27bf",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ainr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/inr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae55104e2-4900-48de-b288-d3e6abd5e09e&unique=prints",
+     "collector_number": "247",
+     "digital": false,
+     "rarity": "mythic",
+     "flavor_text": "Great devotion yields great reward.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chris Rahn",
+     "artist_ids": [
+      "7742047e-0f80-4c0f-a530-d07460165e86"
+     ],
+     "illustration_id": "6148d251-479b-4510-b79b-90fe624bc025",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 5833,
+     "penny_rank": 7514,
+     "prices": {
+      "usd": "2.83",
+      "usd_foil": "3.76",
+      "usd_etched": null,
+      "eur": "2.15",
+      "eur_foil": "1.76",
+      "tix": "0.20"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=686097&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSigarda%252C%2BHost%2Bof%2BHerons",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSigarda%252C%2BHost%2Bof%2BHerons",
+      "edhrec": "https://edhrec.com/route/?cc=Sigarda%2C+Host+of+Herons"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F609834%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=805854&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/135924?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "897a134e-7e61-4fe1-bbae-23ef1fe5c0cf",
+     "oracle_id": "8ec03b88-8d3a-4a32-8b7c-7da59b0c03d0",
+     "multiverse_ids": [
+      532589
+     ],
+     "tcgplayer_id": 243885,
+     "cardmarket_id": 572376,
+     "name": "Colossus Hammer",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf",
+     "scryfall_uri": "https://scryfall.com/card/afc/202/colossus-hammer?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:02:55Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.jpg?1783926175",
+      "normal": "https://cards.scryfall.io/normal/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.jpg?1783926175",
+      "large": "https://cards.scryfall.io/large/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.jpg?1783926175",
+      "png": "https://cards.scryfall.io/png/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.png?1783926175",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.jpg?1783926175",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.jpg?1783926175",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.webp?1783926175",
+      "grid": "https://cards.scryfall.io/grid/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.webp?1783926175",
+      "display": "https://cards.scryfall.io/display/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.webp?1783926175",
+      "art": "https://cards.scryfall.io/art/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.webp?1783926175",
+      "crop": "https://cards.scryfall.io/crop/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.webp?1783926175",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.jpg?1783926175"
+     },
+     "mana_cost": "{1}",
+     "cmc": 1,
+     "type_line": "Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +10/+10 and loses flying.\nEquip {8} ({8}: Attach to target creature you control. Equip only as a sorcery.)",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Equip"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "db1b46f9-893c-4623-9465-985ff6e4472c",
+     "set": "afc",
+     "set_name": "Forgotten Realms Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/db1b46f9-893c-4623-9465-985ff6e4472c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8ec03b88-8d3a-4a32-8b7c-7da59b0c03d0&unique=prints",
+     "collector_number": "202",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"There's only one way to be sure it's really dead.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Dmitry Burmak",
+     "artist_ids": [
+      "9872f5c0-274a-48ce-a9ad-6f0d5654e29c"
+     ],
+     "illustration_id": "91b3a2d4-ce0e-4d37-b9c2-1d2345c4c7fd",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 809,
+     "penny_rank": 2733,
+     "prices": {
+      "usd": "3.16",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.62",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=532589&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DColossus%2BHammer",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DColossus%2BHammer",
+      "edhrec": "https://edhrec.com/route/?cc=Colossus+Hammer"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F243885%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=572376&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Colossus+Hammer&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": 6,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "e2384e42-2442-4b40-9bae-8db470d2fb8c",
+     "oracle_id": "30ac68e6-160a-41f9-9f0f-0e0eef383150",
+     "multiverse_ids": [],
+     "resource_id": "0DF47C045C390E70E2A4D5F6D73983E951F9D18CB62871A8DBBA107F049A1380",
+     "mtgo_id": 149187,
+     "tcgplayer_id": 687667,
+     "cardmarket_id": 881694,
+     "name": "Arcane Lighthouse",
+     "lang": "en",
+     "released_at": "2026-04-24",
+     "uri": "https://api.scryfall.com/cards/e2384e42-2442-4b40-9bae-8db470d2fb8c",
+     "scryfall_uri": "https://scryfall.com/card/soc/361/arcane-lighthouse?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T00:48:55Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.jpg?1783903735",
+      "normal": "https://cards.scryfall.io/normal/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.jpg?1783903735",
+      "large": "https://cards.scryfall.io/large/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.jpg?1783903735",
+      "png": "https://cards.scryfall.io/png/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.png?1783903735",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.jpg?1783903735",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.jpg?1783903735",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.webp?1783903735",
+      "grid": "https://cards.scryfall.io/grid/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.webp?1783903735",
+      "display": "https://cards.scryfall.io/display/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.webp?1783903735",
+      "art": "https://cards.scryfall.io/art/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.webp?1783903735",
+      "crop": "https://cards.scryfall.io/crop/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.webp?1783903735",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.jpg?1783903735"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land",
+     "oracle_text": "{T}: Add {C}.\n{1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "produced_mana": [
+      "C"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "97fab8d1-480a-419d-ab14-663968e29b9c",
+     "set": "soc",
+     "set_name": "Secrets of Strixhaven Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/97fab8d1-480a-419d-ab14-663968e29b9c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asoc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/soc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e2384e42-2442-4b40-9bae-8db470d2fb8c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A30ac68e6-160a-41f9-9f0f-0e0eef383150&unique=prints",
+     "collector_number": "361",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Igor Kieryluk",
+     "artist_ids": [
+      "9c3e9d17-509f-485c-9360-46d897ce716b"
+     ],
+     "illustration_id": "18da5b26-b387-4324-98e6-608b3fc72410",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1014,
+     "prices": {
+      "usd": "2.09",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.83",
+      "eur_foil": null,
+      "tix": "1.15"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DArcane%2BLighthouse",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DArcane%2BLighthouse",
+      "edhrec": "https://edhrec.com/route/?cc=Arcane+Lighthouse"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F687667%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=881694&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/149187?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 7,
+    "tapped": true,
+    "traits": [
+     "Tapped"
+    ],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "act_perm_6_1_8",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_6",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 8,
+    "effectText": "Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Arcane Lighthouse (activated)",
+    "linkedCards": null,
+    "fullText": "{1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "costTap": {
+     "id": "perm_6",
+     "dir": "tap"
+    },
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Aurelia, the Warleader",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Angel"
+       ],
+       "power": 4,
+       "toughness": 5,
+       "basePower": 3,
+       "baseToughness": 4,
+       "abilities": [
+        "Flying, vigilance, haste",
+        "Whenever this card attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase."
+       ],
+       "colors": [
+        "R",
+        "W"
+       ],
+       "manaValue": 6,
+       "manaCost": "{2}{R}{R}{W}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying, vigilance, haste\nWhenever this card attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying, vigilance, haste",
+        "Whenever this card attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Baleful Strix",
+       "types": [
+        "Artifact",
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Bird"
+       ],
+       "power": 11,
+       "toughness": 11,
+       "basePower": 1,
+       "baseToughness": 1,
+       "abilities": [
+        "Deathtouch",
+        "When this creature enters, draw a card."
+       ],
+       "colors": [
+        "B",
+        "U"
+       ],
+       "manaValue": 2,
+       "manaCost": "{U}{B}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying, deathtouch\nWhen this creature enters, draw a card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Equipped"
+       ],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying, deathtouch",
+        "When this creature enters, draw a card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Favorable Winds",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Creatures you control with flying get +1/+1."
+       ],
+       "colors": [
+        "U"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{U}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Creatures you control with flying get +1/+1.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Creatures you control with flying get +1/+1."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_4",
+      {
+       "name": "Sigarda, Host of Herons",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Angel"
+       ],
+       "power": 5,
+       "toughness": 5,
+       "basePower": 5,
+       "baseToughness": 5,
+       "abilities": [
+        "Flying, hexproof",
+        "Spells and abilities your opponents control can't cause you to sacrifice permanents."
+       ],
+       "colors": [
+        "G",
+        "W"
+       ],
+       "manaValue": 5,
+       "manaCost": "{2}{G}{W}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying, hexproof\nSpells and abilities your opponents control can't cause you to sacrifice permanents.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_4",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying, hexproof",
+        "Spells and abilities your opponents control can't cause you to sacrifice permanents."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_5",
+      {
+       "name": "Colossus Hammer",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Equipment"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Equipped creature gets +10/+10 and loses flying.",
+        "Equip {8}"
+       ],
+       "colors": [],
+       "manaValue": 1,
+       "manaCost": "{1}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Equipped creature gets +10/+10 and loses flying.\nEquip {8}",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_5",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Equipped creature gets +10/+10 and loses flying.",
+        "Equip {8}"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_6",
+      {
+       "name": "Arcane Lighthouse",
+       "types": [
+        "Land"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "{T}: Add {C}.",
+        "{1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{T}: Add {C}.\n{1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_6",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{T}: Add {C}.",
+        "{1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Aurelia, the Warleader",
+       "imageUri": "https://cards.scryfall.io/small/front/b/c/bc6ffc1c-575b-4116-83c9-d13b29886c35.jpg?1783908915",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Angel"
+       ],
+       "printedPower": 3,
+       "printedToughness": 4,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Baleful Strix",
+       "imageUri": "https://cards.scryfall.io/small/front/b/e/be8439e6-f779-49f0-806a-b04995697a6a.jpg?1783911902",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact",
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bird"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Favorable Winds",
+       "imageUri": "https://cards.scryfall.io/small/front/1/d/1de89026-13a6-4ae3-9059-460bdd657285.jpg?1783933985",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "perm_4",
+       "name": "Sigarda, Host of Herons",
+       "imageUri": "https://cards.scryfall.io/small/front/8/f/8f7a6f6d-dfe3-40d3-90dc-58baa8924baf.jpg?1783908074",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Angel"
+       ],
+       "printedPower": 5,
+       "printedToughness": 5,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_5",
+       "name": "Colossus Hammer",
+       "imageUri": "https://cards.scryfall.io/small/front/8/9/897a134e-7e61-4fe1-bbae-23ef1fe5c0cf.jpg?1783926175",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Equipment"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      },
+      {
+       "id": "perm_6",
+       "name": "Arcane Lighthouse",
+       "imageUri": "https://cards.scryfall.io/small/front/e/2/e2384e42-2442-4b40-9bae-8db470d2fb8c.jpg?1783903735",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Land"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 7
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "targetTs": null,
+    "slotTs": {},
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Aurelia, the Warleader",
+    "final": {
+     "name": "Aurelia, the Warleader",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Angel"
+     ],
+     "power": 4,
+     "toughness": 5,
+     "colors": [
+      "R",
+      "W"
+     ],
+     "abilities": [
+      "Flying, vigilance, haste",
+      "Whenever this card attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Favorable Winds"
+     ]
+    }
+   },
+   {
+    "perm": "Baleful Strix",
+    "final": {
+     "name": "Baleful Strix",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Bird"
+     ],
+     "power": 11,
+     "toughness": 11,
+     "colors": [
+      "B",
+      "U"
+     ],
+     "abilities": [
+      "Deathtouch",
+      "When this creature enters, draw a card."
+     ],
+     "traits": [
+      "Equipped"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Colossus Hammer"
+     ],
+     "7c": [
+      "Colossus Hammer"
+     ]
+    }
+   },
+   {
+    "perm": "Favorable Winds",
+    "final": {
+     "name": "Favorable Winds",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Creatures you control with flying get +1/+1."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Sigarda, Host of Herons",
+    "final": {
+     "name": "Sigarda, Host of Herons",
+     "controller": "player_1",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Angel"
+     ],
+     "power": 5,
+     "toughness": 5,
+     "colors": [
+      "G",
+      "W"
+     ],
+     "abilities": [
+      "Flying",
+      "Spells and abilities your opponents control can't cause you to sacrifice permanents."
+     ],
+     "cantHave": [
+      "Hexproof",
+      "Shroud"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Arcane Lighthouse (activated)"
+     ]
+    }
+   },
+   {
+    "perm": "Colossus Hammer",
+    "final": {
+     "name": "Colossus Hammer",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Equipment"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Equipped creature gets +10/+10 and loses flying.",
+      "Equip {8}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Arcane Lighthouse",
+    "final": {
+     "name": "Arcane Lighthouse",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {C}.",
+      "{1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud."
+     ],
+     "traits": [
+      "Tapped"
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Colossus Hammer",
+    "Arcane Lighthouse (activated)"
+   ],
+   "7c": [
+    "Favorable Winds",
+    "Colossus Hammer"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Favorable Winds",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Colossus Hammer",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Baleful Strix",
+    "params": {
+     "power": 10,
+     "toughness": 10
+    }
+   },
+   {
+    "source": "Colossus Hammer",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "targeted",
+    "target": "Baleful Strix",
+    "params": {
+     "specificAbilities": [
+      "Flying"
+     ]
+    }
+   },
+   {
+    "source": "Arcane Lighthouse (activated)",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "global",
+    "params": {
+     "cantHave": [
+      "Hexproof",
+      "Shroud"
+     ],
+     "specificAbilities": [
+      "Hexproof",
+      "Shroud"
+     ]
+    }
+   }
+  ]
+ }
+}

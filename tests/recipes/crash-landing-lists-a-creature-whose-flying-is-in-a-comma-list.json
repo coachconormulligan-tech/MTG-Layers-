@@ -1,0 +1,53 @@
+{
+ "name": "Crash Landing — lists a creature whose flying is in a comma list, and takes only the flying",
+ "notes": "Aurelia (Flying, vigilance, haste) is a creature with flying (CR 702.1b).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Aurelia, the Warleader",
+   "as": "aurelia",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Crash Landing",
+   "as": "crash",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@crash",
+    "@aurelia"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Aurelia, the Warleader",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance, haste"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Crash Landing"
+   },
+   "are": [
+    "Aurelia, the Warleader"
+   ]
+  }
+ ]
+}

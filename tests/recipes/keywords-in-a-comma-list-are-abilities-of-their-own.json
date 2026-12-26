@@ -1,0 +1,102 @@
+{
+ "name": "Keywords in a comma list — each is an ability of its own (Aurelia, Sigarda, Baleful Strix)",
+ "notes": "Flying, vigilance, haste on one line are three abilities (CR 702.1b). Favorable Winds reaches Aurelia; Arcane Lighthouse takes Sigarda's hexproof and leaves her flying; Colossus Hammer takes only the flying from Baleful Strix, so Favorable Winds no longer counts it.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Aurelia, the Warleader",
+   "as": "aurelia"
+  },
+  {
+   "add": "Baleful Strix",
+   "as": "strix"
+  },
+  {
+   "add": "Favorable Winds",
+   "as": "w"
+  },
+  {
+   "add": "Sigarda, Host of Herons",
+   "as": "sigarda",
+   "controller": "p2"
+  },
+  {
+   "add": "Colossus Hammer",
+   "as": "hammer"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@hammer",
+    "@strix"
+   ]
+  },
+  {
+   "add": "Arcane Lighthouse",
+   "as": "house"
+  },
+  {
+   "fire": "@house",
+   "activated": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Aurelia, the Warleader",
+   "final": {
+    "power": 4,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Baleful Strix",
+   "final": {
+    "power": 11,
+    "toughness": 11,
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Baleful Strix",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying, deathtouch",
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sigarda, Host of Herons",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sigarda, Host of Herons",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Flying, hexproof",
+      "Hexproof"
+     ]
+    }
+   }
+  }
+ ]
+}

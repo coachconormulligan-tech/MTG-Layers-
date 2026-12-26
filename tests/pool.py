@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Probes over every card, each a question one card at a time can answer.
+
+    python3 tests/pool.py                       Run every probe over the whole pool
+    python3 tests/pool.py twin                  One probe
+    python3 tests/pool.py twin --only "Moat;Shadowspear"
+
+A probe is tests/probes/<name>.js: a `probe(card, faceIndex, out)` that calls out({ w: "what", a: ..., b: ... })
+for each thing that is wrong. It runs inside tests/sweep.js (its witness board, resetBoard, addCard) after
+tests/probes/common.js. No output is what a probe should give; exit code 1 when one gives any.
+
+  twin   The same creature printed twice, its keywords a line each and in one comma list ("Flying, vigilance,
+         haste": 1,159 cards print one), must fare alike under every card, and be in the same target lists.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+import sweep
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROBES = os.path.join(ROOT, 'tests', 'probes')
+MAIN = r"""
+  const cards = JSON.parse(readFile(_args[1]));
+  for (const card of cards) {
+    const isRoom = (card.card_faces || []).some(f => (f.type_line || '').includes('Room'));
+    const multi = card.card_faces && card.card_faces.length >= 2 && !isRoom &&
+      (TRANSFORMABLE_LAYOUTS.has(card.layout) || _hasChooseableFaces(card) || _isTransformingToken(card) || card.layout === 'battle' || card.layout === 'flip');
+    for (let fi = 0; fi < (multi ? card.card_faces.length : 1); fi++) {
+      const name = multi ? card.card_faces[fi].name : card.name;
+      const say = (o) => print('@@L ' + JSON.stringify(Object.assign({ n: name, r: card.edhrec_rank || 1000000 }, o)));
+      try { probe(card, fi, say); }
+      catch (e) { say({ w: 'crash', a: String(e && e.message), b: String(e && e.stack).split('\n').slice(0, 3).join(' < ') }); }
+      witnessBoard = false; extraW = [];
+    }
+  }
+})();
+"""
+
+
+def run(name, only=None, procs=0):
+    """The probe's lines, most played cards first."""
+    procs = procs or max(2, (os.cpu_count() or 4) - 1)
+    src = open(os.path.join(ROOT, 'tests', 'sweep.js'), encoding='utf-8').read()
+    at = src.index('(function main() {')
+    main = src[at:]
+    main = main[:main.index("  print('@@KEYWORDS '")] + MAIN
+    read = lambda f: open(os.path.join(PROBES, f), encoding='utf-8').read()
+    work = tempfile.mkdtemp(prefix='probe-')
+    try:
+        script, scripts = os.path.join(work, 'probe.js'), os.path.join(work, 'scripts.json')
+        open(script, 'w', encoding='utf-8').write(src[:at] + read('common.js') + '\n' + read(name + '.js') + '\n' + main)
+        json.dump(sweep.app_scripts(), open(scripts, 'w'))
+        cards, _ = sweep.load_cards(only, None, sweep.CARD_FIELDS + ('edhrec_rank', 'legalities'))
+        cards = [c for c in cards if only or sweep.legal_or_unreleased(c)]
+        cards.sort(key=lambda c: c.get('edhrec_rank') or 10 ** 6)
+        engine = sweep.engine_cmd()[0]
+
+        def part(k):
+            path = os.path.join(work, 'c%d.json' % k)
+            json.dump(cards[k::procs * 6], open(path, 'w'))
+            cmd = [engine, script] + ([] if 'node' in os.path.basename(engine) else ['--']) + [scripts, path]
+            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+            found = [json.loads(l[4:]) for l in r.stdout.splitlines() if l.startswith('@@L ')]
+            if r.returncode:
+                found.append({'n': '(engine)', 'r': 0, 'w': 'crash', 'a': (r.stderr or r.stdout)[-400:], 'b': ''})
+            return found
+        with ThreadPoolExecutor(procs) as ex:
+            out = [x for o in ex.map(part, range(min(len(cards), procs * 6))) for x in o]
+        return sorted(out, key=lambda x: (x['r'], x['n'])), len(cards)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def main():
+    args = sys.argv[1:]
+    only = None
+    if '--only' in args:
+        k = args.index('--only')
+        only = set(args[k + 1].split(';'))
+        del args[k:k + 2]
+    procs = 0
+    if '--procs' in args:
+        k = args.index('--procs')
+        procs = int(args[k + 1])
+        del args[k:k + 2]
+    names = args or sorted(f[:-3] for f in os.listdir(PROBES) if f.endswith('.js') and f != 'common.js')
+    bad = 0
+    for name in names:
+        found, n = run(name, only, procs)
+        for x in found:
+            print('%-6s %s | %s | %s' % (x['r'], x['n'], x.get('w', ''), ' '.join(str(x[k])[:400] for k in ('a', 'b') if k in x)))
+        print('%s: %d of %d cards with a finding, %d lines' % (name, len({x['n'] for x in found}), n, len(found)))
+        bad += len(found)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == '__main__':
+    main()

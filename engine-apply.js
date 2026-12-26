@@ -23,9 +23,41 @@ function _pushNew(arr, item, changes, msg) {
   if (msg) changes.push(msg);
   return true;
 }
+/* The abilities on one line. "Flying, vigilance, haste" is three abilities, as if each stood on a line of its own (CR 702.1b), so anything that
+   asks for a keyword, or takes one away, must look at each of them. A part that opens with no keyword belongs to the one before it ("Partner
+   with Merry, Warden of Isengard"), as does all that follows a dash ("Ward—Pay 3 life"). Any other line is one ability. */
+const _keywordLines = new Map();
+let _keywordLinesFor = 0;   // how many keywords the site knew when those were split
+function _abilitiesOnLine(line) {
+  const text = String(line);
+  if (!/[,;]\s/.test(text)) return [text];
+  if (_keywordLinesFor !== KEYWORD_LIST.length) { _keywordLines.clear(); _keywordLinesFor = KEYWORD_LIST.length; }
+  let parts = _keywordLines.get(text);
+  if (parts) return parts;
+  parts = [];
+  for (const part of text.replace(/\s*\([^)]*\)/g, '').split(/[,;]\s+/)) {
+    const last = parts.length - 1;
+    if (_opensWithKeyword(part) && !(last >= 0 && parts[last].includes('\u2014'))) parts.push(part.charAt(0).toUpperCase() + part.slice(1));
+    else if (last < 0) break;
+    else parts[last] += ', ' + part;
+  }
+  if (parts.length < 2) parts = [text];
+  if (_keywordLines.size > 5000) _keywordLines.clear();
+  _keywordLines.set(text, parts);
+  return parts;
+}
+const _opensWithKeyword = (part) => {
+  const m = part.toLowerCase().match(/^(.+?)(?=\s*$|\s+(?:\{|\d|x\b|from\b|for\b|with\b|until\b)|\u2014)/);
+  return !!m && (KEYWORD_SET.has(m[1]) || /^(?:partner|protection|hexproof|(?:[a-z-]+ )?[a-z]+walk)$/.test(m[1]));
+};
+/* Has it this very ability, on a line of its own or in a line of keywords? */
+const _hasAbility = (state, ability) => state.abilities.some(a => a === ability || _abilitiesOnLine(a).some(p => p === ability));
+
 /* Does an ability line go by this keyword ("Ward {2}" by ward, "Hexproof from white" by hexproof)? Only a
    standalone keyword ability, never a keyword inside a sentence ("Equipped creature has lifelink."). */
 function _isAbilityNamed(abilityText, keyword) {
+  const all = _abilitiesOnLine(abilityText);
+  if (all.length > 1) return all.some(a => _isAbilityNamed(a, keyword));
   const a = abilityText.toLowerCase().trim();
   const k = keyword.toLowerCase().trim();
   // Exact match (a full quoted ability may or may not carry its final period)
@@ -497,7 +529,7 @@ function applyEffect(state, effect, context) {
         const trait = _resolveTraitText(ab, effect, state);
         if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).
-        if (ab === 'Suspected' && state.types.includes('Creature') && !state.abilities.includes('Menace')) {
+        if (ab === 'Suspected' && state.types.includes('Creature') && !_hasAbility(state, 'Menace')) {
           if (_grantAbility(state, 'Menace', changes, 'Added ability "Menace" (suspected)', effect)) state.suspectedMenace = true;
         }
         break;
@@ -507,7 +539,7 @@ function applyEffect(state, effect, context) {
         // that does nothing more the second time is not added again.
         const preventDuplicate = /^(?:flying|lifelink|double strike|first strike|trample|vigilance|deathtouch|hexproof|shroud|indestructible|defender|menace|reach|haste|flash|changeling|fear|intimidate|skulk|shadow|horsemanship|plainswalk|islandwalk|swampwalk|mountainwalk|forestwalk|phasing|undying|persist|infect|wither|affinity|convoke|cascade|rebuke|partner)(?:\s*$|\s*\()/i.test(ab.toLowerCase().trimStart());
         if (state.suspectedMenace && ab === 'Menace') state.suspectedMenace = false;   // (Now it has menace from this effect too.)
-        if (!preventDuplicate || !state.abilities.includes(ab)) {
+        if (!preventDuplicate || !_hasAbility(state, ab)) {
           if (_grantAbility(state, ab, changes, `Added ability "${ab}"`, effect) && /\bchangeling\b/i.test(ab)) state.hasChangeling = true;
         }
       }
@@ -530,8 +562,14 @@ function applyEffect(state, effect, context) {
       // "Protection from red"), never a keyword inside a sentence ("Equipped creature has lifelink.").
       if (P.specificAbilities && P.specificAbilities.length > 0) {
         const toRemove = P.specificAbilities.map(a => a.toLowerCase());
-        const removed = state.abilities.filter(a => toRemove.some(r => _isAbilityNamed(a, r)));
-        state.abilities = state.abilities.filter(a => !toRemove.some(r => _isAbilityNamed(a, r)));
+        const named = (a) => toRemove.some(r => _isAbilityNamed(a, r));
+        const removed = state.abilities.flatMap(a => _abilitiesOnLine(a).filter(named));
+        // (Of "Flying, vigilance, haste" only the flying goes.)
+        state.abilities = state.abilities.flatMap(a => {
+          if (!named(a)) return [a];
+          const kept = _abilitiesOnLine(a).filter(p => !named(p));
+          return kept.length ? [kept.map((p, i) => i ? p.charAt(0).toLowerCase() + p.slice(1) : p).join(', ')] : [];
+        });
         if (removed.length > 0) changes.push(`Removed specific abilities: [${removed.join(', ')}]`);
         noteCantHave();
         break;
@@ -1143,7 +1181,7 @@ function applyEffect(state, effect, context) {
 
     case EFFECT_TYPE.KEYWORD_COUNTER:
       // Layer 6: keyword counters grant abilities
-      if (P.keyword && !state.abilities.includes(P.keyword) &&
+      if (P.keyword && !_hasAbility(state, P.keyword) &&
           _grantAbility(state, P.keyword, changes, `Keyword counter grants "${P.keyword}"`, effect) &&
           /\bchangeling\b/i.test(P.keyword)) state.hasChangeling = true;
       break;

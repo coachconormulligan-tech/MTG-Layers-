@@ -277,7 +277,7 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
 const _HEXPROOF_QUALITY_KINDS = new Set(['everything', 'all_colors', 'monocolored', 'multicolored', 'colorless', 'color', 'cardType']);
 function _parseHexproofEntries(abilities) {
   const out = [];
-  for (const a of abilities || []) {
+  for (const a of (abilities || []).flatMap(_abilitiesOnLine)) {
     const line = String(a).trim().replace(/\s*\(.*$/, '');
     if (/[:"\u201c]/.test(line) || /^(?:when|whenever|at|as long as|if)\b/i.test(line)) continue;
     const m = line.match(/(?:^|,\s*)(hexproof)\b(?!\s*[:\u2014])(?:\s+from\s+(.+?))?\s*\.?$/i)

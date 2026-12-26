@@ -1774,7 +1774,7 @@ function _isUnknownTypeWord(s) {
    controller, sourceId)]. The words are taken off and the rest is read as usual, so any of them goes with any group, count or target. `srcId` is
    the permanent whose text it is. A test of power or toughness is marked _byPT (judged after layer 7: _finalizeEffects). */
 const _KEYWORD_WORDS = KEYWORD_LIST.join('|') + '|(?:snow )?[a-z]+walk';
-const _hasKeyword = (st, kw) => (st.abilities || []).some(a => { const line = String(a).toLowerCase().trim().replace(/\s+until\b.*$/, ''); return line === kw || line.split(/,\s*/).includes(kw); });
+const _hasKeyword = (st, kw) => (st.abilities || []).some(a => _abilitiesOnLine(a).some(p => p.toLowerCase().trim().replace(/\s+until\b.*$/, '') === kw));
 const _isManaAbilityLine = (l) => /^(?:[^"]*?)\S:\s[^"]*\badds?\b[^."]*(?:\{[^}]+\}|\bmana\b)/i.test(l) && !/\btarget\b/i.test(l) && !_isLoyaltyLine(l);
 const _isLoyaltyLine = (l) => /^[+\-\u2212\u2013]?(?:\d+|X)\s*:/.test(String(l).trim());
 const _isActivatedLine = (l) => /^(?:[^"]*?)\S:\s/.test(l) || /^(?:equip|crew|saddle|cycling|[a-z]+cycling|level up|reconfigure|fortify|outlast|boast|ninjutsu|unearth|adapt|monstrosity|embalm|eternalize|scavenge|transfigure|transmute|reinforce)\b[^.]*(?:\{|\d)/i.test(l);
@@ -2039,7 +2039,7 @@ function _buildAppliesToFromTextInner(filterText) {
   if (shareType) {
     const inner = _buildAppliesToFromTextInner(shareType[1]);
     if (inner && inner.fn && !inner.isSelf) {
-      const isChangeling = (s) => (s.abilities || []).some(a => /^changeling\b/i.test(a));
+      const isChangeling = (s) => (s.abilities || []).some(a => _isAbilityNamed(a, 'changeling'));
       const hasEveryType = (s) => isChangeling(s) || (s.subtypes || []).some(t => TypeCatalog.everyCreatureType().has(t));
       return {
         fn: (p, allStates, effectCtrl) => {
@@ -2524,10 +2524,10 @@ function _buildAppliesToFromTextInner(filterText) {
   // --- Keyword ability filters: "creatures with flying", "creatures with haste" ---
   // Matches "with [keyword]" where keyword is a recognized MTG keyword ability.
   // A keyword with a number counts ("with toxic" and Toxic 2 — Necrogen Rotpriest).
-  const hasFilterKeyword = (p, kw) => (p.abilities || []).some(a => {
-    const line = a.toLowerCase().trim().replace(/\s+until\b.*$/, '');
+  const hasFilterKeyword = (p, kw) => (p.abilities || []).some(a => _abilitiesOnLine(a).some(part => {
+    const line = part.toLowerCase().trim().replace(/\s+until\b.*$/, '');
     return line === kw || (line.startsWith(kw + ' ') && /^(?:\d+|x)$/.test(line.slice(kw.length + 1)));
-  });
+  }));
   // "creature without flying" (High-Flying Ace).
   const withoutKeywordFilter = f.match(/^(.+?)\s+without\s+(.+)$/);
   if (withoutKeywordFilter && KEYWORD_SET.has(withoutKeywordFilter[2].toLowerCase().trim())) {

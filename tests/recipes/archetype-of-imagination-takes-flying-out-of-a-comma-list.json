@@ -1,0 +1,42 @@
+{
+ "name": "Archetype of Imagination — an opponent's Aurelia loses only the flying of Flying, vigilance, haste",
+ "notes": "The Moat it stands under then stops it: it has no flying any more (layer 6 grants and rules read each keyword).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Aurelia, the Warleader",
+   "as": "aurelia",
+   "controller": "p2"
+  },
+  {
+   "add": "Archetype of Imagination",
+   "as": "a"
+  },
+  {
+   "add": "Moat",
+   "as": "m"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Aurelia, the Warleader",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Vigilance, haste"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Can't attack"
+     ]
+    }
+   }
+  }
+ ]
+}
