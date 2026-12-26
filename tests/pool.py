@@ -51,20 +51,24 @@ MAIN = r"""
 
 def run(name, only=None, procs=0):
     """The probe's lines, most played cards first."""
+    cards, _ = sweep.load_cards(only, None, sweep.CARD_FIELDS + ('edhrec_rank', 'legalities'))
+    cards = [c for c in cards if only or sweep.legal_or_unreleased(c)]
+    cards.sort(key=lambda c: c.get('edhrec_rank') or 10 ** 6)
+    return run_script(open(os.path.join(PROBES, name + '.js'), encoding='utf-8').read(), cards, procs), len(cards)
+
+
+def run_script(probe, cards, procs=0):
+    """What the text of a probe says of these cards."""
     procs = procs or max(2, (os.cpu_count() or 4) - 1)
     src = open(os.path.join(ROOT, 'tests', 'sweep.js'), encoding='utf-8').read()
     at = src.index('(function main() {')
     main = src[at:]
     main = main[:main.index("  print('@@KEYWORDS '")] + MAIN
-    read = lambda f: open(os.path.join(PROBES, f), encoding='utf-8').read()
     work = tempfile.mkdtemp(prefix='probe-')
     try:
         script, scripts = os.path.join(work, 'probe.js'), os.path.join(work, 'scripts.json')
-        open(script, 'w', encoding='utf-8').write(src[:at] + read('common.js') + '\n' + read(name + '.js') + '\n' + main)
+        open(script, 'w', encoding='utf-8').write(src[:at] + open(os.path.join(PROBES, 'common.js'), encoding='utf-8').read() + '\n' + probe + '\n' + main)
         json.dump(sweep.app_scripts(), open(scripts, 'w'))
-        cards, _ = sweep.load_cards(only, None, sweep.CARD_FIELDS + ('edhrec_rank', 'legalities'))
-        cards = [c for c in cards if only or sweep.legal_or_unreleased(c)]
-        cards.sort(key=lambda c: c.get('edhrec_rank') or 10 ** 6)
         engine = sweep.engine_cmd()[0]
 
         def part(k):
@@ -78,7 +82,7 @@ def run(name, only=None, procs=0):
             return found
         with ThreadPoolExecutor(procs) as ex:
             out = [x for o in ex.map(part, range(min(len(cards), procs * 6))) for x in o]
-        return sorted(out, key=lambda x: (x['r'], x['n'])), len(cards)
+        return sorted(out, key=lambda x: (x['r'], x['n']))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

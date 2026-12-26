@@ -1,0 +1,84 @@
+{
+ "name": "Order — a dependency loop of three (Life and Limb, Ashaya, Yavimaya)",
+ "notes": "CR 613.8b: Life and Limb, Ashaya and Yavimaya each change what another applies to, so the loop goes by timestamp: Life and Limb first, when Grizzly Bears is no Forest and Reliquary Tower no Forest.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Reliquary Tower",
+   "as": "r"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Life and Limb",
+   "as": "l"
+  },
+  {
+   "add": "Enchanted Evening",
+   "as": "e"
+  },
+  {
+   "add": "Ashaya, Soul of the Wild",
+   "as": "a"
+  },
+  {
+   "add": "Kormus Bell",
+   "as": "k"
+  },
+  {
+   "add": "Yavimaya, Cradle of Growth",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "types": {
+     "$excludes": [
+      "Artifact"
+     ]
+    },
+    "subtypes": {
+     "$excludes": [
+      "Saproling"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Reliquary Tower",
+   "final": {
+    "types": {
+     "$excludes": [
+      "Creature"
+     ]
+    },
+    "subtypes": {
+     "$includes": [
+      "Forest"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "Order — Titania's Song and Gravity Sphere",
+ "notes": "CR 613.6, 613.8a: in layer 6 Titania's Song still applies to the artifacts it made creatures in layer 4, Gravity Sphere among them, so \"All creatures lose flying\" depends on it and is gone.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Serra Angel",
+   "as": "s"
+  },
+  {
+   "add": "Gravity Sphere",
+   "as": "g"
+  },
+  {
+   "add": "Encroaching Mycosynth",
+   "as": "m"
+  },
+  {
+   "add": "Titania's Song",
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Gravity Sphere",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    }
+   }
+  }
+ ]
+}

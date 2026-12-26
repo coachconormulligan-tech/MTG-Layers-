@@ -485,6 +485,16 @@ function isSourceViable(effect, allStates) {
   return true;
 }
 
+/* Would this effect apply to the permanent, as applyEffectGlobally will judge it when its turn comes: the rest of an ability that applied in an
+   earlier layer keeps to the permanents it had there (CR 613.6). Titania's Song makes Gravity Sphere, an artifact by then, a creature in layer 4;
+   in layer 6 the Sphere is no "noncreature artifact" any more and still loses its ability, which its own effect depends on. `_groupMemory` is what
+   the layer being evaluated knows of that (applyLayerGlobal). */
+let _groupMemory = null;
+function _wouldApply(effect, state, perm, permId, allStates) {
+  if (_groupMemory && effect.abilityGroupId && _groupMemory.rejected?.get(effect.abilityGroupId)?.has(permId)) return false;
+  return effectAppliesToPerm(effect, state, perm, permId, allStates, _groupMemory ? _groupMemory.affected : undefined);
+}
+
 // Yixlid Jailer etc.: does B remove all abilities from cards in the given hidden zone
 // ('graveyard' / 'exile')? Such an effect strips the abilities that a GAIN_ACTIVATED_FROM_*
 // effect (Necrotic Ooze for graveyards, Mairsil / Agatha's Soul Cauldron for exile) would
@@ -538,7 +548,7 @@ function _gatheredPermChangedByB(A, B, allStates, realPerms) {
     if (sameController && selfController != null && pState.controller !== selfController) continue;
     if (differentName && srcState && _statesShareName(pState, srcState)) continue;
     const withB = snapshotState(pState);
-    if (!effectAppliesToPerm(B, withB, perm, perm.id, allStates)) continue;
+    if (!_wouldApply(B, withB, perm, perm.id, allStates)) continue;
     const beforeAbilities = JSON.stringify(withB.abilities);
     applyEffect(withB, simB);
     if (JSON.stringify(withB.abilities) !== beforeAbilities ||
@@ -562,7 +572,7 @@ function _statesWithGlobalB(B, allStates, realPerms) {
   const simContext = { exchangeApplied: new Set() };
   for (const p of realPerms) {
     const sB = statesWithB.get(p.id);
-    if (sB && effectAppliesToPerm(simB, sB, p, p.id, statesWithB)) applyEffect(sB, simB, simContext);
+    if (sB && _wouldApply(simB, sB, p, p.id, statesWithB)) applyEffect(sB, simB, simContext);
   }
   return statesWithB;
 }
@@ -580,8 +590,8 @@ function _permWhereBStopsGrant(A, B, allStates, realPerms) {
   if (!granted || !B.params.cantHave.some(k => k === null || _isAbilityNamed(granted, k))) return null;
   return realPerms.find(p => {
     const st = allStates.get(p.id);
-    return st && !_cantHaveEntry(st, granted) && effectAppliesToPerm(B, st, p, p.id, allStates) &&
-      effectAppliesToPerm(A, st, p, p.id, allStates);
+    return st && !_cantHaveEntry(st, granted) && _wouldApply(B, st, p, p.id, allStates) &&
+      _wouldApply(A, st, p, p.id, allStates);
   }) || null;
 }
 
@@ -638,14 +648,14 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       stateWithB = statesWithB.get(perm.id) || snapshotState(baseState);
     } else {
       stateWithB = snapshotState(baseState);
-      if (bReach || effectAppliesToPerm(B, stateWithB, perm, perm.id, allStates)) {
+      if (bReach || _wouldApply(B, stateWithB, perm, perm.id, allStates)) {
         applyEffect(stateWithB, B);
       }
     }
 
     // (aReach, like bReach, is A tested on a fresh copy of each permanent's state.)
-    const aWithout = aReach ? aReach.has(perm.id) : effectAppliesToPerm(A, stateWithoutB, perm, perm.id, allStates);
-    const aWith    = effectAppliesToPerm(A, stateWithB, perm, perm.id, allStates);
+    const aWithout = aReach ? aReach.has(perm.id) : _wouldApply(A, stateWithoutB, perm, perm.id, allStates);
+    const aWith    = _wouldApply(A, stateWithB, perm, perm.id, allStates);
 
     // Applicability changed on this permanent
     if (aWithout !== aWith) return true;
@@ -720,7 +730,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       const srcWith = isGlobalB && statesWithB && statesWithB.has(A.sourceId)
         ? snapshotState(statesWithB.get(A.sourceId))
         : snapshotState(srcState);
-      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && effectAppliesToPerm(B, srcWith, null, A.sourceId, allStates)) {
+      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && _wouldApply(B, srcWith, null, A.sourceId, allStates)) {
         applyEffect(srcWith, B);
       }
       // A "lose all abilities" B that strips A's source (Frogify; Humility on Lord of Atlantis) kills the
@@ -749,7 +759,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       } else {
         targetWith = snapshotState(targetBase);
         const targetPerm = _findRealPerm(realPerms, A.targetId);
-        if (effectAppliesToPerm(B, targetWith, targetPerm, A.targetId, allStates)) {
+        if (_wouldApply(B, targetWith, targetPerm, A.targetId, allStates)) {
           applyEffect(targetWith, B);
         }
       }
@@ -768,7 +778,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       } else {
         srcWith = snapshotState(srcState);
         const srcPerm = _findRealPerm(realPerms, A.sourceId);
-        if (effectAppliesToPerm(B, srcWith, srcPerm, A.sourceId, allStates)) {
+        if (_wouldApply(B, srcWith, srcPerm, A.sourceId, allStates)) {
           applyEffect(srcWith, B);
         }
       }
@@ -836,10 +846,10 @@ function getDependencyReason(A, B, allStates, realPerms) {
       stWith = statesWithB.get(perm.id) || snapshotState(base);
     } else {
       stWith = snapshotState(base);
-      if (effectAppliesToPerm(B, stWith, perm, perm.id, allStates)) applyEffect(stWith, B);
+      if (_wouldApply(B, stWith, perm, perm.id, allStates)) applyEffect(stWith, B);
     }
-    const appWithout = effectAppliesToPerm(A, stWithout, perm, perm.id, allStates);
-    const appWith    = effectAppliesToPerm(A, stWith,    perm, perm.id, allStates);
+    const appWithout = _wouldApply(A, stWithout, perm, perm.id, allStates);
+    const appWith    = _wouldApply(A, stWith,    perm, perm.id, allStates);
     if (appWithout !== appWith) {
       const permLabel = perm.name || 'a permanent';
       return appWith
@@ -856,7 +866,7 @@ function getDependencyReason(A, B, allStates, realPerms) {
       const srcWith    = isGlobalB && statesWithB && statesWithB.has(A.sourceId)
         ? snapshotState(statesWithB.get(A.sourceId))
         : snapshotState(srcState);
-      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && effectAppliesToPerm(B, srcWith, null, A.sourceId, allStates)) {
+      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && _wouldApply(B, srcWith, null, A.sourceId, allStates)) {
         applyEffect(srcWith, B);
       }
       const srcName = A.sourceName || 'the source permanent';
@@ -876,7 +886,7 @@ function getDependencyReason(A, B, allStates, realPerms) {
       const targetWithout = snapshotState(targetBase);
       const targetWith = snapshotState(targetBase);
       const targetPerm = _findRealPerm(realPerms, A.targetId);
-      if (effectAppliesToPerm(B, targetWith, targetPerm, A.targetId, allStates)) applyEffect(targetWith, B);
+      if (_wouldApply(B, targetWith, targetPerm, A.targetId, allStates)) applyEffect(targetWith, B);
       const validWithout = A.auraRestriction(targetWithout);
       const validWith = A.auraRestriction(targetWith);
       if (validWithout !== validWith) {
@@ -894,7 +904,7 @@ function getDependencyReason(A, B, allStates, realPerms) {
     if (_isAuraNotCreature(srcState)) {
       const srcWith = snapshotState(srcState);
       const srcPerm = _findRealPerm(realPerms, A.sourceId);
-      if (effectAppliesToPerm(B, srcWith, srcPerm, A.sourceId, allStates)) applyEffect(srcWith, B);
+      if (_wouldApply(B, srcWith, srcPerm, A.sourceId, allStates)) applyEffect(srcWith, B);
       if (srcWith.types.includes('Creature')) {
         return `${bPhrase} causes the ${aName} Aura to become a creature, which will cause it to unattach as a state-based action.${since(`what ${aPhrase} applies to`)}`;
       }
@@ -935,7 +945,7 @@ function detectDependenciesGlobal(effects, allStates, realPerms, appliedSourceId
       reach[j] = new Set();
       for (const p of realPerms) {
         const st = allStates.get(p.id);
-        if (st && effectAppliesToPerm(effects[j], snapshotState(st), p, p.id, allStates)) reach[j].add(p.id);
+        if (st && _wouldApply(effects[j], snapshotState(st), p, p.id, allStates)) reach[j].add(p.id);
       }
     }
     return reach[j];
@@ -956,42 +966,22 @@ function detectDependenciesGlobal(effects, allStates, realPerms, appliedSourceId
 
 /* CR 613.8 loop detection: find cycles and remove ALL dependencies involving cycle nodes */
 function removeLoopDependencies(deps) {
-  const adj = {};
-  for (const d of deps) {
-    if (!adj[d.dependent]) adj[d.dependent] = new Set();
-    adj[d.dependent].add(d.dependsOn);
+  const on = new Map();
+  for (const d of deps) for (const n of [d.dependent, d.dependsOn]) if (!on.has(n)) on.set(n, new Set());
+  for (const d of deps) on.get(d.dependent).add(d.dependsOn);
+  // Everything an effect waits for, at whatever remove. Two effects that each wait for the other are in one loop.
+  const reach = new Map();
+  for (const n of on.keys()) {
+    const seen = new Set(), todo = [...on.get(n)];
+    while (todo.length) { const m = todo.pop(); if (!seen.has(m)) { seen.add(m); todo.push(...on.get(m)); } }
+    reach.set(n, seen);
   }
-  const inLoop = new Set();
-  const visited = new Set();
-  const stack = new Set();
-
-  function dfs(node, path) {
-    if (stack.has(node)) {
-      let inCycle = false;
-      for (const p of path) {
-        if (p === node) inCycle = true;
-        if (inCycle) inLoop.add(p);
-      }
-      inLoop.add(node);
-      return;
-    }
-    if (visited.has(node)) return;
-    visited.add(node);
-    stack.add(node);
-    path.push(node);
-    for (const next of (adj[node] || [])) {
-      dfs(next, [...path]);
-    }
-    stack.delete(node);
+  const together = (a, b) => reach.get(a).has(b) && reach.get(b).has(a);
+  const loops = [];
+  for (const n of on.keys()) {
+    if (!reach.get(n).has(n)) continue;
+    const loop = loops.find(l => together(l[0], n));
+    if (loop) loop.push(n); else loops.push([n]);
   }
-
-  const allNodes = new Set(deps.flatMap(d => [d.dependent, d.dependsOn]));
-  for (const node of allNodes) {
-    if (!visited.has(node)) dfs(node, []);
-  }
-
-  return {
-    cleaned: deps.filter(d => !(inLoop.has(d.dependent) && inLoop.has(d.dependsOn))),
-    loopNodes: inLoop,
-  };
+  return { cleaned: deps.filter(d => !together(d.dependent, d.dependsOn)), loops };
 }

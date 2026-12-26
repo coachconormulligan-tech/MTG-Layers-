@@ -33,6 +33,13 @@ function _traceBoardLine(tr, text) {
 }
 
 function applyLayerGlobal(effects, allStates, allPermanents, tracedIds, appliedSourceIds, abilityGroupAffectedPerms, abilityGroupRejectedPerms) {
+  const outer = _groupMemory;
+  _groupMemory = { affected: abilityGroupAffectedPerms, rejected: abilityGroupRejectedPerms };
+  try { return _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSourceIds, abilityGroupAffectedPerms, abilityGroupRejectedPerms); }
+  finally { _groupMemory = outer; }
+}
+
+function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSourceIds, abilityGroupAffectedPerms, abilityGroupRejectedPerms) {
   const realPerms = allPermanents.filter(p => !p.isManualEffect);
   const tr = _makeLayerTrace(tracedIds);
   const logReasons = {}; // maps log-entry text → human-readable reason string
@@ -53,12 +60,12 @@ function applyLayerGlobal(effects, allStates, allPermanents, tracedIds, appliedS
     const deps = detectDependenciesGlobal(remaining, allStates, realPerms, appliedSourceIds);
 
     // Step 2: remove loops
-    const { cleaned, loopNodes } = removeLoopDependencies(deps);
-    if (loopNodes.size > 0) {
-      const loopNames = [...loopNodes].map(i => `"${remaining[i] ? _effectDisplayName(remaining[i], allStates) : '?'}"`).join(', ');
+    const { cleaned, loops } = removeLoopDependencies(deps);
+    for (const loop of loops) {
+      const loopNames = loop.map(i => `"${remaining[i] ? _effectDisplayName(remaining[i], allStates) : '?'}"`).join(', ');
 
       // Build one interaction sentence per loop edge to explain why the loop exists
-      const loopEdges = deps.filter(d => loopNodes.has(d.dependent) && loopNodes.has(d.dependsOn));
+      const loopEdges = deps.filter(d => loop.includes(d.dependent) && loop.includes(d.dependsOn));
       const interactionParts = [];
       for (const edge of loopEdges) {
         const effA = remaining[edge.dependent]; // A depends on B
