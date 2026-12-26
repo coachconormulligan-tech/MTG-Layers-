@@ -1,0 +1,1169 @@
+{
+ "name": "Kitsune Ace — that Vehicle",
+ "notes": "\"That Vehicle gains first strike\" is the Vehicle that attacked, not every Vehicle.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Smuggler's Copter",
+    "as": "c"
+   },
+   {
+    "add": "Sky Skiff",
+    "as": "d"
+   },
+   {
+    "add": "Kitsune Ace",
+    "as": "t"
+   },
+   {
+    "fire": "@t",
+    "trigger": 0,
+    "option": 0,
+    "as": "f"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@f",
+     "@c"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Kitsune Ace (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Sky Skiff",
+    "Smuggler's Copter"
+   ]
+  },
+  {
+   "perm": "Smuggler's Copter",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sky Skiff",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "2680ed41-da35-475a-9d80-ae2f4686feed",
+     "oracle_id": "49136bdc-bc50-49a2-999a-1ef9c16ea130",
+     "multiverse_ids": [
+      554242
+     ],
+     "mtgo_id": 97700,
+     "tcgplayer_id": 263086,
+     "cardmarket_id": 608974,
+     "name": "Smuggler's Copter",
+     "lang": "en",
+     "released_at": "2022-02-18",
+     "uri": "https://api.scryfall.com/cards/2680ed41-da35-475a-9d80-ae2f4686feed",
+     "scryfall_uri": "https://scryfall.com/card/nec/160/smugglers-copter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:25:37Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "normal": "https://cards.scryfall.io/normal/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "large": "https://cards.scryfall.io/large/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "png": "https://cards.scryfall.io/png/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.png?1783923937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "grid": "https://cards.scryfall.io/grid/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "display": "https://cards.scryfall.io/display/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "art": "https://cards.scryfall.io/art/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "crop": "https://cards.scryfall.io/crop/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.webp?1783923937",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937"
+     },
+     "mana_cost": "{2}",
+     "cmc": 2,
+     "type_line": "Artifact — Vehicle",
+     "oracle_text": "Flying\nWhenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+     "power": "3",
+     "toughness": "3",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Flying",
+      "Crew"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5b4d929d-bdf9-4bbf-858e-e248f53325ad",
+     "set": "nec",
+     "set_name": "Neon Dynasty Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/5b4d929d-bdf9-4bbf-858e-e248f53325ad",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Anec&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/nec?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2680ed41-da35-475a-9d80-ae2f4686feed/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A49136bdc-bc50-49a2-999a-1ef9c16ea130&unique=prints",
+     "collector_number": "160",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Florian de Gesincourt",
+     "artist_ids": [
+      "f28c54ff-bbe3-485d-81a4-b2cb49430a52"
+     ],
+     "illustration_id": "d7a7b98f-125c-41bc-bded-eae1ed4e57b4",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1954,
+     "penny_rank": 147,
+     "prices": {
+      "usd": "1.54",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.39",
+      "eur_foil": null,
+      "tix": "0.40"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=554242&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSmuggler%2527s%2BCopter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSmuggler%2527s%2BCopter",
+      "edhrec": "https://edhrec.com/route/?cc=Smuggler%27s+Copter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F263086%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=608974&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/97700?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "cf4a4939-130b-40d7-8a0f-e31eb931d2d5",
+     "oracle_id": "f2c43b85-8c42-4b23-84c2-bec8d6230039",
+     "multiverse_ids": [
+      417806
+     ],
+     "mtgo_id": 62081,
+     "mtgo_foil_id": 62082,
+     "tcgplayer_id": 122669,
+     "cardmarket_id": 292471,
+     "name": "Sky Skiff",
+     "lang": "en",
+     "released_at": "2016-09-30",
+     "uri": "https://api.scryfall.com/cards/cf4a4939-130b-40d7-8a0f-e31eb931d2d5",
+     "scryfall_uri": "https://scryfall.com/card/kld/233/sky-skiff?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:05:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.jpg?1783937149",
+      "normal": "https://cards.scryfall.io/normal/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.jpg?1783937149",
+      "large": "https://cards.scryfall.io/large/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.jpg?1783937149",
+      "png": "https://cards.scryfall.io/png/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.png?1783937149",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.jpg?1783937149",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.jpg?1783937149",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.webp?1783937149",
+      "grid": "https://cards.scryfall.io/grid/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.webp?1783937149",
+      "display": "https://cards.scryfall.io/display/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.webp?1783937149",
+      "art": "https://cards.scryfall.io/art/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.webp?1783937149",
+      "crop": "https://cards.scryfall.io/crop/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.webp?1783937149",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.jpg?1783937149"
+     },
+     "mana_cost": "{2}",
+     "cmc": 2,
+     "type_line": "Artifact — Vehicle",
+     "oracle_text": "Flying\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+     "power": "2",
+     "toughness": "3",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Flying",
+      "Crew"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d667e468-be8f-411f-a030-473d148deb74",
+     "set": "kld",
+     "set_name": "Kaladesh",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/d667e468-be8f-411f-a030-473d148deb74",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akld&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/kld?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/cf4a4939-130b-40d7-8a0f-e31eb931d2d5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Af2c43b85-8c42-4b23-84c2-bec8d6230039&unique=prints",
+     "collector_number": "233",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Richard Wright",
+     "artist_ids": [
+      "7b1b0ce9-2c58-4321-a2a7-cdc94feae082"
+     ],
+     "illustration_id": "79c6e5f9-3dcf-434c-a100-5765731c9c46",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 19111,
+     "penny_rank": 6446,
+     "prices": {
+      "usd": "0.28",
+      "usd_foil": "0.15",
+      "usd_etched": null,
+      "eur": "0.08",
+      "eur_foil": "0.32",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=417806&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSky%2BSkiff",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSky%2BSkiff",
+      "edhrec": "https://edhrec.com/route/?cc=Sky+Skiff"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F122669%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=292471&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/62081?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "ef1d446a-8607-45b8-a01f-dad17bab76e7",
+     "oracle_id": "1dbadf75-28cd-4525-8f51-9c53049b9b54",
+     "multiverse_ids": [
+      548315
+     ],
+     "mtgo_id": 96954,
+     "arena_id": 79442,
+     "tcgplayer_id": 262710,
+     "cardmarket_id": 608183,
+     "name": "Kitsune Ace",
+     "lang": "en",
+     "released_at": "2022-02-18",
+     "uri": "https://api.scryfall.com/cards/ef1d446a-8607-45b8-a01f-dad17bab76e7",
+     "scryfall_uri": "https://scryfall.com/card/neo/22/kitsune-ace?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:25:19Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
+      "normal": "https://cards.scryfall.io/normal/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
+      "large": "https://cards.scryfall.io/large/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
+      "png": "https://cards.scryfall.io/png/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.png?1783923919",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.webp?1783923919",
+      "grid": "https://cards.scryfall.io/grid/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.webp?1783923919",
+      "display": "https://cards.scryfall.io/display/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.webp?1783923919",
+      "art": "https://cards.scryfall.io/art/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.webp?1783923919",
+      "crop": "https://cards.scryfall.io/crop/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.webp?1783923919",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919"
+     },
+     "mana_cost": "{1}{W}",
+     "cmc": 2,
+     "type_line": "Creature — Fox Pilot",
+     "oracle_text": "Whenever a Vehicle you control attacks, choose one —\n• That Vehicle gains first strike until end of turn.\n• Untap this creature.",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "59a2059f-5482-433f-8761-eb2e17859b71",
+     "set": "neo",
+     "set_name": "Kamigawa: Neon Dynasty",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/59a2059f-5482-433f-8761-eb2e17859b71",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aneo&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/neo?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ef1d446a-8607-45b8-a01f-dad17bab76e7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1dbadf75-28cd-4525-8f51-9c53049b9b54&unique=prints",
+     "collector_number": "22",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"Oh, sorry—were we racing?\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joseph Weston",
+     "artist_ids": [
+      "50365a81-fa9f-4fcf-aa83-6a57c63ad43e"
+     ],
+     "illustration_id": "6281ebc1-7777-4015-b755-0d8bf4e72389",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 13294,
+     "penny_rank": 16178,
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": "0.18",
+      "usd_etched": null,
+      "eur": "0.11",
+      "eur_foil": "0.23",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=548315&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKitsune%2BAce",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKitsune%2BAce",
+      "edhrec": "https://edhrec.com/route/?cc=Kitsune+Ace"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F262710%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=608183&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/96954?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_3_0_4",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 0,
+    "timestamp": 4,
+    "effectText": "Target Vehicle you control gains first strike until end of turn.",
+    "nonTargetingSelection": true,
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Kitsune Ace (trigger)",
+    "linkedCards": null,
+    "fullText": "Whenever a Vehicle you control attacks, choose one —\n• That Vehicle gains first strike until end of turn.\n• Untap this creature.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [
+     "vehicle you control"
+    ],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Smuggler's Copter",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [
+        "Flying",
+        "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+        "Crew 1"
+       ],
+       "colors": [],
+       "manaValue": 2,
+       "manaCost": "{2}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying\nWhenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.\nCrew 1",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying",
+        "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+        "Crew 1"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Sky Skiff",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Vehicle"
+       ],
+       "power": 2,
+       "toughness": 3,
+       "basePower": 2,
+       "baseToughness": 3,
+       "abilities": [
+        "Flying",
+        "Crew 1"
+       ],
+       "colors": [],
+       "manaValue": 2,
+       "manaCost": "{2}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Flying\nCrew 1",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Flying",
+        "Crew 1"
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Kitsune Ace",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Fox",
+        "Pilot"
+       ],
+       "power": 2,
+       "toughness": 2,
+       "basePower": 2,
+       "baseToughness": 2,
+       "abilities": [
+        "Whenever a Vehicle you control attacks, choose one —",
+        "• That Vehicle gains first strike until end of turn.",
+        "• Untap this creature."
+       ],
+       "colors": [
+        "W"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{W}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Whenever a Vehicle you control attacks, choose one —\n• That Vehicle gains first strike until end of turn.\n• Untap this creature.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Whenever a Vehicle you control attacks, choose one —",
+        "• That Vehicle gains first strike until end of turn.",
+        "• Untap this creature."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Smuggler's Copter",
+       "imageUri": "https://cards.scryfall.io/small/front/2/6/2680ed41-da35-475a-9d80-ae2f4686feed.jpg?1783923937",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Sky Skiff",
+       "imageUri": "https://cards.scryfall.io/small/front/c/f/cf4a4939-130b-40d7-8a0f-e31eb931d2d5.jpg?1783937149",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Vehicle"
+       ],
+       "printedPower": 2,
+       "printedToughness": 3,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_3",
+       "name": "Kitsune Ace",
+       "imageUri": "https://cards.scryfall.io/small/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Fox",
+        "Pilot"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Smuggler's Copter",
+    "final": {
+     "name": "Smuggler's Copter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Vehicle"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [],
+     "abilities": [
+      "Flying",
+      "Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.",
+      "Crew 1",
+      "First strike"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Kitsune Ace (trigger)"
+     ]
+    }
+   },
+   {
+    "perm": "Sky Skiff",
+    "final": {
+     "name": "Sky Skiff",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Vehicle"
+     ],
+     "power": 2,
+     "toughness": 3,
+     "colors": [],
+     "abilities": [
+      "Flying",
+      "Crew 1"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Kitsune Ace",
+    "final": {
+     "name": "Kitsune Ace",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Fox",
+      "Pilot"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Whenever a Vehicle you control attacks, choose one —",
+      "• That Vehicle gains first strike until end of turn.",
+      "• Untap this creature."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Kitsune Ace (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Kitsune Ace (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Smuggler's Copter",
+    "params": {
+     "ability": "First strike"
+    }
+   }
+  ]
+ }
+}

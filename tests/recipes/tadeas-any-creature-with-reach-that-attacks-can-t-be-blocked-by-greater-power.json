@@ -1,0 +1,52 @@
+{
+ "name": "Tadeas — the attacking creature with reach",
+ "notes": "\"It\" is the creature with reach that attacked, which is picked; not Tadeas by itself.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Giant Spider",
+   "as": "g"
+  },
+  {
+   "add": "Tadeas, Juniper Ascendant",
+   "as": "t"
+  },
+  {
+   "fire": "@t",
+   "trigger": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Tadeas, Juniper Ascendant (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Giant Spider",
+    "Tadeas, Juniper Ascendant"
+   ]
+  },
+  {
+   "perm": "Giant Spider",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't be blocked by creatures with greater power"
+     ]
+    }
+   }
+  }
+ ]
+}

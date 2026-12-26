@@ -1,0 +1,73 @@
+{
+ "name": "Duskana, the Rage Mother: base power and toughness 2/2, whatever counters are on it",
+ "notes": "Base power was missing from what a list is judged by, so the current one was used.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Memnite",
+   "as": "m"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "ob",
+   "controller": "p2"
+  },
+  {
+   "add": "Duskana, the Rage Mother",
+   "as": "d"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@m",
+    "+1/+1"
+   ]
+  },
+  {
+   "fire": "@d",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Duskana, the Rage Mother (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  }
+ ]
+}

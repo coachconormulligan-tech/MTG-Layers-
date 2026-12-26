@@ -71,7 +71,9 @@ function _resolveItToAbilitySource(text) {
     if (!selves) return whole;
     // What the source itself becomes is no other object ("This card becomes a legendary Equipment
     // artifact named Everflame, Heroes' Legacy. If you do, it gains equip {3} …" — The Irencrag).
+    // ("If this enchantment isn't a creature, it becomes …" — Answered Prayers: what it is not is no other object either.)
     const others = before
+      .replace(/\bthis\s+\w+\s+(?:is|isn't)\s+an?\s+[\w-]+/gi, ' ')
       .replace(/\bthis\s+\w+\s+becomes?\s+(?![^.]*\b(?:target|cop(?:y|ies))\b)[^.]*/gi, ' ')
       .replace(_ABILITY_SELF_PHRASE_RE, ' ');
     if (_ABILITY_IT_RIVAL_RE.test(others) || _ABILITY_IT_SUBTYPE_RIVAL_RE.test(others)) return whole;
@@ -1103,6 +1105,24 @@ function _writeOutDurations(text) {
     // goaded." (Hot Pursuit): what a resolving ability makes lasts so long, and does not come back (CR 611.2b).
     .replace(/(\.\s+)As long as (this [\w-]+ remains on the battlefield), (that creature [^."\n]+)\./g,
       (_, pre, dur, what) => `${pre}${cap(what)} for as long as ${dur}.`);
+}
+
+/* Whom a trigger's condition is about, in all its words, so that "it" is picked from those and no others (CR 603.2, 608.2h): "a creature you control
+   with flying enters" (Dragon Tempest) gives "creature you control with flying", "a creature you control that's enchanted or equipped attacks"
+   (Reyav) "creature you control that's enchanted or equipped". A creature that attacks you is an opponent's. Null when the condition names no permanent,
+   or one that has left ("dies"): what comes back is a new object, judged by none of it. */
+const _COUNTERS_PUT_ON_RE = /^whenever you put (?:one or more|an?) (?:[\w+\/-]+ )?counters? on an?(?:other)? ([^,]+)$/i;   // (Kros, Defense Contractor.)
+const _TRIGGER_SUBJECT_RE = /^(?:when(?:ever)?|as) (?:this [\w-]+ or )?an?(?:other)? (.+?) (?=(?:attacks?|blocks?|enters?|becomes?|is dealt|deals?|gains?|loses?|is turned|mutates|explores|connives|transforms)\b)([^,]*)/i;
+function _triggerSubjectOf(cond) {
+  const put = _COUNTERS_PUT_ON_RE.exec(String(cond || '').trim());
+  if (put) return put[1];
+  const m = _TRIGGER_SUBJECT_RE.exec(String(cond || '').trim());
+  if (!m || !/\b(?:creature|permanent|artifact|enchantment|land|planeswalker|battle|token|you control|an opponent controls|you don't control)\b|^[A-Z][\w'-]+$/.test(m[1])) return null;
+  if (/\b(?:player|opponent|spell|card|ability|source|dies|leaves|put into|dealt damage)\b(?! controls?\b)/i.test(m[1])) return null;
+  let words = m[1].replace(/ this turn$/i, '');
+  if (/^enchanted (?:creature|permanent)$/i.test(words)) words = words.replace(/^enchanted (\w+)$/i, "$1 that's enchanted");   // (Mazzy: not what an Aura is on.)
+  if (/^attacks? (?:you\b(?! or a player)|you or a planeswalker you control)/i.test(m[2]) && !/\bcontrols?\b/i.test(words)) words = words.replace(/^((?:[\w'-]+,? )*?[\w'-]+)(?= with | that |$)/i, '$1 an opponent controls');
+  return words;
 }
 
 /* The creature a trigger is about beside its own source, or beside what the source is attached to: "Whenever this creature blocks or becomes

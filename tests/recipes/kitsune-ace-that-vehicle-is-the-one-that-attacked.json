@@ -1,0 +1,63 @@
+{
+ "name": "Kitsune Ace — that Vehicle",
+ "notes": "\"That Vehicle gains first strike\" is the Vehicle that attacked, not every Vehicle.",
+ "steps": [
+  {
+   "add": "Smuggler's Copter",
+   "as": "c"
+  },
+  {
+   "add": "Sky Skiff",
+   "as": "d"
+  },
+  {
+   "add": "Kitsune Ace",
+   "as": "t"
+  },
+  {
+   "fire": "@t",
+   "trigger": 0,
+   "option": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Kitsune Ace (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Sky Skiff",
+    "Smuggler's Copter"
+   ]
+  },
+  {
+   "perm": "Smuggler's Copter",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Sky Skiff",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "First strike"
+     ]
+    }
+   }
+  }
+ ]
+}

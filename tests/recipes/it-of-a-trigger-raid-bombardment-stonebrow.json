@@ -1,0 +1,75 @@
+{
+ "name": "Stonebrow, Krosan Hero and Reyav, Master Smith: a creature you control with trample; one that's enchanted or equipped",
+ "notes": "\"with trample\" and \"that's enchanted or equipped\" were dropped from the pick.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Colossal Dreadmaw",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Colossal Dreadmaw",
+   "as": "ot",
+   "controller": "p2"
+  },
+  {
+   "add": "Stonebrow, Krosan Hero",
+   "as": "s"
+  },
+  {
+   "add": "Reyav, Master Smith",
+   "as": "r"
+  },
+  {
+   "add": "Pacifism",
+   "as": "p"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@b"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "fire": "@r",
+   "trigger": 0,
+   "as": "g"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Stonebrow, Krosan Hero (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Colossal Dreadmaw",
+    "Stonebrow, Krosan Hero"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Reyav, Master Smith (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

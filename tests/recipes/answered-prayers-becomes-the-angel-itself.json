@@ -1,0 +1,49 @@
+{
+ "name": "Answered Prayers: the enchantment becomes the Angel, nothing is picked",
+ "notes": "\"If this enchantment isn't a creature, it becomes …\": \"it\" was read as the creature that entered.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Answered Prayers",
+   "as": "d"
+  },
+  {
+   "fire": "@d",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Answered Prayers",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature",
+      "Enchantment"
+     ]
+    },
+    "subtypes": {
+     "$includes": [
+      "Angel"
+     ]
+    },
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Bear"
+    ]
+   }
+  }
+ ]
+}

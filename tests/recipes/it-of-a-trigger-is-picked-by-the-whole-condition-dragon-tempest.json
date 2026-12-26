@@ -1,0 +1,50 @@
+{
+ "name": "Dragon Tempest: the creature that gains haste is one you control with flying",
+ "notes": "The pick knew only the condition's noun: every creature of either player was offered. CR 603.2: \"it\" is what the event was about.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "oa",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "ob",
+   "controller": "p2"
+  },
+  {
+   "add": "Dragon Tempest",
+   "as": "d"
+  },
+  {
+   "fire": "@d",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Dragon Tempest (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Serra Angel"
+   ]
+  }
+ ]
+}

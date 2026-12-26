@@ -351,6 +351,8 @@ function _restrictionState(tState, fs, t) {
     owner: src.owner || t.owner || 'player_0',
     power: src.power ?? t.printedPower ?? null,
     toughness: src.toughness ?? t.printedToughness ?? null,
+    // ("A creature you control with base power and toughness 2/2 attacks": Duskana, also when counters made it larger.)
+    basePower: src.basePower, baseToughness: src.baseToughness,
     abilities: src.abilities || t.printedAbilities || [],
     counters: src.counters || t.counters || {},
     manaValue: src.manaValue ?? t.manaValue ?? 0,

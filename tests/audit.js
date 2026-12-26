@@ -1070,6 +1070,12 @@ function interpretPhrase(phrase, env) {
       clauseTests.push((st, p) => { const v = statValue(st, p, stat); return v !== null && (dir === 'less' ? v <= num : v >= num); });
       tail = tail.slice(m[0].length); continue;
     }
+    // "With base power and toughness 2/2" (Duskana), "with base power 1" (Rapid Augmenter): what is printed, counters and pumps aside.
+    if ((m = tail.match(/^with base power (?:and toughness )?(\d+)(?:\/(\d+))?(?= |$)\s*/))) {
+      const [, bp, bt] = m;
+      clauseTests.push((st, p) => String(p.printedPower) === bp && (bt === undefined || String(p.printedToughness) === bt));
+      tail = tail.slice(m[0].length); continue;
+    }
     if ((m = tail.match(/^with (power|toughness|mana value) (\d+)\b\s*/))) {
       const [, stat, n] = m; const num = Number(n);
       clauseTests.push((st, p) => statValue(st, p, stat) === num);
@@ -1879,7 +1885,8 @@ function auditFired(ctx, u, id) {
       if (kws.includes('shroud') && !u.attachTo) continue;
       if (kws.includes('hexproof') && !u.attachTo && ctrlOf(st, p) !== sourceCtrl) continue;
       // (Quoted units and "attach … to it" only: protection from the source, the permanent with the ability.)
-      if (ctx.judgeProtection) {
+      // ("It gains haste" neither targets nor attaches: protection says nothing.)
+      if (ctx.judgeProtection && !u.pronounPick) {
         const prot = auditProtectedFrom(st, ctx.preStates.get(ctx.sourceId) || {});
         if (prot === null) { unjudged.push(p.id); continue; }
         if (prot) continue;
@@ -2944,6 +2951,7 @@ function newUnit(kind, index, label, text, cls) {
   if (cls.rules && cls.rules.length) u.rules = cls.rules;
   if (cls.attach) u.attach = cls.attach;
   if (cls.attachTo) u.attachTo = true;
+  if (cls.pronounPick) u.pronounPick = true;
   if (cls.attachOther) Object.assign(u, { attachOther: cls.attachOther, phrase: cls.attachOther.what.phrase, targetIndex: cls.attachOther.what.targetIndex });
   if (cls.attachMany) Object.assign(u, { attachMany: cls.attachMany, phrase: cls.attachMany.what.phrase, targetIndex: cls.attachMany.what.targetIndex });
   if (cls.attachPair) Object.assign(u, { attachPair: cls.attachPair, phrase: cls.attachPair.what + ' / ' + cls.attachPair.to, targetIndex: cls.attachPair.whatIdx,
@@ -2984,6 +2992,45 @@ function classifyAttachToPronoun(text, fullText, typeLine) {
   const mv = before.match(/\bcreature card (with mana value \d+ or less)\b/);
   return unit('nontoken creature you control' + (mv ? ' ' + mv[1] : ''));
 }
+/* ─── "Whenever a creature you control with flying enters, it gains haste" ───
+   (Dragon Tempest.) Nothing is targeted: "it" is the permanent the trigger's condition is about, and the site, which does not know which one that
+   was, offers a pick. The list must be what the whole condition allows: its controller, its keyword, its power, "nontoken", "enchanted"
+   (a list that knew only "creature" offered the opponent's as well). Read here from the condition, never from the parser. A creature that
+   attacks you is an opponent's (CR 508.1). Judged as "attach … to it" is, with witnesses of the named kind on both sides. Null when the condition is
+   about the card itself or what it is attached to, a creature that died, a card, a player or a spell, or when the text names a target. */
+const PRONOUN_PICK_RE = /(?:^|[.,] |\band )(?:(?:it|that (?:creature|permanent|token|vehicle|artifact)) (?:gets?|gains?|has|becomes?|loses?|is|can't|doesn't)\b|it's an? |double its (?:power|toughness)\b|you may have it (?:become|gain|get)\b)/;
+function classifyPronounPick(text, fullText) {
+  const lower = String(text || '').replace(/’/g, "'").replace(/["“][^"”]*["”]/g, 'QUOTED').toLowerCase();
+  if (/\btargets?\b|\bthis (?!turn|way|combat)[a-z]+ isn't\b|\bcreates?\b|\bcopy\b|\b(?:put|return|exile|sacrifice)\b[^.]*\b(?:card|battlefield|creature)\b|\breveal/.test(lower)) return null;
+  const at = PRONOUN_PICK_RE.exec(lower);
+  // ("You may have this card become … it gains equip {3}": the card itself. "Destroy it. It can't be regenerated": no state shows it.)
+  if (!at || /\bthis (?:card|creature|permanent|artifact) becomes?\b|\bcan't be regenerated\b/.test(lower)) return null;
+  const cond = String(fullText || '').replace(/’/g, "'").split('\n')[0].replace(/^[^"“{,.]*? — (?=when|as )/i, '').toLowerCase();
+  const put = /^whenever you put (?:one or more|an?) (?:[a-z0-9+/-]+ )?counters? on (an?|another) ([^,]+),/.exec(cond);
+  if (put) return { singular: true, phrase: put[2], excludeSource: put[1] === 'another', targetIndex: at.index, attachTo: true, pronounPick: true };
+  // ("Whenever a creature you control attacks alone": only one creature can be meant, so nothing is picked; the sweep judges the group.)
+  if (/ attacks (?:a player )?alone\b/.test(cond)) return null;
+  const m = /^whenever (an?|another) (.+?) (attacks|enters|blocks|becomes blocked|becomes the target|deals combat damage|deals damage|becomes tapped|becomes untapped|is turned face up|mutates|explores|gains|loses)\b([^,]*),/.exec(cond);
+  if (!m || /\b(?:card|spell|opponent|player|dies|or this|this creature|leaves|dealt|source)\b(?! controls?\b)/.test(m[2].replace(/an opponent controls/, ''))) return null;
+  if (/^(?:blocks|deals|becomes blocked)/.test(m[3]) && /\b(?:a|an|by|this) [a-z ]*creature\b/.test(m[4])) return null;   // (Two creatures.)
+  let phrase = m[2];
+  const that = phrase.match(/^(.+?)( you control| an opponent controls| you don't control)? that's ([a-z ]+)$/);
+  if (that) phrase = `${that[3]} ${that[1]}${that[2] || ''}`;
+  if (m[3] === 'attacks' && /^ you\b/.test(m[4]) && !/\bcontrols?\b/.test(phrase)) phrase = phrase.replace(/^([a-z' -]+?)(?= with |$)/, '$1 an opponent controls');
+  return { singular: true, phrase, excludeSource: m[1] === 'another', targetIndex: at.index, attachTo: true, pronounPick: true };
+}
+// One of each side that the words fit, where the board has none: a token, of that power, with that keyword.
+function pronounPickWitnesses(phrase, kind, mk) {
+  const size = /\bpower (\d+)\b/.exec(phrase), mv = /\bmana value (\d+)\b/.exec(phrase), kw = /\bwith ([a-z ]+?)(?= you | an opponent |$)/.exec(phrase);
+  const words = kw && KEYWORD_SET.has(kw[1]) ? kw[1][0].toUpperCase() + kw[1].slice(1) + (kw[1] === 'toxic' ? ' 1' : '') : '';
+  if (!size && !mv && !words && !/\btoken\b/.test(phrase)) return [];
+  return [['p1', 'your permanent the words fit'], ['p2', "opponent's permanent the words fit"]].map(([who, role]) => {
+    const w = mk('Audit Subject', kind, words, size ? size[1] : '2', who, role);
+    if (mv) w.card.cmc = +mv[1];
+    if (/\btoken\b/.test(phrase)) { w.card.layout = 'token'; w.card.type_line = 'Token ' + w.card.type_line; }
+    return w;
+  });
+}
 function addAttachToWitnesses(ctx, u) {
   const c1 = addTargetingWitnesses(ctx);
   const named = (u.fullText.match(/\b[A-Z][a-z]+\b/g) || []).filter(w => subtypeWords().has(w.toLowerCase()) && !/^(?:Equipment|Aura)$/.test(w));
@@ -2995,7 +3042,8 @@ function addAttachToWitnesses(ctx, u) {
   for (const w of [mk('Audit Entrant', kind, '', pt, 'p1', 'your creature of the named kind'),
     mk('Audit Entrant', kind, '', pt, 'p2', "opponent's creature of the named kind"),
     mk('Audit Rustproof', kind, 'Protection from artifacts', pt, 'p1', 'your creature with protection from artifacts'),
-    mk('Audit Rustproof', kind, 'Protection from artifacts', pt, 'p2', "opponent's creature with protection from artifacts")]) {
+    mk('Audit Rustproof', kind, 'Protection from artifacts', pt, 'p2', "opponent's creature with protection from artifacts"),
+    ...(u.pronounPick ? pronounPickWitnesses(u.phrase, kind, mk) : [])]) {
     const c = w.controller === 'p2' ? Battlefield.players[1].id : 'player_0';
     Battlefield.activePlayerId = c;
     const p = Battlefield.addPermanent(w.card, { suppressPrompt: true, controller: c, owner: c });
@@ -4034,10 +4082,8 @@ function pickModes(perm, modeIndices) {
     const counts = {};
     for (const mi of modeIndices) counts[mi] = (counts[mi] || 0) + 1;
     Battlefield.setModalModeCounts(perm.id, counts);
-    perm._unparseableCounts = {};
   } else {
     Battlefield.setModalModeSelections(perm.id, new Set(modeIndices));
-    perm._unparseableActive = new Set();
   }
   Battlefield.evaluate();
 }
@@ -5522,7 +5568,8 @@ function auditFace(card, faceIndex) {
       const text = stripReminder(plan.text);
       if (ROUNDTRIP && !classifyAttachMany(text, stripReminder(ab.fullText || ''), kind)) { run(newUnit(kind, ab.index, plan.label, text, {}), plan.fire); continue; }
       const cls = (kind === 'trigger' && classifyAttachToPronoun(text, stripReminder(ab.fullText || ''), typeLine))
-        || classifyAttachMany(text, stripReminder(ab.fullText || ''), kind) || classifyAttachOther(text, stripReminder(ab.fullText || ''), kind) || classifyUnitText(text);
+        || classifyAttachMany(text, stripReminder(ab.fullText || ''), kind) || classifyAttachOther(text, stripReminder(ab.fullText || ''), kind)
+        || (kind === 'trigger' && classifyPronounPick(text, stripReminder(ab.fullText || ''))) || classifyUnitText(text);
       attachAny(kind, ab.index, plan.label, text, cls, plan.fire, ab.fullText);
       if (!cls.singular && !cls.targets && !cls.playerGroup && !cls.attachPair && !cls.attachOther && !cls.attachMany && !cls.exchange && !cls.selfCopy && !cls.textChange) { if (cls.skip !== 'target-in-quote') skip(kind, ab.index, plan.label, text, cls.skip); continue; }
       if (cls.attach && !attachIsSource(cls.attach, kind, stripReminder(ab.fullText || ''), typeLine, rec.name, text)) { skip(kind, ab.index, plan.label, text, 'attach-not-the-source'); continue; }

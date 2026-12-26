@@ -750,6 +750,7 @@ const Battlefield = {
 
     // The trigger condition (before the first comma) gives the subject type: "it" becomes "target Cat", not "target creature" ("another Cat attacks").
     let triggerSubject = 'creature'; // safe default
+    let triggerWho = null;   // The same in all the condition's words ("creature you control with flying"), when it says more.
     let triggerHasAnother = false;
     let triggerSelfOrAnother = false;
     let triggerIsSelf = false; // true when condition starts with "this creature/this permanent/this card"
@@ -801,6 +802,7 @@ const Battlefield = {
         const aMatch = condText.match(/\ban?\s+((?:(?:nontoken|historic)\s+)?[A-Za-z]\w*)\s+(?:you\s+(?:control|own)\s+)?(?:attacks?|dies|enters|leaves|is\s+dealt|gains?|loses?)/i);
         if (aMatch) triggerSubject = aMatch[1];
       }
+      if (!triggerIsSelf && !triggerAttached) triggerWho = ((/\bplayer chooses an? ([^.,]+)\. It\b/i.exec(headLine) || [])[1]) || _triggerSubjectOf(condText);
       // "Whenever a player attacks, … that player chooses an attacking creature. It gets +2/+0" (Mirkwood Trapper): never a player.
       if (/^(?:player|opponent)s?$/i.test(triggerSubject)) triggerSubject = 'creature';
     }
@@ -943,7 +945,7 @@ const Battlefield = {
     // "Whenever you put one or more counters on a creature, until end of turn, that creature can't be blocked by …" (Rikku): picked too.
     else if (kind === 'trigger' && !triggerIsSelf && !triggerAttached) {
       parsedEffectText = parsedEffectText.replace(/\bthat creature (?=(?:can't|doesn't|must)\b)/gi, (m, at, whole) =>
-        targetFor(whole, at, 'creature') || /\b(?:creates?|target)\b/i.test(whole.slice(0, at)) ? m : (didItConversion = true, guessTarget(triggerSubject) + ' '));
+        targetFor(whole, at, 'creature') || /\b(?:creates?|target)\b/i.test(whole.slice(0, at)) ? m : (didItConversion = true, guessTarget(triggerWho || triggerSubject) + ' '));
     }
     // "Whenever an Aura you control becomes attached to a nonland permanent an opponent controls with mana value less than or equal to that
     // Aura's mana value, gain control of that permanent …" (Eriette, the Beguiler): picked from the permanents such an Aura is on.
@@ -984,7 +986,7 @@ const Battlefield = {
               const real = targetFor(soFar, sentenceStart + offset);
               if (real) return `${real} is ${rest}`;
               didItConversion = true;
-              return `${!named ? guessTarget(triggerSubject) : namedOneOfSeveral ? guessTarget(named[1].toLowerCase()) : 'target ' + named[1].toLowerCase()} is ${rest}`;
+              return `${!named ? guessTarget(triggerWho || triggerSubject) : namedOneOfSeveral ? guessTarget(named[1].toLowerCase()) : 'target ' + named[1].toLowerCase()} is ${rest}`;
             });
         }).join(' ');
       }
@@ -1007,7 +1009,7 @@ const Battlefield = {
     if (/\bdouble\s+its\s+(?:power|toughness)\b/i.test(parsedEffectText)) {
       const attached = kind === 'trigger' && fullText
         ? fullText.match(/\b(?:when(?:ever)?)\s+((?:equipped|enchanted|fortified)\s+\w+)\b/i) : null;
-      const owner = attached ? attached[1].toLowerCase() : guessTarget(triggerSubject);
+      const owner = attached ? attached[1].toLowerCase() : guessTarget(triggerWho || triggerSubject);
       parsedEffectText = parsedEffectText.replace(/\bdouble\s+its\s+(power|toughness)\b/gi, `double ${owner}'s $1`);
       if (!attached) didItConversion = true;
     }
@@ -1026,6 +1028,8 @@ const Battlefield = {
     const pronounSubject = (noun) => (match, verb, offset, whole) => {
       // "Create a 1/1 green Splinter creature token. It has flying …" (Splintering Wind): the token, which the site does not create; left as written.
       if (/\bcreates?\b[^.]*\btokens?\b[^.]*\.\s*$/i.test(whole.slice(0, offset))) return match;
+      // ("… this creature become a copy of another target creature, except it has this ability", Protean Thaumaturge: the copy, parseCopyExceptions.)
+      if (/\ba copy of [^.]*,? except (?:[^."]*\b(?:and|,) )?$/i.test(whole.slice(0, offset))) return match;
       const real = targetFor(whole, offset, noun);
       // (The attached permanent: "Whenever enchanted creature becomes blocked, it gets +4/+0" — Bestial Fury; "… the creature gets +2/+2" — Slab Hammer.)
       if (!real && triggerAttached && (!noun || triggerAttached.endsWith(' ' + noun))) return `${triggerAttached} ${verb}`;
@@ -1036,11 +1040,11 @@ const Battlefield = {
       if (!real && !yours && triggerAlone) return `${triggerAlone} ${verb}`;
       if (!real) didItConversion = true;
       if (yours) pickForPutCard = true;
-      return `${real || guessTarget(yours && noun ? noun : triggerSubject) + yours} ${verb}`;
+      return `${real || guessTarget(yours ? noun || triggerSubject : triggerWho || triggerSubject) + yours} ${verb}`;
     };
     // "Whenever this creature attacks, switch its power and toughness" (Valakut Fireboar): "its" is the source or the object the trigger is about.
     if (kind === 'trigger' && !_effectTextHadExplicitTarget && /\bswitch\s+its\s+(?:power|toughness)\b/i.test(parsedEffectText)) {
-      const owner = triggerIsSelf ? 'this creature' : guessTarget(triggerSubject);
+      const owner = triggerIsSelf ? 'this creature' : guessTarget(triggerWho || triggerSubject);
       parsedEffectText = parsedEffectText.replace(/\bswitch\s+its\s+(?=power|toughness)/gi, (m) => `${m[0]}witch ${owner}'s `);
       if (!triggerIsSelf) didItConversion = true;
     }
@@ -1059,6 +1063,8 @@ const Battlefield = {
       // "Whenever enchanted creature attacks, … it can't be blocked this turn" (Writ of Passage), "… it doesn't untap …" (Stitcher's Graft): the attached one.
       if (triggerAttached) parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s)\bit\s+(can't|doesn't|must)\b/gi,
         (m, verb, offset, whole) => targetFor(whole, offset, null) ? m : `${triggerAttached} ${verb}`);
+      // "Whenever a creature you control with reach attacks, untap it and it can't be blocked by creatures with greater power this combat" (Tadeas).
+      else if (kind === 'trigger' && triggerWho && !triggerIsSelf) parsedEffectText = parsedEffectText.replace(/(?<!\bturn\s)\bit\s+(can't|doesn't|must)\b/gi, pronounSubject(null));
       const afterSubjects = parsedEffectText;
       // (Not in a quoted ability, whose "its" is its own: The Pride of Hull Clade.)
       parsedEffectText = parsedEffectText.replace(/"[^"]*"|\bits\s+(power|toughness)\b/gi, (m, stat) => stat ? `that creature's ${stat}` : m);
@@ -1075,6 +1081,10 @@ const Battlefield = {
         });
       parsedEffectText = parsedEffectText.replace(/\bthat\s+creature\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, pronounSubject('creature'));
       parsedEffectText = parsedEffectText.replace(/\bthat\s+permanent\s+(get[s]?|gain[s]?|ha[s]|have|is|becomes?|loses?)\b/gi, pronounSubject('permanent'));
+      // "Whenever a Vehicle you control attacks, … That Vehicle gains first strike" (Kitsune Ace): by the kind the trigger names.
+      if (kind === 'trigger' && !triggerIsSelf && !triggerAttached && /^[A-Za-z][\w'-]*$/.test(triggerSubject) && !/^(?:creature|permanent|player|opponent|land)$/i.test(triggerSubject)) {
+        parsedEffectText = parsedEffectText.replace(new RegExp(`\\bthat\\s+${triggerSubject}\\s+(gets?|gains?|has|is|becomes?|loses?)\\b`, 'gi'), pronounSubject(null));
+      }
     }
     // "… for as long as it has a divinity counter on it" (Bant): a target of several colours or types written out for "it" has commas, at
     // which the duration's words would stop.

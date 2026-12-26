@@ -1,0 +1,51 @@
+{
+ "name": "Barbed Foliage: a creature that attacks you is an opponent's",
+ "notes": "CR 508.1: you don't attack yourself.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "oa",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "ob",
+   "controller": "p2"
+  },
+  {
+   "add": "Barbed Foliage",
+   "as": "d"
+  },
+  {
+   "fire": "@d",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Barbed Foliage (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Serra Angel"
+   ]
+  }
+ ]
+}

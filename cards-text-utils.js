@@ -1798,6 +1798,9 @@ const GROUP_QUALITIES = [
     const alts = m[2].split(/,? or an? |, an? /).map(a => buildAppliesToFromText(a).fn);
     return (...args) => alts.some(fn => fn && fn(...args));
   }, 1],
+  // "Creature you control that's enchanted" (Beastmaster's Magemark), "… that's enchanted or equipped" (Reyav, Master Smith).
+  [/^(.+?) (?:that's|that is|that are) (enchanted|equipped)(?: or (enchanted|equipped))?$/, (m) => (st) =>
+    [m[2], m[3]].some(w => w && (st.traits || []).includes(w === 'enchanted' ? 'Enchanted' : 'Equipped')), 1],
   [/^goaded and\/or suspected (.+)$/, () => (st) => (st.traits || []).some(t => /^(?:goaded|suspected)\b/i.test(t)), 1],
   // "Creature or planeswalker an opponent controls that's red or white" (Flourishing Grapple).
   [/^(.+?) (?:that's|that is|that are) ((?:white|blue|black|red|green)(?:,? (?:and\/or|or) (?:white|blue|black|red|green))?|colorless|multicolored)$/, (m) => {
