@@ -1,0 +1,44 @@
+{
+ "name": "Rune of Flight on Colossus Hammer — equipped after the Rune",
+ "notes": "What the Rune gives the Equipment to give comes with the later of the two timestamps (CR 613.7a), after the Hammer's own \"loses flying\".",
+ "steps": [
+  {
+   "add": "Colossus Hammer",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Rune of Flight",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 12,
+    "toughness": 12,
+    "abilities": [
+     "Flying"
+    ]
+   }
+  }
+ ]
+}

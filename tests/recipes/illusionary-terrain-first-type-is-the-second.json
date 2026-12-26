@@ -1,0 +1,44 @@
+{
+ "name": "Illusionary Terrain — basic lands of the first type are the second",
+ "notes": "Two basic land types are chosen as it enters; a nonbasic land stays as it is.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "a"
+  },
+  {
+   "add": "Tropical Island",
+   "as": "d"
+  },
+  {
+   "add": "Illusionary Terrain",
+   "as": "t"
+  },
+  {
+   "call": [
+    "setChosenOption",
+    "@t",
+    "Forest to Island"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Tropical Island",
+   "final": {
+    "subtypes": [
+     "Forest",
+     "Island"
+    ]
+   }
+  }
+ ]
+}

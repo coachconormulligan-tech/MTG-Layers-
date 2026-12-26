@@ -875,6 +875,13 @@ function _normalizeWhereXIs(text) {
   // "+X/+Y, where X is half the number of Forests you control, rounded down, and Y is half …, rounded up" (Aspect of Wolf): one boost for each.
   text = text.replace(/^([^\n."]+? gets?) \+X\/\+Y, where X is ([^\n."]+?), and Y is ([^\n."]+?)\.?$/gim,
     (m, who, x, y) => (_isAmount(x) && _isAmount(y) ? `${who} +X/+0, where X is ${x}. ${who} +0/+X, where X is ${y}.` : m));
+  // "-X/-Y. If that creature is attacking, X is the number of snow lands defending player controls. Otherwise, X is the number of snow lands
+  // its controller controls. Y is equal to X or to enchanted creature's toughness minus 1, whichever is smaller." (Snowblind): one count of
+  // one player's lands; what is left of the toughness is said on the effect (_finalizeEffects).
+  text = text.replace(/^(enchanted creature gets) -X\/-Y\. If that creature is attacking, X is the number of ([a-z ]+?)s defending player controls\. Otherwise, X is the number of \2s its controller controls\. Y is equal to X or to enchanted creature's toughness minus 1, whichever is smaller\.?$/gim,
+    '$1 -1/-1 for each $2 the player it attacks or its controller controls.');
+  // "Except for creatures named Akron Legionnaire and artifact creatures, creatures you control can't attack."
+  text = text.replace(/^Except for creatures named ([^\n",]+?) and (\w+) creatures, creatures you control (can't [^\n.]+)\.?$/gim, 'Non$2 creatures you control not named $1 $3.');
   // Any other amount the board gives (_computeAmount): "the greatest power among creatures you control" (Overwhelming Stampede), "your life
   // total" (Death's Shadow), "twice the number of Gates you control", "its mana value" (Kry Shield); not "its power" and "this creature's
   // power" (charBoostRegex). In a quote only for "This creature gets …", which its bearer's state is read for.
@@ -3725,6 +3732,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "in addition to" covers colors → ADD; covers only types → SET.
       const colorEffectType = additionCoversColors ? EFFECT_TYPE.ADD_COLOR : EFFECT_TYPE.SET_COLOR;
       pushEff('5', colorEffectType, { colors: addedColors }, _ctx, `${filterText} become ${addedColors.join(', ')}. ${desc}`);
+    } else if (/\bcolorless\b/i.test(becomesText) && !additionCoversColors) {
+      // ("It … becomes a colorless artifact in addition to its other types": its other types, not its other colors. Xathrid Gorgon)
+      pushEff('5', EFFECT_TYPE.SET_COLOR, { colors: [] }, _ctx, `${filterText} become colorless. ${desc}`);
     }
 
     if (parsed.gainsAllLandTypes) {
@@ -5409,14 +5419,16 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Single-characteristic CDA: "[self]'s power|toughness is equal to the number of [thing]" sets only that characteristic
   // (Namor the Sub-Mariner, Dragonfly Swarm; "equal to 1 plus the number of …": Nighthawk Scavenger, Haunting Apparition).
   // The possessive subject ("this card's" / "its") tells it from the symmetric power-and-toughness forms.
-  const cdaSingleCharRegex = /(?:^|\.|\n)\s*(?:this (?:card|creature)'s|its)\s+(power|toughness)\s+(?:is|are)\s+equal\s+to\s+(?:(\w+)\s+plus\s+)?(?:the\s+)?(?:number|total number|amount)\s+of\s+([^.]+?)(?:\.|$)/gmi;
+  const cdaSingleCharRegex = /(?:^|\.|\n|\bthis (?:card|creature) gains ")\s*(?:this (?:card|creature)'s|its)\s+(?:base\s+)?(power|toughness)\s+(?:is|are)\s+equal\s+to\s+(?:(\w+)\s+plus\s+)?(?:the\s+)?(?:number|total number|amount)\s+of\s+([^.]+?)(?:\.|$)/gmi;
   let cdaSingleCharMatch;
   while ((cdaSingleCharMatch = cdaSingleCharRegex.exec(oracle)) !== null) {
     if (_cdaIsQuoted(cdaSingleCharMatch.index)) continue;
+    // ('Until end of turn, Ms. Marvel gains "Ms. Marvel's base power is equal to the number of cards in your hand."': once that is fired; 7b, _cdaPush.)
+    if (cdaSingleCharMatch[0].includes('"') && (_isInTriggeredSentence(cdaSingleCharMatch.index) || _isInActivatedEffect(cdaSingleCharMatch.index))) continue;
     const whichChar = cdaSingleCharMatch[1].toLowerCase();
     const _scBaseRaw = (cdaSingleCharMatch[2] || '').toLowerCase();
     const _scBase = !_scBaseRaw ? 0 : WORD_TO_NUM[_scBaseRaw] !== undefined ? WORD_TO_NUM[_scBaseRaw] : (parseInt(_scBaseRaw, 10) || 0);
-    let countTarget = cdaSingleCharMatch[3].trim().replace(/\.$/, '');
+    let countTarget = cdaSingleCharMatch[3].trim().replace(/[."]+$/, '');
     // Skip the asymmetric Tarmogoyf forms ("...and its toughness/power is that plus N") handled above.
     if (/\band\s+its\s+(?:power|toughness)\b/i.test(countTarget)) continue;
     const _coLower = countTarget.toLowerCase();
@@ -5425,11 +5437,11 @@ function parseCardEffects(permanent, card, opts = {}) {
     const isGraveyard = _coIsExile || _coIsGrave;
     const _charParams = whichChar === 'toughness' ? { toughnessOnly: true } : { powerOnly: true };
     // "you control" stays in forEachDesc so _computeForEachCount filters by controller.
-    _cdaPush(cdaSingleCharMatch.index, '7a', EFFECT_TYPE.CDA_PT,
+    _cdaPush(cdaSingleCharMatch.index + cdaSingleCharMatch[0].indexOf('"') + 1, '7a', EFFECT_TYPE.CDA_PT,
       { ..._charParams, userAdjustable: isGraveyard || _isByHandCount(countTarget), isGraveyardCount: _coIsGrave, isExileCount: _coIsExile, forEachDesc: countTarget, compute: null,
         ...(_scBase ? { cdaBaseValue: _scBase } : {}) },
       _cdaSelfCtx,
-      `${whichChar === 'toughness' ? 'Toughness' : 'Power'} equal to ${_scBase ? _scBase + ' plus ' : ''}the number of ${countTarget}.`);
+      `${whichChar === 'toughness' ? 'Toughness' : 'Power'} equal to ${_scBase ? _scBase + ' plus ' : ''}the number of ${countTarget.replace(/"$/, '')}.`);
   }
 
   // Single-characteristic CDA by a greatest value: "[self]'s power is equal to the greatest mana value among creatures you
@@ -7098,6 +7110,14 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (traitStateCond) eff.asLongAsCondition = traitStateCond;
       continue;
     }
+    // "Target creature an opponent controls is goaded" (Immortal Obligation, as _nameTheCardPut says it): that one, not every such creature.
+    const pickedOne = (permanent.isSpell || permanent.isManualEffect) && /^target\s/i.test(filterText) && buildAppliesToFromText(filterText);
+    if (pickedOne && pickedOne.isSpellTarget) {
+      const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: traitName, isTrait: true, traitOnly: true },
+        { appliesTo: null, scope: 'targeted', selfTarget: false }, traitStateDesc, { _oraclePos: traitStatePos, targetRestriction: pickedOne.fn || null, _pronounTarget: true });
+      if (traitStateCond) eff.asLongAsCondition = traitStateCond;
+      continue;
+    }
     // "Creatures your opponents control with power less than Baeloth Barrityl's power are goaded": measured against the source.
     const vsSource = _sourceComparedSubject(filterText, permanent);
     const { fn, desc: filterDesc } = vsSource || buildAppliesToFromText(filterText);
@@ -8125,6 +8145,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         else if (/^that player$/.test(who) && /\bchoose another player\.\s*$/i.test(oracle.slice(lineStart + 1, gcMatch.index).replace(/that player\s*$/i, ''))) {
           permanent._chosenPlayerNotYou = 'another player';
         }
+        // "At the beginning of each opponent's upkeep, you may have that player gain control of Slicer": one of your opponents.
+        else if (/\bthat player$/.test(who) && /^[^,]*\b(?:each opponent's|an opponent)\b[^,]*,/i.test(permanent.abilityFullText || '')) permanent._chosenPlayerNotYou = 'an opponent';
         // On a modal spell the rule stays with its own mode's effect (Rules of Acquisition).
         if (objYouControl && !_isModalSpell) permanent._youControlRequired = true;
         const eff = pushEff('2', EFFECT_TYPE.CONTROL,

@@ -1,0 +1,57 @@
+{
+ "name": "Snowblind — the creature keeps a toughness of 1",
+ "notes": "-X/-Y with X the snow lands of its controller, and Y no more than its toughness minus 1.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Snow-Covered Forest",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Snow-Covered Forest",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Snow-Covered Forest",
+   "as": "c",
+   "controller": "p2"
+  },
+  {
+   "add": "Snow-Covered Forest",
+   "as": "d",
+   "controller": "p2"
+  },
+  {
+   "add": "Snowblind",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": -1,
+    "toughness": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Slicer, Hired Muscle — only an opponent gains control",
+ "notes": "\"At the beginning of each opponent's upkeep, you may have that player gain control\": you are not in the list.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Slicer, Hired Muscle",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Slicer, Hired Muscle (trigger)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2"
+   ]
+  }
+ ]
+}

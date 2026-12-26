@@ -759,6 +759,8 @@ function applyEffect(state, effect, context) {
           // ("+X/+1, where X is the number of artifacts you control": Cranial Ram.)
           if (P.fixedPart) { modPow += P.fixedPart[0]; modTou += P.fixedPart[1]; }
         }
+        // "Y is equal to X or to enchanted creature's toughness minus 1, whichever is smaller" (Snowblind).
+        if (P.toughnessLeft !== undefined) modTou = -Math.min(-modTou, Math.max(0, state.toughness - P.toughnessLeft));
         // (Once for each permanent that has the granted ability: _grantCarrierCount.)
         if (effect._applyCount && effect._allStates) { const times = effect._applyCount(state, effect._allStates); modPow *= times; modTou *= times; }
         state.power += modPow;

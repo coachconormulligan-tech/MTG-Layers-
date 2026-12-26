@@ -1,0 +1,48 @@
+{
+ "name": "Xathrid Gorgon — becomes a colorless artifact",
+ "notes": "\"Becomes a colorless artifact in addition to its other types\" takes the colors away too.",
+ "steps": [
+  {
+   "add": "Xathrid Gorgon",
+   "as": "x"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@x",
+   "activated": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "petrification",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "colors": [],
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Creature"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "name": "Infinite Reflection — a creature that enters later is a copy",
+ "notes": "It entered as the copy (CR 614.12) and stays it when the Aura is gone.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "h"
+  },
+  {
+   "add": "Infinite Reflection",
+   "as": "r"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@h"
+   ]
+  },
+  {
+   "add": "Air Elemental",
+   "as": "e"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@r"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

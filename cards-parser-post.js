@@ -54,7 +54,10 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
   const ts = permanent.timestamp;
   const cardName = permanent.name;
   const toAdd = [];
+  let grantedFrom = 0, grantedBy = null;
+  const tag = () => { for (; grantedFrom < toAdd.length; grantedFrom++) toAdd[grantedFrom]._grantedBy = grantedBy; };
   for (const eff of effects) {
+    tag(); grantedBy = eff;
     // (A rule kept as a trait, "Can block creatures with shadow as though they didn't have shadow", is no ability: Aether Web.)
     if (eff.type !== EFFECT_TYPE.ADD_ABILITY || (eff.params && eff.params.traitOnly)) continue;
     const abilityText = (eff.params && eff.params.ability) || '';
@@ -231,7 +234,17 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
       }
     }
   }
+  tag();
   effects.push(...toAdd);
+}
+/* A static ability one permanent was given counts from when the ability was given or from that permanent's own timestamp, whichever is later (CR
+   613.7a): Colossus Hammer with Rune of Flight on it, then equipped, gets a new timestamp (613.7e), and what the Rune gave it comes after its own
+   "loses flying". `effects` are the working copies of one evaluation. */
+function _placeGranted(effects, permById) {
+  for (const e of effects) {
+    const bearer = e._grantedBy && e._grantedBy.scope === 'targeted' && e._grantedBy.targetId !== e.sourceId && permById.get(e._grantedBy.targetId);
+    if (bearer && bearer.timestamp > e.timestamp) { e.timestamp = bearer.timestamp; e._afterOwn = true; }
+  }
 }
 
 /* Simple keyword list parser for _parseGrantedGlobalAbilities. */
@@ -319,6 +332,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   // sentence's, not the granted ability's.
   for (const e of effects) {
     const p = e.params;
+    if (e.type === EFFECT_TYPE.MODIFY_PT && /minus 1, whichever is smaller/.test(_oracle)) p.toughnessLeft = 1;
     if (/ring-bearing/i.test(e.desc || '')) e.desc = e.desc.replace(/ring-bearing permanents you control/gi, 'Your Ring-bearer');
     if (e.type === EFFECT_TYPE.ADD_ABILITY && /[a-z\d)],$/i.test(p.ability || '')) p.ability = p.ability.replace(/,$/, '.');
     // ("Protection From White", where every word of a keyword was given a capital.)

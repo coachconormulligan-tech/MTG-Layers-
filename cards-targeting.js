@@ -16,7 +16,7 @@ function getEffectInfo(permId, finalState) {
   // A copy-source picker only where the source picks what it copies; "<target> becomes a copy
   // of this creature" (The Flood of Mars) takes an ordinary target instead.
   // A mass copy whose source is a linked card (Deceiver of Form) has the "Linked card" button.
-  const copyEff = effs.find(e => e.type === EFFECT_TYPE.COPY && !(e.params && (e.params.copiesAbilitySource || e.params.copyFromLinkedCard)));
+  const copyEff = effs.find(e => e.type === EFFECT_TYPE.COPY && !(e.params && (e.params.copiesAbilitySource || e.params.copyFromLinkedCard || e.params.copyFromExiledCard || e.params.noPick)));
   // If this permanent has a text-change effect, the text-change modal handles
   // targeting for ALL targeted effects from the same source (via setTextChangeConfig
   // propagation). So suppress the generic target dropdown entirely for such sources.

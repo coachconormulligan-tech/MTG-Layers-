@@ -1,0 +1,41 @@
+{
+ "name": "Dermotaxi — a copy of the exiled card, not of a creature on the battlefield",
+ "notes": "It lists no creatures of the battlefield, and once a card is imprinted it is that creature and a Vehicle artifact.",
+ "steps": [
+  {
+   "add": "Dermotaxi",
+   "as": "d"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "call": [
+    "addToExile",
+    "card:Air Elemental"
+   ]
+  },
+  {
+   "call": [
+    "setExileTag",
+    "exile_1",
+    "@d"
+   ]
+  },
+  {
+   "fire": "@d",
+   "activated": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Dermotaxi",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

@@ -364,7 +364,10 @@ Object.assign(Battlefield, {
     // (It never was that card: CR 717.2b is of one that was.)
     if (rec.entered) { delete perm.classLevel; delete perm.roomLocked; }
     if (rec.loyal) this._setLoyalty(perm, 0);
-    if (!own.length) {
+    // (Nor has it the ones set aside once it is face down, CR 708.2: Ixidor under a Mirrorweave got its own +1/+1 back.)
+    if (!own.length && perm.isFaceDown) {
+      for (const k of Object.keys(perm)) if (_isCopyFlag(k)) delete perm[k];
+    } else if (!own.length) {
       for (const k of Object.keys(perm)) if (_isCopyFlag(k)) delete perm[k];
       Object.assign(perm, rec.flags, rec.picks);
       for (const e of rec.printed) {

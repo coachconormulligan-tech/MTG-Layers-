@@ -1801,6 +1801,9 @@ const GROUP_QUALITIES = [
   // "Creature you control that's enchanted" (Beastmaster's Magemark), "… that's enchanted or equipped" (Reyav, Master Smith).
   [/^(.+?) (?:that's|that is|that are) (enchanted|equipped)(?: or (enchanted|equipped))?$/, (m) => (st) =>
     [m[2], m[3]].some(w => w && (st.traits || []).includes(w === 'enchanted' ? 'Enchanted' : 'Equipped')), 1],
+  // "A saddled creature you control attacks" (Jandor, Fortuned Traveler), "a creature you control with power equal to its toughness" (Master Symmetrist).
+  [/^saddled ((?:creature|mount|permanent)s?\b.*)$/, () => (st) => (st.traits || []).includes('Saddled'), 1],
+  [/^(.+?) with power equal to (?:its|their|that creature's) toughness$/, () => (st) => (st.types || []).includes('Creature') && st.power === st.toughness, 1],
   [/^goaded and\/or suspected (.+)$/, () => (st) => (st.traits || []).some(t => /^(?:goaded|suspected)\b/i.test(t)), 1],
   // "Creature or planeswalker an opponent controls that's red or white" (Flourishing Grapple).
   [/^(.+?) (?:that's|that is|that are) ((?:white|blue|black|red|green)(?:,? (?:and\/or|or) (?:white|blue|black|red|green))?|colorless|multicolored)$/, (m) => {
@@ -3195,6 +3198,33 @@ function _readBoardCondition(words, sourcePermId) {
     owner: src.owner, controller: src.controller || src.owner, printedTypes: [], printedSupertypes: [], printedSubtypes: [], printedAbilities: [], printedColors: [],
     oracleText: '', counters: {} }, { name: src.name, type_line: '', oracle_text: '' });
 }
+/* The "if" of a combat trigger, read off the combat on the board: true, false, or null where no combat says it, or the creatures it may be about
+   disagree. "That player" is the player attacked, "that creature" the one this creature blocks:
+     "Whenever a creature you control attacks a player, if no other creatures are attacking that player" (Jin Sakai)
+     "Whenever a creature attacks one of your opponents, if that player is the monarch" (M'Baku)
+     "Whenever this creature attacks a player, if no opponent has more life than that player" (Agent of the Shadow Thieves)
+     "Whenever this creature blocks a creature, if at least one other Wall creature is blocking that creature and no non-Wall creatures are …" */
+function _combatIf(line, words, sourcePermId, states) {
+  const own = states.get(sourcePermId), you = own && own.controller;
+  const walls = /^at least one other ([\w'-]+) creature is blocking that creature and no non-\1 creatures are blocking that creature$/i.exec(words);
+  if (walls) {
+    if (!own || !(own.traits || []).includes('Blocking') || !own.blockingId) return null;
+    const with_ = [...states].filter(([id, st]) => id !== sourcePermId && (st.traits || []).includes('Blocking') && st.blockingId === own.blockingId);
+    return with_.length > 0 && with_.every(([, st]) => (st.subtypes || []).some(s => s.toLowerCase() === walls[1].toLowerCase()));
+  }
+  const who = /^when(?:ever)? (this creature|(?:a|another) creature( you control)?) attacks (a player|one of your opponents|an opponent),/i.exec(line);
+  const test = /^no other creatures are attacking that player$/i.test(words) ? (at, id) => ![...states].some(([o, st]) => o !== id && (st.traits || []).includes('Attacking') && _attackedPlayerId(st) === at)
+    : /^that player is the monarch$/i.test(words) ? (at) => (Battlefield.players || []).some(p => p.id === at && p.gameState && p.gameState.isMonarch)
+    : /^no opponent has more life than that player$/i.test(words) ? (at) => {
+      const life = (p) => { const n = parseInt((p && p.gameState || {}).currentLife, 10); return isNaN(n) ? 20 : n; };
+      return !(Battlefield.players || []).some(p => p.id !== you && life(p) > life(Battlefield.players.find(q => q.id === at)));
+    } : null;
+  if (!who || !test) return null;
+  const self = /^this/i.test(who[1]);
+  const said = [...states].filter(([id, st]) => (st.traits || []).includes('Attacking') && (self ? id === sourcePermId : !who[2] || st.controller === you))
+    .map(([id, st]) => [_attackedPlayerId(st), id]).filter(([at]) => at && (/^a player$/i.test(who[3]) || at !== you)).map(([at, id]) => test(at, id));
+  return said.length && said.every(v => v === said[0]) ? said[0] : null;
+}
 /* What a trigger's "if" says now: { words, holds: true | false | null }, null when the board does not show it (the fired ability then asks);
    or null when the trigger has none. "It" is the permanent the trigger is about: the source, what the source is attached to, or another
    permanent, which only the player knows. */
@@ -3212,6 +3242,8 @@ function triggerIf(sourcePermId, fullText, states) {
   if (/^(?:it(?:'s| is)|this \w+ is) (?:in the command zone or )?on the battlefield$/i.test(words)) return { words, holds: true };
   // (Turf War: the pick offers only the lands with the counter.)
   if (/^that player controls one or more \w+ with [\w-]+ counters on them$/i.test(words) && /\bgains control of one of those\b/i.test(clause.rest)) return { words, holds: true };
+  const inCombat = _combatIf(line, words, sourcePermId, states);
+  if (inCombat !== null) return { words, holds: inCombat };
   // Another object, or a player named before: only who fires it knows which.
   if (/\b(?:they|their|them|that (?:player|creature|permanent|land|artifact|spell|card|ability))\b/i.test(words)
     || (about === 'other' && /\b(?:it|its|it's|he|she|his|her|he's|she's)\b/i.test(words))) return { words, holds: null };

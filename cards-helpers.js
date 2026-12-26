@@ -1281,6 +1281,10 @@ function _nameTheCardPut(text, perm, fullText, printed) {
     const who = !/\bcards?\b/i.test(what) ? what : pick(each ? 'any number of other target creatures you control' : 'another target creature you control');
     return `${/\bcards?\b/i.test(what) ? '' : `Gain control of ${what}. `}${who.charAt(0).toUpperCase() + who.slice(1)} become${each ? '' : 's'} ${/^[aeiou]/i.test(its[1]) ? 'an' : 'a'} ${its[1]}. ${who.charAt(0).toUpperCase() + who.slice(1)} ${each ? `are ${its[2]}s in addition to their` : `is an ${its[2]} in addition to its`} other types.`;
   });
+  // "Return target creature card from an opponent's graveyard to the battlefield under their control …. For as long as that creature has a duty
+  // counter on it, it is goaded, …" (Immortal Obligation): a creature of theirs, and no target any more.
+  text = text.replace(/(\breturn target (\w+) card from an opponent's graveyard to the battlefield under their control\b[^."]*\. For as long as that \2 has an? \w+ counter on it, )it (?=is\b|has\b|gains\b|can't\b)/i,
+    (_, head, noun) => `${head}${pick(`target ${noun} an opponent controls`)} `);
   text = text.replace(/(\bIt's an? [^."]* in addition to its other types and )has no abilities\b/i, '$1loses all abilities');   // (Xu-Ifit.)
   return text.replace(/\b((?:return|put) (?:that card|target creature card in a graveyard that was milled this turn) (?:on)?to the battlefield\b[^."]*)\. It's (an? (?![^."]*\bin addition to\b))/gi,
     (_, moved, a) => `${moved}. ${pick(`Another target ${kindOf(/that card/i.test(moved) ? 'that card' : 'creature card').replace(/^non\w+ /, '')}`)}${_enteredUnderYourControl(moved) ? ' you control' : ''} becomes ${a}`);

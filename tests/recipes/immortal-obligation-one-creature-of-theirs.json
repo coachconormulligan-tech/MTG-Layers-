@@ -1,0 +1,81 @@
+{
+ "name": "Immortal Obligation — the creature that came back is theirs",
+ "notes": "A creature an opponent controls, hexproof or not, as it is no target any more; it alone is goaded.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Druid Class",
+   "as": "m",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Slippery Bogle",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Immortal Obligation",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "duty",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "duty",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Immortal Obligation"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Slippery Bogle"
+   ]
+  },
+  {
+   "perm": "Slippery Bogle",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack",
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  }
+ ]
+}

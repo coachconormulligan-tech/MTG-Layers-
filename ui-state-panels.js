@@ -144,7 +144,7 @@ const PLAYER_COUNTER_STATS = { poisonCounters: 'poison', experienceCounters: 'ex
 function _adjustGameStat(key, delta) {
   if (delta > 0 && PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key])) return;
   const gs = Battlefield.gameState;
-  gs[key] = Math.max(0, (gs[key] || 0) + delta);
+  gs[key] = Math.max(0, (Number(gs[key]) || 0) + delta);
   _gsCommit();
 }
 
@@ -209,12 +209,6 @@ function toggleMaxSpeed() {
   _gsCommit();
 }
 
-function toggleCompletedDungeon() {
-  const gs = Battlefield.gameState;
-  gs.hasCompletedDungeon = !gs.hasCompletedDungeon;
-  _gsCommit();
-}
-
 function renderGameStatePanel() {
   const panel = document.getElementById('game-state-panel');
   if (!panel) return;
@@ -225,7 +219,7 @@ function renderGameStatePanel() {
     return stop ? `Can't get ${stop.kind === 'all' ? '' : stop.kind + ' '}counters: ${stop.by}.` : '';
   };
   const row = (label, control) => `<div class="gs-row"><span class="gs-label">${label}</span>${control}</div>`;
-  const stat = (label, key) => row(label, _stepHtml(gs[key] || 0, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, stopText(key)));
+  const stat = (label, key) => row(label, _stepHtml(Number(gs[key]) || 0, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, stopText(key)));
   const yesNo = (label, active, fn) => row(label, `<button class="gs-turn-toggle ${active ? 'active' : ''}" onclick="${fn}()" aria-pressed="${!!active}">${active ? 'Yes' : 'No'}</button>`);
 
   drawInto(panel, yesNo('Your turn', gs.isYourTurn, 'toggleYourTurn')
@@ -237,7 +231,7 @@ function renderGameStatePanel() {
     + yesNo("City's blessing", gs.hasCityBlessing, 'toggleCityBlessing')
     + yesNo('Enduring story', gs.hasEnduringStory, 'toggleEnduringStory')
     + yesNo('Max speed', gs.hasMaxSpeed, 'toggleMaxSpeed')
-    + yesNo('Completed a dungeon', gs.hasCompletedDungeon, 'toggleCompletedDungeon')
+    + stat('Dungeons completed', 'hasCompletedDungeon')
     + row('Tempted by the Ring', _stepHtml(Battlefield.ringTempted(Battlefield.activePlayerId), '_adjustRing(-1)', '_adjustRing(1)'))
     + (Battlefield.ringTempted(Battlefield.activePlayerId) ? row('Ring-bearer', renderRingSelect(Battlefield.activePlayerId, true) || '<span class="gs-label">No creature</span>') : '')
     + Battlefield.playerKeywords(Battlefield.activePlayerId).map(r => row(escapeHtml(r.keyword), `<span class="gs-label">${escapeHtml(r.by)}</span>`)).join('')

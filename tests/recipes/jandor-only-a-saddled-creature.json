@@ -1,0 +1,49 @@
+{
+ "name": "Jandor, Fortuned Traveler — only a saddled creature",
+ "notes": "The Mount Guidelight Matrix saddled is the one to pick.",
+ "steps": [
+  {
+   "add": "Brightfield Mustang",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Guidelight Matrix",
+   "as": "x"
+  },
+  {
+   "fire": "@x",
+   "activated": 1,
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@h"
+   ]
+  },
+  {
+   "add": "Jandor, Fortuned Traveler",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Jandor, Fortuned Traveler (trigger)"
+   },
+   "are": [
+    "Brightfield Mustang"
+   ]
+  }
+ ]
+}

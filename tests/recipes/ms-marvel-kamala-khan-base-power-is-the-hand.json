@@ -1,0 +1,30 @@
+{
+ "name": "Ms. Marvel, Kamala Khan — the ability she gains sets her base power",
+ "notes": "\"Gains 'this creature's base power is equal to …'\" is no characteristic-defining ability (CR 604.3a), so layer 7b.",
+ "steps": [
+  {
+   "add": "Ms. Marvel, Kamala Khan",
+   "as": "m"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "handSize",
+    7
+   ]
+  },
+  {
+   "fire": "@m",
+   "trigger": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ms. Marvel, Kamala Khan",
+   "final": {
+    "power": 7
+   }
+  }
+ ]
+}

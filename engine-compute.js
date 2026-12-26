@@ -268,6 +268,10 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
     return (Battlefield.players || []).filter(p => p.id !== ctrlId && p.gameState &&
       (p.gameState.currentLife != null ? p.gameState.currentLife : 20) * 2 < (p.gameState.startingLife || 20)).length;
   }
+  // "+2/+2 for each differently named dungeon you've completed" (Ellywick Tumblestrum's emblem).
+  if (/^differently named dungeons? you(?:'ve| have) completed$/.test(rawDesc)) {
+    return Number(((Battlefield.getPlayer(ctrlId) || {}).gameState || {}).hasCompletedDungeon) || 0;
+  }
   // "+1/+0 for each opponent you have" (Blazing Sunsteel): the players other than "you".
   if (/^opponents? you have$/.test(rawDesc)) {
     return (Battlefield.players || []).filter(p => p.id !== ctrlId).length;
@@ -618,6 +622,13 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
     desc = desc.replace(/\s+defending player controls$/, '');
     const defending = _attackedPlayerId(selfState);
     pool = [...pool].filter(([, st]) => defending && st.controller === defending);
+  }
+  // "… its controller controls" (Weight of Spires' "that creature's controller"), "… the player it attacks or its controller controls" (Snowblind).
+  const theirs = /\s+(the player it attacks or )?its controller controls$/.exec(desc);
+  if (theirs) {
+    desc = desc.slice(0, theirs.index);
+    const whose = (theirs[1] && _attackedPlayerId(selfState)) || selfState.controller;
+    pool = [...pool].filter(([, st]) => st.controller === whose);
   }
 
   // Count by type/subtype across all permanents on the battlefield

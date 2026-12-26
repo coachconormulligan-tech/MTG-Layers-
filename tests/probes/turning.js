@@ -1,7 +1,27 @@
 /* Turning cards over (CR 708, 712): a double-faced permanent can't be turned face down, by the menu or by Cyber Conversion; put there face down it can't
    transform, and turned up it has its front face up. Any other permanent is turned down, and up again is what it was. */
 const _CONVERT = { layout: 'normal', name: 'Convert', type_line: 'Instant', oracle_text: "Turn target creature face down. It's a 2/2 Cyberman artifact creature.", mana_cost: '{U}', cmc: 1, colors: ['U'], color_identity: ['U'], keywords: [] };
+const _WEAVE = { layout: 'normal', name: 'Weave', type_line: 'Instant', oracle_text: 'Each other creature becomes a copy of target nonlegendary creature until end of turn.', mana_cost: '{U}', cmc: 1, colors: ['U'] };
+const _PLAIN = { layout: 'normal', name: 'Plain Bear', type_line: 'Creature \u2014 Bear', oracle_text: '', mana_cost: '{1}{G}', cmc: 2, colors: ['G'], power: '2', toughness: '2' };
+/* A creature that was a copy as it was turned face down has nothing of its own either (Ixidor under a Mirrorweave). */
+function _downWhileCopy(card, out) {
+  resetBoard();
+  const p = addAs(card, 0, false, 'player_0');
+  if (!p.printedTypes.includes('Creature') || Battlefield.turnStop(p.id, 'down')) return;
+  const bear = Battlefield.addPermanent(_PLAIN, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+  const weave = Battlefield.addSpell(_WEAVE, { suppressPrompt: true, controller: 'player_0', owner: 'player_0' });
+  const eff = Battlefield.effects.find(e => e.sourceId === weave.id && e.type === EFFECT_TYPE.COPY);
+  eff.params._copyTargetPermId = bear.id;
+  Battlefield.setCopySource(weave.id, Battlefield.copiableCardOf(bear.id));
+  Battlefield.syncCopies();
+  if (!p._copied) return;   // (A God that is no creature: Nylea.)
+  Battlefield.turnDown(p.id, 'manifest');
+  Battlefield.syncCopies();
+  const left = Battlefield.effects.filter(e => e.sourceId === p.id && e.type !== EFFECT_TYPE.COPY && !e._isCounterEffect);
+  if (left.length) out({ w: 'face down while a copy, and it still has its own', a: left.map(e => e.desc).join(' / ').slice(0, 200) });
+}
 function probe(card, fi, out) {
+  if (!fi && !isSpellFace(card, 0)) { _downWhileCopy(card, out); resetBoard(); }
   if (isSpellFace(card, fi)) return;
   const two = /^(?:transform|modal_dfc|double_faced_token)$/.test(card.layout || '') && (card.card_faces || []).length > 1;
   witnessBoard = false;

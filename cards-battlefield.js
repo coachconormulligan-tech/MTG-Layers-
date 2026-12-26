@@ -16,7 +16,8 @@ const DEFAULT_GAME_STATE = {
   hasCityBlessing: false,
   hasEnduringStory: false,
   hasMaxSpeed: false,
-  hasCompletedDungeon: false,
+  // How many differently named dungeons (Ellywick Tumblestrum). (A yes or no until 2026-12-26: true counts as 1.)
+  hasCompletedDungeon: 0,
   ringTempts: 0,
   poisonCounters: 0,
   experienceCounters: 0,
@@ -2246,7 +2247,37 @@ const Battlefield = {
       delete perm.counterTimestamps.loyalty;
       this._invalidate();
     }
+    if (!this._restoringBoard) this._enterAsCopy(perm);
     return perm;
+  },
+
+  /* "Nontoken creatures you control enter as a copy of enchanted creature" (Infinite Reflection), "Creatures you control enter as a copy of
+     this creature" (Essence of the Wild): a creature added while such a permanent is there is that copy for good, whatever becomes of the
+     other (CR 614.12, 707.5). One that copies by its own text keeps its own choice. The newest such permanent is taken where there are two. */
+  _enterAsCopy(perm) {
+    if (perm.isFaceDown || !(perm.printedTypes || []).includes('Creature') || this.effects.some(e => e.sourceId === perm.id && e.type === EFFECT_TYPE.COPY)) return;
+    const RE = /^(nontoken )?creatures you control enter as a copy of (this (?:creature|card)|enchanted creature)\b/i;
+    const lines = [...this.permanents].filter(p => p !== perm && _isPermanent(p) && RE.test((p.oracleText || '').split('\n').find(l => RE.test(l)) || '')).reverse();
+    if (!lines.length) return;
+    const states = this.getAllFinalStates(), mine = (states.get(perm.id) || {}).controller;
+    for (const p of lines) {
+      const st = states.get(p.id), m = st && (st.abilities || []).map(a => RE.exec(a)).find(Boolean);
+      if (!m || st.controller !== mine || (m[1] && perm.isToken)) continue;
+      const of = /^this/i.test(m[2]) ? p.id : this._attachedTargetOf(p.id), card = of && of !== perm.id && this.copiableCardOf(of);
+      if (!card) continue;
+      this._addEnteredCopy(perm);
+      this.setCopySource(perm.id, card);
+      return;
+    }
+  },
+  _addEnteredCopy(perm) {
+    perm.enteredAsCopy = true;
+    const made = [];
+    this._addTokenCopyEffect(perm, perm.name, made);
+    Object.assign(made[0], { desc: `${perm.name} entered as a copy.` });
+    made[0].params.noPick = true;
+    this.effects.push(...made);
+    this._invalidate();
   },
 
   /* A "Copy" token has a COPY effect, so the copy pop-up appears. */
@@ -3005,6 +3036,7 @@ const Battlefield = {
         const read = parseCardEffects(perm, card);
         if (perm.isCloneToken) this._addTokenCopyEffect(perm, card.name, read);
         this.effects.push(...read);
+        if (perm.enteredAsCopy) this._addEnteredCopy(perm);
       }
       // What was chosen as it entered is still chosen: written into the text again, as setXValue and a restore do (Vanquisher's Banner).
       if (_hasWrittenChoice(perm)) this._reparseWithChoices(perm);
@@ -5086,6 +5118,7 @@ const Battlefield = {
         pairedWith: p.pairedWith || undefined,
         ringBearerOf: p.ringBearerOf || undefined,
         enteredWith: p.enteredWith ? { ...p.enteredWith } : undefined,
+        enteredAsCopy: p.enteredAsCopy || undefined,
         turnMarks: p.turnMarks ? { ...p.turnMarks } : undefined,
         timesAttackedThisTurn: p.timesAttackedThisTurn || undefined,
         counters: { ...(p.counters || {}) },
@@ -5430,6 +5463,7 @@ const Battlefield = {
       // Stickers come back as they were.
       if (Array.isArray(r.stickers) && r.stickers.length) np.stickers = r.stickers.map(s => Object.assign({}, s));
       if (r.enteredWith) np.enteredWith = { ...r.enteredWith };
+      if (r.enteredAsCopy) this._addEnteredCopy(np);
       if (r.turnMarks) np.turnMarks = { ...r.turnMarks };
       // Counters drive P/T and keyword grants through synthetic effects — rebuild them.
       this._syncCounterEffects(np.id);

@@ -1,0 +1,49 @@
+{
+ "name": "Jin Sakai, Ghost of Tsushima — another creature attacks that player too",
+ "notes": "\"If no other creatures are attacking that player\" is read off the board.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Jin Sakai, Ghost of Tsushima",
+   "as": "j"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@j",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "name": "Ixidor, Reality Sculptor — under Mirrorweave, then turned face down",
+ "notes": "Face down it has no abilities (CR 708.2): 2/2, not 3/3 by its own +1/+1.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Ixidor, Reality Sculptor",
+   "as": "i"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@m",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@i",
+    "morph"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ixidor, Reality Sculptor",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

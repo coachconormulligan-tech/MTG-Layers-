@@ -1,0 +1,34 @@
+{
+ "name": "Master Symmetrist — a creature with power equal to its toughness",
+ "notes": "The list of what attacked holds each of yours whose power is its toughness, and only those.",
+ "steps": [
+  {
+   "add": "Master Symmetrist",
+   "as": "m"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Wall of Stone",
+   "as": "w"
+  },
+  {
+   "fire": "@m",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Master Symmetrist (trigger)"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Master Symmetrist"
+   ]
+  }
+ ]
+}

@@ -102,7 +102,8 @@ function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSource
 
     // Step 3: characteristic-defining abilities first (CR 613.3), then timestamp order
     const indexed = remaining.map((e, i) => ({ effect: e, idx: i }));
-    indexed.sort((a, b) => ((b.effect.isCDA ? 1 : 0) - (a.effect.isCDA ? 1 : 0)) || (a.effect.timestamp - b.effect.timestamp));
+    indexed.sort((a, b) => ((b.effect.isCDA ? 1 : 0) - (a.effect.isCDA ? 1 : 0)) || (a.effect.timestamp - b.effect.timestamp) ||
+      ((a.effect._afterOwn ? 1 : 0) - (b.effect._afterOwn ? 1 : 0)));
 
     // Step 4: first effect with no unresolved dependencies
     const first = indexed.find(({ idx }) => !cleaned.some(d => d.dependent === idx));
@@ -110,7 +111,7 @@ function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSource
     if (!first) {
       // Fallback: all have deps  —  apply in timestamp order
       _traceBoardLine(tr, 'Fallback: remaining effects applied in timestamp order.');
-      const sorted = [...remaining].sort((a, b) => a.timestamp - b.timestamp);
+      const sorted = [...remaining].sort((a, b) => a.timestamp - b.timestamp || (a._afterOwn ? 1 : 0) - (b._afterOwn ? 1 : 0));
       for (const eff of sorted) {
         applyEffectGlobally(eff, allStates, realPerms, tr, appliedSourceIds, abilityGroupAffectedPerms, abilityGroupRejectedPerms);
       }
@@ -452,6 +453,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   // Set "Equipped" / "Enchanted" traits on targeted permanents based on source type
   const permById = new Map();
   for (const p of allPermanents) { if (!p.isManualEffect) permById.set(p.id, p); }
+  _placeGranted(workingEffects, permById);
 
   // BESTOW (CR 702.102): a bestow card's effects were parsed as creature effects (selfTarget: true, no
   // targetId); when bestowed they apply to the enchanted creature, like an Aura's.

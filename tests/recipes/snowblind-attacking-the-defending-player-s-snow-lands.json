@@ -1,0 +1,63 @@
+{
+ "name": "Snowblind — attacking, the defending player's snow lands count",
+ "notes": "Two snow lands of its controller, one of the defending player: -1/-1 while it attacks.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Snow-Covered Forest",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Snow-Covered Forest",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Snow-Covered Forest",
+   "as": "c"
+  },
+  {
+   "add": "Snowblind",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}
