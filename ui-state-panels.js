@@ -23,7 +23,7 @@ let _counterKey = null;
 let _counterRows = new Set();   // the kinds with a row of their own: they keep it while the pop-up is open, so that no button moves under a finger
 
 /* What the pop-up needs to know of the card: { name, counters, own: the kinds its text names, stop(kind), change(kind, by) }, or null. */
-function _counterHolder(key) {
+function _counterCard(key) {
   const ref = zoneRef(key);
   if (ref) {
     if (!ref.entry) return null;
@@ -44,7 +44,7 @@ function _counterTotal(counters) {
 }
 
 function openCounters(key) {
-  const h = _counterHolder(key);
+  const h = _counterCard(key);
   if (!h) return;
   _counterKey = key;
   _counterRows = new Set([...h.own, '+1/+1', '-1/-1']);
@@ -55,7 +55,7 @@ function openCounters(key) {
 }
 
 function _changeCounter(kind, by) {
-  const h = _counterHolder(_counterKey);
+  const h = _counterCard(_counterKey);
   if (h) h.change(kind, by);
   renderCounterPanel();
 }
@@ -67,7 +67,7 @@ function _stepHtml(value, minus, plus, plusOff, minusOff) {
 function renderCounterPanel() {
   const panel = document.getElementById('counter-panel');
   if (!panel) return;
-  const h = _counterHolder(_counterKey);
+  const h = _counterCard(_counterKey);
   if (!h) { _removeEl('counter-overlay'); return; }
   const kindName = (kind) => { const preset = COUNTER_PRESETS.find(c => c.type === kind); return preset ? preset.label : kind.charAt(0).toUpperCase() + kind.slice(1); };
 

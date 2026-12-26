@@ -100,6 +100,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 import time
 
+import names     # tests/names.py: no top-level name twice across the site's scripts
 import rules     # tests/rules.py: checks every subtype list
 import subtypes  # tests/subtypes.py: updates them from Scryfall's data
 
@@ -651,6 +652,9 @@ def main():
 
     # A full run also holds every subtype list to the rules (tests/rules.py).
     rules_failed = report_rules(*rules.check(rules_engine())) if not args.filters else 0
+    twice = names.check() if not args.filters else []
+    for line in twice:
+        print('FAIL   ' + line)
     paths = fixture_paths(args.filters)
     if not paths:
         sys.exit('No fixtures matched.')
@@ -709,8 +713,9 @@ def main():
         summary += ', %d updated' % updated
     if not args.filters:
         summary += ', subtype lists ' + ('DO NOT match CR 205 (%d problems)' % rules_failed if rules_failed else 'match Scryfall and CR 205')
+        summary += ', %d name%s given twice' % (len(twice), '' if len(twice) == 1 else 's') if twice else ''
     print(summary)
-    sys.exit(1 if failed or rules_failed else 0)
+    sys.exit(1 if failed or rules_failed or twice else 0)
 
 
 if __name__ == '__main__':
