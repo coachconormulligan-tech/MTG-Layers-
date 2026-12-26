@@ -870,10 +870,10 @@ function getDependencyReason(A, B, allStates, realPerms) {
       }
       const srcName = A.sourceName || 'the source permanent';
       if (!_chapterResolved(A, srcWith) && srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) {
-        return `${bPhrase} makes ${srcName} a basic land type (CR 305.7), causing it to lose all non-basic abilities including the one that generates ${aPhrase}.${since(`what ${aPhrase} applies to`)}`;
+        return `${bPhrase} makes ${srcName} a basic land type (CR 305.7), causing it to lose all non-basic abilities including the one that generates ${aPhrase}.${since(`whether ${aPhrase} exists`)}`;
       }
       if (!_chapterResolved(A, srcWith) && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved) {
-        return `${bPhrase} removes all abilities from ${srcName}, including the one that generates ${aPhrase}.${since(`what ${aPhrase} applies to`)}`;
+        return `${bPhrase} removes all abilities from ${srcName}, including the one that generates ${aPhrase}.${since(`whether ${aPhrase} exists`)}`;
       }
     }
   }

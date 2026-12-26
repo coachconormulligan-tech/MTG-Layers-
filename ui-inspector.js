@@ -452,19 +452,26 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
     } else {
     html += `<div class="layer-app-log">`;
     const effects = [...new Set(logEntries.map(_effectKey))];
-    let last = -1;
+    const states = Battlefield.getAllFinalStates();
+    const changed = new Set(logEntries.filter(a => a.changes.length).map(_effectKey));
+    let last = -1, said = '';
     for (const entry of logEntries) {
       const at = effects.indexOf(_effectKey(entry)), more = at === last;   // (more of the effect just above: under its name)
       last = at;
       const isOther = !isRelevant(entry);
-      const reason = _replaceYouControl(_replaceThisCard(entry.reason, cardName), entry.sourceId);
+      // The card's own sentence, once for all it does here; what no sentence says (a counter, an attachment) in the site's words.
+      const words = entry.effect && effectWords(entry.effect, states);
+      const of = entry.effect ? entry.source.replace(/ \((?:trigger|activated)\)$/, '') || cardName : cardName;
+      const reason = words ? _replaceThisCard(words, of) : _replaceYouControl(_replaceThisCard(entry.reason.split(/\.? Applies to: /)[0], of), entry.sourceId);
+      const again = more && reason === said;
+      said = reason;
       html += `<div class="layer-app-entry${isOther ? ' layer-app-entry-other' : ''}${more ? ' layer-app-more' : ''}">
         ${more ? '' : `<div class="layer-app-source">
           <span class="layer-app-num">${at + 1}.</span>
           <strong>${escapeHtml(sourceLabel(entry))}</strong>
           <span class="layer-app-ts">ts:${entry.timestamp}</span>${entry.isCDA ? _cdaTagHtml(isRulesMode) : ''}
         </div>`}
-        <div class="layer-app-reason">${escapeHtml(capitalizeFirst(isRulesMode ? reason : simplifyReason(reason)))}</div>
+        ${again ? '' : `<div class="layer-app-reason">${escapeHtml(capitalizeFirst(isRulesMode ? reason : simplifyReason(reason)))}</div>`}
         ${entry.changes.length ? entry.changes.map(c => {
           const isSubtypeLoss = /associated with lost type/i.test(c);
           const ruleBtn = isSubtypeLoss
@@ -475,7 +482,7 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
             : '';
           return `<div class="layer-app-change">\u2192 ${escapeHtml(capitalizeFirst(_replaceYouControl(_replaceThisCard(c, cardName), entry.sourceId)))}${ruleBtn}</div>`;
         }).join('') :
-          `<div class="layer-app-change dim">\u2192 ${isOther ? '(applied to other permanents)' : '(no change)'}</div>`}
+          again || (!isOther && changed.has(_effectKey(entry))) ? '' : `<div class="layer-app-change dim">\u2192 ${entry.nobody ? '(Applies to nothing)' : isOther ? '(Applied to other permanents)' : '(No change)'}</div>`}
       </div>`;
     }
     html += `</div>`;

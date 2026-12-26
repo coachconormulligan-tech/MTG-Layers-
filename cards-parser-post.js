@@ -306,7 +306,8 @@ function _tellLines(effects, permanent, text, contentPos, branchLines) {
     if (e._line !== undefined) continue;
     const p = e.params || {}, said = (e.desc || '').split(' Applies to: ')[0].toLowerCase();
     if (p.addAllCreatureTypes || /every creature type|all creature types/.test(said)) {
-      const at = words.findIndex(l => /\bchangeling\b|every creature type|all creature types/.test(l));
+      // (Not a token's changeling: Stalactite Dagger.)
+      const at = [/^changeling\b|\b(?:is|are|have|has|gains?) (?:every creature type|all creature types)/, /\bchangeling\b|every creature type|all creature types/].map(re => words.findIndex(l => re.test(l))).find(n => n >= 0) ?? -1;
       if (at >= 0) { e._line = at; continue; }
     }
     const tokens = new Set([...(p.types || []), ...(p.subtypes || []), p.ability || '', ...(p.replaceWith || [])].join(' ').toLowerCase().split(/[^a-z0-9+/'-]+/)

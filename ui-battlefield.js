@@ -798,12 +798,14 @@ function selectPermanent(id) {
     const reasons = card.dataset.sba.split(',').filter(Boolean);
     if (reasons.length) {
       const perm = Battlefield.getPermById(id);
-      const msgs = [];
+      const fs = Battlefield.getAllFinalStates().get(id), msgs = [];
+      // (By the name on the card and its letter, as there may be two of them.)
+      const called = perm && [_stateName(fs, perm), perm.label].filter(Boolean).join(' ');
       if (reasons.includes('legend')) {
         msgs.push(`There are two or more legendary permanents named "${perm ? perm.name : '?'}" on the battlefield. As a state-based action, you must put all but one into the graveyard. Note: this does NOT count as sacrificing.`);
       }
       for (const reason of ['toughness', 'loyalty', 'saga', 'creature-attached', 'aura-unattached']) {
-        if (reasons.includes(reason)) msgs.push(_SBA_MESSAGES[reason]);
+        if (reasons.includes(reason)) msgs.push(_SBA_MESSAGES[reason].replace(/^This (?:creature|planeswalker|Saga|permanent|Aura)/, m => called || m));
       }
       // Use a non-blocking notification (small toast at top of battlefield)
       _showSBAToast(msgs.join('\n\n'));

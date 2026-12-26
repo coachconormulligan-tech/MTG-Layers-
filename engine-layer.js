@@ -272,7 +272,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
     const log = tr.logs.get(id), applicationLog = tr.apps.get(id);
     const entry = (reason, extra) => applicationLog.push({
       source: computedSourceName, sourceId: effSrcId, timestamp: effect.timestamp, isCDA: _isCdaEffect(effect),
-      reason, ...extra,
+      effect, reason, ...extra,
     });
     const applied = `Applied "${displayName}" (ts:${effect.timestamp})`;
     if (changes && changes.length > 0) {
@@ -284,11 +284,11 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
       entry(effect.desc || `Effect from "${displayName}"`, { changes: [], appliedToInspected: true });
       log.push(applied);
     } else if (appliedAnywhere) {
-      entry(`${effect.desc || displayName} (affected other permanents, not inspected)`, { changes: [] });
+      entry(effect.desc || displayName, { changes: [] });
       log.push(`${applied} — affected other permanents.`);
     } else {
       // In this layer but matched no permanents: still recorded so "show all" mode can display it.
-      entry(`${effect.desc || displayName} (no matching permanents)`, { changes: [] });
+      entry(effect.desc || displayName, { changes: [], nobody: true });
       log.push(`${applied} — no matching permanents.`);
     }
   }

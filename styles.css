@@ -2953,6 +2953,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   /* Search rows */
   .search-bar { padding: 12px 12px 10px; }
   .search-bar input { height: 44px; }
+  label:has(> #search-token-toggle) { display: inline-flex; align-items: center; min-height: 40px; }
   .search-toggle-row { padding: 0 12px 10px; }
   .search-toggle-row label { min-height: 32px; gap: 8px; font-size: 14px; }
   .search-results-header { padding: 6px 12px; }
@@ -3019,6 +3020,8 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .ts-actions:not(:has(button)) { display: none; }
   .ts-ability-buttons, .ts-manual-note, .ts-ended-note, .ts-no-parse-label, .modal-mode-summary, .cda-counter-row { margin-left: 12px; font-size: 13px; }
   .cda-counter-input { width: 72px !important; min-height: 40px; }
+  .chosen-type-input, .chosen-color-select { min-height: 40px; padding: 0 8px; }
+  .insp-empty .btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
 
   .panel-body .btn-sm { min-height: 38px; padding: 0 12px; font-size: 14px; }
 
@@ -3045,6 +3048,8 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   /* What is written on a card keeps its place and its size on a large one */
   .cards-one-up .bf-card-counters-left, .cards-one-up .bf-card-counters-right { bottom: 15%; gap: 6px; }
   .cards-one-up .bf-counter-tok, .cards-one-up .bf-counter-tok-img { width: 40px; height: 40px; }
+  /* What is pressed on the card itself: the doors of a Room, whom it attacks or blocks */
+  .bf-room-btn, .bf-room-popup-btn { min-height: 40px; min-width: 40px; padding: 0 12px; font-size: 13px; }
   .cards-one-up :is(.bf-counter-badge, .bf-card-label, .bf-room-btn, [class*="-badge"]):not(.bf-card-sba-badge) { font-size: 13px !important; }
   .cards-one-up .bf-card-sideways { max-width: calc(100vw - 24px); }
   .bf-card-attack-select { font-size: 16px; }
@@ -3083,6 +3088,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .dep-reason-popup-text { font-size: 14px; }
 
   .insp-highlight-toggle { min-height: 40px; font-size: 14px; }
+  .insp-room-toggle { min-height: 40px; min-width: 88px; padding: 0 12px; font-size: 14px; }
   .insp-snapshot-btn { width: 40px; height: 40px; flex: none; }
 
   /* Pop-ups come up from the foot of the screen, over its whole width */
@@ -3103,6 +3109,8 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .modal-body:last-child { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
   .modal .btn, .modal .btn-accent, .modal-popup-apply-btn, .modal-popup-cancel-btn, .ability-popup-fire-btn { min-height: 42px; padding-left: 14px; padding-right: 14px; font-size: 14px; }
   .modal-perm-item { min-height: 52px; }
+  .ability-popup .modal-body input[type="number"], .ability-popup .modal-body input[type="text"], .ability-popup .modal-body select { min-height: 42px; }
+  .ability-popup .modal-body label:has(input[type="checkbox"]) { min-height: 42px; margin: 0 !important; display: flex !important; align-items: center; gap: 10px; }
   .modal-perm-item .perm-name { font-size: 15px; }
   .modal-perm-item .perm-type, .ability-popup-text, .modal-popup-mode-text, .modal-section-title, .sticker-group-title { font-size: 13px; }
   .ability-popup-ability-text, .modal-popup-mode-text { font-size: 14px; }

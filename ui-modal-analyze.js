@@ -421,7 +421,7 @@ function _aaDescribeEffect(eff) {
     case EFFECT_TYPE.IMPRINT_PROTECTION_FROM_TYPES:
       return "Gains protection from the imprinted card's types";
     default:
-      return capitalizeFirst(eff.desc || eff.type || 'Applies an effect');
+      return capitalizeFirst((eff.desc || '').split(/\.? Applies to: /)[0] || eff.type || 'Applies an effect');
   }
 }
 

@@ -166,13 +166,13 @@ function choiceRows() {
 // The inspector's change lines ("Added ability …") of each effect on each permanent, by layer. Kept
 // out of the summary (they are wording); "changes" asserts read them.
 function changeLogs() {
-  const out = [];
+  const out = [], states = Battlefield.getAllFinalStates();
   for (const p of Battlefield.permanents) {
     if (p.isManualEffect) continue;
     const ev = evaluatePermanent(p, Battlefield.permanents, Battlefield.effects, p.id);
     for (const L of (ev && ev.layers) || []) {
       for (const a of L.applicationLog || []) {
-        if (a.changes && a.changes.length) out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), layer: L.id, source: a.source, changes: a.changes });
+        if (a.changes && a.changes.length) out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), layer: L.id, source: a.source, changes: a.changes, words: a.effect ? effectWords(a.effect, states) : null });
       }
     }
   }

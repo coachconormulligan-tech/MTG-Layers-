@@ -1,0 +1,32 @@
+{
+ "name": "Odric, Lunarch Marshal — \"The same is true for …\" is shown with what it belongs to",
+ "notes": "Flying comes from the second sentence, which says nothing without the first.",
+ "steps": [
+  {
+   "add": "Odric, Lunarch Marshal",
+   "as": "o"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@o",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "said": "Grizzly Bears",
+   "layer": "6",
+   "are": [
+    "At the beginning of each combat, creatures you control gain first strike until end of turn if a creature you control has first strike. The same is true for flying, deathtouch, double strike, haste, hexproof, indestructible, lifelink, menace, reach, skulk, trample, and vigilance."
+   ]
+  }
+ ]
+}

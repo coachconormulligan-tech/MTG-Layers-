@@ -1,0 +1,69 @@
+{
+ "name": "Ygra, Shadowspear, Echoing Courage — the opened layer says it in the card's own words",
+ "notes": "Each sentence as the card prints it, for a permanent, an Equipment and a spell; Rafiq's fired ability with its own two sentences.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Ygra, Eater of All",
+   "as": "y"
+  },
+  {
+   "add": "Shadowspear",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "add": "Echoing Courage",
+   "as": "e",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@b"
+   ]
+  },
+  {
+   "add": "Urborg, Tomb of Yawgmoth",
+   "as": "u"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "said": "Grizzly Bears",
+   "layer": "4",
+   "are": [
+    "Other creatures are Food artifacts in addition to their other types and have \"{2}, {T}, Sacrifice this permanent: You gain 3 life.\""
+   ]
+  },
+  {
+   "said": "Grizzly Bears",
+   "layer": "7c",
+   "are": [
+    "Equipped creature gets +1/+1 and has trample and lifelink.",
+    "Target creature and all other creatures with the same name as that creature get +2/+2 until end of turn."
+   ]
+  },
+  {
+   "said": "Forest",
+   "layer": "4",
+   "are": [
+    "Each land is a Swamp in addition to its other land types."
+   ]
+  }
+ ]
+}

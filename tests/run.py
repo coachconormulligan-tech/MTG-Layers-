@@ -71,6 +71,8 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         says a copy never chose; and its Class level, null when it is no Class. Each key is optional)
     { "asks": "Scotty, Miracle Worker", "are": ["It is a main phase"] }
         (what its row asks with Yes / No, in order, in the words its text has now)
+    { "said": "Grizzly Bears", "layer": "6", "are": ["Equipped creature gets +1/+1 and has trample and lifelink."] }
+        (the sentences the opened layer shows for what changed it there, each once, in order; null for one said in the site's own words)
     { "modes": "Akroma's Will", "most": "1-2", "on": [0] }
         (how few and how many modes the Modes pop-up lets one choose now, "0-5 {P}" where they have costs, "1-any" with no limit known; and
         the modes picked, 0-based, one that is picked twice twice)
@@ -511,6 +513,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = (next((c for c in choice_rows or [] if c['perm'] == a['modes']), None) or {}).get('modes') or {}
             if any(got.get(k) != a[k] for k in ('most', 'on') if k in a):
                 out.append('assert on the modes of %s: expected %s, got %s' % (a['modes'], short(a), short(got)))
+            continue
+        if 'said' in a:
+            got = list(dict.fromkeys(c.get('words') for c in change_logs or [] if c['perm'] == a['said'] and c['layer'] == a['layer']))
+            if got != a.get('are'):
+                out.append('assert on what layer %s of %s says: expected %s, got %s' % (a['layer'], a['said'], short(a.get('are')), short(got)))
             continue
         if 'asks' in a:
             got = (next((c for c in choice_rows or [] if c['perm'] == a['asks']), None) or {}).get('asks')
