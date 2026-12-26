@@ -1,0 +1,55 @@
+{
+ "name": "Shadow, decayed and exalted counters",
+ "notes": "CR 122.1b: keyword counters of these kinds give the keyword, two exalted counters exalted twice; a shield counter gives no ability (122.1c).",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "shadow",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "decayed",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "exalted",
+    2
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "shield",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Shadow",
+     "Decayed",
+     "Exalted",
+     "Exalted"
+    ]
+   }
+  }
+ ]
+}

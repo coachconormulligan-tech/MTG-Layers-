@@ -22,6 +22,7 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
   negative  A number worked out of a negative power or toughness is 0: "+X/+X, where X is its power" never takes anything away.
   variants  "The same is true for …" gives each variant ("protection from black", "swampwalk") of what it lists.
   lines     A permanent that loses its abilities goes on with the lines that change a type, a color or a text, and with no other (CR 613.6).
+  counters  Every kind of counter a card names does what CR 122.1 says: +X/+Y, the keyword counters, hone, and nothing for the rest.
 """
 import json
 import os

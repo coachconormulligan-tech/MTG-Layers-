@@ -692,7 +692,9 @@
      "colors": [
       "R"
      ],
-     "abilities": [],
+     "abilities": [
+      "Shadow"
+     ],
      "counters": {
       "shadow": 1
      }
@@ -700,6 +702,9 @@
     "changedBy": {
      "4": [
       "Minas Morgul, Dark Fortress (activated)"
+     ],
+     "6": [
+      "Hill Giant"
      ]
     }
    },
@@ -733,9 +738,22 @@
   "order": {
    "4": [
     "Minas Morgul, Dark Fortress (activated)"
+   ],
+   "6": [
+    "Hill Giant"
    ]
   },
   "effects": [
+   {
+    "source": "Hill Giant",
+    "layer": "6",
+    "type": "keyword_counter",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "keyword": "Shadow"
+    }
+   },
    {
     "source": "Minas Morgul, Dark Fortress (activated)",
     "layer": "4",

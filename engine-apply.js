@@ -1180,7 +1180,10 @@ function applyEffect(state, effect, context) {
 
     case EFFECT_TYPE.KEYWORD_COUNTER:
       // Layer 6: keyword counters grant abilities
-      if (P.keyword && !_hasAbility(state, P.keyword) &&
+      // (Each instance of exalted or prowess triggers by itself, so each counter gives one: CR 702.83b, 702.108b.)
+      if (/^(?:exalted|prowess)$/i.test(P.keyword)) {
+        for (let i = 0; i < (P.count || 1); i++) if (!_grantAbility(state, P.keyword, changes, `Keyword counter grants "${P.keyword}"`, effect)) break;
+      } else if (P.keyword && !_hasAbility(state, P.keyword) &&
           _grantAbility(state, P.keyword, changes, `Keyword counter grants "${P.keyword}"`, effect) &&
           /\bchangeling\b/i.test(P.keyword)) state.hasChangeling = true;
       break;

@@ -1,0 +1,58 @@
+{
+ "name": "Hone counters on an Equipment",
+ "notes": "Each hone counter on an Equipment gives equipped creature +1/+0 (CR 122.1j); one on a creature gives nothing.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Raging Goblin",
+   "as": "g"
+  },
+  {
+   "add": "Short Sword",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "hone",
+    3
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@g",
+    "hone",
+    1
+   ]
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Raging Goblin",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

@@ -4324,9 +4324,10 @@ const Battlefield = {
      it had when a spell was added. */
   _counterEffectsFor(perm) {
     const permId = perm.id, out = [];
+    // CR 122.1b names the keyword counters ("echo", "shield" and "training" are kinds of counter, not of keyword); the second line is of no card so far.
     const KW_COUNTERS = [
-      'flying','first strike','double strike','deathtouch','haste','hexproof','indestructible','lifelink','menace','reach','trample',
-      'vigilance','defender','fear','intimidate','shroud','wither','infect','prowess','ward','shield',
+      'flying','first strike','double strike','deathtouch','decayed','exalted','haste','hexproof','indestructible','lifelink','menace','reach','shadow','trample','vigilance',
+      'defender','fear','intimidate','shroud','wither','infect','prowess','ward',
     ];
 
     for (const [type, count] of Object.entries(perm.counters || {})) {
@@ -4346,11 +4347,24 @@ const Battlefield = {
         const keyword = type.charAt(0).toUpperCase() + type.slice(1);
         out.push({
           id: `${permId}_counter_${type}`, layer: '6', type: EFFECT_TYPE.KEYWORD_COUNTER,
-          params: { keyword },
+          params: count > 1 ? { keyword, count } : { keyword },
           appliesTo: null, scope: 'targeted', selfTarget: true,
           sourceId: permId, sourceName: perm.name, timestamp: perm.counterTimestamps?.[type] || perm.timestamp,
           ownerId: perm.owner || 'player_0',
           desc: `${keyword} counter`, _isCounterEffect: true,
+        });
+      } else if (type.toLowerCase() === 'hone') {
+        // "Each hone counter on an Equipment grants +1/+0 to equipped creature" (CR 122.1j): of the counter, not of the Equipment's text, so it
+        // is there though the Equipment has no abilities, and on nothing that is no Equipment.
+        out.push({
+          id: `${permId}_counter_${type}`, layer: '7c', type: EFFECT_TYPE.MODIFY_PT,
+          params: { power: count, toughness: 0 },
+          asLongAsCondition: (_st, allStates) => { const own = allStates && allStates.get(permId); return !own || own.subtypes.includes('Equipment'); },
+          appliesTo: null, scope: 'targeted', selfTarget: false,
+          get targetId() { return Battlefield._attachedTargetOf(permId); }, set targetId(_id) { /* Always what it is attached to. */ },
+          sourceId: permId, sourceName: perm.name, timestamp: perm.counterTimestamps?.[type] || perm.timestamp,
+          ownerId: perm.owner || 'player_0',
+          desc: `${count === 1 ? 'A hone counter gives' : `${count} hone counters give`} equipped creature +${count}/+0.`, _isCounterEffect: true,
         });
       }
     }
