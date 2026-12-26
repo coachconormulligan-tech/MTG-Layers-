@@ -2845,6 +2845,8 @@ function turnedAndBack(card, faceIndex, rec, oracle) {
     buildBoard();
     const perm = addAuditedCard(card, faceIndex, false);
     if (perm.isManualEffect || !_isPermanent(perm)) return;
+    // (A double-faced permanent is only ever face down as a manifested card, which is turned up with its front face, CR 712.)
+    if (faceIndex && Battlefield.turnStop(perm.id, 'down')) return;
     rtOwnSetup(perm);
     for (const e of Battlefield.effects) if (e.sourceId === perm.id && !e._isCounterEffect) { if (e.targetId) e.targetId = null; if (e.targetIds) e.targetIds = []; }
     Battlefield.syncCombat();

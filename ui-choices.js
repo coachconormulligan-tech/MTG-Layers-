@@ -142,7 +142,7 @@ function _choose(permId, list, value, asking) {
   sel.value = value;
   sel.dispatchEvent(new Event('change', { bubbles: true }));
   afterRender(() => {
-    const note = Battlefield.attachNote(permId);
+    const note = Battlefield.attachNote(permId) || Battlefield.faceNote(permId);
     if (value && note) _showSBAToast(note);
     if (asking && _askNext(permId, [...asking, list])) return;
     // The board shows what came of it.

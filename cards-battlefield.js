@@ -2710,6 +2710,10 @@ const Battlefield = {
   },
   /* What stops a permanent being turned face up ('up': Unable to Scream, Karlov Watchdog) or transforming ('transform': Immerwolf) now, { by }, or null. */
   turnStop(permId, how) {
+    const perm = this.getPermById(permId);
+    // A double-faced permanent can't be turned face down (CR 712.13), and one that is face down (manifested, cloaked) can't transform (CR 712.12a).
+    if (how === 'down') return _isDoubleFaced(perm) ? { how, by: 'It is a double-faced card' } : null;
+    if (how === 'transform' && perm && perm.isFaceDown) return { how, by: 'It is face down' };
     if (!this._mayStop('cantTurn')) return null;
     const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
     return ((st && st.cantTurn) || []).find(e => e.how === how) || null;
@@ -2719,6 +2723,12 @@ const Battlefield = {
     const perm = this.getPermById(id);
     if (!perm || !perm.isFaceDown || this.turnStop(id, 'up')) return false;
     this.setFaceDown(id);
+    return true;
+  },
+  /* "Turn face down" in the menu. To manifest or cloak is to put the card there face down, which any card can be. */
+  turnDown(id, mode) {
+    if (/^(?:morph|plain)$/.test(mode || 'morph') && this.turnStop(id, 'down')) return false;
+    this.setFaceDown(id, mode);
     return true;
   },
   transform(id) {
@@ -3000,6 +3010,8 @@ const Battlefield = {
       // Its counters stay on it (they were removed with its other effects).
       this._syncCounterEffects(id);
     } else {
+      // Turned face up again it has its front face up (CR 712.12a).
+      if (_isDoubleFaced(perm) && perm.activeFaceIndex) this.flipCard(id);
       const ownCopy = this.effects.find(e => e.sourceId === id && e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource && !e._fromCopy);
       if (ownCopy) perm._copyWhileDown = { card: ownCopy.params.copySource, of: ownCopy.params._copyTargetPermId || null };
       perm._originalTypes = [...perm.printedTypes];
@@ -3348,7 +3360,7 @@ const Battlefield = {
     for (const [tid, m] of wanted) {
       if (keep.some(r => r.id === tid)) continue;
       const perm = this.getPermById(tid);
-      if (m._faceMarker === 'down' && !perm.isFaceDown) {
+      if (m._faceMarker === 'down' && !perm.isFaceDown && !this.turnStop(tid, 'down')) {
         const ts = perm.timestamp;
         const morph = (perm.printedAbilities || []).some(a => /^(?:morph|megamorph)\b/i.test(String(a)));
         this.setFaceDown(tid, morph ? 'morph' : 'plain', m.faceDownAs || null);
@@ -3360,6 +3372,18 @@ const Battlefield = {
       }
     }
     pseudo._face = keep.length ? keep : null;
+  },
+  /* Why a picked target stayed face up, for the row (Cyber Conversion on Delver of Secrets). Null when none did. */
+  faceNote(permId) {
+    const names = new Set();
+    for (const m of this.effects) {
+      if (m.sourceId !== permId || m._faceMarker !== 'down' || m.disabled) continue;
+      for (const t of [m.targetId, ...(m.targetIds || [])]) {
+        const perm = t && this.getPermById(t);
+        if (perm && !perm.isFaceDown && this.turnStop(t, 'down')) names.add(_stateName(this.getAllFinalStates().get(t), perm));
+      }
+    }
+    return names.size ? `Not turned face down: ${[...names].join(', ')} (a double-faced card can't be).` : null;
   },
   _undoFaceRecord(rec) {
     const perm = rec && this.getPermById(rec.id);

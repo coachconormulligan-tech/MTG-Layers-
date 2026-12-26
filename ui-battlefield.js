@@ -849,7 +849,7 @@ function _untapStopText(stop) {
 
 /* Why a permanent can't be turned face up or transform, from Battlefield.turnStop's entry. */
 function _turnStopText(stop) {
-  return stop ? `Can't ${stop.how === 'up' ? 'be turned face up' : 'transform'}: ${stop.by}.` : '';
+  return stop ? `Can't ${{ up: 'be turned face up', down: 'be turned face down' }[stop.how] || 'transform'}: ${stop.by}.` : '';
 }
 
 /* Why a phased-out permanent can't phase in, from Battlefield.phaseInStop's entry. */
@@ -906,8 +906,7 @@ function flipCard(id) {
 }
 
 function setFaceDown(permId, mode) {
-  Battlefield.setFaceDown(permId, mode);
-  renderAll();
+  if (Battlefield.turnDown(permId, mode)) renderAll();
 }
 
 /* Phasing (CR 702.26): a phased-out permanent is treated as though it doesn't exist; what is

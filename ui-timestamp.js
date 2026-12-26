@@ -148,7 +148,7 @@ function renderTimestampPanel() {
       ${holder ? _choiceInputsHtml(p) + (holder !== p ? _choiceInputsHtml(holder) : '') : ''}
       ${p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length > 0 ? renderModalModeToggles(p.id) : ''}
       ${_manualTapNoteHtml(p)}
-      ${(note => note ? `<div class="ts-manual-note">${escapeHtml(note)}</div>` : '')(Battlefield.attachNote(p.id))}
+      ${(note => note ? `<div class="ts-manual-note">${escapeHtml(note)}</div>` : '')(Battlefield.attachNote(p.id) || Battlefield.faceNote(p.id))}
       ${lasted ? lasted.lines.map(t => `<div class="ts-ended-note">${escapeHtml(t)}</div>`).join('') : ''}
       ${abilityButtonsHtml}
       ${!hasAnyParsableAbility ? '<div class="ts-no-parse-label">No parsable abilities</div>' : ''}

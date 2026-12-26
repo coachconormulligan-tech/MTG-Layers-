@@ -35,7 +35,7 @@ function probe(card, fi, out) {
     if (!reached.length) { if (u.kind !== 'static' || !unitsOf(card, fi).length) out({ w: 'nobody reached', a: u.text || text.slice(0, 200) }); continue; }
     for (const kind of ['spell', 'aura', 'activated', 'triggered']) for (const color of ['', 'W', 'U', 'B', 'R', 'G']) for (const artifact of kind === 'activated' || kind === 'triggered' ? [false, true] : [false]) for (const side of [0, 1]) {
       const by = PID(side), a = { kind, color, artifact }; Battlefield.activePlayerId = by;
-      const p = Battlefield.addPermanent(_aimCard(kind, color, artifact), { suppressPrompt: true, controller: by, owner: by, isSpell: kind === 'spell' });
+      const p = Battlefield[kind === 'spell' ? 'addSpell' : 'addPermanent'](_aimCard(kind, color, artifact), { suppressPrompt: true, controller: by, owner: by });
       const st = Battlefield.getAllFinalStates(), ab = p.printedAbilities;
       const t = kind === 'triggered' ? Battlefield.triggersOf(p.id, ab)[0] : kind === 'activated' ? Battlefield.extractActivatedAbilities(ab)[0] : null;
       const r = !t ? p : kind === 'triggered' ? Battlefield.addTriggeredAbility(p.id, t.index, t.effectText, t.fullText, st) : Battlefield.addActivatedAbility(p.id, t.index, t.effectText, t.fullText, st);

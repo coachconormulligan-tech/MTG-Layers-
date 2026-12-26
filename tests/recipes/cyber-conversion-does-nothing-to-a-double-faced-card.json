@@ -1,0 +1,41 @@
+{
+ "name": "Cyber Conversion on Delver of Secrets — nothing happens",
+ "notes": "CR 712.13: a double-faced permanent can't be turned face down. The row says why.",
+ "steps": [
+  {
+   "add": "Delver of Secrets",
+   "as": "d"
+  },
+  {
+   "add": "Cyber Conversion",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@d"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Delver of Secrets",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Human",
+     "Wizard"
+    ],
+    "power": 1
+   }
+  },
+  {
+   "notAttached": "Cyber Conversion",
+   "says": "Not turned face down: Delver of Secrets (a double-faced card can't be)."
+  }
+ ]
+}

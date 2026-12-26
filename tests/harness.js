@@ -188,7 +188,7 @@ function stateBased() {
 
 // The "Not attached: …" note on the row of a spell or fired ability (Battlefield.attachNote). "notAttached" asserts read it.
 function attachNotes() {
-  return Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''), note: Battlefield.attachNote(p.id) })).filter(n => n.note);
+  return Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''), note: Battlefield.attachNote(p.id) || Battlefield.faceNote(p.id) })).filter(n => n.note);
 }
 
 // What the site's target picker lists now for each spell or fired ability with a single,

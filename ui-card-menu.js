@@ -92,7 +92,7 @@ function buildCardMenuItems(permId) {
   sep();
   items.push({ label: 'Analyze', run: () => openAnalyzeAbilities(permId) });
   items.push({ label: 'More', children: [
-    ...(p.isFaceDown ? [] : [down('Turn face down', 'morph', 'Morph'), down('Manifest', 'manifest', 'Face down'), down('Cloak', 'cloak', 'Face down, ward {2}'),
+    ...(p.isFaceDown ? [] : [{ ...down('Turn face down', 'morph', 'Morph'), ...(Battlefield.turnStop(permId, 'down') ? turns('down') : {}) }, down('Manifest', 'manifest', 'Face down'), down('Cloak', 'cloak', 'Face down, ward {2}'),
       ...(_hasDisguise(p) ? [down('Disguise', 'disguise', 'Cast face down, ward {2}')] : [])]),
     ...(phase && !p.phasedOut ? [phase] : []),
     { label: 'Stickers', run: () => openStickerModal(permId) },

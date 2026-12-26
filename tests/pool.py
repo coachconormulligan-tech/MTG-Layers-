@@ -24,6 +24,7 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
   lines     A permanent that loses its abilities goes on with the lines that change a type, a color or a text, and with no other (CR 613.6).
   counters  Every kind of counter a card names does what CR 122.1 says: +X/+Y, the keyword counters, hone, and nothing for the rest.
   targets   "Can't be the target of …" keeps a permanent out of the lists of those spells and abilities, and of no others.
+  turning   A double-faced permanent can't be turned face down nor transform while face down (CR 712); any other card turned down and up is itself.
 """
 import json
 import os

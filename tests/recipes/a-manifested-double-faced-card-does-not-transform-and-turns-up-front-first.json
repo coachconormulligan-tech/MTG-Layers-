@@ -1,0 +1,50 @@
+{
+ "name": "Delver of Secrets manifested — no transforming, front face up",
+ "notes": "CR 712.12a. It was on its back face, is manifested, asked to transform, and turned face up.",
+ "steps": [
+  {
+   "add": "Delver of Secrets",
+   "as": "d"
+  },
+  {
+   "call": [
+    "transform",
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@d",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "transform",
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@d"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Delver of Secrets",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Human",
+     "Wizard"
+    ],
+    "power": 1
+   }
+  }
+ ]
+}

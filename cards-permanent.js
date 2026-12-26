@@ -8,6 +8,12 @@ function _escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); 
 /* Layouts where only one face is active at a time (transformable) */
 const TRANSFORMABLE_LAYOUTS = new Set(['transform', 'modal_dfc', 'reversible_card']);
 
+/* A card (or token) with a face on each side, CR 712. Not a flip card or a battle's halves printed on one side, and not a copy of such a card. */
+function _isDoubleFaced(perm) {
+  const c = perm && perm.scryfallData;
+  return !!c && /^(?:transform|modal_dfc|double_faced_token)$/.test(c.layout || '') && (c.card_faces || []).length > 1;
+}
+
 /* Layouts where the user picks one half to play (split cards, aftermath, adventure, and
    prepare cards: a creature whose second face is a spell it lets you cast) */
 const CHOOSEABLE_FACE_LAYOUTS = new Set(['split', 'aftermath', 'adventure', 'prepare']);
