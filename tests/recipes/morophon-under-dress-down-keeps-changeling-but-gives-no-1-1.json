@@ -1,0 +1,46 @@
+{
+ "name": "Morophon under Dress Down — only the ability that applied goes on",
+ "notes": "Changeling applies in layer 4 and stays; \"Other creatures you control of the chosen type get +1/+1\" is another ability, gone in layer 6 before it applied (CR 613.6).",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Morophon, the Boundless",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@m",
+    "Bear"
+   ]
+  },
+  {
+   "add": "Dress Down",
+   "as": "d"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Morophon, the Boundless",
+   "final": {
+    "subtypes": {
+     "$includes": [
+      "Bear",
+      "Shapeshifter"
+     ]
+    }
+   }
+  }
+ ]
+}

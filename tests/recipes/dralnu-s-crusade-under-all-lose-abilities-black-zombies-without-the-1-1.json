@@ -1,0 +1,37 @@
+{
+ "name": "Dralnu's Crusade that loses its abilities — black Zombies without the +1/+1",
+ "notes": "The Crusade, a creature under Opalescence, loses its abilities to Dress Down: \"are black and are Zombies\" had begun to apply in layer 4 and goes on, \"All Goblins get +1/+1\" had not (CR 613.6).",
+ "steps": [
+  {
+   "add": "Raging Goblin",
+   "as": "b"
+  },
+  {
+   "add": "Dralnu's Crusade",
+   "as": "m"
+  },
+  {
+   "add": "Opalescence",
+   "as": "o"
+  },
+  {
+   "add": "Dress Down",
+   "as": "d"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Raging Goblin",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "subtypes": {
+     "$includes": [
+      "Goblin",
+      "Zombie"
+     ]
+    }
+   }
+  }
+ ]
+}

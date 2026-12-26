@@ -137,7 +137,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
   // keeps applying (Bello makes an artifact a creature in layer 4, then loses abilities in layer 6: the
   // artifact still gets the abilities and P/T from Bello).
   if (!isSourceViable(effect, allStates)) {
-    const alreadyAppliedEarlier = appliedSourceIds && appliedSourceIds.has(effect.sourceId);
+    const alreadyAppliedEarlier = _abilityHasApplied(appliedSourceIds, effect);
     // CDA_PT is intrinsic: if the source lost ALL its abilities (305.7, or Humility / Darksteel Mutation)
     // the CDA no longer exists and cannot define P/T, whatever it applied in earlier layers.
     const srcState = allStates.get(effect.sourceId);
@@ -242,8 +242,10 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
     // is excluded: it sets the copiable values, it is NOT a continuous effect that "locks in" under CR
     // 613.7a (a Clone of Lord of Atlantis, Frogified, must stop granting "+1/+1 and islandwalk"). A copy of a
     // multi-layer ability still gets the exemption via that ability's own earlier-layer (non-COPY) effects.
-    if (appliedSourceIds && effect.sourceId && effect.type !== EFFECT_TYPE.COPY) {
-      appliedSourceIds.add(effect.sourceId);
+    // (Per ability, not per permanent: _tellLines. A counter or a sticker's name is none of its abilities.)
+    if (appliedSourceIds && effect.sourceId && effect.type !== EFFECT_TYPE.COPY && !effect._isCounterEffect && !(effect._isStickerEffect && !effect._stickerStatic)) {
+      if (!appliedSourceIds.has(effect.sourceId)) appliedSourceIds.set(effect.sourceId, new Set());
+      appliedSourceIds.get(effect.sourceId).add(effect._line);
     }
 
     // CR 613: track which permanents this ability group has affected; later effects in the group bypass appliesTo for them.
@@ -537,7 +539,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
   // Source IDs that applied effects in earlier layers: all effects from that ability keep applying even if
   // the source loses its abilities in a later layer.
-  const appliedSourceIds = new Set();
+  const appliedSourceIds = new Map();
 
   // CR 613: Track which permanents each ability group has affected or rejected.
   // Once any part of a continuous effect applies to a permanent, all other parts also apply.
@@ -678,7 +680,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     closeLayer(layerResults);
   }
 
-  for (const [lateEffects, applied] of [[afterPTEffects, appliedSourceIds], [gameRuleEffects, new Set()]]) {
+  for (const [lateEffects, applied] of [[afterPTEffects, appliedSourceIds], [gameRuleEffects, new Map()]]) {
     if (!lateEffects.length || !layer6Results) continue;
     const { logs, logReasons, applicationLogs } = applyLayerGlobal(
       lateEffects, allStates, allPermanents, tracedIds, applied, abilityGroupAffectedPerms, abilityGroupRejectedPerms

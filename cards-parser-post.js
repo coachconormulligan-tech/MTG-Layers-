@@ -270,6 +270,49 @@ function _markCharacteristicDefining(effects, permanent) {
   permanent._cdaAbilities = _cdaAbilityTexts(permanent.printedAbilities || [], own);
 }
 
+/* Which of a permanent's abilities each effect belongs to (`_line`): its line in the text that was read. An ability that has begun to apply goes on in
+   the later layers though its source loses it, but only that ability (CR 613.6): Morophon's changeling applies in layer 4, and its "other creatures
+   you control of the chosen type get +1/+1" is still gone once Dress Down has taken it. By where the effect was read, else by the words it shares
+   with a line; the parts of a station symbol or a level are one ability (CR 711.2a, 722.2). Unknown is left out, and then counts as any of them. */
+function _tellLines(effects, permanent, text, contentPos, branchLines) {
+  if (!permanent || permanent.isSpell || permanent.abilitySourceId) return;
+  const lines = text.split('\n'), words = lines.map(l => l.toLowerCase());
+  if (lines.length < 2) return;
+  const byGroup = new Map();
+  for (const e of effects) {
+    const block = /^(Station \d+\+|Level \d+[^:]*): /.exec(e.desc || '');
+    if (block) e._line = block[1];
+    else if (e._oraclePos !== undefined && contentPos) {
+      const at = text.slice(0, contentPos(e._oraclePos)).split('\n').length - 1;
+      e._line = branchLines && branchLines.has(at) ? branchLines.get(at) : at;
+    }
+    if (e._line !== undefined && e.abilityGroupId) byGroup.set(e.abilityGroupId, e._line);
+  }
+  for (const e of effects) {
+    if (e._line === undefined && e.abilityGroupId) e._line = byGroup.get(e.abilityGroupId);
+    if (e._line !== undefined) continue;
+    const p = e.params || {}, said = (e.desc || '').split(' Applies to: ')[0].toLowerCase();
+    if (p.addAllCreatureTypes || /every creature type|all creature types/.test(said)) {
+      const at = words.findIndex(l => /\bchangeling\b|every creature type|all creature types/.test(l));
+      if (at >= 0) { e._line = at; continue; }
+    }
+    const tokens = new Set([...(p.types || []), ...(p.subtypes || []), p.ability || '', ...(p.replaceWith || [])].join(' ').toLowerCase().split(/[^a-z0-9+/'-]+/)
+      .concat(said.split(/[^a-z0-9+/'-]+/)).filter(w => w.length > 2 || /\d/.test(w)));
+    if (p.power != null) tokens.add(`${p.power}/${p.toughness}`);
+    const score = words.map(l => [...tokens].filter(t => new RegExp(`(?<![a-z0-9])${t.replace(/[+*/.]/g, '\\$&')}(?![a-z0-9])`).test(l)).length);
+    const best = Math.max(...score);
+    if (best > 0 && score.filter(n => n === best).length === 1) e._line = score.indexOf(best);
+    if (e._line !== undefined && e.abilityGroupId) byGroup.set(e.abilityGroupId, e._line);
+  }
+  for (const e of effects) if (e._line === undefined && byGroup.has(e.abilityGroupId)) e._line = byGroup.get(e.abilityGroupId);
+}
+
+/* Has the ability this effect belongs to applied in an earlier layer? `applied`: source → the abilities (`_line`) that have. */
+function _abilityHasApplied(applied, effect) {
+  const lines = applied && effect.sourceId && !effect._isCounterEffect && applied.get(effect.sourceId);
+  return !!lines && (effect._line === undefined || lines.has(undefined) || lines.has(effect._line));
+}
+
 function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, contentPos) {
   const _oracle = _nameSpellsPlayer(oracleText || '').toLowerCase();
   // 'has "Whenever you cast a noncreature spell, … damage to each opponent," and is a Wizard' (Black Mage's Rod): the comma is the

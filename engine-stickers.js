@@ -124,7 +124,7 @@ function stickerEffectsFor(perm) {
       if (!inZone) _stickerStaticEffects(perm, s).forEach((e, i) => {
         out.push(Object.assign({}, e, {
           id: `${perm.id}_sticker_${s.id}_static_${i}`, timestamp: ts, sourceId: perm.id, sourceName: perm.name,
-          _isStickerEffect: true, _stickerId: s.id, _stickerStatic: true,
+          _isStickerEffect: true, _stickerId: s.id, _stickerStatic: true, _line: 'sticker ' + s.id,
         }));
       });
     }

@@ -21,6 +21,7 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
          hand does, is saved, and goes with its row.
   negative  A number worked out of a negative power or toughness is 0: "+X/+X, where X is its power" never takes anything away.
   variants  "The same is true for …" gives each variant ("protection from black", "swampwalk") of what it lists.
+  lines     A permanent that loses its abilities goes on with the lines that change a type, a color or a text, and with no other (CR 613.6).
 """
 import json
 import os

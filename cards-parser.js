@@ -1041,7 +1041,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
         _markEnchantControl(enchantTarget);
       }
-      return _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text);
+      const known = _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text);
+      _tellLines(known, permanent, card.oracle_text);
+      return known;
     }
     // If some lines matched but not all, the matched effects are kept and generic parsing will handle the remaining lines below.
   }
@@ -9335,7 +9337,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     const asked = token && _parseCondition(token);
     if (asked) for (const eff of effects) _andCond(eff, asked, true);
   }
-  return _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text, _getMatchContentPos);
+  const done = _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text, _getMatchContentPos);
+  _tellLines(done, permanent, oracle, _getMatchContentPos, _branchInfo && _branchInfo.branchLines);
+  return done;
 }
 /* [END: PARSE] */
 

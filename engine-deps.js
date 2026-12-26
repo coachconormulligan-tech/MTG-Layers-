@@ -738,8 +738,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       // an EARLIER layer (Bello, Bard of the Brambles: artifact a creature in Layer 4, abilities in Layer 6)
       // it is locked in (CR 613.7a); `aLockedIn` mirrors applyEffectGlobally's `appliedSourceIds` exemption.
       // CDAs are never locked in (they vanish with their defining ability).
-      const aLockedIn = appliedSourceIds && A.sourceId &&
-                        appliedSourceIds.has(A.sourceId) && A.type !== EFFECT_TYPE.CDA_PT;
+      const aLockedIn = _abilityHasApplied(appliedSourceIds, A) && A.type !== EFFECT_TYPE.CDA_PT;
       if (!_chapterResolved(A, srcWith) && ((srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) ||
           (!aLockedIn && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved))) {
         return true;
