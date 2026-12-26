@@ -39,7 +39,7 @@ function _choiceInputsHtml(p) {
 
 function renderTimestampPanel() {
   const container = document.getElementById('timestamp-list');
-  const allItems = Battlefield.permanents.slice().sort((a, b) => a.timestamp - b.timestamp);
+  const allItems = Battlefield.permanents.filter(p => !p.isDungeon).sort((a, b) => a.timestamp - b.timestamp);   // (A dungeon has no effect of its own.)
 
   if (allItems.length === 0) {
     drawInto(container, '<div class="ts-empty">No cards added yet</div>');

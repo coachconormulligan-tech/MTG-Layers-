@@ -897,6 +897,16 @@ function _needsFaceChoice(card) {
 
 /* `done`, when given, is called with the permanent or spell once it is there (a card with two faces asks first). */
 function addCardToBattlefield(card, done) {
+  // A dungeon is never on the battlefield (CR 309.2): it goes to the command zone, which is then shown.
+  if (_dungeonFace(card)) {
+    const dungeon = Battlefield.addEmblem(card);
+    closeSearch();
+    if (done) done(dungeon);
+    showZone('command');
+    _zoneCommit();
+    noteNewCard(dungeon.id);
+    return;
+  }
   if (_needsFaceChoice(card)) _showSplitFaceModal(card, done);
   else _doAddCardToBattlefield(card, {}, done);
 }

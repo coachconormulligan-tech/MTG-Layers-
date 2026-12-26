@@ -78,3 +78,17 @@ Object.assign(Battlefield, {
     } finally { this.activePlayerId = open; }
   },
 });
+
+/* [KEY: DUNGEON] Dungeons (CR 309): a dungeon is in the command zone and never a permanent (309.2), so it is kept as an emblem is, without an effect of
+   its own. A room ("Arena — Goad target creature.") is an ability that triggers as its owner moves their venture marker into it (309.4c): fired from
+   the dungeon's menu. Where the marker is, and which room leads where, is not kept (Conor, 2026-12-26). */
+function _dungeonFace(card) {
+  return [...((card && card.card_faces) || []), card].find(f => f && /^Dungeon\b/.test(f.type_line || '')) || null;
+}
+/* Its lines as the triggers they are, by their place among them; a line that is no room ("You can't enter this dungeon unless …") as ''. */
+function _roomTriggers(lines) {
+  return (lines || []).map(line => {
+    const room = String(line).match(/^\s*[^\n\u2014"]+?\s*\u2014\s*(\S.*)$/);
+    return room ? 'When you move your venture marker into this room, ' + room[1].charAt(0).toLowerCase() + room[1].slice(1) : '';
+  });
+}

@@ -1,0 +1,2249 @@
+{
+ "name": "Dungeon of the Mad Mage and Lost Mine of Phandelver: Twisted Caverns and Fungi Cavern",
+ "notes": "",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Dungeon of the Mad Mage",
+    "as": "d"
+   },
+   {
+    "add": "Lost Mine of Phandelver",
+    "as": "e"
+   },
+   {
+    "add": "Craw Wurm",
+    "as": "a",
+    "controller": "p2"
+   },
+   {
+    "fire": "@d",
+    "trigger": 3,
+    "as": "f"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@f",
+     "@a"
+    ]
+   },
+   {
+    "fire": "@e",
+    "trigger": 5,
+    "as": "g"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@g",
+     "@a"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 2,
+    "toughness": 4,
+    "traits": {
+     "$includes": [
+      "Can't attack"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "3875f73d-6108-488b-bd34-4cf2c23ce6b3",
+     "oracle_id": "6a462a69-3e42-41de-a3aa-a488d9f38d69",
+     "multiverse_ids": [
+      189903
+     ],
+     "mtgo_id": 33063,
+     "mtgo_foil_id": 33064,
+     "tcgplayer_id": 32579,
+     "cardmarket_id": 21219,
+     "name": "Craw Wurm",
+     "lang": "en",
+     "released_at": "2009-07-17",
+     "uri": "https://api.scryfall.com/cards/3875f73d-6108-488b-bd34-4cf2c23ce6b3",
+     "scryfall_uri": "https://scryfall.com/card/m10/173/craw-wurm?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:32:44Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "normal": "https://cards.scryfall.io/normal/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "large": "https://cards.scryfall.io/large/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "png": "https://cards.scryfall.io/png/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.png?1783942364",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "grid": "https://cards.scryfall.io/grid/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "display": "https://cards.scryfall.io/display/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "art": "https://cards.scryfall.io/art/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "crop": "https://cards.scryfall.io/crop/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.webp?1783942364",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364"
+     },
+     "mana_cost": "{4}{G}{G}",
+     "cmc": 6,
+     "type_line": "Creature — Wurm",
+     "oracle_text": "",
+     "power": "6",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "0dba38a9-6b9d-4768-9831-4e03e8970a0b",
+     "set": "m10",
+     "set_name": "Magic 2010",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/0dba38a9-6b9d-4768-9831-4e03e8970a0b",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am10&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m10?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3875f73d-6108-488b-bd34-4cf2c23ce6b3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6a462a69-3e42-41de-a3aa-a488d9f38d69&unique=prints",
+     "collector_number": "173",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "The most terrifying thing about the craw wurm is probably the horrible crashing sound it makes as it speeds through the forest. This noise is so loud it echoes through the trees and seems to come from all directions at once.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Richard Sardinha",
+     "artist_ids": [
+      "a3cce4f0-fbf5-4883-aac7-fb28b993b132"
+     ],
+     "illustration_id": "296615a8-58e7-4f90-9c56-01d83b85849b",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 22861,
+     "prices": {
+      "usd": "0.08",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.03",
+      "eur_foil": "0.30",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=189903&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCraw%2BWurm",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCraw%2BWurm",
+      "edhrec": "https://edhrec.com/route/?cc=Craw+Wurm"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F32579%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=21219&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/33063?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_emblem_player_0_1_3_4",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "emblem_player_0_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 3,
+    "timestamp": 4,
+    "effectText": "Target creature can't attack until your next turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Dungeon of the Mad Mage (trigger)",
+    "linkedCards": null,
+    "fullText": "When you move your venture marker into this room, target creature can't attack until your next turn.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "emblem_player_0_1",
+      {
+       "name": "Dungeon of the Mad Mage",
+       "types": [
+        "Dungeon"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Yawning Portal — You gain 1 life.",
+        "Dungeon Level — Scry 1.",
+        "Goblin Bazaar — Create a Treasure token.",
+        "Twisted Caverns — Target creature can't attack until your next turn.",
+        "Lost Level — Scry 2.",
+        "Runestone Caverns — Exile the top two cards of your library. You may play them.",
+        "Muiral's Graveyard — Create two 1/1 black Skeleton creature tokens.",
+        "Deep Mines — Scry 3.",
+        "Mad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": true,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Yawning Portal — You gain 1 life. (Leads to: Dungeon Level)\nDungeon Level — Scry 1. (Leads to: Goblin Bazaar, Twisted Caverns)\nGoblin Bazaar — Create a Treasure token. (Leads to: Lost Level)\nTwisted Caverns — Target creature can't attack until your next turn. (Leads to: Lost Level)\nLost Level — Scry 2. (Leads to: Runestone Caverns, Muiral's Graveyard)\nRunestone Caverns — Exile the top two cards of your library. You may play them. (Leads to: Deep Mines)\nMuiral's Graveyard — Create two 1/1 black Skeleton creature tokens. (Leads to: Deep Mines)\nDeep Mines — Scry 3. (Leads to: Mad Wizard's Lair)\nMad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "emblem_player_0_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Yawning Portal — You gain 1 life.",
+        "Dungeon Level — Scry 1.",
+        "Goblin Bazaar — Create a Treasure token.",
+        "Twisted Caverns — Target creature can't attack until your next turn.",
+        "Lost Level — Scry 2.",
+        "Runestone Caverns — Exile the top two cards of your library. You may play them.",
+        "Muiral's Graveyard — Create two 1/1 black Skeleton creature tokens.",
+        "Deep Mines — Scry 3.",
+        "Mad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "emblem_player_0_2",
+      {
+       "name": "Lost Mine of Phandelver",
+       "types": [
+        "Dungeon"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Cave Entrance — Scry 1.",
+        "Goblin Lair — Create a 1/1 red Goblin creature token.",
+        "Mine Tunnels — Create a Treasure token.",
+        "Storeroom — Put a +1/+1 counter on target creature.",
+        "Dark Pool — Each opponent loses 1 life and you gain 1 life.",
+        "Fungi Cavern — Target creature gets -4/-0 until your next turn.",
+        "Temple of Dumathoin — Draw a card."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": true,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Cave Entrance — Scry 1. (Leads to: Goblin Lair, Mine Tunnels)\nGoblin Lair — Create a 1/1 red Goblin creature token. (Leads to: Storeroom, Dark Pool)\nMine Tunnels — Create a Treasure token. (Leads to: Dark Pool, Fungi Cavern)\nStoreroom — Put a +1/+1 counter on target creature. (Leads to: Temple of Dumathoin)\nDark Pool — Each opponent loses 1 life and you gain 1 life. (Leads to: Temple of Dumathoin)\nFungi Cavern — Target creature gets -4/-0 until your next turn. (Leads to: Temple of Dumathoin)\nTemple of Dumathoin — Draw a card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "emblem_player_0_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Cave Entrance — Scry 1.",
+        "Goblin Lair — Create a 1/1 red Goblin creature token.",
+        "Mine Tunnels — Create a Treasure token.",
+        "Storeroom — Put a +1/+1 counter on target creature.",
+        "Dark Pool — Each opponent loses 1 life and you gain 1 life.",
+        "Fungi Cavern — Target creature gets -4/-0 until your next turn.",
+        "Temple of Dumathoin — Draw a card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_1",
+      {
+       "name": "Craw Wurm",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Wurm"
+       ],
+       "power": 6,
+       "toughness": 4,
+       "basePower": 6,
+       "baseToughness": 4,
+       "abilities": [],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 6,
+       "manaCost": "{4}{G}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "emblem_player_0_1",
+       "name": "Dungeon of the Mad Mage",
+       "imageUri": "https://cards.scryfall.io/normal/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isEmblem": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Dungeon"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "emblem_player_0_2",
+       "name": "Lost Mine of Phandelver",
+       "imageUri": "https://cards.scryfall.io/normal/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isEmblem": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Dungeon"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_1",
+       "name": "Craw Wurm",
+       "imageUri": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Wurm"
+       ],
+       "printedPower": 6,
+       "printedToughness": 4,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_1",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "trig_emblem_player_0_2_5_5",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "emblem_player_0_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 5,
+    "timestamp": 5,
+    "effectText": "Target creature gets -4/-0 until your next turn.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Lost Mine of Phandelver (trigger)",
+    "linkedCards": null,
+    "fullText": "When you move your venture marker into this room, target creature gets -4/-0 until your next turn.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "emblem_player_0_1",
+      {
+       "name": "Dungeon of the Mad Mage",
+       "types": [
+        "Dungeon"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Yawning Portal — You gain 1 life.",
+        "Dungeon Level — Scry 1.",
+        "Goblin Bazaar — Create a Treasure token.",
+        "Twisted Caverns — Target creature can't attack until your next turn.",
+        "Lost Level — Scry 2.",
+        "Runestone Caverns — Exile the top two cards of your library. You may play them.",
+        "Muiral's Graveyard — Create two 1/1 black Skeleton creature tokens.",
+        "Deep Mines — Scry 3.",
+        "Mad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": true,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Yawning Portal — You gain 1 life. (Leads to: Dungeon Level)\nDungeon Level — Scry 1. (Leads to: Goblin Bazaar, Twisted Caverns)\nGoblin Bazaar — Create a Treasure token. (Leads to: Lost Level)\nTwisted Caverns — Target creature can't attack until your next turn. (Leads to: Lost Level)\nLost Level — Scry 2. (Leads to: Runestone Caverns, Muiral's Graveyard)\nRunestone Caverns — Exile the top two cards of your library. You may play them. (Leads to: Deep Mines)\nMuiral's Graveyard — Create two 1/1 black Skeleton creature tokens. (Leads to: Deep Mines)\nDeep Mines — Scry 3. (Leads to: Mad Wizard's Lair)\nMad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "emblem_player_0_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Yawning Portal — You gain 1 life.",
+        "Dungeon Level — Scry 1.",
+        "Goblin Bazaar — Create a Treasure token.",
+        "Twisted Caverns — Target creature can't attack until your next turn.",
+        "Lost Level — Scry 2.",
+        "Runestone Caverns — Exile the top two cards of your library. You may play them.",
+        "Muiral's Graveyard — Create two 1/1 black Skeleton creature tokens.",
+        "Deep Mines — Scry 3.",
+        "Mad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "emblem_player_0_2",
+      {
+       "name": "Lost Mine of Phandelver",
+       "types": [
+        "Dungeon"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "Cave Entrance — Scry 1.",
+        "Goblin Lair — Create a 1/1 red Goblin creature token.",
+        "Mine Tunnels — Create a Treasure token.",
+        "Storeroom — Put a +1/+1 counter on target creature.",
+        "Dark Pool — Each opponent loses 1 life and you gain 1 life.",
+        "Fungi Cavern — Target creature gets -4/-0 until your next turn.",
+        "Temple of Dumathoin — Draw a card."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": true,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Cave Entrance — Scry 1. (Leads to: Goblin Lair, Mine Tunnels)\nGoblin Lair — Create a 1/1 red Goblin creature token. (Leads to: Storeroom, Dark Pool)\nMine Tunnels — Create a Treasure token. (Leads to: Dark Pool, Fungi Cavern)\nStoreroom — Put a +1/+1 counter on target creature. (Leads to: Temple of Dumathoin)\nDark Pool — Each opponent loses 1 life and you gain 1 life. (Leads to: Temple of Dumathoin)\nFungi Cavern — Target creature gets -4/-0 until your next turn. (Leads to: Temple of Dumathoin)\nTemple of Dumathoin — Draw a card.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "emblem_player_0_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Cave Entrance — Scry 1.",
+        "Goblin Lair — Create a 1/1 red Goblin creature token.",
+        "Mine Tunnels — Create a Treasure token.",
+        "Storeroom — Put a +1/+1 counter on target creature.",
+        "Dark Pool — Each opponent loses 1 life and you gain 1 life.",
+        "Fungi Cavern — Target creature gets -4/-0 until your next turn.",
+        "Temple of Dumathoin — Draw a card."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_1",
+      {
+       "name": "Craw Wurm",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Wurm"
+       ],
+       "power": 6,
+       "toughness": 4,
+       "basePower": 6,
+       "baseToughness": 4,
+       "abilities": [],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 6,
+       "manaCost": "{4}{G}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Can't attack"
+       ],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "emblem_player_0_1",
+       "name": "Dungeon of the Mad Mage",
+       "imageUri": "https://cards.scryfall.io/normal/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isEmblem": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Dungeon"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "emblem_player_0_2",
+       "name": "Lost Mine of Phandelver",
+       "imageUri": "https://cards.scryfall.io/normal/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isEmblem": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Dungeon"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_1",
+       "name": "Craw Wurm",
+       "imageUri": "https://cards.scryfall.io/small/front/3/8/3875f73d-6108-488b-bd34-4cf2c23ce6b3.jpg?1783942364",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Wurm"
+       ],
+       "printedPower": 6,
+       "printedToughness": 4,
+       "timestamp": 3
+      },
+      {
+       "id": "trig_emblem_player_0_1_3_4",
+       "name": "Dungeon of the Mad Mage (trigger)",
+       "imageUri": "https://cards.scryfall.io/normal/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "emblem_player_0_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_1",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": [
+     {
+      "card": {
+       "object": "card",
+       "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "oracle_id": "30d0398c-bf5a-4b30-936f-afdb5a109b4b",
+       "multiverse_ids": [
+        530447
+       ],
+       "name": "Dungeon of the Mad Mage",
+       "lang": "en",
+       "released_at": "2021-07-23",
+       "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922",
+       "scryfall_uri": "https://scryfall.com/card/tafr/20/dungeon-of-the-mad-mage?utm_source=api",
+       "layout": "normal",
+       "highres_image": true,
+       "image_status": "highres_scan",
+       "image_updated_at": "2026-09-18T06:00:06Z",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+        "normal": "https://cards.scryfall.io/normal/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+        "large": "https://cards.scryfall.io/large/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+        "png": "https://cards.scryfall.io/png/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.png?1789711206",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206",
+        "thumb": "https://cards.scryfall.io/thumb/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.webp?1789711206",
+        "grid": "https://cards.scryfall.io/grid/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.webp?1789711206",
+        "display": "https://cards.scryfall.io/display/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.webp?1789711206",
+        "art": "https://cards.scryfall.io/art/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.webp?1789711206",
+        "crop": "https://cards.scryfall.io/crop/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.webp?1789711206",
+        "jpeg": "https://cards.scryfall.io/normal/front/6/f/6f509dbe-6ec7-4438-ab36-e20be46c9922.jpg?1789711206"
+       },
+       "mana_cost": "",
+       "cmc": 0,
+       "type_line": "Dungeon",
+       "oracle_text": "Yawning Portal — You gain 1 life. (Leads to: Dungeon Level)\nDungeon Level — Scry 1. (Leads to: Goblin Bazaar, Twisted Caverns)\nGoblin Bazaar — Create a Treasure token. (Leads to: Lost Level)\nTwisted Caverns — Target creature can't attack until your next turn. (Leads to: Lost Level)\nLost Level — Scry 2. (Leads to: Runestone Caverns, Muiral's Graveyard)\nRunestone Caverns — Exile the top two cards of your library. You may play them. (Leads to: Deep Mines)\nMuiral's Graveyard — Create two 1/1 black Skeleton creature tokens. (Leads to: Deep Mines)\nDeep Mines — Scry 3. (Leads to: Mad Wizard's Lair)\nMad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost.",
+       "colors": [],
+       "color_identity": [],
+       "keywords": [
+        "Treasure",
+        "Scry"
+       ],
+       "all_parts": [
+        {
+         "object": "related_card",
+         "id": "d4dbed36-190c-4748-b282-409a2fb5d134",
+         "component": "combo_piece",
+         "name": "Zombie Ogre",
+         "type_line": "Creature — Zombie Ogre",
+         "uri": "https://api.scryfall.com/cards/d4dbed36-190c-4748-b282-409a2fb5d134"
+        },
+        {
+         "object": "related_card",
+         "id": "779a3e32-ea1c-430f-b4fd-fa3b04292f91",
+         "component": "combo_piece",
+         "name": "Nadaar, Selfless Paladin",
+         "type_line": "Legendary Creature — Dragon Knight",
+         "uri": "https://api.scryfall.com/cards/779a3e32-ea1c-430f-b4fd-fa3b04292f91"
+        },
+        {
+         "object": "related_card",
+         "id": "b9b1e53f-1384-4860-9944-e68922afc65c",
+         "component": "combo_piece",
+         "name": "Bar the Gate",
+         "type_line": "Instant",
+         "uri": "https://api.scryfall.com/cards/b9b1e53f-1384-4860-9944-e68922afc65c"
+        },
+        {
+         "object": "related_card",
+         "id": "388722ad-dcc6-41b9-afd8-a93be91b30e0",
+         "component": "combo_piece",
+         "name": "Gloom Stalker",
+         "type_line": "Creature — Dwarf Ranger",
+         "uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0"
+        },
+        {
+         "object": "related_card",
+         "id": "d3c7f123-31c8-469b-85e5-d20c4d21b2a0",
+         "component": "combo_piece",
+         "name": "Wandering Troubadour",
+         "type_line": "Creature — Dragon Bard",
+         "uri": "https://api.scryfall.com/cards/d3c7f123-31c8-469b-85e5-d20c4d21b2a0"
+        },
+        {
+         "object": "related_card",
+         "id": "d8fe33b3-afaf-4a98-ae64-7d7e0eabe993",
+         "component": "combo_piece",
+         "name": "Veteran Dungeoneer",
+         "type_line": "Creature — Human Warrior",
+         "uri": "https://api.scryfall.com/cards/d8fe33b3-afaf-4a98-ae64-7d7e0eabe993"
+        },
+        {
+         "object": "related_card",
+         "id": "028506ad-ad36-44e5-b488-d038e2d2445f",
+         "component": "combo_piece",
+         "name": "Dungeon Map",
+         "type_line": "Artifact",
+         "uri": "https://api.scryfall.com/cards/028506ad-ad36-44e5-b488-d038e2d2445f"
+        },
+        {
+         "object": "related_card",
+         "id": "18e448db-e60f-407c-95df-33d7ae12532f",
+         "component": "combo_piece",
+         "name": "Radiant Solar",
+         "type_line": "Creature — Angel",
+         "uri": "https://api.scryfall.com/cards/18e448db-e60f-407c-95df-33d7ae12532f"
+        },
+        {
+         "object": "related_card",
+         "id": "122d2635-c4f4-44cd-8f82-37e3016e421e",
+         "component": "combo_piece",
+         "name": "Shortcut Seeker",
+         "type_line": "Creature — Human Rogue",
+         "uri": "https://api.scryfall.com/cards/122d2635-c4f4-44cd-8f82-37e3016e421e"
+        },
+        {
+         "object": "related_card",
+         "id": "3baa08ac-9a94-4e22-91bb-c6966cd0a0de",
+         "component": "combo_piece",
+         "name": "Eccentric Apprentice",
+         "type_line": "Creature — Tiefling Wizard",
+         "uri": "https://api.scryfall.com/cards/3baa08ac-9a94-4e22-91bb-c6966cd0a0de"
+        },
+        {
+         "object": "related_card",
+         "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+         "component": "combo_piece",
+         "name": "Dungeon of the Mad Mage",
+         "type_line": "Dungeon",
+         "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+        },
+        {
+         "object": "related_card",
+         "id": "1968705f-6a7b-4fcc-b968-b61aafcbd604",
+         "component": "combo_piece",
+         "name": "Acererak the Archlich",
+         "type_line": "Legendary Creature — Zombie Wizard",
+         "uri": "https://api.scryfall.com/cards/1968705f-6a7b-4fcc-b968-b61aafcbd604"
+        },
+        {
+         "object": "related_card",
+         "id": "a3a684b7-27e0-4d9e-a064-9e03c6e50c89",
+         "component": "token",
+         "name": "Treasure",
+         "type_line": "Token Artifact — Treasure",
+         "uri": "https://api.scryfall.com/cards/a3a684b7-27e0-4d9e-a064-9e03c6e50c89"
+        },
+        {
+         "object": "related_card",
+         "id": "9d7a7744-e49d-4b4e-b6ae-7fc6d2892cef",
+         "component": "combo_piece",
+         "name": "Ranger's Hawk",
+         "type_line": "Creature — Bird",
+         "uri": "https://api.scryfall.com/cards/9d7a7744-e49d-4b4e-b6ae-7fc6d2892cef"
+        },
+        {
+         "object": "related_card",
+         "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+         "component": "combo_piece",
+         "name": "Lost Mine of Phandelver",
+         "type_line": "Dungeon",
+         "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+        },
+        {
+         "object": "related_card",
+         "id": "ba7ebe7b-732f-4245-a194-e087c3878f61",
+         "component": "combo_piece",
+         "name": "Fifty Feet of Rope",
+         "type_line": "Artifact",
+         "uri": "https://api.scryfall.com/cards/ba7ebe7b-732f-4245-a194-e087c3878f61"
+        },
+        {
+         "object": "related_card",
+         "id": "1d5d0cc6-ea9a-40c7-b7f1-3b0d0292d065",
+         "component": "combo_piece",
+         "name": "Triumphant Adventurer",
+         "type_line": "Creature — Human Knight",
+         "uri": "https://api.scryfall.com/cards/1d5d0cc6-ea9a-40c7-b7f1-3b0d0292d065"
+        },
+        {
+         "object": "related_card",
+         "id": "8646ae5c-e757-4d16-bf2a-d48770d620fa",
+         "component": "combo_piece",
+         "name": "Displacer Beast",
+         "type_line": "Creature — Cat Beast",
+         "uri": "https://api.scryfall.com/cards/8646ae5c-e757-4d16-bf2a-d48770d620fa"
+        },
+        {
+         "object": "related_card",
+         "id": "fa6fdb57-82f3-4695-b1fa-1f301ea4ef83",
+         "component": "token",
+         "name": "Skeleton",
+         "type_line": "Token Creature — Skeleton",
+         "uri": "https://api.scryfall.com/cards/fa6fdb57-82f3-4695-b1fa-1f301ea4ef83"
+        },
+        {
+         "object": "related_card",
+         "id": "5afe37a0-ccc3-467a-b787-304465b38355",
+         "component": "combo_piece",
+         "name": "Find the Path",
+         "type_line": "Enchantment — Aura",
+         "uri": "https://api.scryfall.com/cards/5afe37a0-ccc3-467a-b787-304465b38355"
+        },
+        {
+         "object": "related_card",
+         "id": "19ff3d76-e985-4d8d-837e-89360cc23824",
+         "component": "combo_piece",
+         "name": "Fates' Reversal",
+         "type_line": "Sorcery",
+         "uri": "https://api.scryfall.com/cards/19ff3d76-e985-4d8d-837e-89360cc23824"
+        },
+        {
+         "object": "related_card",
+         "id": "a7e0e09c-ed43-4a37-85f2-c60bdfdb2624",
+         "component": "combo_piece",
+         "name": "Yuan-Ti Fang-Blade",
+         "type_line": "Creature — Snake Rogue",
+         "uri": "https://api.scryfall.com/cards/a7e0e09c-ed43-4a37-85f2-c60bdfdb2624"
+        },
+        {
+         "object": "related_card",
+         "id": "a9e7457a-8ab4-4f3c-a2d8-2da4d81b7470",
+         "component": "combo_piece",
+         "name": "Planar Ally",
+         "type_line": "Creature — Angel",
+         "uri": "https://api.scryfall.com/cards/a9e7457a-8ab4-4f3c-a2d8-2da4d81b7470"
+        },
+        {
+         "object": "related_card",
+         "id": "e7432e83-ae0b-463d-9d5f-b8c319749fa2",
+         "component": "combo_piece",
+         "name": "Sefris of the Hidden Ways",
+         "type_line": "Legendary Creature — Human Wizard",
+         "uri": "https://api.scryfall.com/cards/e7432e83-ae0b-463d-9d5f-b8c319749fa2"
+        },
+        {
+         "object": "related_card",
+         "id": "1090e40c-c04b-4ee2-aa12-1575f896d31a",
+         "component": "combo_piece",
+         "name": "Clattering Skeletons",
+         "type_line": "Creature — Skeleton",
+         "uri": "https://api.scryfall.com/cards/1090e40c-c04b-4ee2-aa12-1575f896d31a"
+        },
+        {
+         "object": "related_card",
+         "id": "53df7b80-71bf-4013-ad44-f76eae8ac81b",
+         "component": "combo_piece",
+         "name": "Delver's Torch",
+         "type_line": "Artifact — Equipment",
+         "uri": "https://api.scryfall.com/cards/53df7b80-71bf-4013-ad44-f76eae8ac81b"
+        },
+        {
+         "object": "related_card",
+         "id": "3191e400-aa4e-4955-aca0-ecbe63ea240f",
+         "component": "combo_piece",
+         "name": "Secret Door",
+         "type_line": "Artifact Creature — Wall",
+         "uri": "https://api.scryfall.com/cards/3191e400-aa4e-4955-aca0-ecbe63ea240f"
+        },
+        {
+         "object": "related_card",
+         "id": "efb5671a-942a-4730-9756-32fe600e0528",
+         "component": "combo_piece",
+         "name": "You Find a Cursed Idol",
+         "type_line": "Sorcery",
+         "uri": "https://api.scryfall.com/cards/efb5671a-942a-4730-9756-32fe600e0528"
+        },
+        {
+         "object": "related_card",
+         "id": "8f1e37e1-b32d-4beb-a18d-f4c319eb221e",
+         "component": "combo_piece",
+         "name": "Varis, Silverymoon Ranger",
+         "type_line": "Legendary Creature — Human Elf Ranger",
+         "uri": "https://api.scryfall.com/cards/8f1e37e1-b32d-4beb-a18d-f4c319eb221e"
+        },
+        {
+         "object": "related_card",
+         "id": "38ce406d-8253-48f8-a146-8302518c5187",
+         "component": "combo_piece",
+         "name": "Barrowin of Clan Undurr",
+         "type_line": "Legendary Creature — Dwarf Cleric",
+         "uri": "https://api.scryfall.com/cards/38ce406d-8253-48f8-a146-8302518c5187"
+        },
+        {
+         "object": "related_card",
+         "id": "4497b3b5-854c-4de9-8298-188726c05c87",
+         "component": "combo_piece",
+         "name": "Ellywick Tumblestrum",
+         "type_line": "Legendary Planeswalker — Ellywick",
+         "uri": "https://api.scryfall.com/cards/4497b3b5-854c-4de9-8298-188726c05c87"
+        },
+        {
+         "object": "related_card",
+         "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+         "component": "combo_piece",
+         "name": "Tomb of Annihilation",
+         "type_line": "Dungeon",
+         "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+        },
+        {
+         "object": "related_card",
+         "id": "222102d0-fed3-41fd-87b0-f6d22766d7fd",
+         "component": "combo_piece",
+         "name": "Kick in the Door",
+         "type_line": "Sorcery",
+         "uri": "https://api.scryfall.com/cards/222102d0-fed3-41fd-87b0-f6d22766d7fd"
+        },
+        {
+         "object": "related_card",
+         "id": "7293f9b4-565a-4065-940b-543f76ebecae",
+         "component": "combo_piece",
+         "name": "Precipitous Drop",
+         "type_line": "Enchantment — Aura",
+         "uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae"
+        },
+        {
+         "object": "related_card",
+         "id": "f1a91cc6-67e1-4f1b-86e2-eb388a75d6ad",
+         "component": "combo_piece",
+         "name": "Fly",
+         "type_line": "Enchantment — Aura",
+         "uri": "https://api.scryfall.com/cards/f1a91cc6-67e1-4f1b-86e2-eb388a75d6ad"
+        },
+        {
+         "object": "related_card",
+         "id": "ab380bf5-2202-4098-b850-2cb660ec5351",
+         "component": "combo_piece",
+         "name": "Cloister Gargoyle",
+         "type_line": "Artifact Creature — Gargoyle",
+         "uri": "https://api.scryfall.com/cards/ab380bf5-2202-4098-b850-2cb660ec5351"
+        },
+        {
+         "object": "related_card",
+         "id": "35f06354-f2ea-48c3-bcbc-b5555f83787e",
+         "component": "combo_piece",
+         "name": "Midnight Pathlighter",
+         "type_line": "Creature — Human Wizard",
+         "uri": "https://api.scryfall.com/cards/35f06354-f2ea-48c3-bcbc-b5555f83787e"
+        },
+        {
+         "object": "related_card",
+         "id": "da218add-3891-41c7-86ea-5d655455a8b4",
+         "component": "combo_piece",
+         "name": "Thorough Investigation",
+         "type_line": "Enchantment",
+         "uri": "https://api.scryfall.com/cards/da218add-3891-41c7-86ea-5d655455a8b4"
+        },
+        {
+         "object": "related_card",
+         "id": "4f93e1d3-2bcc-439b-9f8f-0e977f311b4e",
+         "component": "combo_piece",
+         "name": "Immovable Rod",
+         "type_line": "Artifact",
+         "uri": "https://api.scryfall.com/cards/4f93e1d3-2bcc-439b-9f8f-0e977f311b4e"
+        },
+        {
+         "object": "related_card",
+         "id": "8fa514b2-bcf6-4716-b260-0eeeb1f5273f",
+         "component": "combo_piece",
+         "name": "Dungeon Descent",
+         "type_line": "Land",
+         "uri": "https://api.scryfall.com/cards/8fa514b2-bcf6-4716-b260-0eeeb1f5273f"
+        },
+        {
+         "object": "related_card",
+         "id": "1154ae71-b2bc-41d9-8589-0c4fb7369820",
+         "component": "combo_piece",
+         "name": "Yuan-Ti Malison",
+         "type_line": "Creature — Snake Rogue",
+         "uri": "https://api.scryfall.com/cards/1154ae71-b2bc-41d9-8589-0c4fb7369820"
+        },
+        {
+         "object": "related_card",
+         "id": "af1b7fa1-7356-4757-ade5-888738bb0f27",
+         "component": "combo_piece",
+         "name": "Zalto, Fire Giant Duke",
+         "type_line": "Legendary Creature — Giant Barbarian",
+         "uri": "https://api.scryfall.com/cards/af1b7fa1-7356-4757-ade5-888738bb0f27"
+        },
+        {
+         "object": "related_card",
+         "id": "30b00777-d921-4264-9faf-5c048b656210",
+         "component": "combo_piece",
+         "name": "Intrepid Outlander",
+         "type_line": "Creature — Orc Ranger",
+         "uri": "https://api.scryfall.com/cards/30b00777-d921-4264-9faf-5c048b656210"
+        }
+       ],
+       "legalities": {
+        "standard": "not_legal",
+        "future": "not_legal",
+        "historic": "not_legal",
+        "timeless": "not_legal",
+        "gladiator": "not_legal",
+        "pioneer": "not_legal",
+        "modern": "not_legal",
+        "legacy": "not_legal",
+        "pauper": "not_legal",
+        "vintage": "not_legal",
+        "penny": "not_legal",
+        "commander": "not_legal",
+        "oathbreaker": "not_legal",
+        "standardbrawl": "not_legal",
+        "brawl": "not_legal",
+        "competitivebrawl": "not_legal",
+        "alchemy": "not_legal",
+        "paupercommander": "not_legal",
+        "duel": "not_legal",
+        "oldschool": "not_legal",
+        "premodern": "not_legal",
+        "predh": "not_legal",
+        "tlr": "not_legal"
+       },
+       "games": [
+        "paper"
+       ],
+       "reserved": false,
+       "game_changer": false,
+       "foil": true,
+       "nonfoil": true,
+       "finishes": [
+        "nonfoil",
+        "foil"
+       ],
+       "oversized": false,
+       "promo": false,
+       "reprint": false,
+       "variation": false,
+       "set_id": "68e8eca4-2c75-4f44-8519-59489e76b719",
+       "set": "tafr",
+       "set_name": "Adventures in the Forgotten Realms Tokens",
+       "set_type": "token",
+       "set_uri": "https://api.scryfall.com/sets/68e8eca4-2c75-4f44-8519-59489e76b719",
+       "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atafr&unique=prints",
+       "scryfall_set_uri": "https://scryfall.com/sets/tafr?utm_source=api",
+       "rulings_uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922/rulings",
+       "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A30d0398c-bf5a-4b30-936f-afdb5a109b4b&unique=prints",
+       "collector_number": "20",
+       "digital": false,
+       "rarity": "common",
+       "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+       "artist": "",
+       "border_color": "black",
+       "frame": "2015",
+       "full_art": false,
+       "textless": false,
+       "booster": false,
+       "story_spotlight": false,
+       "preview": {
+        "source": "Wizards of the Coast",
+        "source_uri": "https://magic.wizards.com/en/articles/archive/feature/adventures-forgotten-realms-mechanics-2021-06-24",
+        "previewed_at": "2021-06-24"
+       },
+       "prices": {
+        "usd": null,
+        "usd_foil": null,
+        "usd_etched": null,
+        "eur": null,
+        "eur_foil": null,
+        "tix": null
+       },
+       "related_uris": {
+        "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=530447&printed=false",
+        "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDungeon%2Bof%2Bthe%2BMad%2BMage",
+        "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDungeon%2Bof%2Bthe%2BMad%2BMage",
+        "edhrec": "https://edhrec.com/route/?cc=Dungeon+of+the+Mad+Mage"
+       },
+       "purchase_uris": {
+        "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DDungeon%2Bof%2Bthe%2BMad%2BMage%26view%3Dgrid",
+        "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Dungeon+of+the+Mad+Mage&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+        "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Dungeon+of+the+Mad+Mage&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+       }
+      },
+      "id": "emblem_player_0_1",
+      "timestamp": 1
+     },
+     {
+      "card": {
+       "object": "card",
+       "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "oracle_id": "5c446a7f-0301-4343-b0df-146cf2db605b",
+       "multiverse_ids": [
+        530448
+       ],
+       "tcgplayer_id": 247363,
+       "name": "Lost Mine of Phandelver",
+       "lang": "en",
+       "released_at": "2021-07-23",
+       "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932",
+       "scryfall_uri": "https://scryfall.com/card/tafr/21/lost-mine-of-phandelver?utm_source=api",
+       "layout": "normal",
+       "highres_image": true,
+       "image_status": "highres_scan",
+       "image_updated_at": "2026-07-13T07:05:40Z",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340",
+        "normal": "https://cards.scryfall.io/normal/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340",
+        "large": "https://cards.scryfall.io/large/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340",
+        "png": "https://cards.scryfall.io/png/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.png?1783926340",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340",
+        "thumb": "https://cards.scryfall.io/thumb/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.webp?1783926340",
+        "grid": "https://cards.scryfall.io/grid/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.webp?1783926340",
+        "display": "https://cards.scryfall.io/display/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.webp?1783926340",
+        "art": "https://cards.scryfall.io/art/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.webp?1783926340",
+        "crop": "https://cards.scryfall.io/crop/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.webp?1783926340",
+        "jpeg": "https://cards.scryfall.io/normal/front/5/9/59b11ff8-f118-4978-87dd-509dc0c8c932.jpg?1783926340"
+       },
+       "mana_cost": "",
+       "cmc": 0,
+       "type_line": "Dungeon",
+       "oracle_text": "Cave Entrance — Scry 1. (Leads to: Goblin Lair, Mine Tunnels)\nGoblin Lair — Create a 1/1 red Goblin creature token. (Leads to: Storeroom, Dark Pool)\nMine Tunnels — Create a Treasure token. (Leads to: Dark Pool, Fungi Cavern)\nStoreroom — Put a +1/+1 counter on target creature. (Leads to: Temple of Dumathoin)\nDark Pool — Each opponent loses 1 life and you gain 1 life. (Leads to: Temple of Dumathoin)\nFungi Cavern — Target creature gets -4/-0 until your next turn. (Leads to: Temple of Dumathoin)\nTemple of Dumathoin — Draw a card.",
+       "colors": [],
+       "color_identity": [],
+       "keywords": [
+        "Treasure",
+        "Scry"
+       ],
+       "all_parts": [
+        {
+         "object": "related_card",
+         "id": "d4dbed36-190c-4748-b282-409a2fb5d134",
+         "component": "combo_piece",
+         "name": "Zombie Ogre",
+         "type_line": "Creature — Zombie Ogre",
+         "uri": "https://api.scryfall.com/cards/d4dbed36-190c-4748-b282-409a2fb5d134"
+        },
+        {
+         "object": "related_card",
+         "id": "779a3e32-ea1c-430f-b4fd-fa3b04292f91",
+         "component": "combo_piece",
+         "name": "Nadaar, Selfless Paladin",
+         "type_line": "Legendary Creature — Dragon Knight",
+         "uri": "https://api.scryfall.com/cards/779a3e32-ea1c-430f-b4fd-fa3b04292f91"
+        },
+        {
+         "object": "related_card",
+         "id": "b9b1e53f-1384-4860-9944-e68922afc65c",
+         "component": "combo_piece",
+         "name": "Bar the Gate",
+         "type_line": "Instant",
+         "uri": "https://api.scryfall.com/cards/b9b1e53f-1384-4860-9944-e68922afc65c"
+        },
+        {
+         "object": "related_card",
+         "id": "388722ad-dcc6-41b9-afd8-a93be91b30e0",
+         "component": "combo_piece",
+         "name": "Gloom Stalker",
+         "type_line": "Creature — Dwarf Ranger",
+         "uri": "https://api.scryfall.com/cards/388722ad-dcc6-41b9-afd8-a93be91b30e0"
+        },
+        {
+         "object": "related_card",
+         "id": "d3c7f123-31c8-469b-85e5-d20c4d21b2a0",
+         "component": "combo_piece",
+         "name": "Wandering Troubadour",
+         "type_line": "Creature — Dragon Bard",
+         "uri": "https://api.scryfall.com/cards/d3c7f123-31c8-469b-85e5-d20c4d21b2a0"
+        },
+        {
+         "object": "related_card",
+         "id": "d8fe33b3-afaf-4a98-ae64-7d7e0eabe993",
+         "component": "combo_piece",
+         "name": "Veteran Dungeoneer",
+         "type_line": "Creature — Human Warrior",
+         "uri": "https://api.scryfall.com/cards/d8fe33b3-afaf-4a98-ae64-7d7e0eabe993"
+        },
+        {
+         "object": "related_card",
+         "id": "028506ad-ad36-44e5-b488-d038e2d2445f",
+         "component": "combo_piece",
+         "name": "Dungeon Map",
+         "type_line": "Artifact",
+         "uri": "https://api.scryfall.com/cards/028506ad-ad36-44e5-b488-d038e2d2445f"
+        },
+        {
+         "object": "related_card",
+         "id": "18e448db-e60f-407c-95df-33d7ae12532f",
+         "component": "combo_piece",
+         "name": "Radiant Solar",
+         "type_line": "Creature — Angel",
+         "uri": "https://api.scryfall.com/cards/18e448db-e60f-407c-95df-33d7ae12532f"
+        },
+        {
+         "object": "related_card",
+         "id": "122d2635-c4f4-44cd-8f82-37e3016e421e",
+         "component": "combo_piece",
+         "name": "Shortcut Seeker",
+         "type_line": "Creature — Human Rogue",
+         "uri": "https://api.scryfall.com/cards/122d2635-c4f4-44cd-8f82-37e3016e421e"
+        },
+        {
+         "object": "related_card",
+         "id": "3baa08ac-9a94-4e22-91bb-c6966cd0a0de",
+         "component": "combo_piece",
+         "name": "Eccentric Apprentice",
+         "type_line": "Creature — Tiefling Wizard",
+         "uri": "https://api.scryfall.com/cards/3baa08ac-9a94-4e22-91bb-c6966cd0a0de"
+        },
+        {
+         "object": "related_card",
+         "id": "6f509dbe-6ec7-4438-ab36-e20be46c9922",
+         "component": "combo_piece",
+         "name": "Dungeon of the Mad Mage",
+         "type_line": "Dungeon",
+         "uri": "https://api.scryfall.com/cards/6f509dbe-6ec7-4438-ab36-e20be46c9922"
+        },
+        {
+         "object": "related_card",
+         "id": "1968705f-6a7b-4fcc-b968-b61aafcbd604",
+         "component": "combo_piece",
+         "name": "Acererak the Archlich",
+         "type_line": "Legendary Creature — Zombie Wizard",
+         "uri": "https://api.scryfall.com/cards/1968705f-6a7b-4fcc-b968-b61aafcbd604"
+        },
+        {
+         "object": "related_card",
+         "id": "a3a684b7-27e0-4d9e-a064-9e03c6e50c89",
+         "component": "token",
+         "name": "Treasure",
+         "type_line": "Token Artifact — Treasure",
+         "uri": "https://api.scryfall.com/cards/a3a684b7-27e0-4d9e-a064-9e03c6e50c89"
+        },
+        {
+         "object": "related_card",
+         "id": "1425e965-7eea-419c-a7ec-c8169fa9edbf",
+         "component": "token",
+         "name": "Goblin",
+         "type_line": "Token Creature — Goblin",
+         "uri": "https://api.scryfall.com/cards/1425e965-7eea-419c-a7ec-c8169fa9edbf"
+        },
+        {
+         "object": "related_card",
+         "id": "9d7a7744-e49d-4b4e-b6ae-7fc6d2892cef",
+         "component": "combo_piece",
+         "name": "Ranger's Hawk",
+         "type_line": "Creature — Bird",
+         "uri": "https://api.scryfall.com/cards/9d7a7744-e49d-4b4e-b6ae-7fc6d2892cef"
+        },
+        {
+         "object": "related_card",
+         "id": "59b11ff8-f118-4978-87dd-509dc0c8c932",
+         "component": "combo_piece",
+         "name": "Lost Mine of Phandelver",
+         "type_line": "Dungeon",
+         "uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932"
+        },
+        {
+         "object": "related_card",
+         "id": "ba7ebe7b-732f-4245-a194-e087c3878f61",
+         "component": "combo_piece",
+         "name": "Fifty Feet of Rope",
+         "type_line": "Artifact",
+         "uri": "https://api.scryfall.com/cards/ba7ebe7b-732f-4245-a194-e087c3878f61"
+        },
+        {
+         "object": "related_card",
+         "id": "1d5d0cc6-ea9a-40c7-b7f1-3b0d0292d065",
+         "component": "combo_piece",
+         "name": "Triumphant Adventurer",
+         "type_line": "Creature — Human Knight",
+         "uri": "https://api.scryfall.com/cards/1d5d0cc6-ea9a-40c7-b7f1-3b0d0292d065"
+        },
+        {
+         "object": "related_card",
+         "id": "8646ae5c-e757-4d16-bf2a-d48770d620fa",
+         "component": "combo_piece",
+         "name": "Displacer Beast",
+         "type_line": "Creature — Cat Beast",
+         "uri": "https://api.scryfall.com/cards/8646ae5c-e757-4d16-bf2a-d48770d620fa"
+        },
+        {
+         "object": "related_card",
+         "id": "5afe37a0-ccc3-467a-b787-304465b38355",
+         "component": "combo_piece",
+         "name": "Find the Path",
+         "type_line": "Enchantment — Aura",
+         "uri": "https://api.scryfall.com/cards/5afe37a0-ccc3-467a-b787-304465b38355"
+        },
+        {
+         "object": "related_card",
+         "id": "19ff3d76-e985-4d8d-837e-89360cc23824",
+         "component": "combo_piece",
+         "name": "Fates' Reversal",
+         "type_line": "Sorcery",
+         "uri": "https://api.scryfall.com/cards/19ff3d76-e985-4d8d-837e-89360cc23824"
+        },
+        {
+         "object": "related_card",
+         "id": "a7e0e09c-ed43-4a37-85f2-c60bdfdb2624",
+         "component": "combo_piece",
+         "name": "Yuan-Ti Fang-Blade",
+         "type_line": "Creature — Snake Rogue",
+         "uri": "https://api.scryfall.com/cards/a7e0e09c-ed43-4a37-85f2-c60bdfdb2624"
+        },
+        {
+         "object": "related_card",
+         "id": "a9e7457a-8ab4-4f3c-a2d8-2da4d81b7470",
+         "component": "combo_piece",
+         "name": "Planar Ally",
+         "type_line": "Creature — Angel",
+         "uri": "https://api.scryfall.com/cards/a9e7457a-8ab4-4f3c-a2d8-2da4d81b7470"
+        },
+        {
+         "object": "related_card",
+         "id": "e7432e83-ae0b-463d-9d5f-b8c319749fa2",
+         "component": "combo_piece",
+         "name": "Sefris of the Hidden Ways",
+         "type_line": "Legendary Creature — Human Wizard",
+         "uri": "https://api.scryfall.com/cards/e7432e83-ae0b-463d-9d5f-b8c319749fa2"
+        },
+        {
+         "object": "related_card",
+         "id": "1090e40c-c04b-4ee2-aa12-1575f896d31a",
+         "component": "combo_piece",
+         "name": "Clattering Skeletons",
+         "type_line": "Creature — Skeleton",
+         "uri": "https://api.scryfall.com/cards/1090e40c-c04b-4ee2-aa12-1575f896d31a"
+        },
+        {
+         "object": "related_card",
+         "id": "53df7b80-71bf-4013-ad44-f76eae8ac81b",
+         "component": "combo_piece",
+         "name": "Delver's Torch",
+         "type_line": "Artifact — Equipment",
+         "uri": "https://api.scryfall.com/cards/53df7b80-71bf-4013-ad44-f76eae8ac81b"
+        },
+        {
+         "object": "related_card",
+         "id": "3191e400-aa4e-4955-aca0-ecbe63ea240f",
+         "component": "combo_piece",
+         "name": "Secret Door",
+         "type_line": "Artifact Creature — Wall",
+         "uri": "https://api.scryfall.com/cards/3191e400-aa4e-4955-aca0-ecbe63ea240f"
+        },
+        {
+         "object": "related_card",
+         "id": "efb5671a-942a-4730-9756-32fe600e0528",
+         "component": "combo_piece",
+         "name": "You Find a Cursed Idol",
+         "type_line": "Sorcery",
+         "uri": "https://api.scryfall.com/cards/efb5671a-942a-4730-9756-32fe600e0528"
+        },
+        {
+         "object": "related_card",
+         "id": "8f1e37e1-b32d-4beb-a18d-f4c319eb221e",
+         "component": "combo_piece",
+         "name": "Varis, Silverymoon Ranger",
+         "type_line": "Legendary Creature — Human Elf Ranger",
+         "uri": "https://api.scryfall.com/cards/8f1e37e1-b32d-4beb-a18d-f4c319eb221e"
+        },
+        {
+         "object": "related_card",
+         "id": "38ce406d-8253-48f8-a146-8302518c5187",
+         "component": "combo_piece",
+         "name": "Barrowin of Clan Undurr",
+         "type_line": "Legendary Creature — Dwarf Cleric",
+         "uri": "https://api.scryfall.com/cards/38ce406d-8253-48f8-a146-8302518c5187"
+        },
+        {
+         "object": "related_card",
+         "id": "4497b3b5-854c-4de9-8298-188726c05c87",
+         "component": "combo_piece",
+         "name": "Ellywick Tumblestrum",
+         "type_line": "Legendary Planeswalker — Ellywick",
+         "uri": "https://api.scryfall.com/cards/4497b3b5-854c-4de9-8298-188726c05c87"
+        },
+        {
+         "object": "related_card",
+         "id": "70b284bd-7a8f-4b60-8238-f746bdc5b236",
+         "component": "combo_piece",
+         "name": "Tomb of Annihilation",
+         "type_line": "Dungeon",
+         "uri": "https://api.scryfall.com/cards/70b284bd-7a8f-4b60-8238-f746bdc5b236"
+        },
+        {
+         "object": "related_card",
+         "id": "222102d0-fed3-41fd-87b0-f6d22766d7fd",
+         "component": "combo_piece",
+         "name": "Kick in the Door",
+         "type_line": "Sorcery",
+         "uri": "https://api.scryfall.com/cards/222102d0-fed3-41fd-87b0-f6d22766d7fd"
+        },
+        {
+         "object": "related_card",
+         "id": "7293f9b4-565a-4065-940b-543f76ebecae",
+         "component": "combo_piece",
+         "name": "Precipitous Drop",
+         "type_line": "Enchantment — Aura",
+         "uri": "https://api.scryfall.com/cards/7293f9b4-565a-4065-940b-543f76ebecae"
+        },
+        {
+         "object": "related_card",
+         "id": "f1a91cc6-67e1-4f1b-86e2-eb388a75d6ad",
+         "component": "combo_piece",
+         "name": "Fly",
+         "type_line": "Enchantment — Aura",
+         "uri": "https://api.scryfall.com/cards/f1a91cc6-67e1-4f1b-86e2-eb388a75d6ad"
+        },
+        {
+         "object": "related_card",
+         "id": "ab380bf5-2202-4098-b850-2cb660ec5351",
+         "component": "combo_piece",
+         "name": "Cloister Gargoyle",
+         "type_line": "Artifact Creature — Gargoyle",
+         "uri": "https://api.scryfall.com/cards/ab380bf5-2202-4098-b850-2cb660ec5351"
+        },
+        {
+         "object": "related_card",
+         "id": "35f06354-f2ea-48c3-bcbc-b5555f83787e",
+         "component": "combo_piece",
+         "name": "Midnight Pathlighter",
+         "type_line": "Creature — Human Wizard",
+         "uri": "https://api.scryfall.com/cards/35f06354-f2ea-48c3-bcbc-b5555f83787e"
+        },
+        {
+         "object": "related_card",
+         "id": "da218add-3891-41c7-86ea-5d655455a8b4",
+         "component": "combo_piece",
+         "name": "Thorough Investigation",
+         "type_line": "Enchantment",
+         "uri": "https://api.scryfall.com/cards/da218add-3891-41c7-86ea-5d655455a8b4"
+        },
+        {
+         "object": "related_card",
+         "id": "4f93e1d3-2bcc-439b-9f8f-0e977f311b4e",
+         "component": "combo_piece",
+         "name": "Immovable Rod",
+         "type_line": "Artifact",
+         "uri": "https://api.scryfall.com/cards/4f93e1d3-2bcc-439b-9f8f-0e977f311b4e"
+        },
+        {
+         "object": "related_card",
+         "id": "8fa514b2-bcf6-4716-b260-0eeeb1f5273f",
+         "component": "combo_piece",
+         "name": "Dungeon Descent",
+         "type_line": "Land",
+         "uri": "https://api.scryfall.com/cards/8fa514b2-bcf6-4716-b260-0eeeb1f5273f"
+        },
+        {
+         "object": "related_card",
+         "id": "1154ae71-b2bc-41d9-8589-0c4fb7369820",
+         "component": "combo_piece",
+         "name": "Yuan-Ti Malison",
+         "type_line": "Creature — Snake Rogue",
+         "uri": "https://api.scryfall.com/cards/1154ae71-b2bc-41d9-8589-0c4fb7369820"
+        },
+        {
+         "object": "related_card",
+         "id": "af1b7fa1-7356-4757-ade5-888738bb0f27",
+         "component": "combo_piece",
+         "name": "Zalto, Fire Giant Duke",
+         "type_line": "Legendary Creature — Giant Barbarian",
+         "uri": "https://api.scryfall.com/cards/af1b7fa1-7356-4757-ade5-888738bb0f27"
+        },
+        {
+         "object": "related_card",
+         "id": "30b00777-d921-4264-9faf-5c048b656210",
+         "component": "combo_piece",
+         "name": "Intrepid Outlander",
+         "type_line": "Creature — Orc Ranger",
+         "uri": "https://api.scryfall.com/cards/30b00777-d921-4264-9faf-5c048b656210"
+        }
+       ],
+       "legalities": {
+        "standard": "not_legal",
+        "future": "not_legal",
+        "historic": "not_legal",
+        "timeless": "not_legal",
+        "gladiator": "not_legal",
+        "pioneer": "not_legal",
+        "modern": "not_legal",
+        "legacy": "not_legal",
+        "pauper": "not_legal",
+        "vintage": "not_legal",
+        "penny": "not_legal",
+        "commander": "not_legal",
+        "oathbreaker": "not_legal",
+        "standardbrawl": "not_legal",
+        "brawl": "not_legal",
+        "competitivebrawl": "not_legal",
+        "alchemy": "not_legal",
+        "paupercommander": "not_legal",
+        "duel": "not_legal",
+        "oldschool": "not_legal",
+        "premodern": "not_legal",
+        "predh": "not_legal",
+        "tlr": "not_legal"
+       },
+       "games": [
+        "paper"
+       ],
+       "reserved": false,
+       "game_changer": false,
+       "foil": true,
+       "nonfoil": true,
+       "finishes": [
+        "nonfoil",
+        "foil"
+       ],
+       "oversized": false,
+       "promo": false,
+       "reprint": false,
+       "variation": false,
+       "set_id": "68e8eca4-2c75-4f44-8519-59489e76b719",
+       "set": "tafr",
+       "set_name": "Adventures in the Forgotten Realms Tokens",
+       "set_type": "token",
+       "set_uri": "https://api.scryfall.com/sets/68e8eca4-2c75-4f44-8519-59489e76b719",
+       "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atafr&unique=prints",
+       "scryfall_set_uri": "https://scryfall.com/sets/tafr?utm_source=api",
+       "rulings_uri": "https://api.scryfall.com/cards/59b11ff8-f118-4978-87dd-509dc0c8c932/rulings",
+       "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5c446a7f-0301-4343-b0df-146cf2db605b&unique=prints",
+       "collector_number": "21",
+       "digital": false,
+       "rarity": "common",
+       "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+       "artist": "",
+       "border_color": "black",
+       "frame": "2015",
+       "full_art": false,
+       "textless": false,
+       "booster": false,
+       "story_spotlight": false,
+       "preview": {
+        "source": "Wizards of the Coast",
+        "source_uri": "https://magic.wizards.com/en/articles/archive/feature/adventures-forgotten-realms-mechanics-2021-06-24",
+        "previewed_at": "2021-06-24"
+       },
+       "prices": {
+        "usd": "0.62",
+        "usd_foil": null,
+        "usd_etched": null,
+        "eur": null,
+        "eur_foil": null,
+        "tix": null
+       },
+       "related_uris": {
+        "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=530448&printed=false",
+        "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLost%2BMine%2Bof%2BPhandelver",
+        "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLost%2BMine%2Bof%2BPhandelver",
+        "edhrec": "https://edhrec.com/route/?cc=Lost+Mine+of+Phandelver"
+       },
+       "purchase_uris": {
+        "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F247363%3Fpage%3D1",
+        "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Lost+Mine+of+Phandelver&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+        "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Lost+Mine+of+Phandelver&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+       }
+      },
+      "id": "emblem_player_0_2",
+      "timestamp": 2
+     }
+    ]
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Dungeon of the Mad Mage",
+    "final": {
+     "name": "Dungeon of the Mad Mage",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Dungeon"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Yawning Portal — You gain 1 life.",
+      "Dungeon Level — Scry 1.",
+      "Goblin Bazaar — Create a Treasure token.",
+      "Twisted Caverns — Target creature can't attack until your next turn.",
+      "Lost Level — Scry 2.",
+      "Runestone Caverns — Exile the top two cards of your library. You may play them.",
+      "Muiral's Graveyard — Create two 1/1 black Skeleton creature tokens.",
+      "Deep Mines — Scry 3.",
+      "Mad Wizard's Lair — Draw three cards and reveal them. You may cast one of them without paying its mana cost."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Lost Mine of Phandelver",
+    "final": {
+     "name": "Lost Mine of Phandelver",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Dungeon"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Cave Entrance — Scry 1.",
+      "Goblin Lair — Create a 1/1 red Goblin creature token.",
+      "Mine Tunnels — Create a Treasure token.",
+      "Storeroom — Put a +1/+1 counter on target creature.",
+      "Dark Pool — Each opponent loses 1 life and you gain 1 life.",
+      "Fungi Cavern — Target creature gets -4/-0 until your next turn.",
+      "Temple of Dumathoin — Draw a card."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Craw Wurm",
+    "final": {
+     "name": "Craw Wurm",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Wurm"
+     ],
+     "power": 2,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "traits": [
+      "Can't attack"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Dungeon of the Mad Mage (trigger)"
+     ],
+     "7c": [
+      "Lost Mine of Phandelver (trigger)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Dungeon of the Mad Mage (trigger)"
+   ],
+   "7c": [
+    "Lost Mine of Phandelver (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Dungeon of the Mad Mage (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Craw Wurm",
+    "params": {
+     "ability": "Can't attack",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Lost Mine of Phandelver (trigger)",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Craw Wurm",
+    "params": {
+     "power": -4,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

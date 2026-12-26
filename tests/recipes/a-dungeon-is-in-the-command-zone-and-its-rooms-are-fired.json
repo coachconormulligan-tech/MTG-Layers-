@@ -1,0 +1,75 @@
+{
+ "name": "Undercity: Arena goads, Throne of the Dead Three gives hexproof to the creature put onto the battlefield",
+ "notes": "A dungeon is no permanent (CR 309.2): it stays in the command zone, its rooms are triggered abilities (309.4c), and what they did stays when the dungeon is completed and gone.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Undercity // The Initiative",
+   "as": "d"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "fire": "@d",
+   "trigger": 5,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@a"
+   ]
+  },
+  {
+   "fire": "@d",
+   "trigger": 9,
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "removeEmblem",
+    0
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Hexproof"
+    ]
+   }
+  }
+ ]
+}

@@ -295,6 +295,8 @@ const Battlefield = {
   /* The triggered abilities a permanent can fire now, off its evaluated abilities: a Saga's chapter with modes once its first lore
      counter is on it. */
   triggersOf(permId, abilities) {
+    // The rooms of a dungeon (cards-emblems.js), each with the line it is printed as.
+    if ((this.getPermById(permId) || {}).isDungeon) return this.extractTriggeredAbilities(_roomTriggers(abilities)).map(t => ({ ...t, printed: abilities[t.index] }));
     const lore = ((this.getPermById(permId) || {}).counters || {}).lore || 0;
     // "Renown 1" is a trigger too (CR 702.112a), known by its keyword alone; firing it gives the Renowned trait (becomeRenowned).
     const renown = (abilities || []).map((a, index) => ({ index, fullText: a, m: _stripReminderText(a).trim().match(/^renown (\d+)\.?$/i) }))
@@ -2184,6 +2186,7 @@ const Battlefield = {
 
   addPermanent(card, opts = {}) {
     learnTypesFromCard(card);
+    if (_dungeonFace(card)) return this.addEmblem(card);   // (Never a permanent, CR 309.2: into the command zone.)
     // Prompt for X (in the mana cost, or in the text unless every X is covered by an auto-computable "where X is …").
     let processedCard = card;
     const resolvedForCheck = _resolveCardFace(card, opts.faceIndex || 0);
@@ -4964,9 +4967,10 @@ const Battlefield = {
       this.temptWithRing(this.activePlayerId);
       return this.getPermById((this.emblems.find(em => _isRingEmblem(em.card)) || {}).permId);
     }
-    const face = card.card_faces ? card.card_faces[0] : card;
+    const dungeon = _dungeonFace(card);
+    const face = dungeon || (card.card_faces ? card.card_faces[0] : card);
     const imageUri = face.image_uris?.normal || card.image_uris?.normal || '';
-    const name = card.name || face.name || '';
+    const name = (dungeon && face.name) || card.name || face.name || '';
     const ts = this.nextTimestamp++;
     const emblemId = 'emblem_' + this.activePlayerId + '_' + ts;
     const oracleText = face.oracle_text || card.oracle_text || '';
@@ -4979,12 +4983,12 @@ const Battlefield = {
       printedColors: colors, manaValue: 0, manaCost: '', oracleText, imageUri,
       isManualEffect: false, isEmblem: true, isToken: false, counters: {}, scryfallData: card,
     };
+    if (dungeon) Object.assign(pseudoPerm, { isDungeon: true, printedTypes: ['Dungeon'], printedSubtypes: parseTypeLine(face.type_line).subtypes });
     this.permanents.push(pseudoPerm);
     const fakeCard = { name, oracle_text: oracleText, type_line: card.type_line || 'Emblem', colors, cmc: 0 };
     // ("Choose a creature type. You get an emblem with "Creatures you control of the chosen type …"": the emblem asks, Oko, Shadowmoor Scion.)
     if (/\bof the chosen type\b/i.test(oracleText)) Object.assign(pseudoPerm, { needsChosenCreatureType: true, chosenCreatureType: null, originalOracleText: oracleText, originalCard: fakeCard });
-    const newEffects = parseCardEffects(pseudoPerm, fakeCard);
-    this.effects.push(...newEffects);
+    if (!dungeon) this.effects.push(...parseCardEffects(pseudoPerm, fakeCard));
     this.emblems.push({ card, name, imageUri, permId: emblemId });
     this.updateLabels();
     return pseudoPerm;
@@ -4999,6 +5003,10 @@ const Battlefield = {
       if (row) row._emblemRemoved = true;
       // (Without The Ring, its player was never tempted.)
       if (_isRingEmblem(emblem.card)) this.gameState.ringTempts = (this.gameState.ringTempts || 0) - this.ringTempted(this.activePlayerId);
+      // (What was fired from it, a room of a dungeon since completed, outlives it as a permanent's ability does: removePermanent.)
+      for (const p of this.permanents) {
+        if (p.abilitySourceId === emblem.permId) p._leftSource = { card: emblem.card, isEmblem: true, owner: this.activePlayerId, controller: this.activePlayerId, name: p.name };
+      }
       this.permanents = this.permanents.filter(p => p.id !== emblem.permId);
       this.effects = this.effects.filter(e => e.sourceId !== emblem.permId);
     }
@@ -5540,7 +5548,7 @@ const Battlefield = {
       let srcId = f.isCommandZone ? f.sourceId : idMap[f.sourceId];
       // Its source has left the battlefield: put back while the ability is made, then taken off again.
       const left = !srcId && (f.pseudoKind || 'ability') === 'ability' && f.leftSource && f.leftSource.card ? f.leftSource : null;
-      const stand = left ? this.addPermanent(left.card, { faceIndex: left.faceIndex, isToken: left.isToken, owner: left.owner, controller: left.controller, suppressPrompt: true }) : null;
+      const stand = !left ? null : left.isEmblem ? this.addEmblem(left.card) : this.addPermanent(left.card, { faceIndex: left.faceIndex, isToken: left.isToken, owner: left.owner, controller: left.controller, suppressPrompt: true });
       if (stand) srcId = stand.id;
       // Fired on the board it was fired on, not on the board of now: X, its "if" and whom it means are read off that (the amount a stolen
       // creature's ability counted was its owner's while the theft was not yet put back).
@@ -5575,7 +5583,8 @@ const Battlefield = {
         if (pseudo) this.injectTriggeredBecomesLand(pseudo, srcId, f.effectText, { imperative: false });
       }
       if (stand) {
-        this.removePermanent(stand.id);
+        if (left.isEmblem) this.removeEmblem(this.emblems.findIndex(em => em.permId === stand.id), { withRow: true });
+        else this.removePermanent(stand.id);
         if (pseudo) pseudo.name = left.name;
       }
       if (!pseudo) continue;

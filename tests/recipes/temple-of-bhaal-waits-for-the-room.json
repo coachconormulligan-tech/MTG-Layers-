@@ -1,0 +1,48 @@
+{
+ "name": "Baldur's Gate Wilderness: nothing applies before its room is entered",
+ "notes": "Until 2026-12-26 Temple of Bhaal gave -5/-5 as the dungeon was added.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Baldur's Gate Wilderness",
+   "as": "d"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  },
+  {
+   "perm": "Baldur's Gate Wilderness",
+   "final": {
+    "types": [
+     "Dungeon"
+    ]
+   }
+  }
+ ]
+}

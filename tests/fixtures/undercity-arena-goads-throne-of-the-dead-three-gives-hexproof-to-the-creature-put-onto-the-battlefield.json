@@ -1,0 +1,2222 @@
+{
+ "name": "Undercity: Arena goads, Throne of the Dead Three gives hexproof to the creature put onto the battlefield",
+ "notes": "A dungeon is no permanent (CR 309.2): it stays in the command zone, its rooms are triggered abilities (309.4c), and what they did stays when the dungeon is completed and gone.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Undercity // The Initiative",
+    "as": "d"
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "a",
+    "controller": "p2"
+   },
+   {
+    "add": "Hill Giant",
+    "as": "h"
+   },
+   {
+    "fire": "@d",
+    "trigger": 5,
+    "as": "f"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@f",
+     "@a"
+    ]
+   },
+   {
+    "fire": "@d",
+    "trigger": 9,
+    "as": "g"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@g",
+     "@h"
+    ]
+   },
+   {
+    "call": [
+     "removeEmblem",
+     0
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Hexproof"
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "oracle_id": "342199e0-15b6-4824-83da-25caef2592b3",
+     "multiverse_ids": [
+      129591
+     ],
+     "mtgo_id": 27040,
+     "mtgo_foil_id": 27041,
+     "tcgplayer_id": 15162,
+     "cardmarket_id": 16376,
+     "name": "Hill Giant",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "scryfall_uri": "https://scryfall.com/card/10e/212/hill-giant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "normal": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "large": "https://cards.scryfall.io/large/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "png": "https://cards.scryfall.io/png/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.png?1783943018",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Giant",
+     "oracle_text": "",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A342199e0-15b6-4824-83da-25caef2592b3&unique=prints",
+     "collector_number": "212",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Fortunately, hill giants have large blind spots in which a human can easily hide. Unfortunately, these blind spots are beneath the bottoms of their feet.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "fd46160d-4dd0-4ab6-b452-cff004f5e6f2",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29630,
+     "prices": {
+      "usd": "0.05",
+      "usd_foil": "0.83",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.28",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129591&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "edhrec": "https://edhrec.com/route/?cc=Hill+Giant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15162%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16376&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27040?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_emblem_player_0_1_5_4",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "emblem_player_0_1",
+    "leftSource": {
+     "card": {
+      "object": "card",
+      "id": "2c65185b-6cf0-451d-985e-56aa45d9a57d",
+      "oracle_id": "36b61021-72f0-4c22-a41d-9b2f093d7ca8",
+      "multiverse_ids": [
+       569957
+      ],
+      "name": "Undercity // The Initiative",
+      "lang": "en",
+      "released_at": "2022-06-10",
+      "uri": "https://api.scryfall.com/cards/2c65185b-6cf0-451d-985e-56aa45d9a57d",
+      "scryfall_uri": "https://scryfall.com/card/tclb/20/undercity-the-initiative?utm_source=api",
+      "layout": "double_faced_token",
+      "highres_image": true,
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-09-08T04:15:29Z",
+      "cmc": 0,
+      "type_line": "Dungeon — Undercity // Card",
+      "color_identity": [],
+      "keywords": [
+       "Goad",
+       "Treasure",
+       "Scry"
+      ],
+      "card_faces": [
+       {
+        "object": "card_face",
+        "name": "Undercity",
+        "mana_cost": "",
+        "type_line": "Dungeon — Undercity",
+        "oracle_text": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
+        "colors": [],
+        "artist": "Ioannis Fiore",
+        "artist_id": "0af22200-d1b0-41dc-bb3f-386e661c3ad5",
+        "illustration_id": "653734e9-f800-4c3e-a4f7-a758ace74027",
+        "image_uris": {
+         "small": "https://cards.scryfall.io/small/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "normal": "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "large": "https://cards.scryfall.io/large/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "png": "https://cards.scryfall.io/png/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.png?1788840929",
+         "art_crop": "https://cards.scryfall.io/art_crop/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "border_crop": "https://cards.scryfall.io/border_crop/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "thumb": "https://cards.scryfall.io/thumb/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "grid": "https://cards.scryfall.io/grid/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "display": "https://cards.scryfall.io/display/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "art": "https://cards.scryfall.io/art/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "crop": "https://cards.scryfall.io/crop/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "jpeg": "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929"
+        }
+       },
+       {
+        "object": "card_face",
+        "name": "The Initiative",
+        "mana_cost": "",
+        "type_line": "Card",
+        "oracle_text": "Whenever one or more creatures a player controls deal combat damage to you, that player takes the initiative.\nWhenever you take the initiative and at the beginning of your upkeep, venture into Undercity. (If you're in a dungeon, advance to the next room. If you're not, enter Undercity. You can take the initiative even if you already have it.)",
+        "colors": [],
+        "artist": "Ioannis Fiore",
+        "artist_id": "0af22200-d1b0-41dc-bb3f-386e661c3ad5",
+        "illustration_id": "1fbe6e01-444e-43c4-8701-5ac24025c8ae",
+        "image_uris": {
+         "small": "https://cards.scryfall.io/small/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "normal": "https://cards.scryfall.io/normal/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "large": "https://cards.scryfall.io/large/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "png": "https://cards.scryfall.io/png/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.png?1788840929",
+         "art_crop": "https://cards.scryfall.io/art_crop/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "border_crop": "https://cards.scryfall.io/border_crop/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "thumb": "https://cards.scryfall.io/thumb/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "grid": "https://cards.scryfall.io/grid/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "display": "https://cards.scryfall.io/display/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "art": "https://cards.scryfall.io/art/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "crop": "https://cards.scryfall.io/crop/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "jpeg": "https://cards.scryfall.io/normal/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929"
+        }
+       }
+      ],
+      "all_parts": [
+       {
+        "object": "related_card",
+        "id": "0cbf06f5-d1c7-474c-8f09-72f5ad0c8120",
+        "component": "combo_piece",
+        "name": "Explore the Underdark",
+        "type_line": "Sorcery",
+        "uri": "https://api.scryfall.com/cards/0cbf06f5-d1c7-474c-8f09-72f5ad0c8120"
+       },
+       {
+        "object": "related_card",
+        "id": "47a6569e-ab96-4c84-8985-57769be3cc35",
+        "component": "combo_piece",
+        "name": "Ravenloft Adventurer",
+        "type_line": "Creature — Human Rogue Assassin",
+        "uri": "https://api.scryfall.com/cards/47a6569e-ab96-4c84-8985-57769be3cc35"
+       },
+       {
+        "object": "related_card",
+        "id": "0c4f76ae-e93b-4ca1-ac62-753707f6319e",
+        "component": "combo_piece",
+        "name": "Trailblazer's Torch",
+        "type_line": "Artifact — Equipment",
+        "uri": "https://api.scryfall.com/cards/0c4f76ae-e93b-4ca1-ac62-753707f6319e"
+       },
+       {
+        "object": "related_card",
+        "id": "d06d9d83-d1e6-4499-a1ac-6f865159f6b6",
+        "component": "combo_piece",
+        "name": "Stirring Bard",
+        "type_line": "Creature — Dragon Bard",
+        "uri": "https://api.scryfall.com/cards/d06d9d83-d1e6-4499-a1ac-6f865159f6b6"
+       },
+       {
+        "object": "related_card",
+        "id": "ab8324aa-f356-42bc-9664-46803bc8a93b",
+        "component": "combo_piece",
+        "name": "Goliath Paladin",
+        "type_line": "Creature — Giant Knight",
+        "uri": "https://api.scryfall.com/cards/ab8324aa-f356-42bc-9664-46803bc8a93b"
+       },
+       {
+        "object": "related_card",
+        "id": "f8ca369b-4e04-4c80-923b-1212183419d8",
+        "component": "combo_piece",
+        "name": "Undercellar Sweep",
+        "type_line": "Enchantment",
+        "uri": "https://api.scryfall.com/cards/f8ca369b-4e04-4c80-923b-1212183419d8"
+       },
+       {
+        "object": "related_card",
+        "id": "8aeee54a-5e16-4519-b04a-49eaaf896b9a",
+        "component": "combo_piece",
+        "name": "Passageway Seer",
+        "type_line": "Creature — Tiefling Warlock",
+        "uri": "https://api.scryfall.com/cards/8aeee54a-5e16-4519-b04a-49eaaf896b9a"
+       },
+       {
+        "object": "related_card",
+        "id": "d68382cd-da62-4c85-a5b3-3594a3302280",
+        "component": "combo_piece",
+        "name": "Undermountain Adventurer",
+        "type_line": "Creature — Giant Warrior",
+        "uri": "https://api.scryfall.com/cards/d68382cd-da62-4c85-a5b3-3594a3302280"
+       },
+       {
+        "object": "related_card",
+        "id": "2c65185b-6cf0-451d-985e-56aa45d9a57d",
+        "component": "combo_piece",
+        "name": "Undercity // The Initiative",
+        "type_line": "Dungeon — Undercity // Card",
+        "uri": "https://api.scryfall.com/cards/2c65185b-6cf0-451d-985e-56aa45d9a57d"
+       },
+       {
+        "object": "related_card",
+        "id": "770b988d-4f31-4746-8c23-4ed8d9a6b393",
+        "component": "token",
+        "name": "Treasure",
+        "type_line": "Token Artifact — Treasure",
+        "uri": "https://api.scryfall.com/cards/770b988d-4f31-4746-8c23-4ed8d9a6b393"
+       },
+       {
+        "object": "related_card",
+        "id": "6f9de8d1-03f9-491b-8871-d297a0543de9",
+        "component": "combo_piece",
+        "name": "Tomb of Horrors Adventurer",
+        "type_line": "Creature — Elf Monk",
+        "uri": "https://api.scryfall.com/cards/6f9de8d1-03f9-491b-8871-d297a0543de9"
+       },
+       {
+        "object": "related_card",
+        "id": "95ec8866-8374-4b17-93db-f3cf9f01fec3",
+        "component": "combo_piece",
+        "name": "White Plume Adventurer",
+        "type_line": "Creature — Orc Cleric",
+        "uri": "https://api.scryfall.com/cards/95ec8866-8374-4b17-93db-f3cf9f01fec3"
+       },
+       {
+        "object": "related_card",
+        "id": "c909c8d2-72c3-40b5-a74c-e78b0e8fceda",
+        "component": "combo_piece",
+        "name": "Rilsa Rael, Kingpin",
+        "type_line": "Legendary Creature — Human Rogue",
+        "uri": "https://api.scryfall.com/cards/c909c8d2-72c3-40b5-a74c-e78b0e8fceda"
+       },
+       {
+        "object": "related_card",
+        "id": "7fee3f76-20a8-4621-84fb-ddf79c955532",
+        "component": "combo_piece",
+        "name": "Seasoned Dungeoneer",
+        "type_line": "Creature — Human Warrior",
+        "uri": "https://api.scryfall.com/cards/7fee3f76-20a8-4621-84fb-ddf79c955532"
+       },
+       {
+        "object": "related_card",
+        "id": "5a470690-a05d-4311-963c-50cbf779846d",
+        "component": "combo_piece",
+        "name": "Sarevok's Tome",
+        "type_line": "Artifact — Book",
+        "uri": "https://api.scryfall.com/cards/5a470690-a05d-4311-963c-50cbf779846d"
+       },
+       {
+        "object": "related_card",
+        "id": "a2bf9736-b5f5-4fd4-8406-9f57fefd86e7",
+        "component": "combo_piece",
+        "name": "Underdark Explorer",
+        "type_line": "Creature — Lizard Warrior",
+        "uri": "https://api.scryfall.com/cards/a2bf9736-b5f5-4fd4-8406-9f57fefd86e7"
+       },
+       {
+        "object": "related_card",
+        "id": "0669a2bb-11c7-45d8-9299-09246ff4e72c",
+        "component": "combo_piece",
+        "name": "Loot Dispute",
+        "type_line": "Enchantment",
+        "uri": "https://api.scryfall.com/cards/0669a2bb-11c7-45d8-9299-09246ff4e72c"
+       },
+       {
+        "object": "related_card",
+        "id": "cf4c245f-af2f-46a7-81f3-670a04940901",
+        "component": "token",
+        "name": "Skeleton",
+        "type_line": "Token Creature — Skeleton",
+        "uri": "https://api.scryfall.com/cards/cf4c245f-af2f-46a7-81f3-670a04940901"
+       },
+       {
+        "object": "related_card",
+        "id": "0bdf1222-2fc5-4dae-a7a5-6ba774b02843",
+        "component": "combo_piece",
+        "name": "Bloodboil Sorcerer",
+        "type_line": "Creature — Human Shaman Sorcerer",
+        "uri": "https://api.scryfall.com/cards/0bdf1222-2fc5-4dae-a7a5-6ba774b02843"
+       },
+       {
+        "object": "related_card",
+        "id": "20f939d8-3d41-4d8b-baea-7f022104c704",
+        "component": "combo_piece",
+        "name": "Vicious Battlerager",
+        "type_line": "Creature — Dwarf Barbarian",
+        "uri": "https://api.scryfall.com/cards/20f939d8-3d41-4d8b-baea-7f022104c704"
+       },
+       {
+        "object": "related_card",
+        "id": "2a83882c-3e03-4e85-aaac-97fa1d08a772",
+        "component": "combo_piece",
+        "name": "Aarakocra Sneak",
+        "type_line": "Creature — Bird Rogue",
+        "uri": "https://api.scryfall.com/cards/2a83882c-3e03-4e85-aaac-97fa1d08a772"
+       },
+       {
+        "object": "related_card",
+        "id": "aa74e656-480a-4c1b-963d-1b207075c27f",
+        "component": "combo_piece",
+        "name": "Dungeoneer's Pack",
+        "type_line": "Artifact",
+        "uri": "https://api.scryfall.com/cards/aa74e656-480a-4c1b-963d-1b207075c27f"
+       },
+       {
+        "object": "related_card",
+        "id": "08737950-4662-4d36-a1ea-6fd87e38c02b",
+        "component": "combo_piece",
+        "name": "From the Catacombs",
+        "type_line": "Sorcery",
+        "uri": "https://api.scryfall.com/cards/08737950-4662-4d36-a1ea-6fd87e38c02b"
+       },
+       {
+        "object": "related_card",
+        "id": "f4072640-0f9b-4f0a-84cc-eda415cc92e7",
+        "component": "combo_piece",
+        "name": "Avenging Hunter",
+        "type_line": "Creature — Dragon Ranger",
+        "uri": "https://api.scryfall.com/cards/f4072640-0f9b-4f0a-84cc-eda415cc92e7"
+       },
+       {
+        "object": "related_card",
+        "id": "45fd73bc-edd9-4629-aa8a-8a2999949c70",
+        "component": "combo_piece",
+        "name": "Caves of Chaos Adventurer",
+        "type_line": "Creature — Human Barbarian",
+        "uri": "https://api.scryfall.com/cards/45fd73bc-edd9-4629-aa8a-8a2999949c70"
+       },
+       {
+        "object": "related_card",
+        "id": "c959ab97-0727-4589-bfd9-d78dd8ebd86b",
+        "component": "combo_piece",
+        "name": "Feywild Caretaker",
+        "type_line": "Creature — Orc Wizard",
+        "uri": "https://api.scryfall.com/cards/c959ab97-0727-4589-bfd9-d78dd8ebd86b"
+       }
+      ],
+      "legalities": {
+       "standard": "not_legal",
+       "future": "not_legal",
+       "historic": "not_legal",
+       "timeless": "not_legal",
+       "gladiator": "not_legal",
+       "pioneer": "not_legal",
+       "modern": "not_legal",
+       "legacy": "not_legal",
+       "pauper": "not_legal",
+       "vintage": "not_legal",
+       "penny": "not_legal",
+       "commander": "not_legal",
+       "oathbreaker": "not_legal",
+       "standardbrawl": "not_legal",
+       "brawl": "not_legal",
+       "competitivebrawl": "not_legal",
+       "alchemy": "not_legal",
+       "paupercommander": "not_legal",
+       "duel": "not_legal",
+       "oldschool": "not_legal",
+       "premodern": "not_legal",
+       "predh": "not_legal",
+       "tlr": "not_legal"
+      },
+      "games": [
+       "paper"
+      ],
+      "reserved": false,
+      "game_changer": false,
+      "foil": true,
+      "nonfoil": true,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "oversized": false,
+      "promo": false,
+      "reprint": false,
+      "variation": false,
+      "set_id": "942706db-55db-4d8b-8337-deca3a4b522c",
+      "set": "tclb",
+      "set_name": "Battle for Baldur's Gate Tokens",
+      "set_type": "token",
+      "set_uri": "https://api.scryfall.com/sets/942706db-55db-4d8b-8337-deca3a4b522c",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atclb&unique=prints",
+      "scryfall_set_uri": "https://scryfall.com/sets/tclb?utm_source=api",
+      "rulings_uri": "https://api.scryfall.com/cards/2c65185b-6cf0-451d-985e-56aa45d9a57d/rulings",
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A36b61021-72f0-4c22-a41d-9b2f093d7ca8&unique=prints",
+      "collector_number": "20",
+      "digital": false,
+      "rarity": "common",
+      "artist": "Ioannis Fiore",
+      "artist_ids": [
+       "0af22200-d1b0-41dc-bb3f-386e661c3ad5"
+      ],
+      "border_color": "black",
+      "frame": "2015",
+      "frame_effects": [
+       "inverted"
+      ],
+      "full_art": false,
+      "textless": false,
+      "booster": false,
+      "story_spotlight": false,
+      "preview": {
+       "source": "Wizards of the Coast",
+       "source_uri": "https://www.twitch.tv/videos/1486418408",
+       "previewed_at": "2022-05-17"
+      },
+      "prices": {
+       "usd": null,
+       "usd_foil": null,
+       "usd_etched": null,
+       "eur": null,
+       "eur_foil": null,
+       "tix": null
+      },
+      "related_uris": {
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=569957&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DUndercity%2B%252F%252F%2BThe%2BInitiative",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DUndercity%2B%252F%252F%2BThe%2BInitiative",
+       "edhrec": "https://edhrec.com/route/?cc=Undercity+%2F%2F+The+Initiative"
+      },
+      "purchase_uris": {
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DUndercity%2B%252F%252F%2BThe%2BInitiative%26view%3Dgrid",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Undercity+%2F%2F+The+Initiative&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Undercity+%2F%2F+The+Initiative&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      }
+     },
+     "isEmblem": true,
+     "owner": "player_0",
+     "controller": "player_0",
+     "name": "Undercity (trigger)"
+    },
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 5,
+    "timestamp": 4,
+    "effectText": "Goad target creature.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Undercity (trigger)",
+    "linkedCards": null,
+    "fullText": "When you move your venture marker into this room, goad target creature.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "emblem_player_0_1",
+      {
+       "name": "Undercity",
+       "types": [
+        "Dungeon"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Undercity"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "You can't enter this dungeon unless you \"venture into Undercity.\"",
+        "Secret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+        "Forge — Put two +1/+1 counters on target creature.",
+        "Lost Well — Scry 2.",
+        "Trap! — Target player loses 5 life.",
+        "Arena — Goad target creature.",
+        "Stash — Create a Treasure token.",
+        "Archives — Draw a card.",
+        "Catacombs — Create a 4/1 black Skeleton creature token with menace.",
+        "Throne of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": true,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "emblem_player_0_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "You can't enter this dungeon unless you \"venture into Undercity.\"",
+        "Secret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+        "Forge — Put two +1/+1 counters on target creature.",
+        "Lost Well — Scry 2.",
+        "Trap! — Target player loses 5 life.",
+        "Arena — Goad target creature.",
+        "Stash — Create a Treasure token.",
+        "Archives — Draw a card.",
+        "Catacombs — Create a 4/1 black Skeleton creature token with menace.",
+        "Throne of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_1",
+      {
+       "name": "Grizzly Bears",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Bear"
+       ],
+       "power": 2,
+       "toughness": 2,
+       "basePower": 2,
+       "baseToughness": 2,
+       "abilities": [],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Hill Giant",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Giant"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "emblem_player_0_1",
+       "name": "Undercity",
+       "imageUri": "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isEmblem": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Dungeon"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Undercity"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_1",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_2",
+       "name": "Hill Giant",
+       "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Giant"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "trig_emblem_player_0_1_9_5",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "emblem_player_0_1",
+    "leftSource": {
+     "card": {
+      "object": "card",
+      "id": "2c65185b-6cf0-451d-985e-56aa45d9a57d",
+      "oracle_id": "36b61021-72f0-4c22-a41d-9b2f093d7ca8",
+      "multiverse_ids": [
+       569957
+      ],
+      "name": "Undercity // The Initiative",
+      "lang": "en",
+      "released_at": "2022-06-10",
+      "uri": "https://api.scryfall.com/cards/2c65185b-6cf0-451d-985e-56aa45d9a57d",
+      "scryfall_uri": "https://scryfall.com/card/tclb/20/undercity-the-initiative?utm_source=api",
+      "layout": "double_faced_token",
+      "highres_image": true,
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-09-08T04:15:29Z",
+      "cmc": 0,
+      "type_line": "Dungeon — Undercity // Card",
+      "color_identity": [],
+      "keywords": [
+       "Goad",
+       "Treasure",
+       "Scry"
+      ],
+      "card_faces": [
+       {
+        "object": "card_face",
+        "name": "Undercity",
+        "mana_cost": "",
+        "type_line": "Dungeon — Undercity",
+        "oracle_text": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
+        "colors": [],
+        "artist": "Ioannis Fiore",
+        "artist_id": "0af22200-d1b0-41dc-bb3f-386e661c3ad5",
+        "illustration_id": "653734e9-f800-4c3e-a4f7-a758ace74027",
+        "image_uris": {
+         "small": "https://cards.scryfall.io/small/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "normal": "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "large": "https://cards.scryfall.io/large/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "png": "https://cards.scryfall.io/png/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.png?1788840929",
+         "art_crop": "https://cards.scryfall.io/art_crop/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "border_crop": "https://cards.scryfall.io/border_crop/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "thumb": "https://cards.scryfall.io/thumb/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "grid": "https://cards.scryfall.io/grid/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "display": "https://cards.scryfall.io/display/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "art": "https://cards.scryfall.io/art/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "crop": "https://cards.scryfall.io/crop/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "jpeg": "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929"
+        }
+       },
+       {
+        "object": "card_face",
+        "name": "The Initiative",
+        "mana_cost": "",
+        "type_line": "Card",
+        "oracle_text": "Whenever one or more creatures a player controls deal combat damage to you, that player takes the initiative.\nWhenever you take the initiative and at the beginning of your upkeep, venture into Undercity. (If you're in a dungeon, advance to the next room. If you're not, enter Undercity. You can take the initiative even if you already have it.)",
+        "colors": [],
+        "artist": "Ioannis Fiore",
+        "artist_id": "0af22200-d1b0-41dc-bb3f-386e661c3ad5",
+        "illustration_id": "1fbe6e01-444e-43c4-8701-5ac24025c8ae",
+        "image_uris": {
+         "small": "https://cards.scryfall.io/small/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "normal": "https://cards.scryfall.io/normal/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "large": "https://cards.scryfall.io/large/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "png": "https://cards.scryfall.io/png/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.png?1788840929",
+         "art_crop": "https://cards.scryfall.io/art_crop/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "border_crop": "https://cards.scryfall.io/border_crop/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+         "thumb": "https://cards.scryfall.io/thumb/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "grid": "https://cards.scryfall.io/grid/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "display": "https://cards.scryfall.io/display/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "art": "https://cards.scryfall.io/art/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "crop": "https://cards.scryfall.io/crop/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.webp?1788840929",
+         "jpeg": "https://cards.scryfall.io/normal/back/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929"
+        }
+       }
+      ],
+      "all_parts": [
+       {
+        "object": "related_card",
+        "id": "0cbf06f5-d1c7-474c-8f09-72f5ad0c8120",
+        "component": "combo_piece",
+        "name": "Explore the Underdark",
+        "type_line": "Sorcery",
+        "uri": "https://api.scryfall.com/cards/0cbf06f5-d1c7-474c-8f09-72f5ad0c8120"
+       },
+       {
+        "object": "related_card",
+        "id": "47a6569e-ab96-4c84-8985-57769be3cc35",
+        "component": "combo_piece",
+        "name": "Ravenloft Adventurer",
+        "type_line": "Creature — Human Rogue Assassin",
+        "uri": "https://api.scryfall.com/cards/47a6569e-ab96-4c84-8985-57769be3cc35"
+       },
+       {
+        "object": "related_card",
+        "id": "0c4f76ae-e93b-4ca1-ac62-753707f6319e",
+        "component": "combo_piece",
+        "name": "Trailblazer's Torch",
+        "type_line": "Artifact — Equipment",
+        "uri": "https://api.scryfall.com/cards/0c4f76ae-e93b-4ca1-ac62-753707f6319e"
+       },
+       {
+        "object": "related_card",
+        "id": "d06d9d83-d1e6-4499-a1ac-6f865159f6b6",
+        "component": "combo_piece",
+        "name": "Stirring Bard",
+        "type_line": "Creature — Dragon Bard",
+        "uri": "https://api.scryfall.com/cards/d06d9d83-d1e6-4499-a1ac-6f865159f6b6"
+       },
+       {
+        "object": "related_card",
+        "id": "ab8324aa-f356-42bc-9664-46803bc8a93b",
+        "component": "combo_piece",
+        "name": "Goliath Paladin",
+        "type_line": "Creature — Giant Knight",
+        "uri": "https://api.scryfall.com/cards/ab8324aa-f356-42bc-9664-46803bc8a93b"
+       },
+       {
+        "object": "related_card",
+        "id": "f8ca369b-4e04-4c80-923b-1212183419d8",
+        "component": "combo_piece",
+        "name": "Undercellar Sweep",
+        "type_line": "Enchantment",
+        "uri": "https://api.scryfall.com/cards/f8ca369b-4e04-4c80-923b-1212183419d8"
+       },
+       {
+        "object": "related_card",
+        "id": "8aeee54a-5e16-4519-b04a-49eaaf896b9a",
+        "component": "combo_piece",
+        "name": "Passageway Seer",
+        "type_line": "Creature — Tiefling Warlock",
+        "uri": "https://api.scryfall.com/cards/8aeee54a-5e16-4519-b04a-49eaaf896b9a"
+       },
+       {
+        "object": "related_card",
+        "id": "d68382cd-da62-4c85-a5b3-3594a3302280",
+        "component": "combo_piece",
+        "name": "Undermountain Adventurer",
+        "type_line": "Creature — Giant Warrior",
+        "uri": "https://api.scryfall.com/cards/d68382cd-da62-4c85-a5b3-3594a3302280"
+       },
+       {
+        "object": "related_card",
+        "id": "2c65185b-6cf0-451d-985e-56aa45d9a57d",
+        "component": "combo_piece",
+        "name": "Undercity // The Initiative",
+        "type_line": "Dungeon — Undercity // Card",
+        "uri": "https://api.scryfall.com/cards/2c65185b-6cf0-451d-985e-56aa45d9a57d"
+       },
+       {
+        "object": "related_card",
+        "id": "770b988d-4f31-4746-8c23-4ed8d9a6b393",
+        "component": "token",
+        "name": "Treasure",
+        "type_line": "Token Artifact — Treasure",
+        "uri": "https://api.scryfall.com/cards/770b988d-4f31-4746-8c23-4ed8d9a6b393"
+       },
+       {
+        "object": "related_card",
+        "id": "6f9de8d1-03f9-491b-8871-d297a0543de9",
+        "component": "combo_piece",
+        "name": "Tomb of Horrors Adventurer",
+        "type_line": "Creature — Elf Monk",
+        "uri": "https://api.scryfall.com/cards/6f9de8d1-03f9-491b-8871-d297a0543de9"
+       },
+       {
+        "object": "related_card",
+        "id": "95ec8866-8374-4b17-93db-f3cf9f01fec3",
+        "component": "combo_piece",
+        "name": "White Plume Adventurer",
+        "type_line": "Creature — Orc Cleric",
+        "uri": "https://api.scryfall.com/cards/95ec8866-8374-4b17-93db-f3cf9f01fec3"
+       },
+       {
+        "object": "related_card",
+        "id": "c909c8d2-72c3-40b5-a74c-e78b0e8fceda",
+        "component": "combo_piece",
+        "name": "Rilsa Rael, Kingpin",
+        "type_line": "Legendary Creature — Human Rogue",
+        "uri": "https://api.scryfall.com/cards/c909c8d2-72c3-40b5-a74c-e78b0e8fceda"
+       },
+       {
+        "object": "related_card",
+        "id": "7fee3f76-20a8-4621-84fb-ddf79c955532",
+        "component": "combo_piece",
+        "name": "Seasoned Dungeoneer",
+        "type_line": "Creature — Human Warrior",
+        "uri": "https://api.scryfall.com/cards/7fee3f76-20a8-4621-84fb-ddf79c955532"
+       },
+       {
+        "object": "related_card",
+        "id": "5a470690-a05d-4311-963c-50cbf779846d",
+        "component": "combo_piece",
+        "name": "Sarevok's Tome",
+        "type_line": "Artifact — Book",
+        "uri": "https://api.scryfall.com/cards/5a470690-a05d-4311-963c-50cbf779846d"
+       },
+       {
+        "object": "related_card",
+        "id": "a2bf9736-b5f5-4fd4-8406-9f57fefd86e7",
+        "component": "combo_piece",
+        "name": "Underdark Explorer",
+        "type_line": "Creature — Lizard Warrior",
+        "uri": "https://api.scryfall.com/cards/a2bf9736-b5f5-4fd4-8406-9f57fefd86e7"
+       },
+       {
+        "object": "related_card",
+        "id": "0669a2bb-11c7-45d8-9299-09246ff4e72c",
+        "component": "combo_piece",
+        "name": "Loot Dispute",
+        "type_line": "Enchantment",
+        "uri": "https://api.scryfall.com/cards/0669a2bb-11c7-45d8-9299-09246ff4e72c"
+       },
+       {
+        "object": "related_card",
+        "id": "cf4c245f-af2f-46a7-81f3-670a04940901",
+        "component": "token",
+        "name": "Skeleton",
+        "type_line": "Token Creature — Skeleton",
+        "uri": "https://api.scryfall.com/cards/cf4c245f-af2f-46a7-81f3-670a04940901"
+       },
+       {
+        "object": "related_card",
+        "id": "0bdf1222-2fc5-4dae-a7a5-6ba774b02843",
+        "component": "combo_piece",
+        "name": "Bloodboil Sorcerer",
+        "type_line": "Creature — Human Shaman Sorcerer",
+        "uri": "https://api.scryfall.com/cards/0bdf1222-2fc5-4dae-a7a5-6ba774b02843"
+       },
+       {
+        "object": "related_card",
+        "id": "20f939d8-3d41-4d8b-baea-7f022104c704",
+        "component": "combo_piece",
+        "name": "Vicious Battlerager",
+        "type_line": "Creature — Dwarf Barbarian",
+        "uri": "https://api.scryfall.com/cards/20f939d8-3d41-4d8b-baea-7f022104c704"
+       },
+       {
+        "object": "related_card",
+        "id": "2a83882c-3e03-4e85-aaac-97fa1d08a772",
+        "component": "combo_piece",
+        "name": "Aarakocra Sneak",
+        "type_line": "Creature — Bird Rogue",
+        "uri": "https://api.scryfall.com/cards/2a83882c-3e03-4e85-aaac-97fa1d08a772"
+       },
+       {
+        "object": "related_card",
+        "id": "aa74e656-480a-4c1b-963d-1b207075c27f",
+        "component": "combo_piece",
+        "name": "Dungeoneer's Pack",
+        "type_line": "Artifact",
+        "uri": "https://api.scryfall.com/cards/aa74e656-480a-4c1b-963d-1b207075c27f"
+       },
+       {
+        "object": "related_card",
+        "id": "08737950-4662-4d36-a1ea-6fd87e38c02b",
+        "component": "combo_piece",
+        "name": "From the Catacombs",
+        "type_line": "Sorcery",
+        "uri": "https://api.scryfall.com/cards/08737950-4662-4d36-a1ea-6fd87e38c02b"
+       },
+       {
+        "object": "related_card",
+        "id": "f4072640-0f9b-4f0a-84cc-eda415cc92e7",
+        "component": "combo_piece",
+        "name": "Avenging Hunter",
+        "type_line": "Creature — Dragon Ranger",
+        "uri": "https://api.scryfall.com/cards/f4072640-0f9b-4f0a-84cc-eda415cc92e7"
+       },
+       {
+        "object": "related_card",
+        "id": "45fd73bc-edd9-4629-aa8a-8a2999949c70",
+        "component": "combo_piece",
+        "name": "Caves of Chaos Adventurer",
+        "type_line": "Creature — Human Barbarian",
+        "uri": "https://api.scryfall.com/cards/45fd73bc-edd9-4629-aa8a-8a2999949c70"
+       },
+       {
+        "object": "related_card",
+        "id": "c959ab97-0727-4589-bfd9-d78dd8ebd86b",
+        "component": "combo_piece",
+        "name": "Feywild Caretaker",
+        "type_line": "Creature — Orc Wizard",
+        "uri": "https://api.scryfall.com/cards/c959ab97-0727-4589-bfd9-d78dd8ebd86b"
+       }
+      ],
+      "legalities": {
+       "standard": "not_legal",
+       "future": "not_legal",
+       "historic": "not_legal",
+       "timeless": "not_legal",
+       "gladiator": "not_legal",
+       "pioneer": "not_legal",
+       "modern": "not_legal",
+       "legacy": "not_legal",
+       "pauper": "not_legal",
+       "vintage": "not_legal",
+       "penny": "not_legal",
+       "commander": "not_legal",
+       "oathbreaker": "not_legal",
+       "standardbrawl": "not_legal",
+       "brawl": "not_legal",
+       "competitivebrawl": "not_legal",
+       "alchemy": "not_legal",
+       "paupercommander": "not_legal",
+       "duel": "not_legal",
+       "oldschool": "not_legal",
+       "premodern": "not_legal",
+       "predh": "not_legal",
+       "tlr": "not_legal"
+      },
+      "games": [
+       "paper"
+      ],
+      "reserved": false,
+      "game_changer": false,
+      "foil": true,
+      "nonfoil": true,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "oversized": false,
+      "promo": false,
+      "reprint": false,
+      "variation": false,
+      "set_id": "942706db-55db-4d8b-8337-deca3a4b522c",
+      "set": "tclb",
+      "set_name": "Battle for Baldur's Gate Tokens",
+      "set_type": "token",
+      "set_uri": "https://api.scryfall.com/sets/942706db-55db-4d8b-8337-deca3a4b522c",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atclb&unique=prints",
+      "scryfall_set_uri": "https://scryfall.com/sets/tclb?utm_source=api",
+      "rulings_uri": "https://api.scryfall.com/cards/2c65185b-6cf0-451d-985e-56aa45d9a57d/rulings",
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A36b61021-72f0-4c22-a41d-9b2f093d7ca8&unique=prints",
+      "collector_number": "20",
+      "digital": false,
+      "rarity": "common",
+      "artist": "Ioannis Fiore",
+      "artist_ids": [
+       "0af22200-d1b0-41dc-bb3f-386e661c3ad5"
+      ],
+      "border_color": "black",
+      "frame": "2015",
+      "frame_effects": [
+       "inverted"
+      ],
+      "full_art": false,
+      "textless": false,
+      "booster": false,
+      "story_spotlight": false,
+      "preview": {
+       "source": "Wizards of the Coast",
+       "source_uri": "https://www.twitch.tv/videos/1486418408",
+       "previewed_at": "2022-05-17"
+      },
+      "prices": {
+       "usd": null,
+       "usd_foil": null,
+       "usd_etched": null,
+       "eur": null,
+       "eur_foil": null,
+       "tix": null
+      },
+      "related_uris": {
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=569957&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DUndercity%2B%252F%252F%2BThe%2BInitiative",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DUndercity%2B%252F%252F%2BThe%2BInitiative",
+       "edhrec": "https://edhrec.com/route/?cc=Undercity+%2F%2F+The+Initiative"
+      },
+      "purchase_uris": {
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DUndercity%2B%252F%252F%2BThe%2BInitiative%26view%3Dgrid",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Undercity+%2F%2F+The+Initiative&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Undercity+%2F%2F+The+Initiative&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      }
+     },
+     "isEmblem": true,
+     "owner": "player_0",
+     "controller": "player_0",
+     "name": "Undercity (trigger)"
+    },
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 9,
+    "timestamp": 5,
+    "effectText": "Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. Target permanent you control gains hexproof until your next turn. Then shuffle.",
+    "nonTargetingSelection": true,
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Undercity (trigger)",
+    "linkedCards": null,
+    "fullText": "When you move your venture marker into this room, reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [
+     "permanent"
+    ],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "emblem_player_0_1",
+      {
+       "name": "Undercity",
+       "types": [
+        "Dungeon"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Undercity"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "You can't enter this dungeon unless you \"venture into Undercity.\"",
+        "Secret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+        "Forge — Put two +1/+1 counters on target creature.",
+        "Lost Well — Scry 2.",
+        "Trap! — Target player loses 5 life.",
+        "Arena — Goad target creature.",
+        "Stash — Create a Treasure token.",
+        "Archives — Draw a card.",
+        "Catacombs — Create a 4/1 black Skeleton creature token with menace.",
+        "Throne of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": true,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "emblem_player_0_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "You can't enter this dungeon unless you \"venture into Undercity.\"",
+        "Secret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+        "Forge — Put two +1/+1 counters on target creature.",
+        "Lost Well — Scry 2.",
+        "Trap! — Target player loses 5 life.",
+        "Arena — Goad target creature.",
+        "Stash — Create a Treasure token.",
+        "Archives — Draw a card.",
+        "Catacombs — Create a 4/1 black Skeleton creature token with menace.",
+        "Throne of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_1",
+      {
+       "name": "Grizzly Bears",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Bear"
+       ],
+       "power": 2,
+       "toughness": 2,
+       "basePower": 2,
+       "baseToughness": 2,
+       "abilities": [],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 2,
+       "manaCost": "{1}{G}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Goaded by Player 1"
+       ],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_1",
+       "controller": "player_1",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Hill Giant",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Giant"
+       ],
+       "power": 3,
+       "toughness": 3,
+       "basePower": 3,
+       "baseToughness": 3,
+       "abilities": [],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "emblem_player_0_1",
+       "name": "Undercity",
+       "imageUri": "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isEmblem": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Dungeon"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Undercity"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_1",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_1",
+       "controller": "player_1",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_2",
+       "name": "Hill Giant",
+       "imageUri": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Giant"
+       ],
+       "printedPower": 3,
+       "printedToughness": 3,
+       "timestamp": 3
+      },
+      {
+       "id": "trig_emblem_player_0_1_5_4",
+       "name": "Undercity (trigger)",
+       "imageUri": "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg?1788840929",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "emblem_player_0_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      }
+     ]
+    },
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "traits": [
+      "Goaded by Player 1"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Undercity (trigger)"
+     ]
+    }
+   },
+   {
+    "perm": "Hill Giant",
+    "final": {
+     "name": "Hill Giant",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Giant"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Hexproof"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Undercity (trigger)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Undercity (trigger)",
+    "Undercity (trigger)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Undercity (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "ability": "Goaded",
+     "isTrait": true,
+     "traitOnly": true
+    }
+   },
+   {
+    "source": "Undercity (trigger)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Hill Giant",
+    "params": {
+     "ability": "Hexproof"
+    }
+   }
+  ]
+ }
+}

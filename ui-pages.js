@@ -221,7 +221,7 @@ function tutorialPageHtml() {
         <p>Under Timestamp order, the earliest card is at the top. Drag a card by its handle to move it. On a phone, this list is under Cards. You can also drop a card on the left or right side of another one on the battlefield.</p>
         ${_tutorialVideoButtons('order')}`),
     section('Zones and players', `
-        <p>The button above the players names the zone you are looking at. Press it to choose another, and any card you add goes there. Commanders and emblems go in the command zone. Exile shows every player's cards. To move a card, hold it over that button and drop it on a zone.</p>
+        <p>The button above the players names the zone you are looking at. Press it to choose another, and any card you add goes there. Commanders, emblems and dungeons go in the command zone. Exile shows every player's cards. To move a card, hold it over that button and drop it on a zone.</p>
         <p>Press the plus to add a player. Press the open player's own tab for life, cards in hand and whose turn it is.</p>
         ${_tutorialVideoButtons('zone', 'commander')}`),
     section('Save, share and start again', `

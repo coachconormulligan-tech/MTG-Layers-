@@ -1,0 +1,63 @@
+{
+ "name": "Dungeon of the Mad Mage and Lost Mine of Phandelver: Twisted Caverns and Fungi Cavern",
+ "notes": "",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Dungeon of the Mad Mage",
+   "as": "d"
+  },
+  {
+   "add": "Lost Mine of Phandelver",
+   "as": "e"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "fire": "@d",
+   "trigger": 3,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@a"
+   ]
+  },
+  {
+   "fire": "@e",
+   "trigger": 5,
+   "as": "g"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "power": 2,
+    "toughness": 4,
+    "traits": {
+     "$includes": [
+      "Can't attack"
+     ]
+    }
+   }
+  }
+ ]
+}
