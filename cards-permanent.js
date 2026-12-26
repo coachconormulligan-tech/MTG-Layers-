@@ -424,6 +424,8 @@ function _optionChoiceOf(text) {
   if (/\bchoose a planeswalker type\b/i.test(line)) return { kind: 'walker', label: 'Planeswalker type' };
   // ("Choose a land type and a basic land type. Each land of the first chosen type becomes the second chosen type …": Vision Charm.)
   if (/\bchoose a land type and a basic land type\b/i.test(t)) return { kind: 'landPair', label: 'Land types', any: true };
+  // ("Choose left or right. Starting with you and proceeding in the chosen direction, each player …": Order of Succession.)
+  if (/^choose left or right\. starting with you\b/im.test(t)) return { kind: 'direction', label: 'Direction', words: ['Left', 'Right'] };
   if (/\bchoose two basic land types\b/i.test(line)) return { kind: 'landPair', label: 'Land types' };
   m = line.match(/\beach player chooses (\w+) or (\w+)\./i);
   if (m) return { kind: 'players', label: 'Choice', words: [m[1], m[2]] };

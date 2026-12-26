@@ -1,0 +1,62 @@
+{
+ "name": "Peer Pressure with more Elves than each other player",
+ "notes": "Counted as the spell was cast, on every player's side.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Joraga Treespeaker",
+   "as": "j",
+   "controller": "p3"
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "b"
+  },
+  {
+   "add": "Fyndhorn Elves",
+   "as": "c"
+  },
+  {
+   "add": "Peer Pressure",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@m",
+    "Elf"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Joraga Treespeaker",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

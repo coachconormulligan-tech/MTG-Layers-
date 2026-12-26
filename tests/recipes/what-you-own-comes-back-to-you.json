@@ -1,0 +1,123 @@
+{
+ "name": "Brand, Brooding Saurian and The Fall of Lord Konda: what you own comes back",
+ "notes": "\"Gain control of all permanents you own\" reached only what you already controlled. \"Each player gains control of all nontoken permanents they own\" was applied before a Control Magic older than it, as if that depended on it: the Aura's controller does not change, so timestamp order decides (CR 613.7, 613.8a).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Control Magic",
+   "as": "m",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@a"
+   ]
+  },
+  {
+   "add": "Brand",
+   "as": "b",
+   "spell": true
+  },
+  {
+   "add": "Control Magic",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@n",
+    "@h"
+   ]
+  },
+  {
+   "add": "Brooding Saurian",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Control Magic",
+   "as": "k",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "player_0"
+   ]
+  },
+  {
+   "add": "The Fall of Lord Konda",
+   "as": "l"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@l",
+    "lore",
+    2
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

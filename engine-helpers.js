@@ -224,6 +224,8 @@ function snapshotState(state) {
 /* Returns the controller of the effect's source permanent (for "you control" resolution).
    Looks up the source in allStates first (which reflects Layer 2 control changes),
    falls back to ownerId (the original owner of the effect's source). */
+/* A player who left the game (Battlefield.removePlayer): nothing gives them control of anything any more (CR 800.4a). */
+function _isGonePlayer(id) { return Battlefield.leftPlayers.some(pl => pl.id === id); }
 function getEffectControllerId(effect, allStates) {
   if (allStates && effect.sourceId) {
     const srcState = allStates.get(effect.sourceId);
@@ -268,7 +270,7 @@ function _resolveTraitText(ab, effect, state) {
   // Detained until the detaining player's next turn (CR 701.35a).
   if (ab === 'Detained') return `Detained by ${name(srcCtrl)}`;
   if (!effect.params.traitPlayers) return ab;
-  if (/ by the picked player\b/.test(ab)) {
+  if (/\bthe picked player\b/.test(ab)) {
     const who = (Battlefield.getPermById(effect.sourceId) || {})._targetPlayerId;
     return who ? ab.replace('the picked player', name(who)) : null;
   }
@@ -555,12 +557,14 @@ function _whoWasAttacked(states, read) {
   _attacksAsResolved = states;
   try { return read(); } finally { _attacksAsResolved = null; }
 }
-function _defendingPlayerIds(allStates, ctrl) {
+function _defendingPlayerIds(allStates, ctrl, srcId) {
   if (_attacksAsResolved) allStates = _attacksAsResolved;
   const states = allStates && allStates.values ? [...allStates.values()] : [];
   const attackers = states.filter(s => s && (s.traits || []).includes('Attacking'));
-  const mine = attackers.filter(s => (s.controller || s.owner || 'player_0') === ctrl);
-  const ids = new Set((mine.length ? mine : attackers).map(_attackedPlayerId).filter(Boolean));
+  const own = attackers.filter(s => (s.controller || s.owner || 'player_0') === ctrl);
+  const named = srcId ? _attackersNamedByTrigger(srcId, allStates, own) : null;
+  const mine = named && named.length ? named : own;
+  const ids = new Set((mine.length || named ? mine : attackers).map(_attackedPlayerId).filter(Boolean));
   if (!ids.size) {
     for (const pl of Battlefield.players || []) if (pl.id !== ctrl) ids.add(pl.id);
   }
@@ -637,6 +641,20 @@ function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
 // The player an attacking permanent (or its state) is attacking: the one picked on the card,
 // else the first player who is not its controller. Null when it is not attacking or there is
 // no other player.
+/* Whose attack a fired trigger is about ("Whenever this creature attacks", "Whenever one or more Dragons you control attack an opponent", "Whenever
+   this creature deals combat damage to a player"): those of `own`, its controller's attackers, that its condition names (CR 508.5). Null when it
+   names no attack or damage of yours. */
+function _attackersNamedByTrigger(srcId, allStates, own) {
+  const row = Battlefield.getPermById(srcId);
+  if (!row || !row.isManualEffect || !row.abilitySourceId) return null;
+  const cond = _stripAbilityWord(String(row.abilityFullText || '').split('\n')[0].split(',')[0]);
+  if (!/^when(?:ever)? .*(?:\battacks?\b|\bdeals? (?:combat )?damage to (?:a player|an opponent|defending player)\b)/i.test(cond)) return null;
+  if (/^when(?:ever)? this [\w-]+ (?!or )/i.test(cond)) return own.filter(s => s === allStates.get(row.abilitySourceId));
+  if (/^when(?:ever)? (?:enchanted|equipped|fortified) /i.test(cond)) { const on = allStates.get(Battlefield._attachedOfSource(row.abilitySourceId)); return own.filter(s => s === on); }
+  const who = cond.match(/^when(?:ever)? (?:an?|another|one or more(?: other)?) (.+?)(?: you control)?(?: that entered this turn)? (?:attacks?|deals?)\b/i);
+  const group = who && _countGroupReader(singularizeCreatureType(who[1]) || who[1]);
+  return group ? own.filter(s => _groupFnSafe(group, s, allStates, s.controller)) : own;
+}
 function _attackedPlayerId(st) {
   if (!st || !(st.traits || []).includes('Attacking')) return null;
   const players = Battlefield.players || [];

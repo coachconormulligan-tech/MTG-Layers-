@@ -1,0 +1,96 @@
+{
+ "name": "The Black Gate: a player with the most life or tied, by name in the rule",
+ "notes": "The words named nobody. Read once as it resolves (ruling): life that changes afterwards changes nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "The Black Gate",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    12
+   ]
+  },
+  {
+   "fire": "@g",
+   "activated": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@f",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@a"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p3"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    3
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Can't be blocked by creatures Player 3 controls"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "The Black Gate (activated)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2",
+    "Player 3"
+   ]
+  }
+ ]
+}

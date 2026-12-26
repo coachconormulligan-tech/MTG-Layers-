@@ -1,0 +1,79 @@
+{
+ "name": "Temporary Insanity: power less than the number of cards in your graveyard",
+ "notes": "It listed lands and creatures of any power.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Lightning Bolt"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Llanowar Elves"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Shock"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Temporary Insanity",
+   "as": "m",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Temporary Insanity",
+    "kind": "single"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "name": "Overrun, then Act of Treason both ways: the group is fixed as the spell resolves",
+ "notes": "CR 611.2c. The stolen Bears lost +3/+3 and trample, and the Wurm taken after Overrun got them.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Overrun",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "add": "Act of Treason",
+   "as": "u",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@u",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Act of Treason",
+   "as": "t",
+   "spell": true,
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1",
+    "power": 5,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "controller": "player_0",
+    "power": 6,
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

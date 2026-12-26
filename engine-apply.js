@@ -1376,6 +1376,7 @@ function applyEffect(state, effect, context) {
     case EFFECT_TYPE.CONTROL: {
       // Layer 2: control-changing effects (CR 613.1b)
       const setController = (to) => {
+        if (_isGonePlayer(to)) return;
         state.controller = to;
         changes.push(`Controller changed to ${Battlefield.getPlayerName(to)}`);
       };
@@ -1396,15 +1397,23 @@ function applyEffect(state, effect, context) {
         if (!stA || !stB) { changes.push('(Exchange targets not found.)'); break; }
         const ctrlA = P.snapshotControllerA != null ? P.snapshotControllerA : stA.controller;
         const ctrlB = P.snapshotControllerB != null ? P.snapshotControllerB : stB.controller;
-        stA.controller = ctrlB;
-        stB.controller = ctrlA;
-        _setOnStack(allSt, idA, 'controller', ctrlB);
-        _setOnStack(allSt, idB, 'controller', ctrlA);
+        // (Only the half that gives it to a player who left the game ends, CR 800.4a.)
+        for (const [st, id, to] of [[stA, idA, ctrlB], [stB, idB, ctrlA]]) {
+          if (_isGonePlayer(to)) continue;
+          st.controller = to;
+          _setOnStack(allSt, id, 'controller', to);
+        }
         const _getName = (id) => {
           const p = Battlefield.getPermById(id);
           return p ? p.name + (p.label ? ` ${p.label}` : '') : id;
         };
         changes.push(`Control exchanged: ${_getName(idA)} → ${Battlefield.getPlayerName(ctrlB)}, ${_getName(idB)} → ${Battlefield.getPlayerName(ctrlA)}`);
+        break;
+      }
+      // (What each step of Juxtapose exchanges, _tradeTo.)
+      if (P.trade) {
+        const to = _tradeTo(effect, _permIdOfState(effect._allStates, state));
+        if (to && state.controller !== to) setController(to);
         break;
       }
       // "Those players exchange control of those creatures" (Cultural Exchange): each pick goes

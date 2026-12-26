@@ -1,0 +1,118 @@
+{
+ "name": "Juxtapose exchanges the creatures, then the artifacts, of greatest mana value",
+ "notes": "It exchanged nothing and its lists were empty. The one of greatest mana value goes by itself; only a tie is a choice, and an artifact creature that changed hands in the first exchange counts for its new controller in the second (CR 701.12).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "c"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "s"
+  },
+  {
+   "add": "Mind Stone",
+   "as": "t",
+   "controller": "p2"
+  },
+  {
+   "add": "Fellwar Stone",
+   "as": "u",
+   "controller": "p2"
+  },
+  {
+   "add": "Juxtapose",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@m",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@m",
+    3,
+    "@u"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Fellwar Stone",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Mind Stone",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Juxtapose",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Craw Wurm"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Juxtapose",
+    "kind": "slotted",
+    "slot": 3
+   },
+   "are": [
+    "Mind Stone",
+    "Fellwar Stone"
+   ]
+  }
+ ]
+}

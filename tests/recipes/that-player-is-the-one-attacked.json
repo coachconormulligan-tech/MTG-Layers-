@@ -1,0 +1,138 @@
+{
+ "name": "Karazikar, Gornog, Firkraag, Seifer, Whirlwind: target creature the attacked player controls",
+ "notes": "With three players the creatures of every opponent were listed. The player is the one the creatures named by the trigger attack (CR 508.5): Gornog's Warriors, Firkraag's Dragons, not the Bears attacking someone else.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Karazikar, the Eye Tyrant",
+   "as": "k"
+  },
+  {
+   "add": "Gornog, the Red Reaper",
+   "as": "g"
+  },
+  {
+   "add": "Firkraag, Cunning Instigator",
+   "as": "q"
+  },
+  {
+   "add": "Whirlwind, Killer Cyclone",
+   "as": "w"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@a",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@g",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@q"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@q",
+    "p3"
+   ]
+  },
+  {
+   "fire": "@g",
+   "trigger": 2,
+   "as": "f1"
+  },
+  {
+   "fire": "@q",
+   "trigger": 1,
+   "as": "f2"
+  },
+  {
+   "fire": "@k",
+   "trigger": 0,
+   "as": "f3"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Gornog, the Red Reaper (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Firkraag, Cunning Instigator (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Karazikar, the Eye Tyrant (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Craw Wurm",
+    "Hill Giant"
+   ]
+  }
+ ]
+}

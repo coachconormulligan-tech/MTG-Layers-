@@ -159,6 +159,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       if (effect.params.rotateExcludesSource && src && src.abilitySourceId === permId) return false;
       if (permanent && (permanent.isSpell || permanent.isManualEffect || permanent.isTriggeredAbility || permanent.isActivatedAbility)) return false;
     }
+    // "The creature you each control with the greatest mana value" (Juxtapose).
+    if (effect.type === EFFECT_TYPE.CONTROL && effect.params.trade) return _tradeTo(effect, permId) !== null;
     // Exchange control effects apply to both exchange targets (not through normal targeting)
     if (effect.type === EFFECT_TYPE.CONTROL && effect.params.exchangeControl) {
       const { exchangeTargetA, exchangeTargetB } = effect.params;
@@ -386,8 +388,14 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
           if (!snapState || !effect.appliesTo(snapState, allStates, ctrlForFilter, effect.sourceId)) return false;
         } else {
           const hasPrintedChangeling = (permanent.printedAbilities || []).some(a => /\bchangeling\b/i.test(a));
+          // Whose it was as the spell was cast: a creature of yours stolen since keeps Overrun's bonus, one you stole since has none (CR 611.2c).
+          // (Not for a spell that itself gives control first.)
+          const spell = Battlefield.getPermById(effect.sourceId), atCast = spell && spell._castStates && spell._castStates.get(permId);
+          const moved = atCast && atCast.controller && atCast.controller !== permState.controller
+            && !Battlefield.effects.some(e => e.sourceId === effect.sourceId && e.type === EFFECT_TYPE.CONTROL);
+          const nowState = moved ? { ...permState, controller: atCast.controller } : permState;
           const baseState = {
-            ...permState,
+            ...nowState,
             types: [...(permanent.printedTypes || permState.types)],
             subtypes: [...(permanent.printedSubtypes || permState.subtypes)],
             supertypes: [...(permanent.printedSupertypes || permState.supertypes)],
@@ -401,7 +409,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
             }
           }
           const baseMatches = effect.appliesTo(baseState, allStates, ctrlForFilter, effect.sourceId);
-          const currentMatches = effect.appliesTo(permState, allStates, ctrlForFilter, effect.sourceId);
+          const currentMatches = effect.appliesTo(nowState, allStates, ctrlForFilter, effect.sourceId);
           if (!baseMatches && !currentMatches) return false;
           // (One printed a creature that was none as the spell was cast, a God asleep or a creature under Song of the Dryads: not of the group, CR 611.2c.)
           if (baseMatches && !currentMatches) {
@@ -637,7 +645,13 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
         (B.targetId === A.sourceId || (B.targetIds && B.targetIds.includes(A.sourceId))));
       const bGloballyAffectsASource = !bTargetsASource && B.appliesTo &&
         B.appliesTo(aSourceState, allStates, getEffectControllerId(B, allStates), B.sourceId);
-      if (bTargetsASource || bGloballyAffectsASource) return true;
+      // (Only if someone else controls it then, CR 613.8a: "each player gains control of all nontoken permanents they own", Brooding Saurian, leaves
+      // a Control Magic with the player who has it, so timestamp order decides.)
+      if (bTargetsASource || bGloballyAffectsASource) {
+        const after = snapshotState(aSourceState);
+        applyEffect(after, B);
+        if (after.controller !== aSourceState.controller) return true;
+      }
     }
   }
 

@@ -40,6 +40,9 @@ function _youStrippedAfterSubject(m, words = 'control|own') {
   const after = m[0].slice(m[0].indexOf(m[1]) + m[1].length);
   return new RegExp(`^\\s+you (?:${words})\\b`, 'i').test(after);
 }
+/* What to write back after such a subject: the words that stood there. What you own someone else may control ("Commander creatures you own have …",
+   "Gain control of all permanents you own"). */
+const _yoursAsSaid = (text) => /\byou own\b/i.test(text) && !/\byou control\b/i.test(text) ? ' you own' : ' you control';
 
 /* A card type that goes on to "card" is a card's, never the permanent's: "there is a land card in
    your graveyard" (Murasa Behemoth), "the top card of your library is an artifact or creature
@@ -1181,6 +1184,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         `If on resolution ${target} has toughness ${parseInt(n) - 1} or less, ${target} gets ${power}/-X until end of turn, where X is its toughness minus ${less}.`);
   }
 
+  // "Target land becomes a Forest until this creature leaves the battlefield" (Gaea's Liege, Graceful Antelope): a duration as "for as long as this
+  // creature remains on the battlefield" is. (Control, exile and phasing read the words themselves.)
+  oracleRaw = oracleRaw.replace(/\b(becomes? an? [\w ]+?) until (this [\w-]+) leaves the battlefield\b/gi, '$1 for as long as $2 remains on the battlefield');
   // "… noncreature artifacts you control can't be enchanted, they have indestructible, and other players can't gain control of them." (Guardian
   // Beast): the site shows the ability they have.
   oracleRaw = oracleRaw.replace(/\b(artifacts you control) can't be enchanted, they have (indestructible), and other players can't gain control of them\b/i, '$1 have $2 and can\'t be enchanted');
@@ -3316,7 +3322,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (!filterText || !filterReferencesPermanents(filterText)) continue;
     // "Destroy target land that is snow or could produce {C}" (Break the Ice) only says which land.
     if (/\bthat$/i.test(filterText)) continue;
-    if (_youStrippedAfterSubject(addSupertypeMatch) && !/\byou (?:control|own)\b/i.test(filterText)) filterText += ' you control';
+    if (_youStrippedAfterSubject(addSupertypeMatch) && !/\byou (?:control|own)\b/i.test(filterText)) filterText += _yoursAsSaid(addSupertypeMatch[0]);
     _pushSupertypeEff(EFFECT_TYPE.ADD_TYPE, 'are', addSupertypeMatch, filterText, _asSubjPos);
   }
 
@@ -3662,7 +3668,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (/\bhave\s+base\s+power\s+and\s+toughness\b/i.test(filterText)) continue;
     // Multiplayer: restore "you control" stripped by optional regex group
     let addTypeFilterText = filterText;
-    if (_youStrippedAfterSubject(addTypeMatch) && !/\byou (?:control|own)\b/i.test(addTypeFilterText)) addTypeFilterText += ' you control';
+    if (_youStrippedAfterSubject(addTypeMatch) && !/\byou (?:control|own)\b/i.test(addTypeFilterText)) addTypeFilterText += _yoursAsSaid(addTypeMatch[0]);
     addTypeFilterText = stripDurationPrefix(addTypeFilterText)
       // "For as long as that creature has a shadow counter on it, target creature is a Wraith …"
       .replace(/^for as long as [^,]+,\s*/i, '')
@@ -4130,7 +4136,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Island"); players anywhere else are not a subject. ("Each creature target player controls loses all abilities and becomes a blue Frog
     // …" — Polymorphist's Jest: the controller clause closes the subject, before "loses all abilities and".)
     const _fNoCtrl = fLower.replace(/\s+loses?\s+all\s+(?:its\s+|their\s+)?abilities\s+and\s*$/, '')
-      .replace(/\s+(?:an opponent|your opponents|target opponent|target player) controls?$/, '');
+      .replace(/\s+(?:an opponent|your opponents|target opponent|target player|defending player) controls?$/, '');
     // ("At the beginning of your end step, target land you control becomes …" is a trigger too.)
     if (fLower.includes('if ') || fLower.includes('when ') || fLower.includes('whenever ') || fLower.startsWith('at the beginning of ') ||
         fLower.includes('that ') || (fLower.includes('with ') && !/\bwith\s+(?:an?\s|one or more\s)?\s*[\w+/]+\s+counters?\s+on\b/i.test(fLower)) || fLower.includes('enchanted') ||
@@ -4165,7 +4171,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     ).trim();
 
     // Multiplayer: restore "you control" stripped by optional regex group
-    if (_youStrippedAfterSubject(setTypeMatch) && !/\byou (?:control|own)\b/i.test(_stSubjectText)) _stSubjectText += ' you control';
+    if (_youStrippedAfterSubject(setTypeMatch) && !/\byou (?:control|own)\b/i.test(_stSubjectText)) _stSubjectText += _yoursAsSaid(setTypeMatch[0]);
     const _stApplies = buildAppliesToFromText(_stSubjectText);
     const { fn, desc, isSelf, isTargeted } = _stApplies;
     const _stTargetRestriction = isTargeted ? fn : null;
@@ -4550,7 +4556,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Re-append it so buildAppliesToFromText can apply the controller filter wrapper. Only the subject's own sentence counts: in "Choose
     // target creature you control. Until end of turn, target creature gets +2/+0" the "you control" belongs to the choosing sentence.
     if (/\byou (?:control|own)\b/i.test(boostMatch[0].split(/\.\s+/).pop()) && !/\byou (?:control|own)\b/i.test(filterText)) {
-      filterText += ' you control';
+      filterText += _yoursAsSaid(boostMatch[0].split(/\.\s+/).pop());
     }
     // Skip if filterText doesn't reference permanents
     if (!filterReferencesPermanents(filterText)) continue;
@@ -5706,7 +5712,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // gets +1/+1 for each creature you control and gains reach" - Get a Leg Up), nor one in an earlier sentence ("you may tap
     // two untapped creatures you control. When you do, target creature that player controls gets +2/+2 …" - Kitt Kanto).
     const _haveMatchNoCount = haveMatch[0].split(/\.\s+/).pop().replace(/\bfor each\b.*?(?=\s+and\s+(?:have|has|gains?)\b)/i, '');
-    if (/\byou (?:control|own)\b/i.test(_haveMatchNoCount) && !/\byou (?:control|own)\b/i.test(filterText)) filterText += ' you control';
+    if (/\byou (?:control|own)\b/i.test(_haveMatchNoCount) && !/\byou (?:control|own)\b/i.test(filterText)) filterText += _yoursAsSaid(_haveMatchNoCount);
     // "Then each creature you control with power less than or equal to that land's power gains …"
     // (Earthshape): measured against what the spell picked, on the spell's snapshot.
     const _havePick = (permanent.isSpell || permanent.isManualEffect) ? _pickComparedSubject(filterText, permanent, haveMatch.index) : null;
@@ -5918,12 +5924,12 @@ function parseCardEffects(permanent, card, opts = {}) {
     filterText = stripDurationPrefix(filterText);
     if (!filterText) continue;
     // "You and creatures you control" → "creatures you control" (player protection isn't modeled)
-    if (/^you\s+and\s+/i.test(filterText) && /\byou (?:control|own)\b/i.test(protMatch[0])) filterText = filterText.replace(/^you\s+and\s+/i, '') + ' you control';
+    if (/^you\s+and\s+/i.test(filterText) && /\byou (?:control|own)\b/i.test(protMatch[0])) filterText = filterText.replace(/^you\s+and\s+/i, '') + _yoursAsSaid(protMatch[0]);
     // The regex takes "you control" out of the subject ("Target creature you control gains protection from …" - Mother of
     // Runes); put it back so the filter keeps the controller.
     const _protAfterSubject = protMatch[0].slice(protMatch[0].indexOf(protMatch[1]) + protMatch[1].length);
     if (/^\s+you (?:control|own)\s/i.test(_protAfterSubject) && protMatch[1].trim().endsWith(filterText)
-        && !/\byou (?:control|own)\b/i.test(filterText)) filterText += ' you control';
+        && !/\byou (?:control|own)\b/i.test(filterText)) filterText += _yoursAsSaid(_protAfterSubject);
     if (!filterReferencesPermanents(filterText)) continue;
     const splitAbilities = _splitProtectionAbilities(rawAbility);
     const { fn, desc, isSelf, isTargeted: _protBuiltTargeted, maxTargets: _protMaxTargets } = buildAppliesToFromText(filterText);
@@ -6038,7 +6044,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // Multiplayer: restore the "you control" the regex's optional group took from the subject ('target creature you control
     // gains "…"' - Not Dead After All), as haveAbilityRegex does.
     if (/\byou (?:control|own)\s+(?:have|has|gains?)\s+"/i.test(ftMatch[0]) && !/\byou (?:control|own)\b/i.test(filterText) &&
-        filterReferencesPermanents(filterText)) filterText += ' you control';
+        filterReferencesPermanents(filterText)) filterText += _yoursAsSaid(ftMatch[0]);
     // Dedup against the saga/self quoted-ability grant (sagaGainsQuotedRegex) of "This Saga/card/enchantment gains "…"" earlier in this
     // pass. (Not across the modes of a modal spell: each tier of Vincent's Limit Break grants the same quoted ability.)
     const _ftQuotePos = ftMatch.index + ftMatch[0].indexOf('"');
@@ -6295,7 +6301,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     let filterSubject = loseAllMatch[1].trim();
     // The regex's optional "you control" group takes it out of the subject; put it back so "Creatures you control lose all
     // abilities" (Overwhelming Splendor, once "enchanted player controls" has been read as "you control") does not reach every creature.
-    if (/\byou (?:control|own)\s+loses?\s+all\b/i.test(loseAllMatch[0]) && !/\byou (?:control|own)\b/i.test(filterSubject)) filterSubject += ' you control';
+    if (/\byou (?:control|own)\s+loses?\s+all\b/i.test(loseAllMatch[0]) && !/\byou (?:control|own)\b/i.test(filterSubject)) filterSubject += _yoursAsSaid(loseAllMatch[0]);
     // The effect of an activated ability ("Discard a card: Until end of turn, this card becomes a Human …, loses all abilities,
     // and gains hexproof" - Chromium, the Mutable) waits for the ability to be fired.
     if (_isInActivatedEffect(_getMatchContentPos(loseAllMatch.index))) continue;
@@ -7570,6 +7576,12 @@ function parseCardEffects(permanent, card, opts = {}) {
         rule = `Can't ${cantMatch[1].toLowerCase().replace(/^be the targets$/, 'be the target')}${tail}`.replace(/\s+/g, ' ').trim();
         // "Creatures with power less than this creature's power can't block it" (Aura Gnarlid): in a permanent's own text "it" is the permanent.
         if (!_cantFired) rule = rule.replace(/^(Can't (?:block|attack)) it\b/, '$1 this creature');
+        // "Choose a player with the most life or tied for most life. Target creature can't be blocked by creatures that player controls" (The Black
+        // Gate): picked from those players, and no target.
+        if (_cantFired && /\bthat player controls$/.test(rule) && /\bchoose a player with the most life or tied for most life\.\s*$/i.test(oracle.slice(0, contentStart))) {
+          Object.assign(permanent, { _targetsChosenPlayer: true, _playerPickLabel: 'player with the most life', _playerWithMostLife: true });
+          rule = rule.replace('that player controls', 'the picked player controls');
+        }
       } else if (hit.kind === 'must') {
         const verb = cantMatch[1].toLowerCase();
         let mid = cantMatch[2].replace(/\b(?:this turn|until end of turn|(?:this|that) combat|until your next turn)\b/gi, '')
@@ -8075,6 +8087,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         || (/^gains/i.test(gcMatch[0]) ? [null, 'that player'] : null);
       if (otherSubject) {
         const who = otherSubject[1].toLowerCase().replace(/\s+each$/, '');
+        // (Order of Succession, before a direction is chosen: _seatM above.)
+        if (/^each player$/.test(who) && /^the \w+ they chose$/i.test(objectText)) continue;
         // "Each player gains control of all creatures they own" (Homeward Path). "Each player gains control of all nonland permanents
         // other than this card controlled by the next player to the left" (Aminatou, the Fateshifter, once left or right is chosen):
         // everything moves one seat, read off the board as the ability resolved.
@@ -8145,6 +8159,10 @@ function parseCardEffects(permanent, card, opts = {}) {
           // Anything else is picked by the user. An unreadable description still needs a picker rather than auto-pinning to the source.
           let objNoun = objInfo.needsTargetSelection ? objInfo.cleaned
             : objectText.replace(/^(?:an?|that|those|the(?:\s+chosen)?)\s+/i, '');
+          // "Draw cards equal to the mana value of target artifact or creature you control. An opponent gains control of that permanent" (Fateful
+          // Handoff), "choose a creature you control and an opponent. … that opponent gains control of that creature" (Risky Move): what was named.
+          const named = /^that\b/i.test(objectText) && [...oracle.slice(0, gcMatch.index).matchAll(/\b(?:target|choose an?) ([^.,;"]+?) you control\b/gi)].pop();
+          if (named) objNoun = `${named[1]} you control`;
           objYouControl = /\byou control\b/i.test(objNoun);
           objNoun = objNoun.replace(/\s+(?:you control|they chose|of their choice)\b.*$/i, '');
           objRestriction = buildAppliesToFromText(objNoun).fn || (() => true);
@@ -8229,8 +8247,9 @@ function parseCardEffects(permanent, card, opts = {}) {
           // ("Untap target permanent and gain control of it" — Word of Seizing: not what is done to it.)
           const words = _priorTargets[0][1].replace(/\s+(?:and|then|or)\b.*$/i, '').trim();
           const own = words.replace(/\s+(?:an?\s+)?(?:opponent(?:'?s?)?\s+controls?|you\s+don'?t\s+control)$/i, '').trim();
-          if (own && !/\b(?:player|opponent|spell|card|cards|ability)\b/i.test(own)) {
-            const info = buildAppliesToFromText('target ' + own);
+          if (own && !/\b(?:player|opponent|spell|card|cards|ability)\b/i.test(own.replace(/ cards in your graveyard$/i, ''))) {
+            // ("… with power less than the number of cards in your graveyard": Temporary Insanity.)
+            const info = _sourceComparedSubject(own, permanent) || buildAppliesToFromText('target ' + own);
             if (info && typeof info.fn === 'function') controlRestriction = info.fn;
             if (own !== words) opponentCtrlRequired = true;
           }
@@ -8322,6 +8341,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (chapter) _andCond(controlEff, chapter, false);
         const t = _nextCombatToggleAt(gcMatch.index);
         if (t) _andCond(controlEff, t, true);
+      } else if (permanent.isSpell && !controlDuration) {
+        // "If you control more creatures of that type than each other player, you gain control of all …" (Peer Pressure): read off the board, or
+        // asked (_gcTakeToggle).
+        const met = _getConditionOfOwnSentence(gcMatch.index);
+        if (met && !met._toggle && !met._lasts) _andCond(controlEff, met, false);
       }
       emittedControl = true;
       // "Gain control of target creature if its toughness is 2 or less. If this spell's madness cost was paid, instead gain control of that
@@ -8374,8 +8398,35 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
+  // "Choose left or right. Starting with you and proceeding in the chosen direction, each player chooses a creature controlled by the next player in
+  // that direction. Each player gains control of the creature they chose." (Order of Succession; the direction is written in by _writeChoices):
+  // a list for each player, of what that neighbor controlled as the spell was cast.
+  const _seatM = permanent.isSpell && oracle.match(/\beach player chooses an? (\w+) controlled by the next player to the (left|right)\. Each player gains control of the \w+ they chose\b/i);
+  const _seatKind = _seatM && buildAppliesToFromText(_seatM[1]).fn, _seats = (_seatM && Battlefield.players) || [];
+  if (_seatKind && _seats.length > 1) {
+    const from = Math.max(0, _seats.findIndex(pl => pl.id === (permanent.controller || permanent.owner)));
+    _seats.forEach((_, k) => {
+      const at = (from + (/left/i.test(_seatM[2]) ? k : _seats.length - k)) % _seats.length, n = _seats.length;
+      const next = _seats[(at + (/left/i.test(_seatM[2]) ? 1 : n - 1)) % n].id;
+      pushEff('2', EFFECT_TYPE.CONTROL, { newController: _seats[at].id }, { appliesTo: null, scope: 'targeted', selfTarget: false },
+        `${_seats[at].name} gains control of the ${_seatM[1].toLowerCase()} they chose.`,
+        { targetRestriction: (st) => st.controller === next && _seatKind(st), _targetSlot: k, _notTargeted: true, _pickLabel: `For ${_seats[at].name}` });
+    });
+  }
+  // "You and target player exchange control of the creature you each control with the greatest mana value. Then exchange control of artifacts the
+  // same way. If two or more permanents a player controls are tied …" (Juxtapose): what is exchanged is read off the board as the spell was cast
+  // (_tradePick), and its lists offer only what is tied.
+  const _tradeM = permanent.isSpell && oracle.match(/\byou and target player exchange control of the (\w+) you each control with the greatest mana value\.(?:\s+(?:Then )?exchange control of (\w+?)s the same way\.)?/i);
+  if (_tradeM) {
+    permanent._targetsChosenPlayer = true;
+    [_tradeM[1], _tradeM[2]].filter(Boolean).forEach((kind, k) => ['you', 'them'].forEach((side, j) =>
+      pushEff('2', EFFECT_TYPE.CONTROL, { trade: { kind: capitalizeFirst(kind.toLowerCase()), side, step: k } }, { appliesTo: null, scope: 'targeted', selfTarget: false },
+        `Exchange control of the ${kind}s with the greatest mana value.`,
+        { _targetSlot: 2 * k + j, _notTargeted: true, _pickLabel: `${side === 'you' ? 'Your' : 'Their'} ${kind.toLowerCase()}` })));
+  }
+
   // --- "exchange control of ..." → Layer 2 CONTROL exchange effect ---
-  if (!effects.some(e => e.type === EFFECT_TYPE.CONTROL && (e.params.exchangeControl || e.params.swapAmongTargets))) {
+  if (!effects.some(e => e.type === EFFECT_TYPE.CONTROL && (e.params.exchangeControl || e.params.swapAmongTargets || e.params.trade))) {
     const exchangeControlRegex = /\bexchange control of\s+(.+?)(?:\.\s*|$)/gi;
     let exchMatch;
     while ((exchMatch = exchangeControlRegex.exec(oracle)) !== null) {
@@ -9410,5 +9461,5 @@ function _abilitySubjectScope(subjectRaw, isSelfSubject) {
 
 // A subject whose optional "you control" the regex group stripped gets it back (multiplayer scoping).
 function _withYouControl(m, text) {
-  return _youStrippedAfterSubject(m) && !/\byou (?:control|own)\b/i.test(text) ? text + ' you control' : text;
+  return _youStrippedAfterSubject(m) && !/\byou (?:control|own)\b/i.test(text) ? text + _yoursAsSaid(m[0]) : text;
 }

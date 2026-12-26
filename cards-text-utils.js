@@ -1612,7 +1612,7 @@ function buildAppliesToFromText(filterText) {
   }
   if (_notOwned && _result.fn && !_result.isSelf) gate((p, allStates, effectCtrl) => (p.owner || 'player_0') !== (effectCtrl || p.controller));
   if (_defending && _result.fn && !_result.isSelf) {
-    gate((p, allStates, effectCtrl) => !effectCtrl || _defendingPlayerIds(allStates, effectCtrl).has(p.controller));
+    gate((p, allStates, effectCtrl, sourceId) => !effectCtrl || _defendingPlayerIds(allStates, effectCtrl, sourceId).has(p.controller));
   }
   if (_notYours && _result.fn && !_result.isSelf) gate((p, allStates, effectCtrl) => p.controller !== (effectCtrl || p.controller));
   if (_alone && _result.fn && !_result.isSelf) {
@@ -1648,9 +1648,11 @@ function buildAppliesToFromText(filterText) {
   // each candidate by the target pickers and of the fire-time snapshot by the engine.)
   // (Not "blocking a creature you control": the creature it blocks is yours, not the target.)
   // (Not "enchanted by an Aura you control": the Aura is yours, not the creature — Eriette.)
-  if (!_result.isOpponentsControl && !_result.isSelf && !_result.combatKind &&
-      /\byou (?:control|own)\b/.test(rawLower.replace(/\benchanted by (?:(?:an|one or more) )?auras? you control\b/g, 'enchanted').replace(/ you own but don't control\b/, '')) && _result.fn) {
-    gate((p, allStates, effectCtrl) => !(effectCtrl && p.controller !== effectCtrl));
+  const _yours = rawLower.replace(/\benchanted by (?:(?:an|one or more) )?auras? you control\b/g, 'enchanted').replace(/ you own but don't control\b/, '');
+  if (!_result.isOpponentsControl && !_result.isSelf && !_result.combatKind && /\byou (?:control|own)\b/.test(_yours) && _result.fn) {
+    // (What you own is yours whoever controls it, CR 108.3: "Gain control of all permanents you own", Brand; "Commander creatures you own".)
+    const own = /\byou own\b/.test(_yours), control = !own || /\byou (?:own and )?control\b/.test(_yours);
+    gate((p, allStates, effectCtrl) => !effectCtrl || ((!own || (p.owner || p.controller) === effectCtrl) && (!control || p.controller === effectCtrl)));
     if (!_result.isTargeted) _result.isYouControl = true;
   }
   // Multiplayer: "[type] target player controls" scopes to permanents controlled by a
@@ -1703,7 +1705,7 @@ function _sourceComparedSubject(part, sourcePerm) {
       if (!base.fn(st, all, ctrl) || valueOf(st) == null) return false;
       const src = all && all.get ? all.get(srcId) : null;
       const ref = vsItself ? st[srcStat] : vsSource ? (src ? (srcStat === 'manaValue' ? (src.manaValue || 0) : src[srcStat]) : printed)
-        : _computeForEachCount(amount, all || new Map(), src || { controller: ctrl || sourcePerm.controller, id: srcId }, { sourceId: srcId });
+        : _computeForEachCount(amount, all || new Map(), src || { controller: ctrl || sourcePerm.controller, id: srcId }, { sourceId: srcId, params: { isGraveyardCount: /\bin (?:.+ )?graveyards?$/i.test(amount) } });
       if (ref == null) return false;
       const v = valueOf(st);
       return less ? (orEqual ? v <= ref : v < ref) : (orEqual ? v >= ref : v > ref);
@@ -1811,7 +1813,7 @@ const GROUP_QUALITIES = [
     return (st) => { const c = st.colors || []; return m[2] === 'colorless' ? !c.length : m[2] === 'multicolored' ? c.length > 1 : want.some(x => c.includes(x)); };
   }, 1],
   // "Target creature defending player controls" on a spell (Blaze of Glory, Yare).
-  [/^(.+?) defending player controls$/, () => (st, all, ctrl) => _defendingPlayerIds(all, ctrl).has(st.controller), 1],
+  [/^(.+?) defending player controls$/, () => (st, all, ctrl, srcId) => _defendingPlayerIds(all, ctrl, srcId).has(st.controller), 1],
   // "… that are enchanted by Auras you control" (Archon of the Wild Rose).
   [/^(.+?) that are enchanted by auras you control$/, () => (st, all, ctrl) => {
     const id = st.permId || _permIdOfState(all, st);

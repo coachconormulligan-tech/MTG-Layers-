@@ -1,0 +1,97 @@
+{
+ "name": "A player leaves: goad and haste last, control and what they own go",
+ "notes": "CR 800.4a: effects that give the player control end, their permanents leave with them; what Disrupt Decorum and Act of Treason did otherwise lasts out its duration. The goad ended with the player.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Disrupt Decorum",
+   "as": "d",
+   "spell": true,
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Act of Treason",
+   "as": "t",
+   "spell": true,
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "removePlayer",
+    "p2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0",
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    },
+    "traits": {
+     "$includes": [
+      "Goaded by Player 2"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Goaded by Player 2"
+     ]
+    }
+   }
+  }
+ ]
+}

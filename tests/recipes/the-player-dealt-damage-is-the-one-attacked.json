@@ -1,0 +1,135 @@
+{
+ "name": "Somnophore, Mana Skimmer, Riptide Entrancer: the player dealt damage",
+ "notes": "Your own permanents were listed; with the attack marked it is that player's, else any opponent's.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Island",
+   "as": "i",
+   "controller": "p2"
+  },
+  {
+   "add": "Swamp",
+   "as": "j",
+   "controller": "p3"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Somnophore",
+   "as": "s"
+  },
+  {
+   "add": "Mana Skimmer",
+   "as": "m"
+  },
+  {
+   "add": "Riptide Entrancer",
+   "as": "r"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@s",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@r"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@r",
+    "p2"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "f1"
+  },
+  {
+   "fire": "@m",
+   "trigger": 1,
+   "as": "f2"
+  },
+  {
+   "fire": "@r",
+   "trigger": 0,
+   "as": "f3"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Somnophore (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Mana Skimmer (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Island",
+    "Swamp"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Riptide Entrancer (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Craw Wurm"
+   ]
+  }
+ ]
+}

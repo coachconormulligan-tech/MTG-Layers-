@@ -1,0 +1,41 @@
+{
+ "name": "Peer Pressure takes nothing without more creatures of the type than each other player",
+ "notes": "The \"If you control more creatures of that type than each other player\" was not looked at.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Elvish Mystic",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "b"
+  },
+  {
+   "add": "Peer Pressure",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@m",
+    "Elf"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Elvish Mystic",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

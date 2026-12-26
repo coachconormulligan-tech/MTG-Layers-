@@ -1,0 +1,84 @@
+{
+ "name": "Cultural Exchange: two players' creatures, as many of each",
+ "notes": "Once creatures of two players are picked, a third player's are no longer offered.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p3"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "d",
+   "controller": "p2"
+  },
+  {
+   "add": "Cultural Exchange",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@m",
+    0,
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@m",
+    1,
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_2"
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Cultural Exchange",
+    "kind": "multi",
+    "pick": 2
+   },
+   "are": [
+    "Grizzly Bears",
+    "Craw Wurm",
+    "Runeclaw Bear"
+   ]
+  }
+ ]
+}

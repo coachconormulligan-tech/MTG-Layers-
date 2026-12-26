@@ -196,7 +196,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
     const p = effect.params;
     if ((effect.type === EFFECT_TYPE.TEXT_CHANGE && (p.changeType === 'exchange_text' || p.changeType === 'volrath_text')) ||
         (effect.type === EFFECT_TYPE.CONTROL && (p.exchangeControl || p.useSourceController || p.mutualSwap ||
-          p.swapAmongTargets || p.rotate || p.randomController)) ||
+          p.swapAmongTargets || p.trade || p.rotate || p.randomController)) ||
         effect.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS ||
         effect.type === EFFECT_TYPE.CDA_PT ||
         (effect.type === EFFECT_TYPE.REMOVE_TYPE && p.devotionCondition) ||

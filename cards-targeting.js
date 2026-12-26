@@ -143,7 +143,12 @@ function getPlayerCandidates(sourceId, which) {
   // (A player with hexproof, shroud or protection from the source is no target and can't be enchanted by it.)
   const picked = { opponent: sourcePerm._targetOpponentPlayerId, player: sourcePerm._targetPlayerId, enchanted: sourcePerm._enchantedPlayerId }[which];
   const targets = which === 'enchanted' || /\btarget (?:player|opponent)s?\b/i.test(`${sourcePerm.originalOracleText || ''} ${sourcePerm.oracleText || ''}`);
-  const free = players.filter(pl => !targets || pl.id === picked || !Battlefield.playerTargetStop(pl.id, sourceId));
+  let free = players.filter(pl => !targets || pl.id === picked || !Battlefield.playerTargetStop(pl.id, sourceId));
+  // "Choose a player with the most life or tied for most life" (The Black Gate): as the ability resolved.
+  if (which === 'player' && sourcePerm._playerWithMostLife) {
+    const life = _asItResolved({ sourceId, isSpellEffect: true }, () => new Map(players.map(pl => [pl.id, Number((pl.gameState || {}).currentLife) || 0])));
+    free = free.filter(pl => life.get(pl.id) === Math.max(...life.values()));
+  }
   if (which === 'opponent' || (which === 'player' && sourcePerm._chosenPlayerNotYou) ||
       (which === 'enchanted' && sourcePerm._enchantOpponentOnly)) return free.filter(pl => pl.id !== sourceCtrl);
   return free;
@@ -851,6 +856,8 @@ function _multiTargetCandidates(sourceId, slotIndex) {
   // "… target creature an opponent controls" / "that player controls" after "for each opponent" (Havoc Eater, Mass Mutiny): none of
   // the source's controller's permanents, as in the single picker (unless it is this picker's own pick).
   const opponentControlRequired = effs.some(e => e.opponentControlRequired) || !!(sourcePerm && sourcePerm._opponentControlRequired);
+  // ("Target opponent gains control of any number of target permanents you control": Coveted Falcon.)
+  const youControlRequired = effs.some(e => e.youControlRequired && e.type === EFFECT_TYPE.CONTROL);
   // "Each player puts a vow counter on a creature they control" (Promise of Loyalty), "For each opponent, goad up to one target
   // creature that opponent controls" (Havoc Eater; _onePickPerPlayer): a player whose permanent is picked in another of the pickers has
   // none left to offer in this one.
@@ -861,6 +868,11 @@ function _multiTargetCandidates(sourceId, slotIndex) {
       if (p) takenBy.add(ctrlOf(p));
     });
   }
+  // "Those players exchange control of those creatures" (Cultural Exchange): once two players' are picked, nobody else's.
+  if (effs.some(e => e.params.swapAmongTargets)) {
+    const two = new Set(currentTargetIds.filter((id, i) => id && i !== slotIndex).map(id => ctrlOf(Battlefield.getPermById(id) || {})));
+    if (two.size > 1) for (const pl of Battlefield.players) if (!two.has(pl.id)) takenBy.add(pl.id);
+  }
   // "… with total mana value 6 or less" (The Super Hero Civil War, _picksTotal): what the other pickers leave of it.
   const total = sourcePerm && sourcePerm._picksTotal;
   const amountOf = (id) => { const st = lookupState(id) || {}; return Number(total.of === 'mana value' ? st.manaValue : st[total.of]) || 0; };
@@ -870,6 +882,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
     if (total && t.id !== currentVal && amountOf(t.id) > left) continue;
     if (t.id !== currentVal && takenBy.has(ctrlOf(t))) continue;
     if (opponentControlRequired && t.id !== currentVal && ctrlOf(t) === sourceCtrl) continue;
+    if (youControlRequired && t.id !== currentVal && ctrlOf(t) !== sourceCtrl) continue;
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t, liveBoard ? { traits: (fs && fs.traits) || t.traits || [] } : null);
     const valid = t.id === currentVal || !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
@@ -884,7 +897,9 @@ function _multiTargetCandidates(sourceId, slotIndex) {
 function _slottedTargetCandidates(sourceId, slot) {
   const sourcePerm = Battlefield.getPermById(sourceId);
   const slotEff = Battlefield.effects.find(e => e.sourceId === sourceId && e.scope === 'targeted' && !e.selfTarget && e._targetSlot === slot && !e.disabled);
-  const currentTarget = slotEff?.targetId || '';
+  // (Juxtapose: the one of the greatest mana value, or those tied for it.)
+  const trade = slotEff && slotEff.params.trade ? _tradeSide(slotEff) : null;
+  const currentTarget = (trade ? trade.pick : slotEff?.targetId) || '';
   const sourceCtrl = sourcePerm?.controller || sourcePerm?.owner || Battlefield.activePlayerId;
 
   const targets = Battlefield.permanents.filter(p => {
@@ -903,11 +918,12 @@ function _slottedTargetCandidates(sourceId, slot) {
   const candidates = [];
   for (const t of targets) {
     if (slotEff && slotEff._excludeSourceTarget && t.id === sourcePerm.abilitySourceId) continue;
+    if (trade && !trade.ids.includes(t.id)) continue;
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t);
     const validSpell = !spellRestriction || spellRestriction(_restrictionState(tState, fs, t), snapStates || finalStates, sourceCtrl, sourceId);
     if (notTargeted) {
-      if (t.id === currentTarget || (validSpell && (slotEff._ruleObject || _attachSlotAllows(sourcePerm, slotEff, t)))) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
+      if (t.id === currentTarget || (validSpell && (slotEff._ruleObject || !slotEff._attachMarker || _attachSlotAllows(sourcePerm, slotEff, t)))) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
       continue;
     }
     const cantTarget = t.id !== currentTarget && !!_targetStop(t, fs, finalStates.get(sourceId), sourcePerm, sourceCtrl);
@@ -1290,6 +1306,44 @@ function exchangeControlPairProblem(effect, aId, bId, stateOf, you) {
     }
   }
   return null;
+}
+
+/* "You and target player exchange control of the creature you each control with the greatest mana value. Then exchange control of artifacts the same
+   way." (Juxtapose; params.trade = { kind, side, step }): read off the board as the spell was cast, the second step on what the first left. A tie is
+   its controller's choice (the effect's targetId), and with one of the two missing nothing is exchanged (CR 701.12a). */
+function _tradeBoard(effect) {
+  const src = Battlefield.getPermById(effect.sourceId), them = src && src._targetPlayerId, you = src && (src.controller || src.owner);
+  const states = _castTimeStates(src), holder = new Map();
+  if (!states || !them || them === you) return null;
+  for (const p of Battlefield.permanents) {
+    const st = states.get(p.id), stack = Battlefield.getStack(p.id);
+    if (st && _isPermanent(p, src.id) && !(stack && stack[0] !== p.id)) holder.set(p.id, st.controller);
+  }
+  const tied = (kind, who) => {
+    const own = [...holder].filter(([id, c]) => c === who && (states.get(id).types || []).includes(kind)).map(([id]) => id);
+    const most = Math.max(...own.map(id => states.get(id).manaValue || 0));
+    return own.filter(id => (states.get(id).manaValue || 0) === most);
+  };
+  const steps = [];
+  for (const e of Battlefield.effects.filter(x => x.sourceId === src.id && x.params && x.params.trade && x.params.trade.side === 'you')) {
+    const t = e.params.trade, other = Battlefield.effects.find(x => x.sourceId === src.id && x.params && x.params.trade && x.params.trade.step === t.step && x !== e);
+    const sides = [[e, you], [other, them]].map(([x, who]) => { const ids = tied(t.kind, who); return { ids, pick: ids.includes(x.targetId) ? x.targetId : ids.length === 1 ? ids[0] : null }; });
+    steps[t.step] = sides;
+    const [mine, theirs] = sides.map(s => s.pick);
+    if (mine && theirs) { holder.set(mine, them); holder.set(theirs, you); sides.done = { [mine]: them, [theirs]: you }; }
+  }
+  return steps;
+}
+/* The permanents one of its lists offers, and the one it has. */
+function _tradeSide(effect) {
+  const steps = _tradeBoard(effect), t = effect.params.trade;
+  return (steps && steps[t.step][t.side === 'you' ? 0 : 1]) || { ids: [], pick: null };
+}
+/* Who controls a permanent once this effect has exchanged it, or null where it does not. */
+function _tradeTo(effect, permId) {
+  const steps = _tradeBoard(effect), t = effect.params.trade;
+  if (!steps || !steps[t.step].done || steps[t.step][t.side === 'you' ? 0 : 1].pick !== permId) return null;
+  return steps[t.step].done[permId];
 }
 
 /* The same check as the modal makes it: the source's snapshot where it holds the permanent,

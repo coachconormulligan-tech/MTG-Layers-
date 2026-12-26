@@ -1,0 +1,104 @@
+{
+ "name": "Gaea's Liege and Graceful Antelope: the land is a Forest or Plains only until the creature leaves",
+ "notes": "The end of the type change was not read, so the land kept it after the creature had left (CR 611.2b).",
+ "steps": [
+  {
+   "add": "Mountain",
+   "as": "l"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Swamp",
+   "as": "w"
+  },
+  {
+   "add": "Gaea's Liege",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "activated": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@l"
+   ]
+  },
+  {
+   "add": "Graceful Antelope",
+   "as": "a"
+  },
+  {
+   "fire": "@a",
+   "trigger": 1,
+   "as": "h"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@i"
+   ]
+  },
+  {
+   "add": "Graceful Antelope",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "trigger": 1,
+   "as": "k"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mountain",
+   "final": {
+    "subtypes": [
+     "Mountain"
+    ]
+   }
+  },
+  {
+   "perm": "Island",
+   "final": {
+    "subtypes": [
+     "Plains"
+    ]
+   }
+  },
+  {
+   "perm": "Swamp",
+   "final": {
+    "subtypes": [
+     "Swamp"
+    ]
+   }
+  }
+ ]
+}

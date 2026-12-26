@@ -1,0 +1,118 @@
+{
+ "name": "Order of Succession: a list for each player, of the next player's creatures",
+ "notes": "It had one list for everybody's creatures and one list of players. The direction is asked first.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p3"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c"
+  },
+  {
+   "add": "Order of Succession",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setChosenOption",
+    "@m",
+    "Left"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@m",
+    0,
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@m",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@m",
+    2,
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_2"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Order of Succession",
+    "kind": "slotted",
+    "slot": 0
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Order of Succession",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Craw Wurm"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Order of Succession",
+    "kind": "slotted",
+    "slot": 2
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  }
+ ]
+}

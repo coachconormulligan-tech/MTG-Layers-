@@ -378,6 +378,15 @@ const BOARD_CONDITION_PARSERS = [
       return counts.length > 1 && counts[0] > counts[1];
     };
   },
+  // "you control more Elf creatures than each other player" (Peer Pressure).
+  (ct, srcId, selfId, bearer) => {
+    const m = ct.match(/^you control more (.+?) than each other player$/), group = m && _conditionGroup(m[1], srcId);
+    return group ? (state, allStates) => {
+      const you = _srcState(srcId, state, allStates, bearer).controller;
+      const of = (who) => [...(allStates || [])].filter(([, s]) => s.controller === who && _isOnBoard(s) && group(s, allStates, who)).length;
+      return (Battlefield.players || []).every(pl => pl.id === you || of(you) > of(pl.id));
+    } : null;
+  },
   // "defending player is poisoned" (Septic Rats).
   (ct, srcId, selfId, bearer) => /^defending player is poisoned$/.test(ct) ? (state, allStates) => {
     const attacked = _attackedPlayerId(state), you = _srcState(srcId, state, allStates, bearer).controller;

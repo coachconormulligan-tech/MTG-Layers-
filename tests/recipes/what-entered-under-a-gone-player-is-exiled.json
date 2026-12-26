@@ -1,0 +1,183 @@
+{
+ "name": "A player leaves: your card that entered under their control is exiled, also later",
+ "notes": "CR 800.4a, 800.4c. It went back to its owner. The one taken from them with Control Magic stays until that leaves.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Animate Dead",
+   "as": "x",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setGraveyardEnchant",
+    "@x",
+    "p1",
+    0
+   ]
+  },
+  {
+   "call": [
+    "_returnGraveyardEnchanted",
+    "@x",
+    "Return enchanted creature card to the battlefield under your control"
+   ],
+   "as": "bx"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Craw Wurm"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Animate Dead",
+   "as": "y",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setGraveyardEnchant",
+    "@y",
+    "p1",
+    0
+   ]
+  },
+  {
+   "call": [
+    "_returnGraveyardEnchanted",
+    "@y",
+    "Return enchanted creature card to the battlefield under your control"
+   ],
+   "as": "by"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Hill Giant"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "add": "Animate Dead",
+   "as": "z",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setGraveyardEnchant",
+    "@z",
+    "p1",
+    0
+   ]
+  },
+  {
+   "call": [
+    "_returnGraveyardEnchanted",
+    "@z",
+    "Return enchanted creature card to the battlefield under your control"
+   ],
+   "as": "bz"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Control Magic",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@by"
+   ]
+  },
+  {
+   "add": "Control Magic",
+   "as": "n"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@n",
+    "@bz"
+   ]
+  },
+  {
+   "call": [
+    "removePlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@n"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "controller": "player_0",
+    "power": 6
+   }
+  },
+  {
+   "zoneCard": {
+    "name": "Grizzly Bears",
+    "zone": "exile"
+   },
+   "final": {}
+  },
+  {
+   "zoneCard": {
+    "name": "Hill Giant",
+    "zone": "exile"
+   },
+   "final": {}
+  }
+ ]
+}

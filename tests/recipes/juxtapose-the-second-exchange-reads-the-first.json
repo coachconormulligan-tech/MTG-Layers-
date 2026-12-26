@@ -1,0 +1,57 @@
+{
+ "name": "Juxtapose's artifacts after its creatures",
+ "notes": "Juggernaut (4) goes to the opponent for a Bear, then is their artifact of greatest mana value and comes back for a Sol Ring.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Juggernaut",
+   "as": "b"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "s"
+  },
+  {
+   "add": "Juxtapose",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@m",
+    "player_1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Juggernaut",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

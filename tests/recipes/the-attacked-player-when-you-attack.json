@@ -1,0 +1,89 @@
+{
+ "name": "Seifer and Whirlwind attacking one of two opponents",
+ "notes": "\"Whenever you attack a player, goad target creature that player controls.\"",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Seifer, Balamb Rival",
+   "as": "k"
+  },
+  {
+   "add": "Whirlwind, Killer Cyclone",
+   "as": "w"
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setAttackingPlayer",
+    "@w",
+    "p3"
+   ]
+  },
+  {
+   "fire": "@k",
+   "trigger": 1,
+   "as": "f1"
+  },
+  {
+   "fire": "@w",
+   "trigger": 1,
+   "as": "f2"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Seifer, Balamb Rival (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Whirlwind, Killer Cyclone (trigger)",
+    "kind": "single"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  }
+ ]
+}

@@ -449,6 +449,10 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     }
     if (tagged || effects.some(e => e.params && (e.params.mutualSwap || e.params.opponentGetsControl))) permanent._targetsOpponentPlayer = true;
   }
+  // "Target player creates X … tokens, then up to one target creature gets -1/-1 until end of turn for each Zombie that player controls" (Dark
+  // Salvation): the player counted is asked for.
+  if (permanent && (permanent.isSpell || permanent.isManualEffect) && effects.some(e => e.params && /\bthat player controls$/i.test(e.params.forEachDesc || ''))
+      && /\btarget player\b/i.test(_wordsResolved(permanent) || '')) permanent._targetsChosenPlayer = true;
   if (permanent?._isEnchantPlayer) {
     const chosenPlayer = permanent._enchantedPlayerId || null;
     for (const eff of effects) {

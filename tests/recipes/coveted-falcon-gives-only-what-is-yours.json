@@ -1,0 +1,65 @@
+{
+ "name": "Coveted Falcon turned face up: only permanents you control",
+ "notes": "The list held the opponents' permanents too.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Coveted Falcon",
+   "as": "m"
+  },
+  {
+   "fire": "@m",
+   "trigger": 3,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Coveted Falcon (trigger)",
+    "kind": "multi",
+    "pick": 0
+   },
+   "are": [
+    "Grizzly Bears",
+    "Forest",
+    "Coveted Falcon"
+   ]
+  }
+ ]
+}

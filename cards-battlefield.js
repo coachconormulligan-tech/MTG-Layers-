@@ -47,7 +47,7 @@ function _yourChoiceOfOptions(effectText) {
 
 /* What parseCardEffects writes on the permanent it reads (cards-parser.js, cards-parser-post.js, cards-text-utils.js): dropped before the other
    face of a turned card is parsed (_setFaceData), so nothing of the face it was is left. */
-const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_youControlRequired',
+const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_playerWithMostLife', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_youControlRequired',
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalRule', '_modalInstead', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
@@ -93,6 +93,7 @@ const Battlefield = {
   ],
   activePlayerId: 'player_0',
   nextPlayerId: 1,
+  leftPlayers: [],   // { id, name } of each player who left the game (removePlayer): what they did to others may last
 
   // Evaluation cache — bump _cacheVersion whenever board state changes;
   // getAllFinalStates / evaluate return cached results when version matches.
@@ -140,20 +141,57 @@ const Battlefield = {
   },
 
   removePlayer(id) {
-    if (id === 'player_0') return; // cannot remove default player
+    const gone = this.getPlayer(id);
+    if (id === 'player_0' || !gone) return; // cannot remove default player
+    this._invalidate();
     this.players = this.players.filter(p => p.id !== id);
-    this.effects = this.effects.filter(e => e.ownerId !== id);
-    this.permanents = this.permanents.filter(p => p.owner !== id);
+    this.leftPlayers.push({ id, name: gone.name });
+    // CR 800.4a: what they own leaves with them, and what gives them control of something ends (_isGonePlayer, engine-apply.js). What they still
+    // control is exiled (syncLeftPlayers). What their resolved spells and abilities did to others lasts as long as it says.
+    const isRow = (p) => p.isSpell || (p.isManualEffect && p.abilitySourceId);
+    const lasts = (p) => isRow(p) && !p._isCrewEffect && !p._isSaddleEffect && !p._isEquipEffect && !p._exchangeSourcePermId;
+    const theirs = (p) => (isRow(p) ? p.controller || p.owner : p.owner) === id;
+    for (const p of this.permanents.filter(p => theirs(p) && !lasts(p))) if (this.getPermById(p.id)) this.removePermanent(p.id);
     this.exile = (this.exile || []).filter(e => e.owner !== id);
-    for (const p of this.permanents) {
-      if (p.chosenPlayerId === id) p.chosenPlayerId = null;
-      if (p._enteredUnderControlOf === id) { p._enteredUnderControlOf = null; p.controller = p.owner; }   // (back to its owner)
-    }
+    for (const p of this.permanents) if (p.chosenPlayerId === id) p.chosenPlayerId = null;
+    for (const p of this.permanents.filter(p => theirs(p) && lasts(p))) if (!this._stillDoesSomething(p)) this.removePermanent(p.id);
     if (this.activePlayerId === id) {
       this.activePlayerId = 'player_0';
       this.inspectedId = null;
     }
     this.updateLabels();
+  },
+
+  /* Whether a spell or fired ability changes anything there is now, turned or moved something, or waits for what comes later (_groupIsLive). */
+  _stillDoesSomething(row) {
+    if (row._face || row._attach || row._returnedUnder || this.permanents.some(p => p.phasedOutBy === row.id)) return true;
+    const all = this.effects, own = all.filter(e => e.sourceId === row.id && !e.disabled);
+    if (own.some(_groupIsLive)) return true;
+    const read = () => {
+      this._invalidate();
+      const states = this.getAllFinalStates();
+      return JSON.stringify(this.permanents.filter(_isPermanent).map(p => { const s = states.get(p.id) || {};
+        return [s.name, s.types, s.subtypes, s.supertypes, s.colors, s.abilities, s.traits, s.power, s.toughness, s.controller]; }));
+    };
+    const as = read();
+    this.effects = all.filter(e => e.sourceId !== row.id);
+    try { return read() !== as; } finally { this.effects = all; this._invalidate(); }
+  },
+
+  /* What a player who left the game still controls is exiled (CR 800.4a), also when it comes back to them later, as what gave another player
+     control of it ends (800.4c). A token ceases to exist. */
+  syncLeftPlayers() {
+    if (!this.leftPlayers.length || this._restoringBoard) return;
+    const states = this.getAllFinalStates();
+    for (const p of this.permanents.filter(_isPermanent)) {
+      const st = states.get(p.id);
+      if (!st || !_isGonePlayer(st.controller) || !this.getPermById(p.id)) continue;
+      const card = !p.isToken && p.scryfallData ? { ...p.scryfallData } : null;
+      this.removePermanent(p.id);
+      if (!card) continue;
+      if (p.stickers && p.stickers.length) card.stickers = p.stickers.map(s => ({ ...s }));
+      this.addToExile(card, { owner: p.owner || 'player_0' });
+    }
   },
 
   setActivePlayer(id) {
@@ -166,7 +204,7 @@ const Battlefield = {
   },
 
   getPlayerName(id) {
-    const p = this.getPlayer(id);
+    const p = this.getPlayer(id) || this.leftPlayers.find(pl => pl.id === id);
     return p ? p.name : id;
   },
 
@@ -816,10 +854,11 @@ const Battlefield = {
     // The player attacked (Gornog, the Red Reaper), dealt combat damage (Riptide Entrancer, Stilt-Man) or named by the trigger ("each opponent's
     // upkeep" — Tooth Collector; "an opponent becomes the monarch" — Garland) is an opponent. Not "each player's turn" (Kitt Kanto).
     const _trigCond = fullText ? fullText.trim().split('\n')[0].split(',')[0] : '';
-    if (fullText && kind === 'trigger' && (/\battacks? (?:a player|an opponent)\b/i.test(fullText.trim().split('\n')[0])
-        || /\b(?:this [\w-]+|you control)\s+deals? combat damage to (?:a player|an opponent)\b/i.test(_trigCond)
-        || /\b(?:each|an) opponent\b|\bopponent's\b/i.test(_trigCond))) {
-      parsedEffectText = parsedEffectText.replace(/\b(target [\w-]+(?:,? [\w-]+)*?) that player controls\b/gi, '$1 an opponent controls');
+    // One attacked or dealt damage is who the creatures the trigger names attack, when the board shows it (_attackersNamedByTrigger).
+    const _attacked = /\battacks? (?:a player|an opponent)\b/i.test(fullText ? fullText.trim().split('\n')[0] : '')
+      || /\b(?:this [\w-]+|you control|(?:enchanted|equipped) \w+)\s+deals? (?:combat )?damage to (?:a player|an opponent|defending player)\b/i.test(_trigCond);
+    if (fullText && kind === 'trigger' && (_attacked || /\b(?:each|an) opponent\b|\bopponent's\b/i.test(_trigCond))) {
+      parsedEffectText = parsedEffectText.replace(/\b(target [\w-]+(?:,? [\w-]+)*?) that player controls\b/gi, _attacked ? '$1 defending player controls' : '$1 an opponent controls');
     }
     const _namedPlayer = kind === 'trigger' ? _nameThatPlayersGroup(parsedEffectText, _trigCond) : parsedEffectText;
     const _fought = kind === 'trigger' ? _nameWhomItMeets(_namedPlayer, fullText) : _namedPlayer;
@@ -1012,6 +1051,17 @@ const Battlefield = {
           if (yours) pickForPutCard = true;
           return `${real || 'target ' + noun + yours} ${verb}`;
         });
+    }
+    // "Whenever a creature an opponent controls becomes the target of a spell or ability you control, gain control of that creature …" (Willbreaker),
+    // "Whenever an opponent taps an artifact for mana, gain control of that artifact …" (Treasure Nabber): the one the trigger names.
+    if (kind === 'trigger' && fullText && !triggerIsSelf && !triggerAttached && !_effectTextHadExplicitTarget) {
+      const tapped = _trigCond.match(/^whenever an opponent taps an? ([\w-]+) for mana$/i), who = tapped ? `${tapped[1]} an opponent controls` : triggerWho;
+      if (who) parsedEffectText = parsedEffectText.replace(/\bgain control of (?:it|that (creature|permanent|artifact|land|enchantment))\b/i, (m, noun) => {
+        if (noun && noun.toLowerCase() !== 'permanent' && !new RegExp(`\\b${noun}\\b`, 'i').test(who)) return m;
+        if (noun && /\battached to\b/i.test(_trigCond)) return m;   // (Eriette, the Beguiler: not the Aura.)
+        didItConversion = true;
+        return `gain control of ${guessTarget(who)}`;
+      });
     }
     // "Whenever a Mutant you control attacks, double its power": "its" is the creature the trigger names (or the equipped/enchanted one).
     if (/\bdouble\s+its\s+(?:power|toughness)\b/i.test(parsedEffectText)) {
@@ -2590,6 +2640,10 @@ const Battlefield = {
     if (perm.chosenOption && perm.optionChoice) {
       if (perm.optionChoice.kind === 'number') oracleText = oracleText.replace(/\bthe chosen number\b/gi, perm.chosenOption);
       const pair = perm.optionChoice.kind === 'landPair' && perm.chosenOption.split(' to ');
+      if (perm.optionChoice.kind === 'direction') {
+        oracleText = oracleText.replace(/\bchoose left or right\. starting with you and proceeding in the chosen direction, (each player chooses an? \w+ controlled by the next player) in that direction\b/gi,
+          (_, each) => `${capitalizeFirst(each)} to the ${perm.chosenOption.toLowerCase()}`);
+      }
       if (pair) oracleText = oracleText.replace(/\bbasic lands of the first chosen type are the second chosen type\b/gi, `Each basic ${pair[0]} is a ${pair[1]}`.replace('a Island', 'an Island'));
       if (pair) oracleText = oracleText.replace(/\bchoose a land type and a basic land type\.\s+Each land of the first chosen type becomes the second chosen type\b/gi, `Each ${pair[0]} becomes a ${pair[1]}`.replace('a Island', 'an Island'));
     }
@@ -4780,7 +4834,7 @@ const Battlefield = {
         [/\bchoose a basic land type\b[^.]*\.[^\n]*\bthat type\b|\bbasic land type of your choice\b/i, 'needsChosenLandType', 'chosenLandType'],
         // "Choose a nonbasic land type. Each land you control of that type …" (March from Velis Vel).
         [/\bchoose a nonbasic land type\b[^.]*\.[^\n]*\bthat type\b/i, 'needsChosenLandType', 'chosenLandType'],
-        [/\bchoose a land type and a basic land type\b/i, 'needsChosenOption', 'chosenOption'],
+        [/\bchoose a land type and a basic land type\b|^choose left or right\. starting with you\b/im, 'needsChosenOption', 'chosenOption'],
         // "Choose a color. X target creatures gain protection from the chosen color" (Prismatic Boon, Brave the Elements): asked for and written into the text.
         [/\bchoose a color\b(?!\s+word)[^.]*\.[^\n]*\b(?:the chosen color|that color)\b/i, 'needsChosenColor', 'chosenColor'],
       ]) {
@@ -5335,6 +5389,7 @@ const Battlefield = {
       perms, firedAbilities, players, exile, mutateStacks, bestowTargets,
       activePlayerId: this.activePlayerId,
       nextPlayerId: this.nextPlayerId,
+      ...(this.leftPlayers.length ? { leftPlayers: this.leftPlayers.map(pl => ({ ...pl })) } : {}),
       explanationMode: this.explanationMode,
       ...(this.silverBorder ? { silverBorder: true } : {}),
       inspectedId: this.inspectedId,
@@ -5400,6 +5455,10 @@ const Battlefield = {
     });
     if (!this.players.length) { this.clear(); return false; }
     this.nextPlayerId = data.nextPlayerId || this.players.length;
+    // (A player who left is at the table until what they cast and fired is made again.)
+    for (const pl of data.leftPlayers || []) {
+      this.players.push({ id: pl.id, name: pl.name, gameState: JSON.parse(JSON.stringify(DEFAULT_GAME_STATE)), commanders: [], graveyard: [], emblems: [] });
+    }
     this.explanationMode = data.explanationMode || 'teaching';
     this.silverBorder = !!data.silverBorder;
 
@@ -5851,6 +5910,8 @@ const Battlefield = {
       pseudo._castStates = pseudo._firedAtSnapshot.states;
     }
 
+    this.leftPlayers = (data.leftPlayers || []).map(pl => ({ ...pl }));
+    this.players = this.players.filter(pl => !_isGonePlayer(pl.id));
     this.activePlayerId = this.getPlayer(savedActive) ? savedActive : this.players[0].id;
     this.inspectedId = (data.inspectedId && idMap[data.inspectedId]) ? idMap[data.inspectedId] : null;
     // Recompute nextTimestamp above all restored timestamps, effects' included: a re-targeted aura's effect can carry a higher one than any permanent.
@@ -5900,6 +5961,7 @@ const Battlefield = {
     }];
     this.activePlayerId = 'player_0';
     this.nextPlayerId = 1;
+    this.leftPlayers = [];
   },
 };
 /* [END: BATTLEFIELD] */

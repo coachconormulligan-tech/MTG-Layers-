@@ -1,0 +1,45 @@
+{
+ "name": "Control Magic cast after Brooding Saurian's ability takes the creature again",
+ "notes": "Timestamp order: the Aura is newer than the ability that gave everything back (CR 613.7).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Brooding Saurian",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "add": "Control Magic",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@n",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}
