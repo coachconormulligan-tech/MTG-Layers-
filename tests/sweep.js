@@ -717,6 +717,7 @@ function addCard(card, faceIndex, isSpell) {
     if (spell.needsChosenColor) Battlefield.setChosenColor(spell.id, 'red');
     if (spell.needsChosenCreatureType) Battlefield.setChosenCreatureType(spell.id, 'Goblin');
     if (spell.needsChosenLandType) Battlefield.setChosenLandType(spell.id, 'Forest');
+    if (spell.needsChosenOption) Battlefield.setChosenOption(spell.id, _optionWords(spell.optionChoice)[0]);
     return spell;
   }
   opts.isToken = _isTokenCard(card);
@@ -5508,7 +5509,10 @@ function countsFace(card, faceIndex) {
     }
     return;
   }
-  for (const card of cards) {
+  // A dungeon is in the command zone and its rooms are fired from its menu: each is read as the trigger it is, on an enchantment.
+  const asPlayed = (card) => !_dungeonFace(card) ? card : { ...card, card_faces: undefined, layout: 'normal', type_line: 'Enchantment', mana_cost: '',
+    oracle_text: _roomTriggers(String(_dungeonFace(card).oracle_text || '').split('\n')).filter(Boolean).join('\n') };
+  for (const card of cards.map(asPlayed)) {
     const isRoom = (card.card_faces || []).some(f => (f.type_line || '').includes('Room'));
     const multi = card.card_faces && card.card_faces.length >= 2 && !isRoom &&
       (TRANSFORMABLE_LAYOUTS.has(card.layout) || _hasChooseableFaces(card) || _isTransformingToken(card) || card.layout === 'battle' || card.layout === 'flip');

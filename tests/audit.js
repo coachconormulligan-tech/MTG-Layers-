@@ -829,7 +829,7 @@ function parseHeadItem(words, unknown, plural) {
 function thatPlayerReading(before) {
   const s = String(before || '').toLowerCase().replace(/’/g, "'");
   if (/\b(?:each|an|target|for each) opponent\b|\bopponent's\b/.test(s)) return 'opponent';
-  if (/\b(?:this \w+|~|you control) (?:deals?|deal) combat damage to a player\b/.test(s)) return 'opponent';
+  if (/\b(?:this \w+|~|you control) (?:deals?|deal) (?:combat )?damage to a player\b/.test(s)) return 'opponent';
   if (/\b(?:this \w+|~|you control) attacks? a player\b/.test(s)) return 'opponent';
   // ("Whenever you attack a player, goad target creature that player controls" — Seifer.)
   if (/\byou attack a player\b/.test(s)) return 'opponent';
@@ -2571,7 +2571,7 @@ function roundTripUnit(u, id, opts) {
     Battlefield.restore(data);
     Battlefield._noTapCosts = true;
     Battlefield._invalidate();
-    const np = Battlefield.permanents.find(p => p.timestamp === ts && isPseudo(p) === wantPseudo && !p.isEmblem);
+    const np = Battlefield.permanents.find(p => p.timestamp === ts && isPseudo(p) === wantPseudo && !!p.isDungeon === !!me.isDungeon && (!p.isEmblem || p.isDungeon));
     if (!np) u.findings.push({ check: 'roundtrip', code: 'rt-lost', diffs: [] });
     else {
       const after = rtFull(np.id);
@@ -5559,7 +5559,7 @@ function auditFace(card, faceIndex) {
   const abilities = ((fState && fState.abilities) || []).concat(otherSideLines(perm));
   let triggers = [], activated = [];
   try {
-    triggers = Battlefield.extractTriggeredAbilities(abilities);
+    triggers = Battlefield.triggersOf(perm.id, abilities);   // (A dungeon's rooms with them.)
     activated = Battlefield.extractActivatedAbilities(abilities);
   } catch (e) { rec.errors.push(errInfo('extract abilities', e)); return rec; }
 
