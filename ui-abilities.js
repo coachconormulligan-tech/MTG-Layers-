@@ -604,7 +604,7 @@ function _updateModalModeContent() {
   const applyBtn = document.getElementById('modal-mode-apply-btn');
   if (titleEl) titleEl.textContent = `${perm.name} — ${constraintLabel}${repeatLabel}`;
   if (badgeEl) badgeEl.textContent = `${totalActive}/${maxLabel}`;
-  if (rowsEl) rowsEl.innerHTML = rows;
+  if (rowsEl) drawInto(rowsEl, rows);
 
   // Apply is enabled whenever the minimum is met: the user can always confirm a valid selection.
   if (applyBtn) applyBtn.disabled = !(minActive === 0 || totalActive >= minActive);

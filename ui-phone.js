@@ -24,13 +24,33 @@ function showPhoneView(view) {
     if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   });
-  if (moved && isPhoneLayout()) window.scrollTo(0, _phoneScroll[view] || 0);
+  if (moved && isPhoneLayout()) {
+    window.scrollTo(0, _phoneScroll[view] || 0);
+    if (view === 'board' && _newCardKey) { centerNewCard(); if (_newCardKey) afterRender(centerNewCard); }   // (a card just added is not drawn yet)
+  }
   notePlace();
+}
+
+/* A card added since the board was last seen is the one in the middle of the screen when it is shown. */
+let _newCardKey = null;
+function noteNewCard(id) { _newCardKey = id; if (_phoneView === 'board') afterRender(centerNewCard); }
+function centerNewCard() {
+  const card = _newCardKey && document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(_newCardKey)}"]`);
+  if (!card || !isPhoneLayout() || _phoneView !== 'board' || document.body.classList.contains('landing-active')) return;
+  _newCardKey = null;
+  card.scrollIntoView({ block: 'center' });
+}
+
+/* Another zone or player is opened: from its first card. */
+function boardTurned() {
+  document.querySelector('.battlefield-section').scrollTop = 0;
+  if (!isPhoneLayout()) return;
+  if (_phoneView === 'board') window.scrollTo(0, 0); else _phoneScroll.board = 0;
 }
 
 /* [KEY: CARD-ANSWER]
    The top of a card's menu on a phone, where the menu covers the board and the Layer Inspector is another view: what the card is now,
-   then the layers that made it so, each with its sources; one press opens that layer. */
+   then the layers that made it so, each with how many effects did it; one press opens that layer. */
 function _cardAnswer(key) {
   if (!isPhoneLayout()) return null;
   const ref = zoneRef(key), perm = ref ? null : Battlefield.getPermById(key);
@@ -48,8 +68,8 @@ function _phoneLayersItem(key) {
   if (!isPhoneLayout()) return [];
   const open = (id) => { _phoneScroll.layers = 0; showPhoneView('layers'); if (id) openInspLayer(id); };
   const result = _cardAnswer(key);
-  const reached = result ? [...result.layers].reverse().filter(l => _layerSources(l).length) : [];
-  return [...reached.map(l => ({ label: l.name, badge: String(l.id), hint: _layerSources(l).join(', '), run: () => open(l.id) })),
+  const reached = result ? [...result.layers].reverse().filter(_effectCount) : [];
+  return [...reached.map(l => ({ label: l.name, badge: String(l.id), hint: _effectCount(l), run: () => open(l.id) })),
     { label: reached.length ? 'All layers' : 'Layers', run: () => open() }, { sep: true }];
 }
 /* [END: CARD-ANSWER] */
@@ -61,8 +81,8 @@ function addCardPicker(panel) {
   title.insertAdjacentHTML('beforeend', uiIcon('chevron'));
   title.setAttribute('role', 'button');
   title.tabIndex = 0;
-  title.addEventListener('click', (e) => { if (!e.target.closest('button, [onclick]')) openCardPicker(); });
-  title.addEventListener('keydown', (e) => { if (e.key === 'Enter') openCardPicker(); });
+  title.setAttribute('onclick', "if (event.target.closest('button, [onclick]') === this) openCardPicker()");
+  title.setAttribute('onkeydown', "if (event.key === 'Enter') openCardPicker()");
 }
 
 function openCardPicker() {
@@ -79,6 +99,8 @@ function openCardPicker() {
    they do with the mouse; `done` reads the new order off the page. */
 function bindTouchReorder(container, rowSelector, handleSelector, done) {
   container.querySelectorAll(handleSelector).forEach(handle => {
+    if (handle._reorderBound) return;   // (a row outlives a drawing: drawInto)
+    handle._reorderBound = true;
     handle.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;
       const row = handle.closest(rowSelector);
@@ -188,5 +210,6 @@ document.addEventListener('DOMContentLoaded', () => {
     applyBfCardSize();
     if (!document.body.classList.contains('landing-active')) renderAll();
   });
+  window.addEventListener('resize', () => { if (isPhoneLayout()) applyBfCardSize(); });
 });
 /* [END: PHONE] */

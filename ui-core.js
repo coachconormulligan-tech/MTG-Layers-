@@ -195,16 +195,24 @@ function _hideProcessingBar() {
   if (bar) bar.style.display = 'none';
 }
 
+/* Draw the board, in the next frame: however often it is asked for until then, it is drawn once. The bar at the top is shown
+   only where drawing takes long enough to be noticed (a very big board), as it did the last time. */
+let _renderAsked = false, _lastRenderMs = 0;
 function renderAll() {
+  if (_renderAsked) return;
+  _renderAsked = true;
+  const draw = () => {
+    _renderAsked = false;
+    const start = performance.now();
+    _doRenderAll();
+    _autosaveBoard();
+    _undoWatch();
+    _hideProcessingBar();
+    _lastRenderMs = performance.now() - start;
+  };
+  if (_lastRenderMs < 150) { requestAnimationFrame(draw); return; }
   _showProcessingBar();
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      _doRenderAll();
-      _autosaveBoard();
-      _undoWatch();
-      _hideProcessingBar();
-    });
-  });
+  requestAnimationFrame(() => requestAnimationFrame(draw));
 }
 
 /* ─── Scryfall type-catalog warning ───
@@ -692,13 +700,13 @@ function _showShareLinkFallback(url) {
 function renderPlayerTabs() {
   const container = document.getElementById('player-tabs');
   if (!container) return;
-  container.innerHTML = Battlefield.players.map(player => {
+  drawInto(container, Battlefield.players.map(player => {
     const open = player.id === Battlefield.activePlayerId;
     return `<button class="player-tab${open ? ' active' : ''}" data-player="${escapeAttr(player.id)}" onclick="${open ? 'openPlayerPanel()' : `switchPlayer('${player.id}')`}"${open ? ' title="Life, hand and other game state"' : ''}>
       <span class="player-tab-name">${escapeHtml(player.name)}</span>
       <span class="player-tab-life">${player.gameState.currentLife}</span>${open ? uiIcon('chevron') : ''}
     </button>`;
-  }).join('') + `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()" title="Add a player" aria-label="Add a player">${uiIcon('plus')}</button>`;
+  }).join('') + `<button class="player-tab player-tab-add" onclick="addPlayerPrompt()" title="Add a player" aria-label="Add a player">${uiIcon('plus')}</button>`);
   _keepTabInView(container, '.active');
 }
 
@@ -907,6 +915,7 @@ function _doAddCardToBattlefield(card, opts, done) {
     if (done) done(spell);
     Battlefield.evaluate();
     renderAll();
+    noteNewCard(spell.id);
     askChoices(spell.id, true);
     return;
   }
@@ -916,6 +925,7 @@ function _doAddCardToBattlefield(card, opts, done) {
   if (done) done(perm);
   Battlefield.evaluate();
   renderAll();
+  noteNewCard(perm.id);
   if (Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
     selectPermanent(perm.id);
   }

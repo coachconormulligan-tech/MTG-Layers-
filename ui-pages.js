@@ -206,7 +206,7 @@ function tutorialPageHtml() {
         <p>Search for each card and choose it, in the order the cards entered the battlefield. Press Examine, then press a card. The top of its menu says what the card is now and which layers changed it. Press a layer to see why.</p>
         ${_tutorialVideoButtons('ruling')}`),
     section('Read the layers', `
-        <p>The result is at the top. Under it the layers run from 7 down to 1, so read from the bottom up to follow the rules. A layer that changed something names the cards that did it. If one effect had to wait for another, a note says so, and the question mark beside it explains why.</p>
+        <p>The result is at the top. Under it the layers run from 7 down to 1, so read from the bottom up to follow the rules. A layer that changed something says how many effects did it. Press it to see which ones. If one effect had to wait for another, a note says so, and the question mark beside it explains why.</p>
         ${_tutorialVideoButtons('computer')}`),
     section('Add more cards', `
         <p>On a phone, press "Add a card" on the board. On a computer, use the search box on the left. Tick Search tokens to find tokens. A spell goes on the board like any other card.</p>`),
@@ -215,7 +215,7 @@ function tutorialPageHtml() {
         <p>Abilities, counters, tapping, attacking and turning face down are in the card's menu: press the card on a phone, or right-click it on a computer.</p>
         ${_tutorialVideoButtons('target')}`),
     section('Hold a card over another', `
-        <p>Hold a card for a moment, or drag it with a mouse, and move it over another card. It shows what it will do there: attach, bestow, mutate, target or copy. Let go to do it. For mutate, the upper half of the card puts yours on top and the lower half puts it underneath.</p>
+        <p>Hold a card for a moment, or drag it with a mouse, and move it over another card. It shows what it will do there: attach, bestow, mutate, target or copy. Let go to do it. On a phone, hold it near the top or bottom edge to reach a card further up or down. For mutate, the upper half of the card puts yours on top and the lower half puts it underneath.</p>
         ${_tutorialVideoButtons('hold', 'mutate')}`),
     section('Change the order', `
         <p>Under Timestamp order, the earliest card is at the top. Drag a card by its handle to move it. On a phone, this list is under Cards. You can also drop a card on the left or right side of another one on the battlefield.</p>

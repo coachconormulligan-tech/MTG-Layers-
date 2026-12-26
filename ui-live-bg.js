@@ -155,6 +155,14 @@ function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, l
     faint += 2 * extra; clear += 4 * extra;
   }
   for (let k = 0; k < gaps.length; k++) if (gaps[k] > faint) dark[k] = gaps[k] > clear ? 2 : 1;
+  // ('seam': a mutate card's box is darker down to the foot of its mutate line. The line where the shades meet runs from side to
+  // side, so it was taken for frame with every letter that touches it: it is print, and nothing is followed along it.)
+  const seam = new Uint8Array(h);
+  if (rules === 'seam') for (let y = 4; y < h - 4; y++) {
+    let n = 0;
+    for (let x = 0; x < w; x++) if (dark[y * w + x]) n++;
+    if (n > w * 0.9) seam[y] = 1;
+  }
   const near = (k, fn) => {
     const x = k % w, y = (k - x) / w;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -167,7 +175,7 @@ function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, l
   // stay, and so does everything within a few pixels of them (their soft edge and shadow).
   const frame = new Uint8Array(w * h);           // 1 = frame, 2 = beside it
   let front = [];
-  const seed = (x, y) => { const k = y * w + x; if (dark[k] === 2 && !frame[k]) { frame[k] = 1; front.push(k); } };
+  const seed = (x, y) => { const k = y * w + x; if (dark[k] === 2 && !frame[k] && !seam[y]) { frame[k] = 1; front.push(k); } };
   // (The P/T digits stand as tall as the flat of their plate, so there only what comes in from the
   // left or right is frame.)
   // ('bar': a type bar. A letter's tail (p, g, y) can reach the patch's last row, and a first letter or
@@ -222,7 +230,7 @@ function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, l
   while (front.length) {
     const k = front.pop();
     all.push(k);
-    near(k, (j) => { if (dark[j] === 2 && !frame[j] && !(strict && inEdge(k) && !inEdge(j))) { frame[j] = 1; front.push(j); } });
+    near(k, (j) => { if (dark[j] === 2 && !frame[j] && !seam[(j - (j % w)) / w] && !(strict && inEdge(k) && !inEdge(j))) { frame[j] = 1; front.push(j); } });
   }
   if (strict) {
     // (along: the run's length in pixels along a side; at: the pixel n along it)
@@ -822,7 +830,7 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   // that line was found, only a shape there taller than a line of print is frame, 'v'. Thespian's Stage 2xm.)
   const rightFound = found('r', px(t[2], W), midY0, midY1);
   const x0 = fr.fixed ? px(t[0], W) : side('l', px(t[0], W), midY0, midY1, 2, 8), x1 = fr.fixed ? px(t[2], W) : side('r', px(t[2], W), midY0, midY1, 4, 8) + 1;
-  const y0 = fr.fixed ? px(t[1], H) : side('t', px(t[1], H), midX0, midX1, 2, 8), y1 = fr.fixed ? px(t[3], H) : side('b', px(t[3], H), midX0, lowX1, page ? 2 : 4, 8) + 1;
+  const y0 = fr.fixed ? px(t[1], H) : side('t', px(t[1], H), midX0, midX1, 2, 8), y1 = fr.fixed ? px(t[3], H) : side('b', px(t[3], H), midX0, lowX1, page && page !== 'm' ? 2 : 4, 8) + 1;
   // (A page's reminder text often fills it: the tail of a "p" in its last line ends 3 px above the page's
   // foot and a patch that stopped there took it for frame, so a page's patch runs 2 px further down.)
   const keep = (hasPt && fr.cut) ? [px(fr.cut[0], W), px(fr.cut[1], H)] : null;
@@ -830,7 +838,7 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   // (A see-through box lets the art's bright specks in along every side: on a showcase or borderless
   // printing only the stamp at the foot is frame. The future frame's bowed sides come into the patch anywhere.)
   const seeds = fr.fixed ? 'lrtb' : show ? 'b' : (page === 'l' ? 'R' : rightFound ? 'v' : 'r') + 'b' + (topFound ? '' : 't') + (leftFound ? '' : 'l');
-  res.text = _lbRect(x0, y0, x1, y1, W, H, _lbErase(d, W, H, x0, y0, x1, y1, px(0.02, W), px(0.02, W), 3, keep, seeds, lightText ? 'adapt' : false, true));
+  res.text = _lbRect(x0, y0, x1, y1, W, H, _lbErase(d, W, H, x0, y0, x1, y1, px(0.02, W), px(0.02, W), 3, keep, seeds, lightText ? 'adapt' : false, page === 'm' ? 'seam' : true));
 
   if (fr.type) {
     // (After a colour indicator the line starts 4.7% of the card further in and a long one ends nearer the
@@ -870,7 +878,7 @@ function _liveBgPump() {
     _liveBg.set(job.key, { done: true, result });
     _liveBgBusy = false;
     applyLiveBackgrounds();
-    setTimeout(_liveBgPump, 0);
+    setTimeout(_liveBgPump, 20);
   };
   const img = new Image();
   img.crossOrigin = 'anonymous';
@@ -970,13 +978,20 @@ function applyLiveBackgrounds() {
     const key = src + '|' + frame + (hasPt ? 1 : 0) + (hasText ? 1 : 0) + (ind ? 1 : 0) + page + '|' + cost;
     const hit = _liveBg.get(key);
     if (hit) {
-      if (hit.done && hit.result) _liveBgApply(box, hit.result);
+      if (hit.done && hit.result) {
+        // (Not again where neither the words nor the card's width changed since: drawInto keeps what is there.)
+        const width = box.parentElement.clientWidth;
+        if (width && box._fitted === width) return;
+        _liveBgApply(box, hit.result);
+        box._fitted = width;
+      }
       else if (hit.done) { box.querySelectorAll('.bf-live-name').forEach(n => n.classList.add('bf-live-drawn')); box.classList.add('bf-live-failed'); box.querySelectorAll('.bf-live-wait').forEach(g => g.classList.remove('bf-live-wait')); }   // unreadable image: the first-guess place
       return;
     }
     _liveBg.set(key, { done: false });
     _liveBgQueue.push({ key, src, frame, hasPt, hasText, ind, page, cost });
   });
-  _liveBgPump();
+  // (Reading an image holds the page up for a moment: only once the cards themselves are on the screen.)
+  if (_liveBgQueue.length) setTimeout(_liveBgPump, 80);
 }
 /* [END: LIVE-BG] */

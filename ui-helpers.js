@@ -166,6 +166,9 @@ function _stripReminderText(text) {
   ).filter(Boolean).join('\n');
 }
 
+/* The knob and track of a switch, drawn from the aria-checked of the button it is in. */
+const SWITCH_HTML = '<span class="switch" aria-hidden="true"></span>';
+
 /* Universal data-tooltip handler — appended to <body> so it escapes overflow
    clipping on any panel. Call _initDataTooltip() once on DOMContentLoaded. */
 function _initDataTooltip() {

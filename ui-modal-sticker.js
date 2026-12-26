@@ -136,7 +136,7 @@ function _stkRender() {
       <select class="sticker-sheet-select" onchange="_stkPendingName.where = parseInt(this.value, 10) || 0">${opts}</select>`;
   }
 
-  overlay.innerHTML = _modalShell({
+  drawInto(overlay, _modalShell({
     title: `Stickers - ${escapeHtml(_stkCurrentName())}`,
     closeFn: 'closeStickerModal',
     body: `
@@ -148,7 +148,7 @@ function _stkRender() {
     footer: `
       <button class="btn btn-sm" onclick="closeStickerModal()">Close</button>
       ${_stkPendingName ? '<button class="btn-accent" onclick="_stkPlaceName()">Place</button>' : ''}`,
-  });
+  }));
 }
 
 function _stkChooseSheet(name) {

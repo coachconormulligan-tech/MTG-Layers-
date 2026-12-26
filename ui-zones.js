@@ -81,9 +81,9 @@ function renderZonePicker() {
   if (!el) return;
   const row = ([zone, label]) => `<button class="zone-row" role="menuitemradio" data-zone="${zone}" aria-checked="${zone === _zoneView}" onclick="showZone('${zone}')">
       <span>${label}</span>${zone === _zoneView ? uiIcon('check') : ''}</button>`;
-  el.innerHTML = `<button class="zone-btn" aria-haspopup="menu" aria-expanded="${_zonePickerOpen}" aria-controls="zone-list" onclick="toggleZonePicker()">
+  drawInto(el, `<button class="zone-btn" aria-haspopup="menu" aria-expanded="${_zonePickerOpen}" aria-controls="zone-list" onclick="toggleZonePicker()">
       <span>${ZONE_NAMES.find(z => z[0] === _zoneView)[1]}</span>${uiIcon('chevron')}</button>
-    <div class="zone-list" id="zone-list" role="menu" aria-label="Zones"${_zonePickerOpen ? '' : ' hidden'}>${_zonePickerOpen ? ZONE_NAMES.map(row).join('') : ''}</div>`;
+    <div class="zone-list" id="zone-list" role="menu" aria-label="Zones"${_zonePickerOpen ? '' : ' hidden'}>${_zonePickerOpen ? ZONE_NAMES.map(row).join('') : ''}</div>`);
 }
 
 function toggleZonePicker(open = !_zonePickerOpen) {
@@ -122,7 +122,7 @@ function showZone(zone) {
 }
 
 /* Back to what was showing before a pick or a drag opened another zone or player: `at` is what boardPlace() gave then. */
-function boardPlace() { return { zone: _zoneView, player: Battlefield.activePlayerId, inspected: Battlefield.inspectedId }; }
+function boardPlace() { return { y: window.scrollY, zone: _zoneView, player: Battlefield.activePlayerId, inspected: Battlefield.inspectedId }; }
 
 function returnToPlace(at) {
   if (at.zone === _zoneView && at.player === Battlefield.activePlayerId) return;
@@ -130,6 +130,7 @@ function returnToPlace(at) {
   if (Battlefield.getPermById(at.inspected)) Battlefield.inspectedId = at.inspected;
   _zoneView = at.zone;
   _doRenderAll();
+  if (isPhoneLayout() && _phoneView === 'board') window.scrollTo(0, at.y);
 }
 
 function _addCardTile() {
@@ -140,19 +141,19 @@ function _addCardTile() {
 /* The zone showing, into the battlefield's grid (from renderBattlefield). */
 function renderZoneCards(container) {
   const states = Battlefield.getAllFinalStates();
-  container.innerHTML = _zoneKeys(_zoneView, Battlefield.activePlayerId).map(key => {
+  drawCards(container, _zoneKeys(_zoneView, Battlefield.activePlayerId).map(key => {
     const ref = zoneRef(key);
     if (ref) return _zoneCardHtml(ref);
     const emblem = Battlefield.getPermById(key);
     return emblem ? _zoneCardShell(key, emblem, '', key === Battlefield.inspectedId, '<div class="bf-card-token-badge">Emblem</div>') : '';
-  }).join('') + _addCardTile();
+  }).join('') + _addCardTile(), _gridPlace());
   applyLiveBackgrounds();
 }
 
 function _zoneCardShell(key, p, cls, selected, inner, live = '') {
   const src = live.includes('data-src=') ? p.imageUri.replace('/small/', '/normal/') : _bfCardImage(p.imageUri);
   return `<div class="bf-card ${selected ? 'bf-card-selected' : ''} ${cls}" data-id="${escapeAttr(key)}" onclick="pressCard(event, this.dataset.id)" oncontextmenu="cardContextMenu(event, this.dataset.id)">
-      ${p.imageUri ? `<img src="${src}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+      ${p.imageUri ? `<img src="${src}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       <div class="bf-card-overlay">${live}</div>
       ${inner}
     </div>`;
@@ -414,7 +415,13 @@ function addCardFromSearch(card) {
   const place = searchPlace();
   const back = _searchFromTile;
   _searchFromTile = false;
-  if (place.add) { place.add(card); closeSearch(); _zoneCommit(); }
+  if (place.add) {
+    const keys = () => _zoneKeys(_zoneView, Battlefield.activePlayerId), before = keys();
+    place.add(card);
+    closeSearch();
+    _zoneCommit();
+    noteNewCard(keys().find(k => !before.includes(k)) || keys()[0]);
+  }
   else addCardToBattlefield(card);
   if (back) showPhoneView('board');
 }

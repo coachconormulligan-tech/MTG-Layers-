@@ -13,16 +13,15 @@ function toggleHideAbilityPerms() {
 // View settings, kept per browser (not part of a board): live text on cards, and card width
 
 const LIVE_TEXT_KEY = 'layer-inspector-live-text';
-const CARD_SIZE_KEY = 'layer-inspector-card-size';
-const CARD_SIZE_DEFAULT = 130;
+const CARD_SIZE_DEFAULT = 130, CARD_SIZE_MIN = 100;
+const CARD_RATIO = 680 / 488;        // Scryfall's image: height by width
 let _liveTextOn = true;
 let _bfCardSize = CARD_SIZE_DEFAULT;
-let _bfCardSizeChosen = false;       // the slider was used in this browser
+let _bfCardChosen = { wide: 0, phone: 0 };     // what the slider was set to in this browser, for each layout (0: never)
+const _cardSizeKey = (layout) => layout === 'phone' ? 'layer-inspector-card-size-phone' : 'layer-inspector-card-size';
 try {
   _liveTextOn = localStorage.getItem(LIVE_TEXT_KEY) !== 'off';
-  const saved = parseInt(localStorage.getItem(CARD_SIZE_KEY));
-  _bfCardSizeChosen = !!saved;
-  _bfCardSize = Math.min(300, Math.max(100, saved || CARD_SIZE_DEFAULT));
+  for (const layout of ['wide', 'phone']) _bfCardChosen[layout] = parseInt(localStorage.getItem(_cardSizeKey(layout))) || 0;
 } catch (e) { /* storage blocked: defaults */ }
 
 // The "Silver border" switch is a rule of the game, not a view setting: part of the board and an undo step.
@@ -37,19 +36,43 @@ function toggleLiveText() {
   renderBattlefield();
 }
 
-/* The width cards are drawn at: the slider's, or on a phone where it was never used, two cards to a row. */
+/* The widest a card can be. On a phone: whole on the screen, between the top of the board and the tabs (Conor, 2026-12-25). */
+function _maxCardSize() {
+  if (!isPhoneLayout()) return 300;
+  let probe = document.getElementById('board-space');      // (as high as that space: styles.css)
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.id = 'board-space';
+    document.body.appendChild(probe);
+  }
+  const wide = document.documentElement.clientWidth;
+  const fit = Math.floor(Math.min(wide - 24, (probe.offsetHeight - 20) / CARD_RATIO));
+  return Math.max(CARD_SIZE_MIN, Math.min(fit, wide > 600 ? 300 : 440));   // (a tablet has room for several beside each other)
+}
+
+/* The width cards are drawn at: the slider's, or where it was never used as wide as they go on a phone. */
 function applyBfCardSize() {
-  if (!_bfCardSizeChosen) _bfCardSize = isPhoneLayout() ? Math.min(180, Math.floor((window.innerWidth - 34) / 2)) : CARD_SIZE_DEFAULT;
-  document.documentElement.style.setProperty('--bf-card-w', _bfCardSize + 'px');
+  const phone = isPhoneLayout(), most = _maxCardSize(), chosen = _bfCardChosen[phone ? 'phone' : 'wide'];
+  _bfCardSize = Math.min(most, Math.max(CARD_SIZE_MIN, chosen || (phone ? most : CARD_SIZE_DEFAULT)));
+  const root = document.documentElement, room = root.clientWidth - 24, high = _bfCardSize * CARD_RATIO;
+  root.style.setProperty('--bf-card-w', _bfCardSize + 'px');
+  root.style.setProperty('--bf-card-h', Math.round(high) + 'px');
+  // A tapped card lies across the screen: as large as fits there.
+  root.style.setProperty('--bf-tap-scale', phone ? Math.min(1, room / high).toFixed(3) : 1);
+  root.classList.toggle('cards-one-up', phone && 2 * _bfCardSize + 10 > room);
 }
 
 // While the slider moves only the width changes; on release the cards are redrawn (a large card gets the sharper image).
+// On a phone the far end is "as large as they go", whatever the screen then is.
 function setBfCardSize(px, done) {
-  _bfCardSizeChosen = true;
-  _bfCardSize = Math.min(300, Math.max(100, parseInt(px) || CARD_SIZE_DEFAULT));
+  const layout = isPhoneLayout() ? 'phone' : 'wide', size = parseInt(px) || 0;
+  _bfCardChosen[layout] = layout === 'phone' && size >= _maxCardSize() ? 0 : size;
   applyBfCardSize();
   if (!done) return;
-  try { localStorage.setItem(CARD_SIZE_KEY, String(_bfCardSize)); } catch (e) { /* ignore */ }
+  try {
+    if (_bfCardChosen[layout]) localStorage.setItem(_cardSizeKey(layout), String(size));
+    else localStorage.removeItem(_cardSizeKey(layout));
+  } catch (e) { /* ignore */ }
   renderBattlefield();
 }
 
@@ -59,6 +82,9 @@ function _bfCardImage(uri) {
 }
 
 /* [KEY: BATTLEFIELD-UI] */
+// Which cards the grid shows: they slide to their places only while this stays the same (drawCards, ui-draw.js).
+function _gridPlace() { return _zoneView + '|' + Battlefield.activePlayerId; }
+
 function renderBattlefield() {
   const container = document.getElementById('battlefield');
   // Compute final states first so Layer 2 control-changing effects are reflected in the display
@@ -75,7 +101,7 @@ function renderBattlefield() {
   applyBfCardSize();
   if (perms.length === 0) {
     if (_zoneView !== 'battlefield') renderZoneCards(container);
-    else container.innerHTML = _addCardTile();
+    else drawCards(container, _addCardTile(), _gridPlace());
     return;
   }
 
@@ -178,7 +204,7 @@ function renderBattlefield() {
     const _imgSrc = (p.imageUri && _live.includes('data-src=')) ? p.imageUri.replace('/small/', '/normal/') : _bfCardImage(p.imageUri);
     return `
     <div class="bf-card ${isSelected ? 'bf-card-selected' : ''} ${hasSBA ? 'bf-card-sba' : ''} ${(p.isManualEffect || p.isSpell) ? 'bf-card-spell' : ''} ${p.tapped ? 'bf-card-tapped' : ''} ${_cardIsSideways(p) ? 'bf-card-sideways' : ''} ${p.isFaceDown ? 'bf-card-facedown' : ''} ${p.phasedOut ? 'bf-card-phased' : ''}" data-id="${p.id}" data-sba="${sbaReasons.join(',')}" onclick="pressCard(event, '${p.id}')" oncontextmenu="cardContextMenu(event, '${p.id}')">
-      ${p.imageUri ? `<img src="${_imgSrc}" alt="${escapeAttr(p.name)}" class="bf-card-img${_liveFlipped(p) ? ' bf-card-img-turned' : ''}" draggable="false">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+      ${p.imageUri ? `<img src="${_imgSrc}" alt="${escapeAttr(p.name)}" class="bf-card-img${_liveFlipped(p) ? ' bf-card-img-turned' : ''}" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       <div class="bf-card-overlay">${_live}</div>
       ${p._isEnchantPlayer && p._enchantedPlayerId ? `<div class="bf-card-spell-badge bf-card-enchant-player-badge">Enchanting: ${escapeHtml(Battlefield.getPlayerName(p._enchantedPlayerId))}</div>` : ''}
@@ -232,7 +258,7 @@ function renderBattlefield() {
       data-id="${p.id}"
       title="Controlled by ${escapeAttr(ownerLabel)} — click to inspect"
       onclick="pressCard(event, '${p.id}')" oncontextmenu="cardContextMenu(event, '${p.id}')">
-      ${p.imageUri ? `<img src="${p.imageUri}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+      ${p.imageUri ? `<img src="${p.imageUri}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       <div class="bf-card-overlay"></div>
       <div class="bf-card-ghost-badge">${escapeHtml(ownerLabel)}</div>
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
@@ -241,7 +267,7 @@ function renderBattlefield() {
   }
 
   if (_zoneView !== 'battlefield') { renderZoneCards(container); return; }
-  container.innerHTML = renderItems.map(item => {
+  drawCards(container, renderItems.map(item => {
     if (item.type === 'card') return wrapWithAttachers(item.perm, renderCardDiv(item.perm));
     else {
       // Mutate stack: render as a grouped container with stacked cards (top first)
@@ -275,7 +301,7 @@ function renderBattlefield() {
       stackGhosts.sort((a, b) => b.timestamp - a.timestamp);
       return fanBehind(stackHtml, stackAttachers, stackGhosts);
     }
-  }).join('') + (isPhoneLayout() ? _addCardTile() : '');
+  }).join('') + (isPhoneLayout() ? _addCardTile() : ''), _gridPlace());
   // Live-text patches get the card's own background (ui-live-bg.js)
   applyLiveBackgrounds();
 }
@@ -426,7 +452,7 @@ function _liveFlipped(p) {
 // 'r': an Adventure or Omen (own rules on the right page); 'l': a prepare card (left); '' for any other card.
 function _livePage(p) {
   const lay = (p.scryfallData || {}).layout;
-  return lay === 'adventure' ? 'r' : lay === 'prepare' ? 'l' : '';
+  return lay === 'adventure' ? 'r' : lay === 'prepare' ? 'l' : lay === 'mutate' ? 'm' : '';   // ('m': one page, in two shades)
 }
 
 // The 1993 and 1997 frames print the type line and P/T in white straight on the frame, and their text box is narrower.

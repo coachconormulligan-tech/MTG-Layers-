@@ -12,7 +12,7 @@
      { label, badge, ... }                a layer, its number before the label (ui-phone.js)
      { label, img, ... }                  a card to choose, its picture before the label (ui-choices.js)
      { ..., wide: true }                  the hint is a sentence, on lines of its own
-     { ..., words: ['Yes', 'No'] }        what a switch says instead of On and Off
+     { ..., words: ['Yes', 'No'] }        words in place of the switch
      { label, value, step(by) }           a number with a minus and a plus: the menu stays open
      { html }                             a control of its own
    ========================================================================= */
@@ -135,7 +135,7 @@ function openBoardOptions() {
     { label: 'New board', run: startNewBoard },
     { sep: true },
     { html: `<label class="card-menu-item card-menu-range"><span class="card-menu-label">Card size</span>
-        <input type="range" min="100" max="300" step="10" value="${_bfCardSize}" oninput="setBfCardSize(this.value)" onchange="setBfCardSize(this.value, true)"></label>` },
+        <input type="range" min="100" max="${_maxCardSize()}" step="${isPhoneLayout() ? 1 : 10}" value="${_bfCardSize}" oninput="setBfCardSize(this.value)" onchange="setBfCardSize(this.value, true)"></label>` },
     { label: 'Live text', toggle: _liveTextOn, run: toggleLiveText },
     { label: 'Show fired abilities', toggle: !_hideAbilityPseudoPerms, run: toggleHideAbilityPerms },
     { label: 'Silver border', hint: 'Un-set creature types', toggle: !!Battlefield.silverBorder, run: toggleSilverBorder },
@@ -153,6 +153,15 @@ function openBoardOptions() {
   ] });
 }
 
+/* On a phone the menu goes back down as it came up. It is gone for everything else at once: no id, no presses. */
+function _sheetOut(el, to) {
+  if (!isPhoneLayout() || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+  el.removeAttribute('id');
+  el.style.pointerEvents = 'none';
+  el.animate([{}, to], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+  setTimeout(() => el.remove(), 170);
+}
+
 function closeCardMenu() {
   const menu = document.getElementById('card-menu');
   if (!menu) return false;
@@ -160,8 +169,9 @@ function closeCardMenu() {
     document.removeEventListener('click', menu._close, true);
     document.removeEventListener('contextmenu', menu._close, true);
   }
-  document.getElementById('card-menu-backdrop')?.remove();
-  menu.remove();
+  _sheetOut(menu, { transform: 'translateY(100%)' });
+  const backdrop = document.getElementById('card-menu-backdrop');
+  if (backdrop) _sheetOut(backdrop, { opacity: 0 });
   _cardMenuActions = [];
   return true;
 }
@@ -188,7 +198,7 @@ function _menuItemHtml(it) {
     return `<div class="card-menu-item card-menu-step">${label}<span class="step">${btn(-1, 'minus', 'One less', it.value <= (it.min || 0))}<span class="step-value">${it.value}</span>${btn(1, 'plus', 'One more', it.max != null && it.value >= it.max)}</span></div>`;
   }
   if (it.toggle !== undefined) {
-    return `<button class="card-menu-item" role="menuitemcheckbox" aria-checked="${it.toggle}" onclick="_cardMenuKeep(${add(it.run)})">${label}<span class="card-menu-key">${(it.words || ['On', 'Off'])[it.toggle ? 0 : 1]}</span></button>`;
+    return `<button class="card-menu-item" role="menuitemcheckbox" aria-checked="${it.toggle}" onclick="_cardMenuKeep(${add(it.run)})">${label}${it.words ? `<span class="card-menu-key">${it.words[it.toggle ? 0 : 1]}</span>` : SWITCH_HTML}</button>`;
   }
   return `<button class="card-menu-item${it.danger ? ' card-menu-danger' : ''}${it.badge ? ' card-menu-layer' : ''}${it.wide ? ' card-menu-wide' : ''}" role="menuitem" onclick="_cardMenuRun(${add(it.run)})"${it.off ? ` disabled title="${escapeAttr(it.off)}"` : ''}>
       ${it.img ? `<img class="card-menu-img" src="${escapeAttr(it.img)}" alt="">` : ''}${it.badge ? `<span class="layer-badge">${escapeHtml(it.badge)}</span>` : ''}${label}${it.on ? uiIcon('check') : it.key ? `<kbd class="card-menu-key">${escapeHtml(it.key)}</kbd>` : ''}
@@ -206,6 +216,7 @@ function _openMenu({ title, head, build, x, y, owns }) {
   if (isPhoneLayout()) {
     const backdrop = document.createElement('div');
     backdrop.id = 'card-menu-backdrop';
+    backdrop.className = 'card-menu-backdrop';
     document.body.appendChild(backdrop);
   }
   document.body.appendChild(menu);
@@ -214,7 +225,7 @@ function _openMenu({ title, head, build, x, y, owns }) {
   menu._draw = () => {
     const open = [...menu.querySelectorAll('.card-menu-group.open > .card-menu-parent')].map(b => b.dataset.group);
     _cardMenuActions = [];
-    menu.innerHTML = `<div class="card-menu-title">${escapeHtml(title)}</div>${typeof head === 'function' ? head() : head || ''}` + build().map(_menuItemHtml).join('');
+    drawInto(menu, `<div class="card-menu-title">${escapeHtml(title)}</div>${typeof head === 'function' ? head() : head || ''}` + build().map(_menuItemHtml).join(''));
     menu.querySelectorAll('.card-menu-parent').forEach(b => { if (open.includes(b.dataset.group)) _cardMenuToggleGroup(b); });
     _cardMenuClamp(menu, menu._x, menu._y);
   };

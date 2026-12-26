@@ -42,14 +42,14 @@ function renderTimestampPanel() {
   const allItems = Battlefield.permanents.slice().sort((a, b) => a.timestamp - b.timestamp);
 
   if (allItems.length === 0) {
-    container.innerHTML = '<div class="ts-empty">No cards added yet</div>';
+    drawInto(container, '<div class="ts-empty">No cards added yet</div>');
     return;
   }
 
   // Compute final states for all real permanents to extract triggered/activated abilities
   const finalStates = Battlefield.getAllFinalStates();
 
-  container.innerHTML = allItems.map((p, i) => {
+  drawInto(container, allItems.map((p, i) => {
     const effInfo = getEffectInfo(p.id, finalStates.get(p.id));
     // Whose card's pickers this row shows: its own, but those of a permanent that is a copy through its fired ability (Mirage Mirror)
     // are on that ability's row, beside "copy…" (pickHolderOf, cards-copies.js).
@@ -153,7 +153,7 @@ function renderTimestampPanel() {
       ${abilityButtonsHtml}
       ${!hasAnyParsableAbility ? '<div class="ts-no-parse-label">No parsable abilities</div>' : ''}
     </div>`;
-  }).join('');
+  }).join(''), addPickButtons);
 
   initDragDrop(container);
 }
@@ -164,8 +164,8 @@ function pressTimestampName(event, id) {
 }
 
 /* [KEY: DRAGDROP] */
+let _tsDragged = null;
 function initDragDrop(container) {
-  let draggedEl = null;
   const commitOrder = () => {
     Battlefield.reorderTimestamps([...container.querySelectorAll('.ts-item')].map(el => el.dataset.id));
     Battlefield.evaluate();
@@ -173,8 +173,10 @@ function initDragDrop(container) {
   };
 
   container.querySelectorAll('.ts-item').forEach(item => {
+    if (item._dragBound) return;   // (a row outlives a drawing: drawInto)
+    item._dragBound = true;
     item.addEventListener('dragstart', (e) => {
-      draggedEl = item;
+      _tsDragged = item;
       item.classList.add('ts-dragging');
       e.dataTransfer.effectAllowed = 'move';
     });
@@ -187,15 +189,15 @@ function initDragDrop(container) {
 
     item.addEventListener('dragover', (e) => {
       e.preventDefault();
-      if (item === draggedEl) return;
+      if (item === _tsDragged || !_tsDragged) return;
       const rect = item.getBoundingClientRect();
       const midY = rect.top + rect.height / 2;
-      container.insertBefore(draggedEl, e.clientY < midY ? item : item.nextSibling);
+      container.insertBefore(_tsDragged, e.clientY < midY ? item : item.nextSibling);
     });
 
     item.addEventListener('dragenter', (e) => {
       e.preventDefault();
-      if (item !== draggedEl) item.classList.add('ts-dragover');
+      if (item !== _tsDragged) item.classList.add('ts-dragover');
     });
 
     item.addEventListener('dragleave', () => item.classList.remove('ts-dragover'));

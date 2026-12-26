@@ -146,7 +146,7 @@ function _choose(permId, list, value, asking) {
     if (value && note) _showSBAToast(note);
     if (asking && _askNext(permId, [...asking, list])) return;
     // The board shows what came of it.
-    if (value && _phoneView === 'board') document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(_pickKeyOf(value))}"]`)?.scrollIntoView({ block: 'nearest' });
+    if (value && _phoneView === 'board') document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(_pickKeyOf(value))}"]`)?.scrollIntoView({ block: isPhoneLayout() ? 'center' : 'nearest' });
   });
 }
 

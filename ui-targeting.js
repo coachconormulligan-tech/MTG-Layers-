@@ -302,8 +302,9 @@ function _pickList() {
   return _pick && [...document.querySelectorAll('select.ts-target-select')].find(s => s.getAttribute('onchange') === _pick.list) || null;
 }
 
-function decorateTargetPicks() {
-  document.querySelectorAll('select.ts-target-select:not([data-no-pick])').forEach(sel => {
+/* The "Pick" button beside each target list in `root` (for the timestamp list, in its HTML before it is drawn). */
+function addPickButtons(root) {
+  root.querySelectorAll('select.ts-target-select:not([data-no-pick])').forEach(sel => {
     if (sel.nextElementSibling && sel.nextElementSibling.classList.contains('ts-pick-btn')) return;
     if (!_pickKeys(sel).length) return;
     const btn = document.createElement('button');
@@ -311,9 +312,13 @@ function decorateTargetPicks() {
     btn.className = 'ts-pick-btn';
     btn.textContent = 'Pick';
     btn.title = 'Choose by pressing the card';
-    btn.addEventListener('click', (e) => { e.stopPropagation(); _startTargetPick(sel); });
+    btn.setAttribute('onclick', 'event.stopPropagation(); _startTargetPick(this.previousElementSibling)');
     sel.insertAdjacentElement('afterend', btn);
   });
+}
+
+function decorateTargetPicks() {
+  addPickButtons(document);
   refreshTargetPick();
 }
 

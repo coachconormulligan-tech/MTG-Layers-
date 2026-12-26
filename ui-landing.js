@@ -227,6 +227,7 @@ function _initLandingStageDrag(container) {
    a batch add never stops on a face-choice modal; faces can be switched in the sandbox. */
 function _addStagedCardToBattlefield(card) {
   _doAddCardToBattlefield(card, _needsFaceChoice(card) ? { faceIndex: 0 } : {});
+  _newCardKey = null;
   _afterRender.length = 0;   // (nothing is asked over a board that was put together on the start page)
 }
 

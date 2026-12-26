@@ -85,7 +85,7 @@ function renderCounterPanel() {
   for (const [k, n] of Object.entries(h.counters)) if (n > 0 && !isSwitch(k)) _counterRows.add(k);
   const chips = [...kinds].filter(k => !_counterRows.has(k)).sort((a, b) => isSwitch(b) - isSwitch(a));
 
-  panel.innerHTML = [..._counterRows].map(k => {
+  drawInto(panel, [..._counterRows].map(k => {
       const n = h.counters[k] || 0;
       return `<div class="counter-row${n ? '' : ' counter-none'}"><span class="counter-type">${escapeHtml(kindName(k))}</span>${_stepHtml(n, change(k, -1), change(k, 1), stopOf(k), !n)}</div>`;
     }).join('')
@@ -93,7 +93,7 @@ function renderCounterPanel() {
         const on = h.counters[k] > 0, off = on ? '' : stopOf(k);
         return `<button class="btn btn-sm${on ? ' active' : ''}" aria-pressed="${on}" onclick="${escapeAttr(change(k, on ? -1 : 1))}"${off ? ` disabled title="${escapeAttr(off)}"` : ''}>${escapeHtml(kindName(k))}</button>`;
       }).join('')}</div>`
-    + [...stops].map(text => `<div class="counter-stop">${escapeHtml(text)}</div>`).join('');
+    + [...stops].map(text => `<div class="counter-stop">${escapeHtml(text)}</div>`).join(''));
 }
 
 /* Why a counter can't be put on a permanent, from Battlefield.counterStop's entry. */
@@ -228,7 +228,7 @@ function renderGameStatePanel() {
   const stat = (label, key) => row(label, _stepHtml(gs[key] || 0, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, stopText(key)));
   const yesNo = (label, active, fn) => row(label, `<button class="gs-turn-toggle ${active ? 'active' : ''}" onclick="${fn}()" aria-pressed="${!!active}">${active ? 'Yes' : 'No'}</button>`);
 
-  panel.innerHTML = yesNo('Your turn', gs.isYourTurn, 'toggleYourTurn')
+  drawInto(panel, yesNo('Your turn', gs.isYourTurn, 'toggleYourTurn')
     + stat('Current life', 'currentLife')
     + stat('Cards in hand', 'handSize')
     + stat('Draws this turn', 'drawsThisTurn')
@@ -246,7 +246,7 @@ function renderGameStatePanel() {
     + row('Starting life', `<input type="number" class="gs-input" inputmode="numeric" value="${gs.startingLife}" min="0" onchange="_setStartingLife(this.value)">`)
     // (For once-per-turn abilities, while any was fired.)
     + (Battlefield.triggerCounts.size > 0 ? row('Once-per-turn abilities', '<button class="gs-turn-toggle" onclick="resetTriggerCounts()">New turn</button>') : '')
-    + [...new Set(Object.keys(PLAYER_COUNTER_STATS).map(stopText).filter(Boolean))].map(t => `<div class="counter-stop">${escapeHtml(t)}</div>`).join('');
+    + [...new Set(Object.keys(PLAYER_COUNTER_STATS).map(stopText).filter(Boolean))].map(t => `<div class="counter-stop">${escapeHtml(t)}</div>`).join(''));
 }
 
 /* [END: GAME-STATE-UI] */

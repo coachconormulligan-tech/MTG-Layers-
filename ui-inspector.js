@@ -1,15 +1,17 @@
-/* Highlight (in red) anything in a computed state that deviates from the printed Base State. */
+/* Highlight (in red) anything in a computed state that deviates from the printed Base State. What differs is always marked
+   (.state-new, .state-ability-new); the switch only says whether the marks have their color, so nothing is drawn again. */
 let _highlightChanges = true;
 function toggleHighlightChanges() {
   _highlightChanges = !_highlightChanges;
-  renderInspector();
+  document.body.classList.toggle('no-highlight', !_highlightChanges);
+  document.querySelectorAll('.insp-highlight-toggle').forEach(b => b.setAttribute('aria-checked', _highlightChanges));
 }
 
 function _renderHighlightToggleBtn() {
-  return `<button class="insp-highlight-toggle${_highlightChanges ? ' active' : ''}"`
+  return `<button class="insp-highlight-toggle" role="switch" aria-checked="${_highlightChanges}"`
     + ` onclick="event.stopPropagation(); toggleHighlightChanges()"`
     + ` title="Highlight everything that differs from the printed Base State">`
-    + `Highlight changes</button>`;
+    + `Highlight changes${SWITCH_HTML}</button>`;
 }
 
 /* Word / non-word tokens, a mana symbol being one, so a text-changed ability (Mind Bend: "Human" -> "Vampire")
@@ -38,9 +40,21 @@ function openInspLayer(id) {
 }
 
 /* The effects of a layer that reach the card shown, by their sources' names, each once. */
+function _layerReached(layers) {
+  return [].concat(layers).flatMap(l => l.applicationLog).filter(a => a.changes.length || a.appliedToInspected);
+}
 function _layerSources(layers) {
-  const names = [].concat(layers).flatMap(l => l.applicationLog).filter(a => a.changes.length || a.appliedToInspected).map(_logSourceName);
-  return [...new Set(names)];
+  return [...new Set(_layerReached(layers).map(_logSourceName))];
+}
+
+/* The log has an entry a keyword, but "Creatures you control have flying and haste" is one effect. */
+function _effectKey(entry) {
+  return `${entry.sourceId || entry.source}|${entry.timestamp}`;
+}
+
+function _effectCount(layers) {
+  const n = new Set(_layerReached(layers).map(_effectKey)).size;
+  return n ? `${n} effect${n === 1 ? '' : 's'}` : '';
 }
 
 function _logSourceName(entry) {
@@ -64,7 +78,7 @@ function toggleOrderShowAll() {
     const layer = result.layers.find(l => String(l.id) === layerId);
     if (!layer) return;
     const body = section.querySelector('.insp-section-body');
-    if (body) body.innerHTML = renderLayerBody(layer, isRulesMode, cardName, result.base);
+    if (body) drawInto(body, renderLayerBody(layer, isRulesMode, cardName, result.base), drawSymbols);
   });
 }
 
@@ -128,16 +142,16 @@ function _effectsSectionHtml(spellEffects, inspPerm, pickersHtml) {
 
 /* [KEY: INSPECTOR-UI] */
 function renderInspector() {
-  _renderInspectorBody();
-  const panel = document.getElementById('inspector');
-  drawSymbols(panel);   // mana symbols as pictures (ui-helpers.js)
-  addCardPicker(panel);
+  drawInto(document.getElementById('inspector'), _inspectorHtml(), (root) => {
+    drawSymbols(root);   // mana symbols as pictures (ui-helpers.js)
+    addPickButtons(root);
+    addCardPicker(root);
+  });
 }
 
-function _renderInspectorBody() {
-  const panel = document.getElementById('inspector');
+function _inspectorHtml() {
   const zone = zoneSelection();
-  if (zone) { panel.innerHTML = _zoneInspectorHtml(zone); return; }
+  if (zone) return _zoneInspectorHtml(zone);
 
   const inspPerm = Battlefield.inspectedId ? Battlefield.getPermById(Battlefield.inspectedId) : null;
   // A triggered/activated ability pseudo-perm gets a simplified view, no layer inspector
@@ -176,8 +190,7 @@ function _renderInspectorBody() {
       // ("Amassed Army" — Grishnákh, Brash Instigator; "Tapped creature" — Nihiloor).
       html += _effectsSectionHtml(spellEffects, inspPerm, _refRowHtml(inspPerm, true) + _targetRowHtml(inspPerm, spellEffects));
     }
-    panel.innerHTML = html;
-    return;
+    return html;
   }
 
   // A real spell (isSpell, not isManualEffect) gets a Spell Details prefix above the full layer inspector
@@ -206,11 +219,10 @@ function _renderInspectorBody() {
 
   if (!result) {
     const none = !Battlefield.permanents.some(p => !p.isEmblem);
-    panel.innerHTML = `<div class="insp-empty">
+    return `<div class="insp-empty">
       ${isPhoneLayout() ? `<button class="btn" onclick="${none ? 'startCardSearch()' : 'openCardPicker()'}">${none ? 'Add a card' : 'Choose a card'}</button>`
         : '<div>Choose a card to see its layers</div>'}
     </div>`;
-    return;
   }
 
   const isRulesMode = Battlefield.explanationMode === 'rules';
@@ -224,7 +236,7 @@ function _renderInspectorBody() {
     const noTurn = perm?.isTransformable ? _turnStopText(Battlefield.turnStop(perm.id, 'transform')) : '';
     html += `<div class="insp-header">
     <div class="insp-title-block">
-      <h2 class="insp-title">${_highlightChanges && result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(title)}</span>` : escapeHtml(title)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}${_allNamesChipHtml(result.final, result.base)}</h2>
+      <h2 class="insp-title">${result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(title)}</span>` : escapeHtml(title)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}${_allNamesChipHtml(result.final, result.base)}</h2>
       ${perm?.illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(perm.illustrator)}</div>` : ''}
     </div>
     ${perm?.imageUri ? `<img src="${perm.imageUri}" class="insp-thumb" alt="">` : ''}
@@ -281,7 +293,7 @@ function _renderInspectorBody() {
     </div>`;
   }
 
-  panel.innerHTML = html + _layerSectionsHtml(result, isRulesMode);
+  return html + _layerSectionsHtml(result, isRulesMode);
 }
 
 /* The layers, last first and closed, then the printed card. */
@@ -361,7 +373,7 @@ function _zoneInspectorHtml(ref) {
   const illustrator = ref.card.artist || face.artist, image = (ref.card.image_uris || face.image_uris || {}).small;
   return `<div class="insp-header">
       <div class="insp-title-block">
-        <h2 class="insp-title">${_highlightChanges && final.name !== base.name ? `<span class="state-new">${escapeHtml(final.name)}</span>` : escapeHtml(final.name)}</h2>
+        <h2 class="insp-title">${final.name !== base.name ? `<span class="state-new">${escapeHtml(final.name)}</span>` : escapeHtml(final.name)}</h2>
         ${illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(illustrator)}</div>` : ''}
       </div>
       ${image ? `<img src="${escapeAttr(image)}" class="insp-thumb" alt="">` : ''}
@@ -378,11 +390,10 @@ function _zoneInspectorHtml(ref) {
     </div>` + _layerSectionsHtml(result, isRulesMode);
 }
 
-/* What reaches the card in a layer, by name: the answer to "why" before the layer is opened. */
+/* How many effects reach the card in a layer; the mouse shows whose they are. */
 function _layerTagHtml(hasChanges, applies, layers) {
   if (!hasChanges && !applies) return '';
-  const names = _layerSources(layers).join(', ');
-  return `<span class="layer-tag changed" title="${escapeAttr(`${hasChanges ? 'Modified' : 'Applied'} by ${names}`)}">${escapeHtml(names)}</span>`;
+  return `<span class="layer-tag changed" title="${escapeAttr(`${hasChanges ? 'Modified' : 'Applied'} by ${_layerSources(layers).join(', ')}`)}">${_effectCount(layers)}</span>`;
 }
 
 function renderLayerBody(layer, isRulesMode, cardName, baseState) {
@@ -405,9 +416,11 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
         || [...relevantSources].some(s => l.includes(`"${s}"`)));
     if (displayLog.length) {
       let orderHtml = '';
-      let appliedCount = 0;
+      let appliedCount = 0, before = '';
       for (const l of displayLog) {
         const isApplied = /^Applied "/i.test(l) || /^Skipped "/i.test(l);
+        if (isApplied && l === before) continue;   // (the next keyword of the same effect)
+        before = l;
         const isDep = /^Dependency/i.test(l);
         const isLoop = /^Dependency loop/i.test(l);
         if (isApplied) appliedCount++;
@@ -438,17 +451,19 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
         : 'No effects affect this permanent in this layer.'}</div>`;
     } else {
     html += `<div class="layer-app-log">`;
-    let entryNum = 0;
+    const effects = [...new Set(logEntries.map(_effectKey))];
+    let last = -1;
     for (const entry of logEntries) {
-      entryNum++;
+      const at = effects.indexOf(_effectKey(entry)), more = at === last;   // (more of the effect just above: under its name)
+      last = at;
       const isOther = !isRelevant(entry);
       const reason = _replaceYouControl(_replaceThisCard(entry.reason, cardName), entry.sourceId);
-      html += `<div class="layer-app-entry${isOther ? ' layer-app-entry-other' : ''}">
-        <div class="layer-app-source">
-          <span class="layer-app-num">${entryNum}.</span>
+      html += `<div class="layer-app-entry${isOther ? ' layer-app-entry-other' : ''}${more ? ' layer-app-more' : ''}">
+        ${more ? '' : `<div class="layer-app-source">
+          <span class="layer-app-num">${at + 1}.</span>
           <strong>${escapeHtml(sourceLabel(entry))}</strong>
           <span class="layer-app-ts">ts:${entry.timestamp}</span>${entry.isCDA ? _cdaTagHtml(isRulesMode) : ''}
-        </div>
+        </div>`}
         <div class="layer-app-reason">${escapeHtml(capitalizeFirst(isRulesMode ? reason : simplifyReason(reason)))}</div>
         ${entry.changes.length ? entry.changes.map(c => {
           const isSubtypeLoss = /associated with lost type/i.test(c);
@@ -586,7 +601,7 @@ function _allNamesQualityLabel(q) {
 }
 function _allNamesChipHtml(state, baseState) {
   if (!state || !state.allNames) return '';
-  const isNew = _highlightChanges && !(baseState && baseState.allNames);
+  const isNew = !(baseState && baseState.allNames);
   return `<span class="insp-split-full-name"> and </span>`
     + `<span class="bf-card-alltypes-chip insp-allnames-chip${isNew ? ' state-new' : ''}" `
     + `onclick="event.stopPropagation(); openAllNamesPopup(this.dataset.quality)" `
@@ -694,9 +709,9 @@ function _displayTraits(state) {
   return traits;
 }
 
-/* Corner P/T of the Final-state blocks; a number differing from the base state is red with the highlight on. */
+/* Corner P/T of the Final-state blocks; a number differing from the base state is marked. */
 function _finalPtHtml(state, baseState) {
-  const hl = _highlightChanges && !!baseState;
+  const hl = !!baseState;
   const wrap = (chg, v) => chg
     ? `<span class="state-new">${escapeHtml(String(v))}</span>` : escapeHtml(String(v));
   return `${wrap(hl && String(state.power) !== String(baseState.power), state.power)} / `
@@ -714,8 +729,8 @@ function _cdaTagHtml(isRulesMode) {
 function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
   const _rcName = cardName || state.name;
   const _repAb = (ab) => _replaceThisCard(_replaceYouForPlayer(ab, state.controller), _rcName);
-  // Highlight only with the toggle on and a computed (non-base) state
-  const highlight = _highlightChanges && !!baseState && baseState !== state;
+  // Marked only in a computed (non-base) state
+  const highlight = !!baseState && baseState !== state;
   const _hl = (changed, inner) => (highlight && changed) ? `<span class="state-new">${inner}</span>` : inner;
   const typeLineHtml = _buildTypeLineHtml(state, baseState, highlight);
   const colorDisplay = state.colors.length ? state.colors.map(c => capitalizeFirst(Object.keys(COLOR_NAMES).find(n => COLOR_NAMES[n] === c) || c)).join(', ') : 'Colorless';

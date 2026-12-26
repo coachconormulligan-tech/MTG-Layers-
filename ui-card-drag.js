@@ -201,7 +201,7 @@ function _dropCard() {
   _endCardDrag();
   if (!d.on) return;
   if (!d.moved) { setTimeout(() => pressCard({ clientX: d.x, clientY: d.y }, d.key), 70); return; }   // held and let go: a press
-  if (d.drop) d.drop.run();
+  if (d.drop) { _glideNot = d.key; d.drop.run(); }
   returnToPlace(d.back);
 }
 
