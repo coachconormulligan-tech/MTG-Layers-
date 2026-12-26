@@ -1,0 +1,38 @@
+{
+ "name": "Spark Rupture — an older planeswalker is a creature and gives nothing",
+ "notes": "Domri was there first: it is a creature with power and toughness equal to its loyalty counters, no planeswalker any more (CR 205.1a), and its +1/+0 is gone.",
+ "steps": [
+  {
+   "add": "Domri, Anarch of Bolas",
+   "as": "d"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Spark Rupture",
+   "as": "s"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Domri, Anarch of Bolas",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "power": 3,
+    "toughness": 3,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

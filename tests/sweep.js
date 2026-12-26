@@ -423,6 +423,9 @@ const L_DEMANDS = [
   ['6', new RegExp("(?<!n't |not |didn't )\\b(?:gains?|gain|ha(?:s|ve))\\s+" + P_KW + '\\b')],
   ['5', /\b(?:is|are|becomes?|become) (?:all colors|colorless|(?:white|blue|black|red|green)(?:,? (?:and )?(?:white|blue|black|red|green))*)(?: until\b| as long\b|[.,]|$)/],
   ['4', /\bin addition to (?:its|their) other (?:creature |card |land )?types\b/],
+  // ("… loses all abilities and is a creature with power and toughness each equal to the number of loyalty counters on it", Spark Rupture)
+  ['4', /^(?!.*\b(?:it's|it is|that's|is|are) still\b).*\b(?:is|are|becomes?|become) (?!attached\b)(?:an? )?(?:[a-z0-9/-]+ ){0,5}creatures?(?= with\b| until\b|[.,]|$)/],
+  ['7b', /\bcreatures? with (?:base )?power and toughness (?:each )?equal to\b/],
 ];
 
 function _isSubtypeWord(w) {

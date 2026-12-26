@@ -3983,6 +3983,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         useManaValue = true;
       }
     }
+    // "… is a creature with power and toughness each equal to the number of loyalty counters on it" (Spark Rupture): counted on each one, live.
+    const ownCount = !trailingBasePT && !useManaValue && becomesText.match(/^(.+?)\s+with\s+(?:base\s+)?power\s+and\s+toughness\s+each\s+equal\s+to\s+the\s+number\s+of\s+([a-z+/\d-]+ counters? on (?:it|them))$/i);
+    if (ownCount) becomesText = ownCount[1].trim();
     // Also handle trailing "and have/has power and toughness each equal to its mana value"
     if (!trailingBasePT && !useManaValue) {
       const trailingMVSplit = becomesText.match(/^(.+?)\s+and\s+(?:have|has)\s+(?:base\s+)?power\s+and\s+(?:base\s+)?toughness\s+(?:each\s+)?equal\s+to\s+(?:its|their)\s+(?:mana\s+value|converted\s+mana\s+cost)/i);
@@ -4117,7 +4120,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       .replace(/\s+(?:an opponent|your opponents|target opponent|target player) controls?$/, '');
     // ("At the beginning of your end step, target land you control becomes …" is a trigger too.)
     if (fLower.includes('if ') || fLower.includes('when ') || fLower.includes('whenever ') || fLower.startsWith('at the beginning of ') ||
-        fLower.includes('that ') || (fLower.includes('with ') && !/\bwith\s+(?:a|an)?\s*[\w+/]+\s+counters?\s+on\b/i.test(fLower)) || fLower.includes('enchanted') ||
+        fLower.includes('that ') || (fLower.includes('with ') && !/\bwith\s+(?:an?\s|one or more\s)?\s*[\w+/]+\s+counters?\s+on\b/i.test(fLower)) || fLower.includes('enchanted') ||
         fLower.includes('equipped') || _fNoCtrl.includes('opponent') || _fNoCtrl.includes('player') ||
         fLower.includes('hand') || fLower.includes('library') || fLower.includes('graveyard') ||
         fLower.includes('life') || fLower.includes('spell') || fLower.length > 80) continue;
@@ -4282,6 +4285,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     // "with/and power and toughness each equal to its mana value" (March of the Machines)
     if (useManaValue) {
       pushEff('7b', EFFECT_TYPE.SET_PT, { useMV: true }, _stCtx, `${filterText} have P/T equal to mana value. ${desc}`);
+    }
+
+    if (ownCount) {
+      pushEff('7b', EFFECT_TYPE.SET_PT, { useCountOf: ownCount[2].replace(/\bthem$/i, 'it') }, _stCtx, `${filterText} have P/T equal to the number of ${ownCount[2]}. ${desc}`);
     }
 
     // Bludgeon Brawl: "is an Equipment with equip {X}[ and "ability"], where X is its mana value"
