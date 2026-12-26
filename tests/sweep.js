@@ -105,7 +105,7 @@ function _sigVal(v) {
 }
 // What the layer probe compares: the effects without the inert ones that only carry a picker or
 // track an attachment (never applied, engine-deps.js).
-const _isInertEffect = (e) => !!(e._isAttachTracker || e._isAttachHolder || e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._ringMarker || e._playerRule);
+const _isInertEffect = (e) => !!(e._isAttachTracker || e._isAttachHolder || e._attachMarker || e._phaseMarker || e._faceMarker || e._tapMarker || e._ringMarker || e._emblemMarker || e._playerRule);
 function layerSigs(effs) { return effectSigs(effs.filter(e => !_isInertEffect(e))); }
 function effectSigs(effs) {
   // (What the emblem The Ring gives is the emblem's, not the sentence's that tempts: ringFace.)

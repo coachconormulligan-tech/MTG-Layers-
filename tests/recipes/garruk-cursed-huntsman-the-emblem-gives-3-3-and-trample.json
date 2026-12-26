@@ -1,0 +1,38 @@
+{
+ "name": "Garruk, Cursed Huntsman — the emblem",
+ "notes": "Creatures you control get +3/+3 and have trample, from the emblem.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Garruk, Cursed Huntsman",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "activated": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

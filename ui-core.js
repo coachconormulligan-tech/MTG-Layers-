@@ -132,6 +132,8 @@ function _doRenderAll() {
   Battlefield.syncCopies();
   Battlefield.syncDurations();
   Battlefield.syncRing();
+  Battlefield.syncEmblems();
+  drawEmblemPictures();
   Battlefield.syncPairs();
   Battlefield.syncLabels();
   // And an Aura or Equipment that can't stay on what it is attached to falls off (CR 704.5m, n, p), whichever player's tab is open.

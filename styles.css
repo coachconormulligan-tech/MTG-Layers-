@@ -516,6 +516,16 @@ input:placeholder-shown ~ .search-clear { display: none; }
   color: var(--text-dim);
   background: var(--surface);
 }
+/* An emblem with no picture shows its text. */
+.bf-card-no-img:has(~ .bf-emblem-text) { align-items: flex-start; padding-top: 12%; color: var(--text); }
+.bf-emblem-text {
+  position: absolute;
+  inset: 38% 8% 14%;
+  overflow: auto;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--text);
+}
 .bf-card-overlay {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -3157,6 +3167,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .contact-send-btn { min-height: 44px; padding: 0 22px; font-size: 15px; }
 }
 @media (max-width: 350px) {
+  .board-bar { gap: 2px; padding-right: 2px; padding-left: 8px; }
   .app-header { padding-left: 10px; }
   .app-header h1 { font-size: 15px; }
   .header-controls .header-icon-button { width: 36px; }

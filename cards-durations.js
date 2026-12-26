@@ -165,7 +165,7 @@ Object.assign(Battlefield, {
     const done = recs.filter(d => !d.on);
     if (!done.length) return null;
     const lines = [...new Set(done.map(d => `${d.never ? 'Never began' : 'Ended'}: ${d.why}.`))];
-    const real = this.effects.filter(e => e.sourceId === permId && !e.disabled && !e._attachMarker && !e._faceMarker && !e._phaseMarker && !e._tapMarker && !e._ringMarker);
+    const real = this.effects.filter(e => e.sourceId === permId && !e.disabled && !e._attachMarker && !e._faceMarker && !e._phaseMarker && !e._tapMarker && !e._ringMarker && !e._emblemMarker);
     const over = !!(perm.isManualEffect || perm.isSpell) && done.length === recs.length
       && real.every(e => e.asLongAsCondition && e.asLongAsCondition._lasts);
     return { lines, over };
@@ -182,6 +182,6 @@ for (const name of ['addPermanent', 'removePermanent', 'addSpell', 'addTriggered
   Battlefield[name] = function (...args) {
     this._durationDepth++;
     try { return act.apply(this, args); }
-    finally { if (--this._durationDepth === 0) { this.syncCopies(); this.syncDurations(); this.syncRing(); } }
+    finally { if (--this._durationDepth === 0) { this.syncCopies(); this.syncDurations(); this.syncRing(); this.syncEmblems(); } }
   };
 }

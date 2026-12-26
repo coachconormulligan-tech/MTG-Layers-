@@ -1,0 +1,67 @@
+{
+ "name": "Elspeth, Sun's Champion — the emblem",
+ "notes": "\"You get an emblem with …\" gives an emblem (CR 114): it reaches a creature that comes later, an opponent's never, and the fired ability itself does nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "s",
+   "controller": "p2"
+  },
+  {
+   "add": "Elspeth, Sun's Champion",
+   "as": "e"
+  },
+  {
+   "fire": "@e",
+   "activated": 2,
+   "as": "f"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears A",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears B",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears B",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

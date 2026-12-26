@@ -1,0 +1,35 @@
+{
+ "name": "Koth of the Hammer — an emblem that gives a quoted ability",
+ "notes": "The ability in the emblem's inner quotes is what the creatures have.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Koth of the Hammer",
+   "as": "k"
+  },
+  {
+   "add": "Mountain",
+   "as": "m"
+  },
+  {
+   "fire": "@k",
+   "activated": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mountain",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{T}: this card deals 1 damage to any target."
+     ]
+    }
+   }
+  }
+ ]
+}

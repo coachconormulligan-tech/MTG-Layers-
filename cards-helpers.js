@@ -292,6 +292,9 @@ function _readAsTrigger(line) {
   // "As a historic permanent you control enters, it becomes a 7/7 Dinosaur creature …" (Displaced Dinosaurs): fired for the one that enters.
   const entering = s.match(/^\s*As (an? [^,."]*?(?:permanent|creature|artifact|land|enchantment)[^,."]*? enters, it becomes [^"]+)$/i);
   if (entering) return 'Whenever ' + entering[1];
+  // "As Tibalt enters, you get an emblem with …", "Super Nova — As this creature transforms into Sephiroth, One-Winged Angel, you get an emblem with …".
+  const given = s.match(/^\s*((?:[^\n."\u2014]*?\u2014\s*)?)As ([^"\n]+?, you get an emblem with .+)$/i);
+  if (given) return `${given[1]}When ${given[2]}`;
   const instead = s.match(/^\s*If (enchanted ([\w-]+)) would ([^,.]+), instead sacrifice this (?:aura|card|enchantment) and that \2 (\S.*)$/i);
   return instead ? `When ${instead[1]} would ${instead[3]}, ${instead[1]} ${instead[4]}` : line;
 }

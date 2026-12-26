@@ -1,0 +1,37 @@
+{
+ "name": "Elspeth, Knight-Errant — the row removed",
+ "notes": "Removing the fired ability takes its emblem with it.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Elspeth, Knight-Errant",
+   "as": "e"
+  },
+  {
+   "fire": "@e",
+   "activated": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@f"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Indestructible"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -608,7 +608,8 @@ const Battlefield = {
     // Subject pronouns ("it", "that creature") become "target [type]" so "Whenever a Cat attacks, it gains trample" asks for a pick. A UI
     // convenience only: the ability does not target, flagged _nonTargetingSelection. A save replays the text as _THEN_IF_RE left it; a d20
     // result row is fired with its "10—19 | " label, which is not part of the effect.
-    let parsedEffectText = _dropGrantsElsewhere(effectText, fullText).replace(_D20_ROW_RE, '').replace(/\nIf (?:on resolution )?(?=[^,.\n]+,\s*[^.\n]*\b(?:gets?|gains?|has|have|becomes?|loses?)\b)/g, ' Then if ');
+    // (What an emblem has is no effect of the ability that gives it, and none of its words are to be rewritten: cards-emblems.js.)
+    let parsedEffectText = _dropGrantsElsewhere(_takeOutEmblems(effectText).text, fullText).replace(_D20_ROW_RE, '').replace(/\nIf (?:on resolution )?(?=[^,.\n]+,\s*[^.\n]*\b(?:gets?|gains?|has|have|becomes?|loses?)\b)/g, ' Then if ');
     // "Whenever this creature becomes blocked, each creature blocking it gets -1/-1" (Plague Wight; Bob the Claymore, "equipped creature"):
     // "it" is the creature the condition names, not the subject of "gets".
     const blockedM = kind === 'trigger' && String(fullText || '').match(/^when(?:ever)?\s+(this creature|(?:equipped|enchanted) creature)\b[^,]*\bbecomes blocked\b/i);
@@ -1139,6 +1140,7 @@ const Battlefield = {
         .replace(/\b(creatures?\b[^.]*?\byou control)\s+of the chosen (?:creature )?type\b/gi, `${ct} $1`)
         .replace(/\bof the chosen (?:creature )?type\b/gi, ct);
     }
+    parsedEffectText = _putBackEmblems(parsedEffectText, effectText);
     let shownText = parsedEffectText;
     for (const r of [refPT || refAb || refBound, refColors, otherAb]) if (r) shownText = shownText.replace(r.plain, r.original);
     pseudoPerm.oracleText = shownText;
@@ -1170,7 +1172,7 @@ const Battlefield = {
     // many +1/+1 counters …" — Primal Adversary); a number read off a card that is not on the battlefield (_fireTimeCardValueAsX); the X of a
     // cost ("{X}: … base power and toughness X/X" — Mirror Entity; "Sacrifice X Treasures" — Grim Hireling; "−X: …"); "X is the result" of a
     // die, the sacrificed creature's power (Dina), the X of "Monstrosity X" read by its trigger (Death Kiss; CR 702.94c).
-    if (this._xMatters(parsedEffectText, pseudoPerm)) {
+    if (this._xMatters(_takeOutEmblems(parsedEffectText).text, pseudoPerm)) {
       parsedEffectText = _withoutWhereX(parsedEffectText);
       pseudoPerm.oracleText = parsedEffectText;
       fakeCard.oracle_text = parsedEffectText;
@@ -4885,10 +4887,13 @@ const Battlefield = {
     return pseudoPerm;
   },
 
-  removeEmblem(index) {
+  removeEmblem(index, { withRow = false } = {}) {
     this._invalidate();
     const emblem = this.emblems[index];
     if (emblem) {
+      // (Taken away by the player: the row that gave it gives it no more.)
+      const row = emblem.by && !withRow && this.getPermById(emblem.by);
+      if (row) row._emblemRemoved = true;
       // (Without The Ring, its player was never tempted.)
       if (_isRingEmblem(emblem.card)) this.gameState.ringTempts = (this.gameState.ringTempts || 0) - this.ringTempted(this.activePlayerId);
       this.permanents = this.permanents.filter(p => p.id !== emblem.permId);
@@ -5029,6 +5034,7 @@ const Battlefield = {
         face: p._face ? p._face.map(r => Object.assign({}, r)) : null,
         // Who a "this creature / all … phase out" phased out as it resolved (_applyFiredPhase).
         phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
+        emblemRemoved: p._emblemRemoved || undefined,
         // Who each chapter of a Saga phased out (_applyChapterPhase).
         phasedChapters: p._phasedChapters && p._phasedChapters.length ? p._phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.slice() })) : undefined,
         roomLocked: p.roomLocked ? p.roomLocked.slice() : null,
@@ -5149,6 +5155,7 @@ const Battlefield = {
         face: p._face ? p._face.map(r => Object.assign({}, r)) : null,
         // Who a "this creature / all … phase out" phased out as it resolved (_applyFiredPhase).
         phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
+        emblemRemoved: p._emblemRemoved || undefined,
         // The source a {T} / {Q} cost tapped or untapped (_payTapCost).
         costTap: p._costTap ? { id: p._costTap.id, dir: p._costTap.dir } : undefined,
         returnedUnder: p._returnedUnder ? { ...p._returnedUnder } : undefined,
@@ -5198,7 +5205,7 @@ const Battlefield = {
       // (id and timestamp: an ability fired from the emblem names it as its source, and its effects keep their place in timestamp order.)
       emblems: (pl.emblems || []).map(em => {
         const ep = em.permId ? this.getPermById(em.permId) : null;
-        return { card: em.card, id: em.permId || null, timestamp: ep ? ep.timestamp : null, chosenCreatureType: (ep && ep.chosenCreatureType) || undefined };
+        return { card: em.card, id: em.permId || null, timestamp: ep ? ep.timestamp : null, chosenCreatureType: (ep && ep.chosenCreatureType) || undefined, ...(em.by ? { by: em.by, n: em.n } : {}) };
       }),
     }));
 
@@ -5232,6 +5239,7 @@ const Battlefield = {
     // (A duration saved as begun may be over on the board as it reads now; an ended one stays ended.)
     this.syncDurations();
     this.syncRing();
+    this.syncEmblems();
     this.syncCombat();
     return out;
   },
@@ -5389,6 +5397,7 @@ const Battlefield = {
         const ne = this.addEmblem(em.card);
         if (!ne) continue;
         if (em.id) idMap[em.id] = ne.id;
+        if (em.by) Object.assign(this.emblems[this.emblems.length - 1], { by: em.by, n: em.n });
         if (em.chosenCreatureType) this.setChosenCreatureType(ne.id, em.chosenCreatureType);
         if (em.timestamp != null) {
           ne.timestamp = em.timestamp;
@@ -5680,6 +5689,9 @@ const Battlefield = {
       if (src) src._durations = f.durations.filter(d => !d.target || idMap[d.target]).map(d => ({ ...d, target: d.target ? idMap[d.target] : null,
         ...(d.by ? { by: { id: idMap[d.by.id] || d.by.id, name: d.by.name } } : {}) }));
     }
+    // What gave each emblem (cards-emblems.js), now that it is on the board again; and what gives none any more.
+    for (const pl of this.players) for (const em of pl.emblems || []) if (em.by) em.by = idMap[em.by] || em.by;
+    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) if (f.emblemRemoved && idMap[f.id]) this.getPermById(idMap[f.id])._emblemRemoved = true;
     // Phasing last, once every target is wired up (setPhasedOut's flags, ids translated).
     for (const r of data.perms || []) {
       const np = r.phasedOut && idMap[r.id] && this.getPermById(idMap[r.id]);

@@ -962,6 +962,9 @@ function _allXAreAutoComputable(oracleText) {
 }
 
 function parseCardEffects(permanent, card, opts = {}) {
+  // An emblem's abilities are the emblem's (CR 114): out of the text of the spell or fired ability that gives it, which keeps a marker (below).
+  const _emblems = (permanent.isSpell || permanent.isTriggeredAbility || permanent.isActivatedAbility) && /\bemblem with\b/i.test(card.oracle_text || '') ? _takeOutEmblems(card.oracle_text) : null;
+  if (_emblems) card = { ...card, oracle_text: _emblems.text };
   const name = card.name.toLowerCase();
   const effects = [];
   // Detect if source is an Equipment - its targeted effects only apply to creatures
@@ -8582,6 +8585,14 @@ function parseCardEffects(permanent, card, opts = {}) {
         { _oraclePos: tm.index, _ringMarker: true, ...(unless ? { _ringUnless: WORD_TO_NUM[unless[1].toLowerCase()] || 4 } : {}), ...(cond ? { asLongAsCondition: cond } : {}),
           ...(onSaga ? { _ringChapters: _sagaLineChapters.get(oracle.slice(0, tm.index).split('\n').length - 1) || [1] } : {}) });
     }
+  }
+  // --- "You get an emblem with …" (CR 114): who gets it, for cards-emblems.js to give it. ---
+  if (_emblems) for (const em of oracle.matchAll(new RegExp(`\\b(${_EMBLEM_WHO}) gets? emblem number (\\d+)`, 'gi'))) {
+    const who = em[1].toLowerCase(), cond = _getConditionForSentence(em.index);
+    if (who === 'target player') permanent._targetsChosenPlayer = true;
+    if (who === 'target opponent') permanent._targetsOpponentPlayer = true;
+    pushEff('7c', EFFECT_TYPE.MODIFY_PT, { power: 0, toughness: 0 }, { appliesTo: null, scope: 'targeted', selfTarget: true }, `${capitalizeFirst(who)} ${who === 'you' ? 'get' : 'gets'} an emblem.`,
+      { _oraclePos: em.index, _emblemMarker: { who, n: +em[2], text: _emblems.abilities[em[2] - 1] }, ...(cond ? { asLongAsCondition: cond } : {}) });
   }
   if (_phaseFired || (_sagaLineThresholds.size && !permanent.isManualEffect)) {
     const masked = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));

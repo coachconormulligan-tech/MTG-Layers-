@@ -1,0 +1,32 @@
+{
+ "name": "Ob Nixilis Reignited — the emblem of a target opponent",
+ "notes": "The player who gets it is picked, an opponent.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Ob Nixilis Reignited",
+   "as": "o"
+  },
+  {
+   "fire": "@o",
+   "activated": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Ob Nixilis Reignited (activated)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2"
+   ]
+  }
+ ]
+}

@@ -145,7 +145,8 @@ function renderZoneCards(container) {
     const ref = zoneRef(key);
     if (ref) return _zoneCardHtml(ref);
     const emblem = Battlefield.getPermById(key);
-    return emblem ? _zoneCardShell(key, emblem, '', key === Battlefield.inspectedId, '<div class="bf-card-token-badge">Emblem</div>') : '';
+    const text = emblem && !emblem.imageUri ? `<div class="bf-emblem-text">${symbolsHtml(escapeHtml(emblem.oracleText)).replace(/\n/g, '<br>')}</div>` : '';
+    return emblem ? _zoneCardShell(key, emblem, '', key === Battlefield.inspectedId, text + '<div class="bf-card-token-badge">Emblem</div>') : '';
   }).join('') + _addCardTile(), _gridPlace());
   applyLiveBackgrounds();
 }
@@ -157,6 +158,21 @@ function _zoneCardShell(key, p, cls, selected, inner, live = '') {
       <div class="bf-card-overlay">${live}</div>
       ${inner}
     </div>`;
+}
+
+/* The picture of an emblem an ability gave ("Elspeth, Sun's Champion Emblem" is a card on Scryfall), asked for once a visit; without one its text is
+   shown. Kept out of the saved board, so that its arrival is no step for Undo. */
+const _emblemPictures = new Map();
+function drawEmblemPictures() {
+  for (const p of Battlefield.permanents) {
+    if (!p.isEmblem || p.isGraveyardSource || p.imageUri) continue;
+    if (_emblemPictures.has(p.name)) { p.imageUri = _emblemPictures.get(p.name); continue; }
+    _emblemPictures.set(p.name, '');
+    fetch(`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(p.name)}`).then(r => r.ok ? r.json() : null).then(card => {
+      const url = card && /\bEmblem\b/.test(card.type_line || '') && ((card.image_uris || (card.card_faces || [{}])[0].image_uris || {}).normal);
+      if (url) { _emblemPictures.set(p.name, url); renderAll(); }
+    }).catch(() => _emblemPictures.delete(p.name));   // (No connection: asked again when it is next drawn.)
+  }
 }
 
 function _isCommanderOnBattlefield(c) {
