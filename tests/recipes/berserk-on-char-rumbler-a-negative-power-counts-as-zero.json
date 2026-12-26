@@ -1,0 +1,36 @@
+{
+ "name": "Berserk on Char-Rumbler — a negative power is 0",
+ "notes": "CR 107.1b: X is Char-Rumbler's power, -1, so Berserk adds nothing (and takes nothing away); it still gives trample.",
+ "steps": [
+  {
+   "add": "Char-Rumbler",
+   "as": "c"
+  },
+  {
+   "add": "Berserk",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@c"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Char-Rumbler",
+   "final": {
+    "power": -1,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  }
+ ]
+}

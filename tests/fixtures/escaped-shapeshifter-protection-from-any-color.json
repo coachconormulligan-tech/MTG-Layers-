@@ -1,0 +1,603 @@
+{
+ "name": "Escaped Shapeshifter — protection from any color",
+ "notes": "It has protection from black while an opponent's White Knight has it, not \"protection from any color\".",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "White Knight",
+    "as": "k",
+    "controller": "p2"
+   },
+   {
+    "add": "Escaped Shapeshifter",
+    "as": "o"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Escaped Shapeshifter",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from black",
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Escaped Shapeshifter",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Protection from any color"
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "660f69ef-c04f-4f53-80e6-8190549ab12a",
+     "oracle_id": "ddb021df-ae4a-4ac1-8353-d0b375761714",
+     "multiverse_ids": [
+      243426
+     ],
+     "mtgo_id": 40198,
+     "mtgo_foil_id": 40199,
+     "tcgplayer_id": 46820,
+     "cardmarket_id": 245745,
+     "name": "White Knight",
+     "lang": "en",
+     "released_at": "2011-04-01",
+     "uri": "https://api.scryfall.com/cards/660f69ef-c04f-4f53-80e6-8190549ab12a",
+     "scryfall_uri": "https://scryfall.com/card/ddg/9/white-knight?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:15:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.jpg?1783941349",
+      "normal": "https://cards.scryfall.io/normal/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.jpg?1783941349",
+      "large": "https://cards.scryfall.io/large/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.jpg?1783941349",
+      "png": "https://cards.scryfall.io/png/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.png?1783941349",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.jpg?1783941349",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.jpg?1783941349",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.webp?1783941349",
+      "grid": "https://cards.scryfall.io/grid/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.webp?1783941349",
+      "display": "https://cards.scryfall.io/display/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.webp?1783941349",
+      "art": "https://cards.scryfall.io/art/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.webp?1783941349",
+      "crop": "https://cards.scryfall.io/crop/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.webp?1783941349",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/6/660f69ef-c04f-4f53-80e6-8190549ab12a.jpg?1783941349"
+     },
+     "mana_cost": "{W}{W}",
+     "cmc": 2,
+     "type_line": "Creature — Human Knight",
+     "oracle_text": "First strike (This creature deals combat damage before creatures without first strike.)\nProtection from black (This creature can't be blocked, targeted, dealt damage, or enchanted by anything black.)",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "First strike",
+      "Protection"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "cf842e69-7a05-48e2-adac-fd177087caf5",
+     "set": "ddg",
+     "set_name": "Duel Decks: Knights vs. Dragons",
+     "set_type": "duel_deck",
+     "set_uri": "https://api.scryfall.com/sets/cf842e69-7a05-48e2-adac-fd177087caf5",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Addg&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ddg?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/660f69ef-c04f-4f53-80e6-8190549ab12a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Addb021df-ae4a-4ac1-8353-d0b375761714&unique=prints",
+     "collector_number": "9",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Out of the blackness and stench of the engulfing swamp emerged a shimmering figure. Only the splattered armor and ichor-stained sword hinted at the unfathomable evil the knight had just laid waste.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Christopher Moeller",
+     "artist_ids": [
+      "21e10012-06ae-44f2-b38d-3824dd2e73d4"
+     ],
+     "illustration_id": "af8f14ab-d5cb-4441-bdf0-0485c7d05401",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 18668,
+     "penny_rank": 4397,
+     "prices": {
+      "usd": "0.28",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": null,
+      "tix": "0.42"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=243426&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWhite%2BKnight",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWhite%2BKnight",
+      "edhrec": "https://edhrec.com/route/?cc=White+Knight"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F46820%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=245745&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/40198?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "e0171d4f-c871-4a7f-821a-82b7f401e9ca",
+     "oracle_id": "17f2342b-4dd8-445a-a7c1-4a15a5688294",
+     "multiverse_ids": [
+      4699
+     ],
+     "mtgo_id": 9883,
+     "mtgo_foil_id": 9884,
+     "tcgplayer_id": 5543,
+     "cardmarket_id": 8797,
+     "name": "Escaped Shapeshifter",
+     "lang": "en",
+     "released_at": "1997-10-14",
+     "uri": "https://api.scryfall.com/cards/e0171d4f-c871-4a7f-821a-82b7f401e9ca",
+     "scryfall_uri": "https://scryfall.com/card/tmp/62/escaped-shapeshifter?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:44:16Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.jpg?1783946656",
+      "normal": "https://cards.scryfall.io/normal/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.jpg?1783946656",
+      "large": "https://cards.scryfall.io/large/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.jpg?1783946656",
+      "png": "https://cards.scryfall.io/png/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.png?1783946656",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.jpg?1783946656",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.jpg?1783946656",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.webp?1783946656",
+      "grid": "https://cards.scryfall.io/grid/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.webp?1783946656",
+      "display": "https://cards.scryfall.io/display/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.webp?1783946656",
+      "art": "https://cards.scryfall.io/art/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.webp?1783946656",
+      "crop": "https://cards.scryfall.io/crop/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.webp?1783946656",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/0/e0171d4f-c871-4a7f-821a-82b7f401e9ca.jpg?1783946656"
+     },
+     "mana_cost": "{3}{U}{U}",
+     "cmc": 5,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "As long as an opponent controls a creature with flying not named Escaped Shapeshifter, this creature has flying. The same is true for first strike, trample, and protection from any color.",
+     "power": "3",
+     "toughness": "4",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": true,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "10df3a67-178e-4363-8668-34f0e6edf2a7",
+     "set": "tmp",
+     "set_name": "Tempest",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/10df3a67-178e-4363-8668-34f0e6edf2a7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atmp&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tmp?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e0171d4f-c871-4a7f-821a-82b7f401e9ca/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A17f2342b-4dd8-445a-a7c1-4a15a5688294&unique=prints",
+     "collector_number": "62",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Douglas Shuler",
+     "artist_ids": [
+      "a9ddb513-51c7-455c-ab8f-5b90aae9f75b"
+     ],
+     "illustration_id": "36205298-ebd6-42ea-9d19-35085720e57a",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 30157,
+     "prices": {
+      "usd": "1.32",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.79",
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=4699&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEscaped%2BShapeshifter",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEscaped%2BShapeshifter",
+      "edhrec": "https://edhrec.com/route/?cc=Escaped+Shapeshifter"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F5543%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=8797&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/9883?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": false,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "White Knight",
+    "final": {
+     "name": "White Knight",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Knight"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "First strike",
+      "Protection from black"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Escaped Shapeshifter",
+    "final": {
+     "name": "Escaped Shapeshifter",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Shapeshifter"
+     ],
+     "power": 3,
+     "toughness": 4,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Protection from black",
+      "First strike"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Escaped Shapeshifter",
+      "Escaped Shapeshifter"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "6": [
+    "Escaped Shapeshifter",
+    "Escaped Shapeshifter",
+    "Escaped Shapeshifter",
+    "Escaped Shapeshifter"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Escaped Shapeshifter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "variantsFromExile": {
+      "keyword": "protection",
+      "which": {
+       "board": "theirs",
+       "colorsOnly": true,
+       "notNamed": "Escaped Shapeshifter"
+      }
+     }
+    }
+   },
+   {
+    "source": "Escaped Shapeshifter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Flying"
+    }
+   },
+   {
+    "source": "Escaped Shapeshifter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "First strike"
+    }
+   },
+   {
+    "source": "Escaped Shapeshifter",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Trample"
+    }
+   }
+  ]
+ }
+}

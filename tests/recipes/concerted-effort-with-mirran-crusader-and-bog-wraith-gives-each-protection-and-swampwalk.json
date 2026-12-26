@@ -1,0 +1,62 @@
+{
+ "name": "Concerted Effort — each protection and landwalk",
+ "notes": "Protection from black, protection from green and swampwalk go to each creature; Mirran Crusader's own are not written twice.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Mirran Crusader",
+   "as": "k"
+  },
+  {
+   "add": "Bog Wraith",
+   "as": "w"
+  },
+  {
+   "add": "Concerted Effort",
+   "as": "o"
+  },
+  {
+   "fire": "@o",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from black",
+      "Protection from green",
+      "Swampwalk",
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Landwalk"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Mirran Crusader",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Protection from black"
+     ]
+    }
+   }
+  }
+ ]
+}

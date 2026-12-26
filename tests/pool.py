@@ -17,6 +17,10 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
          "If …, choose both instead" met and not; and each mode of a trigger with several does what its words alone do.
   ends   One effect ends while another holds: an Aura on a land that is no creature any more stays if its own words make it
          one and falls off if not, saved boards too; and nothing has a creature type without being a creature.
+  emblems   What gives an emblem gives exactly that: one, to the player it names, with the quoted abilities; it does what the same emblem added by
+         hand does, is saved, and goes with its row.
+  negative  A number worked out of a negative power or toughness is 0: "+X/+X, where X is its power" never takes anything away.
+  variants  "The same is true for …" gives each variant ("protection from black", "swampwalk") of what it lists.
 """
 import json
 import os

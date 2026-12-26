@@ -400,13 +400,9 @@ function applyEffect(state, effect, context) {
       // that keyword on the exiled or graveyard cards ("Protection from red", "Hexproof from white"), CR 702.1c.
       if (P.variantsFromExile) {
         const { keyword, which } = P.variantsFromExile;
-        const seen = new Set(state.abilities.map(a => a.toLowerCase()));
-        for (const card of _variantCardsOf(which, effect, effect._allStates)) {
-          for (const variant of _printedVariants(card, keyword)) {
-            if (seen.has(variant.toLowerCase())) continue;
-            seen.add(variant.toLowerCase());
-            _grantAbility(state, variant, changes, `Added ability "${variant}"`, effect);
-          }
+        const seen = new Set(_printedKeywords({ oracle_text: state.abilities.join('\n') }).map(a => a.toLowerCase()));
+        for (const variant of _variantsOf(which, keyword, effect, effect._allStates)) {
+          if (!seen.has(variant.toLowerCase())) _grantAbility(state, variant, changes, `Added ability "${variant}"`, effect);
         }
         break;
       }
@@ -702,10 +698,10 @@ function applyEffect(state, effect, context) {
         }
         // "+X/+X where X is [its | this creature's] power/toughness": charFrom 'self' reads the
         // recipient (Berserk: +X/+0, X = its power), 'source' the source; charWhich picks which
-        // characteristic is X, charPowerDim / charToughDim which dimensions receive it.
+        // characteristic is X, charPowerDim / charToughDim which dimensions receive it. (A negative one is 0, CR 107.1b; doubling, above, is not.)
         if (P.charBoost) {
           const from = P.charFrom === 'source' ? effect._allStates && effect._allStates.get(effect.sourceId) : state;
-          const xVal = !from ? 0 : P.charWhich === 'toughness' ? (from.toughness || 0) : (from.power || 0);
+          const xVal = Math.max(0, (from && from[P.charWhich === 'toughness' ? 'toughness' : 'power']) || 0);
           if (P.charPowerDim) modPow = xVal;
           if (P.charToughDim) modTou = xVal;
         }
@@ -716,7 +712,7 @@ function applyEffect(state, effect, context) {
           const snaps = effect._firedAtStates || (src && src._castStates) || null;
           const snap = snaps && effect.targetId ? snaps.get(effect.targetId) : null;
           const tough = snap && typeof snap.toughness === 'number' ? snap.toughness : (state.toughness || 0);
-          modTou = -(tough - P.toughnessLessOwn);
+          modTou = -Math.max(0, tough - P.toughnessLessOwn);
         }
         // The Equipment tracker (+0/+0) carries the boost only of Equipment gained at runtime
         // (Armed with Proof gives a Clue "Equipped creature gets +2/+0"), read off the source's
@@ -729,8 +725,7 @@ function applyEffect(state, effect, context) {
         // card most recently exiled with this source.
         if (P.fromExiledCardPT) {
           const last = _lastImprinted(effect.sourceId);
-          modPow = (last && last.card && parseInt(last.card.power, 10)) || 0;
-          modTou = (last && last.card && parseInt(last.card.toughness, 10)) || 0;
+          [modPow, modTou] = ['power', 'toughness'].map(k => Math.max(0, (last && last.card && parseInt(last.card[k], 10)) || 0));
         }
         if (P.fromRollResults) [modPow, modTou] = [0, 1].map(i => ((Battlefield.getPermById(effect.sourceId) || {}).rollResults || [])[i] || 0);
         if (P.fromExiledCardMV) {

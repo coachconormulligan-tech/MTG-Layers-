@@ -75,7 +75,7 @@ function _computeAmount(words, allStates, modified, effect, probe) {
     const last = cards.length && cards[cards.length - 1].card;
     if (!last) return null;
     const front = last.power === undefined && last.card_faces ? last.card_faces[0] : last, k = m[1] || m[2];
-    return k === 'mana value' ? (last.cmc ?? (_cmcFromManaCost(last.mana_cost) || 0)) : (parseInt(front[k], 10) || 0);
+    return k === 'mana value' ? (last.cmc ?? (_cmcFromManaCost(last.mana_cost) || 0)) : Math.max(0, parseInt(front[k], 10) || 0);
   }
   if (/^number of times this [a-z]+ has mutated$/.test(w)) return probe ? 0 : Math.max(0, (Battlefield.getStack(cardId) || []).length - 1);
   if (/^number of (?:opponents|players) you/.test(w)) {
@@ -108,7 +108,7 @@ function _computeAmount(words, allStates, modified, effect, probe) {
     const v = Math.max(...stats.map(k => stat(st, k)));
     best = Math.max(best, v); total += v;
   }
-  return m[1] === 'total' ? total : best;
+  return m[1] === 'total' ? Math.max(0, total) : best;   // (CR 107.1b)
 }
 
 const _sumCounts = (counters) => Object.values(counters).reduce((t, n) => t + n, 0);
@@ -1424,12 +1424,26 @@ function _exiledCardsOf(which, sourceId) {
     : _getImprintedExileEntries(sourceId);
   return entries.map(e => e.card).filter(c => c && (!which.creature || _zoneCardIsCreature(c, 'exile')));
 }
-/* The cards an effect takes keyword variants from (params.variantsFromExile): those exiled ones, or, with `which.graveyard` ('your' or
+/* The cards, or permanents (`which.board`: 'yours' or 'theirs', as they are, or were when a spell or fired ability resolved), an effect takes
+   keyword variants from (params.variantsFromExile): those exiled ones, or, with `which.graveyard` ('your' or
    'all'), the creature cards there, as they were when a spell or fired ability got its snapshot. */
 function _variantCardsOf(which, effect, allStates) {
+  if (which.board) {
+    const states = _resolutionStates(effect) || allStates;
+    if (!states) return [];
+    const you = getEffectControllerId(effect, allStates);
+    return [..._permanentStates(states).values()].filter(st => st && (st.types || []).includes('Creature') && (st.controller === you) === (which.board === 'yours') && !(which.notNamed && st.name === which.notNamed))
+      .map(st => ({ name: st.name, oracle_text: st.abilities.join('\n') }));
+  }
   if (!which.graveyard) return _exiledCardsOf(which, effect.sourceId);
   return _graveyardPlayers(which.graveyard, getEffectControllerId(effect, allStates), null, effect)
     .flatMap(p => p.graveyard || []).filter(c => c && _zoneCardIsCreature(c, 'graveyard'));
+}
+
+/* What those permanents or cards have of a keyword, each variant once ("protection from any color": Escaped Shapeshifter). */
+function _variantsOf(which, keyword, effect, allStates) {
+  const all = _variantCardsOf(which, effect, allStates).flatMap(c => _printedVariants(c, keyword)), seen = new Set();
+  return all.filter(v => (!which.colorsOnly || /\bfrom (?:white|blue|black|red|green|all colors|each color)$/i.test(v)) && !seen.has(v.toLowerCase()) && seen.add(v.toLowerCase()));
 }
 
 /* A count of cards in graveyards, read from its own words ("land card in your graveyard",

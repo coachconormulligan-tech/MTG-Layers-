@@ -1,0 +1,46 @@
+{
+ "name": "Odric with Knight of Grace — the variant is what is given",
+ "notes": "CR 702.1c: \"the same is true for … hexproof\" gives the variant a creature has, hexproof from black, not hexproof.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Knight of Grace",
+   "as": "k"
+  },
+  {
+   "add": "Odric, Lunarch Marshal",
+   "as": "o"
+  },
+  {
+   "fire": "@o",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Hexproof from black",
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Hexproof"
+     ]
+    }
+   }
+  }
+ ]
+}

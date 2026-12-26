@@ -1,0 +1,44 @@
+{
+ "name": "Escaped Shapeshifter — protection from any color",
+ "notes": "It has protection from black while an opponent's White Knight has it, not \"protection from any color\".",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "White Knight",
+   "as": "k",
+   "controller": "p2"
+  },
+  {
+   "add": "Escaped Shapeshifter",
+   "as": "o"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Escaped Shapeshifter",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Protection from black",
+      "First strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Escaped Shapeshifter",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Protection from any color"
+     ]
+    }
+   }
+  }
+ ]
+}
