@@ -1,0 +1,100 @@
+{
+ "name": "Glasspool Mimic as a copy of an animated Mutavault is a land and no Shapeshifter Rogue; Mockingbird and Synth Infiltrator",
+ "notes": "\"Except it's a Bird in addition to its other types\" on a copy that is no creature (CR 205.3d; ruling on Glasspool Mimic).",
+ "steps": [
+  {
+   "add": "Mutavault",
+   "as": "m"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Glasspool Mimic",
+   "as": "g"
+  },
+  {
+   "copy": [
+    "@g",
+    "@m"
+   ]
+  },
+  {
+   "add": "Mockingbird",
+   "as": "k"
+  },
+  {
+   "copy": [
+    "@k",
+    "@m"
+   ]
+  },
+  {
+   "add": "Mockingbird",
+   "as": "k2"
+  },
+  {
+   "copy": [
+    "@k2",
+    "@b"
+   ]
+  },
+  {
+   "add": "Synth Infiltrator",
+   "as": "s"
+  },
+  {
+   "copy": [
+    "@s",
+    "@m"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Glasspool Mimic A",
+   "final": {
+    "types": [
+     "Land"
+    ],
+    "subtypes": []
+   }
+  },
+  {
+   "perm": "Mockingbird B",
+   "final": {
+    "types": [
+     "Land"
+    ],
+    "subtypes": []
+   }
+  },
+  {
+   "perm": "Mockingbird",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Bear",
+     "Bird"
+    ]
+   }
+  },
+  {
+   "perm": "Synth Infiltrator C",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature",
+      "Artifact"
+     ]
+    },
+    "subtypes": [
+     "Synth"
+    ]
+   }
+  }
+ ]
+}

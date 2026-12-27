@@ -880,7 +880,9 @@ function applyEffect(state, effect, context) {
       // Copy exceptions: extra types (Phyrexian Metamorph adds Artifact), subtypes (Sakashima's
       // Student adds Ninja), and the "except" clauses of the generic copy parser.
       for (const t of (P.addTypes || [])) _pushNew(state.types, t);
-      for (const st of (P.addSubtypes || [])) _pushNew(state.subtypes, st, changes, `Added subtype "${st}" (copy exception)`);
+      // ("Except it's a Bird in addition to its other types" of an animated Mutavault, whose copy is no creature: CR 205.3d.)
+      const isCreature = ['Creature', 'Kindred', 'Tribal'].some(t => state.types.includes(t));
+      for (const st of (P.addSubtypes || [])) if (isCreature || !TypeCatalog.isCreatureType(st)) _pushNew(state.subtypes, st, changes, `Added subtype "${st}" (copy exception)`);
       // "It's an artifact" (Machine God's Effigy), "a Vehicle artifact … and it loses all other card types": the subtypes of a type it lost go
       // with it (CR 205.1a).
       if (P.setTypes || P.onlyNamedTypes) {
