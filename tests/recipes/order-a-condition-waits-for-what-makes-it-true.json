@@ -1,0 +1,41 @@
+{
+ "name": "Order — Rusted Relic and Mycosynth Lattice (metalcraft)",
+ "notes": "CR 613.8a: with Mycosynth Lattice there are three artifacts, so whether Rusted Relic's ability applies depends on it, and the Relic waits though its timestamp is earlier.",
+ "steps": [
+  {
+   "add": "Rusted Relic",
+   "as": "r"
+  },
+  {
+   "add": "Mycosynth Lattice",
+   "as": "m"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Rusted Relic",
+   "final": {
+    "types": {
+     "$includes": [
+      "Artifact",
+      "Creature"
+     ]
+    },
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "order": {
+    "4": [
+     "Mycosynth Lattice",
+     "Rusted Relic"
+    ]
+   }
+  }
+ ]
+}

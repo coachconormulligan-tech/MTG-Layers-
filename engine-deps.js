@@ -584,20 +584,39 @@ function _gatheredPermChangedByB(A, B, allStates, realPerms) {
 
 /* The board with a global B already applied. Effects that operate on several permanents at once
    (exchange_text swaps two text boxes, volrath_text reads the graveyard) need the whole simulated
-   map, which lets the general loop detect their dependencies without hardcoded special cases. */
-function _statesWithGlobalB(B, allStates, realPerms) {
-  const statesWithB = new Map();
+   map, which lets the general loop detect their dependencies without hardcoded special cases.
+   bReach, when given, is the set of permanents B applies to: the others are the same with B. */
+function _statesWithGlobalB(B, allStates, realPerms, bReach) {
+  const statesWithB = new Map(allStates);
+  if (bReach && _isGlobalTextEffect(B)) bReach = null;
   for (const p of realPerms) {
     const s = allStates.get(p.id);
-    if (s) statesWithB.set(p.id, snapshotState(s));
+    if (s && !(bReach && !bReach.has(p.id))) statesWithB.set(p.id, snapshotState(s));
   }
   const simB = { ...B, _allStates: statesWithB };
   const simContext = { exchangeApplied: new Set() };
   for (const p of realPerms) {
     const sB = statesWithB.get(p.id);
+    if (bReach && !bReach.has(p.id)) continue;
     if (sB && _wouldApply(simB, sB, p, p.id, statesWithB)) applyEffect(sB, simB, simContext);
   }
   return statesWithB;
+}
+
+/* "As long as you control five or more enchantments, …" (A) reads permanents A does not apply to: B may change whether A applies at all without
+   touching any permanent A is about (Starfield of Nyx and Enchanted Evening, CR 613.8a). The first permanent for which that is so, with
+   whether A applies to it with B there: { perm, applies }, or null. `withB`: the board with B applied (_statesWithGlobalB). aNow: the permanents
+   A applies to on allStates, each tested as the state it is there ("another creature" finds the others by being other states than its own). */
+const _readsTheBoard = (A) => !!A.asLongAsCondition;
+function _conditionChangedByB(A, B, allStates, realPerms, withB, aNow) {
+  for (const perm of realPerms) {
+    const before = allStates.get(perm.id), after = withB.get(perm.id);
+    if (!before || !after) continue;
+    const without = aNow ? aNow.has(perm.id) : _wouldApply(A, before, perm, perm.id, allStates);
+    const applies = _wouldApply(A, after, perm, perm.id, withB);
+    if (without !== applies) return { perm, applies };
+  }
+  return null;
 }
 
 const _isGlobalTextEffect = (B) => B.type === EFFECT_TYPE.TEXT_CHANGE &&
@@ -622,8 +641,9 @@ function _permWhereBStopsGrant(A, B, allStates, realPerms) {
 function _missesPermanents(B, sourceId, realPerms) { return !!B.zoneCardsOnly && !(_findRealPerm(realPerms, sourceId) || {}).isZoneCard; }
 
 /* bReach and aReach, when given, are the sets of permanent ids B and A apply to on allStates
-   (see detectDependenciesGlobal): a permanent B does not reach is the same with B and without it. */
-function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bReach, aReach) {
+   (see detectDependenciesGlobal): a permanent B does not reach is the same with B and without it.
+   withB gives the whole board with B applied and aNow what A applies to, for an A whose condition reads the board. */
+function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bReach, aReach, withB, aNow) {
   // A GAIN_ACTIVATED_FROM_* effect reads the abilities of cards in a hidden zone (Necrotic Ooze:
   // graveyards; Mairsil, Agatha's Soul Cauldron: exile). If B removes all abilities from cards in that
   // zone (Yixlid Jailer), applying B first leaves nothing to gain, so A depends on B. The general
@@ -640,6 +660,9 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
   }
 
   if (_permWhereBStopsGrant(A, B, allStates, realPerms)) return true;
+
+  if (_readsTheBoard(A) && !(bReach && !bReach.size) && (isSourceViable(B, allStates) || _abilityHasApplied(appliedSourceIds, B)) &&
+      _conditionChangedByB(A, B, allStates, realPerms, withB ? withB() : _statesWithGlobalB(B, allStates, realPerms), aNow && aNow())) return true;
 
   // "You control enchanted/equipped" CONTROL effects resolve their newController dynamically from the
   // source's current controller: a CONTROL effect B that changes A's source's controller influences A.
@@ -890,6 +913,12 @@ function getDependencyReason(A, B, allStates, realPerms) {
     }
   }
 
+  // A condition that reads the board ("as long as you control three or more artifacts") is met, or no longer met, with B there
+  const changed = _readsTheBoard(A) && _conditionChangedByB(A, B, allStates, realPerms, _statesWithGlobalB(B, allStates, realPerms));
+  if (changed) {
+    return `${bPhrase} changes whether the condition of ${aPhrase} is true, so it ${changed.applies ? 'starts' : 'stops'} applying to ${changed.perm.name || 'a permanent'}.${since(`whether ${aPhrase} applies`)}`;
+  }
+
   // Check source-viability
   if (A.sourceId && A.sourceId !== 'manual') {
     const srcState = allStates.get(A.sourceId);
@@ -982,12 +1011,16 @@ function detectDependenciesGlobal(effects, allStates, realPerms, appliedSourceId
     }
     return reach[j];
   };
+  const boards = new Array(effects.length);
+  const boardWith = (j) => boards[j] || (boards[j] = _statesWithGlobalB(effects[j], allStates, realPerms, reachOf(j)));
+  const now = new Array(effects.length);
+  const appliesNow = (i) => now[i] || (now[i] = new Set(realPerms.filter(p => allStates.has(p.id) && _wouldApply(effects[i], allStates.get(p.id), p, p.id, allStates)).map(p => p.id)));
   const deps = [];
   for (let i = 0; i < effects.length; i++) {
     if (effects[i].isSpellEffect) continue;
     for (let j = 0; j < effects.length; j++) {
       if (i === j) continue;
-      if (doesBInfluenceA_global(effects[i], effects[j], allStates, realPerms, appliedSourceIds, reachOf(j), reachOf(i))) {
+      if (doesBInfluenceA_global(effects[i], effects[j], allStates, realPerms, appliedSourceIds, reachOf(j), reachOf(i), () => boardWith(j), () => appliesNow(i))) {
         deps.push({ dependent: i, dependsOn: j });
       }
     }
