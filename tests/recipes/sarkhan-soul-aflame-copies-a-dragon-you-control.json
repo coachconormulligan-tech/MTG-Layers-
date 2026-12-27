@@ -1,0 +1,53 @@
+{
+ "name": "Sarkhan, Soul Aflame's trigger lists the Dragons you control",
+ "notes": "\"A copy of it\" is the Dragon that entered.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "Sarkhan, Soul Aflame",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Sarkhan, Soul Aflame (trigger)",
+    "kind": "copy"
+   },
+   "are": [
+    "Shivan Dragon"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "name": "Infinite Reflection copies the creature it is on and asks nothing",
+ "notes": "\"Enters attached to a creature … that creature\".",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "Infinite Reflection",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@a"
+   ]
+  },
+  {
+   "fire": "@s",
+   "trigger": 1,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Shivan Dragon",
+   "final": {
+    "subtypes": [
+     "Bear"
+    ],
+    "power": 2
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Infinite Reflection (trigger)"
+   },
+   "are": null
+  }
+ ]
+}

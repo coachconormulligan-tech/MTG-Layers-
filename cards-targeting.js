@@ -21,7 +21,9 @@ function getEffectInfo(permId, finalState) {
   // A copy-source picker only where the source picks what it copies; "<target> becomes a copy
   // of this creature" (The Flood of Mars) takes an ordinary target instead.
   // A mass copy whose source is a linked card (Deceiver of Form) has the "Linked card" button.
-  const copyEff = effs.find(e => e.type === EFFECT_TYPE.COPY && !(e.params && (e.params.copiesAbilitySource || e.params.copyFromLinkedCard || e.params.copyFromExiledCard || e.params.noPick)));
+  // ("When this Aura enters attached to a creature, … a copy of that creature": nothing to choose, Infinite Reflection.)
+  const copiesAttached = !!perm && !!perm.abilityFullText && !!(_copiedByPronoun(perm.abilityFullText) || {}).attached;
+  const copyEff = effs.find(e => e.type === EFFECT_TYPE.COPY && !(copiesAttached && e.params && e.params._copyTargetPermId) && !(e.params && (e.params.copiesAbilitySource || e.params.copyFromLinkedCard || e.params.copyFromExiledCard || e.params.noPick)));
   // If this permanent has a text-change effect, the text-change modal handles
   // targeting for ALL targeted effects from the same source (via setTextChangeConfig
   // propagation). So suppress the generic target dropdown entirely for such sources.
@@ -191,7 +193,10 @@ function getCopyCandidates(sourceId) {
     return true;
   });
   // ("Another target creature": not the card the ability is on — Cryptoplasm.)
-  const otherThanCard = effect.params.copyOtherThanSource && srcPermForSnap ? (srcPermForSnap.abilitySourceId || sourceId) : null;
+  // ("A copy of it", "of that creature": what the trigger or the cost names, _copiedByPronoun.)
+  const named = srcPermForSnap && srcPermForSnap.abilitySourceId && !effect.params.sourceTargeted ? _copiedByPronoun(srcPermForSnap.abilityFullText) : null;
+  const namedFn = named && named.words ? buildAppliesToFromText(named.words).fn : null;
+  const otherThanCard = (effect.params.copyOtherThanSource || (named && named.another)) && srcPermForSnap ? (srcPermForSnap.abilitySourceId || sourceId) : null;
   const copyCtrl = srcPermForSnap ? (srcPermForSnap.controller || srcPermForSnap.owner) : Battlefield.activePlayerId;
   const candidates = [];
   for (const t of targets) {
@@ -208,6 +213,8 @@ function getCopyCandidates(sourceId) {
       && (!effect.params.sourceOpponentControls || tCtrl !== srcPermForSnap.controller);
     if (!(mvValid && ctrlValid && (!restriction || restriction(tState))) || t.id === otherThanCard) continue;
     if (effect.params.copyOtherThanTarget && t.id === effect.targetId) continue;
+    if (named && named.attached && effect.params._copyTargetPermId && t.id !== effect.params._copyTargetPermId) continue;
+    if (namedFn && !namedFn(_restrictionState(tState, fs, t), snapStates || finalStates, copyCtrl)) continue;
     if (effect.params.targetFilter && !effect.params.targetFilter(_restrictionState(tState, fs, t), snapStates || finalStates, copyCtrl)) continue;
     // "A copy of target creature" (params.sourceTargeted): what is copied is a target, so shroud,
     // hexproof of a permanent the source's controller doesn't control, and protection from the

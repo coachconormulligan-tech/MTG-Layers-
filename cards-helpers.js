@@ -1142,6 +1142,25 @@ function _triggerSubjectOf(cond) {
   return words;
 }
 
+/* What a fired ability copies when its text calls it "it", "that creature" or "the sacrificed creature": "Whenever a Dragon you control enters, you
+   may have Sarkhan become a copy of it", "{1}, Sacrifice another creature: 'Dane becomes a copy of the sacrificed creature". Returns { words
+   ("Dragon you control"), another (not the ability's own source), attached (what the Aura is on, Infinite Reflection) }, or null where the text
+   names a target or a choice of its own. text: the ability as printed. */
+function _copiedByPronoun(text) {
+  const line = _stripAbilityWord(String(text || '').split('\n')[0]);
+  const at = /\bbecomes? (?:a copy|copies) of (it|that (?:creature|permanent|artifact|enchantment|land|token)|the (?:sacrificed|exiled) \w+)\b/i.exec(line);
+  if (!at) return null;
+  const paid = /^the /i.test(at[1]) && /^[^"]*?\b(?:sacrifice|exile) (an?(?:other)?) ([^:,]+?)(?:,[^:]*)?:/i.exec(line);
+  if (paid) return { words: /\bcontrol\b/i.test(paid[2]) ? paid[2] : paid[2] + ' you control', another: /^another/i.test(paid[1]) };
+  const when = /^(when(?:ever)? [^,]+),/i.exec(line);
+  if (!when || /\b(?:target|choose|reveal|exile|card|create)\b/i.test(line.slice(when[0].length, at.index).replace(/\bthis card\b/gi, ''))) return null;
+  if (/^when(?:ever)? (?:this aura|this card) enters attached to\b/i.test(when[1])) return { attached: true };
+  // (What died is off the battlefield; the one still there that stands for it is not the ability's own source.)
+  const died = /^when(?:ever)? an?(?:other)? (.+?) dies$/i.exec(when[1]);
+  const words = died ? died[1] : _triggerSubjectOf(when[1]);
+  return words ? { words, another: !!died || /^when(?:ever)? another\b/i.test(when[1]) } : null;
+}
+
 /* The creature a trigger is about beside its own source, or beside what the source is attached to: "Whenever this creature blocks or becomes
    blocked by a creature, that creature gets +1/+1" (Flailing Drake), "Whenever enchanted creature deals damage to a creature, gain control
    of the other creature" (Charisma). fullText: the trigger as printed. Null, or { words: "nonartifact non-Dragon creature", attached (the

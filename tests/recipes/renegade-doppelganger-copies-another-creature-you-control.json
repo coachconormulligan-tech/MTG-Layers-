@@ -1,0 +1,54 @@
+{
+ "name": "Renegade Doppelganger's trigger lists your other creatures",
+ "notes": "\"That creature\" is another creature you control.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "Renegade Doppelganger",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Renegade Doppelganger (trigger)",
+    "kind": "copy"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Shivan Dragon"
+   ]
+  }
+ ]
+}
