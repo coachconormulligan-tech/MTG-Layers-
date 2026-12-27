@@ -1467,7 +1467,7 @@ const Battlefield = {
     if (newEffects.some(e => e._attachMarker === 'attach') && !newEffects.some(e => e._attachMarker === 'attachment')) {
       const src = this.getPermById(sourcePermId);
       const holds = this.effects.some(e => e.sourceId === sourcePermId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect);
-      if (src && !holds && !(src.printedSubtypes || []).includes('Equipment')) {
+      if (src && !holds && !((src.isFaceDown && src._originalSubtypes) || src.printedSubtypes || []).includes('Equipment')) {
         this.effects.push({
           id: sourcePermId + '_attach_holder', layer: '7c', type: EFFECT_TYPE.MODIFY_PT,
           params: { power: 0, toughness: 0 }, scope: 'targeted', selfTarget: false,
@@ -2827,7 +2827,8 @@ const Battlefield = {
       if (src?.traits) src.traits = src.traits.filter(t => t !== 'Saddled');
     }
     // Cascade: removing Exchange of Words (or any source that spawned exchange pseudo-permanents) removes those and their effects too.
-    const linkedPseudoIds = this.permanents.filter(p => p._exchangeSourcePermId === id).map(p => p.id);
+    // (So does a crewed Vehicle's or saddled Mount's row, and an equip ability's: it is about nothing else, and no saved board has it.)
+    const linkedPseudoIds = this.permanents.filter(p => p._exchangeSourcePermId === id || p.abilitySourceId === id && (p._isCrewEffect || p._isSaddleEffect || p._isEquipEffect)).map(p => p.id);
     for (const pid of linkedPseudoIds) {
       this.permanents = this.permanents.filter(p => p.id !== pid);
       this.effects = this.effects.filter(e => e.sourceId !== pid);

@@ -3252,6 +3252,9 @@ function triggerIf(sourcePermId, fullText, states) {
   // ("If a player has more life than each other player", Wild Dogs: nobody when two are tied.)
   const most = /^a player (?:has|controls) more /i.test(words) && _playerNamedByMost(words);
   if (most) return { words, holds: _playersWithMost(most.what, states, most.least).length === 1 };
+  // ("If two or more players have lost the game", Hot Pursuit: those taken off the board. Asked while nobody has been.)
+  const lost = Battlefield.leftPlayers.length && /^(an?|one|two|three) (?:or more )?players? ha(?:s|ve) lost the game$/i.exec(words);
+  if (lost) return { words, holds: Battlefield.leftPlayers.length >= (/^an?$/i.test(lost[1]) ? 1 : _parseWordNumber(lost[1])) };
   const inCombat = _combatIf(line, words, sourcePermId, states);
   if (inCombat !== null) return { words, holds: inCombat };
   // Another object, or a player named before: only who fires it knows which.

@@ -7271,7 +7271,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // A condition on the line ("if the gift was promised", "When you do") gets no toggle: attaching is done only once a target is picked.
   if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
     const _attSrc = Battlefield.getPermById(permanent.abilitySourceId);
-    const _attSubs = (_attSrc && (_attSrc._copied ? _attSrc._copied.card.subtypes : _attSrc.printedSubtypes)) || [];
+    const _attSubs = (_attSrc && (_attSrc._copied ? _attSrc._copied.card.subtypes : _attSrc.isFaceDown ? _attSrc._originalSubtypes : _attSrc.printedSubtypes)) || [];   // (Turned face down since it was fired: Embercleave.)
     const _attFull = String(permanent.abilityFullText || '');
     const _becomesAura = /\bbecomes an aura\b/i.test(oracle);
     const _attIsAttachment = _attSubs.includes('Equipment') || _attSubs.includes('Aura') || _becomesAura;

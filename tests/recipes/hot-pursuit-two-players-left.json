@@ -1,0 +1,49 @@
+{
+ "name": "Hot Pursuit after two players have left the game",
+ "notes": "Nothing to ask.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Hot Pursuit",
+   "as": "h"
+  },
+  {
+   "call": [
+    "removePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "removePlayer",
+    "player_3"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "triggerCondition": {
+    "perm": "Hot Pursuit",
+    "trigger": 1
+   },
+   "is": true
+  }
+ ]
+}

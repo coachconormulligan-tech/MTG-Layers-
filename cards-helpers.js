@@ -1365,6 +1365,8 @@ function _nameTheGroupMeant(text, perm) {
     // "Put three +1/+1 counters on a Cave you control. It becomes …" (Cosmium Confluence): the Cave is picked and is no target.
     .replace(/\bPut (\w+ [+\w\/-]+ counters?) on an? (\w+) you control\. It becomes\b/i,
       (_, what, noun) => { perm._nonTargetingSelection = true; return `Target ${noun} you control becomes`; })
+    // "Each of X target creatures you control connive. You may have any number of them phase out" (Change of Plans): those picked phase out.
+    .replace(/\bEach of (\w+) (target [^."]+?) connives?\. You may have any number of them phase out\b/i, 'Up to $1 $2 phase out')
     // "Creatures controlled by that player or by that planeswalker's controller can't block" (Concussive Bolt).
     .replace(/\b(creatures) controlled by that player or by that planeswalker's controller\b/i, '$1 target player controls')
     // "Target creature other than the creature tapped this way" (Veteran's Voice), the enchanted creature its cost tapped.

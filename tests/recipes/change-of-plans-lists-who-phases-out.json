@@ -1,0 +1,47 @@
+{
+ "name": "Change of Plans: a list of those who phase out",
+ "notes": "\"You may have any number of them phase out\" had no list.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "l"
+  },
+  {
+   "add": "Change of Plans",
+   "as": "c",
+   "spell": true,
+   "x": 2
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@c",
+    0,
+    "@l"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Change of Plans",
+    "kind": "multi",
+    "pick": 1
+   },
+   "are": [
+    "Grizzly Bears",
+    "Llanowar Elves"
+   ]
+  },
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "phasedOut": true
+   }
+  }
+ ]
+}

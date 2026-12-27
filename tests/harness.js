@@ -497,6 +497,7 @@ function buildFromRecipe(recipe, cards) {
       else if (withColor) throw new Error('fire step: the site asks for a color: say "color"');
       // "colors": those ticked in the pop-up for "protection from each of that spell's colors".
       if (step.colors) effectText = _writeSpellColors(effectText, step.colors);
+      else if (_SPELL_COLORS_RE.test(effectText)) throw new Error('fire step: the site asks for the colors of the spell: say "colors"');
       const before = new Set(Battlefield.permanents.map(p => p.id));
       // fireActivatedAbility: Crew and Saddle go to applyCrew / applySaddle; fireTriggeredAbility: Renown.
       const ret = ab.isRenown ? Battlefield.becomeRenowned(id) && null
@@ -580,6 +581,7 @@ function record(out, asserts) {
   out.unpaidCosts = unpaidCosts();
   out.attachNotes = attachNotes();
   out.stateBased = stateBased();
+  out.rows = Battlefield.permanents.map(p => p.name);
   out.endedDurations = endedDurations();
   out.choiceRows = choiceRows();
 }
