@@ -334,7 +334,8 @@ const _KEYWORD_TRIGGERS = [
 /* The triggered abilities the keywords of one line stand for, in order: "Flying; trample; rampage 4" has one, "Prowess, prowess" two, as
    each instance triggers separately. None for a sentence that only names a keyword ("Creatures you control have prowess"). */
 // "Backup 1": "When this creature enters, put a +1/+1 counter on target creature. If that's another creature, it gains the following abilities
-// until end of turn" (CR 702.165a): the abilities printed below it. The counter is the player's to put on, so only another creature is picked.
+// until end of turn" (CR 702.165a): the abilities printed below it. The counter is the player's to put on. The creature itself
+// may be the target, and gains nothing then (_notOnItself, set in _finalizeEffects).
 function _backupTrigger(word, following) {
   const n = (word.match(/^backup (\d+)$/i) || [])[1];
   if (!n) return null;
@@ -343,7 +344,7 @@ function _backupTrigger(word, following) {
   if (!gains.length) return null;
   const list = gains.length < 3 ? gains.join(' and ') : gains.slice(0, -1).join(', ') + ', and ' + gains[gains.length - 1];
   return { fullText: `Backup ${n} \u2014 When this creature enters, put ${n === '1' ? 'a +1/+1 counter' : n + ' +1/+1 counters'} on target creature. If that's another creature, it gains the abilities below until end of turn.`,
-    effectText: `Another target creature gains ${list} until end of turn.` };
+    effectText: `Target creature gains ${list} until end of turn.` };
 }
 function _keywordTriggers(line, following) {
   const s = _stripReminderText(String(line || '')).trim().replace(/^\d+\+\s*\|\s*/, '').replace(/\.$/, '');

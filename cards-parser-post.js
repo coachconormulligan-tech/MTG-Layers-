@@ -581,6 +581,8 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
       if (permanent && permanent._excludeAbilitySource) e._excludeSourceTarget = true;
     }
   }
+  // Backup: only another creature gains the abilities (CR 702.165a).
+  if (permanent && permanent.isTriggeredAbility && /^Backup \d/.test(permanent.abilityFullText || '')) for (const e of effects) e._notOnItself = permanent.abilitySourceId;
   // "Any number of Equipment" (Beatrix, Battlefield Improvisation): the list of picks is no slot; the one permanent beside it, if any, is.
   const _many = effects.find(e => e._attachMany);
   if (_many) {

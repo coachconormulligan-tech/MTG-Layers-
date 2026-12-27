@@ -1,0 +1,74 @@
+{
+ "name": "Archpriest of Shadows: Backup on itself gives it nothing, on another creature the abilities below",
+ "notes": "\"If that's another creature, it gains the following abilities until end of turn\" (CR 702.165a); the creature itself may be the target.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Archpriest of Shadows",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@y",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Archpriest of Shadows",
+   "final": {
+    "abilities": [
+     "Backup 1",
+     "Deathtouch",
+     "Whenever this creature deals combat damage to a player or battle, return target creature card from your graveyard to the battlefield."
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Deathtouch",
+     "Whenever this creature deals combat damage to a player or battle, return target creature card from your graveyard to the battlefield"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Archpriest of Shadows (trigger) A"
+   },
+   "are": [
+    "Archpriest of Shadows",
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

@@ -188,6 +188,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       return false;
     }
 
+    if (effect._notOnItself === permId) return false;   // (Backup)
     // Targeted effects require an explicit targetId (or targetIds for multi-target) to apply
     // Multi-target: effect has targetIds array (e.g. "up to two target creatures get +1/+1")
     if (effect.targetIds && effect.targetIds.length > 0) {
