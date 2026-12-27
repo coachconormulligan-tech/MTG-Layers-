@@ -1,0 +1,58 @@
+{
+ "name": "Summon: Titan stays when its chapter's target phases out",
+ "notes": "Only Auras, Equipment and Fortifications go along (CR 702.26g); a picked chapter counted as attached.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Summon: Titan",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "togglePhased",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "phasedOut": true
+   }
+  },
+  {
+   "perm": "Summon: Titan",
+   "final": {
+    "phasedOut": {
+     "$excludes": [
+      true
+     ]
+    },
+    "power": 7
+   }
+  }
+ ]
+}

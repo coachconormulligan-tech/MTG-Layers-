@@ -1588,7 +1588,7 @@ const Battlefield = {
      (the _isEquipTargetEff tracker included: Adventuring Gear), or null. */
   _attachedOfSource(sourcePermId) {
     return this.effects.find(e =>
-      e.sourceId === sourcePermId && e.scope === 'targeted' && e.targetId && e.targetId !== sourcePermId && !e.selfTarget && !e._isCounterEffect
+      e.sourceId === sourcePermId && e.scope === 'targeted' && e.targetId && e.targetId !== sourcePermId && !e.selfTarget && !e._isCounterEffect && !_chaptersOfEffect(e)
     )?.targetId || null;
   },
 
@@ -3739,7 +3739,8 @@ const Battlefield = {
   _attachedTo(permId) {
     const ids = new Set();
     for (const e of this.effects) {
-      if (e.scope !== 'targeted' || e.selfTarget || e.targetId !== permId || e.sourceId === permId) continue;
+      // (A Saga is attached to nothing: that is what its chapter targets.)
+      if (e.scope !== 'targeted' || e.selfTarget || e.targetId !== permId || e.sourceId === permId || _chaptersOfEffect(e)) continue;
       const src = this.getPermById(e.sourceId);
       if (src && !src.isSpell && !src.isManualEffect && !src.isTriggeredAbility && !src.isActivatedAbility) ids.add(e.sourceId);
     }
