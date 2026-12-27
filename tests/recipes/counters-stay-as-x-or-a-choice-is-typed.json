@@ -1,0 +1,92 @@
+{
+ "name": "Counters still count after a choice is made or X is typed (Metallic Mimic, Walking Ballista, Adaptive Automaton; live, without a save)",
+ "notes": "setXValue and _reparseChosen dropped every effect of the permanent, its counters' included, and read only its text again (CR 122.1a, 613.4c).",
+ "live": true,
+ "steps": [
+  {
+   "add": "Metallic Mimic",
+   "as": "m"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@m",
+    "+1/+1"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@m",
+    "Goblin"
+   ]
+  },
+  {
+   "add": "Adaptive Automaton",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@a",
+    "flying"
+   ]
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@a",
+    "Bear"
+   ]
+  },
+  {
+   "add": "Walking Ballista",
+   "as": "w"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@w",
+    "+1/+1",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setXValue",
+    "@w",
+    2
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Metallic Mimic",
+   "final": {
+    "power": 3,
+    "toughness": 2,
+    "subtypes": [
+     "Shapeshifter",
+     "Goblin"
+    ]
+   }
+  },
+  {
+   "perm": "Adaptive Automaton",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Flying"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Walking Ballista",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

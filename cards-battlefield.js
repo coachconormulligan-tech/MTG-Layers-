@@ -2436,6 +2436,7 @@ const Battlefield = {
     _carryCopyPicks(oldEffects, newEffects);
     this._carryModalModes(oldEffects, newEffects);
     this.effects.push(...newEffects);
+    this._keepUnprinted(perm, oldEffects);
     // A choice already made is written into the new text again ("of the chosen color": Psychic Allergy, Riptide Replicator), as a restore does.
     if ((rebuilt || perm.isSpell) && _hasWrittenChoice(perm)) this._reparseWithChoices(perm);
     // ("Choose X": no more than the new X.)
@@ -2721,6 +2722,17 @@ const Battlefield = {
     _carryCopyPicks(priorEffects, newEffects);
     newEffects.forEach((e, i) => { if (e._autoTargetSource && pinned[i]) e.targetId = pinned[i]; });
     this.effects.push(...newEffects);
+    this._keepUnprinted(perm, priorEffects);
+  },
+
+  /* What a permanent has that is not of its text stays as the text is read again for a new X or choice: its counters (CR 122.1a: Metallic Mimic
+     with a +1/+1 counter, its type chosen afterwards), what it is attached to, and the copy it entered as. */
+  _keepUnprinted(perm, prior) {
+    this._syncCounterEffects(perm.id);
+    const now = this.effects.filter(e => e.sourceId === perm.id);
+    for (const is of [e => e._isEquipTargetEff, e => e._isAttachHolder, e => e.params && e.params.noPick]) {
+      if (!now.some(is)) this.effects.push(...prior.filter(is));
+    }
   },
 
   removePermanent(id) {
