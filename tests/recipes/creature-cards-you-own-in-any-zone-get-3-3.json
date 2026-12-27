@@ -1,0 +1,43 @@
+{
+ "name": "The Muckslinger Gang gives Grizzly Bears in your graveyard +3/+3, which Coram, the Undertaker sees; not a card another player owns",
+ "notes": "\"Creature cards you own in any zone other than the battlefield or the stack get +3/+3.\"",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "The Muckslinger Gang",
+   "as": "m"
+  },
+  {
+   "add": "Coram, the Undertaker",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p2",
+    "card:Hill Giant"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Coram, the Undertaker",
+   "final": {
+    "power": 8,
+    "toughness": 8
+   }
+  }
+ ]
+}

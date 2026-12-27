@@ -1171,11 +1171,38 @@ function _zoneCardFront(card) {
   return front;
 }
 
+/* A card as it is in a zone for whoever asks about it there: its front face, with the types, power, toughness, colors and abilities the board, its
+   own defining abilities and its stickers give it (computeZoneCardState): an artifact card under Biotransference, a Desert under Dune Chanter, no
+   Elf under Conspiracy, a Tarmogoyf's star worked out (CR 604.3, 208.2a). Its types are read with _zoneTypes. Print answers where nothing does
+   that. `numbers`: its power or toughness is asked. In a spell's snapshot of the graveyards the card has what it was then (`there`). A card that
+   counts cards is worked out with those as they are, and these with the ones they count as printed: no circle goes further. */
+function _cardAsThere(raw, owner, zone, numbers) {
+  const front = _zoneCardFront(raw);
+  if (!front) return front;
+  if (front.there) return { ...front, ...front.there };
+  if (_zoneEvalDepth >= 2) return front;
+  const star = numbers && [front.power, front.toughness].some(v => v !== undefined && v !== null && !/^[+-]?\d+$/.test(String(v)));
+  if (!star && !(raw.stickers || []).length && !_creatureByOwnText(front) &&
+      !(Battlefield.effects || []).some(e => (e.appliesToNonBattlefieldZones || e._alsoZoneCards) && !e.disabled)) return front;
+  const st = computeZoneCardState(front, zone, owner);
+  return st && st.final ? { ...front, ..._thereOf(front, st) } : front;
+}
+function _thereOf(front, { base, final }) {
+  const there = { _types: { types: [...final.types], supertypes: [...(final.supertypes || [])],
+    subtypes: final.isAllCreatureTypes ? [...new Set([...final.subtypes, ...TypeCatalog.everyCreatureType()])] : [...final.subtypes] } };
+  there.type_line = [...there._types.supertypes, ...there._types.types].join(' ') + (final.subtypes.length ? ' \u2014 ' + final.subtypes.join(' ') : '');
+  if (final.power !== null && final.power !== undefined) Object.assign(there, { power: String(final.power), toughness: String(final.toughness) });
+  there.colors = [...(final.colors || [])];
+  if (JSON.stringify(final.abilities) !== JSON.stringify((base || final).abilities)) there.oracle_text = final.abilities.join('\n');
+  return there;
+}
+function _zoneTypes(card) { return (card && card._types) || parseTypeLine((card && card.type_line) || ''); }
+
 /* Is this card a creature card in that zone? Print answers, but for a card whose own text makes
    it one off the battlefield (Grist, the Hunger Tide), which is evaluated there. */
 function _zoneCardIsCreature(card, zone) {
   const front = _zoneCardFront(card);
-  if (parseTypeLine(front.type_line || '').types.includes('Creature')) return true;
+  if (_zoneTypes(front).types.includes('Creature')) return true;
   return /\bisn['’]t on the battlefield\b/i.test(front.oracle_text || '') && _isCreatureCardInZone(front, zone);
 }
 
@@ -1219,15 +1246,16 @@ function _exiledCreatureValues({ card, owner }) {
   };
 }
 
-// A card's subtypes outside the battlefield, given the ones printed on it.
+// A card's subtypes outside the battlefield, given the ones printed on it (or, for one read there, those it has: _cardAsThere).
 function _zoneCardSubtypes(card, printed) {
+  if (card && card._types) return card._types.subtypes;
   return _cardIsEveryCreatureType(card) ? [...new Set([...printed, ...TypeCatalog.everyCreatureType()])] : printed;
 }
 
 // Match a real card object (from a graveyard/exile zone) against a type/subtype qualifier
 // like "zombie", "creature", or "zombie creature". Returns true if the card satisfies ALL words.
 function _zoneCardMatchesQualifier(card, qualifier) {
-  const parsed = parseTypeLine((card && card.type_line) || '');
+  const parsed = _zoneTypes(card);
   const words = qualifier.toLowerCase().split(/\s+/).filter(Boolean);
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
@@ -1247,7 +1275,7 @@ function _zoneCardMatchesQualifier(card, qualifier) {
 
 // Count the cards in exile that match a qualifier.
 function _countExiledCardsByQualifier(qualifier) {
-  const cards = (Array.isArray(Battlefield.exile) ? Battlefield.exile : []).map(e => e.card || e);
+  const cards = (Array.isArray(Battlefield.exile) ? Battlefield.exile : []).map(e => _cardAsThere(e.card || e, e.owner, 'exile'));
   const q = (qualifier || '').toLowerCase().trim();
   return cards.filter(card => !q || q === 'card' || q === 'cards' || _zoneCardMatchesQualifier(card, q)).length;
 }
@@ -1274,13 +1302,15 @@ function _graveyardsFor(effect) {
 function _snapshotGraveyards() {
   if (!Array.isArray(Battlefield.players)) return null;
   const keep = ['name', 'type_line', 'mana_cost', 'cmc', 'colors', 'oracle_text', 'keywords', 'layout', 'power', 'toughness', 'stickers'];
-  const slim = (c) => {
+  const slim = (c, owner) => {
     const o = {};
+    const seen = owner && _cardAsThere(c, owner, 'graveyard', true);
+    if (seen && seen._types) o.there = Object.fromEntries(['_types', 'type_line', 'power', 'toughness', 'colors', 'oracle_text'].filter(k => seen[k] !== undefined).map(k => [k, seen[k]]));
     for (const k of keep) if (c[k] !== undefined) o[k] = c[k];
     if (Array.isArray(c.card_faces)) o.card_faces = c.card_faces.map(f => slim(f));
     return o;
   };
-  return Battlefield.players.map(p => ({ id: p.id, graveyard: (p.graveyard || []).filter(Boolean).map(slim) }));
+  return Battlefield.players.map(p => ({ id: p.id, graveyard: (p.graveyard || []).filter(Boolean).map(c => slim(c, p.id)) }));
 }
 
 /* The players whose graveyards a count names, or null when the board does not say (a player not
@@ -1307,24 +1337,8 @@ function _creatureByOwnText(card) {
   return /\bisn['’]t on the battlefield\b[^.]*\bcreature\b/i.test(card.oracle_text || '');
 }
 
-/* The creature types a permanent gives creature cards outside the battlefield (Maskwood Nexus:
-   "The same is true for … creature cards you own that aren't on the battlefield"; Arcane
-   Adaptation, the chosen type): a creature card owned by that permanent's controller has them in
-   a graveyard. Read off the permanent's own type effect, which reaches only permanents. */
-function _zoneCardHasGrantedSubtype(card, subtype, owner) {
-  if (!owner || !Array.isArray(Battlefield.effects)) return false;
-  if (!TypeCatalog.isCreatureType(subtype)) return false;
-  if (!_creatureByOwnText(card) && !parseTypeLine(card.type_line || '').types.includes('Creature')) return false;
-  return Battlefield.effects.some(e => {
-    if (e.layer !== '4' || e.type !== EFFECT_TYPE.ADD_TYPE) return false;
-    const src = Battlefield.getPermById(e.sourceId);
-    if (!src || src.controller !== owner || !/\bcreature cards you own that aren['’]t on the battlefield\b/i.test(src.oracleText || '')) return false;
-    if (e.params && e.params.gainsAllCreatureTypes) return true;
-    return ((e.params && e.params.subtypes) || []).includes(subtype);
-  });
-}
-function _zoneCardHasSubtype(card, subtype, owner) {
-  return _zoneCardMatchesQualifier(card, subtype) || _zoneCardHasGrantedSubtype(card, subtype, owner);
+function _zoneCardHasSubtype(card, subtype) {
+  return _zoneCardMatchesQualifier(card, subtype);
 }
 
 /* A test of a card as it is in a graveyard (_zoneCardFront) for the words before "card(s)":
@@ -1338,12 +1352,12 @@ function _graveyardCardQuality(words) {
     const type = _ZONE_CLAUSE_TYPE_WORDS[word];
     if (word === 'creature') return (card) => _creatureByOwnText(card) || _isCreatureCardInZone(card, 'graveyard');
     if (type) return (card) => _zoneCardMatchesQualifier(card, word);
-    if (word === 'permanent') return (card) => parseTypeLine(card.type_line || '').types.some(t => _PERMANENT_CARD_TYPES.includes(t));
+    if (word === 'permanent') return (card) => _zoneTypes(card).types.some(t => _PERMANENT_CARD_TYPES.includes(t));
     // Historic: an artifact, a legendary or a Saga (CR 700.6).
-    if (word === 'historic') return (card) => { const p = parseTypeLine(card.type_line || ''); return p.types.includes('Artifact') || p.supertypes.includes('Legendary') || p.subtypes.includes('Saga'); };
+    if (word === 'historic') return (card) => { const p = _zoneTypes(card); return p.types.includes('Artifact') || p.supertypes.includes('Legendary') || p.subtypes.includes('Saga'); };
     if (/^(?:basic|legendary|snow|world)$/.test(word)) {
       const sup = word.charAt(0).toUpperCase() + word.slice(1);
-      return (card) => parseTypeLine(card.type_line || '').supertypes.includes(sup);
+      return (card) => _zoneTypes(card).supertypes.includes(sup);
     }
     // "have an Adventure" (Candlekeep Inspiration): the whole card, not its front. (An Omen has the same layout.)
     if (word === 'adventure') return (card, owner, raw) => /\bAdventure\b/.test([raw || card, ...((raw || card).card_faces || [])].map(f => f.type_line || '').join(' '));
@@ -1351,9 +1365,9 @@ function _graveyardCardQuality(words) {
     if (word === 'multicolored') return (card) => (card.colors || []).length > 1;
     if (word === 'monocolored') return (card) => (card.colors || []).length === 1;
     if (COLOR_NAMES[word]) return (card) => (card.colors || []).includes(COLOR_NAMES[word]);
-    if (/^outlaws?$/.test(word)) return (card, owner) => OUTLAW_CREATURE_TYPES.some(t => _zoneCardHasSubtype(card, t, owner));   // (CR 700.12)
+    if (/^outlaws?$/.test(word)) return (card) => OUTLAW_CREATURE_TYPES.some(t => _zoneCardHasSubtype(card, t));   // (CR 700.12)
     const subtype = _knownTypeWord(word);
-    if (subtype) return (card, owner) => _zoneCardHasSubtype(card, subtype, owner);
+    if (subtype) return (card) => _zoneCardHasSubtype(card, subtype);
     const not = word.match(/^non-?(.+)$/);
     const negated = not && oneWord(not[1]);
     return negated ? (card, owner, raw) => !negated(card, owner, raw) : null;
@@ -1477,12 +1491,15 @@ function _countInGraveyards(text, you, modified, effect) {
   return _countGraveyardCards(m[1], players, modified, effect);
 }
 
+// (How many cards there are asks nothing of them.)
+const _countedCard = (c, owner, zone, what) => /^(?:other )?cards?$/.test(what) ? _zoneCardFront(c) : _cardAsThere(c, owner, zone, /\b(?:power|toughness)\b/.test(what));
+
 /* What `what` counts among the cards of those players' graveyards ("creature cards", "card types
    among cards", "instant and/or sorcery cards", "other Zombie cards named …", "the greatest power
    among creature cards"), or null when its words are not read. */
 function _countGraveyardCards(what, players, modified, effect) {
   const entries = [];
-  for (const p of players) for (const c of (p.graveyard || [])) if (c) entries.push({ card: _zoneCardFront(c), raw: c, owner: p.id });
+  for (const p of players) for (const c of (p.graveyard || [])) if (c) entries.push({ card: _countedCard(c, p.id, 'graveyard', what), raw: c, owner: p.id });
   return _countZoneCards(what, entries, modified, effect);
 }
 
@@ -1494,7 +1511,7 @@ function _countZoneCards(what, entries, modified, effect) {
 
   // "the greatest power among creature cards in your graveyard" (Carrion Grub, Coram), "the
   // greatest mana value among cards in your graveyard" (Monstrous War-Leech, Wick's Patrol): 0
-  // when there is none. A "*" is 0 off the battlefield, as the print has it.
+  // when there is none. A "*" is worked out there (CR 208.2a, _cardAsThere).
   const greatest = what.match(/^(?:the )?greatest (power|toughness|mana value) among (.+)$/);
   if (greatest) {
     const among = _zoneCardsMatching(greatest[2], entries, modified, effect);
@@ -1509,7 +1526,7 @@ function _countZoneCards(what, entries, modified, effect) {
   if (typesAmong) {
     const found = new Set();
     for (const card of cards) {
-      for (const type of parseTypeLine(card.type_line || '').types) found.add(type);
+      for (const type of _zoneTypes(card).types) found.add(type);
       if (_creatureByOwnText(card)) found.add('Creature');
     }
     if (typesAmong[1] === 'permanent') for (const type of [...found]) if (!_PERMANENT_CARD_TYPES.includes(type)) found.delete(type);
@@ -1604,10 +1621,10 @@ function _countOwnedInExile(text, you, modified, effect) {
     const owner = e.owner || Battlefield.activePlayerId;
     if (theirs ? owner === you : owner !== you) continue;
     const c = e.card || e;
-    entries.push({ card: e.isFaceDown ? { name: '', type_line: '', oracle_text: '', colors: [] } : _zoneCardFront(c), raw: e.isFaceDown ? {} : c, owner });
+    entries.push({ card: e.isFaceDown ? { name: '', type_line: '', oracle_text: '', colors: [] } : _countedCard(c, owner, 'exile', what), raw: e.isFaceDown ? {} : c, owner });
   }
   if (m[2]) {
-    for (const p of _graveyardsFor(effect)) if (p.id === you) for (const c of (p.graveyard || [])) if (c) entries.push({ card: _zoneCardFront(c), raw: c, owner: p.id });
+    for (const p of _graveyardsFor(effect)) if (p.id === you) for (const c of (p.graveyard || [])) if (c) entries.push({ card: _countedCard(c, p.id, 'graveyard', what), raw: c, owner: p.id });
   }
   return _countZoneCards(what, entries, modified, effect);
 }

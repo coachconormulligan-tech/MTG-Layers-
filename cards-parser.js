@@ -613,13 +613,13 @@ const CONDITION_PARSERS = [
     const qualifier = (m[2] || '').trim();
     const yoursOnly = (m[3] || '').toLowerCase() === 'your';
     const either = qualifier.split(/\s+or\s+/i);
-    const matches = (card) => either.some(q => _zoneCardMatchesQualifier(_zoneCardFront(card), q));
+    const matches = (card, owner) => either.some(q => _zoneCardMatchesQualifier(_cardAsThere(card, owner, 'exile'), q));
     return (state, allStates) => {
       const ctrl = ((allStates && allStates.get(srcId)) || Battlefield.getPermById(srcId) || state || {}).controller;
       let count = 0;
       for (const e of (Battlefield.exile || [])) {
         if (yoursOnly && e.owner && e.owner !== ctrl) continue;
-        if (matches(e.card || e)) count++;
+        if (matches(e.card || e, e.owner)) count++;
       }
       return count >= threshold;
     };
@@ -3588,6 +3588,8 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
     let filterText = addTypeMatch[1].trim();
     let becomesText = addTypeMatch[2].trim();
+    // (Cards in a graveyard, no permanents: Ashes of the Fallen, _reachZoneCards.)
+    if (/^(?:each |all )?[a-z ]*cards? in your graveyard$/i.test(filterText)) continue;
     // "Target land you control becomes a 0/0 creature with haste that's still a land. That land becomes an Island in addition to its other
     // types" (earthbend on The Legend of Kyoshi): the lazy capture took the first sentence's verb. The sentence that says "in addition" is
     // the last one, and the sentences before it are left for the other parsers.
@@ -9442,6 +9444,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   }
   const done = _finalizeEffects(effects, isEquipmentSource, permanent, card.oracle_text, _getMatchContentPos);
   _tellLines(done, permanent, oracle, _getMatchContentPos, _branchInfo && _branchInfo.branchLines);
+  if (!permanent.isSpell && !permanent.abilitySourceId) _reachZoneCards(done, permanent, oracle);
   return done;
 }
 /* [END: PARSE] */

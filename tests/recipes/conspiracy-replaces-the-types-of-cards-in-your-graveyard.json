@@ -1,0 +1,37 @@
+{
+ "name": "Llanowar Elves in the graveyard is no Elf card under Conspiracy (Goblin)",
+ "notes": "\"Creatures you control are the chosen type. The same is true for … creature cards you own that aren't on the battlefield.\"",
+ "steps": [
+  {
+   "add": "Conspiracy",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@a",
+    "Goblin"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Llanowar Elves"
+   ]
+  },
+  {
+   "add": "Abomination of Llanowar",
+   "as": "k"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Abomination of Llanowar",
+   "final": {
+    "power": 0,
+    "toughness": 0
+   }
+  }
+ ]
+}

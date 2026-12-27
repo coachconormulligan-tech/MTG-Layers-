@@ -1,0 +1,88 @@
+{
+ "name": "Ashes of the Fallen (Elf) makes Grizzly Bears in the graveyard an Elf card; Arcane Adaptation under Song of the Dryads makes nothing of it",
+ "notes": "What a permanent makes of cards in a graveyard is read off the board, its own losses included.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Ashes of the Fallen",
+   "as": "f"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@f",
+    "Elf"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Grizzly Bears"
+   ]
+  },
+  {
+   "add": "Abomination of Llanowar",
+   "as": "k"
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "e",
+   "controller": "p2"
+  },
+  {
+   "add": "Arcane Adaptation",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@b",
+    "Elf"
+   ]
+  },
+  {
+   "add": "Song of the Dryads",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "add": "Drove of Elves",
+   "as": "d",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p2",
+    "card:Hill Giant"
+   ]
+  },
+  {
+   "add": "Shaman of the Pack",
+   "as": "z",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Abomination of Llanowar",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

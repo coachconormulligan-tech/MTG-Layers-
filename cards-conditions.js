@@ -347,7 +347,7 @@ const BOARD_CONDITION_PARSERS = [
     if (!test) return null;
     return () => {
       const cards = (Battlefield.exile || []).filter(e => e.exiledWithId === selfId);
-      return test(m[2] ? new Set(cards.filter(e => !e.isFaceDown).flatMap(e => parseTypeLine(_zoneCardFront(e.card).type_line || '').types)).size : cards.length);
+      return test(m[2] ? new Set(cards.filter(e => !e.isFaceDown).flatMap(e => _zoneTypes(_cardAsThere(e.card, e.owner, 'exile')).types)).size : cards.length);
     };
   },
 

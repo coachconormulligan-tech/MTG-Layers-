@@ -1,0 +1,725 @@
+{
+ "name": "Llanowar Elves in the graveyard is no Elf card under Conspiracy (Goblin)",
+ "notes": "\"Creatures you control are the chosen type. The same is true for … creature cards you own that aren't on the battlefield.\"",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Conspiracy",
+    "as": "a"
+   },
+   {
+    "call": [
+     "setChosenCreatureType",
+     "@a",
+     "Goblin"
+    ]
+   },
+   {
+    "call": [
+     "addToGraveyard",
+     "p1",
+     "card:Llanowar Elves"
+    ]
+   },
+   {
+    "add": "Abomination of Llanowar",
+    "as": "k"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Abomination of Llanowar",
+   "final": {
+    "power": 0,
+    "toughness": 0
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "8bbdb402-0e22-4f83-987a-9d0268a82f10",
+     "oracle_id": "775d284d-0884-4ae3-a1b5-2b2a50a895b4",
+     "multiverse_ids": [
+      108914
+     ],
+     "resource_id": "0134CFFCD6E9BC243AF08BABBB4B13F02002FAF4CE86290C7E84943145791C46",
+     "mtgo_id": 26131,
+     "mtgo_foil_id": 26132,
+     "tcgplayer_id": 14572,
+     "cardmarket_id": 14073,
+     "name": "Conspiracy",
+     "lang": "en",
+     "released_at": "2006-10-06",
+     "uri": "https://api.scryfall.com/cards/8bbdb402-0e22-4f83-987a-9d0268a82f10",
+     "scryfall_uri": "https://scryfall.com/card/tsb/39/conspiracy?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:47:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.jpg?1783943277",
+      "normal": "https://cards.scryfall.io/normal/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.jpg?1783943277",
+      "large": "https://cards.scryfall.io/large/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.jpg?1783943277",
+      "png": "https://cards.scryfall.io/png/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.png?1783943277",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.jpg?1783943277",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.jpg?1783943277",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.webp?1783943277",
+      "grid": "https://cards.scryfall.io/grid/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.webp?1783943277",
+      "display": "https://cards.scryfall.io/display/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.webp?1783943277",
+      "art": "https://cards.scryfall.io/art/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.webp?1783943277",
+      "crop": "https://cards.scryfall.io/crop/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.webp?1783943277",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/b/8bbdb402-0e22-4f83-987a-9d0268a82f10.jpg?1783943277"
+     },
+     "mana_cost": "{3}{B}{B}",
+     "cmc": 5,
+     "type_line": "Enchantment",
+     "oracle_text": "As this enchantment enters, choose a creature type.\nCreatures you control are the chosen type. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "6519be58-b8cb-4cd7-9f5b-4db23364715b",
+     "set": "tsb",
+     "set_name": "Time Spiral Timeshifted",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/6519be58-b8cb-4cd7-9f5b-4db23364715b",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atsb&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tsb?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/8bbdb402-0e22-4f83-987a-9d0268a82f10/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A775d284d-0884-4ae3-a1b5-2b2a50a895b4&unique=prints",
+     "collector_number": "39",
+     "digital": false,
+     "rarity": "special",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jeff Easley",
+     "artist_ids": [
+      "da17055e-693c-461a-b132-67dd88b42ca6"
+     ],
+     "illustration_id": "89b682d4-50d1-4d96-af2e-6d0f10765a2a",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 5552,
+     "penny_rank": 15837,
+     "prices": {
+      "usd": "2.69",
+      "usd_foil": "5.83",
+      "usd_etched": null,
+      "eur": "1.03",
+      "eur_foil": "2.37",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=108914&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DConspiracy",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DConspiracy",
+      "edhrec": "https://edhrec.com/route/?cc=Conspiracy"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F14572%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=14073&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/26131?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": "Goblin",
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "4b68bc46-5591-44dd-becc-eca154066925",
+     "oracle_id": "5146ba3f-2c5f-4a86-95d7-a34ce1e842b0",
+     "multiverse_ids": [
+      508371
+     ],
+     "mtgo_id": 88067,
+     "tcgplayer_id": 231188,
+     "cardmarket_id": 535403,
+     "name": "Abomination of Llanowar",
+     "lang": "en",
+     "released_at": "2021-02-05",
+     "uri": "https://api.scryfall.com/cards/4b68bc46-5591-44dd-becc-eca154066925",
+     "scryfall_uri": "https://scryfall.com/card/khc/81/abomination-of-llanowar?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:38:27Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.jpg?1783928307",
+      "normal": "https://cards.scryfall.io/normal/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.jpg?1783928307",
+      "large": "https://cards.scryfall.io/large/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.jpg?1783928307",
+      "png": "https://cards.scryfall.io/png/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.png?1783928307",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.jpg?1783928307",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.jpg?1783928307",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.webp?1783928307",
+      "grid": "https://cards.scryfall.io/grid/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.webp?1783928307",
+      "display": "https://cards.scryfall.io/display/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.webp?1783928307",
+      "art": "https://cards.scryfall.io/art/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.webp?1783928307",
+      "crop": "https://cards.scryfall.io/crop/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.webp?1783928307",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/b/4b68bc46-5591-44dd-becc-eca154066925.jpg?1783928307"
+     },
+     "mana_cost": "{1}{B}{G}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Elf Horror",
+     "oracle_text": "Vigilance; menace (This creature can't be blocked except by two or more creatures.)\nAbomination of Llanowar's power and toughness are each equal to the number of Elves you control plus the number of Elf cards in your graveyard.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "B",
+      "G"
+     ],
+     "color_identity": [
+      "B",
+      "G"
+     ],
+     "keywords": [
+      "Vigilance",
+      "Menace"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "d532ef25-e52b-4276-941a-3a1c095544b0",
+     "set": "khc",
+     "set_name": "Kaldheim Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/d532ef25-e52b-4276-941a-3a1c095544b0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/khc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4b68bc46-5591-44dd-becc-eca154066925/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5146ba3f-2c5f-4a86-95d7-a34ce1e842b0&unique=prints",
+     "collector_number": "81",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"Run!\" screamed its living mouths. \"Come!\" cried its dead ones.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Vincent Proce",
+     "artist_ids": [
+      "d82b1138-76d3-49f7-9d8c-bc2e2d3e0b0a"
+     ],
+     "illustration_id": "4af5325b-c0bf-427c-a06e-97238316fa7d",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 5026,
+     "prices": {
+      "usd": "1.56",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.29",
+      "eur_foil": null,
+      "tix": "0.05"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=508371&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAbomination%2Bof%2BLlanowar",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAbomination%2Bof%2BLlanowar",
+      "edhrec": "https://edhrec.com/route/?cc=Abomination+of+Llanowar"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F231188%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=535403&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/88067?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 1,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [
+     {
+      "object": "card",
+      "id": "6a0b230b-d391-4998-a3f7-7b158a0ec2cd",
+      "oracle_id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+      "multiverse_ids": [
+       679969
+      ],
+      "resource_id": "D00B4F842FCC6E2C5B34FAF2DE521F86415C7AF9BEB889551FB9EA7DE606822F",
+      "mtgo_id": 133480,
+      "arena_id": 93940,
+      "tcgplayer_id": 557921,
+      "cardmarket_id": 795132,
+      "name": "Llanowar Elves",
+      "lang": "en",
+      "released_at": "2024-11-15",
+      "uri": "https://api.scryfall.com/cards/6a0b230b-d391-4998-a3f7-7b158a0ec2cd",
+      "scryfall_uri": "https://scryfall.com/card/fdn/227/llanowar-elves?utm_source=api",
+      "layout": "normal",
+      "highres_image": true,
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T02:17:37Z",
+      "image_uris": {
+       "small": "https://cards.scryfall.io/small/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+       "normal": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+       "large": "https://cards.scryfall.io/large/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+       "png": "https://cards.scryfall.io/png/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.png?1783909057",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057",
+       "thumb": "https://cards.scryfall.io/thumb/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+       "grid": "https://cards.scryfall.io/grid/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+       "display": "https://cards.scryfall.io/display/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+       "art": "https://cards.scryfall.io/art/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+       "crop": "https://cards.scryfall.io/crop/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.webp?1783909057",
+       "jpeg": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"
+      },
+      "mana_cost": "{G}",
+      "cmc": 1,
+      "type_line": "Creature — Elf Druid",
+      "oracle_text": "{T}: Add {G}.",
+      "power": "1",
+      "toughness": "1",
+      "colors": [
+       "G"
+      ],
+      "color_identity": [
+       "G"
+      ],
+      "keywords": [],
+      "produced_mana": [
+       "G"
+      ],
+      "all_parts": [
+       {
+        "object": "related_card",
+        "id": "11bd6cef-f887-4b07-a957-4c53cb3c9c87",
+        "component": "combo_piece",
+        "name": "Llanowar Elves",
+        "type_line": "Creature — Elf Druid",
+        "uri": "https://api.scryfall.com/cards/11bd6cef-f887-4b07-a957-4c53cb3c9c87"
+       },
+       {
+        "object": "related_card",
+        "id": "8ef95e7a-9f07-41f8-908b-2df93e03d391",
+        "component": "combo_piece",
+        "name": "Marwyn's Kindred",
+        "type_line": "Sorcery",
+        "uri": "https://api.scryfall.com/cards/8ef95e7a-9f07-41f8-908b-2df93e03d391"
+       }
+      ],
+      "legalities": {
+       "standard": "legal",
+       "future": "legal",
+       "historic": "legal",
+       "timeless": "legal",
+       "gladiator": "legal",
+       "pioneer": "legal",
+       "modern": "legal",
+       "legacy": "legal",
+       "pauper": "legal",
+       "vintage": "legal",
+       "penny": "not_legal",
+       "commander": "legal",
+       "oathbreaker": "legal",
+       "standardbrawl": "legal",
+       "brawl": "legal",
+       "competitivebrawl": "legal",
+       "alchemy": "legal",
+       "paupercommander": "legal",
+       "duel": "legal",
+       "oldschool": "not_legal",
+       "premodern": "legal",
+       "predh": "legal",
+       "tlr": "legal"
+      },
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "reserved": false,
+      "game_changer": false,
+      "foil": true,
+      "nonfoil": true,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "oversized": false,
+      "promo": false,
+      "reprint": true,
+      "variation": false,
+      "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "set": "fdn",
+      "set_name": "Foundations",
+      "set_type": "core",
+      "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+      "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+      "rulings_uri": "https://api.scryfall.com/cards/6a0b230b-d391-4998-a3f7-7b158a0ec2cd/rulings",
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A68954295-54e3-4303-a6bc-fc4547a4e3a3&unique=prints",
+      "collector_number": "227",
+      "digital": false,
+      "rarity": "common",
+      "flavor_text": "The elves of the Llanowar forest have defended it for generations. It is their sacred duty to keep outside influences from corrupting their ancestral home.",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "artist": "Kev Walker",
+      "artist_ids": [
+       "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+      ],
+      "illustration_id": "96ffb0f9-113f-4fff-a45f-69cbb8d60890",
+      "border_color": "black",
+      "frame": "2015",
+      "full_art": false,
+      "textless": false,
+      "booster": true,
+      "story_spotlight": false,
+      "promo_types": [
+       "beginnerbox",
+       "startercollection"
+      ],
+      "edhrec_rank": 54,
+      "penny_rank": 285,
+      "preview": {
+       "source": "Wizards of the Coast",
+       "source_uri": "https://twitter.com/wizards_magic/status/1806644973263302981",
+       "previewed_at": "2024-06-28"
+      },
+      "prices": {
+       "usd": "0.34",
+       "usd_foil": "0.80",
+       "usd_etched": null,
+       "eur": "0.27",
+       "eur_foil": "0.52",
+       "tix": "0.03"
+      },
+      "related_uris": {
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=679969&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLlanowar%2BElves",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLlanowar%2BElves",
+       "edhrec": "https://edhrec.com/route/?cc=Llanowar+Elves"
+      },
+      "purchase_uris": {
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F557921%3Fpage%3D1",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=795132&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "cardhoarder": "https://www.cardhoarder.com/cards/133480?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+      }
+     }
+    ],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Conspiracy",
+    "final": {
+     "name": "Conspiracy",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "As this enchantment enters, choose a creature type.",
+      "Creatures you control are the chosen type. The same is true for creature spells you control and creature cards you own that aren't on the battlefield."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Abomination of Llanowar",
+    "final": {
+     "name": "Abomination of Llanowar",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Goblin"
+     ],
+     "power": 0,
+     "toughness": 0,
+     "colors": [
+      "B",
+      "G"
+     ],
+     "abilities": [
+      "Vigilance; menace",
+      "this card's power and toughness are each equal to the number of Elves you control plus the number of Elf cards in your graveyard."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Conspiracy"
+     ],
+     "7a": [
+      "Abomination of Llanowar"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Conspiracy"
+   ],
+   "7a": [
+    "Abomination of Llanowar"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Conspiracy",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "global",
+    "params": {
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "creature",
+     "subtypes": [
+      "Goblin"
+     ]
+    }
+   },
+   {
+    "source": "Abomination of Llanowar",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "Elves you control plus the number of Elf cards in your graveyard",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   }
+  ]
+ }
+}

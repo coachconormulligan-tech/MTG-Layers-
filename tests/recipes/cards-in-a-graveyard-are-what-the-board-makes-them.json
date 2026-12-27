@@ -1,0 +1,110 @@
+{
+ "name": "Salvage Slasher, Tarmogoyf, Trazyn, Thranduil, Ramunap Hydra and Abomination of Llanowar count cards in the graveyard as Biotransference, Encroaching Mycosynth, Dune Chanter and Arcane Adaptation make them",
+ "notes": "A count of cards in a graveyard takes each as it is there: an artifact card, a Desert card, an Elf card (CR 604.3, 611.3).",
+ "steps": [
+  {
+   "add": "Biotransference",
+   "as": "a"
+  },
+  {
+   "add": "Dune Chanter",
+   "as": "d"
+  },
+  {
+   "add": "Arcane Adaptation",
+   "as": "e"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@e",
+    "Elf"
+   ]
+  },
+  {
+   "add": "Salvage Slasher",
+   "as": "s"
+  },
+  {
+   "add": "Tarmogoyf",
+   "as": "t"
+  },
+  {
+   "add": "Trazyn the Infinite",
+   "as": "z"
+  },
+  {
+   "add": "Ramunap Hydra",
+   "as": "r"
+  },
+  {
+   "add": "Abomination of Llanowar",
+   "as": "k"
+  },
+  {
+   "add": "Thranduil, the Elvenking",
+   "as": "q"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Fauna Shaman"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Salvage Slasher",
+   "final": {
+    "power": 2
+   }
+  },
+  {
+   "perm": "Tarmogoyf",
+   "final": {
+    "power": 3,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Trazyn the Infinite",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{G}, {T}, Discard a creature card: Search your library for a creature card, reveal it, put it into your hand, then shuffle."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Ramunap Hydra",
+   "final": {
+    "power": 4
+   }
+  },
+  {
+   "perm": "Abomination of Llanowar",
+   "final": {
+    "power": 8
+   }
+  },
+  {
+   "perm": "Thranduil, the Elvenking",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "{G}, {T}, Discard a creature card: Search your library for a creature card, reveal it, put it into your hand, then shuffle."
+     ]
+    }
+   }
+  }
+ ]
+}

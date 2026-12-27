@@ -764,10 +764,12 @@ function computeZoneCardState(card, zone, ownerId) {
   const z = zone || 'graveyard';
   const cv = Battlefield._cacheVersion || 0;
   // (The switch is in the key: clear() restarts _cacheVersion, so an undo of it repeats a key.)
-  const key = cv + '|' + (card && card.name) + '|' + z + '|' + (ownerId || '') + '|' + (TypeCatalog._silverOn() ? 's' : '') +
+  const key = cv + '|' + _zoneEvalDepth + '|' + (card && card.name) + '|' + z + '|' + (ownerId || '') + '|' + (TypeCatalog._silverOn() ? 's' : '') +
     ((card && card.stickers && card.stickers.length) ? '|' + JSON.stringify(card.stickers) : '');
   if (_zoneStateMemo.has(key)) return _zoneStateMemo.get(key);
   _zoneEvalDepth++;
+  // (Asked in the middle of the board's own evaluation, whose notes these are.)
+  const notes = [_realPermsByIdCache, _groupMemory, _attacksAsResolved];
   let result = null;
   try {
     const perm = createPermanent(card, 0);
@@ -787,11 +789,12 @@ function computeZoneCardState(card, zone, ownerId) {
     } catch (e) { selfEffects = []; }
     const realPerms = Battlefield.permanents ? Battlefield.permanents.filter(p => !p.isManualEffect) : [];
     const allEffects = Battlefield.effects ? Battlefield.effects : [];
-    result = evaluatePermanent(perm, [...realPerms, perm], [...allEffects, ...selfEffects], perm.id);
+    result = evaluatePermanent(perm, [...realPerms, perm], [...allEffects, ..._zoneTwins(allEffects), ...selfEffects], perm.id);
   } finally {
     _zoneEvalDepth--;
+    [_realPermsByIdCache, _groupMemory, _attacksAsResolved] = notes;
   }
-  if (_zoneStateMemo.size > 200) _zoneStateMemo.clear();
+  if (_zoneStateMemo.size > 400) _zoneStateMemo.clear();
   _zoneStateMemo.set(key, result);
   return result;
 }

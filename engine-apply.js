@@ -1298,20 +1298,19 @@ function applyEffect(state, effect, context) {
         for (const zoneCard of _gyCards) {
           // The top card of a library is its front face (CR 712.8a, 715.4).
           const card = _fromLibraryTop ? _zoneCardFront(zoneCard) : zoneCard;
+          const _gyIs = _zoneTypes(_cardAsThere(zoneCard, player.id, _fromLibraryTop ? 'library' : 'graveyard'));
           // "Creature card" is read from the card's state in the zone, so a card that is a creature
           // only off the battlefield (Grist, the Hunger Tide) counts.
-          const _gyTypeLine = card.type_line || card.typeLine || '';
           if (_gyCardType === 'Creature') {
-            if (!_isCreatureCardInZone(card, 'graveyard')) continue;
-          } else if (_gyCardType && !new RegExp('\\b' + _gyCardType + '\\b', 'i').test(_gyTypeLine.split('—')[0])) {
+            if (!_gyIs.types.includes('Creature') && !_isCreatureCardInZone(card, 'graveyard')) continue;
+          } else if (_gyCardType && ![..._gyIs.supertypes, ..._gyIs.types].some(t => t.toLowerCase() === _gyCardType.toLowerCase())) {
             continue;
           }
-          if (_gyCardTypes && !_zoneCardIs(card, _gyCardTypes.join(' or '), _fromLibraryTop ? 'library' : 'graveyard')) continue;
-          if (_gyCardSubtype && !new RegExp('\\b' + _gyCardSubtype + '\\b', 'i').test(_gyTypeLine.split('—')[1] || '') &&
-              !_zoneCardSubtypes(card, []).some(s => s.toLowerCase() === _gyCardSubtype.toLowerCase())) continue;   // a changeling
+          if (_gyCardTypes && !_zoneCardIs({ ...card, _types: _gyIs }, _gyCardTypes.join(' or '), _fromLibraryTop ? 'library' : 'graveyard')) continue;
+          if (_gyCardSubtype && !_zoneCardSubtypes(card, _gyIs.subtypes).some(s => s.toLowerCase() === _gyCardSubtype.toLowerCase())) continue;   // a changeling
           // CR 305.6: a basic land type carries its mana ability even with no rules text.
           if (_gyCardType === 'Land') {
-            for (const sub of (_gyTypeLine.split('—')[1] || '').trim().split(/\s+/)) {
+            for (const sub of _gyIs.subtypes) {
               if (!BASIC_LAND_MANA[sub]) continue;
               _grantAbility(state, BASIC_LAND_MANA[sub], changes, `Gained activated ability from "${card.name}" (${_zoneLabel}): "${BASIC_LAND_MANA[sub]}"`, effect);
             }
@@ -1349,7 +1348,7 @@ function applyEffect(state, effect, context) {
         // so Grist, the Hunger Tide counts; "land cards exiled with…" (Steward of the Harvest)
         // reads the printed type line.
         if (P.requireCreature && !_isCreatureCardInZone(card, 'exile')) continue;
-        if (P.requireCardType && !(card.type_line || card.typeLine || '').toLowerCase().includes(P.requireCardType.toLowerCase())) continue;
+        if (P.requireCardType && !_zoneTypes(_cardAsThere(card, entry.owner, 'exile')).types.some(t => t.toLowerCase() === P.requireCardType.toLowerCase())) continue;
         for (const [ab, below] of _abilityEntries(_zoneAbilityLines(card).map(l => _renameSelf(l, card.name)))) {
           if (/^enchant\s/i.test(ab)) continue;
           const isTriggered = /^(?:when(?:ever)?|at)\b/i.test(ab);

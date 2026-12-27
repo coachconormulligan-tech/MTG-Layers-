@@ -47,6 +47,39 @@ function parseZoneKeywords(oracle, permanent, push, skip, condition) {
   }
 }
 
+/* What a static ability gives permanents and cards that are not on the battlefield alike: "Creatures you control are artifacts in addition to their
+   other types. The same is true for … creature cards you own that aren't on the battlefield." (Biotransference, Conspiracy; Celestial Dawn's white),
+   "Lands you control and land cards you own that aren't on the battlefield are Deserts …" (Dune Chanter). Each effect of that line keeps those
+   cards as `_alsoZoneCards`, and has a twin for them while such a card is evaluated (_zoneTwins). "Each creature card in your graveyard has the Elf creature type …" (Ashes of the Fallen) and "creature cards you own in any
+   zone other than the battlefield or the stack get +3/+3" (The Muckslinger Gang) reach such cards alone. */
+const _ALSO_ZONE_CARDS_RE = /\b((?:non)?[a-z]+(?: [a-z]+)?) cards you own that aren't on the battlefield(?: are\b|\.|$)/i;
+const _zoneTwins = (effects) => effects.filter(e => e._alsoZoneCards)
+  .map(e => ({ ...e, id: `${e.id}_zone`, ...(e.abilityGroupId ? { abilityGroupId: `${e.abilityGroupId}_zone` } : {}), ...e._alsoZoneCards }));
+function _reachZoneCards(effects, permanent, oracle) {
+  const lines = oracle.split('\n');
+  const reach = (words, zones) => ({ appliesToNonBattlefieldZones: true, nonBattlefieldZones: zones, zoneCardsOnly: true, scope: 'global', selfTarget: false, affectsSelf: false,
+    appliesTo: () => true, zoneCards: { words: words.toLowerCase().replace(/^and /, '') + ' card', clause: '', pick: false } });
+  const outside = ['graveyard', 'exile', 'commander', 'library', 'hand'];
+  lines.forEach((line, li) => {
+    const also = line.match(_ALSO_ZONE_CARDS_RE);
+    if (also && !/\bcards? you own that aren't on the battlefield have\b/i.test(line)) {
+      for (const e of effects) {
+        if (!['4', '5'].includes(e.layer) || e.scope !== 'global' || e.zoneCardsOnly || (e._line !== undefined && lines.length > 1 && e._line !== li)) continue;
+        e._alsoZoneCards = reach(also[1], outside);
+      }
+    }
+    const own = line.match(/^Each ([a-z ]+?) card in your graveyard has (?:the )?(.+?)(?: creature type)? in addition to its other types\.?$/i);
+    const pt = !own && line.match(/\b([a-z]+) cards you own in any zone other than the battlefield or the stack get ([+-]\d+)\/([+-]\d+)/i);
+    if (!own && !pt) return;
+    const type = own && TypeCatalog.creatureTypeNamed(own[2], TypeCatalog.everyCreatureType());
+    if (own && !type) return;
+    effects.push({ id: `${permanent.id}_zone_${li}`, layer: own ? '4' : '7c', type: own ? EFFECT_TYPE.ADD_TYPE : EFFECT_TYPE.MODIFY_PT,
+      params: own ? { types: [], subtypes: [type], supertypes: [] } : { power: +pt[2], toughness: +pt[3] },
+      sourceId: permanent.id, sourceName: permanent.name, timestamp: permanent.timestamp, ownerId: permanent.owner, desc: line.trim(), _line: li,
+      ...reach((own || pt)[1], own ? ['graveyard'] : outside) });
+  });
+}
+
 /* Whether a card outside the battlefield is one the sentence means. */
 function _zoneCardFits(card, ownerId, spec, effect, state) {
   const entry = { card: _zoneCardFront(card), raw: card, owner: ownerId };

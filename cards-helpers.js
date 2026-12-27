@@ -857,7 +857,7 @@ function _lockFireTimeBasePT(text, states, sourceId) {
       const own = desc.trim().match(/^(\w+) cards in your graveyard$/i);
       if (n == null && own) {
         const me = (Battlefield.players || []).find(pl => pl.id === (src.controller || 'player_0'));
-        n = ((me && me.graveyard) || []).filter(c => _zoneCardMatchesQualifier(c, own[1])).length;
+        n = ((me && me.graveyard) || []).filter(c => _zoneCardMatchesQualifier(_cardAsThere(c, me.id, 'graveyard'), own[1])).length;
       } else if (n == null && /^\w+ (?:you control|on the battlefield)$/i.test(desc.trim())) {
         n = _computeCountClause(desc, states, src);
       }

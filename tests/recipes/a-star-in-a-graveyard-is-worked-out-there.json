@@ -1,0 +1,39 @@
+{
+ "name": "Coram, the Undertaker with Tarmogoyf in a graveyard is 2/5; with The Muckslinger Gang a Grizzly Bears card there has power 5",
+ "notes": "A card's own defining ability works in every zone (CR 604.3, 208.2a), as does +3/+3 for creature cards you own in any zone.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Coram, the Undertaker",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Tarmogoyf"
+   ]
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "p1",
+    "card:Forest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Coram, the Undertaker",
+   "final": {
+    "power": 2,
+    "toughness": 5
+   }
+  }
+ ]
+}
