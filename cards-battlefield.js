@@ -764,7 +764,15 @@ const Battlefield = {
     // "If this creature is a Warrior, put a flying counter on it and it becomes a Spirit Warrior Angel …" (Ascendant Spirit): the counter is
     // the player's to place, and its words are no part of the subject of "becomes".
     parsedEffectText = _dropJoinedAction(parsedEffectText);
-    parsedEffectText = parsedEffectText.replace(/^if\s+this\s+(land|permanent|creature|artifact|enchantment|card|token|vehicle|equipment)\s+[^,]+,\s*it\s+(?=(?:becomes?|gets?|gains?|loses?|has)\b)/i, 'This $1 ');
+    // Read once, as the ability resolves (CR 608.2c): "If this creature is a Warrior, it becomes a … 8/8" (Figure of Destiny) does nothing to one that
+    // is none. (A save has the text without it; a trigger's "if" has been read before it was fired: triggerIf.)
+    // (_ownIfsMet: the sweep and the audit fire each ability alone and ask what it does when it is so.)
+    if (kind === 'activated' && !opts.saved && !this._ownIfsMet && /^if\s+this\s+\w+(?:'s)?\s+[^,]+,\s*(?:it|he|she)\s+(?:becomes?|gets?|gains?|loses?|has)\b/i.test(parsedEffectText)) {
+      const now = triggerIf(sourcePermId, 'When this creature enters, ' + parsedEffectText, firedAtStates || this.getAllFinalStates());
+      if (now && now.holds === null) pseudoPerm._askedIf = now.words;
+      if (now && now.holds === false) { pseudoPerm._unmetIf = now.words; parsedEffectText = ''; }
+    }
+    parsedEffectText = parsedEffectText.replace(/^if\s+this\s+(land|permanent|creature|artifact|enchantment|card|token|vehicle|equipment)(?:'s)?\s+[^,]+,\s*it\s+(?=(?:becomes?|gets?|gains?|loses?|has)\b)/i, 'This $1 ');
     // A target named only in that condition is still what "it" means afterwards (A Killer Among Us).
     {
       const _ifClause = parsedEffectText.match(/^if\s+[^,]+,\s*/i);
@@ -1256,7 +1264,7 @@ const Battlefield = {
     pseudoPerm._chosenPlayerAtFire = savedFlags.chosenPlayerAtFire || _chosenPlayerOf(sourcePermId) ||
       (/\bthe active player controls\b/i.test(parsedEffectText) && _activePlayerFor(kind === 'trigger' ? fullText : '', pseudoPerm.controller || pseudoPerm.owner)) || undefined;
     // "When this creature enters, if it was kicked, …" (CR 603.4): what the board does not show is asked, starting at No (parseCardEffects).
-    if (opts.saved) pseudoPerm._askedIf = savedFlags.askedIf || undefined;
+    if (opts.saved) { pseudoPerm._askedIf = savedFlags.askedIf || undefined; pseudoPerm._unmetIf = savedFlags.unmetIf || undefined; }
     else if (kind === 'trigger') {
       const cond = triggerIf(sourcePermId, fullText, firedAtStates || this.getAllFinalStates());
       if (cond && cond.holds === null) pseudoPerm._askedIf = cond.words;
@@ -5337,7 +5345,7 @@ const Battlefield = {
         onePickPerPlayer: p._onePickPerPlayer || undefined,
         excludeAbilitySource: p._excludeAbilitySource || undefined,
         selfTriggerPinned: p._selfTriggerPinned || undefined,
-        askedIf: p._askedIf || undefined,
+        askedIf: p._askedIf || undefined, unmetIf: p._unmetIf || undefined,
         xValue: p.hasXValue ? (p.xValue ?? null) : null,
         hasXValue: !!p.hasXValue,
         cdaUserValue: p.cdaUserValue ?? null,
@@ -5681,7 +5689,7 @@ const Battlefield = {
       } else {
         if (!srcId) continue;
         pseudo = this._addAbilityPseudo(srcId, f.abilityIndex, f.effectText, f.fullText, f.kind, states, f.guessedTargetSubjects || null,
-          { forPlayerId: f.forPlayerId || null, controller: f.controller || null, chapter: f.chapterOf ? f.chapterOf.chapter : 0, sagaName: f.chapterOf ? f.chapterOf.name : null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, onePickPerPlayer: !!f.onePickPerPlayer, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
+          { forPlayerId: f.forPlayerId || null, controller: f.controller || null, chapter: f.chapterOf ? f.chapterOf.chapter : 0, sagaName: f.chapterOf ? f.chapterOf.name : null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, onePickPerPlayer: !!f.onePickPerPlayer, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, unmetIf: f.unmetIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
         // Re-inject exchange-text / exchange-control effects (no-op for other text).
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).

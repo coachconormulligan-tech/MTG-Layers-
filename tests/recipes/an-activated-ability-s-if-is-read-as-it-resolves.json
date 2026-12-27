@@ -1,0 +1,131 @@
+{
+ "name": "Figure of Destiny's last ability alone does nothing, nor Kellan's, Nog's and Great Hall's when their \"if\" is not so",
+ "notes": "\"If this creature is a Warrior, it becomes …\" is checked as the ability resolves (CR 608.2c; ruling on Figure of Destiny). Great Hall of the Biblioplex and Iron Man Armor activated twice are creatures the second time.",
+ "steps": [
+  {
+   "add": "Figure of Destiny",
+   "as": "a"
+  },
+  {
+   "fire": "@a",
+   "activated": 2,
+   "as": "x"
+  },
+  {
+   "add": "Figure of Fable",
+   "as": "b"
+  },
+  {
+   "fire": "@b",
+   "activated": 0,
+   "as": "y"
+  },
+  {
+   "fire": "@b",
+   "activated": 2,
+   "as": "z"
+  },
+  {
+   "fire": "@b",
+   "activated": 1,
+   "as": "w"
+  },
+  {
+   "add": "Kellan, Planar Trailblazer",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "activated": 1,
+   "as": "k1"
+  },
+  {
+   "add": "Nog, Ambitious Cadet",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "activated": 2,
+   "as": "n1"
+  },
+  {
+   "add": "Great Hall of the Biblioplex",
+   "as": "h"
+  },
+  {
+   "fire": "@h",
+   "activated": 2,
+   "as": "h1"
+  },
+  {
+   "fire": "@h",
+   "activated": 2,
+   "as": "h2"
+  },
+  {
+   "add": "Iron Man Armor",
+   "as": "i"
+  },
+  {
+   "fire": "@i",
+   "activated": 2,
+   "as": "i1"
+  },
+  {
+   "fire": "@i",
+   "activated": 2,
+   "as": "i2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Figure of Destiny",
+   "final": {
+    "power": 1,
+    "toughness": 1,
+    "subtypes": [
+     "Kithkin"
+    ]
+   }
+  },
+  {
+   "perm": "Figure of Fable",
+   "final": {
+    "power": 4,
+    "toughness": 5,
+    "subtypes": [
+     "Kithkin",
+     "Soldier"
+    ]
+   }
+  },
+  {
+   "perm": "Kellan, Planar Trailblazer",
+   "final": {
+    "power": 2,
+    "toughness": 1,
+    "subtypes": [
+     "Human",
+     "Faerie",
+     "Scout"
+    ]
+   }
+  },
+  {
+   "perm": "Nog, Ambitious Cadet",
+   "final": {
+    "subtypes": [
+     "Ferengi",
+     "Rogue"
+    ]
+   }
+  },
+  {
+   "perm": "Iron Man Armor",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

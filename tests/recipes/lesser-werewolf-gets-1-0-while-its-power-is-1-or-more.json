@@ -1,0 +1,34 @@
+{
+ "name": "Lesser Werewolf gets -1/-0 twice and no third time",
+ "notes": "\"If this creature's power is 1 or more, it gets -1/-0 until end of turn\": its power is 0 as the third resolves.",
+ "steps": [
+  {
+   "add": "Lesser Werewolf",
+   "as": "a"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "y"
+  },
+  {
+   "fire": "@a",
+   "activated": 0,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Lesser Werewolf",
+   "final": {
+    "power": 0,
+    "toughness": 4
+   }
+  }
+ ]
+}

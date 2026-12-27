@@ -234,6 +234,8 @@ function _manualTapNoteHtml(p) {
     else if (costVerb) note = `${cap(costVerb)} what this ${what} costs by hand.`;
     else if (effectTaps) note = `Tap or untap what this ${what} names by hand.`;
   }
+  // "If this creature is a Warrior, it becomes …" of one that was none as the ability resolved.
+  if (p._unmetIf) note = `Nothing happens: it does this only if ${_replaceYouControl(p._unmetIf, p.abilitySourceId)}.`;
   const exchange = Battlefield.exchangeNote(p.id);
   if (exchange) note = `${exchange}${note ? ' ' + note : ''}`;
   // A {Q} cost of a source that can't become untapped (_payTapCost).

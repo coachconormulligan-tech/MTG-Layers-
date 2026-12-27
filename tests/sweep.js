@@ -660,7 +660,7 @@ function resetBoard() {
   Battlefield.clear();
   // Abilities are fired without tapping their source for a {T} / {Q} cost (_payTapCost):
   // the sweep reads what the text does, not its cost, and a tapped source would change what its other abilities do.
-  Battlefield._noTapCosts = true;
+  Battlefield._noTapCosts = Battlefield._ownIfsMet = true;
   // Nor is a "for as long as …" duration recorded as begun or over (cards-durations.js): its condition is set up after the ability is fired.
   Battlefield._noDurationEnds = true;
   Battlefield.exile = [];

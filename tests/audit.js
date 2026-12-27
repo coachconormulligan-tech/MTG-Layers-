@@ -59,7 +59,7 @@ function resetBattlefield() {
   Battlefield.clear();
   // Abilities are fired without tapping their source for a {T} / {Q} cost (_payTapCost):
   // the audit judges target lists, not costs, and a tapped source would change what its other abilities do.
-  Battlefield._noTapCosts = true;
+  Battlefield._noTapCosts = Battlefield._ownIfsMet = true;
   // For the same reason a "for as long as …" duration is read as it is now, not recorded as begun or over (cards-durations.js): the
   // source is tapped, or a counter placed, after the unit is fired. A save must keep the record, so --roundtrip keeps it.
   Battlefield._noDurationEnds = !ROUNDTRIP;
@@ -2571,7 +2571,7 @@ function roundTripUnit(u, id, opts) {
     const ts = me.timestamp;
     const data = JSON.parse(JSON.stringify(Battlefield.serialize()));
     Battlefield.restore(data);
-    Battlefield._noTapCosts = true;
+    Battlefield._noTapCosts = Battlefield._ownIfsMet = true;
     Battlefield._invalidate();
     const np = Battlefield.permanents.find(p => p.timestamp === ts && isPseudo(p) === wantPseudo && !!p.isDungeon === !!me.isDungeon && (!p.isEmblem || p.isDungeon));
     if (!np) u.findings.push({ check: 'roundtrip', code: 'rt-lost', diffs: [] });
