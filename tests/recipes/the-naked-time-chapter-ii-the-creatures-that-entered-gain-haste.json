@@ -1,0 +1,61 @@
+{
+ "name": "The Naked Time — chapter II: the creatures that enter after it gain haste",
+ "notes": "A chapter resolves once: creatures there before it did not enter \"this turn\" after it (CR 603.7). First locked in as a list of every creature you control.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "The Naked Time",
+   "as": "c"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore",
+    2
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "a",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": [
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "abilities": [
+     "Flying"
+    ]
+   }
+  }
+ ]
+}

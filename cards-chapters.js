@@ -13,6 +13,7 @@ function _chapterNumbersOf(line) {
   const m = String(line || '').trim().match(_CHAPTER_LINE_RE);
   return m ? m[1].split(',').map(s => ROMAN_MAP[s.trim()]).filter(Boolean) : [];
 }
+const _chapterWords = (numbers) => numbers.map(n => Object.keys(ROMAN_MAP).find(r => ROMAN_MAP[r] === n)).join(', ');
 const _chaptersOfEffect = (e) => (e.asLongAsCondition && Array.isArray(e.asLongAsCondition._chapter) ? e.asLongAsCondition._chapter : null);
 /* The line of a Saga's text that has this chapter. */
 function _chapterLine(sagaId, chapter) {
@@ -114,7 +115,7 @@ Object.assign(Battlefield, {
       if (!own.length) return;
       const rec = (saga._chapters || []).find(r => r.chapter === n) || this._chapterRecord(saga, n, ((saga.counterTimestamps || {}).lore) || saga.timestamp);
       const text = line.trim().replace(_CHAPTER_LINE_RE, '');
-      const row = this._addAbilityPseudo(saga.id, index, text, line, 'trigger', rec.states, null, { controller: rec.controller, chapter: n });
+      const row = this._addAbilityPseudo(saga.id, index, text, line, 'trigger', rec.states, undefined, { controller: rec.controller, chapter: n });
       if (!row) return;
       Object.assign(row, { timestamp: rec.timestamp, _chapterOf: { id: saga.id, chapter: n, name: row.name.replace(/ \(chapter \w+\)$/, '') } });
       row._firedAtPlayers = rec.players;
@@ -137,7 +138,15 @@ Object.assign(Battlefield, {
     const asked = (p) => [1, 2, 3, 4, 5, 6].map(n => ({ n, label: p['additionalCostLabel' + (n > 1 ? n : '')], paid: !!p['additionalCostPaid' + (n > 1 ? n : '')] })).filter(q => q.label);
     for (const q of asked(row)) if (asked(saga).some(s => s.paid && s.label === q.label)) this.setAdditionalCostPaid(row.id, true, q.n > 1 ? q.n : undefined);
     const to = this.effects.filter(e => e.sourceId === row.id && !_isMarkerOnly(e)), ts = to.map(e => e.timestamp);
-    _carryCopyPicks(from, to);
+    // (The row has this chapter's targets alone, so a lone one has no slot of its own there.)
+    const slots = [...new Set(from.filter(e => e._targetSlot !== undefined).map(e => e._targetSlot))].sort((a, b) => a - b);
+    _carryCopyPicks(from.map(e => (e._targetSlot === undefined ? e : { ...e, _targetSlot: slots.length > 1 && e._slotGroup === undefined ? slots.indexOf(e._targetSlot) : undefined })), to);
+    // (A picker for each of "up to two target creatures" on the Saga, one list on the chapter's own row: _slotEachChapter.)
+    const several = from.filter(e => e._slotGroup !== undefined );
+    if (several.length) {
+      const ids = [...new Map(several.map(e => [e._targetSlot, e.targetId])).values()].filter(Boolean);
+      for (const e of to) if (e.targetIds) e.targetIds = ids.slice(); else if (e.scope === 'targeted' && !e.selfTarget && ids[0]) e.targetId = ids[0];
+    }
     to.forEach((e, i) => { e.timestamp = ts[i]; });
   },
 

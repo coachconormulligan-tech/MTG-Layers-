@@ -457,6 +457,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   if (effect.isSpellEffect && permanent && !_cameBefore(permanent, effect) && !_groupIsLive(effect)) {
     return false;
   }
+  // ("Creatures you control that come to enter" of a Saga's chapter: after the chapter, not after the Saga.)
+  if (effect._chapterRec && permanent && effect.appliesTo && effect.appliesTo._liveGroup === 'later' && _cameBefore(permanent, effect)) return false;
 
   return true;
 }

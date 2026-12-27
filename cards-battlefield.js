@@ -264,6 +264,11 @@ const Battlefield = {
         }
         continue;
       }
+      const attachChapter = _attachChapterNumbers(ab);
+      if (attachChapter) {
+        result.push({ index: i, fullText: abilities[i].trim(), effectText: ab.trim().replace(/^[^\u2014]*\u2014\s*/, ''), triggerLimit: null, chapters: attachChapter });
+        continue;
+      }
       // Exert (Hooded Brawler, Themberchaud): "When you do, …" is a reflexive trigger (CR 603.12).
       const exertMatch = stripped.match(/^You may exert this (?:creature|card|permanent) as (?:it|he|she|they) attacks\.\s+When you do,\s*(.+)$/i);
       if (exertMatch) {
@@ -340,7 +345,13 @@ const Battlefield = {
     const renown = (abilities || []).map((a, index) => ({ index, fullText: a, m: _stripReminderText(a).trim().match(/^renown (\d+)\.?$/i) }))
       .filter(a => a.m).map(({ index, fullText, m }) => ({ index, fullText, triggerLimit: null, isRenown: true,
         effectText: `If this creature isn't renowned, put ${m[1]} +1/+1 counter${m[1] === '1' ? '' : 's'} on it and it becomes renowned.` }));
-    return this.extractTriggeredAbilities(abilities || []).filter(t => !t.chapters || lore >= Math.min(...t.chapters))
+    // ("III — Whenever an Elf you control attacks this turn, target creature …", Harald Unites the Elves: a delayed trigger, there once its chapter
+    // is. Not one that is a group's effect, on the board by itself: "II — Whenever a creature you control enters this turn, …" _laterCombatants.)
+    const there = (t) => {
+      const chapters = t.chapters || _chapterNumbersOf(t.fullText), said = String(t.fullText).replace(_CHAPTER_LINE_RE, '');
+      return !chapters.length || (lore >= Math.min(...chapters) && (t.chapters || _laterCombatants(said) === said));
+    };
+    return this.extractTriggeredAbilities(abilities || []).filter(there)
       .concat(renown).sort((a, b) => a.index - b.index);
   },
 
@@ -654,6 +665,8 @@ const Battlefield = {
     // convenience only: the ability does not target, flagged _nonTargetingSelection. A save replays the text as _THEN_IF_RE left it; a d20
     // result row is fired with its "10—19 | " label, which is not part of the effect.
     // (What an emblem has is no effect of the ability that gives it, and none of its words are to be rewritten: cards-emblems.js.)
+    // (A Saga's chapter has no condition whose words could be read as naming the source or another permanent.)
+    if (opts.chapter) fullText = '';
     let parsedEffectText = _dropGrantsElsewhere(_takeOutEmblems(effectText).text, fullText).replace(_D20_ROW_RE, '').replace(/\nIf (?:on resolution )?(?=[^,.\n]+,\s*[^.\n]*\b(?:gets?|gains?|has|have|becomes?|loses?)\b)/g, ' Then if ');
     // "Whenever this creature becomes blocked, each creature blocking it gets -1/-1" (Plague Wight; Bob the Claymore, "equipped creature"):
     // "it" is the creature the condition names, not the subject of "gets".
@@ -5770,6 +5783,10 @@ const Battlefield = {
       if (r.refPermId && idMap[r.refPermId]) this.setRefPerm(nsId, idMap[r.refPermId]);
       if (r.multiTarget) r.multiTarget.forEach((tid, i) => { if (idMap[tid]) this.setMultiTarget(nsId, i, idMap[tid]); });
       for (const [slot, tid] of Object.entries(r.slotTargets || {})) { if (idMap[tid]) this.setSlottedTarget(nsId, Number(slot), idMap[tid]); }
+      // (A Saga saved when its chapters shared one pick: _slotEachChapter.)
+      if (r.primaryTarget && idMap[r.primaryTarget] && !Object.keys(r.slotTargets || {}).length) for (const e of this.effects) {
+        if (e.sourceId === nsId && e.scope === 'targeted' && !e.selfTarget && !e.targetId && e._targetSlot !== undefined && _chaptersOfEffect(e)) e.targetId = idMap[r.primaryTarget];
+      }
       for (const [mi, tid] of Object.entries(r.modalTargets || {})) { if (idMap[tid]) this.setModalModeTarget(nsId, Number(mi), idMap[tid]); }
       for (const [mi, tids] of Object.entries(r.modalTargetIds || {})) (tids || []).forEach((tid, i) => { if (idMap[tid]) this.setModalModeTarget(nsId, Number(mi), idMap[tid], i); });
       // Player-level targets (player ids, not perm ids: no idMap). Idempotent for real perms (applied during the creation loop above); the only

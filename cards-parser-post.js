@@ -327,6 +327,41 @@ function _abilityHasApplied(applied, effect) {
   return !!lines && (effect._line === undefined || lines.has(undefined) || lines.has(effect._line));
 }
 
+/* Each chapter of a Saga has its own targets (CR 714.2c): "II — … target creature you control. It becomes a legendary Spider Hero", "III —
+   Target creature you control gains double strike" (Origin of Spider-Man) are two picks, and "It" is its own chapter's. A chapter of "up to
+   two target creatures" beside another chapter's target has a picker for each of the two (_slotGroup: not the same permanent twice). */
+function _slotEachChapter(effects) {
+  const mine = effects.filter(e => e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined && !e._attachMarker &&
+    e.asLongAsCondition && e.asLongAsCondition._chapter);
+  const lines = new Map();
+  for (const e of mine) {
+    const key = JSON.stringify(e.asLongAsCondition._chapter);
+    lines.set(key, [...(lines.get(key) || []), e]);
+  }
+  if (lines.size < 2) return;
+  const inOrder = [...lines].sort((a, b) => JSON.parse(a[0])[0] - JSON.parse(b[0])[0]).map(l => l[1]);
+  let next = 0;
+  for (const line of inOrder) {
+    const named = line.filter(e => !e._pronounTarget), own = named.length ? named : line;
+    const slots = [...new Set(own.map(e => e._targetSlot))].sort((a, b) => a - b), first = next;
+    for (const e of line) {
+      const k = Math.max(0, slots.indexOf(e._targetSlot));
+      const before = own.filter(x => (x._oraclePos || 0) <= (e._oraclePos || 0)).pop();
+      e._newSlot = first + (own.includes(e) ? k : Math.max(0, slots.indexOf((before || own[0])._targetSlot)));
+    }
+    for (const e of line) { e._targetSlot = e._newSlot; delete e._newSlot; }
+    next = first + slots.length;
+    const many = Math.max(1, ...line.map(e => e.maxTargets || 1));
+    if (many > 1 && slots.length === 1) {
+      for (const e of line) {
+        delete e.maxTargets; delete e.targetIds;
+        e._slotGroup = first;
+        for (let i = 1; i < many; i++) effects.push({ ...e, params: { ...e.params }, _targetSlot: first + i });
+      }
+      next = first + many;
+    }
+  }
+}
 function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, contentPos) {
   const _oracle = _nameSpellsPlayer(oracleText || '').toLowerCase();
   // 'has "Whenever you cast a noncreature spell, … damage to each opponent," and is a Wizard' (Black Mage's Rod): the comma is the
@@ -531,6 +566,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
       for (const eff of _slottable) eff._targetSlot = _distinctPos.indexOf(_slotPosOf(eff));
     }
   }
+  _slotEachChapter(effects);
   // An Equipment to attach and one other target (Amy Rose, Yuffie, Resolute Strike): a picker each, in the order of the text, whatever else is
   // about that target ("It gains haste", Unexpected Request). (A change of control has no _oraclePos, and "Then up to one other target …"
   // shares the one of the sentence before it.)

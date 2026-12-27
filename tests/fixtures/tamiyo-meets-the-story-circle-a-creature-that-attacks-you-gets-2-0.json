@@ -1,0 +1,1118 @@
+{
+ "name": "Tamiyo Meets the Story Circle: a creature that attacks you gets -2/-0",
+ "notes": "\"Until your next turn, whenever a creature attacks you …\" in a chapter gave nothing.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "add": "Hill Giant",
+    "as": "g",
+    "controller": "p2"
+   },
+   {
+    "add": "Air Elemental",
+    "as": "a",
+    "controller": "p2"
+   },
+   {
+    "add": "Tamiyo Meets the Story Circle",
+    "as": "h"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@h",
+     "lore",
+     1
+    ]
+   },
+   {
+    "call": [
+     "setTurnPlayer",
+     "player_1"
+    ]
+   },
+   {
+    "call": [
+     "toggleAttacking",
+     "@g"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 4
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "oracle_id": "342199e0-15b6-4824-83da-25caef2592b3",
+     "multiverse_ids": [
+      129591
+     ],
+     "mtgo_id": 27040,
+     "mtgo_foil_id": 27041,
+     "tcgplayer_id": 15162,
+     "cardmarket_id": 16376,
+     "name": "Hill Giant",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "scryfall_uri": "https://scryfall.com/card/10e/212/hill-giant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "normal": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "large": "https://cards.scryfall.io/large/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "png": "https://cards.scryfall.io/png/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.png?1783943018",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Giant",
+     "oracle_text": "",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A342199e0-15b6-4824-83da-25caef2592b3&unique=prints",
+     "collector_number": "212",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Fortunately, hill giants have large blind spots in which a human can easily hide. Unfortunately, these blind spots are beneath the bottoms of their feet.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "fd46160d-4dd0-4ab6-b452-cff004f5e6f2",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29630,
+     "prices": {
+      "usd": "0.05",
+      "usd_foil": "0.83",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.28",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129591&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "edhrec": "https://edhrec.com/route/?cc=Hill+Giant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15162%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16376&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27040?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [
+     "Attacking"
+    ],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "81ac7bdf-a722-4bed-b480-a1c2f80c5d64",
+     "oracle_id": "7744bae4-a8b7-44a5-9b4c-0048ad4cc448",
+     "multiverse_ids": [
+      682571
+     ],
+     "arena_id": 93067,
+     "tcgplayer_id": 590371,
+     "cardmarket_id": 796354,
+     "name": "Air Elemental",
+     "lang": "en",
+     "released_at": "2024-11-15",
+     "uri": "https://api.scryfall.com/cards/81ac7bdf-a722-4bed-b480-a1c2f80c5d64",
+     "scryfall_uri": "https://scryfall.com/card/j25/284/air-elemental?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:13:00Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "normal": "https://cards.scryfall.io/normal/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "large": "https://cards.scryfall.io/large/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "png": "https://cards.scryfall.io/png/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.png?1783908780",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "grid": "https://cards.scryfall.io/grid/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "display": "https://cards.scryfall.io/display/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "art": "https://cards.scryfall.io/art/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "crop": "https://cards.scryfall.io/crop/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.webp?1783908780",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/1/81ac7bdf-a722-4bed-b480-a1c2f80c5d64.jpg?1783908780"
+     },
+     "mana_cost": "{3}{U}{U}",
+     "cmc": 5,
+     "type_line": "Creature — Elemental",
+     "oracle_text": "Flying",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "9201567c-bab5-4720-aac9-260e6741f115",
+     "set": "j25",
+     "set_name": "Foundations Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/9201567c-bab5-4720-aac9-260e6741f115",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aj25&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/j25?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/81ac7bdf-a722-4bed-b480-a1c2f80c5d64/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A7744bae4-a8b7-44a5-9b4c-0048ad4cc448&unique=prints",
+     "collector_number": "284",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "Pray that it doesn't seek the safety of your lungs.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "75263648-0dd8-4b7f-a508-317e7db284ce",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 24590,
+     "penny_rank": 14829,
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.14",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=682571&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAir%2BElemental",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAir%2BElemental",
+      "edhrec": "https://edhrec.com/route/?cc=Air+Elemental"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F590371%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=796354&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Air+Elemental&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_1",
+    "controller": "player_1",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "ee66a06e-a461-46af-a318-550bc35de5d0",
+     "oracle_id": "d53d5d03-b180-4bdb-8801-260f8a75644d",
+     "multiverse_ids": [
+      662224
+     ],
+     "mtgo_id": 126161,
+     "arena_id": 90921,
+     "tcgplayer_id": 552653,
+     "cardmarket_id": 771533,
+     "name": "Tamiyo Meets the Story Circle",
+     "lang": "en",
+     "released_at": "2024-06-14",
+     "uri": "https://api.scryfall.com/cards/ee66a06e-a461-46af-a318-550bc35de5d0",
+     "scryfall_uri": "https://scryfall.com/card/mh3/72/tamiyo-meets-the-story-circle?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:54:47Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.jpg?1783911287",
+      "normal": "https://cards.scryfall.io/normal/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.jpg?1783911287",
+      "large": "https://cards.scryfall.io/large/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.jpg?1783911287",
+      "png": "https://cards.scryfall.io/png/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.png?1783911287",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.jpg?1783911287",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.jpg?1783911287",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.webp?1783911287",
+      "grid": "https://cards.scryfall.io/grid/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.webp?1783911287",
+      "display": "https://cards.scryfall.io/display/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.webp?1783911287",
+      "art": "https://cards.scryfall.io/art/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.webp?1783911287",
+      "crop": "https://cards.scryfall.io/crop/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.webp?1783911287",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/e/ee66a06e-a461-46af-a318-550bc35de5d0.jpg?1783911287"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn.\nII — Discard any number of cards, then investigate twice for each card discarded this way.\nIII — Shuffle up to three target cards from your graveyard into your library.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Investigate"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "e604b9ca-6c5a-459e-b509-955c3428530a",
+       "component": "token",
+       "name": "Clue",
+       "type_line": "Token Artifact — Clue",
+       "uri": "https://api.scryfall.com/cards/e604b9ca-6c5a-459e-b509-955c3428530a"
+      },
+      {
+       "object": "related_card",
+       "id": "ee66a06e-a461-46af-a318-550bc35de5d0",
+       "component": "combo_piece",
+       "name": "Tamiyo Meets the Story Circle",
+       "type_line": "Enchantment — Saga",
+       "uri": "https://api.scryfall.com/cards/ee66a06e-a461-46af-a318-550bc35de5d0"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set": "mh3",
+     "set_name": "Modern Horizons 3",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh3&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh3?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ee66a06e-a461-46af-a318-550bc35de5d0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad53d5d03-b180-4bdb-8801-260f8a75644d&unique=prints",
+     "collector_number": "72",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Xabi Gaztelua",
+     "artist_ids": [
+      "35b87e24-bfe0-43f4-83c3-2fa9574d6026"
+     ],
+     "illustration_id": "9c87d9e4-fb2a-41bc-a847-47a24c826df9",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16225,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://x.com/wizards_magic/status/1793356157593038965",
+      "previewed_at": "2024-05-22"
+     },
+     "prices": {
+      "usd": "0.14",
+      "usd_foil": "0.24",
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": "0.22",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=662224&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTamiyo%2BMeets%2Bthe%2BStory%2BCircle",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTamiyo%2BMeets%2Bthe%2BStory%2BCircle",
+      "edhrec": "https://edhrec.com/route/?cc=Tamiyo+Meets+the+Story+Circle"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F552653%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=771533&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/126161?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 1
+    },
+    "counterTimestamps": {
+     "lore": 4
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "chapters": [
+     {
+      "chapter": 1,
+      "timestamp": 5,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Hill Giant",
+         "types": [
+          "Creature"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Giant"
+         ],
+         "power": 3,
+         "toughness": 3,
+         "basePower": 3,
+         "baseToughness": 3,
+         "abilities": [],
+         "colors": [
+          "R"
+         ],
+         "manaValue": 4,
+         "manaCost": "{3}{R}",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_1",
+         "controller": "player_1",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_2",
+        {
+         "name": "Air Elemental",
+         "types": [
+          "Creature"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Elemental"
+         ],
+         "power": 4,
+         "toughness": 4,
+         "basePower": 4,
+         "baseToughness": 4,
+         "abilities": [
+          "Flying"
+         ],
+         "colors": [
+          "U"
+         ],
+         "manaValue": 5,
+         "manaCost": "{3}{U}{U}",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "Flying",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_2",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "Flying"
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_1",
+         "controller": "player_1",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_3",
+        {
+         "name": "Tamiyo Meets the Story Circle",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I — Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn.",
+          "II — Discard any number of cards, then investigate twice for each card discarded this way.",
+          "III — Shuffle up to three target cards from your graveyard into your library."
+         ],
+         "colors": [
+          "U"
+         ],
+         "manaValue": 2,
+         "manaCost": "{1}{U}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn.\nII — Discard any number of cards, then investigate twice for each card discarded this way.\nIII — Shuffle up to three target cards from your graveyard into your library.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 1
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_3",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn.",
+          "II — Discard any number of cards, then investigate twice for each card discarded this way.",
+          "III — Shuffle up to three target cards from your graveyard into your library."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       },
+       {
+        "id": "player_1",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       },
+       {
+        "id": "player_1",
+        "gameState": {}
+       }
+      ]
+     }
+    ],
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Hill Giant",
+    "final": {
+     "name": "Hill Giant",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Giant"
+     ],
+     "power": 1,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [],
+     "traits": [
+      "Attacking"
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "Tamiyo Meets the Story Circle"
+     ]
+    }
+   },
+   {
+    "perm": "Air Elemental",
+    "final": {
+     "name": "Air Elemental",
+     "controller": "player_1",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elemental"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Flying"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Tamiyo Meets the Story Circle",
+    "final": {
+     "name": "Tamiyo Meets the Story Circle",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "I — Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn.",
+      "II — Discard any number of cards, then investigate twice for each card discarded this way.",
+      "III — Shuffle up to three target cards from your graveyard into your library."
+     ],
+     "counters": {
+      "lore": 1
+     }
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "7c": [
+    "Tamiyo Meets the Story Circle"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Tamiyo Meets the Story Circle",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": -2,
+     "toughness": 0
+    }
+   }
+  ]
+ }
+}

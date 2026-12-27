@@ -367,6 +367,13 @@ function _modalChapterNumbers(text) {
   const numbers = m ? m[1].split(',').map(s => ROMAN_MAP[s.trim().toUpperCase()]).filter(Boolean) : [];
   return numbers.length ? numbers : null;
 }
+/* A chapter that attaches something, which is done and not kept: "II, III — … If an Equipment is put onto the battlefield this way, you may attach
+   it to a creature you control" (Vault 101: Birthday Party). Fired as well. Not "create a Role token attached to …". */
+function _attachChapterNumbers(text) {
+  const m = /\battach (?:it|them|target|up to|any number|an?|all) /i.test(text || '') && /^([IVXLC]+(?:\s*,\s*[IVXLC]+)*)\s*\u2014/.exec(String(text).trim());
+  const numbers = m ? m[1].split(',').map(s => ROMAN_MAP[s.trim()]).filter(Boolean) : [];
+  return numbers.length ? numbers : null;
+}
 function _modalTriggerHeader(text) {
   const t = String(_readAsTrigger(text) || '').trim();
   if (_modalChapterNumbers(t)) return t.replace(/\s*\u2014$/, '');
@@ -1255,7 +1262,7 @@ function _laterCombatants(text) {
     .replace(new RegExp(`\\b(?:until your next turn|this turn), whenever ${WHO} ${DOES}${WHOM}, ${GETS}`, 'gi'), (_, who, does, whom, rest) => write('', who, does, whom, rest))
     .replace(new RegExp(`(^|[.\\n]\\s*)whenever ${WHO} ${DOES}${WHOM} this turn, ${GETS}`, 'gi'), (_, lead, who, does, whom, rest) => write(lead, who, does, whom, rest))
     // "Whenever a creature you control enters this turn, put a +1/+1 counter on it and it gains haste until end of turn" (First Day of Class; the
-    // counter is put on by hand). Not in a Saga's chapter, whose turn the board does not know (The Naked Time).
+    // counter is put on by hand).
     .replace(/(^|[.\n]\s*)whenever (?:a|another) creature you control enters this turn, (put an? \+1\/\+1 counter on it) and it gains ([^.\n]+)/i, '$1$2. Creatures you control that come to enter gain $3');
 }
 

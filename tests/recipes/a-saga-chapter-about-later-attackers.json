@@ -1,0 +1,61 @@
+{
+ "name": "Tamiyo Meets the Story Circle: a creature that attacks you gets -2/-0",
+ "notes": "\"Until your next turn, whenever a creature attacks you …\" in a chapter gave nothing.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Tamiyo Meets the Story Circle",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "power": 4
+   }
+  }
+ ]
+}

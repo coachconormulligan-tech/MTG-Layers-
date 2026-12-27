@@ -1,0 +1,66 @@
+{
+ "name": "Origin of Spider-Man: the Spider Hero and the creature with double strike are two targets",
+ "notes": "Both chapters shared one pick.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "w"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Origin of Spider-Man",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@h",
+    0,
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@h",
+    1,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "subtypes": [
+     "Bear",
+     "Spider",
+     "Hero"
+    ],
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "subtypes": [
+     "Giant"
+    ],
+    "abilities": [
+     "Double strike"
+    ]
+   }
+  }
+ ]
+}

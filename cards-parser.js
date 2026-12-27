@@ -1205,11 +1205,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     permanent._picksTotal = { of: of.toLowerCase(), max: Number(n) };
     return what;
   });
-  // "II — Whenever a creature you control enters this turn, put a +1/+1 counter on it and it gains haste until end of turn" (The Naked Time): the
-  // board does not know which entered in the chapter's turn, so they are picked. The counters are put on by hand.
-  oracleRaw = oracleRaw.replace(/^([IVX, ]+ \u2014 )Whenever (?:a|another) (creature) you control enters this turn, put an? [+\w\/-]+ counter on it and it (?:gains)\b/gim, (_, lead, noun) => {
-    permanent._nonTargetingSelection = true;
-    return `${lead}Any number of target ${noun}s you control gain`;
+  // A Saga's chapter happens once, as a spell does: "I — Until your next turn, whenever a creature attacks you …, it gets -2/-0" (Tamiyo Meets the
+  // Story Circle), "II — Whenever a creature you control enters this turn, … it gains haste" (The Naked Time).
+  oracleRaw = oracleRaw.replace(/^([IVX]+(?:, [IVX]+)* \u2014 )(.+)$/gm, (_, lead, chapter) => lead + _laterCombatants(chapter));
+  // "Choose two target players. Until your next turn, each creature they control attacks the other chosen player each combat if able" (The
+  // Brothers' War): between two players there is nothing to choose; else one of them is an opponent, so the two lists reach every pair.
+  oracleRaw = oracleRaw.replace(/\bChoose two target players\. (Until your next turn, )each creature they control attacks (the other chosen player)\b/i, (_, how, whom) => {
+    if ((Battlefield.players || []).length > 2) permanent._targetsChosenPlayer = permanent._targetsOpponentPlayer = true;
+    return `${how}each creature attacks ${whom}`;
   });
   oracleRaw = oracleRaw.replace(/\bfor each opponent, up to one target ([^.,]+?) they control\b/gi, (_, kind) => {
     permanent._onePickPerPlayer = true;
@@ -6998,13 +7001,16 @@ function parseCardEffects(permanent, card, opts = {}) {
   // The same antecedent, read whole: its restriction (fn) and how many it allows (maxTargets): "deals 1 damage to each of up to
   // two target creatures. Those creatures can't block this turn" (Sparkmage's Gambit) is two targets, not one.
   function _pronounAntecedentInfo(pos, anyVerb) {
+    // (Of a Saga's chapter: its own line, no other chapter's target.)
+    const lineAt = _onSagaChapterLine(pos) ? oracle.lastIndexOf('\n', pos - 1) + 1 : 0;
     // (anyVerb: the caller has read the pronoun's sentence itself — "It phases out.")
     if (!anyVerb && !_pronounSubjectSentence.test(oracle.replace(/["“][^"”]*["”]/g, '""'))) return null;
     // (A count too: "Tap X target creatures. They don't untap …" — Plant Tadpoles, X read as 2.)
     const _targetRe = /\b((?:(?:up to \w+|another|other|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)*target\s+[^.;"\n]+)/gi;
     const masked = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length));
-    let hits = pos ? [...masked.slice(0, pos).matchAll(_targetRe)] : [];
+    let hits = pos ? [...masked.slice(lineAt, pos).matchAll(_targetRe)] : [];
     if (!hits.length) {
+      if (lineAt) return null;
       hits = [...masked.matchAll(_targetRe)];
       if (hits.length !== 1) return null;
     }
@@ -7116,8 +7122,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     if (_sameTarget || /^(?:it|that (?:creature|permanent))$/i.test(filterText)) {
       // A pronoun: in a permanent's own ability it waits for the ability to be fired. Fired (or in a spell) it is the target already
       // named, or with no target the ability's source, which _pinAbilityEffectsToSource fills in.
-      if (!permanent.isSpell && !permanent.isManualEffect) continue;
-      const named = /\btarget\b/i.test(oracle.slice(0, traitStatePos));
+      const _chapter = _onSagaChapterLine(traitStatePos);
+      if (!permanent.isSpell && !permanent.isManualEffect && !_chapter) continue;
+      const named = /\btarget\b/i.test(oracle.slice(_chapter ? _traitLineStart : 0, traitStatePos));
+      if (_chapter && !named) continue;
       const eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability: traitName, isTrait: true, traitOnly: true },
         { appliesTo: null, scope: 'targeted', selfTarget: false }, traitStateDesc, { _oraclePos: traitStatePos });
       if (named) { eff.targetRestriction = _pronounAntecedentRestriction(traitStatePos) || (() => true); eff._pronounTarget = true; }
@@ -7217,7 +7225,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       { _oraclePos: traitVerbMatch.index });
     // ("Goad up to X target creatures your opponents control" — Death Kiss: a picker of X.)
     if (isSpellTarget) _applyTargetInfo(eff, _traitBuilt, fn);
-    else if ((permanent.isManualEffect || permanent.isSpell) && /^(?:it|them|(?:that|those)\s+\w+)$/i.test(targetText)) {
+    else if ((permanent.isManualEffect || permanent.isSpell || _onSagaChapterLine(traitVerbMatch.index)) && /^(?:it|them|(?:that|those)\s+\w+)$/i.test(targetText)) {
       // "Untap and goad that creature" (Besmirch): the creature already named, not every creature.
       eff.scope = 'targeted';
       eff.appliesTo = null;
@@ -7225,8 +7233,10 @@ function parseCardEffects(permanent, card, opts = {}) {
       // its filter held for none and emptied the picker. The target's own words restrict it.)
       // "Tap up to one target creature that player controls with lesser power and goad it" (Reverend Mother Jessica): the pronoun's
       // antecedent restricts it (the picker offered that opponent's every creature, whatever its power).
-      const _ante = /^(?:it|them)$/i.test(targetText) ? _pronounAntecedentInfo(traitVerbMatch.index, true) : null;
-      eff.targetRestriction = /^(?:it|them)$/i.test(targetText) ? (_ante ? _ante.fn : null) : (fn || null);
+      // ("Tap up to two target creatures. Goad those creatures": as many as those.)
+      const _ante = _pronounAntecedentInfo(traitVerbMatch.index, true);
+      eff.targetRestriction = /^(?:it|them)$/i.test(targetText) ? (_ante ? _ante.fn : null) : (_ante && _ante.fn) || fn || null;
+      if (/^(?:them|those\s)/i.test(targetText) && _ante && _ante.maxTargets > 1) { eff.maxTargets = _ante.maxTargets; eff.targetIds = []; }
       eff._pronounTarget = true; // never a target slot of its own (Kitt Kanto, Mayhem Diva)
     }
     // A condition on its line gates it like any other effect ("When you do, … Goad that creature." behind the toggle - Kitt Kanto).
@@ -7599,7 +7609,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           about = { at: before.indexOf(named[1]), words: named[1] };
           mid = 'the picked creature';
         } else if (_cantFired && /^target opponent(?: each combat)?$/i.test(mid)) permanent._targetsOpponentPlayer = true;
-        else if (/\b(?:target|that|those|chosen)\b/i.test(mid)) continue;
+        else if (/\b(?:target|that|those|chosen)\b/i.test(mid) && !/^the other chosen player\b/i.test(mid)) continue;
         if (/^(?:it|them)$/i.test(mid)) {
           if (!_itIsTheCard()) continue;
           mid = 'this creature';
@@ -7809,8 +7819,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (/^(?:it|they|that (?:creature|permanent|land|artifact|enchantment)|those (?:creatures|permanents|lands|artifacts|enchantments))$/i.test(subj)) {
         // A pronoun: in a permanent's own text it is what an Aura or Equipment is attached to; fired (or in a spell) the target already named, or
         // with no target the source.
-        const attached = !_cantFired && before.match(/\b((?:enchanted|equipped)\s+(?:creature|permanent|land|artifact))\b(?![\s\S]*\b(?:enchanted|equipped)\s)/i);
-        if (!_cantFired && !attached) continue;
+        const _chapter = !_cantFired && _onSagaChapterLine(contentStart);
+        const attached = !_cantFired && !_chapter && before.match(/\b((?:enchanted|equipped)\s+(?:creature|permanent|land|artifact))\b(?![\s\S]*\b(?:enchanted|equipped)\s)/i);
+        if (!_cantFired && !attached && !(_chapter && /\btarget\b/i.test(oracle.slice(oracle.lastIndexOf('\n', contentStart - 1) + 1, contentStart)))) continue;
         if (attached) {
           const b = buildAppliesToFromText(attached[1]);
           eff = pushEff('6', EFFECT_TYPE.ADD_ABILITY, params,

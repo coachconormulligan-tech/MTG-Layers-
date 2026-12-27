@@ -1,0 +1,127 @@
+{
+ "name": "Kang Dynasty: a pick for each opponent is goaded, and chapter III has its own target",
+ "notes": "\"Goad those creatures\" goaded every creature, yours too, and the one list was chapter III's (CR 714.2c: each chapter is an ability with its own targets).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "w"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "v",
+   "controller": "p2"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "a",
+   "controller": "p3"
+  },
+  {
+   "add": "Kang Dynasty",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@h",
+    0,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1",
+      "Attacks Player 2 each combat if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": [
+     "Goaded by Player 1"
+    ]
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Kang Dynasty",
+    "slot": 0
+   },
+   "are": [
+    "Craw Wurm",
+    "Hill Giant",
+    "Air Elemental"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Kang Dynasty",
+    "slot": 1
+   },
+   "are": [
+    "Air Elemental"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Kang Dynasty",
+    "slot": 2
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  }
+ ]
+}

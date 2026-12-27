@@ -276,6 +276,13 @@ function _resolveTraitText(ab, effect, state) {
     const who = (Battlefield.getPermById(effect.sourceId) || {})._targetPlayerId;
     return who ? ab.replace('the picked player', name(who)) : null;
   }
+  // "Each creature they control attacks the other chosen player" (The Brothers' War): the two picked, or both where there are only two.
+  if (/\bthe other chosen player\b/.test(ab)) {
+    const src = Battlefield.getPermById(effect.sourceId) || {}, all = (Battlefield.players || []).map(pl => pl.id);
+    const pair = src._targetsChosenPlayer ? [src._targetPlayerId, src._targetOpponentPlayerId] : all.slice(0, 2);
+    const other = pair[0] && pair[1] && pair[0] !== pair[1] && pair.includes(state.controller) && pair.find(id => id !== state.controller);
+    return other ? ab.replace('the other chosen player', name(other)) : null;
+  }
   // "Target creature blocks target creature this turn if able" (Hunt Down), "… attacks target opponent this turn if able" (Dulcet Sirens): whom
   // is picked beside it, and until it is there is no rule.
   if (effect.params.aboutPicked) {

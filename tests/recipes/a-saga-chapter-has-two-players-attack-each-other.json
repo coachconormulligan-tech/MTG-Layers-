@@ -1,0 +1,87 @@
+{
+ "name": "The Brothers' War: the creatures of two chosen players attack each other",
+ "notes": "Chapter II gave nothing. With three players the two are picked.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "w"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "a",
+   "controller": "p3"
+  },
+  {
+   "add": "The Brothers' War",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setTargetPlayer",
+    "@h",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@h",
+    "player_2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Goaded by Player 1",
+      "Attacks Player 2 each combat if able"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": [
+     "Attacks Player 3 each combat if able"
+    ]
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "traits": [
+     "Attacks Player 2 each combat if able"
+    ]
+   }
+  }
+ ]
+}

@@ -222,6 +222,12 @@ function targetCandidateLists() {
           out.push({ perm: label, kind: 'multi', pick, candidates: names(getTargetCandidates(p.id, { kind: 'multi', slotIndex: pick })) });
         }
       }
+      // Two chapters of a Saga that each name a target (Origin of Spider-Man): one list per "slot".
+      if (pk && pk.kind === 'slotted' && _isPermanent(p)) {
+        const label = p.name + (p.label ? ' ' + p.label : '');
+        for (let slot = 0; slot < pk.slots; slot++) out.push({ perm: label, kind: 'slotted', slot, candidates: (getTargetCandidates(p.id, { kind: 'slotted', slot }).candidates || [])
+          .map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort() });
+      }
       continue;
     }
     const listNames = (r) => r.blocked ? [] : (r.candidates || []).map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort();

@@ -915,8 +915,14 @@ function _slottedTargetCandidates(sourceId, slot) {
   const snapStates = notTargeted && (slotEff._attachMarker === 'attachment' || slotEff._pickNow) ? null : _castTimeStates(sourcePerm);
   const lookupState = (id) => (snapStates && snapStates.has(id)) ? snapStates.get(id) : finalStates.get(id);
 
+  // (One of "up to two target creatures" of a Saga's chapter: _slotEachChapter.)
+  const beside = !slotEff || slotEff._slotGroup === undefined ? [] : Battlefield.effects.filter(e => e.sourceId === sourceId && e._slotGroup === slotEff._slotGroup &&
+    e._targetSlot !== slot && e.targetId).map(e => e.targetId);
+  const seatOf = (id) => (finalStates.get(id) || {}).controller, seats = sourcePerm && sourcePerm._onePickPerPlayer ? beside.map(seatOf) : [];
+
   const candidates = [];
   for (const t of targets) {
+    if (t.id !== currentTarget && (beside.includes(t.id) || seats.includes(seatOf(t.id)))) continue;
     if (slotEff && slotEff._excludeSourceTarget && t.id === sourcePerm.abilitySourceId) continue;
     if (trade && !trade.ids.includes(t.id)) continue;
     const fs = lookupState(t.id);
@@ -931,8 +937,10 @@ function _slottedTargetCandidates(sourceId, slot) {
     const isProtected = t.id !== currentTarget && !!_isProtectedFromSource(fs || tState, sourceFs, sourcePerm, t);
     if (validSpell && !cantTarget && !isProtected) candidates.push({ id: t.id, perm: t, state: fs || tState, displayName: _targetPickerName(t, fs, true) });
   }
+  // (A Saga's: which chapter's target it is.)
+  const chapters = slotEff && !(sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell)) ? _chaptersOfEffect(slotEff) : null;
   return { candidates, currentTarget, currentTargets: currentTarget ? [currentTarget] : [], isNonTargeting: notTargeted, isAttached: false,
-    pickLabel: notTargeted ? (slotEff._pickLabel || (slotEff._attachMarker === 'attach' ? 'Creature' : 'Equipment')) : null };
+    pickLabel: chapters ? `Target (chapter ${_chapterWords(chapters)})` : notTargeted ? (slotEff._pickLabel || (slotEff._attachMarker === 'attach' ? 'Creature' : 'Equipment')) : null };
 }
 
 /* One active targeted mode of a modal spell (Twisted Reflection with Entwine). No

@@ -1603,7 +1603,7 @@ function buildAppliesToFromText(filterText) {
     const innerFn = _result.fn;
     _result.fn = (p, allStates, effectCtrl, sourceId) => test(p, allStates, effectCtrl, sourceId) && innerFn(p, allStates, effectCtrl, sourceId);
     if (innerFn._byPT) _result.fn._byPT = true;
-    if (innerFn._liveGroup) _result.fn._liveGroup = true;
+    if (innerFn._liveGroup) _result.fn._liveGroup = innerFn._liveGroup;
     if (innerFn._shareWith) _result.fn._shareWith = innerFn._shareWith;   // (who it shares a type or color with: engine-deps.js)
   };
   if (_namedM && _result.fn && !_result.isSelf) {
@@ -1869,7 +1869,7 @@ const GROUP_QUALITIES = [
   [/^(.+?) that come to enter$/, () => Object.assign((st, all, ctrl, srcId) => {
     const it = Battlefield.getPermById(st.permId), src = Battlefield.getPermById(srcId);
     return !!(it && src) && it.timestamp > src.timestamp;
-  }, { _liveGroup: true }), 1],
+  }, { _liveGroup: 'later' }), 1],
   // "Creatures that come to be attacking you" (_laterCombatants): judged on the board as it is, not as the ability resolved.
   [/^(.+?) that come to be ((?:attacking|blocking)(?: you| your opponents)?)$/, (m, inner) => {
     const who = m[2].split(' '), to = who.slice(1).join(' '), trait = who[0] === 'attacking' ? 'Attacking' : 'Blocking';
@@ -1905,7 +1905,7 @@ function _groupQuality(raw) {
     const fn = (...args) => inner.fn(...args) && test(...args);
     if (test._byPT || inner.fn._byPT) fn._byPT = true;
     if (test._chosenRef) fn._chosenRef = true;
-    if (test._liveGroup) fn._liveGroup = true;
+    if (test._liveGroup) fn._liveGroup = test._liveGroup;
     if (inner.fn._shareWith) fn._shareWith = inner.fn._shareWith;
     return { ...inner, fn, desc: at === 1 ? `${inner.desc} ${words}` : inner.desc.replace('Applies to: ', `Applies to: ${words} `) };
   }

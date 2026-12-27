@@ -1,0 +1,56 @@
+{
+ "name": "Vault 101: Birthday Party: the chapter that attaches an Equipment is fired",
+ "notes": "It offered nothing. Attaching is done and not kept, so the chapter is fired, as one with modes is.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "w"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "b"
+  },
+  {
+   "add": "Vault 101: Birthday Party",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    2
+   ]
+  },
+  {
+   "fire": "@h",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@f",
+    0,
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@f",
+    1,
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2
+   }
+  }
+ ]
+}
