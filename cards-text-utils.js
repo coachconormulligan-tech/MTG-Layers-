@@ -441,6 +441,8 @@ const _JOINED_GROUP_ACTION_RE = new RegExp('(^|[.:,\u2014\u2022]\\s+)(?:you may 
   '(?:put|remove) (?:an?|one|two|three|four|five|x|\\d+|another) [^.,"\\n]*?\\bcounters? (?:on|from)|(?:un)?tap' +
   ') ((?:each|all) [^.,"\\n]+?|those \\w+),? and (?:they|those \\w+) (gain|get|have|become|lose|can\'t|don\'t)\\b', 'gim');
 function _dropJoinedAction(text) {
+  // "Target creature gets +2/+2 …. If it's paired with a creature, that creature also gets +2/+2" (Joint Assault).
+  if (text) text = String(text).replace(/(\btarget creature\b[^\n]*\. )If it(?:'s| is) paired with a creature, that creature (?:also )?gets /gi, '$1Creatures that share a pair with target creature get ');
   // ("Untap target creature and each other creature that shares a color with it. Those creatures get +2/+0": Rally the Righteous.)
   if (text) text = String(text).replace(/\b(target creature and each other creature that shares a color with it)\. Those creatures /gi, '$1. $1 ');
   // "Put a +1/+1 counter on each creature you control and those creatures gain trample" (Lisette), "… and they gain vigilance" (Overseer of

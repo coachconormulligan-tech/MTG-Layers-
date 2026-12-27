@@ -1,0 +1,60 @@
+{
+ "name": "Joint Assault on a creature that is not paired: only that one gets +2/+2",
+ "notes": "There is a pair, but the target is none of it.",
+ "steps": [
+  {
+   "add": "Silverblade Paladin",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setPaired",
+    "@a",
+    "@b"
+   ]
+  },
+  {
+   "add": "Joint Assault",
+   "as": "j",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@j",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Silverblade Paladin",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ]
+}

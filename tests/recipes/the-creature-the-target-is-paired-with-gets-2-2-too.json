@@ -1,0 +1,60 @@
+{
+ "name": "Joint Assault on a paired creature: both of the pair get +2/+2",
+ "notes": "\"If it's paired with a creature, that creature also gets +2/+2\": no other creature.",
+ "steps": [
+  {
+   "add": "Silverblade Paladin",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setPaired",
+    "@a",
+    "@b"
+   ]
+  },
+  {
+   "add": "Joint Assault",
+   "as": "j",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@j",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Silverblade Paladin",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}
