@@ -1,0 +1,57 @@
+{
+ "name": "Sanctuary Blade with red chosen: the equipped Grizzly Bears has protection from red",
+ "notes": "\"Equipped creature … has protection from the last chosen color\": Shock and Hill Giant are red, so Shock can't target it.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Sanctuary Blade",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setChosenColor",
+    "@s",
+    "Red"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Brute Strength",
+   "as": "k",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 2,
+    "abilities": [
+     "Protection from Red"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Brute Strength"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  }
+ ]
+}

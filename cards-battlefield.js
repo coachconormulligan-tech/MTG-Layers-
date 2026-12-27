@@ -2636,6 +2636,7 @@ const Battlefield = {
     // Apply chosen color substitution
     if (perm.chosenColor) {
       const cc = perm.chosenColor;
+      oracleText = oracleText.replace(/\bthe last chosen color\b/gi, 'the chosen color');   // (Sanctuary Blade.)
       // "Creatures you control of the chosen color get +1/+1" (Caged Sun) → "Red creatures you control get +1/+1", read as a colour only as the
       // subject of its sentence ("Create a 1/1 creature token of the chosen color and type" — Riptide Replicator — is left alone).
       oracleText = oracleText.replace(
