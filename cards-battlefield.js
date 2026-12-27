@@ -2815,6 +2815,16 @@ const Battlefield = {
     if (removingPerm && (removingPerm.traits || []).includes('Attacking')) this.syncCombat();
   },
 
+  /* What an exchange of a life total leaves to the player: "Set your life total to 13 by hand.", 13 being the toughness (or power) the creature had
+     as the ability resolved. Null on another row, or until the opponent is picked. */
+  exchangeNote(permId) {
+    const row = this.getPermById(permId), eff = this.effects.find(e => e.sourceId === permId && ['you', 'opponent'].includes(((e.params || {}).exchange || {}).with));
+    if (!row || !eff || _exchangedNumber(eff) === null) return null;
+    const was = eff._firedAtStates && eff._firedAtStates.get(row.abilitySourceId), id = eff.params.exchange.with === 'you' ? row.controller || row.owner : row._targetOpponentPlayerId;
+    if (!was) return null;
+    return `Set ${id === this.activePlayerId ? 'your' : `${this.getPlayerName(id)}'s`} life total to ${was[eff.params.exchange.stat] ?? 0} by hand.`;
+  },
+
   /* What stops a permanent becoming untapped now ("can't become untapped": Blossombind, Frozen in Ice, Spider-Woman's target), { by },
      or null. "Doesn't untap during its controller's untap step" stops no other untapping, so it is not one. A mutate stack is one
      permanent: its top card's state. Read only where some text may say so, as counterStop. */

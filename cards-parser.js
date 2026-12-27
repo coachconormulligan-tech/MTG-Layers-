@@ -8923,6 +8923,32 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
+  // --- Exchanges of a number of the card (CR 701.10e, 701.10g) ---
+  // "Exchange your life total with this creature's toughness" (Tree of Redemption, Evra), "Exchange target opponent's life total with …" (Tree of
+  // Perdition): its toughness becomes that life total as the ability resolves, for good, in layer 7b (rulings); the life total is set by hand
+  // (Battlefield.exchangeNote). "Exchange its power and the power of target creature it's blocking until end of combat" (Serene Master): each
+  // gets the other's, as it resolves.
+  if (permanent.isActivatedAbility || permanent.isTriggeredAbility) {
+    const own = { appliesTo: null, scope: 'targeted', selfTarget: false };   // (pinned to the source: _pinAbilityEffectsToSource)
+    const life = oracle.match(/\bexchange (your|target opponent's) life total with (?:its|this (?:card|creature)'s) (power|toughness)\b/i);
+    if (life) {
+      const eff = pushEff('7b', EFFECT_TYPE.SET_PT, { exchange: { with: /^your$/i.test(life[1]) ? 'you' : 'opponent', stat: life[2].toLowerCase() } },
+        own, `${life[0].charAt(0).toUpperCase()}${life[0].slice(1)}.`, { _oraclePos: life.index });
+      if (eff.params.exchange.with === 'opponent') permanent._targetsOpponentPlayer = true;
+    }
+    const power = oracle.match(/\bexchange (?:its|that creature's|this (?:card|creature)'s) power and the power of (target [^.]+?)( until end of (?:combat|turn))?(?=\.|$)/i);
+    if (power) {
+      const words = power[1].replace(/\bit(?:'s| is) blocking\b/i, 'blocked by this creature'), b = buildAppliesToFromText(words);
+      const desc = `${power[0].charAt(0).toUpperCase()}${power[0].slice(1)}.`;
+      if (b.isSpellTarget && b.fn) {
+        const theirs = pushEff('7b', EFFECT_TYPE.SET_PT, { exchange: { with: 'source', stat: 'power' } }, { appliesTo: null, scope: 'targeted', selfTarget: false }, desc, { _oraclePos: power.index });
+        _applyTargetInfo(theirs, b, b.fn);
+        pushEff('7b', EFFECT_TYPE.SET_PT, { exchange: { with: 'target', stat: 'power' } }, own, desc,
+          { _oraclePos: power.index, _sourceHalf: true });
+      }
+    }
+  }
+
   // --- Tag and sort modal spell effects by mode order ---
   // For modal spells, tag each effect with its modalModeIndex based on which oracle line it was parsed from. Uses _oraclePos (regex
   // match position) when available, falling back to desc-based specificity matching.

@@ -234,6 +234,8 @@ function _manualTapNoteHtml(p) {
     else if (costVerb) note = `${cap(costVerb)} what this ${what} costs by hand.`;
     else if (effectTaps) note = `Tap or untap what this ${what} names by hand.`;
   }
+  const exchange = Battlefield.exchangeNote(p.id);
+  if (exchange) note = `${exchange}${note ? ' ' + note : ''}`;
   // A {Q} cost of a source that can't become untapped (_payTapCost).
   if (p._costUnpaid) note = `The untap cost can't be paid: ${p._costUnpaid.name} can't become untapped (${p._costUnpaid.by}).${note ? ' ' + note : ''}`;
   return note ? `<div class="ts-manual-note">${escapeHtml(note)}</div>` : '';

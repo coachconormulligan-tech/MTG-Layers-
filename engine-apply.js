@@ -187,6 +187,22 @@ const _zoneLosesAbilities = (zone) => Battlefield.effects.some(e => e.type === E
   e.sourceId && Battlefield.getPermById(e.sourceId));
 
 /* [KEY: APPLY-EFFECT]  —  Apply a single effect to a mutable state. Returns description of what changed. */
+/* The number an exchange gives (params.exchange), as it was when the ability resolved: a player's life total, the power of the creature picked, or
+   the source's own. Null while it is not known: no opponent or creature picked. */
+function _exchangedNumber(effect) {
+  const row = Battlefield.getPermById(effect.sourceId), { with: other, stat } = effect.params.exchange;
+  if (!row) return null;
+  if (other === 'you' || other === 'opponent') {
+    const id = other === 'you' ? row.controller || row.owner : row._targetOpponentPlayerId;
+    const pl = id && Battlefield.players.find(p => p.id === id);
+    return pl ? _asItResolved(effect, () => pl.gameState.currentLife ?? 20) : null;
+  }
+  const target = (Battlefield.effects.find(e => e.sourceId === effect.sourceId && (e.params || {}).exchange && e.params.exchange.with === 'source') || {}).targetId;
+  if (!target) return null;
+  const was = effect._firedAtStates && effect._firedAtStates.get(other === 'source' ? row.abilitySourceId : target);
+  return was ? was[stat] ?? 0 : null;
+}
+
 function applyEffect(state, effect, context) {
   const changes = [];
   let P = effect.params;
@@ -654,6 +670,14 @@ function applyEffect(state, effect, context) {
           if (ps) state.power = val(ps);
           if (tsp) state.toughness = val(tsp);
           changes.push(`Set ${ps && tsp ? 'P/T' : ps ? 'power' : 'toughness'} to ${ps && tsp ? state.power + '/' + state.toughness : ps ? state.power : state.toughness} (was ${oldP}/${oldT})`);
+          break;
+        }
+        // "Exchange your life total with this creature's toughness" (Tree of Redemption), "exchange its power and the power of …" (Serene Master).
+        if (P.exchange) {
+          const { stat } = P.exchange, value = _exchangedNumber(effect);
+          if (value === null) break;
+          changes.push(`Set ${stat} to ${value} (was ${state[stat]})`);
+          state[stat] = value;
           break;
         }
         // Numbers off the cards linked to the source (Amplifire's revealed card, the creatures

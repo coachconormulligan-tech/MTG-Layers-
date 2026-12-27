@@ -1,0 +1,91 @@
+{
+ "name": "Serene Master with Lightning Talons blocks a 5/5 Shivan Dragon: 8/2 and 3/5",
+ "notes": "\"Exchange its power and the power of target creature it's blocking\": each base power is the other's former power (5 + 3 from the Talons; 3).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Serene Master",
+   "as": "a"
+  },
+  {
+   "add": "Lightning Talons",
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@a"
+   ]
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "toggleBlocking",
+    "@a",
+    "@h"
+   ]
+  },
+  {
+   "fire": "@a",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serene Master",
+   "final": {
+    "power": 8,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Shivan Dragon",
+   "final": {
+    "power": 3,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

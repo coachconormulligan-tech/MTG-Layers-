@@ -1,0 +1,100 @@
+{
+ "name": "Tree of Perdition takes the life total of the opponent picked, and nothing until one is",
+ "notes": "\"Exchange target opponent's life total with this creature's toughness.\"",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Tree of Perdition",
+   "as": "a"
+  },
+  {
+   "fire": "@a",
+   "activated": 1,
+   "as": "x"
+  },
+  {
+   "add": "Tree of Perdition",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    5
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "fire": "@b",
+   "activated": 1,
+   "as": "y"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@y",
+    "p3"
+   ]
+  },
+  {
+   "add": "Evra, Halcyon Witness",
+   "as": "e"
+  },
+  {
+   "fire": "@e",
+   "activated": 1,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tree of Perdition A",
+   "final": {
+    "power": 0,
+    "toughness": 13
+   }
+  },
+  {
+   "perm": "Tree of Perdition B",
+   "final": {
+    "power": 0,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Evra, Halcyon Witness",
+   "final": {
+    "power": 20,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Tree of Perdition A",
+   "final": {
+    "toughness": 13
+   }
+  }
+ ]
+}
