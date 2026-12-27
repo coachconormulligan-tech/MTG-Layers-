@@ -178,7 +178,7 @@ function _inspectorHtml() {
     }
     if (!inspPerm.isTriggeredAbility && !inspPerm.isActivatedAbility) {
       html += `<div class="state-row"><span class="state-label">Type:</span> ${escapeHtml([...inspPerm.printedSupertypes, ...inspPerm.printedTypes].join(' '))}${inspPerm.printedSubtypes.length ? ' — ' + escapeHtml(inspPerm.printedSubtypes.join(' ')) : ''}</div>
-          <div class="state-row"><span class="state-label">Mana Value:</span> ${escapeHtml(inspPerm.manaCost || '(none)')}</div>`;
+          <div class="state-row"><span class="state-label">Mana value:</span> ${_manaValueHtml(inspPerm)}</div>`;
     }
     html += `<div class="state-row"><span class="state-label">Effect Text:</span></div>
           <div class="state-oracle">${escapeHtml(_replaceYouControl(inspPerm.oracleText || '(none)', inspPerm.abilitySourceId || inspPerm.id))}</div>
@@ -733,6 +733,11 @@ function _cdaTagHtml(isRulesMode) {
   return ` <abbr class="cda-tag" title="${escapeAttr(title)}">(CDA)</abbr>`;
 }
 
+/* The mana value, with the cost it comes from (drawSymbols draws it): 0 for a land (CR 202.3a), the number alone where there is no cost. */
+function _manaValueHtml(o) {
+  return `${o.manaValue || 0}${o.manaCost ? ' (' + escapeHtml(o.manaCost) + ')' : ''}`;
+}
+
 function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
   const _rcName = cardName || state.name;
   const _repAb = (ab) => _replaceThisCard(_replaceYouForPlayer(ab, state.controller), _rcName);
@@ -869,7 +874,7 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
 
   return `<div class="state-block">
     <div class="state-row"><span class="state-label">Name:</span> <span>${_hl(highlight && state.name !== baseState.name, escapeHtml(state.name || '(none)'))}</span></div>
-    <div class="state-row"><span class="state-label">Mana Value:</span> <span>${_hl(highlight && (state.manaCost || '') !== (baseState.manaCost || ''), escapeHtml(state.manaCost || '(none)'))}</span></div>
+    <div class="state-row"><span class="state-label">Mana value:</span> <span>${_hl(highlight && _manaValueHtml(state) !== _manaValueHtml(baseState), _manaValueHtml(state))}</span></div>
     <div class="state-row"><span class="state-label">Types:</span> <span>${typeLineHtml || '(none)'}</span></div>
     <div class="state-row"><span class="state-label">Color:</span> <span>${_hl(highlight && state.colors.join(',') !== baseState.colors.join(','), escapeHtml(colorDisplay))}</span></div>
     ${ptHtml}

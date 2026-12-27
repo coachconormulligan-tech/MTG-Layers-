@@ -1,0 +1,41 @@
+{
+ "name": "Harald Unites the Elves and Rediscover the Way: the trigger of the last chapter is offered with that chapter, not before",
+ "notes": "\"III — Whenever an Elf you control attacks this turn, …\" is a delayed trigger made as the chapter resolves (CR 603.7).",
+ "steps": [
+  {
+   "add": "Harald Unites the Elves",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore"
+   ]
+  },
+  {
+   "add": "Rediscover the Way",
+   "as": "r"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@r",
+    "lore",
+    3
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "triggers": "Harald Unites the Elves",
+   "are": []
+  },
+  {
+   "triggers": "Rediscover the Way",
+   "are": [
+    "Target creature you control gains double strike until end of turn."
+   ]
+  }
+ ]
+}

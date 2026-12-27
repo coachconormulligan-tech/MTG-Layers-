@@ -1,0 +1,1894 @@
+{
+ "name": "Khârn's list has no you, and Stardew Valley's; Hithlain Rope goes to the player to your right",
+ "notes": "\"An opponent of your choice\", \"another player of your choice\"; the player to your right in a game of three is the last one, and is picked as the ability is fired.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 2"
+    ]
+   },
+   {
+    "call": [
+     "addPlayer",
+     "Player 3"
+    ]
+   },
+   {
+    "add": "Khârn the Betrayer",
+    "as": "k"
+   },
+   {
+    "fire": "@k",
+    "trigger": 2,
+    "as": "x"
+   },
+   {
+    "add": "Stardew Valley",
+    "as": "s"
+   },
+   {
+    "fire": "@s",
+    "activated": 2,
+    "as": "y"
+   },
+   {
+    "add": "Hithlain Rope",
+    "as": "h"
+   },
+   {
+    "fire": "@h",
+    "activated": 2,
+    "as": "z"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Khârn the Betrayer (trigger)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2",
+    "Player 3"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Stardew Valley (activated)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2",
+    "Player 3"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Hithlain Rope (activated)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 3"
+   ]
+  },
+  {
+   "perm": "Hithlain Rope",
+   "final": {
+    "controller": "player_2"
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "c29e6c69-7830-4898-9d1e-97dfc2e868d9",
+     "oracle_id": "3246eff5-8739-469f-a401-e5de927dd6bb",
+     "multiverse_ids": [
+      580901
+     ],
+     "mtgo_id": 108630,
+     "tcgplayer_id": 286162,
+     "cardmarket_id": 675244,
+     "name": "Khârn the Betrayer",
+     "lang": "en",
+     "released_at": "2022-10-07",
+     "uri": "https://api.scryfall.com/cards/c29e6c69-7830-4898-9d1e-97dfc2e868d9",
+     "scryfall_uri": "https://scryfall.com/card/40k/79/kh%C3%A2rn-the-betrayer?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:34:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+      "normal": "https://cards.scryfall.io/normal/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+      "large": "https://cards.scryfall.io/large/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+      "png": "https://cards.scryfall.io/png/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.png?1783920889",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.webp?1783920889",
+      "grid": "https://cards.scryfall.io/grid/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.webp?1783920889",
+      "display": "https://cards.scryfall.io/display/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.webp?1783920889",
+      "art": "https://cards.scryfall.io/art/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.webp?1783920889",
+      "crop": "https://cards.scryfall.io/crop/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.webp?1783920889",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Legendary Creature — Astartes Berserker",
+     "oracle_text": "Berzerker — Khârn the Betrayer attacks or blocks each combat if able.\nSigil of Corruption — When you lose control of Khârn the Betrayer, draw two cards.\nThe Betrayer — If damage would be dealt to Khârn the Betrayer, prevent that damage and an opponent of your choice gains control of it.",
+     "power": "5",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Berzerker",
+      "Sigil of Corruption",
+      "The Betrayer"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "f35f5dd8-5b95-4f52-bbe7-1c62909a8d08",
+     "set": "40k",
+     "set_name": "Warhammer 40,000 Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/f35f5dd8-5b95-4f52-bbe7-1c62909a8d08",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A40k&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/40k?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c29e6c69-7830-4898-9d1e-97dfc2e868d9/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3246eff5-8739-469f-a401-e5de927dd6bb&unique=prints",
+     "collector_number": "79",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kekai Kotaki",
+     "artist_ids": [
+      "4b771085-c049-4308-930d-ec9665f803a4"
+     ],
+     "illustration_id": "3d4de7dc-2fc4-4f30-b15b-958771911f18",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 4710,
+     "preview": {
+      "source": "LoadingReadyRun",
+      "source_uri": "https://www.youtube.com/watch?v=Dghfv1yptDI",
+      "previewed_at": "2022-09-14"
+     },
+     "prices": {
+      "usd": "5.76",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "7.77",
+      "eur_foil": null,
+      "tix": "0.05"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=580901&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKh%25C3%25A2rn%2Bthe%2BBetrayer",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKh%25C3%25A2rn%2Bthe%2BBetrayer",
+      "edhrec": "https://edhrec.com/route/?cc=Kh%C3%A2rn+the+Betrayer"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F286162%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=675244&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/108630?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "9979db80-83f6-41ed-aea2-0c222e923add",
+     "oracle_id": "6a4ee425-b3b8-487d-866c-9e2d73682466",
+     "multiverse_ids": [],
+     "tcgplayer_id": 707340,
+     "cardmarket_id": 899749,
+     "name": "Stardew Valley",
+     "lang": "en",
+     "released_at": "2026-07-27",
+     "uri": "https://api.scryfall.com/cards/9979db80-83f6-41ed-aea2-0c222e923add",
+     "scryfall_uri": "https://scryfall.com/card/sld/2801/stardew-valley?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-29T10:47:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+      "normal": "https://cards.scryfall.io/normal/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+      "large": "https://cards.scryfall.io/large/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+      "png": "https://cards.scryfall.io/png/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.png?1785322037",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.webp?1785322037",
+      "grid": "https://cards.scryfall.io/grid/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.webp?1785322037",
+      "display": "https://cards.scryfall.io/display/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.webp?1785322037",
+      "art": "https://cards.scryfall.io/art/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.webp?1785322037",
+      "crop": "https://cards.scryfall.io/crop/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.webp?1785322037",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land",
+     "oracle_text": "{T}: Add {C}.\n{2}, {T}, Tap an untapped creature you control: Create a Food token.\n{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Food"
+     ],
+     "produced_mana": [
+      "C"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "9979db80-83f6-41ed-aea2-0c222e923add",
+       "component": "combo_piece",
+       "name": "Stardew Valley",
+       "type_line": "Land",
+       "uri": "https://api.scryfall.com/cards/9979db80-83f6-41ed-aea2-0c222e923add"
+      },
+      {
+       "object": "related_card",
+       "id": "276dedb8-3d41-499c-8804-bb1471fcb06f",
+       "component": "token",
+       "name": "Food",
+       "type_line": "Token Artifact — Food",
+       "uri": "https://api.scryfall.com/cards/276dedb8-3d41-499c-8804-bb1471fcb06f"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+     "set": "sld",
+     "set_name": "Secret Lair Drop",
+     "set_type": "box",
+     "set_uri": "https://api.scryfall.com/sets/4d92a8a7-ccb0-437d-abdc-9d70fc5ed672",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Asld&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/sld?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/9979db80-83f6-41ed-aea2-0c222e923add/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6a4ee425-b3b8-487d-866c-9e2d73682466&unique=prints",
+     "collector_number": "2801",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "ConcernedApe",
+     "artist_ids": [
+      "dabee858-4eb7-47c5-ab67-dcd2ac73b30b"
+     ],
+     "illustration_id": "8697c343-a7a0-47f1-8921-12d4da098832",
+     "border_color": "borderless",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 11915,
+     "prices": {
+      "usd": "8.30",
+      "usd_foil": "10.75",
+      "usd_etched": null,
+      "eur": "10.19",
+      "eur_foil": "11.61",
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DStardew%2BValley",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DStardew%2BValley",
+      "edhrec": "https://edhrec.com/route/?cc=Stardew+Valley"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F707340%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=899749&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Stardew+Valley&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": true,
+    "traits": [
+     "Tapped"
+    ],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "bbe6e907-eafb-402c-8b8f-4c01fb168a0b",
+     "oracle_id": "76dfa5c2-1ea6-4f89-9903-26998636845e",
+     "multiverse_ids": [
+      620762
+     ],
+     "mtgo_id": 113184,
+     "tcgplayer_id": 499770,
+     "cardmarket_id": 717469,
+     "name": "Hithlain Rope",
+     "lang": "en",
+     "released_at": "2023-06-23",
+     "uri": "https://api.scryfall.com/cards/bbe6e907-eafb-402c-8b8f-4c01fb168a0b",
+     "scryfall_uri": "https://scryfall.com/card/ltc/76/hithlain-rope?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:13:34Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.jpg?1783916014",
+      "normal": "https://cards.scryfall.io/normal/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.jpg?1783916014",
+      "large": "https://cards.scryfall.io/large/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.jpg?1783916014",
+      "png": "https://cards.scryfall.io/png/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.png?1783916014",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.jpg?1783916014",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.jpg?1783916014",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.webp?1783916014",
+      "grid": "https://cards.scryfall.io/grid/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.webp?1783916014",
+      "display": "https://cards.scryfall.io/display/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.webp?1783916014",
+      "art": "https://cards.scryfall.io/art/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.webp?1783916014",
+      "crop": "https://cards.scryfall.io/crop/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.webp?1783916014",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.jpg?1783916014"
+     },
+     "mana_cost": "{2}",
+     "cmc": 2,
+     "type_line": "Artifact",
+     "oracle_text": "This artifact can't be sacrificed.\n{1}, {T}: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. The player to your right gains control of this artifact.\n{2}, {T}: Draw a card. The player to your right gains control of this artifact.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e567c19c-0fe4-446e-a7bf-fce8a150cd2e",
+     "set": "ltc",
+     "set_name": "Tales of Middle-earth Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/e567c19c-0fe4-446e-a7bf-fce8a150cd2e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Altc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ltc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bbe6e907-eafb-402c-8b8f-4c01fb168a0b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A76dfa5c2-1ea6-4f89-9903-26998636845e&unique=prints",
+     "collector_number": "76",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Josu Solano",
+     "artist_ids": [
+      "fb7b61a8-13c5-4813-a749-9d3396801906"
+     ],
+     "illustration_id": "1ab14339-3efb-47f6-8af1-a35bcf59b6fa",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 5185,
+     "prices": {
+      "usd": "0.50",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.36",
+      "eur_foil": null,
+      "tix": "1.35"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=620762&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHithlain%2BRope",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHithlain%2BRope",
+      "edhrec": "https://edhrec.com/route/?cc=Hithlain+Rope"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F499770%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=717469&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/113184?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": true,
+    "traits": [
+     "Tapped"
+    ],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_1_2_2",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_1",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 2,
+    "effectText": "An opponent of your choice gains control of it.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Khârn the Betrayer (trigger)",
+    "linkedCards": null,
+    "fullText": "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Khârn the Betrayer",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Astartes",
+        "Berserker"
+       ],
+       "power": 5,
+       "toughness": 1,
+       "basePower": 5,
+       "baseToughness": 1,
+       "abilities": [
+        "Berzerker — this card attacks or blocks each combat if able.",
+        "Sigil of Corruption — When you lose control of this card, draw two cards.",
+        "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it."
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Berzerker — this card attacks or blocks each combat if able.\nSigil of Corruption — When you lose control of this card, draw two cards.\nThe Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Berzerker — this card attacks or blocks each combat if able.",
+        "Sigil of Corruption — When you lose control of this card, draw two cards.",
+        "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     },
+     {
+      "id": "player_2",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Khârn the Betrayer",
+       "imageUri": "https://cards.scryfall.io/small/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Astartes",
+        "Berserker"
+       ],
+       "printedPower": 5,
+       "printedToughness": 1,
+       "timestamp": 1
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      },
+      {
+       "id": "player_2",
+       "name": "Player 3"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "act_perm_2_2_4",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 4,
+    "effectText": "Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent",
+    "excludeAbilitySource": true,
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Stardew Valley (activated)",
+    "linkedCards": null,
+    "fullText": "{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "costTap": {
+     "id": "perm_2",
+     "dir": "tap"
+    },
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Khârn the Betrayer",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Astartes",
+        "Berserker"
+       ],
+       "power": 5,
+       "toughness": 1,
+       "basePower": 5,
+       "baseToughness": 1,
+       "abilities": [
+        "Berzerker — this card attacks or blocks each combat if able.",
+        "Sigil of Corruption — When you lose control of this card, draw two cards.",
+        "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it."
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Berzerker — this card attacks or blocks each combat if able.\nSigil of Corruption — When you lose control of this card, draw two cards.\nThe Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Berzerker — this card attacks or blocks each combat if able.",
+        "Sigil of Corruption — When you lose control of this card, draw two cards.",
+        "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Stardew Valley",
+       "types": [
+        "Land"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "{T}: Add {C}.",
+        "{2}, {T}, Tap an untapped creature you control: Create a Food token.",
+        "{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{T}: Add {C}.\n{2}, {T}, Tap an untapped creature you control: Create a Food token.\n{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{T}: Add {C}.",
+        "{2}, {T}, Tap an untapped creature you control: Create a Food token.",
+        "{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     },
+     {
+      "id": "player_2",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Khârn the Betrayer",
+       "imageUri": "https://cards.scryfall.io/small/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Astartes",
+        "Berserker"
+       ],
+       "printedPower": 5,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "trig_perm_1_2_2",
+       "name": "Khârn the Betrayer (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_2",
+       "name": "Stardew Valley",
+       "imageUri": "https://cards.scryfall.io/small/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Land"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      },
+      {
+       "id": "player_2",
+       "name": "Player 3"
+      }
+     ]
+    },
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   },
+   {
+    "id": "act_perm_3_2_6",
+    "kind": "activated",
+    "pseudoKind": "ability",
+    "sourceId": "perm_3",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 2,
+    "timestamp": 6,
+    "effectText": "Draw a card. The player to your right gains control of this artifact.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "Hithlain Rope (activated)",
+    "linkedCards": null,
+    "fullText": "{2}, {T}: Draw a card. The player to your right gains control of this artifact.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": [],
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "costTap": {
+     "id": "perm_3",
+     "dir": "tap"
+    },
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": "player_2",
+    "enchantedPlayerId": null,
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Khârn the Betrayer",
+       "types": [
+        "Creature"
+       ],
+       "supertypes": [
+        "Legendary"
+       ],
+       "subtypes": [
+        "Astartes",
+        "Berserker"
+       ],
+       "power": 5,
+       "toughness": 1,
+       "basePower": 5,
+       "baseToughness": 1,
+       "abilities": [
+        "Berzerker — this card attacks or blocks each combat if able.",
+        "Sigil of Corruption — When you lose control of this card, draw two cards.",
+        "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it."
+       ],
+       "colors": [
+        "R"
+       ],
+       "manaValue": 4,
+       "manaCost": "{3}{R}",
+       "isCreature": true,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "Berzerker — this card attacks or blocks each combat if able.\nSigil of Corruption — When you lose control of this card, draw two cards.\nThe Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "Berzerker — this card attacks or blocks each combat if able.",
+        "Sigil of Corruption — When you lose control of this card, draw two cards.",
+        "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "Stardew Valley",
+       "types": [
+        "Land"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "{T}: Add {C}.",
+        "{2}, {T}, Tap an untapped creature you control: Create a Food token.",
+        "{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "{T}: Add {C}.\n{2}, {T}, Tap an untapped creature you control: Create a Food token.\n{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [
+        "Tapped"
+       ],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{T}: Add {C}.",
+        "{2}, {T}, Tap an untapped creature you control: Create a Food token.",
+        "{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": true,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_3",
+      {
+       "name": "Hithlain Rope",
+       "types": [
+        "Artifact"
+       ],
+       "supertypes": [],
+       "subtypes": [],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "This artifact can't be sacrificed.",
+        "{1}, {T}: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. The player to your right gains control of this artifact.",
+        "{2}, {T}: Draw a card. The player to your right gains control of this artifact."
+       ],
+       "colors": [],
+       "manaValue": 2,
+       "manaCost": "{2}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "This artifact can't be sacrificed.\n{1}, {T}: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. The player to your right gains control of this artifact.\n{2}, {T}: Draw a card. The player to your right gains control of this artifact.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_3",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "This artifact can't be sacrificed.",
+        "{1}, {T}: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. The player to your right gains control of this artifact.",
+        "{2}, {T}: Draw a card. The player to your right gains control of this artifact."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     },
+     {
+      "id": "player_2",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Khârn the Betrayer",
+       "imageUri": "https://cards.scryfall.io/small/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Astartes",
+        "Berserker"
+       ],
+       "printedPower": 5,
+       "printedToughness": 1,
+       "timestamp": 1
+      },
+      {
+       "id": "trig_perm_1_2_2",
+       "name": "Khârn the Betrayer (trigger)",
+       "imageUri": "https://cards.scryfall.io/small/front/c/2/c29e6c69-7830-4898-9d1e-97dfc2e868d9.jpg?1783920889",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isTriggeredAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_1",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 2
+      },
+      {
+       "id": "perm_2",
+       "name": "Stardew Valley",
+       "imageUri": "https://cards.scryfall.io/small/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "tapped": true,
+       "traits": [
+        "Tapped"
+       ],
+       "counters": {},
+       "printedTypes": [
+        "Land"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 3
+      },
+      {
+       "id": "act_perm_2_2_4",
+       "name": "Stardew Valley (activated)",
+       "imageUri": "https://cards.scryfall.io/small/front/9/9/9979db80-83f6-41ed-aea2-0c222e923add.jpg?1785322037",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": true,
+       "isActivatedAbility": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "abilitySourceId": "perm_2",
+       "printedTypes": [
+        "Instant"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 4
+      },
+      {
+       "id": "perm_3",
+       "name": "Hithlain Rope",
+       "imageUri": "https://cards.scryfall.io/small/front/b/b/bbe6e907-eafb-402c-8b8f-4c01fb168a0b.jpg?1783916014",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Artifact"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 5
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 2"
+      },
+      {
+       "id": "player_2",
+       "name": "Player 3"
+      }
+     ]
+    },
+    "primaryTarget": "perm_3",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 2",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_2",
+    "name": "Player 3",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 3,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Khârn the Betrayer",
+    "final": {
+     "name": "Khârn the Betrayer",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Astartes",
+      "Berserker"
+     ],
+     "power": 5,
+     "toughness": 1,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Berzerker — this card attacks or blocks each combat if able.",
+      "Sigil of Corruption — When you lose control of this card, draw two cards.",
+      "The Betrayer — If damage would be dealt to this card, prevent that damage and an opponent of your choice gains control of it."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Stardew Valley",
+    "final": {
+     "name": "Stardew Valley",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {C}.",
+      "{2}, {T}, Tap an untapped creature you control: Create a Food token.",
+      "{3}, {T}: Choose target permanent you control. Draw a card, then another player of your choice may gain control of that permanent. Activate only as a sorcery."
+     ],
+     "traits": [
+      "Tapped"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Hithlain Rope",
+    "final": {
+     "name": "Hithlain Rope",
+     "controller": "player_2",
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "This artifact can't be sacrificed.",
+      "{1}, {T}: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. The player to your right gains control of this artifact.",
+      "{2}, {T}: Draw a card. The player to your right gains control of this artifact."
+     ],
+     "traits": [
+      "Tapped"
+     ]
+    },
+    "changedBy": {
+     "2": [
+      "Hithlain Rope (activated)"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "2": [
+    "Khârn the Betrayer (trigger)",
+    "Stardew Valley (activated)",
+    "Hithlain Rope (activated)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Khârn the Betrayer (trigger)",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "target": "Khârn the Betrayer",
+    "params": {
+     "newController": null,
+     "untilEndOfTurn": false
+    }
+   },
+   {
+    "source": "Stardew Valley (activated)",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "params": {
+     "newController": null,
+     "untilEndOfTurn": false
+    }
+   },
+   {
+    "source": "Hithlain Rope (activated)",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "target": "Hithlain Rope",
+    "params": {
+     "newController": "player_2",
+     "untilEndOfTurn": false
+    }
+   }
+  ]
+ }
+}

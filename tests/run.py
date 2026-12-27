@@ -22,7 +22,7 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         or null when it does not read it; a false one fires nothing)
     { "targetCandidates": { "perm": "Snakeskin Veil" }, "are": ["Grizzly Bears"] }
         (the permanents a spell's or fired ability's single / multi-target picker lists, by name,
-        in any order; the picker is the site's only check on what can be targeted. A text with a
+        in any order, or null for no such picker; the picker is the site's only check on what can be targeted. A text with a
         target per sentence has one picker per target: { "perm": "Rally Maneuver", "kind":
         "slotted", "slot": 1 }, slots 0-based. Two modes of a modal spell picked together have a
         picker per mode, { "kind": "modal", "mode": 2 }, and a mode of up to N targets one per
@@ -472,7 +472,9 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             continue
         if 'targetCandidates' in a:
             found = [c for c in target_candidates or [] if matches(a['targetCandidates'], c)]
-            if not found:
+            if a.get('are', []) is None:   # ("are": null: there is no such picker.)
+                if found: out.append('assert: %s has a picker: %s' % (short(a['targetCandidates']), short(found[0]['candidates'])))
+            elif not found:
                 out.append('assert: no target picker matching %s' % short(a['targetCandidates']))
             elif sorted(found[0]['candidates']) != sorted(a.get('are') or []):
                 out.append('assert on %s picker: expected %s, got %s' % (

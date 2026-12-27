@@ -60,12 +60,11 @@ const _UNSEEN_CARD_CONDITION_RE = new RegExp(
    control this turn" — Kinbinding; "cards you've drawn this turn" — Knowledge Is Power, Duelist
    of the Mind), the mana a spell was cast with or a player has ("colors of mana spent to cast
    this spell" — Roilmage's Trick; "unspent green mana you have" — Omnath, Locus of Mana), what
-   was done as it entered ("Forests sacrificed as it entered" — Wood Elemental), who has left the
-   game (Rampant Frogantua), the counters removed as a cost ("Remove any number of ki counters:
+   was done as it entered ("Forests sacrificed as it entered" — Wood Elemental), the counters removed as a cost ("Remove any number of ki counters:
    For each counter removed, …" — Blademane Baku) and a die's results (Celebr-8000). ("Each time it has attacked this turn" — Moraug — differs per
    creature and is typed on each creature instead. Starlight Spectacular's "for each creature
    chosen before it" differs per creature too, and no one number can stand for it.) */
-const _BY_HAND_COUNT_RE = /\bthis way$|\bthis turn$|\bspent to cast\b|\bunspent\b|\bas (?:it|this \w+) entered$|\bhas lost the game$|^counters? removed$|^results? of \d+$/i;
+const _BY_HAND_COUNT_RE = /\bthis way$|\bthis turn$|\bspent to cast\b|\bunspent\b|\bas (?:it|this \w+) entered$|^counters? removed$|^results? of \d+$/i;
 function _isByHandCount(t) {
   return _BY_HAND_COUNT_RE.test(String(t || '').trim()) && !/\bit has attacked this turn$/i.test(String(t || '').trim());
 }
@@ -2523,6 +2522,14 @@ function parseCardEffects(permanent, card, opts = {}) {
   // "This creature gets +1/+1 as long as you've cast two or more spells this turn" (Brightspear Zealot): so is every other condition of a
   // permanent's static ability that nothing here reads. Dropped, it left the bonus always on.
   if (!permanent.isSpell && !permanent.isManualEffect) oracle = oracle.split('\n').map((line, li) => _askUnread(line, li)).join('\n');
+  // "Each opponent who cast a spell this turn can't attack with creatures" (Angelic Arbiter): asked of each opponent there is now (and again
+  // when a player joins or leaves: Battlefield._askOpponentsAgain).
+  if (!permanent.isSpell && !permanent.isManualEffect) oracle = oracle.replace(/^Each opponent who cast a spell this turn can't attack with creatures\.$/gim, (whole) => {
+    permanent._asksEachOpponent = true;
+    const asked = Battlefield.players.filter(pl => pl.id !== (permanent.controller || permanent.owner || 'player_0'))
+      .map(pl => [pl.id, _askStatic(`${pl.name} cast a spell this turn`)]).filter(([, token]) => token);
+    return asked.map(([id, token]) => `As long as ${token}, creatures of ${id} can't attack.`).join(' ') || whole;
+  });
   // "This card has deathtouch and other creatures you control have first strike" (Tsagan, Raider Warlord): two subjects, each with its own
   // keywords, are two sentences. (A condition in front is the line's, so it holds for both.)
   oracle = oracle.replace(/^(As long as [^,\n]+, )?(this [\w-]+ (?:has|gains?) [a-z ,]+?) and ((?:each other |other |all )?[\w' -]*?\byou control (?:have|gain) [^.\n"]+\.)$/gim,
@@ -6886,6 +6893,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       // it has a saurian counter on it", Sauron, Dino Devotee), not a condition for the card to have the line. (Once the lines were kept
       // in step, this put the mode itself out of the card's abilities; before, the shift put the other mode out.)
       if (_modalModeLineMap.has(li) && !permanent.isSpell && !permanent.isManualEffect) continue;
+      // (What Angelic Arbiter asks of each opponent is no condition for having the ability.)
+      if (/^each opponent who cast a spell this turn can't\b/i.test(permanent.printedAbilities[li] || '')) continue;
       if (!permanent.printedAbilities[li]) continue;   // (a copy of a "The same is true for …" line)
       const own = _asLongAsConditions[condIdx];
       // "As long as … has flying, this card has flying. The same is true for …": any one of them.
@@ -8188,6 +8197,10 @@ function parseCardEffects(permanent, card, opts = {}) {
         // "Target opponent gains control of …" (Harmless Offering), "Choose another player. That player gains control of …" (Discerning Financier):
         // the picker leaves you out.
         if (/\bopponent$/.test(who)) permanent._chosenPlayerNotYou = 'target opponent';
+        // (Khârn the Betrayer; Stardew Valley.)
+        else if (/^(?:an opponent|another player) of your choice$/i.test(who)) permanent._chosenPlayerNotYou = who.toLowerCase().replace(/ of your choice$/, '');
+        // "The player to your right" (Bucknard's Everfull Purse, Hithlain Rope): one player, as the board's players sit in turn order.
+        else if (/^the player to your (?:left|right)$/i.test(who)) permanent._playerSeat = /left$/i.test(who) ? 1 : -1;
         // ("It deals damage … to target opponent. That player gains control of this artifact", Pumpkin Bombs.)
         else if (/^that player$/.test(who) && /\btarget opponent\b/i.test(oracle.slice(lineStart + 1, gcMatch.index))) permanent._chosenPlayerNotYou = 'target opponent';
         else if (/^that player$/.test(who) && /\bchoose another player\.\s*$/i.test(oracle.slice(lineStart + 1, gcMatch.index).replace(/that player\s*$/i, ''))) {

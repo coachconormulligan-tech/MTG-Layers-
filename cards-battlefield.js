@@ -47,7 +47,7 @@ function _yourChoiceOfOptions(effectText) {
 
 /* What parseCardEffects writes on the permanent it reads (cards-parser.js, cards-parser-post.js, cards-text-utils.js): dropped before the other
    face of a turned card is parsed (_setFaceData), so nothing of the face it was is left. */
-const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_playerWithMostLife', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_youControlRequired',
+const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_playerWithMostLife', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_playerSeat', '_asksEachOpponent', '_youControlRequired',
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalRule', '_modalInstead', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
@@ -124,6 +124,12 @@ const Battlefield = {
   set gameState(val) { this.getActivePlayer().gameState = val; },
 
   getPlayer(id) { return this.players.find(p => p.id === id); },
+
+  /* The player to someone's left (by 1) or right (by -1): the players sit in turn order, which goes to the left (CR 103.1). */
+  playerBeside(id, by) {
+    const n = this.players.length, at = this.players.findIndex(p => p.id === id);
+    return at < 0 || n < 2 ? null : this.players[(at + by + n) % n].id;
+  },
   getActivePlayer() { return this.getPlayer(this.activePlayerId) || this.players[0]; },
 
   addPlayer(name) {
@@ -137,7 +143,22 @@ const Battlefield = {
       emblems: [],
     };
     this.players.push(player);
+    this._askOpponentsAgain();
     return player;
+  },
+
+  /* What asks something of each opponent (Angelic Arbiter) is read again when a player joins; when one leaves, the answers go too. */
+  _askOpponentsAgain(clear) {
+    if (this._restoringBoard) return;
+    for (const perm of this.permanents) {
+      if (!perm._asksEachOpponent || perm._copied || perm.isFaceDown) continue;
+      if (clear) for (let n = 1; n <= MAX_BRANCH_TOGGLES; n++) delete perm['additionalCostPaid' + (n > 1 ? n : '')];
+      // (The whole card is read again, questions included, as for a new X.)
+      const { hasXValue, originalCard } = perm;
+      Object.assign(perm, { hasXValue: true, originalCard: originalCard || perm.scryfallData });
+      this.setXValue(perm.id, perm.xValue ?? null);
+      Object.assign(perm, { hasXValue, originalCard });
+    }
   },
 
   removePlayer(id) {
@@ -159,6 +180,7 @@ const Battlefield = {
       this.activePlayerId = 'player_0';
       this.inspectedId = null;
     }
+    this._askOpponentsAgain(true);
     this.updateLabels();
   },
 
@@ -1453,6 +1475,8 @@ const Battlefield = {
       const hit = _damagedPlayerOf(sourcePermId, _trigCond);
       if (hit && hit !== pseudoPerm.controller) this.setTargetOpponent(pseudoPerm.id, hit);
     }
+    // "The player to your right gains control of this artifact" (Hithlain Rope): there is nothing to choose.
+    if (pseudoPerm._playerSeat && !this._restoringBoard && !opts.saved) this.setTargetPlayer(pseudoPerm.id, this.playerBeside(pseudoPerm.controller, pseudoPerm._playerSeat));
     // "Sacrifice this creature: The chosen creature gains indestructible" (Dauntless Bodyguard): what was chosen as the card entered.
     if (sourcePerm._chosenRefPermId && !pseudoPerm._refPick && /\bthe chosen (?:creature|permanent)\b/i.test(parsedEffectText)) pseudoPerm._chosenRefPermId = sourcePerm._chosenRefPermId;
     if (metIds.length === 1 && pseudoPerm._refPick) this.setRefPerm(pseudoPerm.id, metIds[0]);   // ("… that creature's power and toughness": Shape Stealer.)
@@ -2803,6 +2827,11 @@ const Battlefield = {
     }
     this.permanents = this.permanents.filter(p => p.id !== id);
     this.effects = this.effects.filter(e => e.sourceId !== id);
+    // What let a fired ability attach its source (Harold and Bob returned as an Aura, a Licid) goes with the last such ability.
+    const attached = removingPerm && removingPerm.abilitySourceId;
+    if (attached && !this.permanents.some(p => p.abilitySourceId === attached && this.effects.some(e => e.sourceId === p.id && e._attachMarker))) {
+      this.effects = this.effects.filter(e => !(e._isAttachHolder && e.sourceId === attached));
+    }
     this._durationRegistry.delete(id);
     // Clear targetId on effects that targeted the removed one (e.g. a reconfigure card attached to a creature that leaves the battlefield)
     for (const e of this.effects) if (e.targetId === id) e.targetId = null;

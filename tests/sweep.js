@@ -462,6 +462,8 @@ function layerWords(text, ctx, star) {
   if (/\bcop(?:y|ies)\b/.test(ml)) allow.add('1');
   if (/\bcontrol of\b|\bexchange control\b|\bcontrols? (?:enchanted|equipped|fortified|it|that|this)\b|\bunder (?:your|its owner's|their owner's) control\b/.test(ml)) allow.add('2');
   if (/\btext\b|\binstances?\b|\bnamed?\b|\bname\b/.test(ml)) allow.add('3');
+  // ("Exchange your life total with this creature's toughness": the toughness is set to a number, 7b.)
+  if (/\bexchange [^.]*\blife total with [^.]*\b(?:power|toughness)\b/.test(ml)) { allow.add('7b'); demand.add('7b'); }
   if (L_TYPE_WORD.test(tail) || L_UNSIGNED_PT.test(tail) ||
       (tailRaw.match(/\b[A-Z][\w'-]*(?:\s[A-Z][\w'-]*)?/g) || []).some(w => _isSubtypeWord(w) || w.split(' ').some(_isSubtypeWord))) allow.add('4');
   if (L_COLOR.test(tail.replace(/\b(?:protection|hexproof) from\b[^,.]*/g, '').replace(/\bfrom (?:white|blue|black|red|green|\w+ colou?rs?)\b/g, ''))) allow.add('5');

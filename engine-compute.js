@@ -272,6 +272,8 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
   if (/^differently named dungeons? you(?:'ve| have) completed$/.test(rawDesc)) {
     return Number(((Battlefield.getPlayer(ctrlId) || {}).gameState || {}).hasCompletedDungeon) || 0;
   }
+  // "+10/+10 for each player who has lost the game" (Rampant Frogantua): those taken off the board. (A number typed on its row comes first.)
+  if (/^players? who has lost the game$/.test(rawDesc)) return Battlefield.leftPlayers.length;
   // "+1/+0 for each opponent you have" (Blazing Sunsteel): the players other than "you".
   if (/^opponents? you have$/.test(rawDesc)) {
     return (Battlefield.players || []).filter(p => p.id !== ctrlId).length;

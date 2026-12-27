@@ -1,0 +1,37 @@
+{
+ "name": "Rampant Frogantua gets +10/+10 for a player who left the game",
+ "notes": "\"For each player who has lost the game\": a player who left (removed) has.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Rampant Frogantua",
+   "as": "f"
+  },
+  {
+   "call": [
+    "removePlayer",
+    "player_1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Rampant Frogantua",
+   "final": {
+    "power": 13,
+    "toughness": 13
+   }
+  }
+ ]
+}

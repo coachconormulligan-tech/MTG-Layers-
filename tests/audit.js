@@ -5561,7 +5561,11 @@ function auditFace(card, faceIndex) {
   const abilities = ((fState && fState.abilities) || []).concat(otherSideLines(perm));
   let triggers = [], activated = [];
   try {
-    triggers = Battlefield.triggersOf(perm.id, abilities);   // (A dungeon's rooms with them.)
+    // (A dungeon's rooms with them, and a Saga's delayed triggers as if every chapter had come.)
+    const real = Battlefield.getPermById(perm.id) || perm, lore = (real.counters || {}).lore;
+    if (real.counters) real.counters.lore = 9;
+    triggers = Battlefield.triggersOf(perm.id, abilities);
+    if (real.counters) { if (lore === undefined) delete real.counters.lore; else real.counters.lore = lore; }
     activated = Battlefield.extractActivatedAbilities(abilities);
   } catch (e) { rec.errors.push(errInfo('extract abilities', e)); return rec; }
 

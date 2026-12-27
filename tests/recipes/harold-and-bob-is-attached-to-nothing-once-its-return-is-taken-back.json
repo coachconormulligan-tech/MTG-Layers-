@@ -1,0 +1,41 @@
+{
+ "name": "Harold and Bob: with its return taken back there is no list of what it is attached to",
+ "notes": "Removing the fired ability leaves the creature as it was.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Harold and Bob, First Numens",
+   "as": "h"
+  },
+  {
+   "fire": "@h",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@x"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Harold and Bob, First Numens"
+   },
+   "are": null
+  }
+ ]
+}

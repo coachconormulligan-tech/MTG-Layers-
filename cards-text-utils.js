@@ -1796,6 +1796,8 @@ const GROUP_QUALITIES = [
   [/^((?!.*\btarget\b).+?) that you've put (?:one or more|an?) \+1\/\+1 counters? on this turn$/, () => (st) => !!(st.turnMarks && st.turnMarks.counters), 1],
   // "Creatures with landwalk abilities" (Staff of the Ages): any keyword of that family.
   [/^((?!.*\btarget\b).+?) with (landwalk) abilities$/, (m) => (st) => (st.abilities || []).some(a => _isAbilityNamed(a, m[2])), 1],
+  // (As parseCardEffects writes "each opponent who cast a spell this turn", Angelic Arbiter. The id is lower-case by now, as it is.)
+  [/^(.+?) of (player_\d+)$/, (m) => (st) => st.controller === m[2], 1],
   // "Your Ring-bearer", as parseCardEffects writes it.
   [/^ring-bearing (.+)$/, () => (st) => _isRingBearer(st), 1],
   // "Each creature that's a Barbarian, a Warrior, or a Berserker" (Lovisa Coldeyes).

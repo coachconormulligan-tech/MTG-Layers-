@@ -149,6 +149,7 @@ function getPlayerCandidates(sourceId, which) {
     const life = _asItResolved({ sourceId, isSpellEffect: true }, () => new Map(players.map(pl => [pl.id, Number((pl.gameState || {}).currentLife) || 0])));
     free = free.filter(pl => life.get(pl.id) === Math.max(...life.values()));
   }
+  if (which === 'player' && sourcePerm._playerSeat) return free.filter(pl => pl.id === Battlefield.playerBeside(sourceCtrl, sourcePerm._playerSeat));
   if (which === 'opponent' || (which === 'player' && sourcePerm._chosenPlayerNotYou) ||
       (which === 'enchanted' && sourcePerm._enchantOpponentOnly)) return free.filter(pl => pl.id !== sourceCtrl);
   return free;

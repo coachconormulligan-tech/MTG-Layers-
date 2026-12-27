@@ -1,0 +1,82 @@
+{
+ "name": "Khârn's list has no you, and Stardew Valley's; Hithlain Rope goes to the player to your right",
+ "notes": "\"An opponent of your choice\", \"another player of your choice\"; the player to your right in a game of three is the last one, and is picked as the ability is fired.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Khârn the Betrayer",
+   "as": "k"
+  },
+  {
+   "fire": "@k",
+   "trigger": 2,
+   "as": "x"
+  },
+  {
+   "add": "Stardew Valley",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "activated": 2,
+   "as": "y"
+  },
+  {
+   "add": "Hithlain Rope",
+   "as": "h"
+  },
+  {
+   "fire": "@h",
+   "activated": 2,
+   "as": "z"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Khârn the Betrayer (trigger)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2",
+    "Player 3"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Stardew Valley (activated)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 2",
+    "Player 3"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Hithlain Rope (activated)",
+    "kind": "players"
+   },
+   "are": [
+    "Player 3"
+   ]
+  },
+  {
+   "perm": "Hithlain Rope",
+   "final": {
+    "controller": "player_2"
+   }
+  }
+ ]
+}

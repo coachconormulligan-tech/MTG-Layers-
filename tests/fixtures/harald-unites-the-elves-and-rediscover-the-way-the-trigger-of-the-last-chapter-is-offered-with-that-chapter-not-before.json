@@ -1,0 +1,565 @@
+{
+ "name": "Harald Unites the Elves and Rediscover the Way: the trigger of the last chapter is offered with that chapter, not before",
+ "notes": "\"III — Whenever an Elf you control attacks this turn, …\" is a delayed trigger made as the chapter resolves (CR 603.7).",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Harald Unites the Elves",
+    "as": "h"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@h",
+     "lore"
+    ]
+   },
+   {
+    "add": "Rediscover the Way",
+    "as": "r"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@r",
+     "lore",
+     3
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "triggers": "Harald Unites the Elves",
+   "are": []
+  },
+  {
+   "triggers": "Rediscover the Way",
+   "are": [
+    "Target creature you control gains double strike until end of turn."
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "e7c5f681-0145-45e9-b943-ca9784cfdea0",
+     "oracle_id": "d0cc7e79-69dc-4f9d-9eed-1848f8ddb1be",
+     "multiverse_ids": [
+      503829
+     ],
+     "mtgo_id": 87769,
+     "arena_id": 75260,
+     "tcgplayer_id": 230379,
+     "cardmarket_id": 530747,
+     "name": "Harald Unites the Elves",
+     "lang": "en",
+     "released_at": "2021-02-05",
+     "uri": "https://api.scryfall.com/cards/e7c5f681-0145-45e9-b943-ca9784cfdea0",
+     "scryfall_uri": "https://scryfall.com/card/khm/213/harald-unites-the-elves?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:36:36Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.jpg?1783928196",
+      "normal": "https://cards.scryfall.io/normal/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.jpg?1783928196",
+      "large": "https://cards.scryfall.io/large/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.jpg?1783928196",
+      "png": "https://cards.scryfall.io/png/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.png?1783928196",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.jpg?1783928196",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.jpg?1783928196",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.webp?1783928196",
+      "grid": "https://cards.scryfall.io/grid/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.webp?1783928196",
+      "display": "https://cards.scryfall.io/display/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.webp?1783928196",
+      "art": "https://cards.scryfall.io/art/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.webp?1783928196",
+      "crop": "https://cards.scryfall.io/crop/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.webp?1783928196",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/7/e7c5f681-0145-45e9-b943-ca9784cfdea0.jpg?1783928196"
+     },
+     "mana_cost": "{2}{B}{G}",
+     "cmc": 4,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Mill three cards. You may put an Elf or Tyvar card from your graveyard onto the battlefield.\nII — Put a +1/+1 counter on each Elf you control.\nIII — Whenever an Elf you control attacks this turn, target creature an opponent controls gets -1/-1 until end of turn.",
+     "colors": [
+      "B",
+      "G"
+     ],
+     "color_identity": [
+      "B",
+      "G"
+     ],
+     "keywords": [
+      "Mill"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "a19b35ee-03ba-43f0-8c57-29718c899719",
+       "component": "combo_piece",
+       "name": "Tyvar Kell",
+       "type_line": "Legendary Planeswalker — Tyvar",
+       "uri": "https://api.scryfall.com/cards/a19b35ee-03ba-43f0-8c57-29718c899719"
+      },
+      {
+       "object": "related_card",
+       "id": "e7c5f681-0145-45e9-b943-ca9784cfdea0",
+       "component": "combo_piece",
+       "name": "Harald Unites the Elves",
+       "type_line": "Enchantment — Saga",
+       "uri": "https://api.scryfall.com/cards/e7c5f681-0145-45e9-b943-ca9784cfdea0"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set": "khm",
+     "set_name": "Kaldheim",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/43057fad-b1c1-437f-bc48-0045bce6d8c9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/khm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e7c5f681-0145-45e9-b943-ca9784cfdea0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad0cc7e79-69dc-4f9d-9eed-1848f8ddb1be&unique=prints",
+     "collector_number": "213",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Ryan Pancoast",
+     "artist_ids": [
+      "89cc9475-dda2-4d13-bf88-54b92867a25c"
+     ],
+     "illustration_id": "0b0cfb08-9f86-4504-8235-8fd1ca1d472a",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 12525,
+     "penny_rank": 11465,
+     "preview": {
+      "source": "Gaby Spartz",
+      "source_uri": "https://twitter.com/GabySpartz/status/1348777111159390208",
+      "previewed_at": "2021-01-11"
+     },
+     "prices": {
+      "usd": "0.38",
+      "usd_foil": "0.43",
+      "usd_etched": null,
+      "eur": "0.44",
+      "eur_foil": "0.54",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=503829&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHarald%2BUnites%2Bthe%2BElves",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHarald%2BUnites%2Bthe%2BElves",
+      "edhrec": "https://edhrec.com/route/?cc=Harald+Unites+the+Elves"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F230379%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=530747&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/87769?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 1
+    },
+    "counterTimestamps": {
+     "lore": 2
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "79d6decf-afd5-4e96-b87e-fd7ab7e3c068",
+     "oracle_id": "680a8e14-053f-4cde-a060-e1b36873cf14",
+     "multiverse_ids": [
+      693695
+     ],
+     "resource_id": "F193C350F11D4A837548EF122F7FFE8A1ACF00AF15C0A80766BCEA15E8E5899C",
+     "mtgo_id": 139393,
+     "arena_id": 95740,
+     "tcgplayer_id": 623891,
+     "cardmarket_id": 817868,
+     "name": "Rediscover the Way",
+     "lang": "en",
+     "released_at": "2025-04-11",
+     "uri": "https://api.scryfall.com/cards/79d6decf-afd5-4e96-b87e-fd7ab7e3c068",
+     "scryfall_uri": "https://scryfall.com/card/tdm/215/rediscover-the-way?utm_source=api",
+     "layout": "saga",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-07-13T01:48:23Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.jpg?1783907303",
+      "normal": "https://cards.scryfall.io/normal/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.jpg?1783907303",
+      "large": "https://cards.scryfall.io/large/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.jpg?1783907303",
+      "png": "https://cards.scryfall.io/png/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.png?1783907303",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.jpg?1783907303",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.jpg?1783907303",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.webp?1783907303",
+      "grid": "https://cards.scryfall.io/grid/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.webp?1783907303",
+      "display": "https://cards.scryfall.io/display/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.webp?1783907303",
+      "art": "https://cards.scryfall.io/art/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.webp?1783907303",
+      "crop": "https://cards.scryfall.io/crop/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.webp?1783907303",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/9/79d6decf-afd5-4e96-b87e-fd7ab7e3c068.jpg?1783907303"
+     },
+     "mana_cost": "{U}{R}{W}",
+     "cmc": 3,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.\nIII — Whenever you cast a noncreature spell this turn, target creature you control gains double strike until end of turn.",
+     "colors": [
+      "R",
+      "U",
+      "W"
+     ],
+     "color_identity": [
+      "R",
+      "U",
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set": "tdm",
+     "set_name": "Tarkir: Dragonstorm",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1361ca81-1304-49a8-b2e6-e76a4aa4a8c3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tdm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/79d6decf-afd5-4e96-b87e-fd7ab7e3c068/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A680a8e14-053f-4cde-a060-e1b36873cf14&unique=prints",
+     "collector_number": "215",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Clint Lockwood",
+     "artist_ids": [
+      "72589de5-497e-4c58-b1a0-cc1b616f81a5"
+     ],
+     "illustration_id": "51b41e5e-d224-416c-be60-74b75c26cefc",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 12480,
+     "penny_rank": 6054,
+     "prices": {
+      "usd": "0.28",
+      "usd_foil": "0.33",
+      "usd_etched": null,
+      "eur": "0.21",
+      "eur_foil": "0.25",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=693695&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRediscover%2Bthe%2BWay",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRediscover%2Bthe%2BWay",
+      "edhrec": "https://edhrec.com/route/?cc=Rediscover+the+Way"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F623891%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=817868&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/139393?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 3
+    },
+    "counterTimestamps": {
+     "lore": 4
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Harald Unites the Elves",
+    "final": {
+     "name": "Harald Unites the Elves",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B",
+      "G"
+     ],
+     "abilities": [
+      "I — Mill three cards. You may put an Elf or Tyvar card from your graveyard onto the battlefield.",
+      "II — Put a +1/+1 counter on each Elf you control.",
+      "III — Whenever an Elf you control attacks this turn, target creature an opponent controls gets -1/-1 until end of turn."
+     ],
+     "counters": {
+      "lore": 1
+     }
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Rediscover the Way",
+    "final": {
+     "name": "Rediscover the Way",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R",
+      "U",
+      "W"
+     ],
+     "abilities": [
+      "I, II — Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.",
+      "III — Whenever you cast a noncreature spell this turn, target creature you control gains double strike until end of turn."
+     ],
+     "counters": {
+      "lore": 3
+     }
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {},
+  "effects": []
+ }
+}

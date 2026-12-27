@@ -1,0 +1,81 @@
+{
+ "name": "Angelic Arbiter: only the opponent who cast a spell can't attack",
+ "notes": "\"Each opponent who cast a spell this turn can't attack with creatures\": the board keeps no history, so the card asks of each opponent, a player added later too.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Angelic Arbiter",
+   "as": "a"
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p3"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@a",
+    true,
+    2
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "asks": "Angelic Arbiter",
+   "are": [
+    "Player 2 cast a spell this turn",
+    "Player 3 cast a spell this turn"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack",
+      "Can't attack during Player 2's next turn",
+      "Can't attack during Player 3's next turn"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "traits": [
+     "Can't attack"
+    ]
+   }
+  },
+  {
+   "perm": "Angelic Arbiter",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack",
+      "Can't attack during Player 2's next turn",
+      "Can't attack during Player 3's next turn"
+     ]
+    }
+   }
+  }
+ ]
+}
