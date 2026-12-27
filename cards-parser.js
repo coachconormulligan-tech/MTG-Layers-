@@ -977,6 +977,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   if (_emblems) card = { ...card, oracle_text: _emblems.text };
   const name = card.name.toLowerCase();
   const effects = [];
+  // "Gain control of …": you, who cast the spell or controls the ability (CR 109.5), whoever owns the card.
+  const _newController = permanent.controller || permanent.owner || 'player_0';
   // Detect if source is an Equipment - its targeted effects only apply to creatures
   const isEquipmentSource = permanent.printedSubtypes && permanent.printedSubtypes.includes('Equipment');
 
@@ -1026,8 +1028,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           timestamp: permanent.timestamp,
           appliesTo: template.appliesTo || null,
         };
-        // For CONTROL effects, set newController to the permanent's owner
-        if (eff.type === EFFECT_TYPE.CONTROL && eff.params.newController === null) eff.params.newController = permanent.owner || 'player_0';
+        // For CONTROL effects, set newController to the permanent's controller
+        if (eff.type === EFFECT_TYPE.CONTROL && eff.params.newController === null) eff.params.newController = _newController;
         effects.push(eff);
       }
     }
@@ -8308,7 +8310,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           .map(k => buildAppliesToFromText(k.trim()).fn).filter(Boolean);
         if (kindFns.length) {
           pushEff('2', EFFECT_TYPE.CONTROL,
-            { newController: permanent.owner || 'player_0', attachedToTarget: true, attachedIds: [] },
+            { newController: _newController, attachedToTarget: true, attachedIds: [] },
             { appliesTo: null, scope: 'targeted', selfTarget: false },
             `Gain control of ${objectText}.`,
             { targetRestriction: buildAppliesToFromText(attachedTargetM[1].trim()).fn || null,
@@ -8320,7 +8322,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       if (effectScope === 'global' && (!appliesToFn || /\bthat (?:was|were)\b/i.test(objectText))) continue;
 
       const controlEff = pushEff('2', EFFECT_TYPE.CONTROL,
-        { newController: permanent.owner || 'player_0', untilEndOfTurn: isUntilEOT },
+        { newController: _newController, untilEndOfTurn: isUntilEOT },
         { appliesTo: appliesToFn, scope: effectScope, selfTarget: false },
         `Gain control of ${objectText}${isUntilEOT ? ' until end of turn' : ''}.`,
         { opponentControlRequired: opponentCtrlRequired });
@@ -8392,7 +8394,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const youControlEnchanted = oracle.match(/\byou control enchanted (creature|permanent|artifact|enchantment|land|planeswalker)\b/i);
     if (youControlEnchanted && !effects.some(e => e.type === EFFECT_TYPE.CONTROL)) {
       pushEff('2', EFFECT_TYPE.CONTROL,
-        { newController: permanent.owner || 'player_0', useSourceController: true },
+        { newController: _newController, useSourceController: true },
         { appliesTo: null, scope: 'targeted', selfTarget: false },
         `You control enchanted ${youControlEnchanted[1]}.`);
     }

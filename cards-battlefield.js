@@ -4819,8 +4819,10 @@ const Battlefield = {
     const perm = createPermanent(card, this.nextTimestamp++, opts);
     perm.isSpell = true;
     perm.isManualEffect = false; // createPermanent auto-sets this for Instants/Sorceries; clear it so spell perms join evaluation
-    if (!perm.controller) perm.controller = opts.controller || this.activePlayerId;
-    if (!perm.owner) perm.owner = opts.owner || this.activePlayerId;
+    // (Cast by one player, owned by another - Act of Treason out of the exile of its owner: "you" is who cast it, CR 109.5.)
+    if (opts.controller) perm.controller = opts.controller;
+    if (opts.owner) perm.owner = opts.owner;
+    if (perm.controller !== perm.owner) perm._enteredUnderControlOf = perm.controller;
     perm._firedAtSnapshot = firedAtSnapshot;
     // For conditions read as the spell resolves.
     perm._castStates = firedAtSnapshot.states;
@@ -5497,7 +5499,7 @@ const Battlefield = {
       this.activePlayerId = r.owner;   // createPermanent reads activePlayerId for owner/controller
       let np;
       if (r.isSpell) {
-        np = this.addSpell(r.scryfallData, { faceIndex: r.faceIndex, controller: r.owner, owner: r.owner, activePlayerAtCast: r.activePlayerAtCast,
+        np = this.addSpell(r.scryfallData, { faceIndex: r.faceIndex, controller: r.controller || r.owner, owner: r.owner, activePlayerAtCast: r.activePlayerAtCast,
                                              suppressPrompt: true, xValue: r.xValue });
       } else {
         np = this.addPermanent(r.scryfallData, {

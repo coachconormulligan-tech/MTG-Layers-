@@ -685,7 +685,7 @@ const KNOWN_ABILITY_EFFECTS = {
   ],
 
   /* === Control-Changing Effects (Layer 2) ===
-     params.newController is set at parse time to the permanent's owner. */
+     params.newController is set at parse time to who controls the spell or ability. */
 
   'you control enchanted creature.': [
     { layer: '2', type: EFFECT_TYPE.CONTROL,

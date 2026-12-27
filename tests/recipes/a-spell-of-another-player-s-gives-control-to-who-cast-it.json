@@ -1,0 +1,81 @@
+{
+ "name": "Gain control in a spell another player owns goes to who cast it, also once the board is opened again (Act of Treason, Insurrection, Entrancing Melody)",
+ "notes": "newController was the spell's owner; a restore cast every spell as its owner's (CR 109.5, 608.2c).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "e",
+   "controller": "p2"
+  },
+  {
+   "add": "Act of Treason",
+   "as": "t",
+   "spell": true,
+   "opts": {
+    "owner": "player_1",
+    "controller": "player_0"
+   }
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@a"
+   ]
+  },
+  {
+   "add": "Entrancing Melody",
+   "as": "m",
+   "spell": true,
+   "x": 1,
+   "opts": {
+    "owner": "player_1",
+    "controller": "player_0"
+   }
+  },
+  {
+   "call": [
+    "setXValue",
+    "@m",
+    5
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@e"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "controller": "player_0",
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "controller": "player_0"
+   }
+  }
+ ]
+}

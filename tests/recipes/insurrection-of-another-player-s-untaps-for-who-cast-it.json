@@ -1,0 +1,50 @@
+{
+ "name": "Insurrection owned by Player 2 and cast by Player 1: every creature is Player 1's",
+ "notes": "As above, for a group.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Insurrection",
+   "as": "t",
+   "spell": true,
+   "opts": {
+    "owner": "player_1",
+    "controller": "player_0"
+   }
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "controller": "player_0",
+    "abilities": {
+     "$includes": [
+      "Haste"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}
