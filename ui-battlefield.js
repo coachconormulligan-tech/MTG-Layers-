@@ -547,8 +547,8 @@ function _roomHalfAbilities(p, faces, i) {
   const f = faces[i];
   if (!f) return [];
   const cardName = (p.scryfallData && p.scryfallData.name) || p.name;
-  let t = _replaceProperNounSelfRef(p.name, _stripReminderText(f.oracle_text || ''), p.isToken);
-  if (cardName !== p.name) t = _replaceProperNounSelfRef(cardName, t, p.isToken);
+  let t = _replaceProperNounSelfRef(p.name, _stripReminderText(f.oracle_text || ''), p.isToken, _hasShortName(p, p.scryfallData));
+  if (cardName !== p.name) t = _replaceProperNounSelfRef(cardName, t, p.isToken, _hasShortName(p, p.scryfallData));
   return extractAbilities(t);
 }
 

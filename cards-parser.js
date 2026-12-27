@@ -999,7 +999,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // etc.) automatically gets the correct effects.
   if (!opts.skipKnown) {
     const isTokenCard = permanent.isToken || false;
-    const _knownNormalized = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard);
+    const _knownNormalized = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard, _hasShortName(card, permanent, permanent.scryfallData));
     const _knownLines = _knownNormalized.split('\n').map(l => l.trim()).filter(Boolean);
     let _anyKnownMatch = false;
     const _handledLines = new Set();
@@ -1062,7 +1062,7 @@ function parseCardEffects(permanent, card, opts = {}) {
 
   // Generic oracle text parsing Apply name replacement so self-references like "CardName has X" become "this card has X"
   const isTokenCard = permanent.isToken || false;
-  let oracleRaw = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard);
+  let oracleRaw = _replaceProperNounSelfRef(card.name, _stripReminderText(card.oracle_text || ''), isTokenCard, _hasShortName(card, permanent, permanent.scryfallData));
   // (There are no teams on this board: your team is you — Sylvia Brightspear, Dwarven Lightsmith.)
   oracleRaw = oracleRaw.replace(/\byour team controls\b/gi, 'you control');
   // "Your Ring-bearer is legendary and can't be blocked by …" (The Ring): a group of one, or of none.
@@ -2716,7 +2716,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // Debug hook for the sweep's line check (tests/sweep.js): from here on line i of the working text is printed line i (_lineConditionMap,
   // the saga / class / leveler maps, _conditionalAbilityIndices), so the sweep compares the two. Never set on the site.
   if (typeof globalThis._parserLineHook === 'function') {
-    globalThis._parserLineHook({ printed: card.oracle_text || '', name: card.name, isToken: isTokenCard, working: oracle,
+    globalThis._parserLineHook({ printed: card.oracle_text || '', name: card.name, isToken: isTokenCard, legendary: _hasShortName(card, permanent, permanent.scryfallData), working: oracle,
       appendedFrom: _branchInfo ? _branchInfo.baseLineCount : _inlineChoiceAppendedFrom, modalHeaderLines: _modalHeaderLines });
   }
   function _conditionAtPos(pos) {

@@ -1,0 +1,103 @@
+{
+ "name": "Turtle Lair, Double Trouble, Choose Your Weapon and Turtle Van: their first word is no name of theirs",
+ "notes": "Only a legendary card goes by a part of its name: \"target Ninja or Turtle\", \"Double the power of each creature you control\" and \"Choose one\" are read as they stand.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Turtle Lair",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Ninja of the Deep Hours",
+   "as": "n"
+  },
+  {
+   "add": "Turtle Van",
+   "as": "v"
+  },
+  {
+   "add": "Fire Magic",
+   "as": "f",
+   "spell": true
+  },
+  {
+   "add": "Blaring Recruiter",
+   "as": "r"
+  },
+  {
+   "fire": "@a",
+   "activated": 2,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@n"
+   ]
+  },
+  {
+   "add": "Double Trouble",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "add": "Choose Your Weapon",
+   "as": "c",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Turtle Lair (activated)"
+   },
+   "are": [
+    "Ninja of the Deep Hours"
+   ]
+  },
+  {
+   "perm": "Ninja of the Deep Hours",
+   "final": {
+    "power": 4,
+    "toughness": 2,
+    "traits": [
+     "Can't be blocked"
+    ]
+   }
+  },
+  {
+   "perm": "Blaring Recruiter",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Partner with Blaring Captain"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 8,
+    "toughness": 4
+   }
+  }
+ ]
+}

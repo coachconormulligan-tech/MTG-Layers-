@@ -238,8 +238,8 @@ function _resolveCardFace(card, faceIndex) {
    "this token". createPermanent, a card turned to its other face (_setFaceData) and a new X (setXValue) build it the same way. */
 function _faceOracleText(card, resolvedCard, isToken) {
   let oracleText = _stripReminderText(resolvedCard.oracle_text || '');
-  oracleText = _replaceProperNounSelfRef(resolvedCard.name, oracleText, isToken);
-  if (card.card_faces && card.name !== resolvedCard.name) oracleText = _replaceProperNounSelfRef(card.name, oracleText, isToken);
+  oracleText = _replaceProperNounSelfRef(resolvedCard.name, oracleText, isToken, _hasShortName(card, resolvedCard));
+  if (card.card_faces && card.name !== resolvedCard.name) oracleText = _replaceProperNounSelfRef(card.name, oracleText, isToken, _hasShortName(card, resolvedCard));
   return oracleText;
 }
 
@@ -673,8 +673,14 @@ function _extractOracleCounterTypes(oracleText, subtypes, types) {
 /* Replace proper nouns in oracle text that match any word in the card name.
    E.g. "Blizidrox gets +2/+0" -> "this card gets +2/+0" if card is "Blizidrox, the Wyvern King"
    Uses "this token" for token cards, "this card" for all others.
-   The replacement signals that the card is talking about itself. */
-function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
+   The replacement signals that the card is talking about itself.
+   legendary (_hasShortName): only a legendary card goes by a part of its name ("Gideon becomes …"); on any other the first word is just a word:
+   "Double the power …" on Double Trouble, "target Ninja or Turtle" on Turtle Lair, "Partner with Blaring Captain" on Blaring Recruiter. */
+function _hasShortName(...cards) {
+  return cards.some(c => c && (/\bLegendary\b/.test(c.type_line || '') || (c.printedSupertypes || []).includes('Legendary') ||
+    (c.card_faces || []).some(f => /\bLegendary\b/.test(f.type_line || ''))));
+}
+function _replaceProperNounSelfRef(cardName, oracleText, isToken, legendary) {
   if (!cardName || !oracleText) return oracleText;
   const selfWord = isToken ? 'this token' : 'this card';
   // Normalize curly apostrophes (U+2019) to straight for consistent matching
@@ -692,7 +698,7 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
   // is an ability's name.
   {
     const words = normalizedName.slice(0, commaIdx > 0 ? commaIdx : undefined).trim().split(/\s+/);
-    if (words.length >= 3 && !/^(?:the|a|an)$/i.test(words[0])) {
+    if (legendary && words.length >= 3 && !/^(?:the|a|an)$/i.test(words[0])) {
       const firstLast = words[0] + ' ' + words[words.length - 1];
       if (!candidates.includes(firstLast)) candidates.push(firstLast);
     }
@@ -700,7 +706,7 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken = false) {
   // Also try first word if it's a proper noun (capitalized, >2 chars)
   const firstWord = normalizedName.split(/[\s,]/)[0];
   // (Never an article: "The Minstrel's Ballad" on The Wandering Minstrel read "This card Minstrel's Ballad".)
-  if (firstWord.length > 2 && firstWord[0] === firstWord[0].toUpperCase() && !/^the$/i.test(firstWord) && !candidates.includes(firstWord)) candidates.push(firstWord);
+  if (legendary && firstWord.length > 2 && firstWord[0] === firstWord[0].toUpperCase() && !/^the$/i.test(firstWord) && !candidates.includes(firstWord)) candidates.push(firstWord);
   // Sort candidates longest first to prefer full matches
   candidates.sort((a, b) => b.length - a.length);
   // A card often gives its full name once and its short name after that ("Maarika, Brutal

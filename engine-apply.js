@@ -177,7 +177,7 @@ function _setOnStack(allSt, id, key, value) {
 function _zoneAbilityLines(card) {
   const oracle = card.oracle_text || card.oracleText || '';
   if (!oracle) return [];
-  return _textLines(_replaceProperNounSelfRef(card.name, oracle).replace(/\s*\([^)]*\)/g, '').replace(/  +/g, ' ').trim());
+  return _textLines(_replaceProperNounSelfRef(card.name, oracle, false, _hasShortName(card)).replace(/\s*\([^)]*\)/g, '').replace(/  +/g, ' ').trim());
 }
 // (Any full-name reference the proper-noun pass missed.)
 const _renameSelf = (ab, name) => ab.replace(new RegExp('(?<!\\bnamed )\\b' + _escapeRegex(name) + '\\b', 'gi'), 'this card');
@@ -1003,7 +1003,7 @@ function applyEffect(state, effect, context) {
         state.colors = gCard.colors || [];
         // The card's abilities, its name read "this card", replace the text box. Volrath's own
         // "As long as…" is the replaced ability; its "{2}: Discard a card." stays.
-        state.abilities = _textLines(_replaceProperNounSelfRef(gCard.name, gCard.oracle_text || ''));
+        state.abilities = _textLines(_replaceProperNounSelfRef(gCard.name, gCard.oracle_text || '', false, _hasShortName(gCard)));
         _pushNew(state.abilities, '{2}: Discard a card.');
         state.oracleText = state.abilities.join('\n');
         // So the inspector never shows the stale Volrath ability in a later layer.

@@ -863,7 +863,7 @@ function installLineCheck() {
   globalThis._parserLineHook = (h) => {
     if (!lineCheck || !_parseEvents) return;
     // The printed lines as the parser first reads them (oracleRaw before its rewrites).
-    const raw = _replaceProperNounSelfRef(h.name, _stripReminderText(h.printed), h.isToken);
+    const raw = _replaceProperNounSelfRef(h.name, _stripReminderText(h.printed), h.isToken, h.legendary);
     const events = [];
     for (const e of _parseEvents) if (!events.some(x => x.re === e.re && x.site === e.site)) events.push(e);
     for (const f of lineJoins(raw, h.working, h.appendedFrom, h.modalHeaderLines)) {
@@ -953,7 +953,7 @@ function sweepFace(card, faceIndex) {
   const isToken = _isTokenCard(card);
   const rec = { name: face.name || card.name, face: faceIndex, layout: card.layout, typeLine,
                 nEffects: 0, errors: [], nonsense: [], sentences: [] };
-  const norm = (s) => _replaceProperNounSelfRef(face.name || card.name, s, isToken);
+  const norm = (s) => _replaceProperNounSelfRef(face.name || card.name, s, isToken, _hasShortName(card, face));
 
   /* 1. The card exactly as printed. */
   let perm;
@@ -5386,7 +5386,7 @@ function countsFace(card, faceIndex) {
   const W = _stripReminderText(face.oracle_text || '');
   const rec = { name: face.name || card.name, face: faceIndex, typeLine, units: [], errors: [] };
   if (!/\bfor each\b|\bnumber of\b|\bequal to\b|\bamong\b|\btotal\b/i.test(W)) return rec;
-  const norm = (s) => _replaceProperNounSelfRef(face.name || card.name, s, _isTokenCard(card));
+  const norm = (s) => _replaceProperNounSelfRef(face.name || card.name, s, _isTokenCard(card), _hasShortName(card, face));
   const shortName = String(face.name || card.name).split(',')[0];
   // The card is added with its reminder text, as the site has it: a reader may need it (a
   // party's types are read from "Your party consists of up to one each of …").

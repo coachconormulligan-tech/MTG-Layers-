@@ -67,7 +67,7 @@ function _hasWrittenChoice(perm) {
 function _plainTextOf(perm) {
   const text = perm.originalOracleText;
   if (!text) return null;
-  return _replaceProperNounSelfRef(perm.name, _stripReminderText(perm.hasXValue && perm.xValue != null ? _fixNumberArticle(text.replace(/\bX\b/g, String(perm.xValue))) : text), perm.isToken);
+  return _replaceProperNounSelfRef(perm.name, _stripReminderText(perm.hasXValue && perm.xValue != null ? _fixNumberArticle(text.replace(/\bX\b/g, String(perm.xValue))) : text), perm.isToken, _hasShortName(perm, perm.scryfallData));
 }
 
 const Battlefield = {
@@ -4679,8 +4679,8 @@ const Battlefield = {
 
     let oracleText = _stripReminderText(activeOracle);
     const cardName = perm.scryfallData?.name || perm.name;
-    oracleText = _replaceProperNounSelfRef(perm.name, oracleText, perm.isToken);
-    if (cardName !== perm.name) oracleText = _replaceProperNounSelfRef(cardName, oracleText, perm.isToken);
+    oracleText = _replaceProperNounSelfRef(perm.name, oracleText, perm.isToken, _hasShortName(perm, perm.scryfallData));
+    if (cardName !== perm.name) oracleText = _replaceProperNounSelfRef(cardName, oracleText, perm.isToken, _hasShortName(perm, perm.scryfallData));
     perm.oracleText = oracleText;
     perm.printedAbilities = extractAbilities(oracleText);
     _addIntrinsicLandMana(perm.printedAbilities, perm.printedSubtypes);
