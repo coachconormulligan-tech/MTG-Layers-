@@ -1,0 +1,49 @@
+{
+ "name": "Analyze: a mode, a level and a choice not made each say their layer",
+ "notes": "Kargan Dragonlord's last level, Boros Charm's modes, Mistform Mutant's type.",
+ "steps": [
+  {
+   "add": "Kargan Dragonlord",
+   "as": "k"
+  },
+  {
+   "add": "Boros Charm",
+   "as": "b",
+   "spell": true
+  },
+  {
+   "add": "Mistform Mutant",
+   "as": "m"
+  }
+ ],
+ "asserts": [
+  {
+   "analyzed": "Boros Charm",
+   "are": [
+    [
+     null
+    ],
+    [
+     "spell"
+    ],
+    [
+     "spell",
+     "6: Gains indestructible"
+    ],
+    [
+     "spell",
+     "6: Gains double strike"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Mistform Mutant",
+   "are": [
+    [
+     "activated",
+     "4: Becomes the chosen type (loses its other creature types)"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 /* ui-modal-analyze.js — "Analyze abilities" popup (card menu "Analyze"): the inverse of the main inspector.
    Given ONE ability, which CR 613 layer does each part of it apply in, and which does it start in.
 
-   Left pane: card image + oracle text, each static layered ability highlighted and clickable. Right pane: the
-   selected ability broken into per-layer rows, color-matched to the highlighted fragments, hover-linked.
+   Left pane: card image + oracle text, each ability clickable. Right pane: the selected ability broken into
+   per-layer rows, color-matched to the highlighted fragments, hover-linked.
 
-   Pure presentation over parsed effect data (Battlefield.effects). Fragment location is best-effort: a phrase
-   that can't be located still gets its layer row, without an inline highlight. */
+   Only the drawing: which effects a line makes comes from analyzeAbilities (cards-analyze.js). Fragment location is
+   best-effort: a phrase that can't be located still gets its layer row, without an inline highlight. */
 
 function _aaLayerIndex(layerId) {
   const i = LAYERS.findIndex(l => l.id === layerId);
@@ -22,16 +22,11 @@ function openAnalyzeAbilities(permId) {
   const perm = Battlefield.getPermById(permId);
   if (!perm || perm.isManualEffect) return;
 
-  const effects = Battlefield.effects.filter(e => e.sourceId === perm.id);
-  const oracle = perm.oracleText || '';
-  const abilities = _aaSplitAbilities(oracle);
-  _aaAssignEffects(abilities, effects, oracle);
-  // Also activated / triggered abilities (Kenrith): the layer each lands in WHEN IT RESOLVES
-  _aaAttachResolvedAbilities(perm, abilities);
-
+  closeAnalyzeAbilities();
+  const abilities = analyzeAbilities(perm);
   // The first ability with a layer breakdown, else the first one-shot ability
-  let selectedIdx = abilities.findIndex(a => a.effects.length > 0);
-  if (selectedIdx === -1) selectedIdx = abilities.findIndex(a => a.isAbility);
+  let selectedIdx = abilities.findIndex(a => a.effects.length > 0 || a.emblem.length > 0);
+  if (selectedIdx === -1) selectedIdx = abilities.findIndex(a => a.kind);
   _aaState = { perm, abilities, selectedIdx };
 
   const overlay = _createModalOverlay('analyze-modal-overlay', closeAnalyzeAbilities);
@@ -62,158 +57,6 @@ function closeAnalyzeAbilities() {
   _aaState = null;
 }
 
-/* Split oracle text into ability blocks (one per non-empty line), each with its [start,end) char span
-   so _oraclePos-tagged effects can be assigned by position. */
-function _aaSplitAbilities(oracle) {
-  const blocks = [];
-  let pos = 0;
-  oracle.split('\n').forEach((line, lineIndex) => {
-    const start = pos;
-    const end = pos + line.length;
-    if (line.trim().length > 0) blocks.push({ text: line, start, end, lineIndex, effects: [] });
-    pos = end + 1; // +1 for the consumed '\n'
-  });
-  return blocks;
-}
-
-/* Oracle line index for a regex match position. Skips forward over whitespace / sentence punctuation so a
-   position on the '\n' separator (a common boost/haveAbility match index) snaps to the next line, as the
-   parser does for modal-mode tagging. */
-function _aaLineIndexForPos(oracle, pos) {
-  let adj = pos;
-  while (adj < oracle.length && /[.\s;]/.test(oracle[adj])) adj++;
-  return oracle.substring(0, adj).split('\n').length - 1;
-}
-
-/* Tokens characteristic of an effect, used to match it to its oracle line. */
-function _aaEffectTokens(eff) {
-  const toks = new Set();
-  const add = (s) => {
-    (String(s || '').toLowerCase().match(/[a-z0-9'+\-/]+/g) || [])
-      .forEach(w => { if (w.length > 2) toks.add(w); });
-  };
-  const p = eff.params || {};
-  (p.types || []).forEach(add);
-  (p.subtypes || []).forEach(add);
-  (p.supertypes || []).forEach(add);
-  (p.colors || []).forEach(c => add(_aaColorName(c)));
-  if (p.ability) add(p.ability);
-  if (p.power != null && p.toughness != null) add(p.power + '/' + p.toughness);
-  add(eff.desc);
-  return toks;
-}
-
-/* Assign every effect to one ability block; effects sharing an abilityGroupId stay together.
-   Preference: _oraclePos within a block, else best token overlap, else the first block. */
-function _aaAssignEffects(abilities, effects, oracle) {
-  if (!abilities.length) return;
-
-  const groups = new Map();
-  effects.forEach((e, i) => {
-    const key = e.abilityGroupId || ('__solo_' + i);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(e);
-  });
-
-  for (const grpEffs of groups.values()) {
-    let blockIdx = -1;
-
-    for (const e of grpEffs) {
-      if (e._oraclePos != null) {
-        const li = _aaLineIndexForPos(oracle, e._oraclePos);
-        const bi = abilities.findIndex(b => b.lineIndex === li);
-        if (bi !== -1) { blockIdx = bi; break; }
-      }
-    }
-
-    if (blockIdx === -1) {
-      const tokens = new Set();
-      grpEffs.forEach(e => _aaEffectTokens(e).forEach(t => tokens.add(t)));
-      let bestScore = 0;
-      abilities.forEach((b, bi) => {
-        const bt = b.text.toLowerCase();
-        let s = 0;
-        tokens.forEach(t => { if (bt.includes(t)) s++; });
-        if (s > bestScore) { bestScore = s; blockIdx = bi; }
-      });
-    }
-
-    if (blockIdx === -1) blockIdx = 0;
-    grpEffs.forEach(e => abilities[blockIdx].effects.push(e));
-  }
-}
-
-/* Activated / triggered abilities (Kenrith) create their continuous effect WHEN THEY RESOLVE, so each
-   ability's effect text is parsed read-only (as the engine does when firing) to find its layer(s). */
-function _aaAttachResolvedAbilities(perm, abilities) {
-  const printed = perm.printedAbilities || [];
-  if (!printed.length) return;
-
-  const abList = [];
-  for (const kind of ['activated', 'triggered']) {
-    try {
-      const found = kind === 'activated' ? Battlefield.extractActivatedAbilities(printed) : Battlefield.extractTriggeredAbilities(printed);
-      abList.push(...(found || []).map(a => ({ ...a, _kind: kind })));
-    } catch (e) { /* ignore */ }
-  }
-
-  for (const ab of abList) {
-    const et = String(ab.effectText || '').trim().replace(/\.$/, '');
-    if (!et) continue;
-    const probe = et.slice(0, Math.min(et.length, 40));
-    // Only blocks with no static effect yet (don't clobber Bello-style blocks)
-    const block = abilities.find(b => b.effects.length === 0 && b.text.includes(probe));
-    if (!block || block._resolvedDone) continue;
-    block._resolvedDone = true;
-    block.isAbility = true;
-    block.abilityKind = ab._kind;
-    const parsed = _aaParseAbilityEffects(perm, ab.effectText);
-    if (parsed.length) {
-      block.resolved = true;
-      parsed.forEach(e => block.effects.push(e));
-    }
-  }
-}
-
-/* Read-only parse of one ability's effect text into layered effects: a throwaway pseudo-permanent through
-   parseCardEffects (which does not mutate Battlefield.effects). */
-function _aaParseAbilityEffects(perm, effectText) {
-  const out = [];
-  const fakeCard = { name: perm.name, oracle_text: effectText, type_line: 'Instant', colors: perm.printedColors || [], cmc: 0 };
-  const pseudo = {
-    id: '_aa_tmp', name: perm.name, timestamp: 0,
-    owner: perm.owner || 'player_0', controller: perm.controller || perm.owner || 'player_0',
-    printedTypes: ['Instant'], printedSupertypes: [], printedSubtypes: [],
-    printedPower: null, printedToughness: null, printedAbilities: [],
-    printedColors: perm.printedColors || [], oracleText: effectText, counters: {}, manaValue: 0, manaCost: '',
-  };
-  let parsed = [];
-  try { parsed = (parseCardEffects(pseudo, fakeCard) || []).filter(e => e.layer); } catch (e) { parsed = []; }
-  parsed.forEach((e, i) => out.push({ ...e, id: '_aa_res_' + i, _resolved: true }));
-
-  // The parser models counters as state, so "put a +1/+1 counter on …" yields nothing: synthesize it
-  // (+N/+N counters in Layer 7c, CR 613.4c; keyword counters grant an ability in Layer 6)
-  const ceff = _aaCounterAbilityEffect(effectText);
-  if (ceff && !out.some(e => e.type === ceff.type)) out.push(ceff);
-  return out;
-}
-
-function _aaCounterAbilityEffect(effectText) {
-  const m = effectText.match(/\bput\s+(?:a|an|one|two|three|four|five|x|\d+)\s+([+\-]?\d+\/[+\-]?\d+|[a-z]+)\s+counters?\b/i);
-  if (!m) return null;
-  const kind = m[1].trim();
-  if (/^[+\-]?\d+\/[+\-]?\d+$/.test(kind)) {
-    return { id: '_aa_res_ctr', layer: '7c', type: EFFECT_TYPE.ADD_COUNTERS, params: { counterType: kind }, _resolved: true };
-  }
-  return { id: '_aa_res_ctr', layer: '6', type: EFFECT_TYPE.KEYWORD_COUNTER, params: { keyword: kind }, _resolved: true };
-}
-
-/* Fragment location: best-effort char range(s) within an ability for an effect. */
-function _aaColorName(c) {
-  const map = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
-  return map[c] || (typeof c === 'string' ? c.toLowerCase() : '');
-}
-
 /* Find the quoted granted-ability span (handles straight and curly quotes). */
 function _aaFindQuoted(text, ability) {
   const probe = ability.slice(0, 20).toLowerCase();
@@ -233,6 +76,7 @@ function _aaFindQuoted(text, ability) {
   return [s, e];
 }
 
+/* Fragment location: best-effort char range(s) within an ability for an effect. */
 function _aaLocateFragments(text, eff) {
   const ranges = [];
   const p = eff.params || {};
@@ -254,11 +98,11 @@ function _aaLocateFragments(text, eff) {
     case EFFECT_TYPE.SET_PT:
     case EFFECT_TYPE.MODIFY_PT:
     case EFFECT_TYPE.CDA_PT:
-      pushRe(/[+\-]?\d+\/[+\-]?\d+/);
+      pushRe(/[+\-]?[\dX]+\/[+\-]?[\dX]+/) || pushRe(/(?:base )?power and toughness[^.]*/i) || pushRe(/power|toughness/i);
       break;
 
     case EFFECT_TYPE.ADD_COUNTERS:
-      pushRe(/[+\-]?\d+\/[+\-]?\d+\s+counters?/i) || pushRe(/[+\-]?\d+\/[+\-]?\d+/);
+      pushRe(/[+\-]?\d+\/[+\-]?\d+\s+counters?/i) || pushRe(/[+\-]?[\dX]+\/[+\-]?[\dX]+/) || pushRe(/(?:base )?power and toughness[^.]*/i) || pushRe(/power|toughness/i);
       break;
 
     case EFFECT_TYPE.KEYWORD_COUNTER:
@@ -334,109 +178,17 @@ function _aaLocateFragments(text, eff) {
   return ranges;
 }
 
-/* Concise player-facing description per effect (right-pane rows), built from params rather than eff.desc. */
-function _aaArticle(s) { return /^[aeiou]/i.test(s) ? 'an ' : 'a '; }
-
-function _aaAbilityLabel(ab) {
-  ab = String(ab || '').trim();
-  if (/^(?:when|whenever|at|\{)/i.test(ab)) return `"${ab}"`;
-  return ab.toLowerCase();
-}
-
-function _aaDescribeEffect(eff) {
-  const p = eff.params || {};
-  const sign = (n) => (n >= 0 ? '+' + n : String(n));
-  switch (eff.type) {
-    case EFFECT_TYPE.SET_PT:
-      if (p.useMV) return 'Base power and toughness each become its mana value';
-      if (p.powerOnly) return `Base power set to ${p.power}`;
-      if (p.toughnessOnly) return `Base toughness set to ${p.toughness}`;
-      return `Base power/toughness set to ${p.power}/${p.toughness}`;
-    case EFFECT_TYPE.MODIFY_PT:
-      if (p.charBoost || p.power == null) return 'Power/toughness modified by a variable amount';
-      return `Power/toughness modified by ${sign(p.power)}/${sign(p.toughness)}`;
-    case EFFECT_TYPE.CDA_PT:
-      return 'Power/toughness defined by a characteristic-defining ability';
-    case EFFECT_TYPE.SWITCH_PT:
-      return 'Power and toughness are switched';
-    case EFFECT_TYPE.ADD_TYPE: {
-      if (p.gainsAllCreatureTypes) return 'Becomes every creature type';
-      if (p.gainsAllLandTypes) return p.nonbasicOnly ? 'Becomes every nonbasic land type' : 'Becomes every land type';
-      const parts = [...(p.supertypes || []), ...(p.subtypes || []), ...(p.types || [])].join(' ');
-      return parts ? `Becomes ${_aaArticle(parts)}${parts} in addition to its other types` : 'Gains a type';
-    }
-    case EFFECT_TYPE.REMOVE_TYPE: {
-      if (p.losesAllCreatureTypesOnly) return 'Loses all creature types';
-      const parts = [...(p.subtypes || []), ...(p.types || [])].join(' ');
-      return parts ? `Loses the ${parts} type` : 'Loses a type';
-    }
-    case EFFECT_TYPE.SET_TYPE: {
-      const parts = [...(p.supertypes || []), ...(p.subtypes || []), ...(p.types || p.addTypes || [])].join(' ');
-      // (What only replaces the creature or land types leaves the card types alone.)
-      return parts ? `Becomes ${_aaArticle(parts)}${parts} (loses its other ${p.keepTypes && p.replaceSubtypeCategory ? p.replaceSubtypeCategory + ' ' : ''}types)` : 'Type is set';
-    }
-    case EFFECT_TYPE.ADD_ABILITY:
-      if (p.cantHaveCounters || p.cantUntap || p.cantTurn || p.cantBeAttached || p.targetableDespite) return p.ability;   // a rule about counters or untapping, no ability it gains
-      return `Gains ${_aaAbilityLabel(p.ability)}`;
-    case EFFECT_TYPE.ADD_COUNTERS:
-      return `Gets a ${p.counterType || '+1/+1'} counter (counters apply in Layer 7c)`;
-    case EFFECT_TYPE.KEYWORD_COUNTER:
-      return `Gets a ${p.keyword || p.ability || 'keyword'} counter — grants ${_aaAbilityLabel(p.ability || p.keyword)}`;
-    case EFFECT_TYPE.REMOVE_ABILITIES:
-      return (p.specificAbilities ? `Loses ${p.specificAbilities.map(_aaAbilityLabel).join(' and ')}` : 'Loses all abilities') +
-        (p.cantHave ? ` and can't have or gain ${p.cantHave.map(a => a === null ? 'abilities' : _aaAbilityLabel(a)).join(' or ')}` : '');
-    case EFFECT_TYPE.SET_COLOR:
-      return `Color set to ${(p.colors || []).map(_aaColorName).join(' and ') || 'a chosen color'}`;
-    case EFFECT_TYPE.ADD_COLOR:
-      return `Also becomes ${(p.colors || []).map(_aaColorName).join(' and ') || 'another color'}`;
-    case EFFECT_TYPE.COPY: {
-      // The copy's "except …" modifications are part of choosing the copiable values in Layer 1 (Spark Double)
-      const ex = [];
-      if (p.notLegendary) ex.push("it isn't legendary");
-      if (p.keepLegendary) ex.push("it's still legendary");
-      if (p.setPT) ex.push(`it's ${p.setPT.power}/${p.setPT.toughness}`);
-      if (p.setColors && p.setColors.length) ex.push(`it's ${p.setColors.map(_aaColorName).join(' and ')}`);
-      if (p.setTypes && p.setTypes.length) ex.push(`it's ${_aaArticle(p.setTypes.join(' '))}${p.setTypes.join(' ')}`);
-      if (p.addTypes && p.addTypes.length) ex.push(`it's also ${p.addTypes.join(' and ')}`);
-      if (p.addSubtypes && p.addSubtypes.length) ex.push(`it's also ${p.addSubtypes.join(' and ')}`);
-      if (p.addSupertypes && p.addSupertypes.length) ex.push(`it's also ${p.addSupertypes.join(' and ')}`);
-      if (p.removeTypes && p.removeTypes.length) ex.push(`it isn't ${p.removeTypes.join(' or ')}`);
-      if (p.keepName) ex.push('it keeps its name');
-      if (p.addAbilities && p.addAbilities.length) ex.push('it gains extra abilities');
-      if (p.onlyNamedTypes) ex.push('it loses its other card types');
-      if (p.keepColors) ex.push('it keeps its colors');
-      if (p.addColors && p.addColors.length) ex.push(`it's also ${p.addColors.map(_aaColorName).join(' and ')}`);
-      if (p.addColorsOfChoice) ex.push("it's also the chosen colors");
-      if (p.noManaCost) ex.push('it has no mana cost');
-      const base = 'Becomes a copy of another object';
-      return ex.length ? `${base}, except ${ex.join(', and ')}` : base;
-    }
-    case EFFECT_TYPE.CONTROL:
-      return 'Control changes to another player';
-    case EFFECT_TYPE.SET_NAME:
-      return `Name becomes ${p.name || 'a new name'}`;
-    case EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS:
-    case EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS:
-    case EFFECT_TYPE.GAIN_ACTIVATED_FROM_EXILE:
-      return 'Gains activated abilities from other objects';
-    case EFFECT_TYPE.IMPRINT_PROTECTION_FROM_TYPES:
-      return "Gains protection from the imprinted card's types";
-    default:
-      return capitalizeFirst((eff.desc || '').split(/\.? Applies to: /)[0] || eff.type || 'Applies an effect');
-  }
-}
-
 function _aaRenderText() {
   const { abilities, selectedIdx } = _aaState;
   const container = document.getElementById('aa-text-container');
   if (!container) return;
   let html = '';
   abilities.forEach((b, i) => {
-    const hasEff = b.effects.length > 0;
-    const clickable = hasEff || b.isAbility;
+    const hasEff = b.effects.length > 0 || b.emblem.length > 0;
+    const clickable = !!b.kind;
     const isSel = i === selectedIdx;
     const cls = ['aa-ability'];
-    cls.push(hasEff ? 'aa-ability-layered' : (b.isAbility ? 'aa-ability-nonlayer' : 'aa-ability-plain'));
+    cls.push(hasEff ? 'aa-ability-layered' : (b.kind ? 'aa-ability-nonlayer' : 'aa-ability-plain'));
     if (isSel) cls.push('aa-ability-selected');
     const onclick = clickable ? ` onclick="_aaSelectAbility(${i})"` : '';
     const inner = (hasEff && isSel) ? _aaRenderFragments(b) : escapeHtml(b.text);
@@ -482,28 +234,28 @@ function _aaRenderBreakdown() {
   if (!container) return;
 
   const block = abilities[selectedIdx];
-  if (!block || !block.effects.length) {
-    if (block && block.isAbility) {
-      const kind = block.abilityKind === 'triggered' ? 'triggered' : 'activated';
-      container.innerHTML = `<div class="aa-empty"><strong>One-shot effect — no layer.</strong><br>This ${kind} ability resolves as a one-time action (drawing cards, gaining life, moving a card between zones, and the like). It doesn't create a continuous effect, so it never enters the CR 613 layer system.</div>`;
-    } else {
-      container.innerHTML = `<div class="aa-empty">Select a highlighted ability to see which CR 613 layer each part of it applies in.</div>`;
-    }
+  const kind = block && { triggered: 'triggered ability', activated: 'activated ability', chapter: 'chapter ability', spell: 'spell' }[block.kind];
+  if (!block || !block.effects.length && !block.emblem.length) {
+    container.innerHTML = kind
+      ? `<div class="aa-empty"><strong>One-shot effect, no layer.</strong><br>This ${kind} resolves as a one-time action (drawing cards, gaining life, moving a card between zones, and the like). It doesn't create a continuous effect, so it never enters the CR 613 layer system.</div>`
+      : `<div class="aa-empty">Select an ability to see which CR 613 layer each part of it applies in.</div>`;
     return;
   }
+  container.innerHTML =
+    (block.effects.length ? (kind ? `<div class="aa-resolve-note">When this ${kind} resolves, it creates a continuous effect that applies in:</div>` : '') + _aaLayerRows(block.effects) : '') +
+    (block.emblem.length ? `<div class="aa-resolve-note">When this ${kind || 'ability'} resolves, it gives an emblem. The emblem's own ability applies in:</div>` + _aaLayerRows(block.emblem) : '');
+}
 
+/* What `effects` do, by layer, with the layer they begin in. */
+function _aaLayerRows(effects) {
   const byLayer = new Map();
-  block.effects.forEach(eff => {
+  effects.forEach(eff => {
     if (!byLayer.has(eff.layer)) byLayer.set(eff.layer, []);
     byLayer.get(eff.layer).push(eff);
   });
   const layerIds = [...byLayer.keys()].sort((a, b) => _aaLayerIndex(a) - _aaLayerIndex(b));
   const startLayer = layerIds[0];
-
-  let html = block.resolved
-    ? `<div class="aa-resolve-note">When this ${block.abilityKind === 'triggered' ? 'triggered' : 'activated'} ability resolves, it creates a continuous effect that applies in:</div>`
-    : '';
-  html += `<div class="aa-start-note">Begins at
+  let html = `<div class="aa-start-note">Begins at
     <span class="layer-badge aa-start-badge" data-layer="${escapeAttr(startLayer)}">Layer ${escapeHtml(startLayer)}</span></div>`;
 
   for (const lid of layerIds) {
@@ -520,7 +272,7 @@ function _aaRenderBreakdown() {
       <div class="aa-layer-effects">${rows}</div>
     </div>`;
   }
-  container.innerHTML = html;
+  return html;
 }
 
 /* Hover-linking between fragments (left) and layer rows (right). */

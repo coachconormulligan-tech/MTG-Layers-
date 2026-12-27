@@ -555,8 +555,21 @@ function sharedBoardDiffers() {
   return differs('link', back);
 }
 
+/* What the Analyze pop-up says of the cards an assert names, line by line: [{ perm, lines: [[kind, "6: Gains trample", …]] }] (an emblem's as "Emblem 6: …"). */
+function analyzedCards(asserts) {
+  const was = JSON.stringify(Battlefield.serialize());
+  const said = (asserts || []).filter(a => a.analyzed).map(a => {
+    const p = Battlefield.permanents.find(x => x.name === a.analyzed);
+    const says = (e) => e.layer + ': ' + _aaDescribeEffect(e);
+    return { perm: a.analyzed, lines: p ? analyzeAbilities(p).map(l => [l.kind, ...l.effects.map(says), ...l.emblem.map(e => 'Emblem ' + says(e))]) : [] };
+  });
+  if (said.length && JSON.stringify(Battlefield.serialize()) !== was) throw new Error('Analyze changed the board');
+  return said;
+}
+
 /* Everything the runner compares or asserts of the board as it stands. */
-function record(out) {
+function record(out, asserts) {
+  out.analyzed = analyzedCards(asserts);
   out.actual = summarizeBoard();
   out.triggerConditions = triggerConditions();
   out.zoneCards = zoneCardStates();
@@ -597,12 +610,12 @@ function record(out) {
         board = out.board = JSON.parse(JSON.stringify(buildFromRecipe(fx.recipe, fx.cards)));
       }
       if (!Battlefield.restore(board)) throw new Error('Battlefield.restore() rejected the board');
-      record(out);
+      record(out, building ? fx.recipe.asserts : fx.asserts);
       out.shared = sharedBoardDiffers();
       // A recipe marked "live" is also played again step by step and judged as it then stands, never saved: what a live action leaves
       // behind is hidden by a restore, which reads every card afresh (a choice lost as the card is turned face down and up).
       const live = building ? fx.recipe.live && fx.cards : fx.live;
-      if (live) { buildFromRecipe(fx.recipe, live); out.live = {}; record(out.live); }
+      if (live) { buildFromRecipe(fx.recipe, live); out.live = {}; record(out.live, building ? fx.recipe.asserts : fx.asserts); }
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }
