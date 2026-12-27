@@ -36,7 +36,7 @@ function toggleLiveText() {
   renderBattlefield();
 }
 
-/* The widest a card can be. On a phone: whole on the screen, between the top of the board and the tabs (Conor, 2026-12-25). */
+/* The widest a card can be. On a phone: whole on the screen, between the players and the foot (Conor, 2026-12-25). */
 function _maxCardSize() {
   if (!isPhoneLayout()) return 300;
   let probe = document.getElementById('board-space');      // (as high as that space: styles.css)
@@ -50,23 +50,31 @@ function _maxCardSize() {
   return Math.max(CARD_SIZE_MIN, Math.min(fit, wide > 600 ? 300 : 440));   // (a tablet has room for several beside each other)
 }
 
-/* The width cards are drawn at: the slider's, or where it was never used as wide as they go on a phone. */
+/* Two cards beside each other on a phone (Conor, 2026-12-27), more on a tablet or a phone on its side. */
+function _phoneCardSize() {
+  const room = document.documentElement.clientWidth - 24, across = Math.max(2, Math.round(room / 190));
+  return Math.floor((room - 10 * (across - 1)) / across);
+}
+
+/* The width cards are drawn at: the slider's, or where it was never used the usual one. */
 function applyBfCardSize() {
   const phone = isPhoneLayout(), most = _maxCardSize(), chosen = _bfCardChosen[phone ? 'phone' : 'wide'];
-  _bfCardSize = Math.min(most, Math.max(CARD_SIZE_MIN, chosen || (phone ? most : CARD_SIZE_DEFAULT)));
+  _bfCardSize = Math.min(most, Math.max(CARD_SIZE_MIN, chosen || (phone ? _phoneCardSize() : CARD_SIZE_DEFAULT)));
   const root = document.documentElement, room = root.clientWidth - 24, high = _bfCardSize * CARD_RATIO;
+  const oneUp = phone && 2 * _bfCardSize + 10 > room;
   root.style.setProperty('--bf-card-w', _bfCardSize + 'px');
   root.style.setProperty('--bf-card-h', Math.round(high) + 'px');
-  // A tapped card lies across the screen: as large as fits there.
-  root.style.setProperty('--bf-tap-scale', phone ? Math.min(1, room / high).toFixed(3) : 1);
-  root.classList.toggle('cards-one-up', phone && 2 * _bfCardSize + 10 > room);
+  // On a phone a tapped card lies in its own place, so that no other card moves: as large as fits there.
+  root.style.setProperty('--bf-tap-scale', !phone ? 1 : oneUp ? Math.min(1, room / high).toFixed(3) : (1 / CARD_RATIO).toFixed(3));
+  root.classList.toggle('cards-one-up', oneUp);
 }
 
 // While the slider moves only the width changes; on release the cards are redrawn (a large card gets the sharper image).
-// On a phone the far end is "as large as they go", whatever the screen then is.
+// On a phone the far end is "as large as they go" and the usual size "two across", whatever the screen then is.
 function setBfCardSize(px, done) {
-  const layout = isPhoneLayout() ? 'phone' : 'wide', size = parseInt(px) || 0;
-  _bfCardChosen[layout] = layout === 'phone' && size >= _maxCardSize() ? 0 : size;
+  const layout = isPhoneLayout() ? 'phone' : 'wide', at = parseInt(px) || 0;
+  const size = layout === 'phone' && at >= _maxCardSize() ? 9999 : at;
+  _bfCardChosen[layout] = layout === 'phone' && Math.abs(at - _phoneCardSize()) <= 3 ? 0 : size;
   applyBfCardSize();
   if (!done) return;
   try {

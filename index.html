@@ -12,7 +12,7 @@
   <title>MTG Layer Inspector - CR 613</title>
   <link rel="icon" type="image/png" href="assets/layer-inspector-tab.png">
   <link rel="apple-touch-icon" href="assets/layer-inspector-tab.png">
-  <link rel="stylesheet" href="styles.css?v=177">
+  <link rel="stylesheet" href="styles.css?v=185">
 </head>
 <body>
 
@@ -137,6 +137,15 @@
       <!-- Timestamp Order -->
       <div class="timestamp-section" id="timestamp-section">
         <div class="panel-title">Timestamp order</div>
+        <!-- Phones only (ui-phone.js): the handle this sheet is pulled up by, and the cards themselves to move (ui-timestamp-cards.js) -->
+        <div class="sheet-head" id="timestamp-head">
+          <button class="sheet-pull" id="timestamp-pull" aria-expanded="false" aria-controls="timestamp-section">Timestamps</button>
+          <div class="seg" id="timestamp-mode" role="group" aria-label="Show as">
+            <button data-mode="cards" onclick="setTimestampMode('cards')">Cards</button>
+            <button data-mode="list" onclick="setTimestampMode('list')">List</button>
+          </div>
+        </div>
+        <div class="ts-cards" id="timestamp-cards"></div>
         <div class="panel-body" id="timestamp-list"></div>
       </div>
     </div>
@@ -158,25 +167,26 @@
           </div>
           <div class="player-tabs" id="player-tabs"></div>
         </div>
-        <div id="battlefield"></div>
+        <div class="board-scroll"><div id="battlefield"></div></div>
       </div>
     </div>
 
     <!-- RIGHT PANEL: Layer Inspector -->
+    <div class="phone-scrim" id="phone-scrim"></div>
     <div class="panel right-panel">
       <div class="panel-title">Layer inspector</div>
       <div class="panel-body" id="inspector"></div>
+      <!-- Phones only (ui-phone.js): the chosen card in short, over the board. Pulled down, its layers unfold above it. -->
+      <div class="layer-strip" id="layer-strip" role="button" tabindex="0" aria-expanded="false" aria-controls="inspector"></div>
     </div>
 
   </div>
   <!-- [END: APP-LAYOUT] -->
 
-  <!-- Phones only (ui-phone.js): the three panels as tabs -->
-  <nav class="phone-tabs" aria-label="Panels">
-    <button class="phone-tab" data-view="cards" onclick="showPhoneView('cards')">Cards</button>
-    <button class="phone-tab" data-view="board" onclick="showPhoneView('board')">Board</button>
-    <button class="phone-tab" data-view="layers" onclick="showPhoneView('layers')">Layers</button>
-  </nav>
+  <!-- Phones only (ui-phone.js): the card search over the board; .search-section is put in it -->
+  <div class="phone-search" id="phone-search">
+    <button class="phone-search-cancel" onclick="showPhoneView('board')">Cancel</button>
+  </div>
 
   <footer class="site-legal-notice">
     <div class="site-legal-notice-inner">
@@ -225,22 +235,23 @@
   <script src="ui-dom-builders.js?v=3"></script>
   <script src="ui-sticker-sheets.js?v=2"></script>
   <script src="ui-sticker-art.js?v=3"></script>
-  <script src="ui-phone.js?v=8"></script>
-  <script src="ui-nav.js?v=1"></script>
-  <script src="ui-choices.js?v=3"></script>
-  <script src="ui-core.js?v=66"></script>
-  <script src="ui-pages.js?v=21"></script>
-  <script src="ui-battlefield.js?v=112"></script>
+  <script src="ui-phone.js?v=12"></script>
+  <script src="ui-nav.js?v=2"></script>
+  <script src="ui-choices.js?v=4"></script>
+  <script src="ui-core.js?v=67"></script>
+  <script src="ui-pages.js?v=22"></script>
+  <script src="ui-battlefield.js?v=113"></script>
   <script src="ui-card-menu.js?v=19"></script>
-  <script src="ui-card-drag.js?v=3"></script>
+  <script src="ui-card-drag.js?v=4"></script>
   <script src="ui-live-bg.js?v=64"></script>
   <script src="ui-timestamp.js?v=45"></script>
-  <script src="ui-zones.js?v=38"></script>
+  <script src="ui-timestamp-cards.js?v=1"></script>
+  <script src="ui-zones.js?v=39"></script>
   <script src="ui-abilities.js?v=31"></script>
-  <script src="ui-targeting.js?v=48"></script>
+  <script src="ui-targeting.js?v=49"></script>
   <script src="ui-effect-inputs.js?v=41"></script>
-  <script src="ui-state-panels.js?v=26"></script>
-  <script src="ui-inspector.js?v=61"></script>
+  <script src="ui-state-panels.js?v=27"></script>
+  <script src="ui-inspector.js?v=64"></script>
   <script src="ui-modals.js?v=16"></script>
   <script src="ui-modal-copy.js?v=14"></script>
   <script src="ui-modal-text-change.js?v=15"></script>
@@ -252,8 +263,8 @@
   <script src="ui-modal-analyze.js?v=24"></script>
 
   <!-- landing page + first-visit tour -->
-  <script src="ui-landing.js?v=10"></script>
-  <script src="ui-tour.js?v=6"></script>
+  <script src="ui-landing.js?v=11"></script>
+  <script src="ui-tour.js?v=7"></script>
 
 </body>
 </html>

@@ -1864,7 +1864,7 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
 .board-bar { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; padding: 0 8px; border-bottom: 1px solid var(--border); min-height: 36px; }
 .board-actions { display: flex; align-items: center; gap: 2px; flex: none; }
 .board-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-dim); font-size: 12px; }
-.board-btn, .player-tab, .zone-btn, .phone-tab, .step-btn, .card-menu-item, .gs-turn-toggle, .ts-pick-btn {
+.board-btn, .player-tab, .zone-btn, .step-btn, .card-menu-item, .gs-turn-toggle, .ts-pick-btn {
   transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
 }
 .board-btn:active:enabled, .zone-btn:active, .card-menu-item:active:enabled { background: var(--surface3); color: var(--text); }
@@ -2903,16 +2903,18 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
 @keyframes sheet-rise { from { --sheet-y: 100%; } }
 @keyframes menu-rise { from { transform: translateY(100%); } }
 
-/* [KEY: PHONE] The three panels as tabs (ui-phone.js has the same query: PHONE_QUERY). The page itself scrolls,
-   so Safari's bars fold away and a tap on the clock goes back to the top. */
-.phone-tabs { display: none; }
+/* [KEY: PHONE] The board, with the layers and the timestamps as sheets drawn over it (ui-phone.js has the same query: PHONE_QUERY).
+   The page itself does not scroll here: the board and the sheets do, so nothing moves behind them. */
+.layer-strip, .phone-scrim, .phone-search, .sheet-head, .ts-cards { display: none; }
 
 @media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
   :root {
-    --tabs-h: calc(50px + env(safe-area-inset-bottom));
+    --foot-h: calc(48px + env(safe-area-inset-bottom));                        /* the handle of the timestamps */
+    --strip-h: 66px;                                                           /* the chosen card in short */
     --board-h: calc(98px + env(safe-area-inset-top));                          /* .board-head: the bar and the players */
-    --board-space: calc(100vh - var(--board-h) - var(--tabs-h));
-    --board-space: calc(100svh - var(--board-h) - var(--tabs-h));
+    --board-space: calc(100vh - var(--board-h) - var(--strip-h) - var(--foot-h));
+    --board-space: calc(100svh - var(--board-h) - var(--strip-h) - var(--foot-h));
+    --sheet-ease: .34s cubic-bezier(.22, .9, .3, 1);
   }
   #board-space { position: fixed; top: 0; left: 0; width: 1px; height: var(--board-space); visibility: hidden; pointer-events: none; }
   html { -webkit-text-size-adjust: 100%; }
@@ -2935,20 +2937,116 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   /* Panels */
   /* (In the sandbox the header's links are in Options: ui-card-menu.js) */
   body:not(.landing-active):not(.utility-page-open) .app-header { display: none; }
-  .app-layout { display: block; height: auto; min-height: 100dvh; padding: 0 env(safe-area-inset-right) calc(var(--tabs-h) + 8px) env(safe-area-inset-left); }
-  .panel { display: none; overflow: visible; border-right: 0; }
-  body[data-phone-view="cards"] .left-panel,
-  body[data-phone-view="board"] .center-panel { display: flex; }
-  body[data-phone-view="layers"] .right-panel { display: block; }
-  .panel-resize-handle { display: none; }
-  .left-panel, .battlefield-section, .timestamp-section { min-width: 0; flex: none !important; overflow: visible; max-height: none; }
-  .panel-title { padding: 12px 14px; font-size: 15px; }
-  .left-panel .panel-title, .right-panel .panel-title { position: static; }
-  #search-results { max-height: none; }
+  /* (Safari pulls the whole page about by any part that does not scroll itself) */
+  html:has(body:not(.landing-active, .utility-page-open)) { overflow: hidden; overscroll-behavior: none; }
+  .board-bar { touch-action: none; }
+  .player-tabs { touch-action: pan-x; }
+  body:not(.landing-active, .utility-page-open) { position: fixed; inset: 0; min-height: 0; overflow: hidden; overscroll-behavior: none; }
+  .app-layout { display: block; position: absolute; inset: 0; height: auto; overflow: hidden; overflow: clip; }
+  .panel { position: absolute; left: 0; right: 0; border-right: 0; overflow: hidden; overflow: clip; }
+  .panel-resize-handle, .left-panel .panel-title, .right-panel > .panel-title { display: none; }
 
-  /* The footer keeps clear of the tabs */
-  body:not(.landing-active):not(.utility-page-open) .site-legal-notice { padding-bottom: calc(var(--tabs-h) + 16px); margin-top: calc(-1 * var(--tabs-h)); }
+  .center-panel { inset: 0; }
+  .battlefield-section { display: flex; flex-direction: column; min-height: 0; overflow: visible; }
+  .board-head { position: relative; flex: none; height: var(--board-h); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .board-scroll {
+    position: relative; z-index: 0; flex: 1 1 0; min-height: 0;
+    display: flex; flex-direction: column;
+    margin: var(--strip-h) 0 var(--foot-h);
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none;
+  }
+  .board-scroll::-webkit-scrollbar { display: none; }
+  .board-scroll .site-legal-notice { margin-top: auto; padding: 16px 12px; border-top: 0; }
   .site-legal-notice-inner { font-size: 11px; }
+
+  /* The layers: a sheet over the board whose foot is the strip. Closed, only the strip shows, under the players (it goes behind them);
+     drawn down, it comes to rest at the foot of the screen. */
+  .right-panel {
+    z-index: 120; top: var(--board-h); bottom: env(safe-area-inset-bottom);
+    display: flex; flex-direction: column; overflow: visible;
+    background: var(--bg);
+    transform: translateY(calc(var(--strip-h) - 100%));
+  }
+  .left-panel, .right-panel { transition: transform var(--sheet-ease); }
+  .left-panel.sheet-held, .right-panel.sheet-held { transition: none; will-change: transform; }
+  body[data-phone-view="layers"] .right-panel, body[data-phone-view="timestamps"] .left-panel { transform: none; }
+  .right-panel::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: env(safe-area-inset-bottom); background: var(--surface); opacity: 0; }
+  body[data-phone-view="layers"] .right-panel::after { opacity: 1; }
+  .phone-scrim { display: block; position: absolute; inset: 0; z-index: 90; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--sheet-ease); }
+  .sheet-moving .phone-scrim { transition: none; }
+  body:is([data-phone-view="layers"], [data-phone-view="timestamps"]) .phone-scrim { opacity: .6; }
+  #inspector { flex: 1 1 0; min-height: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+  .layer-strip {
+    position: relative; flex: none; height: var(--strip-h); padding: 7px 14px 14px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-content: center; align-items: center;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; transition: background var(--t-fast);
+  }
+  .layer-strip:active { background: var(--surface2); }
+  body[data-phone-view="layers"] .layer-strip { padding: 14px 14px 7px; border-top: 1px solid var(--border-hl); border-bottom: 0; }
+  .strip-name { font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .strip-type { font-size: 13px; line-height: 1.4; color: var(--text-dim); grid-column: 1; }
+  .strip-name, .strip-type { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip-pt { font-size: 16px; color: var(--gold); text-align: right; white-space: nowrap; grid-column: 2; }
+  .strip-layers { display: flex; gap: 3px; justify-content: flex-end; grid-column: 2; }
+  .strip-layers .layer-badge { min-width: 20px; height: 19px; font-size: 12px; }
+  .strip-none { grid-column: 1 / -1; color: var(--text-dim); font-size: 15px; }
+  /* The handle is at the edge the strip is drawn by */
+  .strip-pull, .sheet-head::before { content: ''; position: absolute; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--border-hl); }
+  .strip-pull { bottom: 5px; }
+  body[data-phone-view="layers"] .strip-pull { bottom: auto; top: 6px; }
+
+  /* The timestamps: a sheet from the foot, up to the strip, which says what each change of the order does to the chosen card */
+  .left-panel {
+    z-index: 110; top: calc(var(--board-h) + var(--strip-h)); bottom: 0; min-width: 0;
+    background: var(--bg);
+    transform: translateY(calc(100% - var(--foot-h)));
+  }
+  .timestamp-section { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; overflow: clip; }
+  .sheet-head {
+    display: flex; position: relative; flex: none; align-items: center; justify-content: space-between; gap: 10px;
+    height: 48px; padding: 6px 12px 0 14px; background: var(--surface); border-top: 1px solid var(--border-hl); border-bottom: 1px solid var(--border);
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+  }
+  .sheet-head::before { top: 5px; }
+  .sheet-pull { flex: 1; align-self: stretch; padding: 0; border: 0; background: transparent; color: var(--text); font-size: 15px; font-weight: 600; text-align: left; touch-action: none; }
+  .seg { display: flex; flex: none; padding: 2px; border-radius: 8px; background: var(--surface3); opacity: 0; visibility: hidden; transition: opacity var(--t-base); }
+  body[data-phone-view="timestamps"] .seg { opacity: 1; visibility: visible; }
+  .seg button { min-width: 62px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text-dim); font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; }
+  .ts-cards, #timestamp-list { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* (Closed, nothing of it shows below its handle.) */
+  body:not([data-phone-view="timestamps"], .sheet-moving) :is(.ts-cards, #timestamp-list) { opacity: 0; transition: opacity 0s .34s; }
+  body:not([data-phone-view="layers"], .sheet-moving) #inspector { opacity: 0; transition: opacity 0s .34s; }
+  [data-mode="cards"] > #timestamp-list, [data-mode="list"] > .ts-cards { display: none; }
+  .ts-cards {
+    position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 10px; align-content: start;
+    padding: 14px 12px calc(20px + env(safe-area-inset-bottom));
+  }
+  .ts-cards .ts-empty { grid-column: 1 / -1; }
+  .ts-card { min-width: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+  .ts-card-pic { display: block; position: relative; aspect-ratio: 488 / 680; border-radius: 5px; overflow: hidden; background: var(--surface3); }
+  .ts-card-pic img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .ts-card-words { display: block; padding: 6px; font-size: 12px; overflow-wrap: anywhere; }
+  .ts-card-what { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 4px; background: rgba(0, 0, 0, .82); color: #fff; font-size: 12px; text-align: center; }
+  .ts-card-on .ts-card-pic { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ts-card-foot { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; color: var(--text-dim); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ts-card-foot b { color: var(--text); font-size: 13px; }
+  .ts-card-held { position: relative; z-index: 5; }
+  .ts-card-held .ts-card-pic { box-shadow: 0 8px 20px rgba(0, 0, 0, .55); }
+
+  /* The search, over everything */
+  body[data-phone-view="search"]:not(.landing-active, .utility-page-open) .phone-search { display: block; animation: fadeIn .16s; }
+  .phone-search { position: fixed; inset: 0; z-index: 600; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+  .phone-search .search-section { border-bottom: 0; padding-bottom: 50vh; }         /* (the keyboard covers the last rows else) */
+  .phone-search .search-bar { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+  .phone-search .search-bar, .phone-search .search-toggle-row { margin-right: 78px; }
+  .phone-search .search-toggle-row { margin-right: 0; }
+  .phone-search-cancel { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(4px + env(safe-area-inset-right)); z-index: 3; height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--text); font-size: 16px; }
+  .phone-search .search-close-btn { display: none; }                               /* ("Cancel" is beside the box) */
+  #search-results { max-height: none; }
 
   /* Search rows */
   .search-bar { padding: 12px 12px 10px; }
@@ -2981,7 +3079,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .search-clear .ui-icon { width: 16px; height: 16px; }
   .search-bar input { padding-right: 44px !important; }
   .search-again { min-height: 42px; padding: 0 16px; font-size: 14px; }
-  .first-hint { position: fixed; bottom: calc(var(--tabs-h) + 4px); left: 12px; right: 12px; width: auto; max-width: none; margin: 0; padding: 6px 4px 6px 14px; font-size: 14px; }
+  .first-hint { position: fixed; bottom: calc(var(--foot-h) + 8px); left: 12px; right: 12px; width: auto; max-width: none; margin: 0; padding: 6px 4px 6px 14px; font-size: 14px; }
   .first-hint .btn { min-height: 40px; padding: 0 12px; font-size: 14px; }
   body:not([data-phone-view="board"]) .first-hint { display: none; }
   .landing-search-icon { left: 14px; width: 22px; height: 22px; }
@@ -3027,7 +3125,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
 
   /* Battlefield */
   .board-bar { padding: env(safe-area-inset-top) 6px 0 12px; min-height: calc(52px + env(safe-area-inset-top)); }
-  .player-tabs { padding: 0 6px; }
+  .player-tabs { padding: 0 6px; height: 46px; }
   .board-actions { gap: 0; }
   .board-btn { min-width: 42px; height: 44px; padding: 0 10px; font-size: 14px; }
   .board-btn .ui-icon { width: 19px; height: 19px; }
@@ -3036,15 +3134,13 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .zone-btn .ui-icon { width: 17px; height: 17px; }
   .zone-row { height: 46px; padding: 0 10px; font-size: 16px; }
   .zone-row .ui-icon { width: 17px; height: 17px; }
-  #battlefield { justify-content: center; gap: 10px; padding: 12px; min-height: 50vh; padding-bottom: 24px; }
-  /* One card to a row, as large as fits: each comes to rest in the middle of the space between the players and the tabs */
-  .cards-one-up #battlefield { gap: 16px; padding-block: max(10px, (var(--board-space) - var(--bf-card-h)) / 2); }
-  html:has(body[data-phone-view="board"]) { scroll-padding: var(--board-h) 0 var(--tabs-h); }
-  html.cards-one-up:has(body[data-phone-view="board"]:not(.landing-active, .utility-page-open, .card-dragging)) { scroll-snap-type: y proximity; }
+  #battlefield { justify-content: flex-start; gap: 10px; padding: 12px 12px 24px; flex: none; }
+  /* One card to a row, as large as fits: each comes to rest in the middle of the board */
+  .cards-one-up #battlefield { justify-content: center; gap: 16px; padding-block: max(10px, (var(--board-space) - var(--bf-card-h)) / 2); }
+  .cards-one-up body:not(.card-dragging) .board-scroll { scroll-snap-type: y proximity; }
   .cards-one-up #battlefield > :not(.bf-attach-group), .cards-one-up .bf-attach-target { scroll-snap-align: center; }
   .bf-card:hover { border-color: var(--border); }
-  .bf-card-tapped { margin: 0 calc(var(--bf-card-w, 130px) * .2); }
-  .cards-one-up .bf-card-tapped { margin: 0; }
+  .bf-card-tapped { margin: 0; }
   /* What is written on a card keeps its place and its size on a large one */
   .cards-one-up .bf-card-counters-left, .cards-one-up .bf-card-counters-right { bottom: 15%; gap: 6px; }
   .cards-one-up .bf-counter-tok, .cards-one-up .bf-counter-tok-img { width: 40px; height: 40px; }
@@ -3054,23 +3150,9 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .cards-one-up .bf-card-sideways { max-width: calc(100vw - 24px); }
   .bf-card-attack-select { font-size: 16px; }
 
-  /* The tabs */
-  body:not(.landing-active):not(.utility-page-open) .phone-tabs {
-    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
-    height: var(--tabs-h);
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-  }
-  .phone-tab { flex: 1; border: 0; border-top: 2px solid transparent; margin-top: -1px; background: transparent; color: var(--text-dim); font-size: 14px; font-weight: 500; }
-  .phone-tab[aria-current] { color: var(--text); border-top-color: var(--accent); }
-
   /* Layer inspector */
-  .right-panel > .panel-title { display: none; }
-  #inspector { padding: 0; }
   .insp-title { font-size: 18px; cursor: pointer; }
   .insp-title > .ui-icon { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; color: var(--text-dim); }
-  .insp-section { scroll-margin-top: env(safe-area-inset-top); }
   .insp-illustrator { font-size: 13px; }
   .insp-thumb { width: 50px; height: 70px; }
   .insp-section-head { min-height: 48px; padding: 6px 14px; }
@@ -3153,19 +3235,20 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .step-btn { width: 44px; height: 40px; }
   .step-btn .ui-icon { width: 17px; height: 17px; }
   .counter-row, .gs-row { min-height: 48px; font-size: 15px; }
+  .gs-row > .gs-label { flex-shrink: 0; }
+  .gs-row > select { min-width: 0; }
   .counter-kinds { gap: 8px; }
   .gs-turn-toggle { min-width: 60px; min-height: 40px; font-size: 14px; }
   .gs-input { width: 78px; height: 40px; }
   .counter-stop { font-size: 13px; }
   .bf-add-card { font-size: 14px; }
-  .left-panel { padding-top: env(safe-area-inset-top); }
 
   .sba-toast {
     position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px;
     z-index: 11000; border-radius: var(--radius); font-size: 14px;
   }
   .sba-toast:not(.sba-toast-visible) { transform: translateY(-150%); }
-  .catalog-warning { bottom: calc(var(--tabs-h) + 8px); width: calc(100vw - 24px); max-width: none; flex-wrap: wrap; }
+  .catalog-warning { bottom: calc(var(--foot-h) + 8px); width: calc(100vw - 24px); max-width: none; flex-wrap: wrap; }
 
   /* Tutorial, about, contact */
   .utility-page { padding: 20px 0 calc(40px + env(safe-area-inset-bottom)); }
@@ -3176,6 +3259,22 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .tutorial-section p, .tutorial-scenarios { font-size: 15px; }
   .tutorial-video-btn, .scenario-build-btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
   .contact-send-btn { min-height: 44px; padding: 0 22px; font-size: 15px; }
+}
+/* A phone on its side: the bars take one line each */
+@media (min-width: 560px) and (max-width: 900px) and (max-height: 500px), (min-width: 560px) and (max-height: 500px) and (pointer: coarse) {
+  :root { --board-h: calc(52px + env(safe-area-inset-top)); --strip-h: 44px; --foot-h: calc(42px + env(safe-area-inset-bottom)); }
+  .board-head { display: flex; align-items: flex-end; border-bottom: 1px solid var(--border); }
+  .board-bar { flex: none; border-bottom: 0; }
+  .player-tabs { flex: 1; min-width: 0; height: 51px; border-bottom: 0; }
+  .player-tab { min-height: 51px; }
+  .layer-strip { grid-template-columns: auto minmax(0, 1fr) auto auto; padding-block: 3px 10px; }
+  body[data-phone-view="layers"] .layer-strip { padding-block: 10px 3px; }
+  .strip-type, .strip-layers, .strip-pt { grid-column: auto; }
+  .strip-type { order: 1; }
+  .strip-layers { order: 2; }
+  .strip-pt { order: 3; }
+  .sheet-head { height: 42px; padding-block: 8px 2px; }
+  .seg button { height: 26px; }
 }
 @media (max-width: 350px) {
   .board-bar { gap: 2px; padding-right: 2px; padding-left: 8px; }

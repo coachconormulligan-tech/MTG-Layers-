@@ -232,19 +232,28 @@ function _addStagedCardToBattlefield(card) {
 }
 
 /* Interactions people look up, one press from the start page to the board. */
-const LANDING_EXAMPLES = [
-  ['Blood Moon', 'Urborg, Tomb of Yawgmoth'],
-  ['Humility', 'Opalescence'],
-  ['Dress Down', 'Magus of the Moon', 'Breeding Pool'],
+const LANDING_EXAMPLES = [   // (`card`: the one the interaction is about)
+  { names: ['Blood Moon', 'Urborg, Tomb of Yawgmoth'], card: 'Urborg, Tomb of Yawgmoth' },
+  { names: ['Humility', 'Opalescence'], card: 'Humility' },
+  { names: ['Dress Down', 'Magus of the Moon', 'Breeding Pool'], card: 'Breeding Pool' },
 ];
 
+/* The card a built board is about is the one chosen, on its controller's side and in sight. (Before the board is drawn.) */
+function showCardInQuestion(name) {
+  const perm = name && Battlefield.permanents.find(p => p.name === name && !p.isManualEffect);
+  if (!perm) return;
+  Battlefield.setActivePlayer(placeOfCard(perm.id).playerId);
+  selectInspected(perm.id);
+  noteNewCard(perm.id);
+}
+
 function _renderLandingExamples() {
-  document.getElementById('landing-examples').innerHTML = LANDING_EXAMPLES.map((names, i) =>
+  document.getElementById('landing-examples').innerHTML = LANDING_EXAMPLES.map(({ names }, i) =>
     `<button class="landing-example" onclick="openLandingExample(${i}, this)"><span>${escapeHtml(names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1])}</span>${uiIcon('chevron')}</button>`).join('');
 }
 
 async function openLandingExample(i, btn) {
-  const text = btn.querySelector('span'), names = LANDING_EXAMPLES[i];
+  const text = btn.querySelector('span'), { names, card } = LANDING_EXAMPLES[i];
   btn.disabled = true;
   const cards = await Promise.all(names.map(fetchCardByName));
   btn.disabled = false;
@@ -252,6 +261,7 @@ async function openLandingExample(i, btn) {
   if (cards.some(c => !c)) { text.textContent = 'Could not reach Scryfall. Try again.'; return; }
   _landingStaged = cards.map(card => ({ uid: 'ls_' + (++_landingStageSeq), card }));
   examineFinalState();
+  showCardInQuestion(card);
 }
 
 /* The landing-page call to action. Leaves the landing page and enters the sandbox:

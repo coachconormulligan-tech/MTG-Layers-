@@ -343,7 +343,7 @@ function _startTargetPick(sel) {
   }
   refreshTargetPick();
   const first = keys.map(shown).find(Boolean);
-  if (first && isPhoneLayout()) first.scrollIntoView({ block: 'center' });
+  if (first && isPhoneLayout()) bringToCard(first);
   _showSBAToast(isPhoneLayout() ? 'Tap a highlighted card to choose it, or anywhere else to cancel.' : 'Click a highlighted card to choose it. Press Escape to cancel.', 'success');
 }
 

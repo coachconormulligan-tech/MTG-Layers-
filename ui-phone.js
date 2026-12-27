@@ -1,8 +1,13 @@
 /* ui-phone.js — the phone layout.
 
-   On a phone the three columns do not fit side by side, so each is a view of its own behind the tab bar
-   at the foot of the screen: "cards" (search, timestamps), "board" (the battlefield and the other zones) and
-   "layers" (the Layer Inspector). Styles are in the PHONE block at the end of styles.css, under the same query.
+   The board is the one place on a phone, and what else there is comes over it (Conor, 2026-12-27, after a weather app he likes):
+   - the chosen card in short is a strip at the top of the board (renderLayerStrip). Pulled down, or pressed, it brings the
+     Layer Inspector down with it and comes to rest at the foot; pulled up it goes back: "layers";
+   - "Timestamps" is a handle at the foot; pulled up, the cards in timestamp order come with it (ui-timestamp-cards.js): "timestamps";
+   - the card search opens from "Add a card" and is gone once a card is chosen: "search".
+   The page itself never scrolls here, only the board and the two sheets do, each by itself: so Safari's bars stay as they are and
+   nothing moves behind a menu. Never scroll the window for the board: use boardScroller() and bringToCard().
+   Styles are in the PHONE block at the end of styles.css, under the same query.
    A press on a card opens its menu (pressCard, ui-battlefield.js); a card held is picked up (ui-card-drag.js).
    No game logic: every button calls a handler that exists elsewhere. */
 
@@ -10,46 +15,161 @@
 const PHONE_QUERY = '(max-width: 900px), (max-height: 500px) and (pointer: coarse)';   // keep in step with styles.css
 const _phoneMq = window.matchMedia(PHONE_QUERY);
 let _phoneView = 'board';
-const _phoneScroll = {};
 
 function isPhoneLayout() { return _phoneMq.matches; }
 
-/* Show one of the three views, where it was last scrolled to. (On a wide screen only the attribute changes.) */
+/* Show the board, or one of what opens over it: 'layers', 'timestamps', 'search'. (On a wide screen only the attribute changes.) */
 function showPhoneView(view) {
-  if (view !== _phoneView && isPhoneLayout()) _phoneScroll[_phoneView] = window.scrollY;
-  const moved = view !== _phoneView;
+  const was = _phoneView;
   _phoneView = view;
   document.body.dataset.phoneView = view;
-  document.querySelectorAll('.phone-tab').forEach(tab => {
-    if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
-    else tab.removeAttribute('aria-current');
-  });
-  if (moved && isPhoneLayout()) {
-    window.scrollTo(0, _phoneScroll[view] || 0);
-    if (view === 'board' && _newCardKey) { centerNewCard(); if (_newCardKey) afterRender(centerNewCard); }   // (a card just added is not drawn yet)
+  _syncSheets();
+  if (was === 'search' && view !== 'search') {
+    document.getElementById('card-search-input').blur();
+    if (isPhoneLayout()) closeSearch();
   }
+  if (view === 'board' && was !== 'board' && _newCardKey) { centerNewCard(); if (_newCardKey) afterRender(centerNewCard); }   // (a card just added is not drawn yet)
   notePlace();
 }
 
-/* A card added since the board was last seen is the one in the middle of the screen when it is shown. */
+/* What is not open is not reached by a key or a screen reader either. */
+function _syncSheets() {
+  const phone = isPhoneLayout(), shut = (id, view) => { document.getElementById(id).inert = phone && _phoneView !== view; };
+  shut('inspector', 'layers');
+  shut('timestamp-cards', 'timestamps');
+  shut('timestamp-list', 'timestamps');
+  document.getElementById('layer-strip').setAttribute('aria-expanded', _phoneView === 'layers');
+  document.getElementById('timestamp-pull').setAttribute('aria-expanded', _phoneView === 'timestamps');
+}
+
+/* The search and the legal notice are on the page once: on a phone the first is in its own sheet and the second under the cards. */
+function _placePhoneParts() {
+  const phone = isPhoneLayout(), search = document.querySelector('.search-section'), notice = document.querySelector('.site-legal-notice');
+  if (phone) document.getElementById('phone-search').append(search);
+  else document.querySelector('.left-panel').prepend(search);
+  if (phone) document.querySelector('.board-scroll').append(notice);
+  else document.getElementById('phone-search').after(notice);
+  _syncSheets();
+}
+
+/* What scrolls the cards. */
+function boardScroller() { return document.querySelector(isPhoneLayout() ? '.board-scroll' : '.battlefield-section'); }
+
+/* An element brought into sight inside its own scroller, which scrollIntoView does not do: it also moves what is around it. */
+function scrollInside(box, el, block) {
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  box.scrollTop += block === 'center' ? r.top + r.height / 2 - b.top - b.height / 2 : r.top - b.top;
+}
+
+/* A card of the board brought into sight. It stays where it is when all of it is there already. */
+function bringToCard(card) {
+  if (!card) return;
+  if (!isPhoneLayout()) { card.scrollIntoView({ block: 'nearest' }); return; }
+  const box = boardScroller(), r = card.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const whole = r.top >= b.top && r.bottom <= b.bottom;
+  if (!whole || document.documentElement.classList.contains('cards-one-up')) scrollInside(box, card, 'center');
+}
+
+/* A card added since the board was last seen is in sight when it is shown. */
 let _newCardKey = null;
 function noteNewCard(id) { _newCardKey = id; if (_phoneView === 'board') afterRender(centerNewCard); }
 function centerNewCard() {
   const card = _newCardKey && document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(_newCardKey)}"]`);
   if (!card || !isPhoneLayout() || _phoneView !== 'board' || document.body.classList.contains('landing-active')) return;
   _newCardKey = null;
-  card.scrollIntoView({ block: 'center' });
+  bringToCard(card);
 }
 
 /* Another zone or player is opened: from its first card. */
-function boardTurned() {
-  document.querySelector('.battlefield-section').scrollTop = 0;
+function boardTurned() { boardScroller().scrollTop = 0; }
+
+/* [KEY: LAYER-STRIP]
+   The chosen card in short: its name and type line now, its power and toughness, and the number of each layer that changed it. */
+function renderLayerStrip() {
   if (!isPhoneLayout()) return;
-  if (_phoneView === 'board') window.scrollTo(0, 0); else _phoneScroll.board = 0;
+  drawInto(document.getElementById('layer-strip'), _layerStripHtml());
 }
 
+function _layerStripHtml() {
+  const zone = zoneSelection(), perm = zone ? null : Battlefield.getPermById(Battlefield.inspectedId);
+  const pull = '<span class="strip-pull"></span>';
+  if (!zone && !perm) return `<span class="strip-none">${Battlefield.permanents.some(p => !p.isEmblem) ? 'Choose a card to see its layers' : 'No card on the board'}</span>${pull}`;
+  const pseudo = perm && (perm.isEmblem || (perm.isManualEffect && !perm.isSpell));
+  const result = pseudo ? null : zone ? zoneCardState(zone) : Battlefield.evaluate();
+  const label = perm && perm.label ? ' ' + perm.label : '';
+  if (!result || !result.final) {
+    const what = !perm ? '' : perm.isEmblem ? 'Emblem' : perm.isTriggeredAbility ? 'Triggered ability' : perm.isActivatedAbility ? 'Activated ability' : '';
+    return `<span class="strip-name">${escapeHtml((perm || zone.card || {}).name || '')}${label}</span><span class="strip-type">${what}</span>${pull}`;
+  }
+  const { final, base } = result;
+  const name = (perm ? _stateName(final, perm) : final.name) || 'No name';
+  const reached = [...new Set(result.layers.filter(_effectCount).map(l => String(l.id)[0]))].map(id => `<span class="layer-badge">${id}</span>`).join('');   // (7a to 7e are one)
+  return `<span class="strip-name">${final.name !== base.name ? `<span class="state-new">${escapeHtml(name)}</span>` : escapeHtml(name)}${label}</span>
+    ${final.types.includes('Creature') ? `<strong class="strip-pt">${_finalPtHtml(final, base)}</strong>` : ''}
+    <span class="strip-type">${_buildTypeLineHtml(final, base, true)}</span>
+    ${reached ? `<span class="strip-layers" aria-label="Layers that changed it">${reached}</span>` : ''}${pull}`;
+}
+/* [END: LAYER-STRIP] */
+
+/* [KEY: PULL]
+   A sheet drawn out by its handle: it follows the finger, and let go it goes on the way it was going. `way`: 1 = down to open, -1 = up.
+   A press on the handle opens or closes it. Only the sheet moves (one transform), nothing is laid out meanwhile. */
+function _bindPull(handle, sheet, view, way) {
+  const scrim = document.getElementById('phone-scrim');
+  let d = null, dragged = false;
+  const place = (p) => {
+    sheet.style.transform = `translateY(${-way * (1 - p) * d.room}px)`;
+    scrim.style.opacity = p * .6;
+  };
+  handle.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    if (!isPhoneLayout() || !e.isPrimary || e.button !== 0 || d || e.target.closest('.seg')) return;
+    const own = parseFloat(getComputedStyle(handle).height);
+    d = { id: e.pointerId, y: e.clientY, from: _phoneView === view ? 1 : 0, p: 0, room: sheet.offsetHeight - own, on: false, last: [[e.timeStamp, e.clientY]] };
+  });
+  // (On the document: a quick mouse is off the handle before it has moved.)
+  document.addEventListener('pointermove', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const by = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.abs(by) < 6) return;
+      d.on = dragged = true;
+      d.y += Math.sign(by) * 6;             // (from where it was taken up, so that it does not jump)
+      document.body.classList.add('sheet-moving');
+      sheet.classList.add('sheet-held');
+    }
+    d.last = [...d.last.filter(([at]) => e.timeStamp - at < 90), [e.timeStamp, e.clientY]];
+    d.p = Math.max(0, Math.min(1, d.from + way * (e.clientY - d.y) / d.room));
+    place(d.p);
+  });
+  const end = (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const { on, from, p, last } = d;
+    d = null;
+    if (!on) return;
+    const [at, y] = last[0], speed = way * (e.clientY - y) / Math.max(1, e.timeStamp - at);   // px a ms, towards open
+    const open = e.type === 'pointercancel' ? from : speed > .3 ? 1 : speed < -.3 ? 0 : p > (from ? .7 : .3) ? 1 : 0;
+    sheet.classList.remove('sheet-held');
+    sheet.getBoundingClientRect();          // (where it is now is where the rest of the way starts)
+    sheet.style.transform = scrim.style.opacity = '';
+    document.body.classList.remove('sheet-moving');
+    showPhoneView(open ? view : 'board');
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+  const press = (e) => {
+    if (!isPhoneLayout() || dragged || e.target.closest('.seg, .bf-card-alltypes-chip')) { dragged = false; return; }
+    showPhoneView(_phoneView === view ? 'board' : view);
+  };
+  handle.addEventListener('click', press);
+  if (handle.getAttribute('role') === 'button') handle.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(e); }
+  });
+}
+/* [END: PULL] */
+
 /* [KEY: CARD-ANSWER]
-   The top of a card's menu on a phone, where the menu covers the board and the Layer Inspector is another view: what the card is now,
+   The top of a card's menu on a phone, where the menu covers the board: what the card is now,
    then the layers that made it so, each with how many effects did it; one press opens that layer. */
 function _cardAnswer(key) {
   if (!isPhoneLayout()) return null;
@@ -66,7 +186,7 @@ function _cardAnswerHead(result) {
 
 function _phoneLayersItem(key) {
   if (!isPhoneLayout()) return [];
-  const open = (id) => { _phoneScroll.layers = 0; showPhoneView('layers'); if (id) openInspLayer(id); };
+  const open = (id) => { showPhoneView('layers'); document.getElementById('inspector').scrollTop = 0; if (id) openInspLayer(id); };
   const result = _cardAnswer(key);
   const reached = result ? [...result.layers].reverse().filter(_effectCount) : [];
   return [...reached.map(l => ({ label: l.name, badge: String(l.id), hint: _effectCount(l), run: () => open(l.id) })),
@@ -74,7 +194,7 @@ function _phoneLayersItem(key) {
 }
 /* [END: CARD-ANSWER] */
 
-/* The name at the top of the Layers view opens a list of the cards, so that going through them needs no trip to the board. */
+/* The name at the top of the layers opens a list of the cards, so that going through them needs no trip to the board. */
 function addCardPicker(panel) {
   const title = isPhoneLayout() && panel.querySelector('.insp-title');
   if (!title) return;
@@ -89,7 +209,7 @@ function openCardPicker() {
   const players = Battlefield.players.length > 1;
   _openMenu({ title: 'Cards', x: 0, y: 0, build: () => Battlefield.permanents.filter(p => !p.isEmblem).sort((a, b) => a.timestamp - b.timestamp).map(p => ({
     label: p.name + (p.label ? ' ' + p.label : ''), hint: players ? Battlefield.getPlayerName(p.controller || p.owner || 'player_0') : '',
-    on: p.id === Battlefield.inspectedId, run: () => { selectInspected(p.id); window.scrollTo(0, 0); },
+    on: p.id === Battlefield.inspectedId, run: () => selectInspected(p.id),
   })) });
 }
 
@@ -117,11 +237,13 @@ function bindTouchReorder(container, rowSelector, handleSelector, done) {
         container.insertBefore(row, next || null);
         moved = true;
       };
-      // Near the top or bottom of the screen the page scrolls along
+      // Near the top or bottom of what scrolls (the list itself, or the page), it scrolls along
+      const inside = getComputedStyle(container).overflowY === 'auto', box = inside ? container : document.scrollingElement;
+      const from = inside ? container.getBoundingClientRect().top : 0, to = inside ? container.getBoundingClientRect().bottom : window.innerHeight;
       const tick = () => {
-        const edge = 90;
-        const by = y < edge ? y - edge : y > window.innerHeight - edge ? y - (window.innerHeight - edge) : 0;
-        if (by) { window.scrollBy(0, by / 6); place(); }
+        const edge = 60;
+        const by = y < from + edge ? y - from - edge : y > to - edge ? y - to + edge : 0;
+        if (by) { box.scrollTop += by / 6; place(); }
         frame = requestAnimationFrame(tick);
       };
       const move = (ev) => {
@@ -203,10 +325,19 @@ function _watchSheets() {
 /* [END: SHEET] */
 
 document.addEventListener('DOMContentLoaded', () => {
+  _placePhoneParts();
   showPhoneView(_phoneView);
   _watchSheets();
+  _bindPull(document.getElementById('layer-strip'), document.querySelector('.right-panel'), 'layers', 1);
+  _bindPull(document.getElementById('timestamp-head'), document.querySelector('.left-panel'), 'timestamps', -1);
+  // Another zone or player is chosen on the board.
+  document.querySelector('.board-head').addEventListener('click', (e) => {
+    if (isPhoneLayout() && _phoneView !== 'board' && e.target.closest('.zone-picker, .player-tab')) showPhoneView('board');
+  }, true);
+  document.getElementById('inspector').addEventListener('scroll', () => document.getElementById('dep-reason-popup')?.remove(), { passive: true });
   // A phone turned on its side, or a window made wider: cards are drawn for the new width.
   _phoneMq.addEventListener('change', () => {
+    _placePhoneParts();
     applyBfCardSize();
     if (!document.body.classList.contains('landing-active')) renderAll();
   });

@@ -94,12 +94,12 @@ function _placeGhost(x, y, clip) {
 function _scrollCardDrag() {
   const d = _drag;
   if (!d || !d.moved || d.tab || _zonePickerOpen) return;
-  const phone = isPhoneLayout(), box = document.querySelector('.battlefield-section');
+  const el = boardScroller();
   const head = document.querySelector('.board-head').getBoundingClientRect().bottom;
-  const foot = phone ? document.querySelector('.phone-tabs').getBoundingClientRect().top : box.getBoundingClientRect().bottom;
+  const foot = el.getBoundingClientRect().bottom;
   const edge = 56, by = d.y < head ? 0 : d.y < head + edge ? d.y - head - edge : d.y > foot - edge ? d.y - foot + edge : 0;
   if (!by) return;
-  const el = phone ? document.scrollingElement : box, was = el.scrollTop;
+  const was = el.scrollTop;
   el.scrollTop += by / 5;
   if (el.scrollTop !== was) _moveCardDrag();
 }

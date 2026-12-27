@@ -122,7 +122,7 @@ function showZone(zone) {
 }
 
 /* Back to what was showing before a pick or a drag opened another zone or player: `at` is what boardPlace() gave then. */
-function boardPlace() { return { y: window.scrollY, zone: _zoneView, player: Battlefield.activePlayerId, inspected: Battlefield.inspectedId }; }
+function boardPlace() { return { y: boardScroller().scrollTop, zone: _zoneView, player: Battlefield.activePlayerId, inspected: Battlefield.inspectedId }; }
 
 function returnToPlace(at) {
   if (at.zone === _zoneView && at.player === Battlefield.activePlayerId) return;
@@ -130,7 +130,7 @@ function returnToPlace(at) {
   if (Battlefield.getPermById(at.inspected)) Battlefield.inspectedId = at.inspected;
   _zoneView = at.zone;
   _doRenderAll();
-  if (isPhoneLayout() && _phoneView === 'board') window.scrollTo(0, at.y);
+  if (isPhoneLayout()) boardScroller().scrollTop = at.y;
 }
 
 function _addCardTile() {
@@ -435,19 +435,14 @@ function syncSearchPlace() {
   if (had) closeSearch();
 }
 
-/* The "Add a card" tile: to the search box, and on a phone back to the board once a card is chosen. */
-let _searchFromTile = false;
+/* The "Add a card" tile: to the search box, which on a phone opens over the board and is gone once a card is chosen. */
 function startCardSearch() {
-  _searchFromTile = isPhoneLayout();
-  showPhoneView('cards');
-  if (isPhoneLayout()) window.scrollTo(0, 0);
-  document.getElementById('card-search-input').focus();
+  if (isPhoneLayout()) showPhoneView('search');
+  document.getElementById('card-search-input').focus({ preventScroll: true });
 }
 
 function addCardFromSearch(card) {
   const place = searchPlace();
-  const back = _searchFromTile;
-  _searchFromTile = false;
   if (place.add) {
     const keys = () => _zoneKeys(_zoneView, Battlefield.activePlayerId), before = keys();
     place.add(card);
@@ -456,6 +451,6 @@ function addCardFromSearch(card) {
     noteNewCard(keys().find(k => !before.includes(k)) || keys()[0]);
   }
   else addCardToBattlefield(card);
-  if (back) showPhoneView('board');
+  if (isPhoneLayout()) showPhoneView('board');
 }
 /* [END: ZONE-SEARCH] */

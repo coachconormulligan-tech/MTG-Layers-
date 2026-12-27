@@ -1,14 +1,14 @@
 const UTILITY_PAGES = new Set(['tutorial', 'about', 'contact']);
 
 /* Tutorial scenarios: `file` is a serialized board in assets/Scenarios/, restored as the Import-board flow does.
-   The displayed "Scenario N" is the array index + 1. */
+   `card` is the one the question is about: it is the one chosen on the board. The displayed "Scenario N" is the array index + 1. */
 const TUTORIAL_SCENARIOS = [
-  { file: 'Scenario 1.json', desc: `Player 1 controls a Volrath's Shapeshifter. The top card of their graveyard is Kenrith, the Returned King. Player 2 controls a Llanowar Elves, then casts Exchange of Words, targeting Llanowar Elves and Volrath's Shapeshifter. What is Volrath's Shapeshifter's base power and toughness?` },
-  { file: 'Scenario 2.json', desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently four. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1 plays a Siege-Gang Commander. What is Purphoros' type, and does it have any abilities?` },
-  { file: 'Scenario 3.json', desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently five. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1's devotion drops to four. What is Purphoros' type, and does it have any abilities?` },
-  { file: 'Scenario 4.json', desc: `Player 1 has a Conversion, Blood Moon, Life and Limb, and a Saproling token that entered the battlefield in that order. What are the types of the Saproling token?` },
-  { file: 'Scenario 5.json', desc: `Building off of Scenario 4, what happens to the Saproling token if you then play a Stomping Ground?` },
-  { file: 'Scenario 6.json', desc: `Building off of Scenario 4, what happens to the Saproling token if you then play a Watery Grave?` },
+  { file: 'Scenario 1.json', card: "Volrath's Shapeshifter", desc: `Player 1 controls a Volrath's Shapeshifter. The top card of their graveyard is Kenrith, the Returned King. Player 2 controls a Llanowar Elves, then casts Exchange of Words, targeting Llanowar Elves and Volrath's Shapeshifter. What is Volrath's Shapeshifter's base power and toughness?` },
+  { file: 'Scenario 2.json', card: "Purphoros, God of the Forge", desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently four. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1 plays a Siege-Gang Commander. What is Purphoros' type, and does it have any abilities?` },
+  { file: 'Scenario 3.json', card: "Purphoros, God of the Forge", desc: `Player 1 controls a Purphoros, God of the Forge. Devotion to red is currently five. Player 2 plays a Curious Colossus, targeting Player 1 with the ability. After that resolves, Player 1's devotion drops to four. What is Purphoros' type, and does it have any abilities?` },
+  { file: 'Scenario 4.json', card: "Saproling", desc: `Player 1 has a Conversion, Blood Moon, Life and Limb, and a Saproling token that entered the battlefield in that order. What are the types of the Saproling token?` },
+  { file: 'Scenario 5.json', card: "Saproling", desc: `Building off of Scenario 4, what happens to the Saproling token if you then play a Stomping Ground?` },
+  { file: 'Scenario 6.json', card: "Saproling", desc: `Building off of Scenario 4, what happens to the Saproling token if you then play a Watery Grave?` },
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -41,6 +41,7 @@ async function buildScenario(file, btn) {
     _zoneView = 'battlefield';
     showPhoneView('board');
     hideLandingPage();
+    showCardInQuestion(TUTORIAL_SCENARIOS.find(s => s.file === file)?.card);
     renderAll();
     window.scrollTo(0, 0);
   } catch (e) {
@@ -203,7 +204,7 @@ function tutorialPageHtml() {
   const body = `
     <div class="tutorial-layout">${[
     section('Check a ruling', `
-        <p>Search for each card and choose it, in the order the cards entered the battlefield. Press Examine, then press a card. The top of its menu says what the card is now and which layers changed it. Press a layer to see why.</p>
+        <p>Search for each card and choose it, in the order the cards entered the battlefield. Press Examine, then press a card. The top of its menu says what the card is now and which layers changed it. Press a layer to see why. On a phone, the card you chose is also at the top of the screen: pull it down for all its layers, and back up for the board.</p>
         ${_tutorialVideoButtons('ruling')}`),
     section('Read the layers', `
         <p>The result is at the top. Under it the layers run from 7 down to 1, so read from the bottom up to follow the rules. A layer that changed something says how many effects did it. Press it to see which ones. If one effect had to wait for another, a note says so, and the question mark beside it explains why.</p>
@@ -218,7 +219,7 @@ function tutorialPageHtml() {
         <p>Hold a card for a moment, or drag it with a mouse, and move it over another card. It shows what it will do there: attach, bestow, mutate, target or copy. Let go to do it. On a phone, hold it near the top or bottom edge to reach a card further up or down. For mutate, the upper half of the card puts yours on top and the lower half puts it underneath.</p>
         ${_tutorialVideoButtons('hold', 'mutate')}`),
     section('Change the order', `
-        <p>Under Timestamp order, the earliest card is at the top. Drag a card by its handle to move it. On a phone, this list is under Cards. You can also drop a card on the left or right side of another one on the battlefield.</p>
+        <p>Under Timestamp order, the earliest card is at the top. Drag a card by its handle to move it. On a phone, pull up Timestamps at the foot of the screen and move the cards themselves: the first one is the earliest. You can also drop a card on the left or right side of another one on the battlefield.</p>
         ${_tutorialVideoButtons('order')}`),
     section('Zones and players', `
         <p>The button above the players names the zone you are looking at. Press it to choose another, and any card you add goes there. Commanders, emblems and dungeons go in the command zone. Exile shows every player's cards. To move a card, hold it over that button and drop it on a zone.</p>

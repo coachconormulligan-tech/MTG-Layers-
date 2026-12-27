@@ -36,7 +36,8 @@ function openInspLayer(id) {
   _openLayers.add(id);
   renderInspector();
   const section = document.querySelector(`#inspector [data-layer="${CSS.escape(id)}"]`);
-  if (section) section.scrollIntoView({ block: 'start' });
+  if (section && isPhoneLayout()) scrollInside(document.getElementById('inspector'), section, 'start');
+  else if (section) section.scrollIntoView({ block: 'start' });
 }
 
 /* The effects of a layer that reach the card shown, by their sources' names, each once. */

@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (dismissTopmost()) return;
     if (document.getElementById('search-results')?.children.length) closeSearch();
+    else if (isPhoneLayout() && _phoneView !== 'board') showPhoneView('board');
   });
 
   // Keyboard shortcuts (ignored while typing in a field or when a modal is open).
@@ -49,7 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
     switch (e.key) {
       case '/':
         e.preventDefault();
-        { const input = document.getElementById('card-search-input'); if (input) { input.focus(); input.select(); } }
+        startCardSearch();
+        document.getElementById('card-search-input').select();
         break;
       case 'c': case 'C':
         e.preventDefault();
@@ -144,7 +146,9 @@ function _doRenderAll() {
   renderBattlefield();
   renderZonePicker();
   renderTimestampPanel();
+  renderTimestampCards();
   renderInspector();
+  renderLayerStrip();
   renderCounterPanel();     // (these two only while their pop-up is open)
   renderGameStatePanel();
   syncSearchPlace();
@@ -163,7 +167,10 @@ function afterRender(fn) { _afterRender.push(fn); }
    the board or rebuilding the battlefield grid. `zoneSel` is a selected card of another zone, { key, card }
    (selectZoneCard, ui-zones.js), and then id is null. */
 function selectInspected(id, zoneSel) {
-  if ((zoneSel ? zoneSel.key : id) !== (_zoneSel ? _zoneSel.key : Battlefield.inspectedId)) _openLayers.clear();
+  if ((zoneSel ? zoneSel.key : id) !== (_zoneSel ? _zoneSel.key : Battlefield.inspectedId)) {
+    _openLayers.clear();
+    if (isPhoneLayout()) document.getElementById('inspector').scrollTop = 0;
+  }
   Battlefield.inspectedId = id;
   _zoneSel = zoneSel || null;
   if (_undoNow && !_undoTimer) _undoNow.sel = id;   // Undo comes back to the card that was selected
@@ -178,7 +185,9 @@ function selectInspected(id, zoneSel) {
   if (key) document.querySelectorAll(`#battlefield .bf-card[data-id="${CSS.escape(key)}"]`).forEach(el => mark(el, true));
 
   renderInspector();
+  renderLayerStrip();
   renderTimestampPanel();
+  renderTimestampCards();
   decorateTargetPicks();
 }
 
@@ -938,7 +947,9 @@ function _doAddCardToBattlefield(card, opts, done) {
   Battlefield.evaluate();
   renderAll();
   noteNewCard(perm.id);
-  if (Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
+  // (On a phone the strip over the board is about one card: a new one, where none is chosen.)
+  const none = isPhoneLayout() && !Battlefield.inspectedId && !zoneSelection();
+  if (none || Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
     selectPermanent(perm.id);
   }
   if ((perm.printedSubtypes || []).includes('Aura')) askChoices(perm.id);

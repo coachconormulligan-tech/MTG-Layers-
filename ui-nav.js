@@ -1,7 +1,7 @@
 /* ui-nav.js — the browser's Back button (and the swipe from the screen's edge) inside the site.
 
-   Each place has an entry in the browser's history: the start page, the board, and on a phone the Cards and Layers
-   views, which are one step from the board. Back closes an open menu or pop-up first, then goes one place back, and
+   Each place has an entry in the browser's history: the start page, the board, and on a phone what opens over the board
+   (the layers, the timestamps, the card search), which is one step from it. Back closes an open menu or pop-up first, then goes one place back, and
    leaves the site only from the page it was opened on. The pages of the header (#tutorial, ...) are ordinary hash
    entries of their own (ui-pages.js); theirs hold no place.
    notePlace() is called wherever the place changes (showPhoneView, showLandingPage, hideLandingPage). */
@@ -18,7 +18,7 @@ function _currentPlace() {
 
 function notePlace() {
   if (!_navReady || _navBack || _navApplying || document.getElementById('tour-overlay')) return;
-  const now = _currentPlace(), beside = (place) => place === 'cards' || place === 'layers';
+  const now = _currentPlace(), beside = (place) => place === 'layers' || place === 'timestamps' || place === 'search';
   let was = history.state && history.state.place;
   // An entry with no place yet (a shared link's) is the board, for a view beside it.
   if (!was) { was = beside(now) ? 'board' : now; history.replaceState({ place: was }, ''); }
@@ -56,7 +56,7 @@ function _onHistoryMove() {
 
 document.addEventListener('DOMContentLoaded', () => {
   if (!UTILITY_PAGES.has(location.hash.slice(1).toLowerCase())) history.replaceState({ place: _currentPlace() }, '');
-  history.scrollRestoration = 'manual';   // each view keeps its own place (showPhoneView)
+  history.scrollRestoration = 'manual';   // the site puts each place where it was
   _navReady = true;
   window.addEventListener('popstate', _onHistoryMove);
 });

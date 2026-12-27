@@ -74,10 +74,11 @@ function phoneChoiceItems(permId) {
   if (box) {
     const what = p.needsChosenCardName ? 'Choose a card name' : p.needsChosenCreatureType ? 'Choose a creature type' : 'Type a number';
     items.push({ label: what, hint: box.value, run: () => {
-      showPhoneView('cards');
+      setTimestampMode('list', true);
+      showPhoneView('timestamps');
       const now = _choiceRow(permId);
       if (!now) return;
-      now.scrollIntoView({ block: 'center' });
+      scrollInside(document.getElementById('timestamp-list'), now, 'center');
       [...now.querySelectorAll('input')].find(i => !/^setXValue/.test(i.getAttribute('onchange') || ''))?.focus({ preventScroll: true });
     } });
   }
@@ -146,7 +147,7 @@ function _choose(permId, list, value, asking) {
     if (value && note) _showSBAToast(note);
     if (asking && _askNext(permId, [...asking, list])) return;
     // The board shows what came of it.
-    if (value && _phoneView === 'board') document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(_pickKeyOf(value))}"]`)?.scrollIntoView({ block: isPhoneLayout() ? 'center' : 'nearest' });
+    if (value && _phoneView === 'board') bringToCard(document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(_pickKeyOf(value))}"]`));
   });
 }
 

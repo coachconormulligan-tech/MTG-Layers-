@@ -31,15 +31,18 @@ function dropFirstHint() {
 }
 
 /* Each step: a selector for the element to spotlight, the caption, and optional padding (px) around the
-   highlight. Missing selectors are skipped at runtime. */
+   highlight. `on` is the layout it is for, where the other has its own. Missing selectors are skipped at runtime. */
 const TOUR_STEPS = [
-  { sel: '.search-section', view: 'cards', text: 'Search for cards here, then choose a result to add it to the battlefield.' },
-  { sel: '#battlefield', view: 'board', text: 'Your cards live on the battlefield. Choose one to inspect how every layer affects it, and hold one over another to attach it or target it.', pad: 8 },
-  { sel: '.right-panel', view: 'layers', text: 'Examine the layer-by-layer changes here. Each CR 613 layer is shown in order, ending with the final characteristics.' },
-  { sel: '#timestamp-section', view: 'cards', text: 'Drag cards in Timestamp order to change which effect applies first. The board updates automatically.' },
-  { sel: '#zone-picker', view: 'board', text: "Choose the zone to look at here: the battlefield, graveyard, exile, command zone or library. The tabs below it choose the player." },
-  { sel: '.board-actions', view: 'board', text: 'Undo a change, or open Options to save, open and share your board and to change how it is shown.' },
-  { sel: 'a.header-icon-button[href="#tutorial"]', text: 'Open the full written tutorial and practice scenarios any time from here.' },
+  { sel: '.search-section', on: 'wide', text: 'Search for cards here, then choose a result to add it to the battlefield.' },
+  { sel: '.bf-add-card', on: 'phone', text: 'Add a card here. It goes to the zone you are looking at.' },
+  { sel: '#battlefield', text: 'Your cards live on the battlefield. Choose one to inspect how every layer affects it, and hold one over another to attach it or target it.', pad: 8 },
+  { sel: '#layer-strip', on: 'phone', text: 'The card you chose: what it is now, and the layers that changed it. Pull this down to read the layers, and back up for the board.' },
+  { sel: '.right-panel', on: 'wide', text: 'Examine the layer-by-layer changes here. Each CR 613 layer is shown in order, ending with the final characteristics.' },
+  { sel: '#timestamp-head', on: 'phone', text: 'Pull this up for the timestamps. Move a card to change which effect applies first: the board updates at once.' },
+  { sel: '#timestamp-section', on: 'wide', text: 'Drag cards in Timestamp order to change which effect applies first. The board updates automatically.' },
+  { sel: '#zone-picker', text: "Choose the zone to look at here: the battlefield, graveyard, exile, command zone or library. The tabs below it choose the player." },
+  { sel: '.board-actions', text: 'Undo a change, or open Options to save, open and share your board and to change how it is shown.' },
+  { sel: 'a.header-icon-button[href="#tutorial"]', on: 'wide', text: 'Open the full written tutorial and practice scenarios any time from here.' },
 ];
 
 function startSandboxTour() {
@@ -47,7 +50,8 @@ function startSandboxTour() {
   dropFirstHint();
 
   let i = 0;
-  const steps = TOUR_STEPS.filter(s => s.view || !isPhoneLayout());   // (a phone hides the header here)
+  const steps = TOUR_STEPS.filter(s => !s.on || (s.on === 'phone') === isPhoneLayout());
+  showPhoneView('board');
 
   const overlay = document.createElement('div');
   overlay.id = 'tour-overlay';
@@ -90,7 +94,6 @@ function startSandboxTour() {
     if (i >= steps.length) { cleanup(); return; }
 
     const step = steps[i];
-    if (isPhoneLayout() && step.view) showPhoneView(step.view);
     const el = document.querySelector(step.sel);
     const pad = step.pad ?? 6;
     el.scrollIntoView({ block: 'nearest' });   // at once: its place is measured next
