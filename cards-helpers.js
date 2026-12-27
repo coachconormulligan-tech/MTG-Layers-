@@ -1274,7 +1274,32 @@ function _laterCombatants(text) {
      Mutant with base power and toughness 3/3" (The Master, Transcendent): "Target creature you control becomes …".
      "Assimilate target creature card from a graveyard" (Death Is Irrelevant): what its reminder text says it is; the counter is the player's.
    A manifested or cloaked card is turned over from its own menu, as before. */
+/* The same in a spell, for a card it puts onto the battlefield as itself under your control and then speaks of: "Put target creature card from a
+   graveyard onto the battlefield under your control. It gains haste" (Grave Upheaval), "Search your library for a basic land card, put it onto the
+   battlefield tapped, then shuffle. That land becomes a 0/0 …" (Emergent Sequence): "Target creature you control gains haste", one of your
+   permanents of the card's kind (CR 110.2a), picked and no target. The first sentence about it names it; those after point back to that one. */
+function _nameTheCardASpellPut(text, perm) {
+  return text.split('\n').map(line => {
+    const sentences = _splitSentencesOutsideQuotes(line);
+    for (let i = 1; i < sentences.length; i++) {
+      const m = sentences[i].match(/^((?:until [^,.]+|if x is [^,.]+|then|if you do|when you do),?\s+)?(it's(?= an? )|it(?= (?:gets|gains|has|is|becomes)\b)|that (?:creature|land|permanent|artifact|enchantment)(?= (?:gets|gains|has|is|becomes)\b))\s+([\s\S]*)$/i);
+      if (!m) continue;
+      const before = sentences.slice(0, i), put = before[i - 1], all = before.join(' ');
+      if (!/\b(?:puts?|returns?)\b[^.]*\b(?:on)?to the battlefield\b/i.test(put) || /\bface down\b/i.test(put) || !_enteredUnderYourControl(all)) break;
+      const target = put.match(/\b(?:(?:up to \w+|another)\s+)?target\b[\s\S]*$/i);
+      if (target && (_returnedCardTargetPhrase(target[0]) || !/^[^.]*?\bcard\b/i.test(target[0]))) break;
+      const kinds = [...all.matchAll(/\b((?:(?:[A-Z][\w'-]+|basic|legendary|artifact|creature|land|enchantment|planeswalker|permanent)(?:,? (?:and\/or|or) | ))*(?:artifact|creature|land|enchantment|planeswalker|permanent)) cards?\b/g)].pop();
+      if (!kinds) break;
+      if (!/\btarget (?![^.]*?\bcards?\b)/i.test(line.replace(/"[^"]*"/g, ''))) perm._nonTargetingSelection = true;
+      const lead = m[1] || '';
+      sentences[i] = `${lead}${lead ? 't' : 'T'}arget ${kinds[1]} you control ${/^it's$/i.test(m[2]) ? 'is ' : ''}${m[3]}`;
+      break;
+    }
+    return sentences.join(' ');
+  }).join('\n');
+}
 function _nameTheCardPut(text, perm, fullText, printed) {
+  if (perm.isSpell) text = _nameTheCardASpellPut(text, perm);
   const pick = (phrase) => { perm._nonTargetingSelection = true; return phrase; };
   const cond = String(fullText || '').split(',')[0];
   const kindOf = (what) => (/\b(?:creature|artifact|enchantment|land|planeswalker)\b(?= cards?\b)/i.exec(what) || /\b((?:non\w+ )*creature)\b[^,]*\b(?:dies|is put into)\b/i.exec(/^(?:it|that card|them|those cards)$/i.test(what.trim()) ? cond : '') || ['', 'permanent']).pop().toLowerCase() || 'permanent';

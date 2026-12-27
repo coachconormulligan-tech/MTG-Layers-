@@ -1,0 +1,193 @@
+{
+ "name": "Fated Return, Grave Upheaval, Savage Order, Emergent Sequence, Vision Quest and Tune Up offer your permanents of the card's kind, also one with protection from the spell",
+ "notes": "\"Put target creature card from a graveyard onto the battlefield under your control. It gains haste.\": what is picked is that card, under your control (CR 110.2a), and no target.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "White Knight",
+   "as": "k"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Darksteel Ingot",
+   "as": "i"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Ornithopter",
+   "as": "o2",
+   "controller": "p2"
+  },
+  {
+   "add": "Fated Return",
+   "as": "a",
+   "spell": true
+  },
+  {
+   "add": "Grave Upheaval",
+   "as": "g",
+   "spell": true
+  },
+  {
+   "add": "Emergent Sequence",
+   "as": "e",
+   "spell": true
+  },
+  {
+   "add": "Vision Quest",
+   "as": "v",
+   "spell": true,
+   "x": 4
+  },
+  {
+   "add": "Tune Up",
+   "as": "t",
+   "spell": true
+  },
+  {
+   "add": "Rise from the Grave",
+   "as": "r",
+   "spell": true
+  },
+  {
+   "add": "Necromantic Selection",
+   "as": "n",
+   "spell": true
+  },
+  {
+   "add": "Savage Order",
+   "as": "s",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@k"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@g",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "White Knight",
+   "final": {
+    "colors": [
+     "W",
+     "B"
+    ],
+    "subtypes": {
+     "$includes": [
+      "Zombie",
+      "Knight"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Haste"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Fated Return"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Ornithopter",
+    "White Knight"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Grave Upheaval"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Ornithopter",
+    "White Knight"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Rise from the Grave"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Ornithopter",
+    "White Knight"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Emergent Sequence"
+   },
+   "are": [
+    "Forest"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Vision Quest"
+   },
+   "are": [
+    "Ornithopter"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Tune Up"
+   },
+   "are": [
+    "Darksteel Ingot",
+    "Ornithopter"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Savage Order"
+   },
+   "are": []
+  },
+  {
+   "targetCandidates": {
+    "perm": "Necromantic Selection"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Ornithopter",
+    "White Knight"
+   ]
+  }
+ ]
+}

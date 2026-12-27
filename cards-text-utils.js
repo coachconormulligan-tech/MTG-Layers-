@@ -897,8 +897,8 @@ function _branchAntecedent(sentences, i) {
 function _branchMovedCardAntecedent(sentences, i) {
   const s = sentences[i - 1] || '';
   if (/\bcreates?\b|\btokens?\b/i.test(s) || !/\b(?:on)?to the battlefield\b/i.test(s)) return null;
-  const card = s.match(/\b(?:target|an?|that) (?:[\w'-]+ ){0,2}?(creature|permanent|artifact|land|enchantment|planeswalker) card\b/i);
-  return card ? 'target ' + card[1].toLowerCase() : null;
+  const card = s.match(/\b(?:target|an?|that) (?:[\w'-]+ ){0,2}?((?:(?:artifact|enchantment|land|basic) )?(?:creature|permanent|artifact|land|enchantment|planeswalker)) card\b/i);
+  return card ? 'target ' + card[1].toLowerCase() + (_enteredUnderYourControl(s) ? ' you control' : '') : null;
 }
 // The antecedent of a spell's "it" / "that creature" / "those permanents" when it is something
 // the spell itself put onto the battlefield, picked out on the board by what it is:
