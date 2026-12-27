@@ -1,0 +1,96 @@
+{
+ "name": "A Clone of a turned-over Delver of Secrets and of Brisela has mana value 0",
+ "notes": "A copy of a back face or of a melded permanent has mana value 0 (CR 202.3b, 202.3c); the turned-over card itself keeps its front's 1, Brisela the sum 11.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Delver of Secrets",
+   "as": "d",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "flipCard",
+    "@d"
+   ]
+  },
+  {
+   "add": "Brisela, Voice of Nightmares",
+   "as": "e"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@d"
+   ]
+  },
+  {
+   "add": "Phyrexian Metamorph",
+   "as": "c2"
+  },
+  {
+   "copy": [
+    "@c2",
+    "@e"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Entrancing Melody",
+   "as": "m",
+   "spell": true,
+   "x": 0
+  },
+  {
+   "add": "Entrancing Melody",
+   "as": "m1",
+   "spell": true,
+   "x": 1
+  },
+  {
+   "add": "Entrancing Melody",
+   "as": "m2",
+   "spell": true,
+   "x": 11
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Entrancing Melody A"
+   },
+   "are": [
+    "Clone",
+    "Phyrexian Metamorph"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Entrancing Melody B"
+   },
+   "are": [
+    "Insectile Aberration"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Entrancing Melody C"
+   },
+   "are": [
+    "Brisela, Voice of Nightmares"
+   ]
+  }
+ ]
+}

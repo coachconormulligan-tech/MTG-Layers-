@@ -885,7 +885,8 @@ function applyEffect(state, effect, context) {
       state.power      = src.power !== undefined ? (parseInt(src.power) || 0) : null;
       state.toughness  = src.toughness !== undefined ? (parseInt(src.toughness) || 0) : null;
       state.colors     = opened ? opened.colors : [...(src.colors || [])]; // (its own list: a colour effect must not write on the copied card)
-      state.manaValue  = opened ? opened.manaValue : src.cmc || 0;
+      // (Copied from a back face or a melded permanent, which have no mana cost: 0, whatever the original's own is. CR 202.3b, 202.3c.)
+      state.manaValue  = opened ? opened.manaValue : src.mana_cost || src.mana_cost === undefined ? src.cmc || 0 : 0;
       state.manaCost   = opened ? opened.manaCost : src.mana_cost || '';
       // The copied card's name (or the part before a comma, "Deadpool, Trading Card") reads
       // "this card" in its text, so its self-references work on the copy.
