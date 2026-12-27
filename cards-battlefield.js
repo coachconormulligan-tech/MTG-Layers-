@@ -1728,6 +1728,7 @@ const Battlefield = {
       _autoTargetSource: true,
       isSpellEffect: true,
     });
+    this._invalidate();   // (the board was read as the row was added, before this effect was there)
     return pseudo;
   },
 
@@ -1869,6 +1870,7 @@ const Battlefield = {
         });
       }
     }
+    this._invalidate();
   },
 
   /* "Becomes a land named X" transform triggers (Princess Yue: returns as a land named Moon that gains "{T}: Add {C}."). The imperative parts

@@ -1,0 +1,44 @@
+{
+ "name": "Smuggler's Copter crewed beside a Clone: a creature at once",
+ "notes": "The board was read between the row being made and its effect being added, so until anything else was done the Vehicle stayed no creature.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@g"
+   ]
+  },
+  {
+   "add": "Smuggler's Copter",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "activated": 2,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Smuggler's Copter",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}
