@@ -7,6 +7,11 @@
    rule applies, whether protection is checked, whether a current target stays valid, ...). Those
    differences are kept exactly as they were; each is marked below. */
 
+/* An Aura card that is no Aura now, on nothing (Takklemaggot returned as an enchantment): it can be put on nothing. */
+function _isNoAuraNow(perm, fs) {
+  return !!(perm && fs && (perm.printedSubtypes || []).includes('Aura') && !(fs.subtypes || []).some(t => ATTACHING_SUBTYPES.includes(t)) &&
+    !Battlefield.effects.some(e => e.sourceId === perm.id && e.targetId));
+}
 /* What the timestamp panel needs to know about a source's targeting. finalState is the source's
    final state when it has one (real permanents and spells), undefined for ability pseudo-perms. */
 function getEffectInfo(permId, finalState) {
@@ -29,7 +34,9 @@ function getEffectInfo(permId, finalState) {
   // Their effects don't get individual target selects — the top card manages targeting.
   const stack = perm ? Battlefield.getStack(perm.id) : null;
   const isNonTopMutate = stack && stack.length >= 2 && stack[0] !== permId;
-  const suppressTargeted = isBestowCard || isNonTopMutate;
+  // ("Target opponent chooses any number of creatures they control": first the opponent, then the creatures. Oracle en-Vec.)
+  const opponentFirst = !!perm && !perm._targetOpponentPlayerId && effs.some(e => e._ofPickedOpponent);
+  const suppressTargeted = isBestowCard || isNonTopMutate || opponentFirst || _isNoAuraNow(perm, finalState);
   const isManual = perm ? perm.isManualEffect : false;
   // Multi-target: find first effect with maxTargets > 1
   // (Neither counts a switched-off effect: the mode of a modal spell that is not picked. "Two
@@ -469,6 +476,7 @@ function _singleTargetCandidates(sourceId) {
   const inGraveyard = _graveyardEnchantCandidates(sourceId);
   if (inGraveyard) return inGraveyard;
   const sourcePerm = Battlefield.getPermById(sourceId);
+  if (_isNoAuraNow(sourcePerm, Battlefield.getAllFinalStates().get(sourceId))) return { candidates: [], currentTarget: '', currentTargets: [] };
   // "Enchant creature put onto the battlefield with this Aura" (Animate Dead, Dance of the Dead,
   // once fired): only the creature it returned (_returnedPermId, set by _returnGraveyardEnchanted),
   // while that is on the battlefield. Fired with no graveyard card picked, nothing was returned
@@ -857,6 +865,8 @@ function _multiTargetCandidates(sourceId, slotIndex) {
   // "… target creature an opponent controls" / "that player controls" after "for each opponent" (Havoc Eater, Mass Mutiny): none of
   // the source's controller's permanents, as in the single picker (unless it is this picker's own pick).
   const opponentControlRequired = effs.some(e => e.opponentControlRequired) || !!(sourcePerm && sourcePerm._opponentControlRequired);
+  // ("Target opponent chooses any number of creatures they control": the picked opponent's, none before one is picked. Oracle en-Vec.)
+  const ofPicked = effs.some(e => e._ofPickedOpponent);
   // ("Target opponent gains control of any number of target permanents you control": Coveted Falcon.)
   const youControlRequired = effs.some(e => e.youControlRequired && e.type === EFFECT_TYPE.CONTROL);
   // "Each player puts a vow counter on a creature they control" (Promise of Loyalty), "For each opponent, goad up to one target
@@ -883,6 +893,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
     if (total && t.id !== currentVal && amountOf(t.id) > left) continue;
     if (t.id !== currentVal && takenBy.has(ctrlOf(t))) continue;
     if (opponentControlRequired && t.id !== currentVal && ctrlOf(t) === sourceCtrl) continue;
+    if (ofPicked && ctrlOf(t) !== sourcePerm._targetOpponentPlayerId) continue;
     if (youControlRequired && t.id !== currentVal && ctrlOf(t) !== sourceCtrl) continue;
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t, liveBoard ? { traits: (fs && fs.traits) || t.traits || [] } : null);

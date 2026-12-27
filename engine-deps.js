@@ -85,6 +85,9 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // "Other creatures they control can't block" (Goblin War Cry): every one but the chosen one.
   if (effect.params && effect.params.exceptRef && permId === effect.params.refPermId) return false;
 
+  // (And every one but the chosen ones: Oracle en-Vec.)
+  if (effect._exceptPicks && Battlefield.effects.some(e => e.sourceId === effect.sourceId && (e.targetIds || []).includes(permId))) return false;
+
   // "For each" boosts whose count is currently 0 (Strata Scythe with no matching lands) are hidden rather
   // than shown as an inert +0/+0; a non-numeric / null count falls through.
   if (effect.type === EFFECT_TYPE.MODIFY_PT && effect.params && effect.params.forEachDesc !== undefined && allStates) {

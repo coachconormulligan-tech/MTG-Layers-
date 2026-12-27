@@ -1,0 +1,70 @@
+{
+ "name": "Takklemaggot, no creature chosen: an enchantment that is no Aura and deals damage to that player",
+ "notes": "Fired from the graveyard. Opalescence makes it a 4/4 creature, as it is a non-Aura enchantment.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "player_0",
+    "card:Takklemaggot"
+   ]
+  },
+  {
+   "call": [
+    "returnEnchantmentFromGraveyard",
+    "player_0",
+    0,
+    {
+     "playerId": "player_1"
+    }
+   ]
+  },
+  {
+   "add": "Opalescence",
+   "as": "o"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Takklemaggot",
+   "final": {
+    "subtypes": [],
+    "types": [
+     "Enchantment",
+     "Creature"
+    ],
+    "power": 4,
+    "toughness": 4,
+    "controller": "player_0",
+    "abilities": {
+     "$includes": [
+      "At the beginning of Player 2's upkeep, this card deals 1 damage to Player 2."
+     ]
+    }
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Takklemaggot",
+    "kind": "single"
+   },
+   "are": []
+  }
+ ]
+}

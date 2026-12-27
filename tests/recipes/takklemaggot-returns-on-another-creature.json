@@ -1,0 +1,54 @@
+{
+ "name": "Takklemaggot returns under your control attached to the creature chosen",
+ "notes": "From another player's graveyard; it enchants, it does not target.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addToGraveyard",
+    "player_1",
+    "card:Takklemaggot"
+   ]
+  },
+  {
+   "call": [
+    "returnEnchantmentFromGraveyard",
+    "player_1",
+    0,
+    {
+     "attached": true
+    }
+   ]
+  },
+  {
+   "add": "Gladecover Scout",
+   "as": "g",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Takklemaggot",
+   "final": {
+    "subtypes": [
+     "Aura"
+    ],
+    "controller": "player_0",
+    "abilities": {
+     "$includes": [
+      "Enchant creature"
+     ]
+    }
+   }
+  }
+ ]
+}

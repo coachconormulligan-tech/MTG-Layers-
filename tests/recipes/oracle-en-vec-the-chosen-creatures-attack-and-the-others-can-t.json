@@ -1,0 +1,119 @@
+{
+ "name": "Oracle en-Vec: the creatures the opponent chose attack, that opponent's others can't",
+ "notes": "The rule reaches a creature that enters later too, and no other player's; \"chosen\" is no target.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Oracle en-Vec",
+   "as": "o"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Gladecover Scout",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p3"
+  },
+  {
+   "fire": "@o",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTargetOpponent",
+    "@x",
+    "player_1"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@x",
+    0,
+    "@h"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Oracle en-Vec (activated)",
+    "kind": "multi",
+    "pick": 1
+   },
+   "are": [
+    "Gladecover Scout",
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "perm": "Gladecover Scout",
+   "final": {
+    "traits": [
+     "Attacks during Player 2's next turn if able"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Can't attack during Player 2's next turn"
+    ]
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "traits": [
+     "Can't attack during Player 2's next turn"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack",
+      "Can't attack during Player 2's next turn",
+      "Can't attack during Player 3's next turn"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Oracle en-Vec",
+   "final": {
+    "traits": [
+     "Tapped"
+    ]
+   }
+  }
+ ]
+}

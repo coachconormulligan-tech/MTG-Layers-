@@ -7505,6 +7505,18 @@ function parseCardEffects(permanent, card, opts = {}) {
   // creature can't block" stays rules text and gets no trait.
   {
     const _cantFired = !!(permanent.isSpell || permanent.isManualEffect);
+    // "Target opponent chooses any number of creatures they control. During that player's next turn, the chosen creatures attack if able, and other
+    // creatures can't attack" (Oracle en-Vec): the opponent is picked, then the creatures (chosen, no targets) from theirs.
+    const ordered = _cantFired && /\btarget opponent chooses any number of creatures they control\. during that player's next turn, the chosen creatures attack if able, and other creatures can't attack\b/i.exec(oracle);
+    if (ordered) {
+      const trait = (ability) => ({ ability, isTrait: true, traitOnly: true, traitPlayers: true }), creatures = buildAppliesToFromText('creatures');
+      permanent._targetsOpponentPlayer = permanent._nonTargetingSelection = true;
+      const chosen = pushEff('6', EFFECT_TYPE.ADD_ABILITY, trait("Attacks during its controller's next turn if able"),
+        { appliesTo: null, scope: 'targeted', selfTarget: false }, 'The chosen creatures attack if able.', { _oraclePos: ordered.index, _ofPickedOpponent: true, targetRestriction: creatures.fn });
+      Object.assign(chosen, { maxTargets: _ANY_NUMBER_TARGET_SLOTS, targetIds: [] });
+      pushEff('6', EFFECT_TYPE.ADD_ABILITY, trait("Can't attack during its controller's next turn"),
+        { appliesTo: creatures.fn, scope: 'global', selfTarget: false }, "Other creatures can't attack.", { _oraclePos: ordered.index, _targetsOpponentPlayer: true, _exceptPicks: true, _liveRule: true });
+    }
     const _cantSeen = new Set();
     // The requirements too (CR 508.1d, 509.1c): "Target creature attacks this turn if able" (Basandra), "Target creature blocks this
     // creature this turn if able" (Burning-Tree Bloodscale), "Enchanted creature attacks each combat if able", "… must be blocked

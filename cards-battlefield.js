@@ -373,7 +373,8 @@ const Battlefield = {
       const chapters = t.chapters || _chapterNumbersOf(t.fullText), said = String(t.fullText).replace(_CHAPTER_LINE_RE, '');
       return !chapters.length || (lore >= Math.min(...chapters) && (t.chapters || _laterCombatants(said) === said));
     };
-    return this.extractTriggeredAbilities(abilities || []).filter(there)
+    // (Takklemaggot's return is fired from the graveyard: returnsWhenEnchantedDies.)
+    return this.extractTriggeredAbilities((abilities || []).map(a => this.returnsWhenEnchantedDies({ oracle_text: a }) ? '' : a)).filter(there)
       .concat(renown).sort((a, b) => a.index - b.index);
   },
 
@@ -3792,6 +3793,7 @@ const Battlefield = {
     // a restore sets the same opponent again after the pick).
     if (perm && perm._refPick && perm._refPick.targetOpponentControls &&
         (perm._targetOpponentPlayerId || null) !== (playerId || null)) this.setRefPerm(effectSourceId, null);
+    if (perm && !this._restoringBoard && (perm._targetOpponentPlayerId || null) !== (playerId || null)) for (const e of this.effects) if (e.sourceId === effectSourceId && e._ofPickedOpponent) e.targetIds = [];
     if (perm) perm._targetOpponentPlayerId = playerId || null;
     for (const e of this.effects) {
       if (e.sourceId !== effectSourceId) continue;
@@ -4176,6 +4178,33 @@ const Battlefield = {
     aura._returnedPermId = np.id;   // what "enchant creature put onto the battlefield with this Aura" allows
     this.setTarget(auraId, np.id);
     return np;
+  },
+
+  /* "When enchanted creature dies, … return this card to the battlefield … attached to that creature. If they don't, return this card … as a non-Aura
+     enchantment. It loses "enchant creature" and gains "At the beginning of that player's upkeep, …"" (Takklemaggot), fired from the graveyard
+     (Conor, 2026-12-26): `attached`, it returns as the Aura it is, its creature picked on its row; else `playerId`, the creature's controller,
+     chose none, and what it lost and gained is on a row of the ability. */
+  returnsWhenEnchantedDies(card) {
+    return /^When enchanted creature dies, .*\breturn this card to the battlefield under your control as a non-Aura enchantment\b/mi.test((card || {}).oracle_text || '');
+  },
+  returnEnchantmentFromGraveyard(ownerId, index, how) {
+    const card = ((this.getPlayer(ownerId) || {}).graveyard || [])[index];
+    if (!this.returnsWhenEnchantedDies(card)) return null;
+    const by = this.activePlayerId, before = this.getAllFinalStates();
+    this.removeFromGraveyard(ownerId, index);
+    const perm = this.addPermanent(card, { suppressPrompt: true });
+    if (card.stickers) perm.stickers = card.stickers.map(s => Object.assign({}, s));
+    if (ownerId !== by) {
+      perm.owner = ownerId;
+      for (const e of this.effects) if (e.sourceId === perm.id) e.ownerId = ownerId;
+      this._comesUnder(perm, by);
+    }
+    if (how.attached) { perm._nonTargetingSelection = true; return perm; }
+    const at = perm.printedAbilities.findIndex(a => /^When enchanted creature dies\b/i.test(a)), full = perm.printedAbilities[at];
+    const said = full.match(/\bIt loses "([^"]+)" and gains "([^"]+)"/i), who = this.getPlayerName(how.playerId);
+    const gains = said[2].replace(/\bthat player's\b/gi, `${who}'s`).replace(/\bthat player\b/gi, who);
+    this.addTriggeredAbility(perm.id, at, `This card loses ${said[1]} and gains "${gains}" This card isn't an Aura.`, full, before);
+    return perm;
   },
 
   /* Linked cards: cards a permanent or a fired ability reads values from although they are in no zone the site shows (the card Amplifire

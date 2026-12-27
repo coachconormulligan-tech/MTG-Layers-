@@ -265,6 +265,15 @@ function putZoneCardOnBattlefield(key) {
   });
 }
 
+function _returnFromGraveyard(ref, how) {
+  const perm = Battlefield.returnEnchantmentFromGraveyard(ref.ownerId, ref.index, how);
+  if (!perm) return;
+  Battlefield.inspectedId = perm.id;
+  showZone('battlefield');
+  _zoneCommit();
+  if (how.attached) askChoices(perm.id);
+}
+
 /* The zones a permanent or spell can be moved to. A token ceases to exist (CR 111.7), a fired ability is no card, and a commander
    goes back to the command zone. */
 function zonesForPerm(p) {
@@ -313,6 +322,11 @@ function buildZoneMenuItems(key) {
   } else {
     items.push({ label: 'Move to', children: ['graveyard', 'exile', 'library'].filter(z => z !== ref.zone).map(z => ({ label: _zoneName(z), run: () => moveZoneCard(key, z) })) });
   }
+  // (Takklemaggot: fired from the graveyard, where the card is once the creature has died.)
+  if (ref.zone === 'graveyard' && Battlefield.returnsWhenEnchantedDies(ref.card)) items.push({ label: 'When enchanted creature dies', children: [
+    { label: 'Return it attached to a creature', run: () => _returnFromGraveyard(ref, { attached: true }) },
+    ...Battlefield.players.map(pl => ({ label: `${pl.name} chooses no creature`, run: () => _returnFromGraveyard(ref, { playerId: pl.id }) })),
+  ] });
   if (ref.zone === 'graveyard' && ref.index < Battlefield.getGraveyardCount(ref.ownerId) - 1) items.push({ label: 'Put on top', run: () => moveZoneCard(key, 'graveyard') });
 
   sep();
