@@ -343,6 +343,7 @@ Object.assign(Battlefield, {
     for (const k of Object.keys(view)) if (_isCopyFlag(k) && view[k] !== undefined) perm[k] = view[k];
     if (sameCard) _carryCopyPicks(old, effects);
     this.effects.push(...effects);
+    this._stampChapters(perm);
     Object.assign(rec, { inputs: inputsOf(), count: effects.length, conditions });
     this._invalidate();
     // It entered as a planeswalker, with the loyalty printed on that card (CR 306.5b, 707.5): once, as addPermanent does for the card itself.

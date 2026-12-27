@@ -605,11 +605,12 @@ const Battlefield = {
     if (!sourcePerm) return null;
     const several = _severalModesText(effectText);
     if (several) return this._addSeveralModes(several, sourcePermId, abilityIdx, fullText, kind, firedAtStates, savedGuesses, opts);
-    if (!opts.mode) this._countAbilityUse(kind, sourcePermId, abilityIdx);
+    if (!opts.mode && !opts.chapter) this._countAbilityUse(kind, sourcePermId, abilityIdx);
     const ts = this.nextTimestamp++;
     const prefix = kind === 'trigger' ? 'trig' : 'act';
-    const label = kind === 'trigger' ? 'trigger' : 'activated';
-    const sourceBaseName = sourcePerm.label ? `${sourcePerm.name} ${sourcePerm.label}` : sourcePerm.name;
+    // (What a chapter did, kept as its Saga left: cards-chapters.js.)
+    const label = opts.chapter ? 'chapter ' + Object.keys(ROMAN_MAP).find(n => ROMAN_MAP[n] === opts.chapter) : kind === 'trigger' ? 'trigger' : 'activated';
+    const sourceBaseName = opts.sagaName || (sourcePerm.label ? `${sourcePerm.name} ${sourcePerm.label}` : sourcePerm.name);
     const pseudoPerm = {
       id: prefix + '_' + sourcePermId + '_' + abilityIdx + '_' + ts,
       // (A "for each opponent" ability's reflexive abilities name their opponent when there are several: Nihiloor.)
@@ -2081,12 +2082,14 @@ const Battlefield = {
   /* The newest thing on the board, when it is a spell or fired ability that has the player change a value first ("Draw a card for each … . Then …"),
      reads the players as they are now (_TYPED_BY_HAND_FIRST, engine-helpers.js). */
   _notePlayers() {
-    const last = this._newestRow();
+    const last = this._newestRow(), chapter = this._newestChapter(last);
+    if (chapter) { if (_byHandFirst(_TYPED_BY_HAND_FIRST, chapter.line)) chapter.rec.players = _snapshotPlayers(); return; }
     if (last && last._firedAtPlayers && _byHandFirst(_TYPED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtPlayers = _snapshotPlayers();
   },
   /* The same for one that puts cards into a graveyard first ("Mill four cards, then …"; _FILLED_BY_HAND_FIRST). */
   _noteGraveyards() {
-    const last = this._newestRow();
+    const last = this._newestRow(), chapter = this._newestChapter(last);
+    if (chapter) { if (_byHandFirst(_FILLED_BY_HAND_FIRST, chapter.line)) chapter.rec.graveyards = _snapshotGraveyards(); return; }
     if (last && last._firedAtGraveyards && _byHandFirst(_FILLED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtGraveyards = _snapshotGraveyards();
   },
   // (Not what a card works from the graveyard it was just put into, Anger, nor an emblem: those come with what the spell does.)
@@ -2729,6 +2732,7 @@ const Battlefield = {
      with a +1/+1 counter, its type chosen afterwards), what it is attached to, and the copy it entered as. */
   _keepUnprinted(perm, prior) {
     this._syncCounterEffects(perm.id);
+    this._stampChapters(perm);
     const now = this.effects.filter(e => e.sourceId === perm.id);
     for (const is of [e => e._isEquipTargetEff, e => e._isAttachHolder, e => e.params && e.params.noPick]) {
       if (!now.some(is)) this.effects.push(...prior.filter(is));
@@ -3174,6 +3178,7 @@ const Battlefield = {
       for (const e of this.effects) if (e.sourceId === perm.id) e.timestamp = perm._arrived != null && e.type === EFFECT_TYPE.COPY && e.selfTarget ? perm._arrived : i + 1;
       perm.timestamp = i + 1;
     }
+    this._reorderChapters(rows, was);
     this.updateLabels();
   },
 
@@ -4452,7 +4457,7 @@ const Battlefield = {
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
+    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
     return true;
   },
 
@@ -4467,7 +4472,7 @@ const Battlefield = {
       if (perm.counterTimestamps) delete perm.counterTimestamps[counterType];
     }
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); this._applyChapterRing(perm, had); }
+    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); this._applyChapterRing(perm, had); }
   },
 
   _syncCounterEffects(permId) {
@@ -5216,6 +5221,8 @@ const Battlefield = {
         phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
         emblemRemoved: p._emblemRemoved || undefined,
         // Who each chapter of a Saga phased out (_applyChapterPhase).
+        // What each chapter of a Saga resolved on (cards-chapters.js).
+        chapters: p._chapters && p._chapters.length ? p._chapters.map(r => ({ ...r, states: [...r.states.entries()] })) : undefined,
         phasedChapters: p._phasedChapters && p._phasedChapters.length ? p._phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.slice() })) : undefined,
         roomLocked: p.roomLocked ? p.roomLocked.slice() : null,
         cdaUserValue: p.cdaUserValue ?? null,
@@ -5348,6 +5355,7 @@ const Battlefield = {
         targetOpponentPlayerId: p._targetOpponentPlayerId || null,
         targetPlayerId: p._targetPlayerId || null,
         enchantedPlayerId: p._enchantedPlayerId || null,
+        chapterOf: p._chapterOf || undefined,
         // The opponent one of a "for each opponent" ability's reflexive abilities is for (Nihiloor).
         forPlayerId: p._forPlayerId || null,
         // Fire-time board snapshot (CR 611.2c): a triggered/activated ability's continuous effect locks in WHICH permanents it affects when it
@@ -5418,6 +5426,7 @@ const Battlefield = {
     try { out = this._restoreBoard(data); } finally { this._restoringBoard = false; }
     // (A board saved before the combat rules, Conor 2026-12-05, may have an attacker on another player's turn or a blocker nothing attacks: dropped as it is opened.)
     // (A duration saved as begun may be over on the board as it reads now; an ended one stays ended.)
+    for (const p of this.permanents) if (!p.phasedOut && this.effects.some(e => e.sourceId === p.id && _chaptersOfEffect(e))) this._oldChapters(p);
     this.syncDurations();
     this.syncRing();
     this.syncEmblems();
@@ -5649,7 +5658,7 @@ const Battlefield = {
       } else {
         if (!srcId) continue;
         pseudo = this._addAbilityPseudo(srcId, f.abilityIndex, f.effectText, f.fullText, f.kind, states, f.guessedTargetSubjects || null,
-          { forPlayerId: f.forPlayerId || null, controller: f.controller || null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, onePickPerPlayer: !!f.onePickPerPlayer, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
+          { forPlayerId: f.forPlayerId || null, controller: f.controller || null, chapter: f.chapterOf ? f.chapterOf.chapter : 0, sagaName: f.chapterOf ? f.chapterOf.name : null, saved: { nonTargetingSelection: !!f.nonTargetingSelection, onePickPerPlayer: !!f.onePickPerPlayer, excludeAbilitySource: !!f.excludeAbilitySource, selfTriggerPinned: !!f.selfTriggerPinned, askedIf: f.askedIf, chosenPlayerAtFire: f.chosenPlayerAtFire } });
         // Re-inject exchange-text / exchange-control effects (no-op for other text).
         if (pseudo) this.injectTriggeredExchange(pseudo, srcId, f.effectText);
         // Re-inject Princess Yue-style becomes-a-land effects (saved timestamps/targets already reflect the imperative parts, so skip those).
@@ -5907,6 +5916,17 @@ const Battlefield = {
       if (pseudo) pseudo._firedAtStates = picture.states;
       for (const e of this.effects) if (e.sourceId === nsId && e._firedAtStates) e._firedAtStates = picture.states;
       if (pseudo && f.firedAtSnapshot) pseudo._firedAtSnapshot = picture;
+    }
+
+    for (const r of data.perms || []) {
+      const saga = r.chapters && idMap[r.id] && this.getPermById(idMap[r.id]);
+      if (!saga) continue;
+      saga._chapters = r.chapters.map(c => ({ ...c, states: pictureUnderNewIds(c.states, null).states }));
+      this._stampChapters(saga);
+    }
+    for (const f of data.firedAbilities || []) {
+      const row = f.chapterOf && idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (row) row._chapterOf = { ...f.chapterOf, id: idMap[f.chapterOf.id] || f.chapterOf.id };
     }
 
     // The graveyards and players a spell or fired ability saw: replaying it read those of now.

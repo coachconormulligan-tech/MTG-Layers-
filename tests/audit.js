@@ -2266,7 +2266,7 @@ function auditUnit(ctx, u, fire) {
    recorded, the board is serialized and restored, and the same is recorded of the restored
    pseudo-permanent (found by its timestamp). Permanents are named, never by id. */
 const RT_SKIP = new Set(['id', 'timestamp', 'scryfallData', 'imageUri', 'originalCard', '_firedAtStates', '_firedAtSnapshot',
-  '_firedAtGraveyards', '_castStates', '_castAtStates', '_castAtSnapshot', 'appliesTo', 'appliesToFn', 'fn']);
+  '_firedAtGraveyards', '_castStates', '_castAtStates', '_castAtSnapshot', '_chapterRec', '_chapters', 'appliesTo', 'appliesToFn', 'fn']);
 function rtName(id) {
   const p = Battlefield.getPermById(id);
   if (!p) return null;
@@ -2329,6 +2329,8 @@ function rtRecord(id) {
         (typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length)) continue;
     fields[k] = x;
   }
+  // (What a Saga's chapters resolved on: which, and how many permanents they saw. The rest shows in what they do.)
+  if (p._chapters && p._chapters.length) fields.chapters = p._chapters.map(r => [r.chapter, r.controller, r.states.size]);
   // (A restore leaves a phase group's signature to the next _applyFiredPhase on purpose: it names effects by id.)
   if (fields._phaseGroup) { delete fields._phaseGroup.sig; if (!Object.keys(fields._phaseGroup).length) delete fields._phaseGroup; }
   const effects = Battlefield.effects.filter(e => e.sourceId === id)

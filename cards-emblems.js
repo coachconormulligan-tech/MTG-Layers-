@@ -44,7 +44,7 @@ Object.assign(Battlefield, {
       const whom = who === 'you' ? [you] : who === 'target player' ? [row._targetPlayerId] : who === 'target opponent' ? [row._targetOpponentPlayerId]
         : this.players.map(pl => pl.id).filter(id => id !== you);
       const src = this.getPermById(row.abilitySourceId) || row._leftSource || row;
-      const name = src.name || row.name.replace(/ \((?:trigger|activated)\)$/, '');
+      const name = src.name || row.name.replace(/ \((?:trigger|activated|chapter \w+)\)$/, '');
       for (const playerId of whom) if (playerId) out.push({ by: row.id, n, playerId, text: text.replace(/\bthis card\b/g, name), name: `${name} Emblem` });
     }
     return out;

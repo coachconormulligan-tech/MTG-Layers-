@@ -1,0 +1,172 @@
+/* cards-chapters.js — What a Saga's chapters did (CR 714.2b: a chapter is a triggered ability, which has resolved once its lore counter is on).
+
+   While the Saga is there a chapter's effects are the Saga's own, waiting for the lore counter (the condition marked `_chapter`, with the line's
+   chapter numbers). As the counter goes on, what the chapter resolved on is noted on the Saga:
+     saga._chapters = [{ chapter, timestamp, controller, states, graveyards, players }]
+   and its effects read that, as a fired ability's do (`effect._chapterRec`): its group and its amounts are fixed (CR 611.2c, 608.2h), and a
+   Glorious Anthem that comes between two chapters comes between them in timestamp order too. A lore counter taken off takes the chapter back.
+   As the Saga leaves or turns over, what its chapters did goes on (CR 113.7a, 611.2a): each stays as a row of its own, "Phyrexian Scriptures
+   (chapter I)", a fired ability like any other. Chapters with modes are fired by hand and are rows from the start (_modalChapterNumbers). */
+
+const _CHAPTER_LINE_RE = /^([IVXLC]+(?:\s*,\s*[IVXLC]+)*)\s*\u2014\s*/;
+function _chapterNumbersOf(line) {
+  const m = String(line || '').trim().match(_CHAPTER_LINE_RE);
+  return m ? m[1].split(',').map(s => ROMAN_MAP[s.trim()]).filter(Boolean) : [];
+}
+const _chaptersOfEffect = (e) => (e.asLongAsCondition && Array.isArray(e.asLongAsCondition._chapter) ? e.asLongAsCondition._chapter : null);
+/* The line of a Saga's text that has this chapter. */
+function _chapterLine(sagaId, chapter) {
+  const saga = Battlefield.getPermById(sagaId);
+  const text = !saga ? '' : _stripReminderText(saga._copied ? saga._copied.card.oracleText || '' : saga.oracleText || '');
+  return text.split('\n').find(l => _chapterNumbersOf(l).includes(chapter)) || '';
+}
+const _isMarkerOnly = (e) => !!(e._attachMarker || e._faceMarker || e._phaseMarker || e._tapMarker || e._ringMarker || e._emblemMarker);
+
+Object.assign(Battlefield, {
+  /* Has one of these chapters of a Saga resolved? srcState: the Saga in the states being read. */
+  chapterReached(sagaId, chapters, srcState) {
+    const saga = this.getPermById(sagaId);
+    const lore = ((srcState && srcState.counters) || (saga && saga.counters) || {}).lore || 0;
+    const below = saga && saga._chapterResolving || Infinity;
+    return chapters.some(n => n <= lore && n < below);
+  },
+
+  /* The effects of a Saga's chapters are given what those chapters resolved on. A line of more than one chapter ("I, II — …"): the last one. */
+  _stampChapters(saga, effects) {
+    const recs = saga && saga._chapters;
+    if (!recs || !recs.length) return;
+    for (const e of effects || this.effects) {
+      if (e.sourceId !== saga.id) continue;
+      const chapters = _chaptersOfEffect(e);
+      const rec = chapters && recs.filter(r => chapters.includes(r.chapter)).pop();
+      if (rec) Object.assign(e, { _chapterRec: rec, isSpellEffect: true, _firedAtStates: rec.states, timestamp: rec.timestamp });
+      else if (e._chapterRec) { delete e._chapterRec; delete e._firedAtStates; delete e.isSpellEffect; e.timestamp = saga.timestamp; }
+    }
+  },
+
+  /* The board one chapter resolves on: with those before it, and not yet what it does itself. */
+  _chapterRecord(saga, chapter, timestamp) {
+    saga._chapterResolving = chapter;
+    this._invalidate();
+    try {
+      const states = this.getAllFinalStates();
+      return { chapter, timestamp, controller: (states.get(saga.id) || saga).controller || saga.controller || saga.owner || 'player_0',
+        states, graveyards: _snapshotGraveyards(), players: _snapshotPlayers() };
+    } finally { delete saga._chapterResolving; this._invalidate(); }
+  },
+
+  /* The chapter that resolved last, when nothing on the board is newer (`row`: the newest there). */
+  _newestChapter(row) {
+    let found = null;
+    for (const p of this.permanents) for (const rec of p._chapters || []) {
+      if (rec.timestamp > (found ? found.rec.timestamp : row ? row.timestamp : 0)) found = { rec, line: _chapterLine(p.id, rec.chapter) };
+    }
+    return found;
+  },
+
+  /* A board saved before 2026-12-27 has no note of what its chapters resolved on: the board of now, as the last lore counter went on. */
+  _oldChapters(saga) {
+    const lore = (saga.counters || {}).lore || 0, at = (saga.counterTimestamps || {}).lore || saga.timestamp;
+    if (!lore || saga._chapters) return;
+    const reached = [...new Set(this.effects.filter(e => e.sourceId === saga.id).flatMap(e => _chaptersOfEffect(e) || []))].filter(n => n <= lore).sort((a, b) => a - b);
+    const recs = reached.map(n => this._chapterRecord(saga, n, at - (lore - n) / 1000));
+    if (recs.length) { saga._chapters = recs; this._stampChapters(saga); this._invalidate(); }
+  },
+
+  /* As lore counters are put on a Saga or taken off it (`had`: how many there were). */
+  _applyChapters(saga, had) {
+    const lore = (saga.counters || {}).lore || 0;
+    if (lore < had) saga._chapters = (saga._chapters || []).filter(r => r.chapter <= lore);
+    for (let n = had + 1; n <= lore; n++) {
+      if (!this.effects.some(e => e.sourceId === saga.id && (_chaptersOfEffect(e) || []).includes(n))) continue;
+      const rec = this._chapterRecord(saga, n, this.nextTimestamp++);
+      saga._chapters = [...(saga._chapters || []).filter(r => r.chapter !== n), rec];
+      this._stampChapters(saga);
+    }
+    this._stampChapters(saga);
+    this._invalidate();
+  },
+
+  /* The rows are put in another order: a chapter keeps its place among them, and comes after its Saga. `was`: the timestamps of the rows before. */
+  _reorderChapters(rows, was) {
+    for (const saga of rows) {
+      if (!saga || !saga._chapters) continue;
+      const at = rows.indexOf(saga) + 1;
+      const recs = saga._chapters.map(r => ({ ...r, timestamp: Math.max(at, ...was.map((ts, i) => (ts != null && ts < r.timestamp ? i + 1 : 0))) }));
+      saga._chapters = recs.map((r, i) => ({ ...r, timestamp: r.timestamp + 0.25 + i / 1000 }));
+      this._stampChapters(saga);
+    }
+  },
+
+  /* A Saga is about to leave, or to turn over: a row for each chapter line that resolved and gave something. Returns the rows' ids. */
+  _chaptersStay(saga) {
+    if (!saga || this._restoringBoard || saga.isSpell || saga.isManualEffect || saga.isEmblem || saga.phasedOut) return [];
+    const lore = (saga.counters || {}).lore || 0, all = this.effects.filter(e => e.sourceId === saga.id && _chaptersOfEffect(e) && !e.disabled);
+    if (!lore || !all.length) return [];
+    // (A Saga that never had its abilities had no chapter to resolve.)
+    const st = this.getAllFinalStates().get(saga.id) || {};
+    if ((st.abilitiesRemovedBy305_7 || st.allAbilitiesRemoved) && !all.some(e => _chapterResolved(e, st))) return [];
+    const lines = saga._copied ? _textLines(_stripReminderText(saga._copied.card.oracleText || '')) : saga.printedAbilities || [];
+    const rows = [], last = Math.max(0, ...lines.flatMap(_chapterNumbersOf).filter(n => n <= lore));
+    lines.forEach((line, index) => {
+      const n = Math.max(0, ..._chapterNumbersOf(line).filter(c => c <= lore));
+      const own = n && !_modalChapterNumbers(line) ? all.filter(e => _chaptersOfEffect(e).includes(n) && !_isMarkerOnly(e)) : [];
+      if (!own.length) return;
+      const rec = (saga._chapters || []).find(r => r.chapter === n) || this._chapterRecord(saga, n, ((saga.counterTimestamps || {}).lore) || saga.timestamp);
+      const text = line.trim().replace(_CHAPTER_LINE_RE, '');
+      const row = this._addAbilityPseudo(saga.id, index, text, line, 'trigger', rec.states, null, { controller: rec.controller, chapter: n });
+      if (!row) return;
+      Object.assign(row, { timestamp: rec.timestamp, _chapterOf: { id: saga.id, chapter: n, name: row.name.replace(/ \(chapter \w+\)$/, '') } });
+      row._firedAtPlayers = rec.players;
+      if (row._firedAtGraveyards) row._firedAtGraveyards = rec.graveyards;
+      this._chapterPicks(saga, own, row);
+      for (const e of this.effects) if (e.sourceId === row.id) e.timestamp = rec.timestamp;
+      rows.push({ id: row.id, last: n === last });
+    });
+    this._invalidate();
+    return rows;
+  },
+  /* What was picked and answered for the chapter goes with it. */
+  _chapterPicks(saga, from, row) {
+    for (const k of ['chosenCreatureType', 'chosenColor', 'chosenLandType', 'chosenCardName', 'chosenCardType']) {
+      const needs = 'needsC' + k.slice(1);
+      if (saga[k] && row[needs]) this['setC' + k.slice(1)](row.id, saga[k]);
+    }
+    if (saga._targetOpponentPlayerId) this.setTargetOpponent(row.id, saga._targetOpponentPlayerId);
+    if (saga._targetPlayerId) this.setTargetPlayer(row.id, saga._targetPlayerId);
+    const asked = (p) => [1, 2, 3, 4, 5, 6].map(n => ({ n, label: p['additionalCostLabel' + (n > 1 ? n : '')], paid: !!p['additionalCostPaid' + (n > 1 ? n : '')] })).filter(q => q.label);
+    for (const q of asked(row)) if (asked(saga).some(s => s.paid && s.label === q.label)) this.setAdditionalCostPaid(row.id, true, q.n > 1 ? q.n : undefined);
+    const to = this.effects.filter(e => e.sourceId === row.id && !_isMarkerOnly(e)), ts = to.map(e => e.timestamp);
+    _carryCopyPicks(from, to);
+    to.forEach((e, i) => { e.timestamp = ts[i]; });
+  },
+
+  /* The rows that change nothing now that the Saga is gone ("for as long as you control this Saga", "this Saga gains …") go with it, but for the
+     last chapter's while nothing is picked for it. */
+  _pruneChapterRows(rows) {
+    if (!rows.length) return;
+    this.syncCopies(); this.syncDurations();
+    for (const { id, last } of rows) {
+      const row = this.getPermById(id);
+      if (!row || this._stillDoesSomething(row)) continue;
+      const own = this.effects.filter(e => e.sourceId === id && !e.disabled);
+      const open = last && own.some(e => e.scope === 'targeted' && !e.selfTarget && !e._autoTargetSource && !e.targetId && !(e.targetIds || []).length) && !(row._durations || []).some(d => !d.on);
+      if (!open) this.removePermanent(id);
+    }
+  },
+});
+
+for (const name of ['removePermanent', 'flipCard', 'setFaceDown']) {
+  const act = Battlefield[name];
+  Battlefield[name] = function (id, ...rest) {
+    const saga = this.getPermById(id), rows = this._chaptersStay(saga);
+    const done = act.call(this, id, ...rest);
+    // (Turned back: what its chapters did is its own again.)
+    if (!this._restoringBoard && this.getPermById(id) && this.effects.some(e => e.sourceId === id && _chaptersOfEffect(e))) {
+      for (const p of this.permanents.filter(p => p._chapterOf && p._chapterOf.id === id)) this.removePermanent(p.id);
+      this._stampChapters(saga);
+      this._invalidate();
+    } else this._pruneChapterRows(rows);
+    return done;
+  };
+}

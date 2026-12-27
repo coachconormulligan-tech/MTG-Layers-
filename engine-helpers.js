@@ -227,6 +227,8 @@ function snapshotState(state) {
 /* A player who left the game (Battlefield.removePlayer): nothing gives them control of anything any more (CR 800.4a). */
 function _isGonePlayer(id) { return Battlefield.leftPlayers.some(pl => pl.id === id); }
 function getEffectControllerId(effect, allStates) {
+  // (Of a Saga's chapter that has resolved: who controlled the Saga then, cards-chapters.js.)
+  if (effect._chapterRec) return effect._chapterRec.controller;
   if (allStates && effect.sourceId) {
     const srcState = allStates.get(effect.sourceId);
     if (srcState) return srcState.controller;
@@ -255,7 +257,7 @@ function _effectCardName(effect, allStates) {
   if (!srcPerm || !srcPerm.abilitySourceId) return srcName;
   const card = Battlefield.getPermById(srcPerm.abilitySourceId);
   return card ? _effectDisplayName({ sourceId: card.id, sourceName: card.name }, allStates)
-    : String(srcPerm.name || srcName).replace(/\s+\((?:activated|trigger|triggered)\)$/i, '');
+    : String(srcPerm.name || srcName).replace(/\s+\((?:activated|trigger|triggered|chapter \w+)\)$/i, '');
 }
 /* The words of a trait-only effect as they read on one permanent: "Goaded" names the player
    who goaded it ("Detained" the player who detained it), and in a rule about attacking, blocking or targeting "you" is the controller
@@ -454,7 +456,7 @@ function _readsOnce(effect) {
   if (cond._onResolution) return true;
   if (cond._words === undefined) return false;   // (Not the text's own "if": what holds while a permanent has the ability it was given, cards-parser-post.js.)
   if (cond._readsOnce === undefined) {
-    const text = _wordsResolved(Battlefield.getPermById(effect.sourceId)), at = text.toLowerCase().indexOf(cond._words);
+    const text = effect._chapterRec ? _chapterLine(effect.sourceId, effect._chapterRec.chapter) : _wordsResolved(Battlefield.getPermById(effect.sourceId)), at = text.toLowerCase().indexOf(cond._words);
     cond._readsOnce = !_byHandFirst(_MADE_BY_HAND_FIRST, at < 0 ? text : text.slice(0, at + cond._words.length));
   }
   return cond._readsOnce;
@@ -463,11 +465,12 @@ function _readsOnce(effect) {
    it is (`_firedAtPlayers`, beside the graveyards of _snapshotGraveyards). */
 function _asItResolved(effect, read) {
   const src = effect && effect.isSpellEffect && effect.sourceId ? Battlefield.getPermById(effect.sourceId) : null;
-  if (!src || !src._firedAtPlayers) return read();
+  const saw = effect && effect._chapterRec ? effect._chapterRec.players : src && src._firedAtPlayers;
+  if (!saw) return read();
   const players = Battlefield.players || [], now = players.map(pl => pl.gameState);
   try {
     for (const pl of players) {
-      const kept = src._firedAtPlayers.find(k => k.id === pl.id);
+      const kept = saw.find(k => k.id === pl.id);
       if (kept) pl.gameState = { ...DEFAULT_GAME_STATE, ...kept.gameState };
     }
     return read();

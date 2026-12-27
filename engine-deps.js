@@ -814,7 +814,11 @@ function _depAbilityPhrase(name) {
   let abilityType = 'ability';
   const triggerMatch = name.match(/^(.*?)\s*\(trigger(?:ed)?\)\s*$/i);
   const activatedMatch = name.match(/^(.*?)\s*\(activated\)\s*$/i);
-  if (triggerMatch) {
+  const chapterMatch = name.match(/^(.*?)\s*\(chapter \w+\)\s*$/i);
+  if (chapterMatch) {
+    baseName = chapterMatch[1].trim();
+    abilityType = 'chapter ability';
+  } else if (triggerMatch) {
     baseName = triggerMatch[1].trim();
     abilityType = 'triggered ability';
   } else if (activatedMatch) {

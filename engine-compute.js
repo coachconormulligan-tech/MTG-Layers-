@@ -1259,9 +1259,10 @@ const _PERMANENT_CARD_TYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 
    reads the board as it resolves), else as they are now. One { id, graveyard } per player. */
 function _graveyardsFor(effect) {
   const src = effect && effect.sourceId ? Battlefield.getPermById(effect.sourceId) : null;
-  if (src && Array.isArray(src._firedAtGraveyards) && !(effect.params && effect.params.carrierCount)) {
+  const saw = effect && effect._chapterRec ? effect._chapterRec.graveyards : src && src._firedAtGraveyards;
+  if (Array.isArray(saw) && !(effect.params && effect.params.carrierCount)) {
     return Battlefield.players.map(p => {
-      const snap = src._firedAtGraveyards.find(g => g.id === p.id);
+      const snap = saw.find(g => g.id === p.id);
       return { id: p.id, graveyard: snap ? snap.graveyard : (p.graveyard || []) };
     });
   }

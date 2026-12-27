@@ -403,6 +403,7 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
       newEffects.push(...Battlefield._chosenNameEffects(perm));
       if (perm.isSpell) for (const ne of newEffects) ne.isSpellEffect = true;
       carried = _carryCopyPicks(readBefore(id, false), newEffects);
+      Battlefield._stampChapters(perm, newEffects);
     }
     const savedTargetId = carried ? null : removedTargetIds.get(id);
     for (const ne of _switchedOnEffects(newEffects, allPermanents)) {

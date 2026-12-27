@@ -1,0 +1,53 @@
+{
+ "name": "A Saga's chapter counts lands as it resolves, not later ones (Summon: Titan)",
+ "notes": "X grew with each land that came after the chapter (CR 608.2h).",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "w"
+  },
+  {
+   "add": "Summon: Titan",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@w"
+   ]
+  },
+  {
+   "add": "Forest",
+   "as": "g"
+  },
+  {
+   "add": "Forest",
+   "as": "g2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": [
+     "Trample"
+    ]
+   }
+  }
+ ]
+}

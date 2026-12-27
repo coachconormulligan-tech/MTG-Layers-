@@ -1,0 +1,2505 @@
+{
+ "name": "A chapter goes on when the Saga turns over, once (The Legend of Kyoshi)",
+ "notes": "The land lost Island as Avatar Kyoshi turned up. A lore counter taken off takes its chapter back.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Forest",
+    "as": "w"
+   },
+   {
+    "add": "The Legend of Kyoshi",
+    "as": "h"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@h",
+     "lore",
+     2
+    ]
+   },
+   {
+    "call": [
+     "setTarget",
+     "@h",
+     "@w"
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@h",
+     "lore"
+    ]
+   },
+   {
+    "call": [
+     "flipCard",
+     "@h"
+    ]
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "b"
+   },
+   {
+    "add": "Song of Freyalise",
+    "as": "s"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@s",
+     "lore",
+     3
+    ]
+   },
+   {
+    "call": [
+     "removeCounter",
+     "@s",
+     "lore",
+     1
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "subtypes": [
+     "Forest",
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "{T}: Add one mana of any color."
+    ]
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
+     "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+     "multiverse_ids": [],
+     "tcgplayer_id": 723327,
+     "name": "Forest",
+     "lang": "en",
+     "released_at": "2027-04-09",
+     "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311",
+     "scryfall_uri": "https://scryfall.com/card/mdd/301/forest?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-09T20:38:37Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "normal": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "large": "https://cards.scryfall.io/large/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "png": "https://cards.scryfall.io/png/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.png?1791578317",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "grid": "https://cards.scryfall.io/grid/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "display": "https://cards.scryfall.io/display/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "art": "https://cards.scryfall.io/art/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "crop": "https://cards.scryfall.io/crop/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.webp?1791578317",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Basic Land — Forest",
+     "oracle_text": "({T}: Add {G}.)",
+     "colors": [],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
+       "component": "combo_piece",
+       "name": "Forest",
+       "type_line": "Basic Land — Forest",
+       "uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311"
+      },
+      {
+       "object": "related_card",
+       "id": "aed8ae06-ae54-4a16-8830-6547164ce6ae",
+       "component": "combo_piece",
+       "name": "Gilt-Leaf Alchemist",
+       "type_line": "Creature — Elf Druid",
+       "uri": "https://api.scryfall.com/cards/aed8ae06-ae54-4a16-8830-6547164ce6ae"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set": "mdd",
+     "set_name": "Marvel: Darkhold Destiny",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/1c75c20b-221e-47c5-83be-f3be4c15087d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amdd&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mdd?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2e781bfd-f8cb-4d20-b977-4359f3a21311/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6&unique=prints",
+     "collector_number": "301",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"You have only one mission, minions: protect me with your lives. In order to do this, you need to wear down Captain Britain's psyche. In order to do *that*, you need to burn down her precious lands. Am I understood?\"\n—Morgan Le Fay",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Samuele Bandini",
+     "artist_ids": [
+      "f16f5903-990f-4ffe-88fb-fd54d0d8752b"
+     ],
+     "illustration_id": "8257a642-c33f-4926-b2b1-0617a2ef48c2",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "preview": {
+      "source": "TheGamer",
+      "source_uri": "https://www.thegamer.com/mtg-marvel-darkhold-destiny-universes-beyond-reveal/",
+      "previewed_at": "2026-10-09"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DForest",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DForest",
+      "edhrec": "https://edhrec.com/route/?cc=Forest"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F723327%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Forest&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Forest&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "4887ce64-7c98-4bd7-95db-0c43ab71cc6e",
+     "oracle_id": "e41e8754-028c-4399-b530-de9e134d04b0",
+     "multiverse_ids": [],
+     "resource_id": "3BC29460DBDC804EC0823A6BE1CA269BBCB02D5138A1BD1383AC0661BE534B06",
+     "mtgo_id": 144858,
+     "arena_id": 97463,
+     "tcgplayer_id": 662551,
+     "cardmarket_id": 857850,
+     "name": "The Legend of Kyoshi // Avatar Kyoshi",
+     "lang": "en",
+     "released_at": "2025-11-21",
+     "uri": "https://api.scryfall.com/cards/4887ce64-7c98-4bd7-95db-0c43ab71cc6e",
+     "scryfall_uri": "https://scryfall.com/card/tla/186/the-legend-of-kyoshi-avatar-kyoshi?utm_source=api",
+     "layout": "transform",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:09:06Z",
+     "cmc": 6,
+     "type_line": "Enchantment — Saga // Legendary Creature — Avatar",
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Transform",
+      "Earthbend"
+     ],
+     "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "The Legend of Kyoshi",
+       "mana_cost": "{4}{G}{G}",
+       "type_line": "Enchantment — Saga",
+       "oracle_text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — Draw cards equal to the greatest power among creatures you control.\nII — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.",
+       "colors": [
+        "G"
+       ],
+       "artist": "Thanh Tuấn",
+       "artist_id": "4092d03e-ede3-4946-bfdc-888fff30cfdf",
+       "illustration_id": "b6234330-fd76-4614-99b9-dcd0e7e5498c",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "normal": "https://cards.scryfall.io/normal/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "large": "https://cards.scryfall.io/large/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "png": "https://cards.scryfall.io/png/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.png?1783904946",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "thumb": "https://cards.scryfall.io/thumb/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "grid": "https://cards.scryfall.io/grid/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "display": "https://cards.scryfall.io/display/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "art": "https://cards.scryfall.io/art/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "crop": "https://cards.scryfall.io/crop/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "jpeg": "https://cards.scryfall.io/normal/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946"
+       }
+      },
+      {
+       "object": "card_face",
+       "name": "Avatar Kyoshi",
+       "mana_cost": "",
+       "type_line": "Legendary Creature — Avatar",
+       "oracle_text": "Lands you control have trample and hexproof.\n{T}: Add X mana of any one color, where X is the greatest power among creatures you control.",
+       "colors": [],
+       "power": "5",
+       "toughness": "4",
+       "flavor_text": "\"Only justice will bring peace.\"",
+       "artist": "Thanh Tuấn",
+       "artist_id": "4092d03e-ede3-4946-bfdc-888fff30cfdf",
+       "illustration_id": "f3b938e8-6e6e-4c4b-8749-45d277fb92c8",
+       "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "normal": "https://cards.scryfall.io/normal/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "large": "https://cards.scryfall.io/large/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "png": "https://cards.scryfall.io/png/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.png?1783904946",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+        "thumb": "https://cards.scryfall.io/thumb/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "grid": "https://cards.scryfall.io/grid/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "display": "https://cards.scryfall.io/display/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "art": "https://cards.scryfall.io/art/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "crop": "https://cards.scryfall.io/crop/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.webp?1783904946",
+        "jpeg": "https://cards.scryfall.io/normal/back/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946"
+       }
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+     "set": "tla",
+     "set_name": "Avatar: The Last Airbender",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atla&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tla?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4887ce64-7c98-4bd7-95db-0c43ab71cc6e/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae41e8754-028c-4399-b530-de9e134d04b0&unique=prints",
+     "collector_number": "186",
+     "digital": false,
+     "rarity": "mythic",
+     "artist": "Thanh Tuấn",
+     "artist_ids": [
+      "4092d03e-ede3-4946-bfdc-888fff30cfdf"
+     ],
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment",
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 2850,
+     "penny_rank": 7592,
+     "preview": {
+      "source": "Brandon Sanderson",
+      "source_uri": "https://www.youtube.com/watch?v=nmRtWzPseyo",
+      "previewed_at": "2025-11-05"
+     },
+     "prices": {
+      "usd": "5.65",
+      "usd_foil": "6.79",
+      "usd_etched": null,
+      "eur": "5.96",
+      "eur_foil": "6.69",
+      "tix": "1.00"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThe%2BLegend%2Bof%2BKyoshi%2B%252F%252F%2BAvatar%2BKyoshi",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThe%2BLegend%2Bof%2BKyoshi%2B%252F%252F%2BAvatar%2BKyoshi",
+      "edhrec": "https://edhrec.com/route/?cc=The+Legend+of+Kyoshi"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F662551%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=857850&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/144858?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 1,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 3
+    },
+    "counterTimestamps": {
+     "lore": 5
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "chapters": [
+     {
+      "chapter": 2,
+      "timestamp": 4,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Forest",
+         "types": [
+          "Land"
+         ],
+         "supertypes": [
+          "Basic"
+         ],
+         "subtypes": [
+          "Forest"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "{T}: Add {G}."
+         ],
+         "colors": [],
+         "manaValue": 0,
+         "manaCost": "",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "{T}: Add {G}."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_2",
+        {
+         "name": "The Legend of Kyoshi",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I — Draw cards equal to the greatest power among creatures you control.",
+          "II — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.",
+          "III — Exile this Saga, then return it to the battlefield transformed under your control."
+         ],
+         "colors": [
+          "G"
+         ],
+         "manaValue": 6,
+         "manaCost": "{4}{G}{G}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — Draw cards equal to the greatest power among creatures you control.\nII — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 2
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_2",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — Draw cards equal to the greatest power among creatures you control.",
+          "II — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.",
+          "III — Exile this Saga, then return it to the battlefield transformed under your control."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     }
+    ],
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "a45b534b-8442-4074-a8d2-f38e83f24868",
+     "oracle_id": "9fe1f3ef-2c30-4ccc-9a67-5349e98e2502",
+     "multiverse_ids": [
+      443067
+     ],
+     "mtgo_id": 67823,
+     "arena_id": 67462,
+     "tcgplayer_id": 162244,
+     "cardmarket_id": 319852,
+     "name": "Song of Freyalise",
+     "lang": "en",
+     "released_at": "2018-04-27",
+     "uri": "https://api.scryfall.com/cards/a45b534b-8442-4074-a8d2-f38e83f24868",
+     "scryfall_uri": "https://scryfall.com/card/dom/179/song-of-freyalise?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:29:34Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.jpg?1783934974",
+      "normal": "https://cards.scryfall.io/normal/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.jpg?1783934974",
+      "large": "https://cards.scryfall.io/large/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.jpg?1783934974",
+      "png": "https://cards.scryfall.io/png/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.png?1783934974",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.jpg?1783934974",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.jpg?1783934974",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.webp?1783934974",
+      "grid": "https://cards.scryfall.io/grid/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.webp?1783934974",
+      "display": "https://cards.scryfall.io/display/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.webp?1783934974",
+      "art": "https://cards.scryfall.io/art/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.webp?1783934974",
+      "crop": "https://cards.scryfall.io/crop/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.webp?1783934974",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/4/a45b534b-8442-4074-a8d2-f38e83f24868.jpg?1783934974"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"\nIII — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set": "dom",
+     "set_name": "Dominaria",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a45b534b-8442-4074-a8d2-f38e83f24868/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9fe1f3ef-2c30-4ccc-9a67-5349e98e2502&unique=prints",
+     "collector_number": "179",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Min Yum",
+     "artist_ids": [
+      "9cb65d6f-8851-4d56-9add-9eefa274bd1b"
+     ],
+     "illustration_id": "7a02d5f8-3a69-4353-8fb0-32c4d83d4417",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 4668,
+     "penny_rank": 1747,
+     "prices": {
+      "usd": "0.36",
+      "usd_foil": "9.17",
+      "usd_etched": null,
+      "eur": "0.45",
+      "eur_foil": "2.42",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=443067&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSong%2Bof%2BFreyalise",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSong%2Bof%2BFreyalise",
+      "edhrec": "https://edhrec.com/route/?cc=Song+of+Freyalise"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F162244%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=319852&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/67823?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 8,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 2
+    },
+    "counterTimestamps": {
+     "lore": 9
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "chapters": [
+     {
+      "chapter": 1,
+      "timestamp": 10,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Forest",
+         "types": [
+          "Land",
+          "Creature"
+         ],
+         "supertypes": [
+          "Basic"
+         ],
+         "subtypes": [
+          "Forest",
+          "Island"
+         ],
+         "power": 0,
+         "toughness": 0,
+         "basePower": 0,
+         "baseToughness": 0,
+         "abilities": [
+          "{T}: Add {G}.",
+          "{T}: Add {U}.",
+          "Trample",
+          "Hexproof",
+          "Haste"
+         ],
+         "colors": [],
+         "manaValue": 0,
+         "manaCost": "",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "{T}: Add {G}."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_2",
+        {
+         "name": "Avatar Kyoshi",
+         "types": [
+          "Creature"
+         ],
+         "supertypes": [
+          "Legendary"
+         ],
+         "subtypes": [
+          "Avatar"
+         ],
+         "power": 5,
+         "toughness": 4,
+         "basePower": 5,
+         "baseToughness": 4,
+         "abilities": [
+          "Lands you control have trample and hexproof.",
+          "{T}: Add X mana of any one color, where X is the greatest power among creatures you control."
+         ],
+         "colors": [],
+         "manaValue": 6,
+         "manaCost": "",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": true,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "Lands you control have trample and hexproof.\n{T}: Add X mana of any one color, where X is the greatest power among creatures you control.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_2",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "Lands you control have trample and hexproof.",
+          "{T}: Add X mana of any one color, where X is the greatest power among creatures you control."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_3",
+        {
+         "name": "Grizzly Bears",
+         "types": [
+          "Creature"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Bear"
+         ],
+         "power": 2,
+         "toughness": 2,
+         "basePower": 2,
+         "baseToughness": 2,
+         "abilities": [],
+         "colors": [
+          "G"
+         ],
+         "manaValue": 2,
+         "manaCost": "{1}{G}",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_3",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_4",
+        {
+         "name": "Song of Freyalise",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"",
+          "III — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn."
+         ],
+         "colors": [
+          "G"
+         ],
+         "manaValue": 2,
+         "manaCost": "{1}{G}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"\nIII — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_4",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"",
+          "III — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     },
+     {
+      "chapter": 2,
+      "timestamp": 11,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Forest",
+         "types": [
+          "Land",
+          "Creature"
+         ],
+         "supertypes": [
+          "Basic"
+         ],
+         "subtypes": [
+          "Forest",
+          "Island"
+         ],
+         "power": 0,
+         "toughness": 0,
+         "basePower": 0,
+         "baseToughness": 0,
+         "abilities": [
+          "{T}: Add {G}.",
+          "{T}: Add {U}.",
+          "Trample",
+          "Hexproof",
+          "Haste",
+          "{T}: Add one mana of any color."
+         ],
+         "colors": [],
+         "manaValue": 0,
+         "manaCost": "",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "{T}: Add {G}."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_2",
+        {
+         "name": "Avatar Kyoshi",
+         "types": [
+          "Creature"
+         ],
+         "supertypes": [
+          "Legendary"
+         ],
+         "subtypes": [
+          "Avatar"
+         ],
+         "power": 5,
+         "toughness": 4,
+         "basePower": 5,
+         "baseToughness": 4,
+         "abilities": [
+          "Lands you control have trample and hexproof.",
+          "{T}: Add X mana of any one color, where X is the greatest power among creatures you control.",
+          "{T}: Add one mana of any color."
+         ],
+         "colors": [],
+         "manaValue": 6,
+         "manaCost": "",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": true,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "Lands you control have trample and hexproof.\n{T}: Add X mana of any one color, where X is the greatest power among creatures you control.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_2",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "Lands you control have trample and hexproof.",
+          "{T}: Add X mana of any one color, where X is the greatest power among creatures you control."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_3",
+        {
+         "name": "Grizzly Bears",
+         "types": [
+          "Creature"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Bear"
+         ],
+         "power": 2,
+         "toughness": 2,
+         "basePower": 2,
+         "baseToughness": 2,
+         "abilities": [
+          "{T}: Add one mana of any color."
+         ],
+         "colors": [
+          "G"
+         ],
+         "manaValue": 2,
+         "manaCost": "{1}{G}",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_3",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_4",
+        {
+         "name": "Song of Freyalise",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"",
+          "III — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn."
+         ],
+         "colors": [
+          "G"
+         ],
+         "manaValue": 2,
+         "manaCost": "{1}{G}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"\nIII — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_4",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"",
+          "III — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     }
+    ],
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [
+   {
+    "id": "trig_perm_2_1_6",
+    "kind": "trigger",
+    "pseudoKind": "ability",
+    "sourceId": "perm_2",
+    "isCommandZone": false,
+    "commanderIdx": null,
+    "abilityIndex": 1,
+    "timestamp": 4,
+    "effectText": "Target land you control becomes a 0/0 creature with haste that's still a land, where 7 is the number of cards in your hand. Target land you control becomes an Island in addition to its other types.",
+    "xValue": null,
+    "hasXValue": false,
+    "cdaUserValue": null,
+    "name": "The Legend of Kyoshi (chapter II)",
+    "linkedCards": null,
+    "fullText": "II — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.",
+    "chosenColor": null,
+    "chosenCardType": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "guessedTargetSubjects": null,
+    "owner": "player_0",
+    "controller": "player_0",
+    "equipTargetId": null,
+    "attach": null,
+    "face": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "chapterOf": {
+     "id": "perm_2",
+     "chapter": 2,
+     "name": "The Legend of Kyoshi"
+    },
+    "forPlayerId": null,
+    "firedAtStates": [
+     [
+      "perm_1",
+      {
+       "name": "Forest",
+       "types": [
+        "Land"
+       ],
+       "supertypes": [
+        "Basic"
+       ],
+       "subtypes": [
+        "Forest"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "{T}: Add {G}."
+       ],
+       "colors": [],
+       "manaValue": 0,
+       "manaCost": "",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {},
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_1",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "{T}: Add {G}."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": null,
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ],
+     [
+      "perm_2",
+      {
+       "name": "The Legend of Kyoshi",
+       "types": [
+        "Enchantment"
+       ],
+       "supertypes": [],
+       "subtypes": [
+        "Saga"
+       ],
+       "power": null,
+       "toughness": null,
+       "basePower": null,
+       "baseToughness": null,
+       "abilities": [
+        "I — Draw cards equal to the greatest power among creatures you control.",
+        "II — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.",
+        "III — Exile this Saga, then return it to the battlefield transformed under your control."
+       ],
+       "colors": [
+        "G"
+       ],
+       "manaValue": 6,
+       "manaCost": "{4}{G}{G}",
+       "isCreature": false,
+       "isToken": false,
+       "isFaceDown": false,
+       "isTransformed": false,
+       "isEmblem": false,
+       "isSpell": false,
+       "isZoneCard": false,
+       "oracleText": "I — Draw cards equal to the greatest power among creatures you control.\nII — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.",
+       "hasChangeling": false,
+       "isAllCreatureTypes": false,
+       "isAllLandTypes": false,
+       "allNames": null,
+       "opponentsControlEffects": [],
+       "abilitiesRemovedBy305_7": false,
+       "allAbilitiesRemoved": false,
+       "abilitiesGoneSince": null,
+       "cantHave": null,
+       "cantHaveCounters": null,
+       "cantUntap": null,
+       "cantTurn": null,
+       "cantBeAttached": null,
+       "targetableDespite": null,
+       "cantBeTargeted": null,
+       "oracleTextModified": false,
+       "copySource": null,
+       "copied": null,
+       "copiableText": null,
+       "room": null,
+       "roomLocked": null,
+       "cdaUserValue": null,
+       "counters": {
+        "lore": 2
+       },
+       "stickers": [],
+       "traits": [],
+       "suspectedMenace": false,
+       "attackingPlayerId": null,
+       "blockingId": null,
+       "pairedWith": null,
+       "changedQuestions": null,
+       "ringBearerOf": null,
+       "turnMarks": null,
+       "permId": "perm_2",
+       "timesAttackedThisTurn": 0,
+       "allPrintedAbilities": [
+        "I — Draw cards equal to the greatest power among creatures you control.",
+        "II — Earthbend X, where X is the number of cards in your hand. That land becomes an Island in addition to its other types.",
+        "III — Exile this Saga, then return it to the battlefield transformed under your control."
+       ],
+       "cdaAbilities": [],
+       "conditionalAbilityIndices": null,
+       "conditionalAbilityConditions": null,
+       "sagaChapterThresholds": {},
+       "classLevelThresholds": null,
+       "classLevel": null,
+       "levelerData": null,
+       "spacecraftData": null,
+       "sideData": null,
+       "chosenSide": null,
+       "form": null,
+       "protectedFromPlayers": null,
+       "protectionGrants": null,
+       "plainText": null,
+       "owner": "player_0",
+       "controller": "player_0",
+       "tapped": false,
+       "isCommander": false
+      }
+     ]
+    ],
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Forest",
+       "imageUri": "https://cards.scryfall.io/small/front/2/e/2e781bfd-f8cb-4d20-b977-4359f3a21311.jpg?1791578317",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Land"
+       ],
+       "printedSupertypes": [
+        "Basic"
+       ],
+       "printedSubtypes": [
+        "Forest"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "The Legend of Kyoshi",
+       "imageUri": "https://cards.scryfall.io/small/front/4/8/4887ce64-7c98-4bd7-95db-0c43ab71cc6e.jpg?1783904946",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {
+        "lore": 3
+       },
+       "printedTypes": [
+        "Enchantment"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Saga"
+       ],
+       "printedPower": null,
+       "printedToughness": null,
+       "isTransformable": true,
+       "isChooseableFace": false,
+       "isRoom": false,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    },
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null
+   }
+  ],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Forest",
+    "final": {
+     "name": "Forest",
+     "controller": "player_0",
+     "supertypes": [
+      "Basic"
+     ],
+     "types": [
+      "Land",
+      "Creature"
+     ],
+     "subtypes": [
+      "Forest",
+      "Island"
+     ],
+     "power": 0,
+     "toughness": 0,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {G}.",
+      "{T}: Add {U}.",
+      "Trample",
+      "Hexproof",
+      "Haste",
+      "{T}: Add one mana of any color."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "The Legend of Kyoshi (chapter II)",
+      "The Legend of Kyoshi (chapter II)"
+     ],
+     "6": [
+      "Avatar Kyoshi",
+      "Avatar Kyoshi",
+      "The Legend of Kyoshi (chapter II)",
+      "Song of Freyalise"
+     ],
+     "7b": [
+      "The Legend of Kyoshi (chapter II)"
+     ]
+    }
+   },
+   {
+    "perm": "Avatar Kyoshi",
+    "final": {
+     "name": "Avatar Kyoshi",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Avatar"
+     ],
+     "power": 5,
+     "toughness": 4,
+     "colors": [],
+     "abilities": [
+      "Lands you control have trample and hexproof.",
+      "{T}: Add X mana of any one color, where X is the greatest power among creatures you control.",
+      "{T}: Add one mana of any color."
+     ],
+     "counters": {
+      "lore": 3
+     }
+    },
+    "changedBy": {
+     "6": [
+      "Song of Freyalise"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "{T}: Add one mana of any color."
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Song of Freyalise"
+     ]
+    }
+   },
+   {
+    "perm": "Song of Freyalise",
+    "final": {
+     "name": "Song of Freyalise",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "I, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"",
+      "III — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn."
+     ],
+     "counters": {
+      "lore": 2
+     }
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "The Legend of Kyoshi (chapter II)",
+    "The Legend of Kyoshi (chapter II)"
+   ],
+   "6": [
+    "Avatar Kyoshi",
+    "Avatar Kyoshi",
+    "The Legend of Kyoshi (chapter II)",
+    "Song of Freyalise",
+    "Song of Freyalise",
+    "Song of Freyalise",
+    "Song of Freyalise"
+   ],
+   "7b": [
+    "The Legend of Kyoshi (chapter II)"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Avatar Kyoshi",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Avatar Kyoshi",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Hexproof"
+    }
+   },
+   {
+    "source": "Song of Freyalise",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Song of Freyalise",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Song of Freyalise",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Indestructible"
+    }
+   },
+   {
+    "source": "Song of Freyalise",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "{T}: Add one mana of any color."
+    }
+   },
+   {
+    "source": "The Legend of Kyoshi (chapter II)",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "target": "Forest",
+    "params": {
+     "subtypes": [
+      "Island"
+     ],
+     "supertypes": [],
+     "types": [
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "The Legend of Kyoshi (chapter II)",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "target": "Forest",
+    "params": {
+     "subtypes": [],
+     "types": [
+      "Creature",
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "The Legend of Kyoshi (chapter II)",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "target": "Forest",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "The Legend of Kyoshi (chapter II)",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Forest",
+    "params": {
+     "ability": "Haste"
+    }
+   }
+  ]
+ }
+}

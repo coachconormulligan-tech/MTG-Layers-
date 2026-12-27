@@ -101,6 +101,7 @@ function _picturesForLink(data, fill) {
   const states = (entries) => entries.map(([id, st]) => [id, one(st, basesOf(id)[(fill ? st.$full : 'allPrintedAbilities' in st) ? 1 : 2], 'allPrintedAbilities' in st)]);
   for (const o of [...(data.perms || []), ...(data.firedAbilities || [])]) {
     if (o.firedAtStates) o.firedAtStates = states(o.firedAtStates);
+    for (const c of o.chapters || []) c.states = states(c.states);
     const snap = o.firedAtSnapshot;
     if (!snap) continue;
     if (snap.states) snap.states = states(snap.states);

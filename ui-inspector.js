@@ -461,7 +461,7 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
       const isOther = !isRelevant(entry);
       // The card's own sentence, once for all it does here; what no sentence says (a counter, an attachment) in the site's words.
       const words = entry.effect && effectWords(entry.effect, states);
-      const of = entry.effect ? entry.source.replace(/ \((?:trigger|activated)\)$/, '') || cardName : cardName;
+      const of = entry.effect ? entry.source.replace(/ \((?:trigger|activated|chapter \w+)\)$/, '') || cardName : cardName;
       const reason = words ? _replaceThisCard(words, of) : _replaceYouControl(_replaceThisCard(entry.reason.split(/\.? Applies to: /)[0], of), entry.sourceId);
       const again = more && reason === said;
       said = reason;

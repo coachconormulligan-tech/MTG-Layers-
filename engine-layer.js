@@ -414,7 +414,8 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     const gone = new Set(allPermanents.filter(p => p.phasedOut).map(p => p.id));
     phasedTraced = allPermanents.filter(p => gone.has(p.id) && tracedIds.includes(p.id));
     allPermanents = allPermanents.filter(p => !gone.has(p.id));
-    allEffects = allEffects.filter(e => !gone.has(e.sourceId));
+    // (What a Saga's chapter did goes on while the Saga is phased out: the ability had resolved.)
+    allEffects = allEffects.filter(e => !gone.has(e.sourceId) || e._chapterRec);
     tracedIds = tracedIds.filter(id => !gone.has(id));
   }
 

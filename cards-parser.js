@@ -1719,7 +1719,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       return rec ? rec.on : !!cond(ofCopied && allStates ? allStates.get(about) : state, allStates);
     };
     lasting._lasts = true;
-    if (chapter) lasting._chapter = true;   // (_chapterResolved, engine-deps.js)
+    if (chapter) lasting._chapter = _sagaLineChapters.get(lineIdx) || [chapter];   // (_chapterResolved, engine-deps.js)
     return lasting;
   }
 
@@ -1893,6 +1893,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       } else if (/^\s*\u2022/.test(oLines[li]) && _sagaLineThresholds.has(li - 1)) {
         // "I, II — Choose one — / • … / • …" (Life of Toshiro Umezawa): the modes are the chapter's and wait for its lore counter too.
         _sagaLineThresholds.set(li, _sagaLineThresholds.get(li - 1));
+        _sagaLineChapters.set(li, _sagaLineChapters.get(li - 1));
       }
     }
   }
@@ -2266,7 +2267,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     const both = (state, allStates) => cond(state, allStates) && prev(state, allStates);
     if (asked || prev._toggle) both._toggle = true;
     if (cond._lasts || prev._lasts) both._lasts = true;
-    if (cond._chapter || prev._chapter) both._chapter = true;
+    if (cond._chapter || prev._chapter) both._chapter = cond._chapter || prev._chapter;
     both._words = `${prev._words || ''} and ${cond._words || ''}`;
     eff.asLongAsCondition = both;
   };
@@ -2764,13 +2765,8 @@ function parseCardEffects(permanent, card, opts = {}) {
   if (_sagaLineThresholds.size > 0) {
     const srcId = permanent.id;
     for (const [lineIdx, minThreshold] of _sagaLineThresholds) {
-      const loreCond = (_permState, allStates) => {
-        if (allStates) {
-          const srcState = allStates.get(srcId);
-          if (srcState) return ((srcState.counters && srcState.counters['lore']) || 0) >= minThreshold;
-        }
-        return false;
-      };
+      const chapters = _sagaLineChapters.get(lineIdx) || [minThreshold];
+      const loreCond = (_permState, allStates) => !!allStates && Battlefield.chapterReached(srcId, chapters, allStates.get(srcId));
       let cond = loreCond;
       if (_lineConditionMap.has(lineIdx)) {
         const existingCond = _asLongAsConditions[_lineConditionMap.get(lineIdx)];
@@ -2778,7 +2774,7 @@ function parseCardEffects(permanent, card, opts = {}) {
         // (What the line's own condition is marked as — a toggle, read on resolution — it stays.)
         Object.assign(cond, existingCond);
       }
-      cond._chapter = true;   // (_chapterResolved, engine-deps.js)
+      cond._chapter = chapters;   // (cards-chapters.js; _chapterResolved, engine-deps.js)
       _lineConditionMap.set(lineIdx, _stashCond(cond));
     }
   }
@@ -7870,7 +7866,7 @@ function parseCardEffects(permanent, card, opts = {}) {
           if (_asItResolved) eff._groupAtCast = true;
           // A rule reaches what comes later too (CR 611.2c, _groupIsLive), but not where it is said of those the same words tapped, goaded or dealt
           // damage, nor of the creatures attacking or blocking as it resolves ("Each attacking creature doesn't untap …": Tangle).
-          if (_cantFired && eff.scope === 'global' && !_thoseNamed && !_asItResolved && !(hit.kind === 'untap' && /\b(?:attacking|blocking)\b/i.test(part))) eff._liveRule = true;
+          if ((_cantFired || _onSagaChapterLine(cantPos)) && eff.scope === 'global' && !_thoseNamed && !_asItResolved && !(hit.kind === 'untap' && /\b(?:attacking|blocking)\b/i.test(part))) eff._liveRule = true;
         }
         continue;
       }

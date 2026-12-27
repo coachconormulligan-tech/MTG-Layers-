@@ -1,0 +1,76 @@
+{
+ "name": "A Saga's chapter reaches only the creatures there as it resolved (History of Benalia, Binding the Old Gods)",
+ "notes": "The chapter's group was read off the board of now, so a White Knight that came later was 4/3 (CR 611.2c; the ruling on History of Benalia).",
+ "steps": [
+  {
+   "add": "White Knight",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "History of Benalia",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    3
+   ]
+  },
+  {
+   "add": "Binding the Old Gods",
+   "as": "o"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@o",
+    "lore",
+    3
+   ]
+  },
+  {
+   "add": "White Knight",
+   "as": "late"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "White Knight A",
+   "final": {
+    "power": 4,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "White Knight B",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Deathtouch"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Deathtouch"
+    ]
+   }
+  }
+ ]
+}

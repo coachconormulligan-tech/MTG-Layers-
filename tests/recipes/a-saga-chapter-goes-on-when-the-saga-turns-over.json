@@ -1,0 +1,85 @@
+{
+ "name": "A chapter goes on when the Saga turns over, once (The Legend of Kyoshi)",
+ "notes": "The land lost Island as Avatar Kyoshi turned up. A lore counter taken off takes its chapter back.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "w"
+  },
+  {
+   "add": "The Legend of Kyoshi",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@w"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "flipCard",
+    "@h"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Song of Freyalise",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "removeCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Forest",
+   "final": {
+    "subtypes": [
+     "Forest",
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "{T}: Add one mana of any color."
+    ]
+   }
+  }
+ ]
+}

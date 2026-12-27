@@ -1,0 +1,151 @@
+{
+ "name": "What a Saga's chapters did goes on once the Saga is gone (Phyrexian Scriptures, The Akroan War, Song of Freyalise)",
+ "notes": "The effects were the Saga's own and went with it (CR 113.7a, 611.2a). A row for each chapter now stays; control for as long as you control the Saga ends.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "w"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Phyrexian Scriptures",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@w"
+   ]
+  },
+  {
+   "add": "The Akroan War",
+   "as": "k"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@k",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@k",
+    "lore"
+   ]
+  },
+  {
+   "add": "Song of Freyalise",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@k"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@s"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "c",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature",
+     "Artifact"
+    ],
+    "abilities": {
+     "$includes": [
+      "Vigilance",
+      "Trample",
+      "Indestructible",
+      "{T}: Add one mana of any color."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "perm": "Craw Wurm",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Attacks each combat if able"
+     ]
+    }
+   }
+  },
+  {
+   "order": {
+    "4": [
+     "Phyrexian Scriptures (chapter I)"
+    ]
+   }
+  }
+ ]
+}
