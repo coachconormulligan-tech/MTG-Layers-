@@ -7839,7 +7839,8 @@ function parseCardEffects(permanent, card, opts = {}) {
           // That creature can't attack or block …" (Extraction Specialist), "… deals 2 damage to target creature. That creature can't
           // block this turn" (Mugging). With nothing else to restrict the target, the picker offered every permanent.
           if (/\btarget\b/i.test(before)) {
-            const ante = _pronounAntecedentInfo(contentStart, true);
+            // (Named in the pronoun's own sentence too: "Tap up to one target creature you don't control, and that creature doesn't untap …".)
+            const ante = _pronounAntecedentInfo(cantMatch.index, true);
             eff.targetRestriction = (ante && ante.fn) || (() => true);
             eff._pronounTarget = true;
             // "… to each of up to two target creatures. Those creatures can't block this turn" (Sparkmage's Gambit, Wrap in Flames): as many

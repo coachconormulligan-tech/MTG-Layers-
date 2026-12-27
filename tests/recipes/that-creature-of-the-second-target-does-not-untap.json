@@ -1,0 +1,53 @@
+{
+ "name": "Winterthorn Blessing: the creature that doesn't untap is the one tapped, an opponent's",
+ "notes": "\"Put a +1/+1 counter on up to one target creature you control. Tap up to one target creature you don't control, and that creature doesn't untap …\".",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Winterthorn Blessing",
+   "as": "w",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@w",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Winterthorn Blessing"
+   },
+   "are": [
+    "Hill Giant"
+   ]
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Doesn't untap during Player 2's next untap step"
+     ]
+    }
+   }
+  }
+ ]
+}
