@@ -14,7 +14,7 @@ const _textLines = (text) => text.split('\n').map(l => l.trim()).filter(Boolean)
 // The abilities a text gives: its lines without reminder text.
 const _abilityLines = (text) => _textLines(_stripReminderText(text));
 // "You may have this creature enter as a copy of …" (Clone): it does nothing once its permanent is on the battlefield.
-const _isCopyEnablingAbility = (line) => /\benters?\b[^\n]*\bas a copy of\b/i.test(line);
+const _isCopyEnablingAbility = (line) => /\benters?\b[^\n]*\bas a copy of\b|^as this creature enters or is turned face up, you may choose another creature\b/i.test(line);
 const _hasChangeling = (abilities) => abilities.some(a => /\bchangeling\b/i.test(a));
 // Push `item` into `arr` unless it is there; log `msg` when it is added.
 function _pushNew(arr, item, changes, msg) {

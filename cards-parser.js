@@ -1085,6 +1085,10 @@ function parseCardEffects(permanent, card, opts = {}) {
   if (permanent.isSpell) oracleRaw = _dropGrantsElsewhere(oracleRaw, '');
   // "Enter as a copy of a … card …. If you do, it gains haste until end of turn" (The Fourteenth Doctor): only while it is the copy, and nothing a copy of it has.
   // (On a line of its own, after the printed ones.)
+  // "As this creature enters or is turned face up, you may choose another creature on the battlefield. If you do, until this creature is turned
+  // face down, it becomes a copy of that creature, except it has "…"" (Vesuvan Shapeshifter): the card's own copy, not one of the creature chosen.
+  oracleRaw = oracleRaw.replace(/^As this creature enters or is turned face up, you may choose (another creature on the battlefield)\. If you do, until this creature is turned face down, it becomes a copy of that creature(?=, except)/im,
+    'You may have this creature enter as a copy of $1');
   oracleRaw = oracleRaw.replace(/^(.*\benter as a copy of [^.\n"]*\.) If you do, it gains ([a-z ,]+?) until end of turn\.([^]*)$/im, '$1$3\nThis card has $2 as long as this card is a copy.');
   // An Attraction's "Visit — …" is a triggered ability (Kiddie Coaster gave its +1/+0 to every creature you control unfired), and its
   // "Prize — …" part of that one (CR 702.159).

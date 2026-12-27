@@ -3154,7 +3154,8 @@ const Battlefield = {
       // Turned face up again it has its front face up (CR 712.12a).
       if (_isDoubleFaced(perm) && perm.activeFaceIndex) this.flipCard(id);
       const ownCopy = this.effects.find(e => e.sourceId === id && e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource && !e._fromCopy);
-      if (ownCopy) perm._copyWhileDown = { card: ownCopy.params.copySource, of: ownCopy.params._copyTargetPermId || null };
+      // (Vesuvan Shapeshifter is a copy only "until this creature is turned face down"; turned up it chooses again.)
+      if (ownCopy && !/^as this creature enters or is turned face up, you may choose\b/im.test(perm.oracleText || '')) perm._copyWhileDown = { card: ownCopy.params.copySource, of: ownCopy.params._copyTargetPermId || null };
       perm._originalTypes = [...perm.printedTypes];
       perm._originalSupertypes = [...(perm.printedSupertypes || [])];
       perm._originalSubtypes = [...(perm.printedSubtypes || [])];

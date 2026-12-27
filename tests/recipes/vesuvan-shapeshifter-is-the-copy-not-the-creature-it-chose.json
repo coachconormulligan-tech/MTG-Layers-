@@ -1,0 +1,89 @@
+{
+ "name": "Vesuvan Shapeshifter is a copy of the Grizzly Bears it chose, which stay as they are",
+ "notes": "\"It becomes a copy of that creature, except it has …\": the Shapeshifter is 2/2 with the upkeep ability; a Clone of it has the ability too; turned face down it is no copy.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Vesuvan Shapeshifter",
+   "as": "v"
+  },
+  {
+   "copy": [
+    "@v",
+    "@b"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@v"
+   ]
+  },
+  {
+   "add": "Vesuvan Shapeshifter",
+   "as": "w"
+  },
+  {
+   "copy": [
+    "@w",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@w",
+    "morph"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Vesuvan Shapeshifter A",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Bear"
+    ],
+    "abilities": [
+     "At the beginning of your upkeep, you may turn this creature face down."
+    ]
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "power": 2,
+    "abilities": [
+     "At the beginning of your upkeep, you may turn this creature face down."
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Vesuvan Shapeshifter",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "subtypes": []
+   }
+  }
+ ]
+}
